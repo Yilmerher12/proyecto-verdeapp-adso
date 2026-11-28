@@ -93,7 +93,15 @@ def _validar_nombre_obligatorio(v: str, maximo: int = NOMBRE_MAX_LENGTH) -> str:
         raise ValueError("Este campo es obligatorio.")
     if len(texto) < NOMBRE_MIN_LENGTH:
         raise ValueError(f"Debe tener al menos {NOMBRE_MIN_LENGTH} caracteres.")
-    if len(texto) > maximo:
+    # ¿Qué? El largo máximo se mide sobre el texto YA en mayúsculas, no sobre el escrito.
+    # ¿Para qué? Registro e invitación de admin de conjunto lo guardan con .upper(), y hay
+    #           letras que crecen al pasar a mayúsculas ("ß" -> "SS"). Con 100 "ß" el texto
+    #           medía 100 aquí, pero guardado medía 200 y la columna de 100 lo rechazaba con
+    #           un 500 (hallazgo del issue #699).
+    # ¿Impacto? Solo cambia el resultado con esas letras raras cerca del tope: un nombre normal
+    #           mide igual en mayúsculas. Editar perfil y contacto usan el mismo helper y
+    #           quedan igual de estrictos, aunque ellos no pasen el texto a mayúsculas.
+    if len(texto.upper()) > maximo:
         raise ValueError(f"No puede superar {maximo} caracteres.")
     if not NOMBRE_REGEX.match(texto):
         raise ValueError("Solo se permiten letras, espacios, apóstrofe, punto o guion.")
