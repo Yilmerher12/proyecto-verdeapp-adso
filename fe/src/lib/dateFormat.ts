@@ -48,7 +48,12 @@ export function fechaEnPalabras(fechaIso: string, idioma?: string): string {
   const [y, m, d] = fechaIso.split("-").map(Number);
   const fecha = new Date(Date.UTC(y, m - 1, d));
   if (Number.isNaN(fecha.getTime()) || fecha.getUTCMonth() !== m - 1) return "";
-  return fecha.toLocaleDateString(localeDeFechas(idioma), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return fecha.toLocaleDateString(localeDeFechas(idioma), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 // ¿Qué? Igual que formatearFechaUTC, pero en formato YYYY-MM-DD (lo que
@@ -73,7 +78,9 @@ export function isoToDateInputUTC(iso: string): string {
 export function lunesUTC(fecha: Date = new Date()): string {
   const dia = fecha.getUTCDay(); // 0 domingo .. 6 sábado
   const offset = (dia + 6) % 7; // lunes = 0 días de diferencia
-  const lunes = new Date(Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth(), fecha.getUTCDate() - offset));
+  const lunes = new Date(
+    Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth(), fecha.getUTCDate() - offset),
+  );
   return isoToDateInputUTC(lunes.toISOString());
 }
 
@@ -114,15 +121,33 @@ export function domingoDeLunesUTC(lunesIso: string): Date {
 // ¿Para qué? Rotular las semanas del desempeño ("14 sep al 20 sep", issue #487).
 export function formatearDiaMes(fechaIso: string, locale?: string): string {
   const [y, m, d] = fechaIso.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" });
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
 }
 
-const MESES_CORTOS =["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const MESES_CORTOS = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sep",
+  "oct",
+  "nov",
+  "dic",
+];
 
 // ¿Qué? "14–20 sep" o, si la semana cruza de mes, "28 ago – 3 sep".
 export function rangoSemanaUTC(lunesIso: string): string {
   const [, m1Str, d1Str] = lunesIso.split("-");
-  const m1 = Number(m1Str), d1 = Number(d1Str);
+  const m1 = Number(m1Str),
+    d1 = Number(d1Str);
   const domingo = domingoDeLunesUTC(lunesIso);
   const m2 = domingo.getUTCMonth();
   const d2 = domingo.getUTCDate();
@@ -153,5 +178,9 @@ export function rangoDeMes(mes: string): { desde: string; hasta: string } {
 // ¿Qué? "septiembre de 2026" / "September 2026" según el idioma.
 export function etiquetaMes(mes: string, locale?: string): string {
   const [y, m] = mes.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: "UTC" });
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString(locale, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }

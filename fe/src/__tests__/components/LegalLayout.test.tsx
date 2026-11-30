@@ -19,7 +19,9 @@ describe("LegalLayout", () => {
     );
 
     expect(screen.getByText("Versión 1.1")).toBeInTheDocument();
-    expect(screen.getByText(`Última actualización: ${formatearFechaUTC("2026-10-06")}`)).toBeInTheDocument();
+    expect(
+      screen.getByText(`Última actualización: ${formatearFechaUTC("2026-10-06")}`),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/2026-10-06/)).not.toBeInTheDocument();
   });
 });

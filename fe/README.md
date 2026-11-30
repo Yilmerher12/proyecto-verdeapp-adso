@@ -1244,7 +1244,7 @@ pnpm test:watch         # Modo interactivo — ideal durante desarrollo
 # ── Calidad de código ─────────────────────────────────────────────────────
 pnpm lint               # ESLint — detecta problemas
 pnpm format             # Prettier — formatea src/**/*.{ts,tsx,css,json}
-pnpm format:check       # Prettier — verifica sin cambiar (no corre en CI: varios archivos viejos aún no siguen el formato)
+pnpm format:check       # Prettier — verifica sin cambiar (también corre en el CI: un PR sin formato queda en rojo)
 
 # ── Build de producción ───────────────────────────────────────────────────
 pnpm build              # tsc -b && vite build → genera dist/

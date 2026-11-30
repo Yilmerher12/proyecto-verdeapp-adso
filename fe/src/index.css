@@ -101,13 +101,13 @@
   /* tarjetas se confundían). Ahora son verdes casi neutros, cada capa un paso */
   /* más clara que la de abajo, y la separación la da el borde (night-line).   */
   /* Orden de abajo hacia arriba: base < page < inset < card < panel.          */
-  --color-night-base: #050a08;  /* fondo raíz y sidebar (la capa más baja) */
-  --color-night-page: #101a15;  /* fondo del área de contenido y del encabezado */
+  --color-night-base: #050a08; /* fondo raíz y sidebar (la capa más baja) */
+  --color-night-page: #101a15; /* fondo del área de contenido y del encabezado */
   --color-night-inset: #131f19; /* zonas hundidas: botón secundario, filas */
-  --color-night-card: #1a2b22;  /* tarjetas */
+  --color-night-card: #1a2b22; /* tarjetas */
   --color-night-panel: #20352a; /* modales, panel lateral, tarjeta de login (encima de todo) */
   --color-night-field: #223a2d; /* campos de formulario */
-  --color-night-line: #3a5a47;  /* bordes decorativos (1.94:1 sobre la tarjeta) */
+  --color-night-line: #3a5a47; /* bordes decorativos (1.94:1 sobre la tarjeta) */
   --color-night-hover: #243d30; /* fondo al pasar el mouse */
 
   /* ── Borde de los controles (issue #503) ───────────────────────────────── */
@@ -662,8 +662,12 @@
              barra queda llena y más tenue.
    ============================================================================ */
 @keyframes barra-indeterminada {
-  0% { margin-left: -40%; }
-  100% { margin-left: 100%; }
+  0% {
+    margin-left: -40%;
+  }
+  100% {
+    margin-left: 100%;
+  }
 }
 .animate-barra-indeterminada {
   animation: barra-indeterminada 1.2s ease-in-out infinite;

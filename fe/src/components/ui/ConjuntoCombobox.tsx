@@ -11,12 +11,7 @@
  *           paneles del Admin del Sistema (catálogo global / sin admin) —
  *           cada consumidor le pasa su propia función `fetchOptions`.
  */
-import {
-  Combobox,
-  ComboboxInput,
-  ComboboxOption,
-  ComboboxOptions,
-} from "@headlessui/react";
+import { Combobox, ComboboxInput, ComboboxOption, ComboboxOptions } from "@headlessui/react";
 import { Search } from "lucide-react";
 import { useConjuntoBusqueda } from "@/hooks/useConjuntoBusqueda";
 import { Spinner } from "@/components/ui/Spinner";
@@ -82,7 +77,10 @@ export function ConjuntoCombobox({
           className="z-[80] mt-1 max-h-60 w-(--input-width) overflow-auto rounded-xl border border-gray-200 bg-white py-1 shadow-lg dark:border-night-line dark:bg-night-field"
         >
           {loading && (
-            <div role="status" className="flex items-center gap-2 px-4 py-2 text-sm text-gray-500 dark:text-gray-400">
+            <div
+              role="status"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-gray-500 dark:text-gray-400"
+            >
               <Spinner size="sm" />
               {loadingLabel}
             </div>

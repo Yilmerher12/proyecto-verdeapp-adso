@@ -115,4 +115,3 @@ export function partesDeLeccion(cuerpo: string) {
   const fuente = ultima?.titulo && ES_FUENTE.test(ultima.titulo) ? ultima : undefined;
   return { introduccion, secciones: fuente ? tarjetas.slice(0, -1) : tarjetas, cierre, fuente };
 }
-

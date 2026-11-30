@@ -38,7 +38,7 @@ Los 14 criterios son los de la lista que dieron los profesores. La lista de cheq
 | 11 | README con sección de pruebas; API del 4.º backend documentada | **Parcial** | `README.md` (sección «Pruebas y cobertura»), `docs/api.md` (104 endpoints) y el documento 11 | **Límites:** dos instrucciones del README no coinciden con el código (clave secreta y `DATABASE_URL`, ver el documento 11), y hay que aclarar con los profesores a qué backend se refiere «4.º» |
 | 12 | Manejo del repositorio con ramas y commits | **Cumple** | `docs/gestion-proyecto/uso-de-git.md`, el modelo de ramas del README y el documento 4 | El camino `rama → develop → stg → main`, Conventional Commits y las cifras reales. **Límites:** sin etiquetas de versión y con protecciones de rama parciales |
 | 13 | Feedback del equipo, trabajo dividido y asignación de tareas | **Cumple** | `retrospectiva-equipo.md`, `informes-scrum/` y el documento 4 | El reparto **desigual** dicho con honestidad, sus causas y los cuatro acuerdos de mejora |
-| 14 | Reflexión comparativa de los 4 backends; deuda técnica priorizada | **Parcial** | `docs/gestion-proyecto/deuda-tecnica.md` (13 puntos) y el documento 5 | La deuda técnica está documentada y priorizada. **Pendiente:** la reflexión comparativa, hasta aclarar con los profesores a qué backends se refieren (documento 5, sección 8) |
+| 14 | Reflexión comparativa de los 4 backends; deuda técnica priorizada | **Parcial** | `docs/gestion-proyecto/deuda-tecnica.md` (12 puntos) y el documento 5 | La deuda técnica está documentada y priorizada. **Pendiente:** la reflexión comparativa, hasta aclarar con los profesores a qué backends se refieren (documento 5, sección 8) |
 
 ### 1.1 Otros ítems de la lista de chequeo del trimestre 6
 
@@ -212,7 +212,7 @@ No. Corre en Docker en los equipos del equipo. Está preparada para desplegarse 
 La disponibilidad (99,9 %) y el tiempo de respuesta (menos de 2 segundos) solo se pueden medir en un servidor real. Además, el requisito de disponibilidad pide copias de seguridad automáticas, que todavía no están configuradas.
 
 **42. ¿Qué es la deuda técnica de su proyecto?** *(Doc. 5)*
-Trece puntos priorizados: 2 Must (preparar la infraestructura y desplegar), 8 Should y 3 Could. Por ejemplo, el chequeo de salud no revisa la base de datos y los límites de peticiones viven en la memoria del programa.
+Doce puntos priorizados: 2 Must (preparar la infraestructura y desplegar), 8 Should y 2 Could. Por ejemplo, el chequeo de salud no revisa la base de datos y los límites de peticiones viven en la memoria del programa.
 
 **43. ¿Qué harían con más tiempo?** *(Doc. 5)*
 Publicar el sistema para medir disponibilidad y tiempo de respuesta, configurar copias de seguridad automáticas, reforzar las pruebas E2E, activar las protecciones de rama y mostrar las ECA en un mapa.
@@ -254,7 +254,7 @@ Para tenerlas a la mano. **La columna «Cómo comprobarlo» importa:** varias ci
 | Pruebas del frontend | 1127, con 89,42 % de cobertura | 23 nov 2026 | `pnpm test` desde `fe/` |
 | Pruebas E2E | 2 | 20 nov 2026 | `pnpm test` desde `e2e/` |
 | Defectos | 36 cerrados y 0 abiertos | 23 nov 2026 | `docs/pruebas/reporte-ejecucion-y-defectos.md` |
-| Deuda técnica | 13 puntos: 2 Must, 8 Should, 3 Could | 26 nov 2026 | `docs/gestion-proyecto/deuda-tecnica.md` |
+| Deuda técnica | 12 puntos: 2 Must, 8 Should, 2 Could | 26 nov 2026 | `docs/gestion-proyecto/deuda-tecnica.md` |
 | Pull Requests integrados | 415 | 26 nov 2026 | `gh pr list --state merged --limit 2000 --json number --jq length` |
 | Issues | 271 (255 cerrados y 16 abiertos) | 26 nov 2026 | Pestaña *Issues* de GitHub |
 | Commits en `develop` | 892, de los cuales 473 son cambios reales | 26 nov 2026 | `git rev-list --count origin/develop` |

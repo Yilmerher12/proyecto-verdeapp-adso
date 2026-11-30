@@ -18,7 +18,11 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Modal } from "@/components/ui/Modal";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { Alert } from "@/components/ui/Alert";
-import { crearAuditoria, type AuditoriaConjunto, type NivelDesempeno } from "@/lib/auditoriaConjuntoApi";
+import {
+  crearAuditoria,
+  type AuditoriaConjunto,
+  type NivelDesempeno,
+} from "@/lib/auditoriaConjuntoApi";
 import { listarContenido } from "@/lib/contenidoEducativoApi";
 import { agruparPorCategoria } from "@/lib/progresoEducativo";
 import { NIVELES_DESEMPENO, ORDEN_NIVELES_SELECCIONABLES } from "@/config/nivelesDesempeno";
@@ -60,7 +64,7 @@ export function AuditoriaConjuntoForm({
   const { t } = useTranslation();
 
   const [idConjunto, setIdConjunto] = useState<string | "">(
-    conjuntoPreseleccionado ?? (conjuntos.length === 1 ? conjuntos[0].id_conjunto_residencial : "")
+    conjuntoPreseleccionado ?? (conjuntos.length === 1 ? conjuntos[0].id_conjunto_residencial : ""),
   );
   const [nivel, setNivel] = useState<NivelDesempeno | null>(null);
   const [temas, setTemas] = useState<string[]>([]);
@@ -166,7 +170,7 @@ export function AuditoriaConjuntoForm({
           descripcion: descripcion.trim() || undefined,
           evidencias: fotos.map((foto) => foto.archivo),
         },
-        setProgreso
+        setProgreso,
       );
       onSuccess(auditoria);
     } catch (err: any) {
@@ -179,7 +183,7 @@ export function AuditoriaConjuntoForm({
       setError(
         esTimeout
           ? t("dashboards.reciclador.auditoria.errorTimeout")
-          : err.message || t("dashboards.reciclador.auditoria.errorDefault")
+          : err.message || t("dashboards.reciclador.auditoria.errorDefault"),
       );
     } finally {
       setEnviando(false);
@@ -188,7 +192,12 @@ export function AuditoriaConjuntoForm({
   };
 
   return (
-    <Modal onClose={onClose} wide closeOnBackdrop={false} aria-label={t("dashboards.reciclador.auditoria.modalTitle")}>
+    <Modal
+      onClose={onClose}
+      wide
+      closeOnBackdrop={false}
+      aria-label={t("dashboards.reciclador.auditoria.modalTitle")}
+    >
       {/* ¿Qué? Franja de color arriba del modal que toma el color del nivel elegido.
           ¿Para qué? Confirmar de un vistazo qué nivel quedó marcado, sin pintar todo el modal
                     (el resto del formulario necesita su propio contraste, sobre todo en modo oscuro).
@@ -211,7 +220,10 @@ export function AuditoriaConjuntoForm({
                un conjunto asignado, aunque ya se supiera la respuesta. */}
         {!conjuntoPreseleccionado && conjuntos.length > 1 && (
           <div className="mb-4">
-            <label htmlFor="auditoria-conjunto" className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+            <label
+              htmlFor="auditoria-conjunto"
+              className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400"
+            >
               {t("dashboards.reciclador.auditoria.conjuntoLabel")}
             </label>
             <select
@@ -245,7 +257,11 @@ export function AuditoriaConjuntoForm({
                  radio de un formulario), pero antes el "elegido" solo se
                  distinguía por una clase CSS — invisible para quien usa un
                  lector de pantalla. */}
-          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t("dashboards.reciclador.auditoria.nivelLabel")}>
+          <div
+            className="grid grid-cols-3 gap-2"
+            role="radiogroup"
+            aria-label={t("dashboards.reciclador.auditoria.nivelLabel")}
+          >
             {ORDEN_NIVELES_SELECCIONABLES.map((n) => {
               const { icon: Icon, claseBadge, claseSeleccionado } = NIVELES_DESEMPENO[n];
               const seleccionado = nivel === n;
@@ -257,7 +273,9 @@ export function AuditoriaConjuntoForm({
                   aria-checked={seleccionado}
                   onClick={() => setNivel(n)}
                   className={`flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 px-2 py-4 text-sm font-semibold transition-all ${
-                    seleccionado ? claseSeleccionado : `border-transparent opacity-70 hover:opacity-100 ${claseBadge}`
+                    seleccionado
+                      ? claseSeleccionado
+                      : `border-transparent opacity-70 hover:opacity-100 ${claseBadge}`
                   }`}
                 >
                   {/* ¿Qué? Carita grande. Sin elegir se redibuja al pasar el mouse o enfocar (icon-draw);
@@ -289,7 +307,10 @@ export function AuditoriaConjuntoForm({
         </div>
 
         <div className="mb-4">
-          <label htmlFor="auditoria-tema" className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+          <label
+            htmlFor="auditoria-tema"
+            className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400"
+          >
             {t("dashboards.reciclador.auditoria.temaLabel")}
           </label>
           <select
@@ -308,7 +329,10 @@ export function AuditoriaConjuntoForm({
         </div>
 
         <div className="mb-4">
-          <label htmlFor="auditoria-descripcion" className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+          <label
+            htmlFor="auditoria-descripcion"
+            className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400"
+          >
             {t("dashboards.reciclador.auditoria.descripcionLabel")}
           </label>
           <textarea
@@ -336,8 +360,15 @@ export function AuditoriaConjuntoForm({
           {fotos.length > 0 && (
             <div className="mb-2 flex flex-wrap gap-2">
               {fotos.map((foto, i) => (
-                <div key={foto.url} className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-gray-200 dark:border-night-line">
-                  <img src={foto.url} alt={foto.archivo.name} className="h-full w-full object-cover" />
+                <div
+                  key={foto.url}
+                  className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-gray-200 dark:border-night-line"
+                >
+                  <img
+                    src={foto.url}
+                    alt={foto.archivo.name}
+                    className="h-full w-full object-cover"
+                  />
                   <button
                     type="button"
                     onClick={() => quitarFoto(i)}
@@ -354,7 +385,11 @@ export function AuditoriaConjuntoForm({
 
           {fotos.length < MAXIMO_FOTOS ? (
             <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-edge px-4 py-3 text-sm text-gray-600 transition-colors hover:border-accent-400 dark:border-night-edge dark:text-gray-300">
-              {fotos.length === 0 ? <Camera className="icon-md shrink-0" /> : <Plus className="icon-md shrink-0" />}
+              {fotos.length === 0 ? (
+                <Camera className="icon-md shrink-0" />
+              ) : (
+                <Plus className="icon-md shrink-0" />
+              )}
               {fotos.length === 0
                 ? t("dashboards.reciclador.auditoria.evidenciaHint")
                 : t("dashboards.reciclador.auditoria.evidenciaAgregarOtra")}
@@ -396,7 +431,10 @@ export function AuditoriaConjuntoForm({
             ¿Impacto? Solo se ve mientras se envía. */}
         {enviando && (
           <div className="mb-4">
-            <ProgressBar value={progreso} label={t("dashboards.reciclador.auditoria.uploadingPhotos")} />
+            <ProgressBar
+              value={progreso}
+              label={t("dashboards.reciclador.auditoria.uploadingPhotos")}
+            />
           </div>
         )}
 
@@ -404,7 +442,13 @@ export function AuditoriaConjuntoForm({
           <Button variant="secondary" fullWidth type="button" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" fullWidth type="button" onClick={intentarEnviar} disabled={enviando || formularioIncompleto}>
+          <Button
+            variant="primary"
+            fullWidth
+            type="button"
+            onClick={intentarEnviar}
+            disabled={enviando || formularioIncompleto}
+          >
             {enviando && <Spinner size="sm" tone="current" />}
             {enviando
               ? // ¿Qué? Antes solo decía "Enviando..." sin ningún número.
@@ -437,7 +481,9 @@ export function AuditoriaConjuntoForm({
           description={t("dashboards.reciclador.auditoria.confirmSubmit.description", {
             tema: NOMBRE_SIMPLE_CATEGORIA[tema] ?? tema,
             nivel: t(`dashboards.reciclador.auditoria.niveles.${nivel.toLowerCase()}`),
-            conjunto: conjuntos.find((c) => c.id_conjunto_residencial === idConjunto)?.nombre_conjunto ?? "",
+            conjunto:
+              conjuntos.find((c) => c.id_conjunto_residencial === idConjunto)?.nombre_conjunto ??
+              "",
           })}
           confirmLabel={t("dashboards.reciclador.auditoria.confirmSubmit.confirm")}
           onConfirm={enviar}

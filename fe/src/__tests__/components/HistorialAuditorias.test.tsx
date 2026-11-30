@@ -33,7 +33,9 @@ const auditoria = (n: number, idConjunto = "c1", nombre = "Los Alpes"): Auditori
 // ¿Qué? Un servidor de mentira con `total` auditorías numeradas de la más reciente (1) a la más vieja.
 function servidorCon(total: number) {
   return vi.fn((limit: number, offset: number): Promise<PaginaAuditorias> => {
-    const items = Array.from({ length: Math.max(0, Math.min(limit, total - offset)) }, (_, i) => auditoria(offset + i + 1));
+    const items = Array.from({ length: Math.max(0, Math.min(limit, total - offset)) }, (_, i) =>
+      auditoria(offset + i + 1),
+    );
     return Promise.resolve({ items, total });
   });
 }
@@ -97,12 +99,17 @@ describe("HistorialAuditorias", () => {
 
   it("escribe el nombre del conjunto solo si la página tiene varios, o siempre si se pide", async () => {
     const dosConjuntos = () =>
-      Promise.resolve({ items: [auditoria(1, "c1", "Los Alpes"), auditoria(2, "c2", "Capellanía")], total: 2 });
+      Promise.resolve({
+        items: [auditoria(1, "c1", "Los Alpes"), auditoria(2, "c2", "Capellanía")],
+        total: 2,
+      });
     const { unmount } = renderWithProviders(<HistorialAuditorias cargar={dosConjuntos} />);
     expect(await screen.findByText("Los Alpes — Tema 1")).toBeInTheDocument();
     unmount();
 
-    const { unmount: unmount2 } = renderWithProviders(<HistorialAuditorias cargar={servidorCon(2)} />);
+    const { unmount: unmount2 } = renderWithProviders(
+      <HistorialAuditorias cargar={servidorCon(2)} />,
+    );
     expect(await screen.findByText("Tema 1")).toBeInTheDocument();
     unmount2();
 

@@ -8,7 +8,8 @@ import { organizarComunicados, MAXIMO_URGENTES_FIJADOS } from "@/lib/organizarCo
 import type { Comunicado, TipoComunicado } from "@/lib/comunicadosApi";
 
 const AHORA = new Date("2026-10-30T12:00:00Z");
-const haceDias = (dias: number) => new Date(AHORA.getTime() - dias * 24 * 60 * 60 * 1000).toISOString();
+const haceDias = (dias: number) =>
+  new Date(AHORA.getTime() - dias * 24 * 60 * 60 * 1000).toISOString();
 
 function comunicado(id: string, tipo: TipoComunicado, dias: number): Comunicado {
   return {
@@ -31,7 +32,7 @@ describe("organizarComunicados", () => {
     const r = organizarComunicados(
       [comunicado("info", "INFORMATIVO", 1), comunicado("urgente", "URGENTE", 5)],
       null,
-      AHORA
+      AHORA,
     );
     expect(r.fijados.map((c) => c.id_comunicado)).toEqual(["urgente"]);
     expect(r.estaSemana.map((c) => c.id_comunicado)).toEqual(["info"]);
@@ -47,16 +48,24 @@ describe("organizarComunicados", () => {
 
   it("separa 'esta semana' (últimos 7 días) de 'anteriores' y ordena del más nuevo al más viejo", () => {
     const r = organizarComunicados(
-      [comunicado("viejo", "RECICLAJE", 20), comunicado("nuevo", "RECICLAJE", 1), comunicado("medio", "RECICLAJE", 6)],
+      [
+        comunicado("viejo", "RECICLAJE", 20),
+        comunicado("nuevo", "RECICLAJE", 1),
+        comunicado("medio", "RECICLAJE", 6),
+      ],
       null,
-      AHORA
+      AHORA,
     );
     expect(r.estaSemana.map((c) => c.id_comunicado)).toEqual(["nuevo", "medio"]);
     expect(r.anteriores.map((c) => c.id_comunicado)).toEqual(["viejo"]);
   });
 
   it("el filtro por tipo se aplica a todo, también a los urgentes fijados", () => {
-    const todos = [comunicado("u", "URGENTE", 1), comunicado("r", "RECICLAJE", 2), comunicado("m", "MANTENIMIENTO", 3)];
+    const todos = [
+      comunicado("u", "URGENTE", 1),
+      comunicado("r", "RECICLAJE", 2),
+      comunicado("m", "MANTENIMIENTO", 3),
+    ];
 
     const reciclaje = organizarComunicados(todos, "RECICLAJE", AHORA);
     expect(reciclaje.fijados).toEqual([]);

@@ -49,7 +49,8 @@ export function ContactoModalPage() {
       if (!motivo) return "";
       if (motivo === "requerido") return t("contactoModal.validation.nameRequired");
       if (motivo === "formato") return t("auth.register.validation.nameFormat");
-      if (motivo === "largo") return t("auth.register.validation.firstNameMax", { max: NOMBRE_MAX_LENGTH });
+      if (motivo === "largo")
+        return t("auth.register.validation.firstNameMax", { max: NOMBRE_MAX_LENGTH });
       return t("auth.register.validation.firstNameMin");
     }
     if (campo === "email") {
@@ -81,9 +82,7 @@ export function ContactoModalPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const errores = Object.fromEntries(
-      CAMPOS.map((campo) => [campo, errorDe(campo) || undefined]),
-    );
+    const errores = Object.fromEntries(CAMPOS.map((campo) => [campo, errorDe(campo) || undefined]));
     setFieldErrors(errores);
     if (!formularioValido) return;
 
@@ -166,7 +165,10 @@ export function ContactoModalPage() {
               />
 
               <div className="space-y-1.5">
-                <label htmlFor="message" className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                <label
+                  htmlFor="message"
+                  className="block text-sm font-semibold text-gray-700 dark:text-gray-300"
+                >
                   {t("contactoModal.message.label")}
                 </label>
                 <textarea
@@ -178,21 +180,32 @@ export function ContactoModalPage() {
                   onBlur={() => validarCampo("message")}
                   maxLength={CONTACTO_MENSAJE_MAX_LENGTH}
                   aria-invalid={!!fieldErrors.message}
-                  aria-describedby={fieldErrors.message ? "message-error message-count" : "message-count"}
+                  aria-describedby={
+                    fieldErrors.message ? "message-error message-count" : "message-count"
+                  }
                   placeholder={t("contactoModal.message.placeholder")}
                   className={`focus-ring block w-full rounded-lg border bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 transition-colors hover:border-accent-400 focus:border-accent-500 focus:ring-4 /10 dark:bg-night-field dark:text-white dark:placeholder:text-gray-500 dark:hover:border-accent-500 ${
- fieldErrors.message ? "border-red-500 dark:border-red-500" : "border-edge dark:border-night-edge"
- }`}
+                    fieldErrors.message
+                      ? "border-red-500 dark:border-red-500"
+                      : "border-edge dark:border-night-edge"
+                  }`}
                 />
                 <div className="flex items-start justify-between gap-2">
                   {fieldErrors.message ? (
-                    <p id="message-error" className="animate-fade-in text-sm text-red-600 dark:text-red-300" role="alert">
+                    <p
+                      id="message-error"
+                      className="animate-fade-in text-sm text-red-600 dark:text-red-300"
+                      role="alert"
+                    >
                       {fieldErrors.message}
                     </p>
                   ) : (
                     <span />
                   )}
-                  <p id="message-count" className="shrink-0 text-xs text-gray-500 dark:text-gray-400">
+                  <p
+                    id="message-count"
+                    className="shrink-0 text-xs text-gray-500 dark:text-gray-400"
+                  >
                     {t("contactoModal.charCount", {
                       actual: formData.message.length,
                       max: CONTACTO_MENSAJE_MAX_LENGTH,
@@ -201,7 +214,12 @@ export function ContactoModalPage() {
                 </div>
               </div>
 
-              <Button type="submit" fullWidth isLoading={status === "loading"} disabled={!formularioValido}>
+              <Button
+                type="submit"
+                fullWidth
+                isLoading={status === "loading"}
+                disabled={!formularioValido}
+              >
                 <span className="flex items-center gap-2">
                   {formularioValido ? t("contactoModal.submit") : t("contactoModal.incomplete")}
                   <Send className="icon-md" />

@@ -43,7 +43,12 @@ describe("ProgressBar", () => {
 describe("Spinner", () => {
   it("por defecto usa el verde de marca", () => {
     const { container } = render(<Spinner />);
-    expect(container.querySelector("svg")).toHaveClass("animate-spin", "text-accent-600", "h-4", "w-4");
+    expect(container.querySelector("svg")).toHaveClass(
+      "animate-spin",
+      "text-accent-600",
+      "h-4",
+      "w-4",
+    );
   });
 
   it("con tone='current' hereda el color del texto (botones de relleno)", () => {

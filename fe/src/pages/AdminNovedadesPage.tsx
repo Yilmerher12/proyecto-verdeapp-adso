@@ -104,7 +104,9 @@ function diasParaExpirar(item: Novedad): number | null {
 //       (nunca un <select> con miles de opciones: se pide solo lo escrito).
 const fetchConjuntos = (query: string): Promise<ConjuntoOption[]> =>
   axios
-    .get(`${API_BASE_URL}/api/v1/geography/conjuntos/todos`, { params: { search: query || undefined, limit: 20 } })
+    .get(`${API_BASE_URL}/api/v1/geography/conjuntos/todos`, {
+      params: { search: query || undefined, limit: 20 },
+    })
     .then((res) => res.data);
 
 /**
@@ -225,7 +227,8 @@ export function AdminNovedadesPage() {
   //       cuenta como incompleto — solo al crear: al editar, los conjuntos
   //       ya no cambian.
   const formularioIncompleto =
-    !form.texto.trim() || (!editando && form.modoConjunto === "elegir" && form.conjuntos.length === 0);
+    !form.texto.trim() ||
+    (!editando && form.modoConjunto === "elegir" && form.conjuntos.length === 0);
 
   // ¿Qué? Issue #357: misma regla que be/app/utils/enlaces.py — el video
   //       solo puede ser de YouTube por https://.
@@ -233,7 +236,10 @@ export function AdminNovedadesPage() {
   //           genérico en vez del error pegado al campo del video.
   const validarVideo = (): string => {
     const valor = form.url_video.trim();
-    const mensaje = valor && !REGEX_VIDEO_YOUTUBE.test(valor) ? t("novedades.admin.validation.videoNotYoutube") : "";
+    const mensaje =
+      valor && !REGEX_VIDEO_YOUTUBE.test(valor)
+        ? t("novedades.admin.validation.videoNotYoutube")
+        : "";
     setErrorVideo(mensaje);
     return mensaje;
   };
@@ -285,7 +291,10 @@ export function AdminNovedadesPage() {
           texto: form.texto.trim(),
           url_adjunto: form.url_adjunto.trim() || null,
           url_video: form.url_video.trim() || null,
-          conjuntos: form.modoConjunto === "elegir" ? form.conjuntos.map((c) => c.id_conjunto_residencial) : [],
+          conjuntos:
+            form.modoConjunto === "elegir"
+              ? form.conjuntos.map((c) => c.id_conjunto_residencial)
+              : [],
           fecha_expiracion: fechaExpiracion,
         });
       }
@@ -332,8 +341,12 @@ export function AdminNovedadesPage() {
             <Newspaper className="icon-lg" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t("novedades.admin.title")}</h1>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t("novedades.admin.subtitle")}</p>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              {t("novedades.admin.title")}
+            </h1>
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+              {t("novedades.admin.subtitle")}
+            </p>
           </div>
         </div>
         <Button variant="primary" onClick={abrirCrear}>
@@ -348,74 +361,86 @@ export function AdminNovedadesPage() {
 
       {/* Issue #596: la lista ya no se recoge (el "Recoger/Desplegar" no aportaba nada), solo lleva su título. */}
       <div className="bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line shadow-sm overflow-hidden">
-        <h2 className="px-5 py-4 text-lg font-bold text-gray-900 dark:text-white">{t("novedades.admin.listBar")}</h2>
+        <h2 className="px-5 py-4 text-lg font-bold text-gray-900 dark:text-white">
+          {t("novedades.admin.listBar")}
+        </h2>
 
-          <div id="novedades-lista-cuerpo" className="space-y-4 border-t border-gray-100 p-5 dark:border-night-line">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap gap-2">
-                {/* ¿Qué? "Todas" ya es "sin filtro"; un chip "Todos" (alcance TODOS)
+        <div
+          id="novedades-lista-cuerpo"
+          className="space-y-4 border-t border-gray-100 p-5 dark:border-night-line"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {/* ¿Qué? "Todas" ya es "sin filtro"; un chip "Todos" (alcance TODOS)
                     al lado se leía como lo mismo — por eso el alcance TODOS no
                     es un chip de filtro. */}
-                {(["", ...ALCANCES.filter((a) => a !== "TODOS")] as const).map((a) => (
-                  <button
-                    key={a || "todas"}
-                    type="button"
-                    onClick={() => cambiarAlcanceFiltro(a)}
-                    aria-pressed={alcanceFiltro === a}
-                    className={`touch-target-h cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
-                      alcanceFiltro === a
-                        ? "border-accent-600 bg-accent-50 text-accent-700 dark:bg-accent-300/10 dark:text-accent-400"
-                        : "border-gray-200 bg-white text-gray-500 hover:bg-gray-50 dark:border-night-line dark:bg-night-panel dark:text-gray-400"
-                    }`}
-                  >
-                    {a === "" ? t("novedades.admin.filters.all") : t(`novedades.alcances.${a}`)}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span id="novedades-ver-archivadas" className="text-xs font-semibold text-gray-500 dark:text-gray-400">
-                  {t("novedades.admin.filters.showArchived")}
-                </span>
+              {(["", ...ALCANCES.filter((a) => a !== "TODOS")] as const).map((a) => (
                 <button
+                  key={a || "todas"}
                   type="button"
-                  role="switch"
-                  aria-checked={verArchivadas}
-                  aria-labelledby="novedades-ver-archivadas"
-                  onClick={cambiarVerArchivadas}
-                  className={`touch-area relative inline-flex h-5 w-9 cursor-pointer items-center rounded-full transition-colors ${
-                    verArchivadas ? "bg-accent-600" : "bg-gray-300 dark:bg-night-hover"
+                  onClick={() => cambiarAlcanceFiltro(a)}
+                  aria-pressed={alcanceFiltro === a}
+                  className={`touch-target-h cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                    alcanceFiltro === a
+                      ? "border-accent-600 bg-accent-50 text-accent-700 dark:bg-accent-300/10 dark:text-accent-400"
+                      : "border-gray-200 bg-white text-gray-500 hover:bg-gray-50 dark:border-night-line dark:bg-night-panel dark:text-gray-400"
                   }`}
                 >
-                  <span
-                    className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
-                      verArchivadas ? "translate-x-[1.125rem]" : "translate-x-0.5"
-                    }`}
-                  />
+                  {a === "" ? t("novedades.admin.filters.all") : t(`novedades.alcances.${a}`)}
                 </button>
-              </div>
+              ))}
             </div>
 
-            <div className="relative">
-              <Search className="icon-sm absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
-              <input
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                placeholder={t("novedades.admin.filters.searchPlaceholder")}
-                aria-label={t("novedades.admin.filters.searchPlaceholder")}
-                maxLength={100}
-                className="focus-ring touch-target-h w-full rounded-lg border border-edge bg-white py-2 pl-8 pr-3 text-xs text-gray-700 dark:border-night-edge dark:bg-night-panel dark:text-gray-200"
-              />
+            <div className="flex items-center gap-2">
+              <span
+                id="novedades-ver-archivadas"
+                className="text-xs font-semibold text-gray-500 dark:text-gray-400"
+              >
+                {t("novedades.admin.filters.showArchived")}
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={verArchivadas}
+                aria-labelledby="novedades-ver-archivadas"
+                onClick={cambiarVerArchivadas}
+                className={`touch-area relative inline-flex h-5 w-9 cursor-pointer items-center rounded-full transition-colors ${
+                  verArchivadas ? "bg-accent-600" : "bg-gray-300 dark:bg-night-hover"
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                    verArchivadas ? "translate-x-[1.125rem]" : "translate-x-0.5"
+                  }`}
+                />
+              </button>
             </div>
+          </div>
 
-            {/* ¿Qué? Issue #615: antes el aviso "Cargando…" salía ARRIBA de las novedades viejas (las dos cosas
+          <div className="relative">
+            <Search className="icon-sm absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
+            <input
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              placeholder={t("novedades.admin.filters.searchPlaceholder")}
+              aria-label={t("novedades.admin.filters.searchPlaceholder")}
+              maxLength={100}
+              className="focus-ring touch-target-h w-full rounded-lg border border-edge bg-white py-2 pl-8 pr-3 text-xs text-gray-700 dark:border-night-edge dark:bg-night-panel dark:text-gray-200"
+            />
+          </div>
+
+          {/* ¿Qué? Issue #615: antes el aviso "Cargando…" salía ARRIBA de las novedades viejas (las dos cosas
                       a la vez). Ahora la lista se atenúa con una barra de progreso al recargar y solo la
                       primera carga muestra el "Cargando…" completo. */}
-            <ContenidoRecargable cargando={cargando} mensaje={t("common.loading")} cantidad={8}>
+          <ContenidoRecargable cargando={cargando} mensaje={t("common.loading")} cantidad={8}>
             {novedades.length === 0 && (
               <EmptyState
                 icon={Newspaper}
-                message={hayFiltros ? t("novedades.admin.filters.noResults") : t("novedades.admin.emptyState")}
+                message={
+                  hayFiltros
+                    ? t("novedades.admin.filters.noResults")
+                    : t("novedades.admin.emptyState")
+                }
               />
             )}
 
@@ -426,7 +451,9 @@ export function AdminNovedadesPage() {
                   <div
                     key={item.id_novedad}
                     className={`rounded-2xl border bg-white p-4 dark:bg-night-panel ${
-                      item.archivada ? "border-gray-100 opacity-60 dark:border-night-line" : "border-gray-100 dark:border-night-line"
+                      item.archivada
+                        ? "border-gray-100 opacity-60 dark:border-night-line"
+                        : "border-gray-100 dark:border-night-line"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -436,7 +463,9 @@ export function AdminNovedadesPage() {
                             {t(`novedades.alcances.${item.alcance}`)}
                           </span>
                           <span
-                            title={item.conjuntos.map((c) => c.nombre_conjunto).join(", ") || undefined}
+                            title={
+                              item.conjuntos.map((c) => c.nombre_conjunto).join(", ") || undefined
+                            }
                             className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300"
                           >
                             {etiquetaDestino(item)}
@@ -452,10 +481,15 @@ export function AdminNovedadesPage() {
                             </span>
                           )}
                           {item.editado && (
-                            <span className="text-xs italic text-gray-500 dark:text-gray-400">{t("comunicados.editedBadge")}</span>
+                            <span className="text-xs italic text-gray-500 dark:text-gray-400">
+                              {t("comunicados.editedBadge")}
+                            </span>
                           )}
                         </div>
-                        <TextoRecortable texto={item.texto} className="mt-2 text-sm text-gray-800 dark:text-gray-200 whitespace-pre-line" />
+                        <TextoRecortable
+                          texto={item.texto}
+                          className="mt-2 text-sm text-gray-800 dark:text-gray-200 whitespace-pre-line"
+                        />
                         {item.conjuntos.length > 1 && (
                           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                             {item.conjuntos.map((c) => c.nombre_conjunto).join(" · ")}
@@ -488,11 +522,15 @@ export function AdminNovedadesPage() {
                         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-gray-100 pt-2 text-xs text-gray-500 dark:border-night-line dark:text-gray-400">
                           <span className="inline-flex items-center gap-1.5">
                             <Clock className="icon-sm" />
-                            {t("novedades.admin.creadoEl", { fecha: formatearFechaCreacion(item.created_at) })}
+                            {t("novedades.admin.creadoEl", {
+                              fecha: formatearFechaCreacion(item.created_at),
+                            })}
                           </span>
                           <span className="inline-flex items-center gap-1.5">
                             <CalendarClock className="icon-sm" />
-                            {t("novedades.admin.expiraEl", { fecha: formatearFechaUTC(item.fecha_expiracion) })}
+                            {t("novedades.admin.expiraEl", {
+                              fecha: formatearFechaUTC(item.fecha_expiracion),
+                            })}
                           </span>
                         </div>
                       </div>
@@ -501,16 +539,24 @@ export function AdminNovedadesPage() {
                           <button
                             onClick={() => abrirEditar(item)}
                             className="touch-target flex cursor-pointer items-center justify-center rounded-lg border border-gray-200 p-2 text-gray-600 transition-colors hover:bg-gray-50 dark:border-night-line dark:text-gray-300 dark:hover:bg-night-hover"
-                            aria-label={t("novedades.admin.editAria", { resumen: resumirTexto(item.texto) })}
-                            title={t("novedades.admin.editAria", { resumen: resumirTexto(item.texto) })}
+                            aria-label={t("novedades.admin.editAria", {
+                              resumen: resumirTexto(item.texto),
+                            })}
+                            title={t("novedades.admin.editAria", {
+                              resumen: resumirTexto(item.texto),
+                            })}
                           >
                             <Pencil className="icon-md" />
                           </button>
                           <button
                             onClick={() => setAArchivar(item)}
                             className="touch-target flex cursor-pointer items-center justify-center rounded-lg border border-gray-200 p-2 text-amber-600 transition-colors hover:bg-amber-50 dark:border-night-line dark:hover:bg-amber-400/15"
-                            aria-label={t("novedades.admin.archiveAria", { resumen: resumirTexto(item.texto) })}
-                            title={t("novedades.admin.archiveAria", { resumen: resumirTexto(item.texto) })}
+                            aria-label={t("novedades.admin.archiveAria", {
+                              resumen: resumirTexto(item.texto),
+                            })}
+                            title={t("novedades.admin.archiveAria", {
+                              resumen: resumirTexto(item.texto),
+                            })}
                           >
                             <Archive className="icon-md" />
                           </button>
@@ -521,8 +567,8 @@ export function AdminNovedadesPage() {
                 );
               })}
             </div>
-            </ContenidoRecargable>
-          </div>
+          </ContenidoRecargable>
+        </div>
 
         {total > 0 && (
           <div className="border-t border-gray-100 dark:border-night-line">
@@ -553,7 +599,9 @@ export function AdminNovedadesPage() {
               {editando ? t("novedades.admin.editTitle") : t("novedades.admin.newButton")}
             </h2>
 
-            {errorMsg && <Alert type="error" message={errorMsg} onClose={() => setErrorMsg(null)} />}
+            {errorMsg && (
+              <Alert type="error" message={errorMsg} onClose={() => setErrorMsg(null)} />
+            )}
 
             {!editando ? (
               <div>
@@ -563,10 +611,17 @@ export function AdminNovedadesPage() {
                     botón comunica cuál está elegido (antes solo con una
                     clase CSS; mismo patrón corregido en
                     AdminConjuntoComunicadosPage.tsx). */}
-                <span id="novedad-alcance-label" className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+                <span
+                  id="novedad-alcance-label"
+                  className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5"
+                >
                   {t("novedades.admin.fields.alcance")} <span className="text-red-500">*</span>
                 </span>
-                <div role="radiogroup" aria-labelledby="novedad-alcance-label" className="grid grid-cols-2 gap-2">
+                <div
+                  role="radiogroup"
+                  aria-labelledby="novedad-alcance-label"
+                  className="grid grid-cols-2 gap-2"
+                >
                   {ALCANCES.map((a) => (
                     <button
                       key={a}
@@ -597,17 +652,26 @@ export function AdminNovedadesPage() {
                     ? t("novedades.admin.destino.allConjuntos")
                     : editando.conjuntos.map((c) => c.nombre_conjunto).join(", ")}
                 </p>
-                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t("novedades.admin.alcanceNoEditable")}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">{t("novedades.admin.conjunto.notEditable")}</p>
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  {t("novedades.admin.alcanceNoEditable")}
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  {t("novedades.admin.conjunto.notEditable")}
+                </p>
               </div>
             )}
 
             {!editando && (
               <div className="space-y-3 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 dark:border-indigo-400/30 dark:bg-indigo-400/10">
                 <div className="flex items-center justify-between gap-2">
-                  <span id="novedad-conjunto-label" className="text-xs font-bold text-indigo-900 dark:text-indigo-200">
+                  <span
+                    id="novedad-conjunto-label"
+                    className="text-xs font-bold text-indigo-900 dark:text-indigo-200"
+                  >
                     {t("novedades.admin.conjunto.label")} <span className="text-red-500">*</span>{" "}
-                    <span className="font-medium text-gray-500 dark:text-gray-400">— {t("novedades.admin.conjunto.question")}</span>
+                    <span className="font-medium text-gray-500 dark:text-gray-400">
+                      — {t("novedades.admin.conjunto.question")}
+                    </span>
                   </span>
                   {form.modoConjunto === "elegir" && form.conjuntos.length > 0 && (
                     <span className="shrink-0 text-[0.6875rem] font-bold text-indigo-700 dark:text-indigo-300">
@@ -616,7 +680,11 @@ export function AdminNovedadesPage() {
                   )}
                 </div>
 
-                <div role="radiogroup" aria-labelledby="novedad-conjunto-label" className="grid grid-cols-2 gap-2">
+                <div
+                  role="radiogroup"
+                  aria-labelledby="novedad-conjunto-label"
+                  className="grid grid-cols-2 gap-2"
+                >
                   {(["elegir", "todos"] as const).map((modo) => (
                     <button
                       key={modo}
@@ -630,7 +698,9 @@ export function AdminNovedadesPage() {
                           : "border-gray-200 bg-white text-gray-500 hover:border-indigo-300 dark:border-night-line dark:bg-night-panel dark:text-gray-400"
                       }`}
                     >
-                      {modo === "elegir" ? t("novedades.admin.conjunto.pick") : t("novedades.admin.conjunto.all")}
+                      {modo === "elegir"
+                        ? t("novedades.admin.conjunto.pick")
+                        : t("novedades.admin.conjunto.all")}
                     </button>
                   ))}
                 </div>
@@ -647,24 +717,35 @@ export function AdminNovedadesPage() {
                       emptyLabel={t("novedades.admin.conjunto.noResults")}
                     />
                     {form.conjuntos.length === 0 && (
-                      <p role="status" className="text-xs font-semibold text-amber-700 dark:text-amber-200">
+                      <p
+                        role="status"
+                        className="text-xs font-semibold text-amber-700 dark:text-amber-200"
+                      >
                         {t("novedades.admin.conjunto.pickAtLeastOne")}
                       </p>
                     )}
                   </div>
                 ) : (
-                  <div role="status" className="flex gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold leading-snug text-amber-800 dark:border-amber-300/30 dark:bg-amber-400/10 dark:text-amber-200">
+                  <div
+                    role="status"
+                    className="flex gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold leading-snug text-amber-800 dark:border-amber-300/30 dark:bg-amber-400/10 dark:text-amber-200"
+                  >
                     <TriangleAlert className="icon-sm mt-px shrink-0 icon-appear icon-shake" />
                     {t("novedades.admin.conjunto.massWarning")}
                   </div>
                 )}
 
-                <p className="text-xs text-gray-500 dark:text-gray-400">{t("novedades.admin.conjunto.example")}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  {t("novedades.admin.conjunto.example")}
+                </p>
               </div>
             )}
 
             <div>
-              <label htmlFor="novedad-texto" className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+              <label
+                htmlFor="novedad-texto"
+                className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5"
+              >
                 {t("novedades.admin.fields.texto")} <span className="text-red-500">*</span>
               </label>
               <textarea
@@ -676,11 +757,18 @@ export function AdminNovedadesPage() {
                 rows={5}
                 className="focus-ring w-full rounded-lg border border-edge bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:border-accent-500 dark:border-night-edge dark:bg-night-field dark:text-white"
               />
-              <ContadorCaracteres id="novedad-texto-contador" actual={form.texto.length} max={NOVEDAD_TEXTO_MAX_LENGTH} />
+              <ContadorCaracteres
+                id="novedad-texto-contador"
+                actual={form.texto.length}
+                max={NOVEDAD_TEXTO_MAX_LENGTH}
+              />
             </div>
 
             <div>
-              <label htmlFor="novedad-fecha-expiracion" className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+              <label
+                htmlFor="novedad-fecha-expiracion"
+                className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5"
+              >
                 {t("novedades.admin.fields.fechaExpiracion")}
               </label>
               <input
@@ -692,7 +780,9 @@ export function AdminNovedadesPage() {
                 onChange={(e) => setForm({ ...form, fecha_expiracion: e.target.value })}
                 onBlur={validarFechaExpiracion}
                 aria-invalid={!!errorFechaExpiracion}
-                aria-describedby={errorFechaExpiracion ? "novedad-fecha-expiracion-error" : undefined}
+                aria-describedby={
+                  errorFechaExpiracion ? "novedad-fecha-expiracion-error" : undefined
+                }
                 className={`w-full rounded-lg border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 dark:bg-night-field dark:text-white ${
                   errorFechaExpiracion
                     ? "focus:outline-none focus:ring-1 border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-red-400"
@@ -701,11 +791,17 @@ export function AdminNovedadesPage() {
               />
               <FechaEnPalabras valor={form.fecha_expiracion} frase="novedades.admin.expiraEl" />
               {errorFechaExpiracion && (
-                <p id="novedad-fecha-expiracion-error" className="mt-1 text-sm text-red-600 dark:text-red-300" role="alert">
+                <p
+                  id="novedad-fecha-expiracion-error"
+                  className="mt-1 text-sm text-red-600 dark:text-red-300"
+                  role="alert"
+                >
                   {errorFechaExpiracion}
                 </p>
               )}
-              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t("novedades.admin.fields.fechaExpiracionHint")}</p>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                {t("novedades.admin.fields.fechaExpiracionHint")}
+              </p>
             </div>
 
             {/* "Más opciones": todo lo que no hace falta para un aviso rápido
@@ -720,16 +816,25 @@ export function AdminNovedadesPage() {
               >
                 <span className="text-xs font-bold text-gray-700 dark:text-gray-200">
                   {t("novedades.admin.moreOptions.title")}{" "}
-                  <span className="font-medium text-gray-500 dark:text-gray-400">— {t("novedades.admin.moreOptions.hint")}</span>
+                  <span className="font-medium text-gray-500 dark:text-gray-400">
+                    — {t("novedades.admin.moreOptions.hint")}
+                  </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-gray-500 dark:text-gray-400">
-                  {masOpciones ? t("novedades.admin.moreOptions.hide") : t("novedades.admin.moreOptions.show")}
-                  <ChevronDown className={`icon-sm transition-transform ${masOpciones ? "rotate-180" : ""}`} />
+                  {masOpciones
+                    ? t("novedades.admin.moreOptions.hide")
+                    : t("novedades.admin.moreOptions.show")}
+                  <ChevronDown
+                    className={`icon-sm transition-transform ${masOpciones ? "rotate-180" : ""}`}
+                  />
                 </span>
               </button>
 
               {masOpciones && (
-                <div id="novedad-mas-opciones" className="space-y-4 border-t border-gray-100 px-4 pb-4 pt-3 dark:border-night-line">
+                <div
+                  id="novedad-mas-opciones"
+                  className="space-y-4 border-t border-gray-100 px-4 pb-4 pt-3 dark:border-night-line"
+                >
                   <GuiaApoyoField
                     label={t("novedades.admin.fields.urlAdjunto")}
                     value={form.url_adjunto}
@@ -737,7 +842,10 @@ export function AdminNovedadesPage() {
                   />
 
                   <div>
-                    <label htmlFor="novedad-url-video" className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5">
+                    <label
+                      htmlFor="novedad-url-video"
+                      className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5"
+                    >
                       {t("novedades.admin.fields.urlVideo")}
                     </label>
                     <input
@@ -759,7 +867,11 @@ export function AdminNovedadesPage() {
                       }`}
                     />
                     {errorVideo && (
-                      <p id="novedad-url-video-error" className="mt-1 text-sm text-red-600 dark:text-red-300" role="alert">
+                      <p
+                        id="novedad-url-video-error"
+                        className="mt-1 text-sm text-red-600 dark:text-red-300"
+                        role="alert"
+                      >
                         {errorVideo}
                       </p>
                     )}
@@ -772,7 +884,12 @@ export function AdminNovedadesPage() {
               <Button variant="secondary" fullWidth onClick={cerrarFormulario}>
                 {t("common.cancel")}
               </Button>
-              <Button variant="primary" fullWidth onClick={guardar} disabled={guardando || formularioIncompleto}>
+              <Button
+                variant="primary"
+                fullWidth
+                onClick={guardar}
+                disabled={guardando || formularioIncompleto}
+              >
                 {guardando
                   ? t("common.saving")
                   : formularioIncompleto

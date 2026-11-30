@@ -69,7 +69,9 @@ export interface FiltrosPuntosAcopio {
 }
 
 // ¿Qué? Pide una página al servidor: la búsqueda y los filtros se aplican allá (issue #664).
-export async function listarPuntosAcopio(filtros: FiltrosPuntosAcopio): Promise<PaginaPuntosAcopio> {
+export async function listarPuntosAcopio(
+  filtros: FiltrosPuntosAcopio,
+): Promise<PaginaPuntosAcopio> {
   const { data } = await axios.get(API_BASE, {
     params: {
       q: filtros.q || undefined,
@@ -94,7 +96,7 @@ export async function crearPuntoAcopio(payload: PuntoAcopioPayload): Promise<Pun
 
 export async function editarPuntoAcopio(
   id: string,
-  payload: PuntoAcopioPayload
+  payload: PuntoAcopioPayload,
 ): Promise<PuntoAcopioAdmin> {
   const { data } = await axios.put(`${API_BASE}/${id}`, payload);
   return data;

@@ -52,13 +52,19 @@ export function MuroLeccion({
     >
       {encabezado && <div className="mb-5">{encabezado}</div>}
 
-      <Titulo className="text-2xl font-bold leading-snug text-gray-900 dark:text-white">{modulo.titulo_tema}</Titulo>
+      <Titulo className="text-2xl font-bold leading-snug text-gray-900 dark:text-white">
+        {modulo.titulo_tema}
+      </Titulo>
 
       {modulo.url_video ? (
         <YoutubeEmbed url={modulo.url_video} titulo={modulo.titulo_tema} />
       ) : (
         portada && (
-          <img src={portada} alt="" className="mt-4 aspect-video w-full rounded-xl border border-gray-100 object-cover dark:border-night-line" />
+          <img
+            src={portada}
+            alt=""
+            className="mt-4 aspect-video w-full rounded-xl border border-gray-100 object-cover dark:border-night-line"
+          />
         )
       )}
 
@@ -71,9 +77,18 @@ export function MuroLeccion({
       {secciones.map((seccion, i) => {
         const imagen = imagenPropiaSegura(seccion.imagen);
         return (
-          <section key={`${i}-${seccion.titulo ?? "sin-titulo"}`} className="mt-6 border-t border-gray-100 pt-6 dark:border-night-line">
-            {seccion.titulo && <h3 className="mb-2 text-base font-bold text-gray-900 dark:text-white">{seccion.titulo}</h3>}
-            {imagen && <img src={imagen} alt="" className="mb-3 h-48 w-full rounded-xl object-cover" />}
+          <section
+            key={`${i}-${seccion.titulo ?? "sin-titulo"}`}
+            className="mt-6 border-t border-gray-100 pt-6 dark:border-night-line"
+          >
+            {seccion.titulo && (
+              <h3 className="mb-2 text-base font-bold text-gray-900 dark:text-white">
+                {seccion.titulo}
+              </h3>
+            )}
+            {imagen && (
+              <img src={imagen} alt="" className="mb-3 h-48 w-full rounded-xl object-cover" />
+            )}
             <ReactMarkdown components={COMPONENTES_MARKDOWN}>{seccion.texto}</ReactMarkdown>
           </section>
         );
@@ -101,7 +116,11 @@ export function MuroLeccion({
           {fuente && (
             <div className="text-xs text-gray-500 dark:text-gray-400 [&_p]:text-xs [&_p]:text-gray-500 dark:[&_p]:text-gray-400">
               <span className="font-semibold">{fuente.titulo}: </span>
-              <ReactMarkdown components={{ ...COMPONENTES_MARKDOWN, p: (props) => <span {...props} /> }}>{fuente.texto}</ReactMarkdown>
+              <ReactMarkdown
+                components={{ ...COMPONENTES_MARKDOWN, p: (props) => <span {...props} /> }}
+              >
+                {fuente.texto}
+              </ReactMarkdown>
             </div>
           )}
         </footer>

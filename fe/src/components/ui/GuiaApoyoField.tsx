@@ -28,7 +28,13 @@ interface GuiaApoyoFieldProps {
 const TIPOS_PERMITIDOS = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 const TAMANO_MAXIMO_BYTES = 5 * 1024 * 1024;
 
-export function GuiaApoyoField({ label, value, onChange, errorEnlace, onBlurEnlace }: GuiaApoyoFieldProps) {
+export function GuiaApoyoField({
+  label,
+  value,
+  onChange,
+  errorEnlace,
+  onBlurEnlace,
+}: GuiaApoyoFieldProps) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const [subiendo, setSubiendo] = useState(false);
@@ -37,7 +43,7 @@ export function GuiaApoyoField({ label, value, onChange, errorEnlace, onBlurEnla
   // ¿Qué? Si ya hay un valor guardado, se infiere el modo desde su forma
   //       (un archivo subido por VerdeApp siempre empieza con /uploads/).
   const [modo, setModo] = useState<"archivo" | "link">(
-    value && !value.startsWith("/uploads/") ? "link" : "archivo"
+    value && !value.startsWith("/uploads/") ? "link" : "archivo",
   );
   // ¿Qué? Lo último que tuvo cada modo (el archivo subido y el link escrito), por separado.
   // ¿Para qué? Issue #616: antes, cambiar de modo borraba el valor, y también pulsar el modo que ya
@@ -69,7 +75,10 @@ export function GuiaApoyoField({ label, value, onChange, errorEnlace, onBlurEnla
     setSubiendo(true);
     setProgreso(undefined);
     try {
-      const url = await subirAdjunto(archivo, { permitirDocumentos: true, onProgress: setProgreso });
+      const url = await subirAdjunto(archivo, {
+        permitirDocumentos: true,
+        onProgress: setProgreso,
+      });
       guardar(url);
     } catch (err) {
       setError(motivoDelServidor(err) ?? t("guiaApoyo.errorSubida"));
@@ -97,7 +106,11 @@ export function GuiaApoyoField({ label, value, onChange, errorEnlace, onBlurEnla
           mismo patrón role="radiogroup" + role="radio" + aria-checked que
           ya usa el selector de nivel en AuditoriaConjuntoForm.tsx, en vez
           de comunicar cuál está elegido solo con una clase CSS. */}
-      <div className="mb-2 flex gap-1.5" role="radiogroup" aria-label={t("guiaApoyo.modeGroupAria")}>
+      <div
+        className="mb-2 flex gap-1.5"
+        role="radiogroup"
+        aria-label={t("guiaApoyo.modeGroupAria")}
+      >
         <button
           type="button"
           role="radio"
@@ -147,7 +160,11 @@ export function GuiaApoyoField({ label, value, onChange, errorEnlace, onBlurEnla
             }`}
           />
           {errorEnlace && (
-            <p id="guia-apoyo-enlace-error" className="mt-1 text-sm text-red-600 dark:text-red-300" role="alert">
+            <p
+              id="guia-apoyo-enlace-error"
+              className="mt-1 text-sm text-red-600 dark:text-red-300"
+              role="alert"
+            >
               {errorEnlace}
             </p>
           )}
@@ -190,7 +207,9 @@ export function GuiaApoyoField({ label, value, onChange, errorEnlace, onBlurEnla
           />
         </label>
       )}
-      {subiendo && <ProgressBar value={progreso} label={t("guiaApoyo.subiendo")} className="mt-2" />}
+      {subiendo && (
+        <ProgressBar value={progreso} label={t("guiaApoyo.subiendo")} className="mt-2" />
+      )}
       {error && <p className="mt-1 text-xs text-red-600 dark:text-red-300">{error}</p>}
     </div>
   );

@@ -34,10 +34,16 @@ export const COMPONENTES_MARKDOWN = {
     <p className="mt-2 text-sm text-gray-600 first:mt-0 dark:text-gray-300" {...props} />
   ),
   ul: (props: React.ComponentPropsWithoutRef<"ul">) => (
-    <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-600 dark:text-gray-300" {...props} />
+    <ul
+      className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-600 dark:text-gray-300"
+      {...props}
+    />
   ),
   ol: (props: React.ComponentPropsWithoutRef<"ol">) => (
-    <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-gray-600 dark:text-gray-300" {...props} />
+    <ol
+      className="mt-2 list-decimal space-y-1 pl-5 text-sm text-gray-600 dark:text-gray-300"
+      {...props}
+    />
   ),
   a: ({ href, children, ...props }: React.ComponentPropsWithoutRef<"a">) =>
     href && href.startsWith("/") && !href.startsWith("//") ? (

@@ -43,14 +43,27 @@ export function ResumenDesempeno({ desempeno, fechaUltima }: ResumenDesempenoPro
       <Tarjeta
         titulo={t("desempeno.resumen.bueno")}
         valor={porcentaje === null ? sinDato : `${porcentaje}%`}
-        detalle={porcentaje === null ? undefined : t("desempeno.resumen.buenoDetalle", { buenas, total: desempeno.total })}
+        detalle={
+          porcentaje === null
+            ? undefined
+            : t("desempeno.resumen.buenoDetalle", { buenas, total: desempeno.total })
+        }
       />
       <Tarjeta
         titulo={t("desempeno.resumen.temaReforzar")}
-        valor={reforzar ? reforzar.tema : desempeno.total === 0 ? sinDato : t("desempeno.resumen.sinTemaReforzar")}
+        valor={
+          reforzar
+            ? reforzar.tema
+            : desempeno.total === 0
+              ? sinDato
+              : t("desempeno.resumen.sinTemaReforzar")
+        }
         detalle={
           reforzar
-            ? t("desempeno.resumen.temaReforzarDetalle", { cantidad: regularOMalo(reforzar), total: totalTema(reforzar) })
+            ? t("desempeno.resumen.temaReforzarDetalle", {
+                cantidad: regularOMalo(reforzar),
+                total: totalTema(reforzar),
+              })
             : undefined
         }
       />

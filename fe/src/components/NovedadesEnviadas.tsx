@@ -271,7 +271,13 @@ export function NovedadEnviadaForm({ onEnviada }: { onEnviada: () => void }) {
       />
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="primary" ref={botonEnviar} type="button" onClick={enviar} disabled={enviando || faltaAlgo}>
+        <Button
+          variant="primary"
+          ref={botonEnviar}
+          type="button"
+          onClick={enviar}
+          disabled={enviando || faltaAlgo}
+        >
           <Send className="icon-sm" />
           {enviando ? t("novedadesEnviadas.sending") : t("novedadesEnviadas.send")}
         </Button>
@@ -311,10 +317,7 @@ export function MisNovedadesEnviadas({ version }: { version: number }) {
   }, [version, offset]);
 
   // ¿Qué? Los estados de carga, error y vacío van con margen propio porque ya no hay una tarjeta alrededor.
-  if (cargando)
-    return (
-      <Esqueleto mensaje={t("common.loading")} variante="filas" />
-    );
+  if (cargando) return <Esqueleto mensaje={t("common.loading")} variante="filas" />;
   if (error)
     return (
       <div className="p-5">
@@ -350,7 +353,10 @@ export function MisNovedadesEnviadas({ version }: { version: number }) {
                 {formatearFechaCreacion(n.created_at)}
               </span>
             </div>
-            <TextoRecortable texto={n.texto} className="mt-2 whitespace-pre-line text-sm text-gray-800 dark:text-gray-200" />
+            <TextoRecortable
+              texto={n.texto}
+              className="mt-2 whitespace-pre-line text-sm text-gray-800 dark:text-gray-200"
+            />
             {enlaceAdjuntoSeguro(n.url_imagen) && (
               <img
                 src={enlaceAdjuntoSeguro(n.url_imagen) ?? undefined}
@@ -365,7 +371,10 @@ export function MisNovedadesEnviadas({ version }: { version: number }) {
                     fecha: formatearFechaCreacion(n.respondida_at ?? n.created_at),
                   })}
                 </p>
-                <TextoRecortable texto={n.respuesta} className="mt-1 whitespace-pre-line text-sm text-gray-800 dark:text-gray-200" />
+                <TextoRecortable
+                  texto={n.respuesta}
+                  className="mt-1 whitespace-pre-line text-sm text-gray-800 dark:text-gray-200"
+                />
               </div>
             )}
           </li>

@@ -43,7 +43,12 @@ interface AuditoriaResultadoModalProps {
 const CLASE_FLECHA =
   "focus-ring absolute top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/55 text-white transition-colors hover:bg-black/80";
 
-export function AuditoriaResultadoModal({ idAuditoria, auditoria: auditoriaRecibida, pie, onClose }: AuditoriaResultadoModalProps) {
+export function AuditoriaResultadoModal({
+  idAuditoria,
+  auditoria: auditoriaRecibida,
+  pie,
+  onClose,
+}: AuditoriaResultadoModalProps) {
   const { t } = useTranslation();
   const [auditoriaPedida, setAuditoriaPedida] = useState<AuditoriaConjunto | null>(null);
   const [cargando, setCargando] = useState(!auditoriaRecibida);
@@ -126,7 +131,10 @@ export function AuditoriaResultadoModal({ idAuditoria, auditoria: auditoriaRecib
                   role="status"
                   className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-6 text-center dark:border-night-line dark:bg-night-inset/60"
                 >
-                  <ImageOff className="icon-xl text-gray-400 dark:text-gray-500" aria-hidden="true" />
+                  <ImageOff
+                    className="icon-xl text-gray-400 dark:text-gray-500"
+                    aria-hidden="true"
+                  />
                   <p className="text-sm font-semibold text-gray-700 dark:text-gray-200">
                     {t("auditoriaResultado.evidenciaNoDisponible")}
                   </p>

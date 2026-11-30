@@ -41,7 +41,12 @@ interface ModuloEducativoModalProps {
  *           cada acción tenga un solo lugar.
  * ¿Impacto? Solo muestra, no cambia nada. La foto de la guía se amplía en un modal encima (layer="stacked").
  */
-export function ModuloEducativoModal({ modulo, destinatarios, cargandoEnvios, onClose }: ModuloEducativoModalProps) {
+export function ModuloEducativoModal({
+  modulo,
+  destinatarios,
+  cargandoEnvios,
+  onClose,
+}: ModuloEducativoModalProps) {
   const { t } = useTranslation();
   const p = "adminContenidoEducativo";
   const [pestana, setPestana] = useState<Pestana>("vista");
@@ -49,11 +54,21 @@ export function ModuloEducativoModal({ modulo, destinatarios, cargandoEnvios, on
   const urlGuia = enlaceAdjuntoSeguro(modulo.url_guia);
 
   return (
-    <Modal onClose={onClose} wide aria-label={t(`${p}.modulePanel.ariaLabel`, { titulo: modulo.titulo_tema })}>
+    <Modal
+      onClose={onClose}
+      wide
+      aria-label={t(`${p}.modulePanel.ariaLabel`, { titulo: modulo.titulo_tema })}
+    >
       <div className="p-6 pr-14">
-        <span className="text-xs font-semibold uppercase tracking-wide text-accent-700 dark:text-accent-500">{modulo.modulo_categoria}</span>
-        <h2 className="mt-1 text-lg font-bold text-gray-900 dark:text-white">{modulo.titulo_tema}</h2>
-        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{formatearFechaCreacion(modulo.fecha_publicacion)}</p>
+        <span className="text-xs font-semibold uppercase tracking-wide text-accent-700 dark:text-accent-500">
+          {modulo.modulo_categoria}
+        </span>
+        <h2 className="mt-1 text-lg font-bold text-gray-900 dark:text-white">
+          {modulo.titulo_tema}
+        </h2>
+        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+          {formatearFechaCreacion(modulo.fecha_publicacion)}
+        </p>
       </div>
 
       <div className="px-6">
@@ -66,16 +81,26 @@ export function ModuloEducativoModal({ modulo, destinatarios, cargandoEnvios, on
           compacta
           pestanas={[
             { id: "vista", etiqueta: t(`${p}.modulePanel.preview`) },
-            { id: "recomendado", etiqueta: t(`${p}.modulePanel.recommendedTab`, { count: destinatarios.length }) },
+            {
+              id: "recomendado",
+              etiqueta: t(`${p}.modulePanel.recommendedTab`, { count: destinatarios.length }),
+            },
           ]}
         />
       </div>
 
-      <PanelPestana id="modulo-panel" labelledBy={`modulo-tab-${pestana}`} claveActiva={pestana} className="p-6">
+      <PanelPestana
+        id="modulo-panel"
+        labelledBy={`modulo-tab-${pestana}`}
+        claveActiva={pestana}
+        className="p-6"
+      >
         {pestana === "vista" ? (
           <>
             <ReactMarkdown components={COMPONENTES_MARKDOWN}>{modulo.cuerpo_texto}</ReactMarkdown>
-            {modulo.url_video && <YoutubeEmbed url={modulo.url_video} titulo={modulo.titulo_tema} />}
+            {modulo.url_video && (
+              <YoutubeEmbed url={modulo.url_video} titulo={modulo.titulo_tema} />
+            )}
             {urlGuia &&
               (esImagenGuia(modulo.url_guia!) ? (
                 <div className="mt-3">
@@ -89,7 +114,9 @@ export function ModuloEducativoModal({ modulo, destinatarios, cargandoEnvios, on
                     <img src={urlGuia} alt="" className="max-h-64 w-full object-cover" />
                     <InsigniaAccionImagen icono={Maximize2} />
                   </button>
-                  <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">{t(`${p}.modulePanel.guideImageHint`)}</p>
+                  <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                    {t(`${p}.modulePanel.guideImageHint`)}
+                  </p>
                 </div>
               ) : (
                 <a
@@ -106,7 +133,9 @@ export function ModuloEducativoModal({ modulo, destinatarios, cargandoEnvios, on
         ) : cargandoEnvios ? (
           <Esqueleto mensaje={t("common.loading")} variante="filas" cantidad={3} />
         ) : destinatarios.length === 0 ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">{t(`${p}.modulePanel.noneYet`)}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {t(`${p}.modulePanel.noneYet`)}
+          </p>
         ) : (
           <ul className="space-y-2">
             {destinatarios.map((d) => {
@@ -116,9 +145,13 @@ export function ModuloEducativoModal({ modulo, destinatarios, cargandoEnvios, on
                   key={d.id_conjunto_residencial}
                   className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-2 text-sm first:border-t-0 first:pt-0 dark:border-night-line"
                 >
-                  <span className="flex-1 font-semibold text-gray-900 dark:text-white">{d.nombre_conjunto}</span>
+                  <span className="flex-1 font-semibold text-gray-900 dark:text-white">
+                    {d.nombre_conjunto}
+                  </span>
                   {nivel && d.nivel ? (
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold ${nivel.claseBadge}`}>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold ${nivel.claseBadge}`}
+                    >
                       <nivel.icon className="icon-sm" />
                       {t(`dashboards.reciclador.auditoria.niveles.${d.nivel.toLowerCase()}`)}
                     </span>
@@ -128,7 +161,9 @@ export function ModuloEducativoModal({ modulo, destinatarios, cargandoEnvios, on
                       {t(`${p}.modulePanel.sentManually`)}
                     </span>
                   )}
-                  <span className="text-xs text-gray-500 dark:text-gray-400">{formatearFechaCreacion(d.fecha)}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">
+                    {formatearFechaCreacion(d.fecha)}
+                  </span>
                 </li>
               );
             })}
@@ -137,7 +172,12 @@ export function ModuloEducativoModal({ modulo, destinatarios, cargandoEnvios, on
       </PanelPestana>
 
       {guiaAmpliada && urlGuia && (
-        <Modal onClose={() => setGuiaAmpliada(false)} layer="stacked" wide aria-label={t(`${p}.ratingPanel.enlarge`)}>
+        <Modal
+          onClose={() => setGuiaAmpliada(false)}
+          layer="stacked"
+          wide
+          aria-label={t(`${p}.ratingPanel.enlarge`)}
+        >
           <img src={urlGuia} alt="" className="max-h-[80vh] w-full rounded-2xl object-contain" />
         </Modal>
       )}

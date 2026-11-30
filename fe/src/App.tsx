@@ -64,7 +64,8 @@ function DashboardRedirect() {
 
   if (userRole === RoleId.ADMIN_SISTEMA) return <Navigate to="/dashboard/admin" replace />;
   if (userRole === RoleId.RECICLADOR) return <Navigate to="/dashboard/reciclador" replace />;
-  if (userRole === RoleId.ADMIN_CONJUNTO) return <Navigate to="/dashboard/admin-conjunto" replace />;
+  if (userRole === RoleId.ADMIN_CONJUNTO)
+    return <Navigate to="/dashboard/admin-conjunto" replace />;
   return <Navigate to="/dashboard/residente" replace />;
 }
 
@@ -88,16 +89,23 @@ function App() {
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route path="/aceptar-invitacion" element={<AceptarInvitacionPage />} />
-  
+
             {/* 🔓 Rutas legales — cada una abre su modal sobre el Landing */}
             <Route path="/terminos-de-uso" element={<TerminosModalPage />} />
             <Route path="/privacidad" element={<PrivacidadModalPage />} />
             <Route path="/politica-cookies" element={<CookiesModalPage />} />
             <Route path="/contacto" element={<ContactoModalPage />} />
-  
+
             {/* 🔒 Rutas Protegidas y Segregadas por Rol de Usuario */}
-            <Route path="/dashboard" element={<ProtectedRoute><DashboardRedirect /></ProtectedRoute>} />
-  
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <DashboardRedirect />
+                </ProtectedRoute>
+              }
+            />
+
             <Route
               path="/dashboard/residente"
               element={
@@ -110,7 +118,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-  
+
             <Route
               path="/dashboard/reciclador"
               element={
@@ -123,7 +131,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-  
+
             <Route
               path="/dashboard/admin"
               element={
@@ -136,7 +144,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-  
+
             <Route
               path="/dashboard/admin-conjunto"
               element={
@@ -149,7 +157,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-  
+
             <Route
               path="/change-password"
               element={
@@ -170,7 +178,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-  
+
             {/* Directorio — Residente (tabs: recicladores + puntos de acopio) */}
             <Route
               path="/directorio"
@@ -184,7 +192,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-  
+
             {/* Puntos de acopio — Reciclador (solo puntos de acopio) */}
             <Route
               path="/puntos-acopio"
@@ -198,7 +206,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-  
+
             {/* Catálogo educativo — Residente (solo lectura, RQF-004/HU-005) */}
             <Route
               path="/catalogo-educativo"
@@ -236,7 +244,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-  
+
             {/* Gestión de contenido educativo — Admin Sistema (RQF-010) */}
             <Route
               path="/admin/contenido-educativo"
@@ -250,7 +258,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-  
+
             {/* Gestión de puntos de acopio — Admin Sistema (RQF-011) */}
             <Route
               path="/admin/puntos-acopio"
@@ -264,7 +272,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-  
+
             {/* Comunicados del conjunto — Admin Conjunto gestiona (RQF-014) */}
             <Route
               path="/admin-conjunto/comunicados"
@@ -278,7 +286,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-  
+
             {/* Agenda del comité — privada del Admin de Conjunto (RQF-020) */}
             <Route
               path="/admin-conjunto/agenda"
@@ -320,7 +328,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-  
+
             {/* Solicitudes (soporte técnico y desvinculaciones) — Admin Sistema (issue #596) */}
             <Route
               path="/admin/solicitudes"
@@ -348,13 +356,15 @@ function App() {
                 </ProtectedRoute>
               }
             />
-  
+
             {/* Novedades de la plataforma — Residente/Reciclador/Admin Conjunto ven el feed (RQF-015) */}
             <Route
               path="/novedades"
               element={
                 <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.RESIDENTE, RoleId.RECICLADOR, RoleId.ADMIN_CONJUNTO]}>
+                  <RoleGuard
+                    allowedRoles={[RoleId.RESIDENTE, RoleId.RECICLADOR, RoleId.ADMIN_CONJUNTO]}
+                  >
                     <AppShell>
                       <NovedadesFeedPage />
                     </AppShell>
@@ -362,7 +372,7 @@ function App() {
                 </ProtectedRoute>
               }
             />
-  
+
             {/* Catch-all global */}
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>

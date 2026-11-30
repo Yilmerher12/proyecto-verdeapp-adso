@@ -49,7 +49,10 @@ describe("GuiaApoyoField", () => {
     await user.upload(input, crearArchivo());
 
     await waitFor(() => {
-      expect(mockSubirAdjunto).toHaveBeenCalledWith(expect.any(File), { permitirDocumentos: true, onProgress: expect.any(Function) });
+      expect(mockSubirAdjunto).toHaveBeenCalledWith(expect.any(File), {
+        permitirDocumentos: true,
+        onProgress: expect.any(Function),
+      });
       expect(onChange).toHaveBeenCalledWith("/uploads/adjuntos/guia123.pdf");
     });
   });
@@ -62,7 +65,9 @@ describe("GuiaApoyoField", () => {
     Object.defineProperty(input, "files", { value: [archivo] });
     fireEvent.change(input);
 
-    expect(await screen.findByText("El archivo debe ser JPG, PNG, WEBP o PDF.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("El archivo debe ser JPG, PNG, WEBP o PDF."),
+    ).toBeInTheDocument();
     expect(mockSubirAdjunto).not.toHaveBeenCalled();
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -115,7 +120,7 @@ describe("GuiaApoyoField", () => {
     const user = userEvent.setup();
 
     render(
-      <GuiaApoyoField label="Guía" value="/uploads/adjuntos/existente.pdf" onChange={onChange} />
+      <GuiaApoyoField label="Guía" value="/uploads/adjuntos/existente.pdf" onChange={onChange} />,
     );
 
     expect(screen.getByText("existente.pdf")).toBeInTheDocument();

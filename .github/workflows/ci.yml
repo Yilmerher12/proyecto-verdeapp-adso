@@ -169,6 +169,17 @@ jobs:
       - name: Revisar estilo (eslint)
         run: pnpm exec eslint .
 
+      - name: Revisar formato (prettier)
+        # ¿Qué? Falla si algún archivo de fe/src no tiene el formato de
+        #       fe/.prettierrc (el mismo que aplica `pnpm format`).
+        # ¿Para qué? Antes nadie lo revisaba y el formato dependía de cada
+        #           persona (issue #332): 195 archivos tenían diferencias.
+        # ¿Impacto? Un PR con código sin formatear queda en rojo. Se arregla
+        #           corriendo `pnpm format` en fe/ y subiendo el cambio.
+        #           `endOfLine: "auto"` en .prettierrc evita que en Windows
+        #           (donde git deja los archivos con CRLF) marque todo.
+        run: pnpm format:check
+
       - name: Correr los tests (vitest)
         run: pnpm test
 

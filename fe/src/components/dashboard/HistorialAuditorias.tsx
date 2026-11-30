@@ -82,11 +82,19 @@ export function HistorialAuditorias({
   const conNombreDeConjunto = mostrarSiempreElConjunto || variosConjuntos;
 
   return (
-    <div className={sinTarjeta ? "" : "bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line shadow-sm p-6"}>
+    <div
+      className={
+        sinTarjeta
+          ? ""
+          : "bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line shadow-sm p-6"
+      }
+    >
       {!sinTarjeta && (
         <div className="mb-4 flex items-center gap-2">
           <History className="icon-md text-gray-500 dark:text-gray-400" />
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">{titulo ?? t("auditoriaResultado.historialTitle")}</h2>
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+            {titulo ?? t("auditoriaResultado.historialTitle")}
+          </h2>
         </div>
       )}
 
@@ -118,7 +126,9 @@ export function HistorialAuditorias({
                       className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${nivel.claseBadge}`}
                     >
                       <nivel.icon className="icon-sm" />
-                      {t(`dashboards.reciclador.auditoria.niveles.${a.nivel_desempeno.toLowerCase()}`)}
+                      {t(
+                        `dashboards.reciclador.auditoria.niveles.${a.nivel_desempeno.toLowerCase()}`,
+                      )}
                     </span>
                   </button>
                 </li>

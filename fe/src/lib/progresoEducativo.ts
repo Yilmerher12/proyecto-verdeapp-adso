@@ -35,8 +35,13 @@ export function rutaLeccion(id: string): string {
 }
 
 // ¿Qué? Los módulos de una categoría en su orden de lectura.
-export function modulosDe(contenido: ContenidoEducativo[], categoria: string): ContenidoEducativo[] {
-  return contenido.filter((c) => c.modulo_categoria === categoria).sort((a, b) => a.orden - b.orden);
+export function modulosDe(
+  contenido: ContenidoEducativo[],
+  categoria: string,
+): ContenidoEducativo[] {
+  return contenido
+    .filter((c) => c.modulo_categoria === categoria)
+    .sort((a, b) => a.orden - b.orden);
 }
 
 // ¿Qué? Las categorías con sus módulos, en el orden de ORDEN_CATEGORIAS; las que no estén ahí van al final.
@@ -51,7 +56,10 @@ export function agruparPorCategoria(contenido: ContenidoEducativo[]): CategoriaE
 }
 
 // ¿Qué? La primera lección que el Residente todavía no ha abierto, en el orden de lectura.
-export function primeraSinVer(modulos: ContenidoEducativo[], vistos: Set<string>): ContenidoEducativo | undefined {
+export function primeraSinVer(
+  modulos: ContenidoEducativo[],
+  vistos: Set<string>,
+): ContenidoEducativo | undefined {
   return modulos.find((m) => !vistos.has(m.id_contenido));
 }
 
@@ -74,7 +82,11 @@ export function vecinosDe(modulos: ContenidoEducativo[], id: string) {
 
 // ¿Qué? A dónde lleva un enlace que solo sabe la categoría (el bloque "Tu semana", el aviso de una auditoría
 //       y el botón "Empezar / Continuar"): a la primera lección sin ver; si ya vio todas, a la lista.
-export function destinoDeCategoria(contenido: ContenidoEducativo[], categoria: string, vistos: Set<string>): string {
+export function destinoDeCategoria(
+  contenido: ContenidoEducativo[],
+  categoria: string,
+  vistos: Set<string>,
+): string {
   const siguiente = primeraSinVer(modulosDe(contenido, categoria), vistos);
   return siguiente ? rutaLeccion(siguiente.id_contenido) : rutaCategoria(categoria);
 }

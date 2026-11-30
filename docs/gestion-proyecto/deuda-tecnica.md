@@ -23,7 +23,7 @@
 |---|---|---|
 | **Must (P0)** | 2 | Hay que resolverlas antes de entregar o de desplegar |
 | **Should (P1)** | 8 | Mejoran de forma clara la calidad, sin urgencia |
-| **Could (P2)** | 3 | Pulido y funcionalidad opcional |
+| **Could (P2)** | 2 | Pulido y funcionalidad opcional |
 
 ## 2. Lista priorizada
 
@@ -54,7 +54,6 @@ El tamaño es una estimación a ojo, como en el resto de las tarjetas.
 | ID | Qué falta | Por qué importa | Dónde se ve | Importancia | Complejidad | Tamaño |
 |---|---|---|---|---|---|---|
 | DT-12 | **Una alerta de seguridad ignorada de forma temporal** (`GHSA-fc5q-39xc-vjpf`, de `picomatch`) en `pnpm audit` | Es una vulnerabilidad conocida sin corregir, aunque solo afecta herramientas de desarrollo | `fe/pnpm-workspace.yaml` | Baja | Baja | XS |
-| DT-13 | **Prettier no se aplica ni se revisa en el CI** | El formato del código del frontend depende de cada persona | Issue [#332](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/332) | Baja | Baja | S |
 | DT-14 | **CORS acepta cualquier método y cabecera** (`allow_methods` y `allow_headers` en `*`), aunque el origen ya sale de `FRONTEND_URL` | Es más permisivo de lo necesario | `be/app/main.py` e issue #317 | Baja | Baja | XS |
 
 ## 3. Funcionalidad abierta y por revisar
@@ -75,7 +74,8 @@ La deuda también se paga. De la lista original de seguridad de infraestructura 
 - **Las cabeceras de seguridad** de la API (`X-Frame-Options`, `nosniff`, `Referrer-Policy`) y los límites de peticiones en los endpoints sensibles.
 - **La política de retención de fotos de evidencia** tiene su comando de limpieza (`app.limpiar_evidencias`).
 - **El formulario de auditoría ya no se rompe al quitar una foto de evidencia** (issue #685, defecto D-36, PR #693). Era el punto DT-01 de la lista Must; los demás puntos conservan su número.
+- **Prettier se aplicó a todo `fe/src` y el CI lo revisa** (issue #332, antes DT-13). El paso «Revisar formato (prettier)» corre `pnpm format:check`. Además, `endOfLine` pasó de `lf` a `auto` en `fe/.prettierrc`: en Windows, git deja los archivos con saltos de línea CRLF y con `lf` cada clonado marcaba todo el proyecto como sin formato.
 
 ## 5. Cómo se comprobó
 
-Cada punto se contrastó con el código o con el issue indicado: el comportamiento de `/health`, de `nginx.conf`, de `Limiter` y de CORS se leyó en el código; los issues #317, #330, #331, #332, #555, #597 y #666 están abiertos en GitHub; y las protecciones de rama se consultaron con `gh api`.
+Cada punto se contrastó con el código o con el issue indicado: el comportamiento de `/health`, de `nginx.conf`, de `Limiter` y de CORS se leyó en el código; los issues #317, #330, #331, #555, #597 y #666 están abiertos en GitHub; y las protecciones de rama se consultaron con `gh api`.

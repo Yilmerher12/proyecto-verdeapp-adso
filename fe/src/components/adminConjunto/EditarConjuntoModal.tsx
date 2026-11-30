@@ -28,7 +28,9 @@ export function EditarConjuntoModal({
   const { t } = useTranslation();
   const id = conjunto.id_conjunto_residencial;
   const [nit, setNit] = useState(conjunto.nit || "");
-  const [total, setTotal] = useState(conjunto.total_apartamentos ? String(conjunto.total_apartamentos) : "");
+  const [total, setTotal] = useState(
+    conjunto.total_apartamentos ? String(conjunto.total_apartamentos) : "",
+  );
   const [errorTotal, setErrorTotal] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
@@ -38,8 +40,13 @@ export function EditarConjuntoModal({
     // ¿Qué? Vacío = "sin definir"; si hay texto, debe ser un entero entre 1 y el tope.
     const totalTexto = total.trim();
     const totalNumero = totalTexto === "" ? null : Number(totalTexto);
-    if (totalNumero !== null && (!Number.isInteger(totalNumero) || totalNumero < 1 || totalNumero > TOTAL_APARTAMENTOS_MAX)) {
-      setErrorTotal(t("dashboards.adminConjunto.editForm.totalInvalid", { max: TOTAL_APARTAMENTOS_MAX }));
+    if (
+      totalNumero !== null &&
+      (!Number.isInteger(totalNumero) || totalNumero < 1 || totalNumero > TOTAL_APARTAMENTOS_MAX)
+    ) {
+      setErrorTotal(
+        t("dashboards.adminConjunto.editForm.totalInvalid", { max: TOTAL_APARTAMENTOS_MAX }),
+      );
       return;
     }
     setErrorTotal(null);
@@ -57,14 +64,21 @@ export function EditarConjuntoModal({
   };
 
   return (
-    <Modal onClose={onClose} closeOnBackdrop={false} wide aria-label={t("dashboards.adminConjunto.editForm.title")}>
+    <Modal
+      onClose={onClose}
+      closeOnBackdrop={false}
+      wide
+      aria-label={t("dashboards.adminConjunto.editForm.title")}
+    >
       <form onSubmit={guardar} noValidate className="space-y-4 p-6 sm:p-8">
         <div>
           <h2 className="flex items-center gap-2 pr-8 text-lg font-bold text-gray-900 dark:text-white">
             <Pencil className="icon-md shrink-0 text-accent-600" aria-hidden="true" />
             {t("dashboards.adminConjunto.editForm.title")}
           </h2>
-          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t("dashboards.adminConjunto.editForm.optionalHint")}</p>
+          <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+            {t("dashboards.adminConjunto.editForm.optionalHint")}
+          </p>
         </div>
 
         {error && <Alert type="error" message={error} onClose={() => setError(null)} />}
@@ -78,7 +92,10 @@ export function EditarConjuntoModal({
         */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor={`nit-${id}`} className="block text-xs font-medium text-gray-600 dark:text-gray-400">
+            <label
+              htmlFor={`nit-${id}`}
+              className="block text-xs font-medium text-gray-600 dark:text-gray-400"
+            >
               {t("dashboards.adminConjunto.editForm.nit")}
             </label>
             <input
@@ -91,7 +108,10 @@ export function EditarConjuntoModal({
             />
           </div>
           <div>
-            <label htmlFor={`total-${id}`} className="block text-xs font-medium text-gray-600 dark:text-gray-400">
+            <label
+              htmlFor={`total-${id}`}
+              className="block text-xs font-medium text-gray-600 dark:text-gray-400"
+            >
               {t("dashboards.adminConjunto.editForm.totalApartments")}
             </label>
             <input
@@ -105,8 +125,10 @@ export function EditarConjuntoModal({
               aria-invalid={!!errorTotal}
               aria-describedby={`total-ayuda-${id}`}
               className={`focus-ring mt-1.5 w-full rounded-lg border bg-white p-2.5 text-gray-900 dark:bg-night-field dark:text-white ${
- errorTotal ? "border-red-500 dark:border-red-400" : "border-edge dark:border-night-edge"
- }`}
+                errorTotal
+                  ? "border-red-500 dark:border-red-400"
+                  : "border-edge dark:border-night-edge"
+              }`}
             />
             <p id={`total-ayuda-${id}`} className="mt-1 text-xs text-gray-500 dark:text-gray-400">
               {t("dashboards.adminConjunto.editForm.totalHelp")}

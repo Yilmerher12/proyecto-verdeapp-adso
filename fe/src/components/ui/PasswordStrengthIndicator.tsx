@@ -17,8 +17,8 @@ const STRENGTH_META: Record<
   Exclude<PasswordStrength, 0>,
   { labelColor: string; barColor: string }
 > = {
-  1: { labelColor: "text-red-600 dark:text-red-300",     barColor: "bg-red-500" },
-  2: { labelColor: "text-red-500 dark:text-red-300",     barColor: "bg-red-400" },
+  1: { labelColor: "text-red-600 dark:text-red-300", barColor: "bg-red-500" },
+  2: { labelColor: "text-red-500 dark:text-red-300", barColor: "bg-red-400" },
   3: { labelColor: "text-orange-500 dark:text-orange-400", barColor: "bg-orange-400" },
   4: { labelColor: "text-yellow-600 dark:text-yellow-300", barColor: "bg-yellow-400" },
   5: { labelColor: "text-accent-600 dark:text-accent-500", barColor: "bg-accent-500" },
@@ -51,7 +51,11 @@ export function PasswordStrengthIndicator({ password }: PasswordStrengthIndicato
   const label = t(`passwordStrength.${strength}`);
 
   return (
-    <div className="-mt-2 mb-4" role="status" aria-label={t("passwordStrength.ariaLabel", { label })}>
+    <div
+      className="-mt-2 mb-4"
+      role="status"
+      aria-label={t("passwordStrength.ariaLabel", { label })}
+    >
       {/* ¿Qué? Fila de 4 barras de colores donde las activas son del color del nivel actual. */}
       {/* ¿Para qué? Representación visual inmediata — más barras = más fuerte. */}
       {/* ¿Impacto? Las barras inactivas (grises) muestran cuánto falta para el siguiente nivel. */}

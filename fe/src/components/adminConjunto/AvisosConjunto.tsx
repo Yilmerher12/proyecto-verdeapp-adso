@@ -11,7 +11,10 @@ import {
   obtenerAvisosDeConjunto,
 } from "@/lib/avisosConjuntoApi";
 import type { NotificacionItem } from "@/lib/notificaciones";
-import { notificarNotificacionesActualizadas, onCambioDesdeCampanita } from "@/lib/notificationEvents";
+import {
+  notificarNotificacionesActualizadas,
+  onCambioDesdeCampanita,
+} from "@/lib/notificationEvents";
 import { FilaNotificacion } from "@/components/dashboard/NotificationFeed";
 import { Alert } from "@/components/ui/Alert";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -63,7 +66,11 @@ export function AvisosConjunto({
   };
 
   // ¿Qué? reiniciarCon: al cambiar de página se vuelve a pedir al instante y se rearma el temporizador.
-  usePolling(cargar, { enabled: activa, onExternalTrigger: onCambioDesdeCampanita, reiniciarCon: offset });
+  usePolling(cargar, {
+    enabled: activa,
+    onExternalTrigger: onCambioDesdeCampanita,
+    reiniciarCon: offset,
+  });
 
   const marcarLeida = async (id: string) => {
     try {
@@ -108,7 +115,13 @@ export function AvisosConjunto({
   return (
     <div className="space-y-3">
       {error && <Alert type="error" message={t("common.loadError")} />}
-      {errorAccion && <Alert type="error" message={t("common.actionError")} onClose={() => setErrorAccion(false)} />}
+      {errorAccion && (
+        <Alert
+          type="error"
+          message={t("common.actionError")}
+          onClose={() => setErrorAccion(false)}
+        />
+      )}
 
       {total === 0 ? (
         <EmptyState icon={Bell} message={t("dashboards.adminConjunto.avisosSection.empty")} />

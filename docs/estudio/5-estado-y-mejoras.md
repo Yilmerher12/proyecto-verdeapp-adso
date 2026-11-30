@@ -145,7 +145,7 @@ La **deuda técnica** son las cosas que hoy funcionan, o que se dejaron así a p
 
 Cada punto está documentado en `docs/gestion-proyecto/deuda-tecnica.md` y se priorizó con el método del proyecto (documento 4): importancia, complejidad, prioridad (Must, Should, Could) y tamaño. El estado de la tabla se comprobó contra el código el 26 de noviembre de 2026.
 
-**Resumen:** 13 puntos abiertos: **2 Must (P0)**, **8 Should (P1)** y **3 Could (P2)**.
+**Resumen:** 12 puntos abiertos: **2 Must (P0)**, **8 Should (P1)** y **2 Could (P2)**.
 
 ### 3.2 Must (P0): hay que resolverlas antes de entregar o desplegar
 
@@ -190,9 +190,6 @@ Hay dos decisiones que están como propuesta: el **plazo de 6 meses para borrar 
 **DT-12. Una alerta de seguridad ignorada de forma temporal** (XS)
 Una alerta de la librería `picomatch` en `pnpm audit` está ignorada en `fe/pnpm-workspace.yaml`, porque no tiene versión corregida disponible y solo afecta herramientas de desarrollo. Es temporal: se debe quitar en cuanto exista una versión corregida, o a más tardar el **2 de diciembre de 2026**.
 
-**DT-13. Prettier no se aplica ni se revisa en el CI** (S, issue #332)
-*Prettier* es una herramienta que da formato uniforme al código. Hoy el formato del frontend depende de cada persona.
-
 **DT-14. CORS acepta cualquier método y cabecera** (XS)
 El origen sí es una lista explícita, pero los métodos y cabeceras permitidos están en `*` (cualquiera). Es más permisivo de lo necesario.
 
@@ -207,6 +204,7 @@ La deuda también se paga. De la lista original de seguridad de infraestructura 
 - **Las cabeceras de seguridad** de la API y los límites de peticiones en los endpoints sensibles.
 - **La política de retención de fotos de evidencia** tiene su comando de limpieza.
 - **El formulario de auditoría ya no se rompe al quitar una foto** (defecto D-36, documento 3).
+- **Prettier se aplicó a todo el frontend y el CI lo revisa** (issue #332): un PR con código sin formato queda en rojo.
 - **El catálogo educativo se amplió y se reorganizó:** pasó de 6 a 33 lecciones en 8 categorías, con avance real por módulo.
 
 ## 4. Funcionalidad pendiente y por revisar
@@ -217,7 +215,7 @@ Estos issues siguen **abiertos** en el tablero (26 de noviembre de 2026). No son
 - **Notificaciones por conjunto** en el panel del Administrador de Conjunto (#450).
 - **Mejorar el diseño visual de los 4 paneles** (#111). Se escribió **antes** de los rediseños de octubre y noviembre, así que antes de trabajarla hay que verificar en el código qué parte ya está resuelta.
 - **Las tarjetas del bootcamp de testing** de las semanas 4 a 6 (#657, #660, #661, #662, #698 a #701) y pruebas del módulo de residuos (#555).
-- **Mantenimiento del frontend:** Prettier (#332), versiones mayores (#331) y el plugin de hooks (#330).
+- **Mantenimiento del frontend:** versiones mayores (#331) y el plugin de hooks (#330).
 - **Preparar el despliegue** (#317).
 
 ## 5. Las decisiones importantes y su razón
@@ -292,7 +290,7 @@ Se prepara el archivo `.env` con valores reales, se construye la imagen del back
 El backend se niega a arrancar: rechaza la `SECRET_KEY` de ejemplo y la que tenga menos de 32 caracteres, y exige `ENVIRONMENT`. Hay pruebas automáticas de eso.
 
 **¿Qué es la deuda técnica de su proyecto?**
-Son 13 puntos priorizados. Los dos más importantes son preparar la infraestructura para un despliegue seguro y desplegar. Después vienen mejoras de calidad, como más pruebas E2E, protecciones de rama y revisar el chequeo de salud.
+Son 12 puntos priorizados. Los dos más importantes son preparar la infraestructura para un despliegue seguro y desplegar. Después vienen mejoras de calidad, como más pruebas E2E, protecciones de rama y revisar el chequeo de salud.
 
 **¿Tienen copias de seguridad de la base de datos?**
 Todavía no están automatizadas. El requisito de disponibilidad las pide y por eso figura como parcial. Es parte de los pasos previos al despliegue.

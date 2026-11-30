@@ -21,7 +21,11 @@ export function hoyEnBogota(ahora: Date = new Date()): string {
 
 // ¿Qué? "Todo" no manda fechas (vacías = sin límite); "Este mes" y "Mes pasado" van del primer al último día
 //       de ese mes; "Personalizado" usa las fechas escritas.
-export function rangoDelPeriodo(periodo: PeriodoDescarga, personalizado: RangoFechas, hoy: string = hoyEnBogota()): RangoFechas {
+export function rangoDelPeriodo(
+  periodo: PeriodoDescarga,
+  personalizado: RangoFechas,
+  hoy: string = hoyEnBogota(),
+): RangoFechas {
   if (periodo === "PERSONALIZADO") return personalizado;
   if (periodo === "TODO") return { desde: "", hasta: "" };
 
@@ -31,5 +35,8 @@ export function rangoDelPeriodo(periodo: PeriodoDescarga, personalizado: RangoFe
   const anio = primero.getUTCFullYear();
   const mes = primero.getUTCMonth() + 1;
   const ultimoDia = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
-  return { desde: `${anio}-${dosDigitos(mes)}-01`, hasta: `${anio}-${dosDigitos(mes)}-${dosDigitos(ultimoDia)}` };
+  return {
+    desde: `${anio}-${dosDigitos(mes)}-01`,
+    hasta: `${anio}-${dosDigitos(mes)}-${dosDigitos(ultimoDia)}`,
+  };
 }

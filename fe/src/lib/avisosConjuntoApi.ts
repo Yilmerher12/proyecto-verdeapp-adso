@@ -21,8 +21,14 @@ export interface PaginaDeAvisos {
   total: number;
 }
 
-export async function obtenerAvisosDeConjunto(idConjunto: string, limit: number, offset: number): Promise<PaginaDeAvisos> {
-  const { data } = await axios.get(`${API_BASE}/por-conjunto/${idConjunto}`, { params: { limit, offset } });
+export async function obtenerAvisosDeConjunto(
+  idConjunto: string,
+  limit: number,
+  offset: number,
+): Promise<PaginaDeAvisos> {
+  const { data } = await axios.get(`${API_BASE}/por-conjunto/${idConjunto}`, {
+    params: { limit, offset },
+  });
   return data;
 }
 
@@ -30,7 +36,7 @@ export async function obtenerAvisosDeConjunto(idConjunto: string, limit: number,
 //       sin leer no aparecen (se leen como 0).
 export async function obtenerNoLeidasPorConjunto(): Promise<Record<string, number>> {
   const { data } = await axios.get<{ id_conjunto_residencial: string; count: number }[]>(
-    `${API_BASE}/no-leidas-por-conjunto`
+    `${API_BASE}/no-leidas-por-conjunto`,
   );
   return Object.fromEntries(data.map((fila) => [fila.id_conjunto_residencial, fila.count]));
 }
@@ -41,9 +47,15 @@ export async function marcarAvisoLeido(idNotificacion: string): Promise<void> {
 
 // ¿Qué? Issue #436 — "marcar todas" y "limpiar leídas" solo afectan a los avisos de ESE conjunto.
 export async function marcarAvisosDelConjuntoLeidos(idConjunto: string): Promise<void> {
-  await axios.post(`${API_BASE}/marcar-todas-leidas`, {}, { params: { id_conjunto_residencial: idConjunto } });
+  await axios.post(
+    `${API_BASE}/marcar-todas-leidas`,
+    {},
+    { params: { id_conjunto_residencial: idConjunto } },
+  );
 }
 
 export async function limpiarAvisosLeidosDelConjunto(idConjunto: string): Promise<void> {
-  await axios.delete(`${API_BASE}/limpiar-leidas`, { params: { id_conjunto_residencial: idConjunto } });
+  await axios.delete(`${API_BASE}/limpiar-leidas`, {
+    params: { id_conjunto_residencial: idConjunto },
+  });
 }

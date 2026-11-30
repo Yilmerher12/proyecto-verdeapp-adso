@@ -98,7 +98,11 @@ function dibujarTramo(
   );
 }
 
-export default function GraficaDesempenoSemanal({ semanas, seleccionada, onSeleccionar }: GraficaDesempenoSemanalProps) {
+export default function GraficaDesempenoSemanal({
+  semanas,
+  seleccionada,
+  onSeleccionar,
+}: GraficaDesempenoSemanalProps) {
   const { t, i18n } = useTranslation();
   const e = useEscalaRem();
   // ¿Qué? En celular la gráfica se abre desplazada hasta el final.
@@ -150,7 +154,16 @@ export default function GraficaDesempenoSemanal({ semanas, seleccionada, onSelec
         />
         {/* ¿Qué? La semana elegida lleva una rayita encima y su rótulo en negrita.
             ¿Para qué? Marcarla sin depender del color ni atenuar las demás barras (restaba contraste a sus números). */}
-        {activa && <rect x={-20 * e} y={4 * e} width={40 * e} height={3 * e} rx={1.5 * e} className="fill-accent-700 dark:fill-accent-300" />}
+        {activa && (
+          <rect
+            x={-20 * e}
+            y={4 * e}
+            width={40 * e}
+            height={3 * e}
+            rx={1.5 * e}
+            className="fill-accent-700 dark:fill-accent-300"
+          />
+        )}
         <text y={20 * e} textAnchor="middle" className={clasesTexto}>
           {desde}
         </text>
@@ -158,7 +171,11 @@ export default function GraficaDesempenoSemanal({ semanas, seleccionada, onSelec
           {t("desempeno.grafica.hastaLinea", { hasta })}
         </text>
         {enCurso && (
-          <text y={50 * e} textAnchor="middle" className="text-[0.6875rem] font-semibold fill-accent-700 dark:fill-accent-300">
+          <text
+            y={50 * e}
+            textAnchor="middle"
+            className="text-[0.6875rem] font-semibold fill-accent-700 dark:fill-accent-300"
+          >
             {t("desempeno.grafica.enCurso")}
           </text>
         )}
@@ -170,9 +187,20 @@ export default function GraficaDesempenoSemanal({ semanas, seleccionada, onSelec
     <div ref={desplazable} className="overflow-x-auto">
       <div style={{ minWidth: semanas.length * ANCHO_MINIMO_SEMANA * e }}>
         <ResponsiveContainer width="100%" height={ALTO_GRAFICA * e}>
-          <BarChart data={semanas} margin={{ top: 8 * e, right: 8 * e, left: 0, bottom: 0 }} accessibilityLayer={false}>
+          <BarChart
+            data={semanas}
+            margin={{ top: 8 * e, right: 8 * e, left: 0, bottom: 0 }}
+            accessibilityLayer={false}
+          >
             <CartesianGrid vertical={false} className="stroke-gray-200 dark:stroke-night-line" />
-            <XAxis dataKey="lunes" tickLine={false} axisLine={false} interval={0} height={64 * e} tick={dibujarRotulo} />
+            <XAxis
+              dataKey="lunes"
+              tickLine={false}
+              axisLine={false}
+              interval={0}
+              height={64 * e}
+              tick={dibujarRotulo}
+            />
             <YAxis
               allowDecimals={false}
               width={28 * e}

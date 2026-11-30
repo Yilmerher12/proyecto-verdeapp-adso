@@ -24,21 +24,37 @@ describe("partirEnTarjetas", () => {
     const muro = partirEnTarjetas(texto);
 
     expect(muro.introduccion).toMatch(/^En Bogotá la separación/);
-    expect(muro.tarjetas.map((t) => t.titulo)).toEqual(["Bolsa blanca", "Bolsa negra", "Bolsa verde"]);
-    expect(muro.tarjetas[0].texto).toBe("material aprovechable, limpio y seco. Aquí van el papel, el cartón y el plástico.");
-    expect(muro.cierre).toBe("Separar bien en el hogar es el primer paso de toda la cadena de reciclaje.");
+    expect(muro.tarjetas.map((t) => t.titulo)).toEqual([
+      "Bolsa blanca",
+      "Bolsa negra",
+      "Bolsa verde",
+    ]);
+    expect(muro.tarjetas[0].texto).toBe(
+      "material aprovechable, limpio y seco. Aquí van el papel, el cartón y el plástico.",
+    );
+    expect(muro.cierre).toBe(
+      "Separar bien en el hogar es el primer paso de toda la cadena de reciclaje.",
+    );
   });
 
   it("reconoce el título en negrita al inicio del párrafo", () => {
-    const muro = partirEnTarjetas("Introducción del tema.\n\n**Bolsa blanca:** material limpio y seco.");
+    const muro = partirEnTarjetas(
+      "Introducción del tema.\n\n**Bolsa blanca:** material limpio y seco.",
+    );
 
-    expect(muro.tarjetas).toEqual([{ titulo: "Bolsa blanca", texto: "material limpio y seco.", imagen: null }]);
+    expect(muro.tarjetas).toEqual([
+      { titulo: "Bolsa blanca", texto: "material limpio y seco.", imagen: null },
+    ]);
   });
 
   it("reconoce un subtítulo ## solo en su línea como título de la tarjeta que sigue", () => {
-    const muro = partirEnTarjetas("Introducción del tema.\n\n## Antes de reciclar\n\nEnjuaga los envases.");
+    const muro = partirEnTarjetas(
+      "Introducción del tema.\n\n## Antes de reciclar\n\nEnjuaga los envases.",
+    );
 
-    expect(muro.tarjetas).toEqual([{ titulo: "Antes de reciclar", texto: "Enjuaga los envases.", imagen: null }]);
+    expect(muro.tarjetas).toEqual([
+      { titulo: "Antes de reciclar", texto: "Enjuaga los envases.", imagen: null },
+    ]);
   });
 
   it("una imagen sola en su línea se pega a la tarjeta que viene después", () => {
@@ -54,7 +70,7 @@ describe("partirEnTarjetas", () => {
 
   it("una oración larga con dos puntos en medio no se toma como título", () => {
     const muro = partirEnTarjetas(
-      "Introducción.\n\nLos recicladores de oficio recogen, transportan y comercializan material, y esto es clave: sin ellos no hay cadena."
+      "Introducción.\n\nLos recicladores de oficio recogen, transportan y comercializan material, y esto es clave: sin ellos no hay cadena.",
     );
 
     expect(muro.tarjetas[0].titulo).toBeNull();
@@ -63,18 +79,26 @@ describe("partirEnTarjetas", () => {
   it("un texto de un solo párrafo es solo introducción", () => {
     const muro = partirEnTarjetas("Un solo párrafo con todo el contenido del módulo.");
 
-    expect(muro).toEqual({ introduccion: "Un solo párrafo con todo el contenido del módulo.", tarjetas: [], cierre: null });
+    expect(muro).toEqual({
+      introduccion: "Un solo párrafo con todo el contenido del módulo.",
+      tarjetas: [],
+      cierre: null,
+    });
   });
 
   it("si el primer párrafo trae título, no hay introducción", () => {
-    const muro = partirEnTarjetas("Papel y cartón: deben estar secos.\n\nPlástico: enjuagar los envases.");
+    const muro = partirEnTarjetas(
+      "Papel y cartón: deben estar secos.\n\nPlástico: enjuagar los envases.",
+    );
 
     expect(muro.introduccion).toBeNull();
     expect(muro.tarjetas).toHaveLength(2);
   });
 
   it("un último párrafo con imagen no se toma como cierre", () => {
-    const muro = partirEnTarjetas(`Introducción.\n\nBolsa blanca: limpio.\n\n![x](${IMAGEN_A})\n\nUn párrafo final con su imagen.`);
+    const muro = partirEnTarjetas(
+      `Introducción.\n\nBolsa blanca: limpio.\n\n![x](${IMAGEN_A})\n\nUn párrafo final con su imagen.`,
+    );
 
     expect(muro.cierre).toBeNull();
     expect(muro.tarjetas[1].imagen).toBe(IMAGEN_A);

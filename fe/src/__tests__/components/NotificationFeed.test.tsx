@@ -79,7 +79,14 @@ describe("NotificationFeed — accesibilidad de la fila no leída", () => {
     render(
       <NotificationFeed
         title="Notificaciones"
-        notifications={[{ ...notificacionNoLeida, leida: true, nombre_conjunto: null, id_conjunto_residencial: null }]}
+        notifications={[
+          {
+            ...notificacionNoLeida,
+            leida: true,
+            nombre_conjunto: null,
+            id_conjunto_residencial: null,
+          },
+        ]}
         emptyMessage="Sin notificaciones"
         accentBg="bg-accent-600"
         accentHighlight="bg-accent-50"
@@ -138,7 +145,13 @@ describe("NotificationFeed — accesibilidad de la fila no leída", () => {
 
 // ¿Qué? En el panel del Reciclador la lista ya es de un solo conjunto: se puede ocultar su nombre.
 describe("NotificationFeed — nombre del conjunto en cada fila", () => {
-  const general: NotificacionItem = { ...notificacionNoLeida, id: "2", mensaje: "Aviso de la plataforma", nombre_conjunto: null, id_conjunto_residencial: null };
+  const general: NotificacionItem = {
+    ...notificacionNoLeida,
+    id: "2",
+    mensaje: "Aviso de la plataforma",
+    nombre_conjunto: null,
+    id_conjunto_residencial: null,
+  };
 
   function renderConPropiedad(mostrarConjunto?: boolean) {
     render(
@@ -171,7 +184,10 @@ describe("NotificationFeed — nombre del conjunto en cada fila", () => {
 
 // ¿Qué? Issue #595: la fila salió de NotificationFeed para que la pestaña "Avisos" de cada conjunto la reutilice.
 describe("FilaNotificacion", () => {
-  function renderFila(extra: Partial<NotificacionItem> = {}, props: Partial<Parameters<typeof FilaNotificacion>[0]> = {}) {
+  function renderFila(
+    extra: Partial<NotificacionItem> = {},
+    props: Partial<Parameters<typeof FilaNotificacion>[0]> = {},
+  ) {
     const onMarkRead = vi.fn();
     render(
       <ul>

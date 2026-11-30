@@ -17,7 +17,10 @@ import { listarContenido, listarVistos } from "@/lib/contenidoEducativoApi";
 import type { NotificacionItem } from "@/lib/notificaciones";
 import { destinoDeCategoria, rutaCategoria, rutaLeccion } from "@/lib/progresoEducativo";
 
-export const TIPOS_CONTENIDO_RECOMENDADO = ["CONTENIDO_RECOMENDADO", "CONTENIDO_RECOMENDADO_MANUAL"];
+export const TIPOS_CONTENIDO_RECOMENDADO = [
+  "CONTENIDO_RECOMENDADO",
+  "CONTENIDO_RECOMENDADO_MANUAL",
+];
 
 export async function rutaDeContenidoRecomendado(notif: NotificacionItem): Promise<string | null> {
   if (!notif.id_referencia) return null;
@@ -29,7 +32,10 @@ export async function rutaDeContenidoRecomendado(notif: NotificacionItem): Promi
     // ¿Impacto? Si no se puede leer el catálogo o las vistas, se cae a la lista de la categoría: llega a un
     //           lugar útil en vez de mostrar un error.
     try {
-      const [contenido, vistos] = await Promise.all([listarContenido(), listarVistos().catch(() => [] as string[])]);
+      const [contenido, vistos] = await Promise.all([
+        listarContenido(),
+        listarVistos().catch(() => [] as string[]),
+      ]);
       return destinoDeCategoria(contenido, auditoria.tema_educativo, new Set(vistos));
     } catch {
       return rutaCategoria(auditoria.tema_educativo);

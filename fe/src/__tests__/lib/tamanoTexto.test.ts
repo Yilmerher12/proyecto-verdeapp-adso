@@ -8,7 +8,11 @@
  */
 import { describe, expect, it } from "vitest";
 
-const archivos = import.meta.glob("/src/**/*.tsx", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const archivos = import.meta.glob("/src/**/*.tsx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
 
 const PX_POR_REM = 16;
 // ¿Qué? Cualquier tamaño de letra escrito a mano: text-[0.625rem], text-[10px]...
@@ -29,8 +33,10 @@ describe("tamaño mínimo del texto", () => {
   });
 
   it("la prueba reconoce un texto de 10 px escrito en rem o en px", () => {
-    const chico = "<span className=\"text-[0.625rem]\" /> <i className=\"text-[10px]\" />";
-    const tamanos = [...chico.matchAll(TAMANO_A_MANO)].map(([, valor, unidad]) => (unidad === "rem" ? Number(valor) * PX_POR_REM : Number(valor)));
+    const chico = '<span className="text-[0.625rem]" /> <i className="text-[10px]" />';
+    const tamanos = [...chico.matchAll(TAMANO_A_MANO)].map(([, valor, unidad]) =>
+      unidad === "rem" ? Number(valor) * PX_POR_REM : Number(valor),
+    );
     expect(tamanos).toEqual([10, 10]);
   });
 });

@@ -11,7 +11,9 @@ import { enlaceAdjuntoSeguro, imagenPropiaSegura } from "@/lib/enlaceSeguro";
 
 describe("enlaceAdjuntoSeguro", () => {
   it("completa un archivo subido a VerdeApp con la URL del backend", () => {
-    expect(enlaceAdjuntoSeguro("/uploads/adjuntos/f.jpg")).toBe(`${API_BASE_URL}/uploads/adjuntos/f.jpg`);
+    expect(enlaceAdjuntoSeguro("/uploads/adjuntos/f.jpg")).toBe(
+      `${API_BASE_URL}/uploads/adjuntos/f.jpg`,
+    );
   });
 
   it("deja tal cual un enlace https://", () => {
@@ -35,13 +37,17 @@ describe("enlaceAdjuntoSeguro", () => {
   });
 
   it("no rechaza un %2f dentro de un enlace https:// externo", () => {
-    expect(enlaceAdjuntoSeguro("https://ejemplo.com/ruta%2fcodificada")).toBe("https://ejemplo.com/ruta%2fcodificada");
+    expect(enlaceAdjuntoSeguro("https://ejemplo.com/ruta%2fcodificada")).toBe(
+      "https://ejemplo.com/ruta%2fcodificada",
+    );
   });
 });
 
 describe("imagenPropiaSegura", () => {
   it("completa una imagen subida a VerdeApp con la URL del backend", () => {
-    expect(imagenPropiaSegura("/uploads/adjuntos/f.png")).toBe(`${API_BASE_URL}/uploads/adjuntos/f.png`);
+    expect(imagenPropiaSegura("/uploads/adjuntos/f.png")).toBe(
+      `${API_BASE_URL}/uploads/adjuntos/f.png`,
+    );
   });
 
   // ¿Qué? A diferencia de enlaceAdjuntoSeguro, un https:// de otro sitio NO es una imagen válida:

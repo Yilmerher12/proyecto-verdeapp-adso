@@ -52,7 +52,12 @@ interface PestanasProps<T extends string> {
   repartidas?: boolean;
 }
 
-const COLUMNAS: Record<number, string> = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" };
+const COLUMNAS: Record<number, string> = {
+  1: "grid-cols-1",
+  2: "grid-cols-2",
+  3: "grid-cols-3",
+  4: "grid-cols-4",
+};
 
 export function Pestanas<T extends string>({
   pestanas,
@@ -69,7 +74,11 @@ export function Pestanas<T extends string>({
 }: PestanasProps<T>) {
   if (variante === "subrayadas") {
     return (
-      <div role="tablist" aria-label={ariaLabel} className={`flex border-b border-gray-200 dark:border-night-line ${className}`}>
+      <div
+        role="tablist"
+        aria-label={ariaLabel}
+        className={`flex border-b border-gray-200 dark:border-night-line ${className}`}
+      >
         {pestanas.map(({ id, etiqueta }) => (
           <button
             key={id}
@@ -110,9 +119,7 @@ export function Pestanas<T extends string>({
             onClick={() => onCambiar(id)}
             className={`cursor-pointer rounded-full text-center font-semibold leading-tight transition-colors ${
               compacta ? "px-3 py-1 text-xs" : "px-3 py-2 text-sm @xl:px-4"
-            } ${
-              dosColumnas && !compacta ? "last:odd:col-span-2 @xl:last:odd:col-span-1" : ""
-            } ${
+            } ${dosColumnas && !compacta ? "last:odd:col-span-2 @xl:last:odd:col-span-1" : ""} ${
               activa === id
                 ? "bg-accent-700 text-white dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200"
                 : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-night-line dark:bg-night-panel dark:text-gray-300 dark:hover:bg-night-field"

@@ -39,7 +39,9 @@ export function ProgressBar({ value, label, className = "", compacta = false }: 
       >
         <div
           className={`h-full rounded-full bg-accent-600 dark:bg-accent-400 ${
-            determinada ? "transition-[width] duration-200 ease-out" : "w-2/5 animate-barra-indeterminada"
+            determinada
+              ? "transition-[width] duration-200 ease-out"
+              : "w-2/5 animate-barra-indeterminada"
           }`}
           style={determinada ? { width: `${porcentaje}%` } : undefined}
         />

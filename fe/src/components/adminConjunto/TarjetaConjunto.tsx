@@ -27,7 +27,9 @@ function Contador({ cantidad, tono }: { cantidad: number; tono: "ambar" | "verde
   return (
     <>
       {" "}
-      <span className={`rounded-full px-1.5 py-0.5 text-[0.6875rem] font-bold ${clases}`}>{cantidad}</span>
+      <span className={`rounded-full px-1.5 py-0.5 text-[0.6875rem] font-bold ${clases}`}>
+        {cantidad}
+      </span>
     </>
   );
 }
@@ -72,7 +74,10 @@ export function TarjetaConjunto({
 
   const tieneTotal = Boolean(conjunto.total_apartamentos);
   const porcentaje = conjunto.total_apartamentos
-    ? Math.min(100, Math.round((conjunto.apartamentos_registrados / conjunto.total_apartamentos) * 100))
+    ? Math.min(
+        100,
+        Math.round((conjunto.apartamentos_registrados / conjunto.total_apartamentos) * 100),
+      )
     : 0;
   const tienePastillas = tieneTotal || avisosSinLeer > 0;
 
@@ -90,7 +95,10 @@ export function TarjetaConjunto({
       >
         <Building className="icon-md mt-0.5 shrink-0 text-accent-600 @xl:mt-0" aria-hidden="true" />
         <div className="min-w-0">
-          <h3 id={`conjunto-nombre-${id}`} className="break-words font-bold text-gray-800 dark:text-white">
+          <h3
+            id={`conjunto-nombre-${id}`}
+            className="break-words font-bold text-gray-800 dark:text-white"
+          >
             {conjunto.nombre_conjunto}
           </h3>
           <p className="mt-0.5 flex items-start gap-1 text-sm text-gray-500 dark:text-gray-400">
@@ -111,7 +119,9 @@ export function TarjetaConjunto({
             {avisosSinLeer > 0 && (
               <span
                 role="img"
-                aria-label={t("dashboards.adminConjunto.avisosSection.unreadBadge", { count: avisosSinLeer })}
+                aria-label={t("dashboards.adminConjunto.avisosSection.unreadBadge", {
+                  count: avisosSinLeer,
+                })}
                 className="flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.6875rem] font-bold text-amber-800 dark:bg-amber-400/15 dark:text-amber-200"
               >
                 <Bell className="icon-sm" aria-hidden="true" />
@@ -137,10 +147,16 @@ export function TarjetaConjunto({
               })}
               <span aria-hidden="true"> · </span>
               {t("dashboards.adminConjunto.datos.apartamentos", {
-                valor: conjunto.total_apartamentos || t("dashboards.adminConjunto.datos.sinDefinir"),
+                valor:
+                  conjunto.total_apartamentos || t("dashboards.adminConjunto.datos.sinDefinir"),
               })}
             </p>
-            <Button variant="secondary" type="button" onClick={() => setEditando(true)} aria-describedby={`conjunto-nombre-${id}`}>
+            <Button
+              variant="secondary"
+              type="button"
+              onClick={() => setEditando(true)}
+              aria-describedby={`conjunto-nombre-${id}`}
+            >
               <Pencil className="icon-sm" aria-hidden="true" />
               {t("dashboards.adminConjunto.editButton")}
             </Button>
@@ -181,7 +197,11 @@ export function TarjetaConjunto({
               <ResumenConjunto conjunto={conjunto} onActualizado={onActualizado} />
             </div>
             <div hidden={pestana !== "avisos"} className="animate-fade-in">
-              <AvisosConjunto idConjunto={id} activa={pestana === "avisos"} onCambio={onCambioAvisos} />
+              <AvisosConjunto
+                idConjunto={id}
+                activa={pestana === "avisos"}
+                onCambio={onCambioAvisos}
+              />
             </div>
             <div hidden={pestana !== "recicladores"} className="animate-fade-in">
               <RecicladoresConjunto idConjunto={id} onCantidad={setRecicladores} />

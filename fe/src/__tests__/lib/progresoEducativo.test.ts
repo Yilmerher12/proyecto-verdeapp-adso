@@ -44,7 +44,9 @@ const CONTENIDO = [
 
 describe("rutas", () => {
   it("la categoría lleva su nombre codificado y la lección lleva su id", () => {
-    expect(rutaCategoria("Puntos limpios y Ecopuntos")).toBe("/catalogo-educativo/Puntos%20limpios%20y%20Ecopuntos");
+    expect(rutaCategoria("Puntos limpios y Ecopuntos")).toBe(
+      "/catalogo-educativo/Puntos%20limpios%20y%20Ecopuntos",
+    );
     expect(rutaLeccion("abc")).toBe("/catalogo-educativo/leccion/abc");
   });
 });
@@ -63,7 +65,11 @@ describe("modulosDe", () => {
 
 describe("agruparPorCategoria", () => {
   it("usa el orden de las categorías conocidas y deja las nuevas al final", () => {
-    expect(agruparPorCategoria(CONTENIDO).map((c) => c.nombre)).toEqual([SEPARACION, PELIGROSOS, NUEVA]);
+    expect(agruparPorCategoria(CONTENIDO).map((c) => c.nombre)).toEqual([
+      SEPARACION,
+      PELIGROSOS,
+      NUEVA,
+    ]);
   });
 
   it("cada categoría trae sus módulos en orden", () => {
@@ -94,11 +100,19 @@ describe("primeraSinVer y progresoDe", () => {
   });
 
   it("con algunas vistas está en curso", () => {
-    expect(progresoDe(modulos, new Set(["p1"]))).toEqual({ vistos: 1, total: 3, estado: "enCurso" });
+    expect(progresoDe(modulos, new Set(["p1"]))).toEqual({
+      vistos: 1,
+      total: 3,
+      estado: "enCurso",
+    });
   });
 
   it("con todas vistas está completa", () => {
-    expect(progresoDe(modulos, new Set(["p1", "p2", "p3"]))).toEqual({ vistos: 3, total: 3, estado: "completa" });
+    expect(progresoDe(modulos, new Set(["p1", "p2", "p3"]))).toEqual({
+      vistos: 3,
+      total: 3,
+      estado: "completa",
+    });
   });
 
   it("no cuenta vistas de otras categorías", () => {
@@ -130,11 +144,15 @@ describe("vecinosDe", () => {
 
 describe("destinoDeCategoria", () => {
   it("lleva a la primera lección sin ver", () => {
-    expect(destinoDeCategoria(CONTENIDO, PELIGROSOS, new Set(["p1"]))).toBe("/catalogo-educativo/leccion/p2");
+    expect(destinoDeCategoria(CONTENIDO, PELIGROSOS, new Set(["p1"]))).toBe(
+      "/catalogo-educativo/leccion/p2",
+    );
   });
 
   it("si ya vio todas, lleva a la lista de la categoría", () => {
-    expect(destinoDeCategoria(CONTENIDO, PELIGROSOS, new Set(["p1", "p2", "p3"]))).toBe(rutaCategoria(PELIGROSOS));
+    expect(destinoDeCategoria(CONTENIDO, PELIGROSOS, new Set(["p1", "p2", "p3"]))).toBe(
+      rutaCategoria(PELIGROSOS),
+    );
   });
 
   it("si la categoría no tiene módulos, lleva a la lista (que lo dice)", () => {

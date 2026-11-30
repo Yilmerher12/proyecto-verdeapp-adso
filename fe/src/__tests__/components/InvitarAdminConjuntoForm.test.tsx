@@ -67,7 +67,10 @@ describe("InvitarAdminConjuntoForm", () => {
     expect(boton).toBeDisabled();
 
     // Act: solo el correo no alcanza.
-    await user.type(screen.getByLabelText("Correo del administrador a invitar *"), "admin@conjunto.com");
+    await user.type(
+      screen.getByLabelText("Correo del administrador a invitar *"),
+      "admin@conjunto.com",
+    );
 
     // Assert
     expect(screen.getByRole("button", { name: "Completa el formulario" })).toBeDisabled();
@@ -100,15 +103,21 @@ describe("InvitarAdminConjuntoForm", () => {
     renderWithProviders(<InvitarAdminConjuntoForm />);
 
     // Assert: sin localidad no hay buscador.
-    expect(screen.getByText("Selecciona una localidad para poder buscar el conjunto.")).toBeInTheDocument();
-    expect(screen.queryByPlaceholderText("Escribe el nombre del conjunto...")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Selecciona una localidad para poder buscar el conjunto."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText("Escribe el nombre del conjunto..."),
+    ).not.toBeInTheDocument();
 
     // Act
     await user.selectOptions(await screen.findByLabelText("Localidad"), "1");
 
     // Assert
     expect(screen.getByPlaceholderText("Escribe el nombre del conjunto...")).toBeInTheDocument();
-    expect(screen.queryByText("Selecciona una localidad para poder buscar el conjunto.")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Selecciona una localidad para poder buscar el conjunto."),
+    ).not.toBeInTheDocument();
   });
 
   it("envía la invitación con el correo y el conjunto elegido y limpia el formulario", async () => {
@@ -118,7 +127,10 @@ describe("InvitarAdminConjuntoForm", () => {
     renderWithProviders(<InvitarAdminConjuntoForm />);
 
     // Act
-    await user.type(screen.getByLabelText("Correo del administrador a invitar *"), "admin@conjunto.com");
+    await user.type(
+      screen.getByLabelText("Correo del administrador a invitar *"),
+      "admin@conjunto.com",
+    );
     await elegirConjunto(user);
     expect(screen.getByText("1 conjunto(s) seleccionado(s)")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Enviar invitación" }));
@@ -137,12 +149,17 @@ describe("InvitarAdminConjuntoForm", () => {
     renderWithProviders(<InvitarAdminConjuntoForm />);
 
     // Act
-    await user.type(screen.getByLabelText("Correo del administrador a invitar *"), "admin@conjunto.com");
+    await user.type(
+      screen.getByLabelText("Correo del administrador a invitar *"),
+      "admin@conjunto.com",
+    );
     await elegirConjunto(user);
     await user.click(screen.getByRole("button", { name: "Enviar invitación" }));
 
     // Assert
-    expect(await screen.findByRole("alert")).toHaveTextContent("Ese correo ya tiene una invitación pendiente.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Ese correo ya tiene una invitación pendiente.",
+    );
     expect(screen.queryByText(/Invitación enviada a/)).not.toBeInTheDocument();
   });
 
@@ -150,7 +167,10 @@ describe("InvitarAdminConjuntoForm", () => {
     // Arrange
     const user = userEvent.setup();
     renderWithProviders(<InvitarAdminConjuntoForm />);
-    await user.type(screen.getByLabelText("Correo del administrador a invitar *"), "admin@conjunto.com");
+    await user.type(
+      screen.getByLabelText("Correo del administrador a invitar *"),
+      "admin@conjunto.com",
+    );
     await elegirConjunto(user);
     expect(screen.getByRole("button", { name: "Enviar invitación" })).toBeEnabled();
 

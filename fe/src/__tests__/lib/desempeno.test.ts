@@ -16,8 +16,18 @@ import {
   totalTema,
 } from "@/lib/desempeno";
 
-const semana = (lunes: string, bueno = 0, regular = 0, malo = 0): SemanaDesempeno => ({ lunes, bueno, regular, malo });
-const tema = (nombre: string, bueno = 0, regular = 0, malo = 0): TemaDesempeno => ({ tema: nombre, bueno, regular, malo });
+const semana = (lunes: string, bueno = 0, regular = 0, malo = 0): SemanaDesempeno => ({
+  lunes,
+  bueno,
+  regular,
+  malo,
+});
+const tema = (nombre: string, bueno = 0, regular = 0, malo = 0): TemaDesempeno => ({
+  tema: nombre,
+  bueno,
+  regular,
+  malo,
+});
 
 describe("totales", () => {
   it("suma los tres niveles de una semana y de un tema", () => {
@@ -65,7 +75,9 @@ describe("porcentajeBueno", () => {
   });
 
   it("redondea al entero más cercano", () => {
-    expect(porcentajeBueno(desempeno([semana("2026-10-12", 1, 2), semana("2026-10-19", 1)], 4))).toBe(50);
+    expect(
+      porcentajeBueno(desempeno([semana("2026-10-12", 1, 2), semana("2026-10-19", 1)], 4)),
+    ).toBe(50);
     expect(porcentajeBueno(desempeno([semana("2026-10-19", 2, 1)], 3))).toBe(67);
   });
 
@@ -93,8 +105,20 @@ describe("rangoSemana", () => {
   it("da el lunes y el domingo de la semana, aunque cruce de mes", () => {
     // ¿Qué? Se compara con Date en UTC (no con texto) porque el nombre del mes depende del idioma del equipo.
     const { desde, hasta } = rangoSemana("2026-09-28", "es");
-    expect(desde).toBe(new Date(Date.UTC(2026, 8, 28)).toLocaleDateString("es", { day: "numeric", month: "short", timeZone: "UTC" }));
-    expect(hasta).toBe(new Date(Date.UTC(2026, 9, 4)).toLocaleDateString("es", { day: "numeric", month: "short", timeZone: "UTC" }));
+    expect(desde).toBe(
+      new Date(Date.UTC(2026, 8, 28)).toLocaleDateString("es", {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+      }),
+    );
+    expect(hasta).toBe(
+      new Date(Date.UTC(2026, 9, 4)).toLocaleDateString("es", {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+      }),
+    );
     expect(desde).toMatch(/^28 /);
     expect(hasta).toMatch(/^4 /);
   });

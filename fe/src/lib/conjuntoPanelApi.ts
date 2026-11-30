@@ -31,7 +31,7 @@ export async function obtenerMisConjuntos(): Promise<ConjuntoAdministrado[]> {
 //           (seed.py), nunca a mano desde el panel del Admin de Conjunto.
 export async function editarMiConjunto(
   idConjunto: string,
-  datos: { nit: string | null; total_apartamentos: number | null }
+  datos: { nit: string | null; total_apartamentos: number | null },
 ) {
   const { data } = await axios.patch(`${API_BASE}/mis-conjuntos/${idConjunto}`, datos);
   return data;
@@ -43,7 +43,7 @@ export async function editarMiConjunto(
 export async function regenerarCodigoAcceso(idConjunto: string): Promise<string> {
   const { data } = await axios.post<{ codigo_acceso: string }>(
     `${API_BASE}/mis-conjuntos/${idConjunto}/regenerar-codigo-acceso`,
-    {}
+    {},
   );
   return data.codigo_acceso;
 }
@@ -51,9 +51,12 @@ export async function regenerarCodigoAcceso(idConjunto: string): Promise<string>
 // ¿Qué? RQF-016 (HU-022): pide dejar de administrar un conjunto que hoy administro.
 // ¿Para qué? El motivo es opcional — queda pendiente hasta que el Admin Sistema la resuelva.
 export async function solicitarDesvinculacion(idConjunto: string, motivo: string | undefined) {
-  const { data } = await axios.post(`${API_BASE}/mis-conjuntos/${idConjunto}/solicitar-desvinculacion`, {
-    motivo: motivo || null,
-  });
+  const { data } = await axios.post(
+    `${API_BASE}/mis-conjuntos/${idConjunto}/solicitar-desvinculacion`,
+    {
+      motivo: motivo || null,
+    },
+  );
   return data;
 }
 
@@ -76,24 +79,45 @@ export interface PaginaDeAgenda {
 //       Devuelve solo los temas por tratar; los archivados se piden aparte.
 // ¿Para qué? Issue #632: se pide de a páginas (limit/offset + total), igual que el historial; el total alimenta el
 //           contador de la pestaña de cada conjunto.
-export async function listarAgenda(idConjunto: string, limit: number, offset: number): Promise<PaginaDeAgenda> {
-  const { data } = await axios.get(`${API_BASE}/mis-conjuntos/${idConjunto}/agenda`, { params: { limit, offset } });
+export async function listarAgenda(
+  idConjunto: string,
+  limit: number,
+  offset: number,
+): Promise<PaginaDeAgenda> {
+  const { data } = await axios.get(`${API_BASE}/mis-conjuntos/${idConjunto}/agenda`, {
+    params: { limit, offset },
+  });
   return data;
 }
 
 // ¿Qué? Issue #435 — el historial (temas archivados) se pide de a páginas (limit/offset).
-export async function listarAgendaArchivada(idConjunto: string, limit: number, offset: number): Promise<PaginaDeAgenda> {
-  const { data } = await axios.get(`${API_BASE}/mis-conjuntos/${idConjunto}/agenda/archivadas`, { params: { limit, offset } });
+export async function listarAgendaArchivada(
+  idConjunto: string,
+  limit: number,
+  offset: number,
+): Promise<PaginaDeAgenda> {
+  const { data } = await axios.get(`${API_BASE}/mis-conjuntos/${idConjunto}/agenda/archivadas`, {
+    params: { limit, offset },
+  });
   return data;
 }
 
-export async function crearItemAgenda(idConjunto: string, payload: { texto: string; url_evidencia?: string | null }): Promise<ItemAgenda> {
+export async function crearItemAgenda(
+  idConjunto: string,
+  payload: { texto: string; url_evidencia?: string | null },
+): Promise<ItemAgenda> {
   const { data } = await axios.post(`${API_BASE}/mis-conjuntos/${idConjunto}/agenda`, payload);
   return data;
 }
 
-export async function cambiarEstadoItemAgenda(idConjunto: string, idItem: string, estado: ItemAgenda["estado"]): Promise<ItemAgenda> {
-  const { data } = await axios.patch(`${API_BASE}/mis-conjuntos/${idConjunto}/agenda/${idItem}`, { estado });
+export async function cambiarEstadoItemAgenda(
+  idConjunto: string,
+  idItem: string,
+  estado: ItemAgenda["estado"],
+): Promise<ItemAgenda> {
+  const { data } = await axios.patch(`${API_BASE}/mis-conjuntos/${idConjunto}/agenda/${idItem}`, {
+    estado,
+  });
   return data;
 }
 
@@ -116,10 +140,20 @@ export interface ConteoDescargaAgenda {
 // ¿Para qué? Que la ventana "Descargar agenda" lo muestre antes de pulsar "Descargar".
 // ¿Impacto? El backend cuenta con la misma condición que el CSV y el PDF, así que el número
 //           coincide con las filas del archivo.
-export async function contarHistorialAgenda(idConjunto: string, filtro: FiltroDescargaAgenda): Promise<ConteoDescargaAgenda> {
-  const { data } = await axios.get(`${API_BASE}/mis-conjuntos/${idConjunto}/agenda/historial/conteo`, {
-    params: { estado: filtro.estado, desde: filtro.desde || undefined, hasta: filtro.hasta || undefined },
-  });
+export async function contarHistorialAgenda(
+  idConjunto: string,
+  filtro: FiltroDescargaAgenda,
+): Promise<ConteoDescargaAgenda> {
+  const { data } = await axios.get(
+    `${API_BASE}/mis-conjuntos/${idConjunto}/agenda/historial/conteo`,
+    {
+      params: {
+        estado: filtro.estado,
+        desde: filtro.desde || undefined,
+        hasta: filtro.hasta || undefined,
+      },
+    },
+  );
   return data;
 }
 
@@ -132,13 +166,20 @@ export async function contarHistorialAgenda(idConjunto: string, filtro: FiltroDe
 export async function descargarHistorialAgenda(
   idConjunto: string,
   filtro: FiltroDescargaAgenda,
-  formato: FormatoDescargaAgenda
+  formato: FormatoDescargaAgenda,
 ): Promise<Blob> {
   try {
-    const { data } = await axios.get(`${API_BASE}/mis-conjuntos/${idConjunto}/agenda/historial/${formato}`, {
-      params: { estado: filtro.estado, desde: filtro.desde || undefined, hasta: filtro.hasta || undefined },
-      responseType: "blob",
-    });
+    const { data } = await axios.get(
+      `${API_BASE}/mis-conjuntos/${idConjunto}/agenda/historial/${formato}`,
+      {
+        params: {
+          estado: filtro.estado,
+          desde: filtro.desde || undefined,
+          hasta: filtro.hasta || undefined,
+        },
+        responseType: "blob",
+      },
+    );
     return data;
   } catch (error) {
     const cuerpo = (error as { response?: { data?: unknown } }).response?.data;
@@ -161,7 +202,7 @@ export function nombreArchivoHistorialAgenda(
   nombreConjunto: string,
   desde: string,
   hasta: string,
-  formato: FormatoDescargaAgenda = "csv"
+  formato: FormatoDescargaAgenda = "csv",
 ): string {
   const slug = nombreConjunto
     .normalize("NFD")

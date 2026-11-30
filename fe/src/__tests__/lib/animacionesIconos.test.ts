@@ -36,7 +36,11 @@ function cadenas(): { lugar: string; ruta: string; clases: string[] }[] {
         ts.isTemplateTail(nodo)
       ) {
         const linea = sf.getLineAndCharacterOfPosition(nodo.getStart()).line + 1;
-        salida.push({ lugar: `${ruta}:${linea}`, ruta, clases: nodo.text.split(/\s+/).filter(Boolean) });
+        salida.push({
+          lugar: `${ruta}:${linea}`,
+          ruta,
+          clases: nodo.text.split(/\s+/).filter(Boolean),
+        });
       }
       ts.forEachChild(nodo, visitar);
     };
@@ -46,7 +50,9 @@ function cadenas(): { lugar: string; ruta: string; clases: string[] }[] {
 }
 
 // ¿Qué? index.css se lee como archivo: con ?raw Vitest procesa el CSS y devuelve vacío.
-const css = readFileSync(resolve(process.cwd(), "src/index.css"), "utf8").split(String.fromCharCode(13)).join("");
+const css = readFileSync(resolve(process.cwd(), "src/index.css"), "utf8")
+  .split(String.fromCharCode(13))
+  .join("");
 
 describe("Animaciones de íconos (issue #502)", () => {
   const todas = cadenas();
@@ -76,7 +82,9 @@ describe("Animaciones de íconos (issue #502)", () => {
   });
 
   it("un ícono que se toca (icon-draw) nunca es a la vez un aviso (icon-appear)", () => {
-    const malas = todas.filter((c) => conIcono(c, /^icon-draw$/) && conIcono(c, /^icon-appear$/)).map((c) => c.lugar);
+    const malas = todas
+      .filter((c) => conIcono(c, /^icon-draw$/) && conIcono(c, /^icon-appear$/))
+      .map((c) => c.lugar);
     expect(malas).toEqual([]);
   });
 
@@ -88,8 +96,13 @@ describe("Animaciones de íconos (issue #502)", () => {
     css.split("\n").forEach((linea, i) => {
       const m = linea.match(/@media \(prefers-reduced-motion: (no-preference|reduce)\)/);
       if (m) medio = m[1];
-      else if (/^@media|^@layer|^@keyframes/.test(linea.trim()) && !/^@layer utilities/.test(linea.trim())) medio = "";
-      if (/animation:\s*icon-/.test(linea) && medio !== "no-preference") fuera.push(`index.css:${i + 1}`);
+      else if (
+        /^@media|^@layer|^@keyframes/.test(linea.trim()) &&
+        !/^@layer utilities/.test(linea.trim())
+      )
+        medio = "";
+      if (/animation:\s*icon-/.test(linea) && medio !== "no-preference")
+        fuera.push(`index.css:${i + 1}`);
     });
     expect(fuera).toEqual([]);
   });
@@ -99,6 +112,8 @@ describe("Animaciones de íconos (issue #502)", () => {
   });
 
   it("con reducir movimiento las flechas de los acordeones no giran", () => {
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.transition-transform\s*\{\s*transition: none;/);
+    expect(css).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.transition-transform\s*\{\s*transition: none;/,
+    );
   });
 });

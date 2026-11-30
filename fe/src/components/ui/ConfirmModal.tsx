@@ -57,7 +57,8 @@ const ESTILOS_VARIANTE = {
   warning: {
     circulo: "bg-amber-50 dark:bg-amber-400/10",
     icono: "text-amber-600 dark:text-amber-200",
-    boton: "bg-amber-600 hover:bg-amber-700 dark:bg-amber-300 dark:text-amber-950 dark:hover:bg-amber-200",
+    boton:
+      "bg-amber-600 hover:bg-amber-700 dark:bg-amber-300 dark:text-amber-950 dark:hover:bg-amber-200",
   },
   danger: {
     circulo: "bg-red-50 dark:bg-red-400/10",
@@ -67,7 +68,8 @@ const ESTILOS_VARIANTE = {
   primary: {
     circulo: "bg-accent-50 dark:bg-accent-300/10",
     icono: "text-accent-600 dark:text-accent-400",
-    boton: "bg-accent-700 hover:bg-accent-800 dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200",
+    boton:
+      "bg-accent-700 hover:bg-accent-800 dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200",
   },
 } as const;
 
@@ -94,11 +96,15 @@ export function ConfirmModal({
   return (
     <Modal onClose={onClose} aria-label={ariaLabel} layer={layer}>
       <div className="p-6 sm:p-8 max-w-sm mx-auto text-center">
-        <div className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full ${estilo.circulo}`}>
+        <div
+          className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full ${estilo.circulo}`}
+        >
           <Icon className={`icon-lg ${estilo.icono}`} />
         </div>
         <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{title}</h2>
-        <p className={`text-sm text-gray-500 dark:text-gray-400 ${children ? "mb-4" : "mb-6"}`}>{description}</p>
+        <p className={`text-sm text-gray-500 dark:text-gray-400 ${children ? "mb-4" : "mb-6"}`}>
+          {description}
+        </p>
         {children && <div className="mb-6 text-left">{children}</div>}
         {error && (
           <div className="mb-4 text-left">

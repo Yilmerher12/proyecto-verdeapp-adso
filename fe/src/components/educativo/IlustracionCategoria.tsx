@@ -121,7 +121,13 @@ const ESCENA_POR_CATEGORIA: Record<string, string> = {
   "Aparatos, llantas y baterías": "aparatos",
 };
 
-export function IlustracionCategoria({ categoria, className }: { categoria: string; className?: string }) {
+export function IlustracionCategoria({
+  categoria,
+  className,
+}: {
+  categoria: string;
+  className?: string;
+}) {
   const formas = ESCENAS[ESCENA_POR_CATEGORIA[categoria] ?? "generica"];
   return (
     <svg

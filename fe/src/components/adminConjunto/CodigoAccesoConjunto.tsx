@@ -80,10 +80,14 @@ export function CodigoAccesoConjunto({
             onClick={copiarCodigo}
             className="touch-target focus-ring absolute right-1 top-1/2 flex -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg p-2 text-gray-600 transition-colors hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-night-field"
             aria-label={t(
-              copiado ? "dashboards.adminConjunto.codigoAcceso.copiedAria" : "dashboards.adminConjunto.codigoAcceso.copyAria"
+              copiado
+                ? "dashboards.adminConjunto.codigoAcceso.copiedAria"
+                : "dashboards.adminConjunto.codigoAcceso.copyAria",
             )}
             title={t(
-              copiado ? "dashboards.adminConjunto.codigoAcceso.copiedAria" : "dashboards.adminConjunto.codigoAcceso.copyAria"
+              copiado
+                ? "dashboards.adminConjunto.codigoAcceso.copiedAria"
+                : "dashboards.adminConjunto.codigoAcceso.copyAria",
             )}
           >
             {copiado ? <Check className="icon-md text-accent-600" /> : <Copy className="icon-md" />}
@@ -93,7 +97,13 @@ export function CodigoAccesoConjunto({
           {t("dashboards.adminConjunto.codigoAcceso.description")}
         </p>
       </div>
-      <Button variant="secondary" size="sm" fullWidth type="button" onClick={() => setConfirmando(true)}>
+      <Button
+        variant="secondary"
+        size="sm"
+        fullWidth
+        type="button"
+        onClick={() => setConfirmando(true)}
+      >
         <RefreshCw className="icon-sm" aria-hidden="true" />
         {t("dashboards.adminConjunto.codigoAcceso.regenerateButton")}
       </Button>

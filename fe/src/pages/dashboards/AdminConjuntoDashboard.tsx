@@ -14,7 +14,10 @@ import type { NotificacionItem } from "@/lib/notificaciones";
 import { AuditoriaResultadoBanner } from "@/components/dashboard/AuditoriaResultadoBanner";
 import { DesvinculacionAprobadaBanner } from "@/components/dashboard/DesvinculacionAprobadaBanner";
 import { TarjetaConjunto } from "@/components/adminConjunto/TarjetaConjunto";
-import { notificarNotificacionesActualizadas, onCambioDesdeCampanita } from "@/lib/notificationEvents";
+import {
+  notificarNotificacionesActualizadas,
+  onCambioDesdeCampanita,
+} from "@/lib/notificationEvents";
 import { Alert } from "@/components/ui/Alert";
 import { Esqueleto } from "@/components/ui/Esqueleto";
 import { Modal } from "@/components/ui/Modal";
@@ -78,7 +81,10 @@ export function AdminConjuntoDashboard() {
 
   const cargarNotificaciones = () => {
     if (!user) return;
-    Promise.all([axios.get(`${API_BASE_URL}/api/v1/notificaciones/mis-notificaciones`), obtenerNoLeidasPorConjunto()])
+    Promise.all([
+      axios.get(`${API_BASE_URL}/api/v1/notificaciones/mis-notificaciones`),
+      obtenerNoLeidasPorConjunto(),
+    ])
       .then(([general, sinLeer]) => {
         setNotificaciones(general.data);
         setSinLeerPorConjunto(sinLeer);
@@ -128,7 +134,10 @@ export function AdminConjuntoDashboard() {
       {/* TARJETA DE PERFIL — el maletín de fondo es solo un detalle tenue, para que este panel se sienta del Admin de
           Conjunto, sin estorbar la lectura del texto encima. */}
       <div className="relative overflow-hidden bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line p-6 shadow-sm">
-        <RolIcon className="icon-deco pointer-events-none absolute right-4 top-4 text-accent-900/5 dark:text-white/5" aria-hidden="true" />
+        <RolIcon
+          className="icon-deco pointer-events-none absolute right-4 top-4 text-accent-900/5 dark:text-white/5"
+          aria-hidden="true"
+        />
         <div className="relative flex items-center gap-4">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent-100 dark:bg-accent-300/10">
             <RolIcon className="icon-xl text-accent-700 dark:text-accent-300" />
@@ -138,9 +147,15 @@ export function AdminConjuntoDashboard() {
                         se salían de la tarjeta (overflow-hidden) a 375 px (issue #454).
               ¿Impacto? Desde `sm` el título vuelve a text-2xl. */}
           <div className="min-w-0">
-            <h1 className="break-words text-2xl font-bold text-gray-900 dark:text-white">{t("dashboards.adminConjunto.title")}</h1>
+            <h1 className="break-words text-2xl font-bold text-gray-900 dark:text-white">
+              {t("dashboards.adminConjunto.title")}
+            </h1>
             <p className="break-words text-gray-600 dark:text-gray-300">
-              {t("dashboards.common.welcomePrefix")} <span className="font-bold uppercase">{user?.first_name} {user?.last_name}</span>.
+              {t("dashboards.common.welcomePrefix")}{" "}
+              <span className="font-bold uppercase">
+                {user?.first_name} {user?.last_name}
+              </span>
+              .
             </p>
             <p className="mt-1 break-all text-xs font-semibold tracking-wide text-accent-700 dark:text-accent-400">
               {user?.email}
@@ -154,15 +169,24 @@ export function AdminConjuntoDashboard() {
       {!cargandoNotifs && (
         <>
           <AuditoriaResultadoBanner notificaciones={notificaciones} onMarcarLeida={marcarLeida} />
-          <DesvinculacionAprobadaBanner notificaciones={desvinculacionesAprobadas} onMarcarLeida={marcarLeida} />
+          <DesvinculacionAprobadaBanner
+            notificaciones={desvinculacionesAprobadas}
+            onMarcarLeida={marcarLeida}
+          />
           {errorNotifs && <Alert type="error" message={t("common.loadError")} />}
           {errorAccionNotif && (
-            <Alert type="error" message={t("common.actionError")} onClose={() => setErrorAccionNotif(false)} />
+            <Alert
+              type="error"
+              message={t("common.actionError")}
+              onClose={() => setErrorAccionNotif(false)}
+            />
           )}
         </>
       )}
 
-      {mensaje && <Alert type={mensaje.tipo} message={mensaje.texto} onClose={() => setMensaje(null)} />}
+      {mensaje && (
+        <Alert type={mensaje.tipo} message={mensaje.texto} onClose={() => setMensaje(null)} />
+      )}
 
       <div className="bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line p-6 shadow-sm">
         {/* ¿Qué? "Solicitar otro conjunto" es un botón pequeño arriba a la derecha de la lista, como "+ Nuevo comunicado"
@@ -172,7 +196,9 @@ export function AdminConjuntoDashboard() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-gray-100 pb-3 dark:border-night-line">
           <div className="flex items-center gap-2">
             <Building className="icon-lg text-accent-600" />
-            <h2 className="text-lg font-bold text-gray-800 dark:text-white">{t("dashboards.adminConjunto.myConjuntos.title")}</h2>
+            <h2 className="text-lg font-bold text-gray-800 dark:text-white">
+              {t("dashboards.adminConjunto.myConjuntos.title")}
+            </h2>
           </div>
           <Button variant="secondary" type="button" onClick={() => setSolicitandoConjunto(true)}>
             <Plus className="icon-sm" aria-hidden="true" />
@@ -181,7 +207,11 @@ export function AdminConjuntoDashboard() {
         </div>
 
         {cargando ? (
-          <Esqueleto mensaje={t("dashboards.adminConjunto.myConjuntos.loading")} variante="bloque" alto="h-[30rem]" />
+          <Esqueleto
+            mensaje={t("dashboards.adminConjunto.myConjuntos.loading")}
+            variante="bloque"
+            alto="h-[30rem]"
+          />
         ) : errorConjuntos ? (
           <Alert type="error" message={t("common.loadError")} />
         ) : conjuntos.length === 0 ? (
@@ -201,7 +231,10 @@ export function AdminConjuntoDashboard() {
                   onCambioAvisos={cargarNotificaciones}
                   onActualizado={cargarConjuntos}
                   onEditado={() => {
-                    setMensaje({ tipo: "success", texto: t("dashboards.adminConjunto.editForm.successMessage") });
+                    setMensaje({
+                      tipo: "success",
+                      texto: t("dashboards.adminConjunto.editForm.successMessage"),
+                    });
                     cargarConjuntos();
                   }}
                 />

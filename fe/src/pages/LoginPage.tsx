@@ -101,9 +101,8 @@ export function LoginPage() {
       } else if (roleId === RoleId.RESIDENTE) {
         navigate("/dashboard/residente", { replace: true });
       } else {
-        navigate("/dashboard", { replace: true }); 
+        navigate("/dashboard", { replace: true });
       }
-      
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);
@@ -182,10 +181,7 @@ export function LoginPage() {
 
           <p className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
             {t("auth.login.noAccount")}{" "}
-            <Link
-              to="/register"
-              className="link-text"
-            >
+            <Link to="/register" className="link-text">
               {t("auth.login.createAccountLink")}
             </Link>
           </p>

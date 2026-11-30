@@ -80,7 +80,9 @@ export async function listarMisAuditorias(
   offset: number,
   idConjunto?: string,
 ): Promise<PaginaAuditorias> {
-  const { data } = await axios.get(`${API_BASE}/mias`, { params: { limit, offset, id_conjunto: idConjunto } });
+  const { data } = await axios.get(`${API_BASE}/mias`, {
+    params: { limit, offset, id_conjunto: idConjunto },
+  });
   return data;
 }
 
@@ -243,7 +245,9 @@ export interface FiltrosAuditoriasAdmin {
 // ¿Qué? El Admin del Sistema ve las auditorías del reciclador sin importar a qué conjunto pertenecen
 //       (RQF-009). Sin ningún rango trae las más recientes de cualquier semana (para cruzar "a qué
 //       conjuntos se recomendó cada módulo").
-export async function listarAuditoriasAdmin(filtros?: FiltrosAuditoriasAdmin): Promise<AuditoriasAdminResultado> {
+export async function listarAuditoriasAdmin(
+  filtros?: FiltrosAuditoriasAdmin,
+): Promise<AuditoriasAdminResultado> {
   const { data } = await axios.get(`${API_BASE}/admin`, { params: filtros });
   return data;
 }

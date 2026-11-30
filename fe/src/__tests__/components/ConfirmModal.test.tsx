@@ -11,7 +11,11 @@ import userEvent from "@testing-library/user-event";
 import { Trash2 } from "lucide-react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 
-function renderModal(props: { isConfirming?: boolean; confirmDisabled?: boolean; onConfirm?: () => void }) {
+function renderModal(props: {
+  isConfirming?: boolean;
+  confirmDisabled?: boolean;
+  onConfirm?: () => void;
+}) {
   return render(
     <ConfirmModal
       icon={Trash2}
@@ -25,7 +29,7 @@ function renderModal(props: { isConfirming?: boolean; confirmDisabled?: boolean;
       onClose={vi.fn()}
       isConfirming={props.isConfirming}
       confirmDisabled={props.confirmDisabled}
-    />
+    />,
   );
 }
 

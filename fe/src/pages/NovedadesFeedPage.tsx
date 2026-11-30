@@ -46,7 +46,8 @@ export function NovedadesFeedPage() {
   //           al Residente y al Reciclador les queda junto a Comunicados (48 rem); al Admin de Conjunto, junto a su Comunicados
   //           de administración (80 rem). Con 48 rem para todos, al Admin le sobraba espacio al lado.
   // ¿Impacto? Ver docs/gestion-proyecto/decision-ancho-de-paginas.md (sección 6).
-  const anchoPagina = user?.role_id === RoleId.ADMIN_CONJUNTO ? ANCHO_PAGINA.normal : ANCHO_PAGINA.lectura;
+  const anchoPagina =
+    user?.role_id === RoleId.ADMIN_CONJUNTO ? ANCHO_PAGINA.normal : ANCHO_PAGINA.lectura;
   const [novedades, setNovedades] = useState<Novedad[]>([]);
   const [total, setTotal] = useState(0);
   const [cargando, setCargando] = useState(true);
@@ -103,7 +104,11 @@ export function NovedadesFeedPage() {
           ariaLabel={t("novedades.feed.title")}
         />
 
-        <PanelPestana id="soporte-panel" labelledBy={`soporte-tab-${pestana}`} claveActiva={pestana}>
+        <PanelPestana
+          id="soporte-panel"
+          labelledBy={`soporte-tab-${pestana}`}
+          claveActiva={pestana}
+        >
           {pestana === "escribir" && (
             <NovedadEnviadaForm onEnviada={() => setVersionEnvios((v) => v + 1)} />
           )}
@@ -112,9 +117,7 @@ export function NovedadesFeedPage() {
 
           {pestana === "recibidas" && (
             <>
-              {cargando && (
-                <Esqueleto mensaje={t("common.loading")} variante="filas" />
-              )}
+              {cargando && <Esqueleto mensaje={t("common.loading")} variante="filas" />}
 
               {!cargando && error && (
                 <div className="p-5">

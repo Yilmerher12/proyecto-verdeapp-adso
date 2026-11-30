@@ -8,8 +8,18 @@ import { Esqueleto } from "@/components/ui/Esqueleto";
 import { MuroLeccion } from "@/components/educativo/MuroLeccion";
 import { ANCHO_PAGINA } from "@/config/anchoPagina";
 import { useAuth } from "@/hooks/useAuth";
-import { listarContenido, marcarVistos, type ContenidoEducativo } from "@/lib/contenidoEducativoApi";
-import { modulosDe, RUTA_CATALOGO, rutaCategoria, rutaLeccion, vecinosDe } from "@/lib/progresoEducativo";
+import {
+  listarContenido,
+  marcarVistos,
+  type ContenidoEducativo,
+} from "@/lib/contenidoEducativoApi";
+import {
+  modulosDe,
+  RUTA_CATALOGO,
+  rutaCategoria,
+  rutaLeccion,
+  vecinosDe,
+} from "@/lib/progresoEducativo";
 
 /**
  * ¿Qué? Una lección de "Aprende a reciclar" en su propia página: la ruta arriba (migas de pan), la lección
@@ -51,7 +61,7 @@ export function LeccionEducativaPage() {
       leccion
         ? vecinosDe(modulosDe(contenido, leccion.modulo_categoria), leccion.id_contenido)
         : { anterior: undefined, siguiente: undefined },
-    [contenido, leccion]
+    [contenido, leccion],
   );
 
   return (
@@ -61,7 +71,10 @@ export function LeccionEducativaPage() {
       {!cargando && error && (
         <>
           <Alert type="error" message={t("leccionEducativa.loadError")} />
-          <Link to={RUTA_CATALOGO} className="touch-target-h mx-auto flex w-fit items-center gap-2 rounded-xl bg-accent-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-600 dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200">
+          <Link
+            to={RUTA_CATALOGO}
+            className="touch-target-h mx-auto flex w-fit items-center gap-2 rounded-xl bg-accent-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-600 dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200"
+          >
             <ArrowLeft className="icon-sm" aria-hidden="true" />
             {t("categoriaEducativa.back")}
           </Link>
@@ -71,7 +84,10 @@ export function LeccionEducativaPage() {
       {!cargando && !error && !leccion && (
         <div className="space-y-4">
           <EmptyState icon={FileText} message={t("leccionEducativa.unavailable")} />
-          <Link to={RUTA_CATALOGO} className="touch-target-h mx-auto flex w-fit items-center gap-2 rounded-xl bg-accent-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-600 dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200">
+          <Link
+            to={RUTA_CATALOGO}
+            className="touch-target-h mx-auto flex w-fit items-center gap-2 rounded-xl bg-accent-700 px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-600 dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200"
+          >
             <ArrowLeft className="icon-sm" aria-hidden="true" />
             {t("categoriaEducativa.back")}
           </Link>
@@ -91,18 +107,30 @@ export function LeccionEducativaPage() {
                       {t("catalogoEducativo.title")}
                     </Link>
                   </li>
-                  <ChevronRight className="icon-sm shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+                  <ChevronRight
+                    className="icon-sm shrink-0 text-gray-500 dark:text-gray-400"
+                    aria-hidden="true"
+                  />
                   <li className="min-w-0 truncate">
-                    <Link to={rutaCategoria(leccion.modulo_categoria)} className="link-text font-semibold">
+                    <Link
+                      to={rutaCategoria(leccion.modulo_categoria)}
+                      className="link-text font-semibold"
+                    >
                       {leccion.modulo_categoria}
                     </Link>
                   </li>
-                  <ChevronRight className="icon-sm shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+                  <ChevronRight
+                    className="icon-sm shrink-0 text-gray-500 dark:text-gray-400"
+                    aria-hidden="true"
+                  />
                   <li aria-current="page" className="min-w-0 flex-1 truncate">
                     {leccion.titulo_tema}
                   </li>
                 </ol>
-                <Link to={rutaCategoria(leccion.modulo_categoria)} className="link-text touch-target-h flex w-fit items-center gap-1.5 text-sm font-semibold sm:hidden">
+                <Link
+                  to={rutaCategoria(leccion.modulo_categoria)}
+                  className="link-text touch-target-h flex w-fit items-center gap-1.5 text-sm font-semibold sm:hidden"
+                >
                   <ChevronLeft className="icon-sm" aria-hidden="true" />
                   {leccion.modulo_categoria}
                 </Link>
@@ -111,29 +139,48 @@ export function LeccionEducativaPage() {
           />
 
           {(anterior || siguiente) && (
-            <nav aria-label={t("leccionEducativa.neighbours")} className="flex flex-col gap-4 sm:flex-row">
+            <nav
+              aria-label={t("leccionEducativa.neighbours")}
+              className="flex flex-col gap-4 sm:flex-row"
+            >
               {anterior ? (
-                <Link to={rutaLeccion(anterior.id_contenido)} className="group flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 transition-colors hover:border-accent-300 dark:border-night-line dark:bg-night-card dark:hover:border-accent-400">
-                  <ChevronLeft className="icon-md shrink-0 text-accent-700 dark:text-accent-400" aria-hidden="true" />
+                <Link
+                  to={rutaLeccion(anterior.id_contenido)}
+                  className="group flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 transition-colors hover:border-accent-300 dark:border-night-line dark:bg-night-card dark:hover:border-accent-400"
+                >
+                  <ChevronLeft
+                    className="icon-md shrink-0 text-accent-700 dark:text-accent-400"
+                    aria-hidden="true"
+                  />
                   <span className="min-w-0">
                     <span className="block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                       {t("leccionEducativa.previous")}
                     </span>
-                    <span className="block text-sm font-bold text-gray-900 dark:text-white">{anterior.titulo_tema}</span>
+                    <span className="block text-sm font-bold text-gray-900 dark:text-white">
+                      {anterior.titulo_tema}
+                    </span>
                   </span>
                 </Link>
               ) : (
                 <span className="hidden flex-1 sm:block" />
               )}
               {siguiente && (
-                <Link to={rutaLeccion(siguiente.id_contenido)} className="group flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 transition-colors hover:border-accent-300 dark:border-night-line dark:bg-night-card dark:hover:border-accent-400 justify-between text-right">
+                <Link
+                  to={rutaLeccion(siguiente.id_contenido)}
+                  className="group flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 transition-colors hover:border-accent-300 dark:border-night-line dark:bg-night-card dark:hover:border-accent-400 justify-between text-right"
+                >
                   <span className="min-w-0">
                     <span className="block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                       {t("leccionEducativa.next")}
                     </span>
-                    <span className="block text-sm font-bold text-gray-900 dark:text-white">{siguiente.titulo_tema}</span>
+                    <span className="block text-sm font-bold text-gray-900 dark:text-white">
+                      {siguiente.titulo_tema}
+                    </span>
                   </span>
-                  <ChevronRight className="icon-md shrink-0 text-accent-700 dark:text-accent-400" aria-hidden="true" />
+                  <ChevronRight
+                    className="icon-md shrink-0 text-accent-700 dark:text-accent-400"
+                    aria-hidden="true"
+                  />
                 </Link>
               )}
             </nav>

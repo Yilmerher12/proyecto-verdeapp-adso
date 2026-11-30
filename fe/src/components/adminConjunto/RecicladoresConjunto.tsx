@@ -32,7 +32,9 @@ function BadgeEstado({ estado }: { estado: string }) {
     RECHAZADA: t("dashboards.adminConjunto.estado.rechazada"),
   };
   return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${estilos[estado] || "bg-gray-100 text-gray-600"}`}>
+    <span
+      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${estilos[estado] || "bg-gray-100 text-gray-600"}`}
+    >
       {etiquetas[estado] || estado}
     </span>
   );
@@ -104,7 +106,9 @@ export function RecicladoresConjunto({
       cargarAutorizados();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      setErrorRevocar(err.message || t("dashboards.adminConjunto.recyclersSection.revokeErrorDefault"));
+      setErrorRevocar(
+        err.message || t("dashboards.adminConjunto.recyclersSection.revokeErrorDefault"),
+      );
     } finally {
       setRevocando(false);
     }
@@ -125,7 +129,11 @@ export function RecicladoresConjunto({
         </Button>
       </div>
       {cargandoAutorizados ? (
-        <Esqueleto mensaje={t("dashboards.adminConjunto.recyclersSection.authorizedLoading")} variante="filas" cantidad={3} />
+        <Esqueleto
+          mensaje={t("dashboards.adminConjunto.recyclersSection.authorizedLoading")}
+          variante="filas"
+          cantidad={3}
+        />
       ) : errorAutorizados ? (
         <div className="mb-4">
           <Alert type="error" message={t("common.loadError")} />
@@ -145,7 +153,9 @@ export function RecicladoresConjunto({
                 <p className="truncate text-sm font-medium text-gray-800 dark:text-gray-200">
                   {r.nombre} {r.apellidos}
                 </p>
-                <p className="truncate text-xs text-gray-500 dark:text-gray-400">{r.correo_electronico}</p>
+                <p className="truncate text-xs text-gray-500 dark:text-gray-400">
+                  {r.correo_electronico}
+                </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {r.asociacion && (
@@ -157,8 +167,12 @@ export function RecicladoresConjunto({
                   type="button"
                   onClick={() => setARevocar(r)}
                   className="touch-target flex cursor-pointer items-center justify-center rounded-lg border border-gray-200 p-1.5 text-red-500 hover:bg-red-50 dark:border-night-line dark:hover:bg-red-400/15"
-                  aria-label={t("dashboards.adminConjunto.recyclersSection.revokeAria", { nombre: `${r.nombre} ${r.apellidos}` })}
-                  title={t("dashboards.adminConjunto.recyclersSection.revokeAria", { nombre: `${r.nombre} ${r.apellidos}` })}
+                  aria-label={t("dashboards.adminConjunto.recyclersSection.revokeAria", {
+                    nombre: `${r.nombre} ${r.apellidos}`,
+                  })}
+                  title={t("dashboards.adminConjunto.recyclersSection.revokeAria", {
+                    nombre: `${r.nombre} ${r.apellidos}`,
+                  })}
                 >
                   <UserX className="icon-sm" />
                 </button>
@@ -173,9 +187,15 @@ export function RecicladoresConjunto({
         {t("dashboards.adminConjunto.recyclersSection.invitationsTitle")}
       </p>
       {cargando ? (
-        <Esqueleto mensaje={t("dashboards.adminConjunto.recyclersSection.loading")} variante="filas" cantidad={3} />
+        <Esqueleto
+          mensaje={t("dashboards.adminConjunto.recyclersSection.loading")}
+          variante="filas"
+          cantidad={3}
+        />
       ) : invitaciones.length === 0 ? (
-        <p className="text-xs text-gray-500 dark:text-gray-400">{t("dashboards.adminConjunto.recyclersSection.empty")}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          {t("dashboards.adminConjunto.recyclersSection.empty")}
+        </p>
       ) : (
         <div className="space-y-2">
           {invitaciones.map((inv) => (
@@ -187,7 +207,9 @@ export function RecicladoresConjunto({
                 <p className="truncate text-sm font-medium text-gray-800 dark:text-gray-200">
                   {inv.nombre_reciclador} {inv.apellidos_reciclador}
                 </p>
-                <p className="truncate text-xs text-gray-500 dark:text-gray-400">{inv.correo_reciclador}</p>
+                <p className="truncate text-xs text-gray-500 dark:text-gray-400">
+                  {inv.correo_reciclador}
+                </p>
               </div>
               <BadgeEstado estado={inv.estado} />
             </div>
@@ -211,7 +233,9 @@ export function RecicladoresConjunto({
           icon={UserX}
           variant="danger"
           ariaLabel={t("dashboards.adminConjunto.recyclersSection.revokeModalAriaLabel")}
-          title={t("dashboards.adminConjunto.recyclersSection.revokeConfirmTitle", { nombre: `${aRevocar.nombre} ${aRevocar.apellidos}` })}
+          title={t("dashboards.adminConjunto.recyclersSection.revokeConfirmTitle", {
+            nombre: `${aRevocar.nombre} ${aRevocar.apellidos}`,
+          })}
           description={t("dashboards.adminConjunto.recyclersSection.revokeConfirmWarning")}
           error={errorRevocar}
           isConfirming={revocando}
