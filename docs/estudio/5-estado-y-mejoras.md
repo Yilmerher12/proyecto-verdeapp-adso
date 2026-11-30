@@ -17,7 +17,7 @@ Orden del documento:
 5. Las decisiones importantes del proyecto y su razón.
 6. Los límites que debes poder reconocer.
 7. Qué haríamos con más tiempo.
-8. Lo que falta definir con los profesores.
+8. La reflexión del equipo.
 
 ## 1. El estado actual
 
@@ -265,9 +265,19 @@ Ordenado por prioridad, y conectado con los puntos anteriores:
 9. **Evaluar autenticación de dos factores** y una **aplicación móvil**.
 10. **Aprobar las decisiones pendientes:** el plazo de retención de fotos y la decisión sobre calificar al reciclador.
 
-## 8. Lo que falta definir con los profesores
+## 8. La reflexión del equipo
 
-Hay un punto de la revisión que todavía no tiene su documento, porque **no está claro qué se pide**: la **reflexión comparativa de los backends del programa** (comparar el backend de VerdeApp con los otros que el equipo haya construido durante la formación). Se va a consultar con los profesores para saber a qué backends se refieren. Mientras tanto, lo que sí existe para respaldar esa reflexión es: la arquitectura (documento 2), la deuda técnica (sección 3 de este documento) y el registro de defectos (documento 3).
+La lista de criterios de la revisión incluye una «reflexión comparativa de los 4 backends del programa» junto con la deuda técnica documentada y priorizada. **El profesor no mencionó esa comparación**, y el equipo entiende que lo que se pide es una **reflexión sobre cómo se sintió el equipo, las dificultades y la deuda técnica**. Cada parte ya está documentada:
+
+| Qué | Dónde está |
+|---|---|
+| **Cómo se sintió cada integrante** | `docs/gestion-proyecto/retrospectiva-equipo.md` (sección 3) y el campo «cómo se sintió» de los informes semanales (`informes-scrum/`) |
+| **Las dificultades** | `retrospectiva-equipo.md` (sección 5, «qué no funcionó») y el documento 4, sección 7 |
+| **Qué funcionó y los acuerdos de mejora** | `retrospectiva-equipo.md` (secciones 4 y 6) y el documento 4, sección 7 |
+| **La deuda técnica priorizada** | `docs/gestion-proyecto/deuda-tecnica.md` y la sección 3 de este documento |
+| **Qué se haría con más tiempo** | La sección 7 de este documento |
+
+Si en la presentación preguntan por esto, la respuesta es esa tabla: lo que sentimos y lo que nos costó (retrospectiva), lo que falta mejorar (deuda técnica) y lo que haríamos después.
 
 ## Lo que debes saber explicar
 

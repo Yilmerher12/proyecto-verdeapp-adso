@@ -35,10 +35,10 @@ Los 14 criterios son los de la lista que dieron los profesores. La lista de cheq
 | 8 | Informe de pruebas unitarias (≥ 20 casos distintos) | **Cumple** | `docs/pruebas/informe-pruebas-automatizadas.md` (42 casos) | Qué verifica un caso de ejemplo y a qué requisito responde |
 | 9 | Reporte de ejecución y defectos con severidad y estado | **Cumple** | `docs/pruebas/reporte-ejecucion-y-defectos.md` (36 defectos cerrados, 0 abiertos) | La escala de severidad y el ciclo de un defecto (D-35 y D-36) |
 | 10 | Frontend (pantallas, enrutamiento, navegación, colores, UX, UI) | **Cumple** | Documentos 7 y 9, `docs/requisitos/restricciones.md`, `auditoria-rnf-003-*.md` | El menú por rol, las guardas, la paleta, WCAG AA y que se auditó el contraste |
-| 11 | README con sección de pruebas; API del 4.º backend documentada | **Parcial** | `README.md` (sección «Pruebas y cobertura»), `docs/api.md` (104 endpoints) y el documento 11 | **Límites:** dos instrucciones del README no coinciden con el código (clave secreta y `DATABASE_URL`, ver el documento 11), y hay que aclarar con los profesores a qué backend se refiere «4.º» |
+| 11 | README con sección de pruebas; API del 4.º backend documentada | **Cumple** | `README.md` (sección «Pruebas y cobertura»), `docs/api.md` (104 endpoints) y el documento 11 | La API de VerdeApp está documentada y el README tiene su sección de pruebas. **Límite:** dos instrucciones de arranque del README no coinciden con el código (clave secreta y `DATABASE_URL`, ver el documento 11) |
 | 12 | Manejo del repositorio con ramas y commits | **Cumple** | `docs/gestion-proyecto/uso-de-git.md`, el modelo de ramas del README y el documento 4 | El camino `rama → develop → stg → main`, Conventional Commits y las cifras reales. **Límites:** sin etiquetas de versión y con protecciones de rama parciales |
 | 13 | Feedback del equipo, trabajo dividido y asignación de tareas | **Cumple** | `retrospectiva-equipo.md`, `informes-scrum/` y el documento 4 | El reparto **desigual** dicho con honestidad, sus causas y los cuatro acuerdos de mejora |
-| 14 | Reflexión comparativa de los 4 backends; deuda técnica priorizada | **Parcial** | `docs/gestion-proyecto/deuda-tecnica.md` (13 puntos) y el documento 5 | La deuda técnica está documentada y priorizada. **Pendiente:** la reflexión comparativa, hasta aclarar con los profesores a qué backends se refieren (documento 5, sección 8) |
+| 14 | Reflexión del equipo («comparativa de los 4 backends» en la lista); deuda técnica priorizada | **Cumple** | `docs/gestion-proyecto/retrospectiva-equipo.md`, `informes-scrum/`, `docs/gestion-proyecto/deuda-tecnica.md` (13 puntos) y los documentos 4 y 5 | El equipo entiende la reflexión como **cómo se sintió, las dificultades y la deuda técnica**: el profesor no mencionó la comparación de backends (documento 5, sección 8) |
 
 ### 1.1 Otros ítems de la lista de chequeo del trimestre 6
 
@@ -269,14 +269,13 @@ Esta lista junta los pendientes que fueron apareciendo al escribir los documento
 
 | # | Qué | Por qué | Dónde |
 |---|---|---|---|
-| 1 | **Preguntarle al profesor** a qué se refieren «los 4 backends del programa» y «el 4.º backend» | Falta la reflexión comparativa (criterio 14) y no se sabe qué API documentar (criterio 11) | Documento 5, sección 8 |
-| 2 | **Volver a correr las pruebas** y actualizar las cifras | El bootcamp agrega pruebas cada semana, y los documentos citan 1046 y 1127 | Documento 3, sección 4.3 |
-| 3 | **Actualizar `scrum-resumen.md` y `retrospectiva-equipo.md`** con la semana 4 | Ambos listan solo las semanas 1 a 3, y existe `semana-04_yordan.md` | `docs/gestion-proyecto/` |
-| 4 | **Corregir dos instrucciones del README** | La clave secreta de ejemplo no funciona «tal cual», y `DATABASE_URL` de ejemplo no es la del Método B | `README.md`, documento 11 |
-| 5 | **Actualizar `informe-pruebas-automatizadas.md`** | Sus cifras son del 20 de noviembre (1012 y 1124) y ya hay más pruebas | `docs/pruebas/` |
-| 6 | **Regenerar los PDF** de `docs/estudio/` | Para que reflejen las últimas correcciones y las portadas digan el total correcto | `pnpm pdf` en `docs/estudio/herramientas/` |
-| 7 | **Hacer commit y Pull Request** de `docs/estudio/` | Hoy nada de esto está commiteado | Rama `docs/documentos-de-estudio` |
-| 8 | **Acordar la respuesta** sobre el uso de inteligencia artificial | Es una pregunta probable (pregunta 45) | Entre los cuatro |
+| 1 | **Volver a correr las pruebas** y actualizar las cifras | El bootcamp agrega pruebas cada semana, y los documentos citan 1046 y 1127 | Documento 3, sección 4.3 |
+| 2 | **Actualizar `scrum-resumen.md` y `retrospectiva-equipo.md`** con la semana 4 | Ambos listan solo las semanas 1 a 3, y existe `semana-04_yordan.md` | `docs/gestion-proyecto/` |
+| 3 | **Corregir dos instrucciones del README** | La clave secreta de ejemplo no funciona «tal cual», y `DATABASE_URL` de ejemplo no es la del Método B | `README.md`, documento 11 |
+| 4 | **Actualizar `informe-pruebas-automatizadas.md`** | Sus cifras son del 20 de noviembre (1012 y 1124) y ya hay más pruebas | `docs/pruebas/` |
+| 5 | **Regenerar los PDF** de `docs/estudio/` cada vez que se cambie un `.md` | Para que los PDF reflejen el texto | `pnpm pdf` en `docs/estudio/herramientas/` |
+| 6 | **Abrir el Pull Request** de `docs/estudio/` | La rama ya está subida, falta integrarla a `develop` | Rama `docs/documentos-de-estudio` |
+| 7 | **Acordar la respuesta** sobre el uso de inteligencia artificial | Es una pregunta probable (pregunta 45) | Entre los cuatro |
 
 ### 5.2 Cuando ocurra
 
@@ -296,7 +295,6 @@ Para no ser sorprendido en la presentación, estos son los límites **reconocido
 - El reparto del trabajo fue desigual.
 - Hay pocas revisiones registradas en GitHub, y las protecciones de rama son parciales.
 - No hay etiquetas de versión.
-- La reflexión comparativa de los backends está pendiente de aclarar.
 - No hay colección Postman.
 
 ## Glosario
