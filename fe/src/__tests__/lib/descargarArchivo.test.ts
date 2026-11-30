@@ -23,7 +23,9 @@ describe("descargarArchivo", () => {
   });
 
   it("pulsa un enlace temporal con el nombre pedido, lo quita y libera la URL del archivo", () => {
-    const clic = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+    const clic = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
       expect(this.download).toBe("historial.csv");
       expect(this.href).toBe("blob:archivo-de-prueba");
       expect(document.body.contains(this)).toBe(true);
@@ -41,17 +43,23 @@ describe("descargarArchivo", () => {
 
 describe("nombreArchivoHistorialAgenda", () => {
   it("lleva el conjunto en minúsculas, sin tildes ni signos, y el rango de fechas", () => {
-    expect(nombreArchivoHistorialAgenda("Portal de Capellanía (Etapa 2)", "2026-10-01", "2026-10-31")).toBe(
-      "historial-agenda-portal-de-capellania-etapa-2-2026-10-01_2026-10-31.csv"
-    );
+    expect(
+      nombreArchivoHistorialAgenda("Portal de Capellanía (Etapa 2)", "2026-10-01", "2026-10-31"),
+    ).toBe("historial-agenda-portal-de-capellania-etapa-2-2026-10-01_2026-10-31.csv");
   });
 
   it("termina en .pdf cuando el formato es PDF y en .csv si no se dice", () => {
-    expect(nombreArchivoHistorialAgenda("Torres", "2026-10-01", "2026-10-31", "pdf")).toBe("historial-agenda-torres-2026-10-01_2026-10-31.pdf");
-    expect(nombreArchivoHistorialAgenda("Torres", "2026-10-01", "2026-10-31")).toBe("historial-agenda-torres-2026-10-01_2026-10-31.csv");
+    expect(nombreArchivoHistorialAgenda("Torres", "2026-10-01", "2026-10-31", "pdf")).toBe(
+      "historial-agenda-torres-2026-10-01_2026-10-31.pdf",
+    );
+    expect(nombreArchivoHistorialAgenda("Torres", "2026-10-01", "2026-10-31")).toBe(
+      "historial-agenda-torres-2026-10-01_2026-10-31.csv",
+    );
   });
 
   it("sin fechas usa 'inicio' y 'hoy', igual que el backend", () => {
-    expect(nombreArchivoHistorialAgenda("Torres de Prueba", "", "")).toBe("historial-agenda-torres-de-prueba-inicio_hoy.csv");
+    expect(nombreArchivoHistorialAgenda("Torres de Prueba", "", "")).toBe(
+      "historial-agenda-torres-de-prueba-inicio_hoy.csv",
+    );
   });
 });

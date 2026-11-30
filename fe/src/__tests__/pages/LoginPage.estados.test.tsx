@@ -34,7 +34,10 @@ describe("LoginPage — estados y redirección", () => {
     // Arrange
     const loginMock = vi.fn();
     const user = userEvent.setup();
-    renderWithProviders(<LoginPage />, { initialRoute: "/login", authContext: { login: loginMock } });
+    renderWithProviders(<LoginPage />, {
+      initialRoute: "/login",
+      authContext: { login: loginMock },
+    });
 
     // Act
     await user.type(screen.getByLabelText("Correo electrónico"), "correo-sin-arroba");
@@ -73,7 +76,9 @@ describe("LoginPage — estados y redirección", () => {
     renderWithProviders(<LoginPage />, { initialRoute: "/login" });
 
     // Assert
-    expect(screen.getByRole("alert")).toHaveTextContent("Tu sesión expiró. Vuelve a iniciar sesión.");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Tu sesión expiró. Vuelve a iniciar sesión.",
+    );
     expect(sessionStorage.getItem("verdeapp:session-expired")).toBeNull();
   });
 
@@ -82,7 +87,10 @@ describe("LoginPage — estados y redirección", () => {
     // Arrange
     const loginMock = vi.fn().mockRejectedValue("fallo sin mensaje");
     const user = userEvent.setup();
-    renderWithProviders(<LoginPage />, { initialRoute: "/login", authContext: { login: loginMock } });
+    renderWithProviders(<LoginPage />, {
+      initialRoute: "/login",
+      authContext: { login: loginMock },
+    });
 
     // Act
     await user.type(screen.getByLabelText("Correo electrónico"), "x@x.com");
@@ -106,7 +114,10 @@ describe("LoginPage — estados y redirección", () => {
     // Arrange
     const loginMock = vi.fn().mockResolvedValue({ role_id: roleId });
     const user = userEvent.setup();
-    renderWithProviders(<LoginPage />, { initialRoute: "/login", authContext: { login: loginMock } });
+    renderWithProviders(<LoginPage />, {
+      initialRoute: "/login",
+      authContext: { login: loginMock },
+    });
 
     // Act
     await user.type(screen.getByLabelText("Correo electrónico"), "usuario@correo.com");

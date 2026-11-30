@@ -50,7 +50,7 @@ describe("ComunicadosFeedPage — adjuntos", () => {
 
     expect(await screen.findByRole("link", { name: "Ver adjunto" })).toHaveAttribute(
       "href",
-      `${API_BASE_URL}/uploads/adjuntos/circular.pdf`
+      `${API_BASE_URL}/uploads/adjuntos/circular.pdf`,
     );
   });
 
@@ -58,19 +58,23 @@ describe("ComunicadosFeedPage — adjuntos", () => {
     mockFeed.mockResolvedValue([{ ...COMUNICADO, url_adjunto: "https://bogota.gov.co/guia" }]);
     renderPage();
 
-    expect(await screen.findByRole("link", { name: "Ver adjunto" })).toHaveAttribute("href", "https://bogota.gov.co/guia");
+    expect(await screen.findByRole("link", { name: "Ver adjunto" })).toHaveAttribute(
+      "href",
+      "https://bogota.gov.co/guia",
+    );
   });
 
-  it.each(["javascript:alert(1)", "/uploads/%2e%2e/api/v1/users/me", "http://sitio-malo.com/f.pdf"])(
-    "no pinta el adjunto %s",
-    async (url) => {
-      mockFeed.mockResolvedValue([{ ...COMUNICADO, url_adjunto: url }]);
-      renderPage();
+  it.each([
+    "javascript:alert(1)",
+    "/uploads/%2e%2e/api/v1/users/me",
+    "http://sitio-malo.com/f.pdf",
+  ])("no pinta el adjunto %s", async (url) => {
+    mockFeed.mockResolvedValue([{ ...COMUNICADO, url_adjunto: url }]);
+    renderPage();
 
-      expect(await screen.findByText(COMUNICADO.texto)).toBeInTheDocument();
-      expect(screen.queryByRole("link", { name: "Ver adjunto" })).not.toBeInTheDocument();
-    }
-  );
+    expect(await screen.findByText(COMUNICADO.texto)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Ver adjunto" })).not.toBeInTheDocument();
+  });
 });
 
 // ¿Qué? Los urgentes se fijan arriba; con 4 o más comunicados aparecen el filtro por tipo y los
@@ -80,7 +84,8 @@ describe("ComunicadosFeedPage — urgentes fijados, filtros y grupos", () => {
     vi.clearAllMocks();
   });
 
-  const haceDias = (dias: number) => new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString();
+  const haceDias = (dias: number) =>
+    new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString();
   const nuevo = (id: string, tipo: Comunicado["tipo"], dias: number): Comunicado => ({
     ...COMUNICADO,
     id_comunicado: id,
@@ -110,7 +115,10 @@ describe("ComunicadosFeedPage — urgentes fijados, filtros y grupos", () => {
     renderPage();
 
     const filtro = await screen.findByRole("group", { name: "Filtrar por tipo" });
-    expect(within(filtro).getByRole("button", { name: "Todos" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(filtro).getByRole("button", { name: "Todos" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     expect(within(filtro).getByRole("button", { name: "Reciclaje" })).toBeInTheDocument();
     expect(within(filtro).queryByRole("button", { name: "Convocatoria" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Esta semana" })).toBeInTheDocument();

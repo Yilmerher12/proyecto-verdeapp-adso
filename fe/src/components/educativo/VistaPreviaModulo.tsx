@@ -36,7 +36,9 @@ export function VistaPreviaModulo({ modulo }: { modulo: DatosModulo }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pr-12">
-        <span className="text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{t(`${p}.label`)}</span>
+        <span className="text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+          {t(`${p}.label`)}
+        </span>
         <span className="text-xs text-gray-500 dark:text-gray-400">{t(`${p}.updates`)}</span>
       </div>
 
@@ -53,12 +55,19 @@ export function VistaPreviaModulo({ modulo }: { modulo: DatosModulo }) {
         ]}
       />
 
-      <PanelPestana id="vista-previa-panel" labelledBy={`vista-previa-tab-${pestana}`} claveActiva={pestana} className="rounded-2xl bg-gray-200 p-4 dark:bg-night-page">
+      <PanelPestana
+        id="vista-previa-panel"
+        labelledBy={`vista-previa-tab-${pestana}`}
+        claveActiva={pestana}
+        className="rounded-2xl bg-gray-200 p-4 dark:bg-night-page"
+      >
         {pestana === "leccion" ? (
           modulo.cuerpo_texto.trim() ? (
             <MuroLeccion modulo={{ ...modulo, titulo_tema: titulo }} />
           ) : (
-            <p className="text-sm italic text-gray-500 dark:text-gray-400">{t(`${p}.bodyPlaceholder`)}</p>
+            <p className="text-sm italic text-gray-500 dark:text-gray-400">
+              {t(`${p}.bodyPlaceholder`)}
+            </p>
           )
         ) : (
           <div className="space-y-2">
@@ -68,19 +77,32 @@ export function VistaPreviaModulo({ modulo }: { modulo: DatosModulo }) {
                   1
                 </span>
                 <span className="min-w-0 flex-1 space-y-1">
-                  <span className="block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{categoria}</span>
-                  <span className="block text-base font-bold leading-snug text-gray-900 dark:text-white">{titulo}</span>
-                  {resumen && <span className="line-clamp-2 block text-sm text-gray-600 dark:text-gray-300">{resumen}</span>}
+                  <span className="block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                    {categoria}
+                  </span>
+                  <span className="block text-base font-bold leading-snug text-gray-900 dark:text-white">
+                    {titulo}
+                  </span>
+                  {resumen && (
+                    <span className="line-clamp-2 block text-sm text-gray-600 dark:text-gray-300">
+                      {resumen}
+                    </span>
+                  )}
                   {modulo.url_video && (
                     <span className="inline-block rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-600 dark:bg-night-line dark:text-gray-300">
                       {t("categoriaEducativa.withVideo")}
                     </span>
                   )}
                 </span>
-                <ChevronRight className="icon-md shrink-0 text-accent-700 dark:text-accent-400" aria-hidden="true" />
+                <ChevronRight
+                  className="icon-md shrink-0 text-accent-700 dark:text-accent-400"
+                  aria-hidden="true"
+                />
               </div>
             </div>
-            <p className="text-xs text-gray-600 dark:text-gray-300">{portada ? t(`${p}.catalogHint`) : t(`${p}.catalogNoCover`)}</p>
+            <p className="text-xs text-gray-600 dark:text-gray-300">
+              {portada ? t(`${p}.catalogHint`) : t(`${p}.catalogNoCover`)}
+            </p>
           </div>
         )}
       </PanelPestana>

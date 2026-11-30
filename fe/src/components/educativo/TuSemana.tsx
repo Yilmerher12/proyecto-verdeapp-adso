@@ -28,7 +28,13 @@ const CLAVE_NIVEL = { BUENA: "buena", REGULAR: "regular", DEFICIENTE: "deficient
 // ¿Qué? Issue #705: la lección recomendada es la primera de la categoría auditada que el Residente todavía no
 //       ha abierto (y el botón abre esa lección); si ya las abrió todas, el botón lleva a la lista de la
 //       categoría. Antes mostraba la más reciente de la categoría, que podía ser una que ya había visto.
-export function TuSemana({ contenido, vistos }: { contenido: ContenidoEducativo[]; vistos: Set<string> }) {
+export function TuSemana({
+  contenido,
+  vistos,
+}: {
+  contenido: ContenidoEducativo[];
+  vistos: Set<string>;
+}) {
   const { t } = useTranslation();
   const [auditoria, setAuditoria] = useState<AuditoriaConjunto | null>(null);
   const [cargando, setCargando] = useState(true);
@@ -69,29 +75,39 @@ export function TuSemana({ contenido, vistos }: { contenido: ContenidoEducativo[
   const NivelIcono = nivel.icon;
   const lunesAuditoria = lunesBogota(new Date(auditoria.created_at));
   const esEstaSemana = lunesAuditoria === lunesBogota();
-  const nombreNivel = t(`dashboards.reciclador.auditoria.niveles.${CLAVE_NIVEL[auditoria.nivel_desempeno]}`);
+  const nombreNivel = t(
+    `dashboards.reciclador.auditoria.niveles.${CLAVE_NIVEL[auditoria.nivel_desempeno]}`,
+  );
   const necesitaRefuerzo = auditoria.nivel_desempeno !== "BUENA";
   const leccionesCategoria = necesitaRefuerzo ? modulosDe(contenido, auditoria.tema_educativo) : [];
   const recomendado = primeraSinVer(leccionesCategoria, vistos);
   const categoriaCompleta = leccionesCategoria.length > 0 && !recomendado;
   const hayRecomendacion = Boolean(recomendado) || categoriaCompleta;
   // ¿Qué? La portada de la categoría recomendada: la primera de sus módulos que tenga una.
-  const portadaRecomendada = imagenPropiaSegura(leccionesCategoria.find((c) => c.url_imagen)?.url_imagen);
+  const portadaRecomendada = imagenPropiaSegura(
+    leccionesCategoria.find((c) => c.url_imagen)?.url_imagen,
+  );
 
   return (
     <section aria-label={t("tuSemana.ariaLabel")} className={envoltorio}>
       <div className="space-y-3 p-6">
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-            {esEstaSemana ? t("tuSemana.title") : t("tuSemana.lastAudit")} · {rangoSemanaUTC(lunesAuditoria)}
+            {esEstaSemana ? t("tuSemana.title") : t("tuSemana.lastAudit")} ·{" "}
+            {rangoSemanaUTC(lunesAuditoria)}
           </span>
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${nivel.claseBadge}`}>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${nivel.claseBadge}`}
+          >
             <NivelIcono className="icon-sm" aria-hidden="true" />
             {nombreNivel}
           </span>
         </div>
         <p className="text-xl font-bold text-gray-900 dark:text-white">
-          {t("tuSemana.result", { nivel: nombreNivel.toLowerCase(), tema: auditoria.tema_educativo })}
+          {t("tuSemana.result", {
+            nivel: nombreNivel.toLowerCase(),
+            tema: auditoria.tema_educativo,
+          })}
         </p>
         <p className="text-sm text-gray-600 dark:text-gray-300">
           {necesitaRefuerzo ? t("tuSemana.needsReinforcement") : t("tuSemana.keepItUp")}
@@ -100,7 +116,11 @@ export function TuSemana({ contenido, vistos }: { contenido: ContenidoEducativo[
 
       {hayRecomendacion && (
         <Link
-          to={recomendado ? rutaLeccion(recomendado.id_contenido) : rutaCategoria(auditoria.tema_educativo)}
+          to={
+            recomendado
+              ? rutaLeccion(recomendado.id_contenido)
+              : rutaCategoria(auditoria.tema_educativo)
+          }
           className="flex flex-wrap items-center gap-4 rounded-b-3xl border-t border-gray-100 bg-accent-50 px-6 py-4 transition-colors hover:bg-accent-100 dark:border-night-line dark:bg-accent-300/10 dark:hover:bg-accent-300/15"
         >
           <span className="h-20 w-32 shrink-0 overflow-hidden rounded-2xl bg-white dark:bg-night-card">

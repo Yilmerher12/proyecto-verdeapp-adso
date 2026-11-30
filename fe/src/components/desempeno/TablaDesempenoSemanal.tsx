@@ -15,7 +15,11 @@ interface TablaDesempenoSemanalProps {
   onSeleccionar: (lunes: string) => void;
 }
 
-export function TablaDesempenoSemanal({ semanas, seleccionada, onSeleccionar }: TablaDesempenoSemanalProps) {
+export function TablaDesempenoSemanal({
+  semanas,
+  seleccionada,
+  onSeleccionar,
+}: TablaDesempenoSemanalProps) {
   const { t, i18n } = useTranslation();
   const ultimoLunes = semanas[semanas.length - 1]?.lunes;
 
@@ -58,7 +62,10 @@ export function TablaDesempenoSemanal({ semanas, seleccionada, onSeleccionar }: 
                   </button>
                 </th>
                 {CAMPOS_POR_NIVEL.map(({ nivel, campo }) => (
-                  <td key={nivel} className="px-3 py-2 text-right tabular-nums text-gray-800 dark:text-gray-200">
+                  <td
+                    key={nivel}
+                    className="px-3 py-2 text-right tabular-nums text-gray-800 dark:text-gray-200"
+                  >
                     {semana[campo]}
                   </td>
                 ))}

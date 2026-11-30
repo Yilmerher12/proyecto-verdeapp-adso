@@ -19,7 +19,7 @@ const API_BASE = `${API_BASE_URL}/api/v1/uploads`;
  */
 export async function subirAdjunto(
   archivo: File,
-  opciones?: { permitirDocumentos?: boolean; onProgress?: (porcentaje: number) => void }
+  opciones?: { permitirDocumentos?: boolean; onProgress?: (porcentaje: number) => void },
 ): Promise<string> {
   const formData = new FormData();
   formData.append("archivo", archivo);

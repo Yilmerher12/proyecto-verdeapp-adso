@@ -15,7 +15,10 @@ import type { LucideIcon } from "lucide-react";
 
 export function InsigniaAccionImagen({ icono: Icono }: { icono: LucideIcon }) {
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute bottom-1 right-1 rounded-md bg-black/60 p-1 text-white">
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute bottom-1 right-1 rounded-md bg-black/60 p-1 text-white"
+    >
       <Icono className="icon-sm" />
     </span>
   );

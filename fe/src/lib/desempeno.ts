@@ -20,7 +20,10 @@ import { domingoDeLunesUTC, formatearDiaMes, isoToDateInputUTC } from "@/lib/dat
 // ¿Qué? Cada nivel de la BD (BUENA...) con el campo del conteo que le corresponde
 //       en la respuesta del backend (bueno...), en el orden en que se apilan y se leen.
 // ¿Para qué? Una sola lista para la gráfica, la leyenda, la tabla y el ranking.
-export const CAMPOS_POR_NIVEL: ReadonlyArray<{ nivel: NivelDesempeno; campo: "bueno" | "regular" | "malo" }> = [
+export const CAMPOS_POR_NIVEL: ReadonlyArray<{
+  nivel: NivelDesempeno;
+  campo: "bueno" | "regular" | "malo";
+}> = [
   { nivel: "BUENA", campo: "bueno" },
   { nivel: "REGULAR", campo: "regular" },
   { nivel: "DEFICIENTE", campo: "malo" },
@@ -49,7 +52,10 @@ export function regularOMalo(tema: TemaDesempeno): number {
 //           hay que reforzar.
 export function rankingTemas(temas: TemaDesempeno[]): TemaDesempeno[] {
   return [...temas].sort(
-    (a, b) => regularOMalo(b) - regularOMalo(a) || totalTema(b) - totalTema(a) || a.tema.localeCompare(b.tema),
+    (a, b) =>
+      regularOMalo(b) - regularOMalo(a) ||
+      totalTema(b) - totalTema(a) ||
+      a.tema.localeCompare(b.tema),
   );
 }
 

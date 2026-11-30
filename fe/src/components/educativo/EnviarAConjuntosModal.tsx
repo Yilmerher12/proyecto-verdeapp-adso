@@ -20,7 +20,11 @@ interface Localidad {
 function buscarConjuntos(query: string, idLocalidad: string): Promise<ConjuntoOption[]> {
   return axios
     .get(`${API_BASE_URL}/api/v1/geography/conjuntos/todos`, {
-      params: { search: query || undefined, limit: 20, ...(idLocalidad ? { id_localidad: Number(idLocalidad) } : {}) },
+      params: {
+        search: query || undefined,
+        limit: 20,
+        ...(idLocalidad ? { id_localidad: Number(idLocalidad) } : {}),
+      },
     })
     .then((res) => res.data)
     .catch(() => []);
@@ -81,14 +85,21 @@ export function EnviarAConjuntosModal({ modulo, onEnviado, onClose }: EnviarACon
     <Modal onClose={onClose} wide layer="stacked" aria-label={t(`${p}.send.title`)}>
       <div className="space-y-4 p-6 pr-14">
         <div>
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t(`${p}.send.title`)}</h2>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t(`${p}.send.subtitle`, { titulo: modulo.titulo_tema })}</p>
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+            {t(`${p}.send.title`)}
+          </h2>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            {t(`${p}.send.subtitle`, { titulo: modulo.titulo_tema })}
+          </p>
         </div>
 
         {error && <Alert type="error" message={error} onClose={() => setError(null)} />}
 
         <div>
-          <label htmlFor="enviar-localidad" className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300">
+          <label
+            htmlFor="enviar-localidad"
+            className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-300"
+          >
             {t(`${p}.send.localidadLabel`)}
           </label>
           <select
@@ -107,7 +118,9 @@ export function EnviarAConjuntosModal({ modulo, onEnviado, onClose }: EnviarACon
         </div>
 
         <div>
-          <span className="mb-1 block text-xs font-semibold text-gray-600 dark:text-gray-300">{t(`${p}.send.severalLabel`)}</span>
+          <span className="mb-1 block text-xs font-semibold text-gray-600 dark:text-gray-300">
+            {t(`${p}.send.severalLabel`)}
+          </span>
           {/* ¿Qué? key={localidadId}: al cambiar la localidad el buscador se reinicia (vuelve a pedir con el filtro nuevo);
                     los conjuntos ya elegidos viven en este componente, así que no se pierden. */}
           <ConjuntoComboboxMultiple
@@ -124,9 +137,17 @@ export function EnviarAConjuntosModal({ modulo, onEnviado, onClose }: EnviarACon
           <Button type="button" size="sm" variant="secondary" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button type="button" size="sm" onClick={enviar} isLoading={enviando} disabled={elegidos.length === 0}>
+          <Button
+            type="button"
+            size="sm"
+            onClick={enviar}
+            isLoading={enviando}
+            disabled={elegidos.length === 0}
+          >
             <Send className="icon-sm mr-1" />
-            {elegidos.length > 0 ? t(`${p}.send.buttonMany`, { count: elegidos.length }) : t(`${p}.send.button`)}
+            {elegidos.length > 0
+              ? t(`${p}.send.buttonMany`, { count: elegidos.length })
+              : t(`${p}.send.button`)}
           </Button>
         </div>
       </div>

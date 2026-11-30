@@ -40,10 +40,9 @@ describe("AuditoriaResultadoModal — fotos de evidencia", () => {
     mockObtenerAuditoria.mockResolvedValue(AUDITORIA);
     render(<AuditoriaResultadoModal idAuditoria="a1" onClose={vi.fn()} />);
 
-    expect(await screen.findByRole("img", { name: "Foto de evidencia de la auditoría" })).toHaveAttribute(
-      "src",
-      `${API_BASE_URL}/uploads/evidencias-auditoria/foto1.jpg`
-    );
+    expect(
+      await screen.findByRole("img", { name: "Foto de evidencia de la auditoría" }),
+    ).toHaveAttribute("src", `${API_BASE_URL}/uploads/evidencias-auditoria/foto1.jpg`);
   });
 
   it("no pinta una foto con ruta insegura, pero sí las demás", async () => {
@@ -56,7 +55,10 @@ describe("AuditoriaResultadoModal — fotos de evidencia", () => {
 
     const fotos = await screen.findAllByRole("img", { name: "Foto de evidencia de la auditoría" });
     expect(fotos).toHaveLength(1);
-    expect(fotos[0]).toHaveAttribute("src", `${API_BASE_URL}/uploads/evidencias-auditoria/foto2.jpg`);
+    expect(fotos[0]).toHaveAttribute(
+      "src",
+      `${API_BASE_URL}/uploads/evidencias-auditoria/foto2.jpg`,
+    );
   });
 
   // ¿Qué? Issue #587: pasados 6 meses la foto se borra y las rutas quedan en null; la auditoría se conserva.
@@ -72,8 +74,12 @@ describe("AuditoriaResultadoModal — fotos de evidencia", () => {
 
     expect(await screen.findByText("La foto ya no está disponible")).toBeInTheDocument();
     expect(screen.getByText(/Las fotos de evidencia se guardan 6 meses/)).toBeInTheDocument();
-    expect(screen.queryByRole("img", { name: "Foto de evidencia de la auditoría" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Ver foto en tamaño completo" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("img", { name: "Foto de evidencia de la auditoría" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Ver foto en tamaño completo" }),
+    ).not.toBeInTheDocument();
     // ¿Qué? Lo demás de la auditoría se sigue viendo.
     expect(screen.getByText("Separación en la fuente")).toBeInTheDocument();
     expect(screen.getByText("El material llegó mezclado.")).toBeInTheDocument();
@@ -100,7 +106,7 @@ describe("AuditoriaResultadoModal — fotos de evidencia", () => {
     expect(screen.getByText("2 / 2")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Foto de evidencia de la auditoría" })).toHaveAttribute(
       "src",
-      `${API_BASE_URL}/uploads/evidencias-auditoria/foto2.jpg`
+      `${API_BASE_URL}/uploads/evidencias-auditoria/foto2.jpg`,
     );
   });
 
@@ -131,7 +137,13 @@ describe("AuditoriaResultadoModal — con la auditoría ya cargada", () => {
   });
 
   it("muestra la ficha sin pedirla al servidor y pinta el pie", () => {
-    render(<AuditoriaResultadoModal auditoria={AUDITORIA} pie={<p>Pie del administrador</p>} onClose={vi.fn()} />);
+    render(
+      <AuditoriaResultadoModal
+        auditoria={AUDITORIA}
+        pie={<p>Pie del administrador</p>}
+        onClose={vi.fn()}
+      />,
+    );
 
     expect(screen.getByText("Los Alpes")).toBeInTheDocument();
     expect(screen.getByText("Juan")).toBeInTheDocument();

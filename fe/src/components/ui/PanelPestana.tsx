@@ -21,7 +21,13 @@ interface PanelPestanaProps {
   children: ReactNode;
 }
 
-export function PanelPestana({ id, labelledBy, claveActiva, className = "", children }: PanelPestanaProps) {
+export function PanelPestana({
+  id,
+  labelledBy,
+  claveActiva,
+  className = "",
+  children,
+}: PanelPestanaProps) {
   const animar = claveActiva !== undefined;
   return (
     <div

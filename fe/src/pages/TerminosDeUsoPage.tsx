@@ -47,25 +47,11 @@ export function TerminosDeUsoPage() {
   //           antes (ej. Privacidad → clic en "formulario de contacto").
   // ¿Impacto? <Link> navega del lado del cliente, sin recargar ni perder el
   //           estado de scroll del Landing detrás de los modales.
-  const privacyLink = (
-    <Link
-      to="/privacidad"
-      className="link-text rounded"
-    />
-  );
-  const contactoLink = (
-    <Link
-      to="/contacto"
-      className="link-text rounded"
-    />
-  );
+  const privacyLink = <Link to="/privacidad" className="link-text rounded" />;
+  const contactoLink = <Link to="/contacto" className="link-text rounded" />;
 
   return (
-    <LegalLayout
-      title={t("legal.terms.title")}
-      lastUpdated="2026-02-01"
-      version="1.0"
-    >
+    <LegalLayout title={t("legal.terms.title")} lastUpdated="2026-02-01" version="1.0">
       <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-400">
         <Trans
           i18nKey="legal.terms.intro1"

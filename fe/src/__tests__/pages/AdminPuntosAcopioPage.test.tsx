@@ -45,7 +45,12 @@ const puntoActivo = {
   url_foto: null,
 };
 
-const puntoInactivo = { ...puntoActivo, id_punto_acopio: "2", nombre: "ECA Retirado", activo: false };
+const puntoInactivo = {
+  ...puntoActivo,
+  id_punto_acopio: "2",
+  nombre: "ECA Retirado",
+  activo: false,
+};
 
 const comentario = {
   id_comentario: "c1",
@@ -63,36 +68,43 @@ const sinTildes = (texto: string) => texto.normalize("NFD").replace(/[̀-ͯ]/g, 
 // ¿Impacto? "/comentarios" y "/resumen" se revisan primero: sus URL también contienen "/admin/puntos-acopio".
 function mockRespuestas(puntos: unknown[], comentarios: unknown[] = []) {
   const todos = puntos as PuntoMock[];
-  mockGet.mockImplementation((url: string, config?: { params?: Record<string, string | number> }) => {
-    if (url.includes("/comentarios")) return Promise.resolve({ data: comentarios });
-    if (url.includes("/admin/puntos-acopio/resumen")) {
-      const activos = todos.filter((p) => p.activo).length;
-      const porLocalidad = new Map(todos.map((p) => [p.id_localidad, p.nombre_localidad]));
-      return Promise.resolve({
-        data: {
-          total: todos.length,
-          activos,
-          de_baja: todos.length - activos,
-          localidades: [...porLocalidad]
-            .map(([id_localidad, nombre_localidad]) => ({ id_localidad, nombre_localidad }))
-            .sort((a, b) => a.nombre_localidad.localeCompare(b.nombre_localidad)),
-        },
-      });
-    }
-    if (url.includes("/admin/puntos-acopio")) {
-      const { q, estado, id_localidad, limit = 20, offset = 0 } = config?.params ?? {};
-      const filtrados = todos.filter(
-        (p) =>
-          (estado !== "activos" || p.activo) &&
-          (estado !== "baja" || !p.activo) &&
-          (!id_localidad || p.id_localidad === Number(id_localidad)) &&
-          (!q || sinTildes(`${p.nombre} ${p.direccion}`).includes(sinTildes(String(q)))),
-      );
-      return Promise.resolve({ data: { items: filtrados.slice(Number(offset), Number(offset) + Number(limit)), total: filtrados.length } });
-    }
-    if (url.includes("/geography/localidades")) return Promise.resolve({ data: localidades });
-    return Promise.resolve({ data: [] });
-  });
+  mockGet.mockImplementation(
+    (url: string, config?: { params?: Record<string, string | number> }) => {
+      if (url.includes("/comentarios")) return Promise.resolve({ data: comentarios });
+      if (url.includes("/admin/puntos-acopio/resumen")) {
+        const activos = todos.filter((p) => p.activo).length;
+        const porLocalidad = new Map(todos.map((p) => [p.id_localidad, p.nombre_localidad]));
+        return Promise.resolve({
+          data: {
+            total: todos.length,
+            activos,
+            de_baja: todos.length - activos,
+            localidades: [...porLocalidad]
+              .map(([id_localidad, nombre_localidad]) => ({ id_localidad, nombre_localidad }))
+              .sort((a, b) => a.nombre_localidad.localeCompare(b.nombre_localidad)),
+          },
+        });
+      }
+      if (url.includes("/admin/puntos-acopio")) {
+        const { q, estado, id_localidad, limit = 20, offset = 0 } = config?.params ?? {};
+        const filtrados = todos.filter(
+          (p) =>
+            (estado !== "activos" || p.activo) &&
+            (estado !== "baja" || !p.activo) &&
+            (!id_localidad || p.id_localidad === Number(id_localidad)) &&
+            (!q || sinTildes(`${p.nombre} ${p.direccion}`).includes(sinTildes(String(q)))),
+        );
+        return Promise.resolve({
+          data: {
+            items: filtrados.slice(Number(offset), Number(offset) + Number(limit)),
+            total: filtrados.length,
+          },
+        });
+      }
+      if (url.includes("/geography/localidades")) return Promise.resolve({ data: localidades });
+      return Promise.resolve({ data: [] });
+    },
+  );
 }
 
 function renderPage() {
@@ -102,7 +114,11 @@ function renderPage() {
 }
 
 // ¿Qué? Abre el kebab de un punto y elige una de sus opciones del menú.
-async function elegirOpcion(user: ReturnType<typeof userEvent.setup>, nombre: string, opcion: string) {
+async function elegirOpcion(
+  user: ReturnType<typeof userEvent.setup>,
+  nombre: string,
+  opcion: string,
+) {
   await user.click(await screen.findByRole("button", { name: `Acciones de ${nombre}` }));
   await user.click(screen.getByRole("menuitem", { name: opcion }));
 }
@@ -118,7 +134,9 @@ describe("AdminPuntosAcopioPage", () => {
 
   it("muestra el estado vacío cuando no hay puntos registrados", async () => {
     renderPage();
-    expect(await screen.findByText("Todavía no hay puntos de acopio registrados.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Todavía no hay puntos de acopio registrados."),
+    ).toBeInTheDocument();
   });
 
   it("lista los puntos en una tabla, marcando los inactivos", async () => {
@@ -139,7 +157,9 @@ describe("AdminPuntosAcopioPage", () => {
 
     await screen.findByText("ECA Kennedy");
     expect(screen.queryByRole("button", { name: "Editar ECA Kennedy" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Dar de baja ECA Kennedy" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Dar de baja ECA Kennedy" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Acciones de ECA Kennedy" })).toBeInTheDocument();
   });
 
@@ -150,7 +170,11 @@ describe("AdminPuntosAcopioPage", () => {
 
     await user.click(await screen.findByRole("button", { name: "Acciones de ECA Kennedy" }));
 
-    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Ver ficha", "Editar", "Dar de baja"]);
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual([
+      "Ver ficha",
+      "Editar",
+      "Dar de baja",
+    ]);
   });
 
   it("el menú de un punto de baja ofrece reactivar y eliminar definitivamente, pero no dar de baja", async () => {
@@ -183,7 +207,11 @@ describe("AdminPuntosAcopioPage", () => {
     await waitFor(() => {
       expect(mockPost).toHaveBeenCalledWith(
         expect.stringContaining("/admin/puntos-acopio"),
-        expect.objectContaining({ nombre: "ECA Nueva", direccion: "Calle 1 # 1-1", id_localidad: 1 })
+        expect.objectContaining({
+          nombre: "ECA Nueva",
+          direccion: "Calle 1 # 1-1",
+          id_localidad: 1,
+        }),
       );
     });
   });
@@ -213,7 +241,9 @@ describe("AdminPuntosAcopioPage", () => {
 
     await elegirOpcion(user, "ECA Kennedy", "Editar");
 
-    expect(await screen.findByRole("dialog", { name: "Editar punto de acopio" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("dialog", { name: "Editar punto de acopio" }),
+    ).toBeInTheDocument();
     const inputNombre = screen.getByDisplayValue("ECA Kennedy");
     await user.clear(inputNombre);
     await user.type(inputNombre, "ECA Kennedy Renovada");
@@ -222,15 +252,21 @@ describe("AdminPuntosAcopioPage", () => {
     await waitFor(() => {
       expect(mockPut).toHaveBeenCalledWith(
         expect.stringContaining("/admin/puntos-acopio/1"),
-        expect.objectContaining({ nombre: "ECA Kennedy Renovada" })
+        expect.objectContaining({ nombre: "ECA Kennedy Renovada" }),
       );
     });
     // ¿Qué? Tras guardar, el modal se cierra.
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Editar punto de acopio" })).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "Editar punto de acopio" }),
+      ).not.toBeInTheDocument(),
+    );
   });
 
   it("al editar envía el motivo del cambio", async () => {
-    mockRespuestas([{ ...puntoActivo, nombre_encargado: "Marta Rojas", telefono_contacto: "3105550142" }]);
+    mockRespuestas([
+      { ...puntoActivo, nombre_encargado: "Marta Rojas", telefono_contacto: "3105550142" },
+    ]);
     const user = userEvent.setup();
     renderPage();
 
@@ -246,7 +282,10 @@ describe("AdminPuntosAcopioPage", () => {
     await waitFor(() => {
       expect(mockPut).toHaveBeenCalledWith(
         expect.stringContaining("/admin/puntos-acopio/1"),
-        expect.objectContaining({ nombre_encargado: "Luis Peña", motivo_cambio: "Marta dejó el cargo" })
+        expect.objectContaining({
+          nombre_encargado: "Luis Peña",
+          motivo_cambio: "Marta dejó el cargo",
+        }),
       );
     });
   });
@@ -291,7 +330,7 @@ describe("AdminPuntosAcopioPage", () => {
     await waitFor(() => {
       expect(mockPost).toHaveBeenCalledWith(
         expect.stringContaining("/admin/puntos-acopio/2/reactivar"),
-        {}
+        {},
       );
     });
   });
@@ -310,17 +349,26 @@ describe("AdminPuntosAcopioPage", () => {
 
     await waitFor(() => {
       expect(mockDelete).toHaveBeenCalledWith(
-        expect.stringContaining("/admin/puntos-acopio/2/definitivo")
+        expect.stringContaining("/admin/puntos-acopio/2/definitivo"),
       );
     });
   });
 
   describe("búsqueda y filtros", () => {
-    const engativa = { ...puntoActivo, id_punto_acopio: "3", nombre: "ECA Engativá", direccion: "Calle 80C # 92-44", id_localidad: 2, nombre_localidad: "Engativá" };
+    const engativa = {
+      ...puntoActivo,
+      id_punto_acopio: "3",
+      nombre: "ECA Engativá",
+      direccion: "Calle 80C # 92-44",
+      id_localidad: 2,
+      nombre_localidad: "Engativá",
+    };
 
     // ¿Qué? Los últimos parámetros con los que se pidió la lista al servidor.
     const ultimosParametros = () => {
-      const llamadas = mockGet.mock.calls.filter(([url]) => String(url).endsWith("/admin/puntos-acopio"));
+      const llamadas = mockGet.mock.calls.filter(([url]) =>
+        String(url).endsWith("/admin/puntos-acopio"),
+      );
       return llamadas[llamadas.length - 1][1].params;
     };
 
@@ -336,7 +384,9 @@ describe("AdminPuntosAcopioPage", () => {
       await waitFor(() => expect(screen.queryByText("ECA Kennedy")).not.toBeInTheDocument());
       expect(ultimosParametros()).toMatchObject({ q: "engativa", offset: 0 });
       // ¿Qué? Una sola petición con el texto completo, no una por cada letra.
-      const conTexto = mockGet.mock.calls.filter(([url, cfg]) => String(url).endsWith("/admin/puntos-acopio") && cfg?.params?.q);
+      const conTexto = mockGet.mock.calls.filter(
+        ([url, cfg]) => String(url).endsWith("/admin/puntos-acopio") && cfg?.params?.q,
+      );
       expect(conTexto).toHaveLength(1);
     });
 
@@ -376,7 +426,11 @@ describe("AdminPuntosAcopioPage", () => {
       await screen.findByText("ECA Kennedy");
       const select = screen.getByRole("combobox", { name: "Localidad" });
       await waitFor(() =>
-        expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["Todas las localidades", "Engativá", "Usaquén"]),
+        expect(
+          within(select)
+            .getAllByRole("option")
+            .map((o) => o.textContent),
+        ).toEqual(["Todas las localidades", "Engativá", "Usaquén"]),
       );
 
       await user.selectOptions(select, "2");
@@ -386,11 +440,18 @@ describe("AdminPuntosAcopioPage", () => {
     });
 
     it("muestra las filas en el orden en que las entrega el servidor", async () => {
-      mockRespuestas([puntoActivo, engativa, { ...engativa, id_punto_acopio: "5", nombre: "ECA Engativá 2" }]);
+      mockRespuestas([
+        puntoActivo,
+        engativa,
+        { ...engativa, id_punto_acopio: "5", nombre: "ECA Engativá 2" },
+      ]);
       renderPage();
 
       await screen.findByText("ECA Kennedy");
-      const nombres = screen.getAllByRole("row").slice(1).map((fila) => within(fila).getAllByRole("cell")[0].querySelector("p")?.textContent);
+      const nombres = screen
+        .getAllByRole("row")
+        .slice(1)
+        .map((fila) => within(fila).getAllByRole("cell")[0].querySelector("p")?.textContent);
       expect(nombres).toEqual(["ECA Kennedy", "ECA Engativá", "ECA Engativá 2"]);
     });
 
@@ -456,7 +517,11 @@ describe("AdminPuntosAcopioPage", () => {
   });
 
   describe("fila desplegable: ficha y comentarios", () => {
-    const puntoConDatos = { ...puntoActivo, nombre_encargado: "Marta Rojas", telefono_contacto: "3105550142" };
+    const puntoConDatos = {
+      ...puntoActivo,
+      nombre_encargado: "Marta Rojas",
+      telefono_contacto: "3105550142",
+    };
 
     it("'Ver ficha' despliega la fila con la ubicación, el contacto y los comentarios del punto", async () => {
       mockRespuestas([puntoConDatos], [comentario]);
@@ -471,7 +536,9 @@ describe("AdminPuntosAcopioPage", () => {
       expect(ficha).toHaveTextContent("3105550142");
       expect(await screen.findByText("Encargada confirmada por llamada.")).toBeInTheDocument();
       expect(screen.getByText("admin@verdeapp.com")).toBeInTheDocument();
-      expect(mockGet).toHaveBeenCalledWith(expect.stringContaining("/admin/puntos-acopio/1/comentarios"));
+      expect(mockGet).toHaveBeenCalledWith(
+        expect.stringContaining("/admin/puntos-acopio/1/comentarios"),
+      );
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
@@ -484,7 +551,9 @@ describe("AdminPuntosAcopioPage", () => {
       await screen.findByRole("region", { name: "Ficha de ECA Kennedy" });
       await elegirOpcion(user, "ECA Kennedy", "Ver ficha");
 
-      expect(screen.queryByRole("region", { name: "Ficha de ECA Kennedy" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("region", { name: "Ficha de ECA Kennedy" }),
+      ).not.toBeInTheDocument();
     });
 
     it("un clic en la fila no la despliega: solo se abre desde el kebab", async () => {
@@ -498,7 +567,10 @@ describe("AdminPuntosAcopioPage", () => {
     });
 
     it("solo hay una fila desplegada a la vez", async () => {
-      mockRespuestas([puntoConDatos, { ...puntoActivo, id_punto_acopio: "9", nombre: "ECA Fontibón" }]);
+      mockRespuestas([
+        puntoConDatos,
+        { ...puntoActivo, id_punto_acopio: "9", nombre: "ECA Fontibón" },
+      ]);
       const user = userEvent.setup();
       renderPage();
 
@@ -507,7 +579,9 @@ describe("AdminPuntosAcopioPage", () => {
       await elegirOpcion(user, "ECA Fontibón", "Ver ficha");
 
       await screen.findByRole("region", { name: "Ficha de ECA Fontibón" });
-      expect(screen.queryByRole("region", { name: "Ficha de ECA Kennedy" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("region", { name: "Ficha de ECA Kennedy" }),
+      ).not.toBeInTheDocument();
     });
 
     it("ofrece 'Cómo llegar' con la dirección, la localidad y Bogotá", async () => {
@@ -517,7 +591,9 @@ describe("AdminPuntosAcopioPage", () => {
 
       await elegirOpcion(user, "ECA Kennedy", "Ver ficha");
 
-      const enlace = await screen.findByRole("link", { name: "Cómo llegar a ECA Kennedy en Google Maps" });
+      const enlace = await screen.findByRole("link", {
+        name: "Cómo llegar a ECA Kennedy en Google Maps",
+      });
       const url = new URL(enlace.getAttribute("href") ?? "");
       expect(url.hostname).toBe("www.google.com");
       expect(url.searchParams.get("query")).toBe("Carrera 84 # 11A-34, Usaquén, Bogotá, Colombia");
@@ -540,7 +616,12 @@ describe("AdminPuntosAcopioPage", () => {
     it("agrega un comentario y lo muestra arriba", async () => {
       mockRespuestas([puntoConDatos], [comentario]);
       mockPost.mockResolvedValue({
-        data: { id_comentario: "c2", texto: "Nuevo dato", created_at: "2026-09-23T10:00:00Z", autor: "admin@verdeapp.com" },
+        data: {
+          id_comentario: "c2",
+          texto: "Nuevo dato",
+          created_at: "2026-09-23T10:00:00Z",
+          autor: "admin@verdeapp.com",
+        },
       });
       const user = userEvent.setup();
       renderPage();
@@ -549,13 +630,16 @@ describe("AdminPuntosAcopioPage", () => {
       await screen.findByText("Encargada confirmada por llamada.");
       expect(screen.getByRole("button", { name: "Agregar comentario" })).toBeDisabled();
 
-      await user.type(screen.getByPlaceholderText("Escribe un comentario sobre este punto…"), "Nuevo dato");
+      await user.type(
+        screen.getByPlaceholderText("Escribe un comentario sobre este punto…"),
+        "Nuevo dato",
+      );
       await user.click(screen.getByRole("button", { name: "Agregar comentario" }));
 
       await waitFor(() => {
         expect(mockPost).toHaveBeenCalledWith(
           expect.stringContaining("/admin/puntos-acopio/1/comentarios"),
-          { texto: "Nuevo dato" }
+          { texto: "Nuevo dato" },
         );
       });
       expect(await screen.findByText("Nuevo dato")).toBeInTheDocument();
@@ -570,7 +654,9 @@ describe("AdminPuntosAcopioPage", () => {
       await screen.findByRole("region", { name: "Ficha de ECA Kennedy" });
       await user.click(screen.getByRole("button", { name: "Activos · 1" }));
 
-      expect(screen.queryByRole("region", { name: "Ficha de ECA Kennedy" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("region", { name: "Ficha de ECA Kennedy" }),
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -581,7 +667,7 @@ describe("AdminPuntosAcopioPage", () => {
     // ¿Qué? La subida (/uploads/adjunto) devuelve la ruta; lo demás responde vacío.
     function mockSubidaDeFoto() {
       mockPost.mockImplementation((url: string) =>
-        Promise.resolve({ data: url.includes("/uploads/adjunto") ? { url: FOTO } : {} })
+        Promise.resolve({ data: url.includes("/uploads/adjunto") ? { url: FOTO } : {} }),
       );
     }
 
@@ -593,7 +679,10 @@ describe("AdminPuntosAcopioPage", () => {
       await elegirOpcion(user, "ECA Kennedy", "Ver ficha");
 
       const ficha = await screen.findByRole("region", { name: "Ficha de ECA Kennedy" });
-      expect(within(ficha).getByRole("img", { name: "Foto de ECA Kennedy" })).toHaveAttribute("src", `http://localhost:8000${FOTO}`);
+      expect(within(ficha).getByRole("img", { name: "Foto de ECA Kennedy" })).toHaveAttribute(
+        "src",
+        `http://localhost:8000${FOTO}`,
+      );
     });
 
     it("al crear un punto se puede subir una foto y se manda su ruta", async () => {
@@ -608,7 +697,7 @@ describe("AdminPuntosAcopioPage", () => {
       await user.selectOptions(screen.getByLabelText(/Localidad/), "1");
       await user.upload(
         document.querySelector<HTMLInputElement>('input[type="file"]') as HTMLInputElement,
-        new File(["x"], "eca.png", { type: "image/png" })
+        new File(["x"], "eca.png", { type: "image/png" }),
       );
       await screen.findByAltText("Vista previa de la imagen adjunta");
       await user.click(screen.getByRole("button", { name: "Guardar" }));
@@ -616,7 +705,7 @@ describe("AdminPuntosAcopioPage", () => {
       await waitFor(() => {
         expect(mockPost).toHaveBeenCalledWith(
           expect.stringContaining("/admin/puntos-acopio"),
-          expect.objectContaining({ nombre: "ECA Nueva", url_foto: FOTO })
+          expect.objectContaining({ nombre: "ECA Nueva", url_foto: FOTO }),
         );
       });
     });
@@ -634,7 +723,7 @@ describe("AdminPuntosAcopioPage", () => {
       await waitFor(() => {
         expect(mockPut).toHaveBeenCalledWith(
           expect.stringContaining("/admin/puntos-acopio/1"),
-          expect.objectContaining({ url_foto: null })
+          expect.objectContaining({ url_foto: null }),
         );
       });
     });
@@ -653,7 +742,7 @@ describe("AdminPuntosAcopioPage", () => {
       await waitFor(() => {
         expect(mockPost).toHaveBeenCalledWith(
           expect.stringContaining("/admin/puntos-acopio"),
-          expect.objectContaining({ nombre: "ECA Sin Foto", url_foto: null })
+          expect.objectContaining({ nombre: "ECA Sin Foto", url_foto: null }),
         );
       });
     });

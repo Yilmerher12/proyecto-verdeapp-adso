@@ -19,8 +19,14 @@ import { usePolling } from "@/hooks/usePolling";
 import { NotificationFeed } from "@/components/dashboard/NotificationFeed";
 import { Esqueleto } from "@/components/ui/Esqueleto";
 import { Alert } from "@/components/ui/Alert";
-import { notificarCambioDesdeCampanita, onNotificacionesActualizadas } from "@/lib/notificationEvents";
-import { rutaDeContenidoRecomendado, TIPOS_CONTENIDO_RECOMENDADO } from "@/lib/contenidoRecomendado";
+import {
+  notificarCambioDesdeCampanita,
+  onNotificacionesActualizadas,
+} from "@/lib/notificationEvents";
+import {
+  rutaDeContenidoRecomendado,
+  TIPOS_CONTENIDO_RECOMENDADO,
+} from "@/lib/contenidoRecomendado";
 import { rutaDeNotificacion, type NotificacionItem } from "@/lib/notificaciones";
 import type { RoleId } from "@/types/auth";
 
@@ -134,7 +140,9 @@ export function NotificationBell({ noLeidas, dashboardHref, rolId }: Notificatio
   //       el resultado de auditoría (a su banner en el panel) y los que tienen su propia página:
   //       comunicados, novedades y soporte (ver rutaDeNotificacion). El resto solo se marca leída.
   const esAccionable = (n: NotificacionItem) =>
-    n.tipo === TIPO_AUDITORIA || TIPOS_CONTENIDO_RECOMENDADO.includes(n.tipo) || rutaDeNotificacion(n, rolId) !== null;
+    n.tipo === TIPO_AUDITORIA ||
+    TIPOS_CONTENIDO_RECOMENDADO.includes(n.tipo) ||
+    rutaDeNotificacion(n, rolId) !== null;
 
   const alTocarNotificacion = async (n: NotificacionItem) => {
     if (n.tipo === TIPO_AUDITORIA) {
@@ -157,7 +165,10 @@ export function NotificationBell({ noLeidas, dashboardHref, rolId }: Notificatio
     }
   };
 
-  const etiqueta = noLeidas > 0 ? t("appShell.notificacionesConNoLeidas", { count: noLeidas }) : t("appShell.notificaciones");
+  const etiqueta =
+    noLeidas > 0
+      ? t("appShell.notificacionesConNoLeidas", { count: noLeidas })
+      : t("appShell.notificaciones");
 
   return (
     <div ref={contenedor} className="relative">
@@ -175,7 +186,10 @@ export function NotificationBell({ noLeidas, dashboardHref, rolId }: Notificatio
       >
         <Bell className="icon-lg" aria-hidden="true" />
         {noLeidas > 0 && (
-          <span aria-hidden="true" className="absolute right-1 top-1 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-red-700 px-0.5 text-[0.6875rem] font-bold leading-none text-white">
+          <span
+            aria-hidden="true"
+            className="absolute right-1 top-1 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-red-700 px-0.5 text-[0.6875rem] font-bold leading-none text-white"
+          >
             {noLeidas > 9 ? "9+" : noLeidas}
           </span>
         )}

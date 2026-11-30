@@ -20,8 +20,10 @@ interface CategoriaFieldProps {
 
 const CLASE_CONTROL =
   "w-full rounded-xl border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-1 dark:bg-night-field dark:text-white";
-const CLASE_CONTROL_OK = "border-edge focus:border-accent-500 focus:ring-accent-500/20 dark:border-night-edge";
-const CLASE_CONTROL_ERROR = "border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-red-400";
+const CLASE_CONTROL_OK =
+  "border-edge focus:border-accent-500 focus:ring-accent-500/20 dark:border-night-edge";
+const CLASE_CONTROL_ERROR =
+  "border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-red-400";
 
 /**
  * ¿Qué? Campo "Categoría" del editor de módulos con dos modos, "Existente" (un selector solo de las categorías ya creadas) y
@@ -32,7 +34,17 @@ const CLASE_CONTROL_ERROR = "border-red-500 focus:border-red-500 focus:ring-red-
  *           página no deja guardar un duplicado. También avisa que una categoría nueva se vuelve un tema que los recicladores
  *           podrán calificar al auditar un conjunto.
  */
-export function CategoriaField({ modo, onCambiarModo, categorias, existente, onExistente, nueva, onNueva, error, onBlur }: CategoriaFieldProps) {
+export function CategoriaField({
+  modo,
+  onCambiarModo,
+  categorias,
+  existente,
+  onExistente,
+  nueva,
+  onNueva,
+  error,
+  onBlur,
+}: CategoriaFieldProps) {
   const { t } = useTranslation();
   const p = "adminContenidoEducativo.fields";
   const repetida = modo === "nueva" ? categoriaDuplicada(nueva, categorias) : null;
@@ -99,7 +111,10 @@ export function CategoriaField({ modo, onCambiarModo, categorias, existente, onE
             className={claseControl}
           />
           {repetida ? (
-            <p role="alert" className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs font-semibold text-red-700 dark:text-red-300">
+            <p
+              role="alert"
+              className="mt-1.5 flex flex-wrap items-center gap-x-2 text-xs font-semibold text-red-700 dark:text-red-300"
+            >
               {t(`${p}.categoryDuplicate`, { nombre: repetida })}
               <button
                 type="button"

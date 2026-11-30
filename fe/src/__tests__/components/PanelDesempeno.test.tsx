@@ -22,7 +22,12 @@ vi.mock("@/lib/auditoriaConjuntoApi", () => ({
   obtenerAuditoria: (...args: unknown[]) => mockObtenerAuditoria(...args),
 }));
 
-const auditoria = (id: string, tema: string, nivel: AuditoriaConjunto["nivel_desempeno"], creada: string): AuditoriaConjunto => ({
+const auditoria = (
+  id: string,
+  tema: string,
+  nivel: AuditoriaConjunto["nivel_desempeno"],
+  creada: string,
+): AuditoriaConjunto => ({
   id_auditoria: id,
   id_conjunto_residencial: "c1",
   nombre_conjunto: "Los Alpes",
@@ -36,7 +41,12 @@ const auditoria = (id: string, tema: string, nivel: AuditoriaConjunto["nivel_des
   nombre_reciclador: "Juan",
 });
 
-const semana = (lunes: string, bueno = 0, regular = 0, malo = 0) => ({ lunes, bueno, regular, malo });
+const semana = (lunes: string, bueno = 0, regular = 0, malo = 0) => ({
+  lunes,
+  bueno,
+  regular,
+  malo,
+});
 
 // ¿Qué? 8 semanas reales (todos lunes; la última, 19 oct 2026, es la "en curso") con 12 auditorías.
 const DESEMPENO: DesempenoConjunto = {
@@ -64,7 +74,10 @@ const SEMANA_ACTUAL = [
   auditoria("a1", "Cómo entregar el material", "BUENA", "2026-10-20T15:00:00Z"),
 ];
 
-function mockRespuestas(desempeno: DesempenoConjunto, porSemana: Record<string, AuditoriaConjunto[]> = {}) {
+function mockRespuestas(
+  desempeno: DesempenoConjunto,
+  porSemana: Record<string, AuditoriaConjunto[]> = {},
+) {
   mockObtenerDesempeno.mockResolvedValue(desempeno);
   mockListarSemana.mockImplementation((lunes: string) => Promise.resolve(porSemana[lunes] ?? []));
 }
@@ -86,7 +99,9 @@ describe("PanelDesempeno", () => {
     expect(screen.getByText("8 de 12")).toBeInTheDocument();
     // ¿Qué? El tema a reforzar sale dos veces (tarjeta y ranking): se busca el detalle de la tarjeta.
     expect(screen.getAllByText("Cantidad de basura generada").length).toBeGreaterThanOrEqual(1);
-    expect(await screen.findByText(formatearFechaCreacion("2026-10-21T15:00:00Z"), { selector: "dd" })).toBeInTheDocument();
+    expect(
+      await screen.findByText(formatearFechaCreacion("2026-10-21T15:00:00Z"), { selector: "dd" }),
+    ).toBeInTheDocument();
   });
 
   it("pide los datos con el conjunto y el período elegidos", async () => {
@@ -109,12 +124,13 @@ describe("PanelDesempeno", () => {
     mockRespuestas(DESEMPENO, { "2026-10-19": SEMANA_ACTUAL });
     renderWithProviders(<PanelDesempeno idConjunto="c1" semanas={8} />);
 
-    const actual = await screen.findByRole("button", { name: /^Semana en curso, del .*: Bueno 3, Regular 1, Malo 0$/ });
+    const actual = await screen.findByRole("button", {
+      name: /^Semana en curso, del .*: Bueno 3, Regular 1, Malo 0$/,
+    });
     expect(actual).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: /^Semana del .*: Bueno 2, Regular 1, Malo 0$/ })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
+    expect(
+      screen.getByRole("button", { name: /^Semana del .*: Bueno 2, Regular 1, Malo 0$/ }),
+    ).toHaveAttribute("aria-pressed", "false");
     expect(screen.getAllByRole("button", { name: /^Semana (en curso, )?del / })).toHaveLength(8);
   });
 
@@ -134,7 +150,11 @@ describe("PanelDesempeno", () => {
     renderWithProviders(<PanelDesempeno idConjunto="c1" semanas={8} />);
 
     expect(await screen.findByText(/\(en curso\)$/)).toBeInTheDocument();
-    expect(await screen.findByRole("button", { name: "Ver detalle de la auditoría de Cómo entregar el material" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", {
+        name: "Ver detalle de la auditoría de Cómo entregar el material",
+      }),
+    ).toBeInTheDocument();
     expect(screen.getByText("2 auditorías")).toBeInTheDocument();
     expect(mockListarSemana).toHaveBeenCalledWith("2026-10-19", "c1");
   });
@@ -147,11 +167,19 @@ describe("PanelDesempeno", () => {
     });
     renderWithProviders(<PanelDesempeno idConjunto="c1" semanas={8} />);
 
-    await user.click(await screen.findByRole("button", { name: /^Semana del .*: Bueno 2, Regular 1, Malo 0$/ }));
+    await user.click(
+      await screen.findByRole("button", { name: /^Semana del .*: Bueno 2, Regular 1, Malo 0$/ }),
+    );
 
-    expect(await screen.findByRole("button", { name: "Ver detalle de la auditoría de Residuos orgánicos" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", {
+        name: "Ver detalle de la auditoría de Residuos orgánicos",
+      }),
+    ).toBeInTheDocument();
     expect(mockListarSemana).toHaveBeenCalledWith("2026-10-12", "c1");
-    expect(screen.getByRole("button", { name: /^Semana del .*: Bueno 2, Regular 1, Malo 0$/ })).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("button", { name: /^Semana del .*: Bueno 2, Regular 1, Malo 0$/ }),
+    ).toHaveAttribute("aria-pressed", "true");
   });
 
   it("se puede elegir una semana con el teclado (Enter)", async () => {
@@ -162,11 +190,17 @@ describe("PanelDesempeno", () => {
     });
     renderWithProviders(<PanelDesempeno idConjunto="c1" semanas={8} />);
 
-    const semana12 = await screen.findByRole("button", { name: /^Semana del .*: Bueno 2, Regular 1, Malo 0$/ });
+    const semana12 = await screen.findByRole("button", {
+      name: /^Semana del .*: Bueno 2, Regular 1, Malo 0$/,
+    });
     semana12.focus();
     await user.keyboard("{Enter}");
 
-    expect(await screen.findByRole("button", { name: "Ver detalle de la auditoría de Residuos orgánicos" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", {
+        name: "Ver detalle de la auditoría de Residuos orgánicos",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("'Ver detalle' abre el detalle de la auditoría", async () => {
@@ -175,7 +209,11 @@ describe("PanelDesempeno", () => {
     mockObtenerAuditoria.mockResolvedValue(SEMANA_ACTUAL[1]);
     renderWithProviders(<PanelDesempeno idConjunto="c1" semanas={8} />);
 
-    await user.click(await screen.findByRole("button", { name: "Ver detalle de la auditoría de Cómo entregar el material" }));
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Ver detalle de la auditoría de Cómo entregar el material",
+      }),
+    );
 
     expect(mockObtenerAuditoria).toHaveBeenCalledWith("a1");
     expect(await screen.findByText("Resultado de la auditoría")).toBeInTheDocument();
@@ -191,8 +229,14 @@ describe("PanelDesempeno", () => {
 
     const tabla = screen.getByRole("table", { name: "Auditorías por semana y nivel" });
     expect(within(tabla).getAllByRole("row")).toHaveLength(9); // encabezado + 8 semanas
-    const filaActual = within(tabla).getByRole("button", { name: /\(en curso\)/ }).closest("tr") as HTMLElement;
-    expect(within(filaActual).getAllByRole("cell").map((c) => c.textContent)).toEqual(["3", "1", "0", "4"]);
+    const filaActual = within(tabla)
+      .getByRole("button", { name: /\(en curso\)/ })
+      .closest("tr") as HTMLElement;
+    expect(
+      within(filaActual)
+        .getAllByRole("cell")
+        .map((c) => c.textContent),
+    ).toEqual(["3", "1", "0", "4"]);
 
     await user.click(screen.getByRole("button", { name: "Ver como gráfica" }));
     expect(await screen.findByRole("button", { name: /^Semana en curso/ })).toBeInTheDocument();
@@ -212,7 +256,11 @@ describe("PanelDesempeno", () => {
     const botones = within(tabla).getAllByRole("button");
     await user.click(botones[botones.length - 2]); // 12 oct
 
-    expect(await screen.findByRole("button", { name: "Ver detalle de la auditoría de Residuos orgánicos" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", {
+        name: "Ver detalle de la auditoría de Residuos orgánicos",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("las pestañas son: semana elegida y por tema (y todas las auditorías solo si se pasa el historial)", async () => {
@@ -220,8 +268,15 @@ describe("PanelDesempeno", () => {
     renderWithProviders(<PanelDesempeno idConjunto="c1" semanas={8} />);
 
     const pestanas = await screen.findByRole("tablist", { name: "Qué ver del desempeño" });
-    expect(within(pestanas).getAllByRole("tab").map((p) => p.textContent)).toEqual(["Semana elegida", "Por tema"]);
-    expect(within(pestanas).getByRole("tab", { name: "Semana elegida" })).toHaveAttribute("aria-selected", "true");
+    expect(
+      within(pestanas)
+        .getAllByRole("tab")
+        .map((p) => p.textContent),
+    ).toEqual(["Semana elegida", "Por tema"]);
+    expect(within(pestanas).getByRole("tab", { name: "Semana elegida" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     // ¿Qué? Con la pestaña de la semana abierta, el ranking no se dibuja todavía.
     expect(screen.queryByRole("region", { name: "Temas del período" })).not.toBeInTheDocument();
   });
@@ -257,7 +312,9 @@ describe("PanelDesempeno", () => {
     await userEvent.setup().click(await screen.findByRole("tab", { name: "Por tema" }));
     const ranking = await screen.findByRole("region", { name: "Temas del período" });
     // ¿Qué? Solo los temas (hijos directos de la lista ordenada), no las cifras por nivel de cada uno.
-    const items = within(ranking).getAllByRole("listitem").filter((li) => li.parentElement?.tagName === "OL");
+    const items = within(ranking)
+      .getAllByRole("listitem")
+      .filter((li) => li.parentElement?.tagName === "OL");
     expect(items[0]).toHaveTextContent("Cantidad de basura generada");
     expect(items[0]).toHaveTextContent("Regular o Malo: 4 de 5");
     // ¿Qué? Los dos sin Regular ni Malo quedan después, el de más auditorías primero.
@@ -265,7 +322,9 @@ describe("PanelDesempeno", () => {
     expect(items[1]).toHaveTextContent("Sin Regular ni Malo (5)");
     expect(items[2]).toHaveTextContent("Separación por colores de bolsa");
     expect(items[2]).toHaveTextContent("Sin Regular ni Malo (2)");
-    expect(within(ranking).getByText(/Con pocos datos es una pista, no una conclusión/)).toBeInTheDocument();
+    expect(
+      within(ranking).getByText(/Con pocos datos es una pista, no una conclusión/),
+    ).toBeInTheDocument();
   });
 
   it("el ranking también se puede ver como tabla", async () => {
@@ -281,16 +340,26 @@ describe("PanelDesempeno", () => {
     const tabla = within(ranking).getByRole("table", { name: "Auditorías por tema y nivel" });
     const primera = within(tabla).getAllByRole("row")[1];
     expect(within(primera).getByRole("rowheader")).toHaveTextContent("Cantidad de basura generada");
-    expect(within(primera).getAllByRole("cell").map((c) => c.textContent)).toEqual(["1", "3", "1", "4"]);
+    expect(
+      within(primera)
+        .getAllByRole("cell")
+        .map((c) => c.textContent),
+    ).toEqual(["1", "3", "1", "4"]);
   });
 
   describe("con pocas auditorías", () => {
     const POCAS: DesempenoConjunto = {
       ...DESEMPENO,
       total: 3,
-      semanas: DESEMPENO.semanas.map((s) => ({ ...s, bueno: 0, regular: 0, malo: 0 })).map((s) =>
-        s.lunes === "2026-10-12" ? { ...s, bueno: 1 } : s.lunes === "2026-10-19" ? { ...s, regular: 2 } : s,
-      ),
+      semanas: DESEMPENO.semanas
+        .map((s) => ({ ...s, bueno: 0, regular: 0, malo: 0 }))
+        .map((s) =>
+          s.lunes === "2026-10-12"
+            ? { ...s, bueno: 1 }
+            : s.lunes === "2026-10-19"
+              ? { ...s, regular: 2 }
+              : s,
+        ),
       temas: [{ tema: "Cantidad de basura generada", bueno: 1, regular: 2, malo: 0 }],
     };
 
@@ -302,7 +371,9 @@ describe("PanelDesempeno", () => {
       renderWithProviders(<PanelDesempeno idConjunto="c1" semanas={8} />);
 
       expect(
-        await screen.findByText(/Todavía no hay suficientes auditorías para mostrar la gráfica\. Aparecerá con al menos 4 auditorías en las últimas 8 semanas/),
+        await screen.findByText(
+          /Todavía no hay suficientes auditorías para mostrar la gráfica\. Aparecerá con al menos 4 auditorías en las últimas 8 semanas/,
+        ),
       ).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /^Semana/ })).not.toBeInTheDocument();
       expect(screen.queryByRole("region", { name: "Temas del período" })).not.toBeInTheDocument();
@@ -322,7 +393,9 @@ describe("PanelDesempeno", () => {
       });
       renderWithProviders(<PanelDesempeno idConjunto="c1" semanas={8} />);
 
-      expect(await screen.findByText("Todavía no hay auditorías en este período.")).toBeInTheDocument();
+      expect(
+        await screen.findByText("Todavía no hay auditorías en este período."),
+      ).toBeInTheDocument();
       expect(screen.getAllByText("—")).toHaveLength(3);
     });
   });

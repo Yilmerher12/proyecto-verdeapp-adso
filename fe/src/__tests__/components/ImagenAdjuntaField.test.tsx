@@ -36,12 +36,17 @@ describe("ImagenAdjuntaField", () => {
     const onChange = vi.fn();
     const user = userEvent.setup();
 
-    const { container } = render(<ImagenAdjuntaField label="Imagen" value="" onChange={onChange} />);
+    const { container } = render(
+      <ImagenAdjuntaField label="Imagen" value="" onChange={onChange} />,
+    );
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     await user.upload(input, crearArchivoImagen());
 
     await waitFor(() => {
-      expect(mockSubirAdjunto).toHaveBeenCalledWith(expect.any(File), { permitirDocumentos: false, onProgress: expect.any(Function) });
+      expect(mockSubirAdjunto).toHaveBeenCalledWith(expect.any(File), {
+        permitirDocumentos: false,
+        onProgress: expect.any(Function),
+      });
       expect(onChange).toHaveBeenCalledWith("/uploads/adjuntos/abc123.png");
     });
   });
@@ -49,10 +54,14 @@ describe("ImagenAdjuntaField", () => {
   // ¿Qué? Issue #458: mientras se sube, hay una barra con el avance real.
   it("muestra la barra de progreso mientras sube y la quita al terminar", async () => {
     let terminar: (url: string) => void = () => {};
-    mockSubirAdjunto.mockImplementation((_archivo: File, opciones?: { onProgress?: (p: number) => void }) => {
-      opciones?.onProgress?.(40);
-      return new Promise<string>((resolver) => { terminar = resolver; });
-    });
+    mockSubirAdjunto.mockImplementation(
+      (_archivo: File, opciones?: { onProgress?: (p: number) => void }) => {
+        opciones?.onProgress?.(40);
+        return new Promise<string>((resolver) => {
+          terminar = resolver;
+        });
+      },
+    );
     const user = userEvent.setup();
 
     const { container } = render(<ImagenAdjuntaField label="Imagen" value="" onChange={vi.fn()} />);
@@ -75,7 +84,9 @@ describe("ImagenAdjuntaField", () => {
     //       vez de elegirlo del selector), se dispara el evento a mano.
     const onChange = vi.fn();
 
-    const { container } = render(<ImagenAdjuntaField label="Imagen" value="" onChange={onChange} />);
+    const { container } = render(
+      <ImagenAdjuntaField label="Imagen" value="" onChange={onChange} />,
+    );
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     const archivo = crearArchivoImagen("documento.pdf", "application/pdf");
     Object.defineProperty(input, "files", { value: [archivo] });
@@ -90,7 +101,9 @@ describe("ImagenAdjuntaField", () => {
     const onChange = vi.fn();
     const user = userEvent.setup();
 
-    const { container } = render(<ImagenAdjuntaField label="Imagen" value="" onChange={onChange} />);
+    const { container } = render(
+      <ImagenAdjuntaField label="Imagen" value="" onChange={onChange} />,
+    );
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     await user.upload(input, crearArchivoImagen("grande.png", "image/png", 6 * 1024 * 1024));
 
@@ -106,12 +119,19 @@ describe("ImagenAdjuntaField", () => {
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     await user.upload(input, crearArchivoImagen());
 
-    expect(await screen.findByText("No se pudo subir la imagen. Intenta de nuevo.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("No se pudo subir la imagen. Intenta de nuevo."),
+    ).toBeInTheDocument();
   });
 
   it("si el servidor da el motivo (cuota de subidas, demasiados píxeles), lo muestra en vez del mensaje genérico", async () => {
     mockSubirAdjunto.mockRejectedValue({
-      response: { status: 429, data: { detail: "Llegaste al máximo de 5 archivos subidos en un día. Intenta de nuevo mañana." } },
+      response: {
+        status: 429,
+        data: {
+          detail: "Llegaste al máximo de 5 archivos subidos en un día. Intenta de nuevo mañana.",
+        },
+      },
     });
     const user = userEvent.setup();
 
@@ -119,8 +139,14 @@ describe("ImagenAdjuntaField", () => {
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     await user.upload(input, crearArchivoImagen());
 
-    expect(await screen.findByText("Llegaste al máximo de 5 archivos subidos en un día. Intenta de nuevo mañana.")).toBeInTheDocument();
-    expect(screen.queryByText("No se pudo subir la imagen. Intenta de nuevo.")).not.toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        "Llegaste al máximo de 5 archivos subidos en un día. Intenta de nuevo mañana.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("No se pudo subir la imagen. Intenta de nuevo."),
+    ).not.toBeInTheDocument();
   });
 
   it("muestra la vista previa y permite quitar la imagen ya elegida", async () => {
@@ -128,7 +154,11 @@ describe("ImagenAdjuntaField", () => {
     const user = userEvent.setup();
 
     render(
-      <ImagenAdjuntaField label="Imagen" value="/uploads/adjuntos/existente.png" onChange={onChange} />
+      <ImagenAdjuntaField
+        label="Imagen"
+        value="/uploads/adjuntos/existente.png"
+        onChange={onChange}
+      />,
     );
 
     expect(screen.getByRole("img")).toBeInTheDocument();
@@ -146,20 +176,25 @@ describe("ImagenAdjuntaField", () => {
     const user = userEvent.setup();
 
     const { container } = render(
-      <ImagenAdjuntaField label="Adjunto" value="" onChange={onChange} permitirDocumentos />
+      <ImagenAdjuntaField label="Adjunto" value="" onChange={onChange} permitirDocumentos />,
     );
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     await user.upload(input, crearArchivoImagen("circular.pdf", "application/pdf"));
 
     await waitFor(() => {
-      expect(mockSubirAdjunto).toHaveBeenCalledWith(expect.any(File), { permitirDocumentos: true, onProgress: expect.any(Function) });
+      expect(mockSubirAdjunto).toHaveBeenCalledWith(expect.any(File), {
+        permitirDocumentos: true,
+        onProgress: expect.any(Function),
+      });
       expect(onChange).toHaveBeenCalledWith("/uploads/adjuntos/circular.pdf");
     });
   });
 
   it("sin permitirDocumentos, sigue rechazando un PDF (Novedades no cambia)", async () => {
     const onChange = vi.fn();
-    const { container } = render(<ImagenAdjuntaField label="Adjunto" value="" onChange={onChange} />);
+    const { container } = render(
+      <ImagenAdjuntaField label="Adjunto" value="" onChange={onChange} />,
+    );
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     const archivo = crearArchivoImagen("documento.pdf", "application/pdf");
     Object.defineProperty(input, "files", { value: [archivo] });
@@ -172,7 +207,9 @@ describe("ImagenAdjuntaField", () => {
   // ¿Qué? Issue #400 (CN-048): un valor guardado con una ruta insegura (aquí
   //       "..", escrito en forma codificada) no se pinta como miniatura.
   it("no pinta la miniatura si la ruta guardada no es segura", () => {
-    render(<ImagenAdjuntaField label="Imagen" value="/uploads/%2e%2e/api/foto.png" onChange={vi.fn()} />);
+    render(
+      <ImagenAdjuntaField label="Imagen" value="/uploads/%2e%2e/api/foto.png" onChange={vi.fn()} />,
+    );
 
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
     expect(screen.getByText("foto.png")).toBeInTheDocument();
@@ -185,7 +222,7 @@ describe("ImagenAdjuntaField", () => {
         value="/uploads/adjuntos/circular.pdf"
         onChange={vi.fn()}
         permitirDocumentos
-      />
+      />,
     );
     expect(screen.getByText("circular.pdf")).toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();

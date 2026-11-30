@@ -55,31 +55,49 @@ export function PerfilUsuarioDetalle({ correo, version }: PerfilUsuarioDetallePr
   }, [correo, version]);
 
   const p = "dashboards.admin.profilePanel";
-  const nombreCompleto = perfil ? `${perfil.nombre ?? ""} ${perfil.apellidos ?? ""}`.trim() || perfil.correo_electronico : correo;
+  const nombreCompleto = perfil
+    ? `${perfil.nombre ?? ""} ${perfil.apellidos ?? ""}`.trim() || perfil.correo_electronico
+    : correo;
   const formatoFecha = (iso: string) => new Date(iso).toLocaleDateString(i18n.language);
-  const formatoHora = (iso: string) => new Date(iso).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" });
+  const formatoHora = (iso: string) =>
+    new Date(iso).toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" });
 
   const d = perfil?.detalle;
-  const listaConjuntos = (nombres?: string[]) => (nombres && nombres.length > 0 ? nombres.join(", ") : "—");
+  const listaConjuntos = (nombres?: string[]) =>
+    nombres && nombres.length > 0 ? nombres.join(", ") : "—";
 
-  const tituloSeccion = "mb-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400";
+  const tituloSeccion =
+    "mb-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400";
   const listaDatos = "grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm";
 
   return (
     <div role="region" aria-label={t(`${p}.ariaLabel`, { nombre: nombreCompleto })} className="p-5">
       {error && <Alert type="error" message={t("common.loadError")} />}
-      {!error && !perfil && <Esqueleto mensaje={t("common.loading")} variante="campos" cantidad={3} />}
+      {!error && !perfil && (
+        <Esqueleto mensaje={t("common.loading")} variante="campos" cantidad={3} />
+      )}
 
       {perfil && (
         <div className="space-y-5">
           {!perfil.habilitado && (
             <section className="rounded-xl border border-red-100 bg-red-50 p-4 dark:border-red-400/30 dark:bg-red-400/10">
-              <h3 className="mb-2 text-[0.6875rem] font-bold uppercase tracking-wide text-red-700 dark:text-red-300">{t(`${p}.sections.deactivated`)}</h3>
+              <h3 className="mb-2 text-[0.6875rem] font-bold uppercase tracking-wide text-red-700 dark:text-red-300">
+                {t(`${p}.sections.deactivated`)}
+              </h3>
               <dl className="grid grid-cols-[8rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm text-red-900 dark:text-red-200">
-                <Fila etiqueta={t(`${p}.fields.since`)} valor={perfil.fecha_desactivacion ? formatoFecha(perfil.fecha_desactivacion) : "—"} />
+                <Fila
+                  etiqueta={t(`${p}.fields.since`)}
+                  valor={
+                    perfil.fecha_desactivacion ? formatoFecha(perfil.fecha_desactivacion) : "—"
+                  }
+                />
                 <Fila
                   etiqueta={t(`${p}.fields.reason`)}
-                  valor={perfil.motivo_desactivacion ? `“${perfil.motivo_desactivacion}”` : t("dashboards.admin.usersSection.noReason")}
+                  valor={
+                    perfil.motivo_desactivacion
+                      ? `“${perfil.motivo_desactivacion}”`
+                      : t("dashboards.admin.usersSection.noReason")
+                  }
                 />
               </dl>
             </section>
@@ -90,21 +108,38 @@ export function PerfilUsuarioDetalle({ correo, version }: PerfilUsuarioDetallePr
               <h3 className={tituloSeccion}>{t(`${p}.sections.personal`)}</h3>
               <dl className={listaDatos}>
                 <Fila etiqueta={t(`${p}.fields.fullName`)} valor={nombreCompleto} />
-                <Fila etiqueta={t("common.phone")} valor={perfil.telefono && perfil.telefono !== "N/A" ? perfil.telefono : "—"} />
+                <Fila
+                  etiqueta={t("common.phone")}
+                  valor={perfil.telefono && perfil.telefono !== "N/A" ? perfil.telefono : "—"}
+                />
                 {perfil.role_id === RoleId.RESIDENTE && (
                   <>
                     <Fila etiqueta={t(`${p}.fields.conjunto`)} valor={d?.conjunto ?? "—"} />
-                    <Fila etiqueta={t(`${p}.fields.unit`)} valor={`${d?.torre ?? "—"} · ${d?.apto ?? "—"}`} />
+                    <Fila
+                      etiqueta={t(`${p}.fields.unit`)}
+                      valor={`${d?.torre ?? "—"} · ${d?.apto ?? "—"}`}
+                    />
                   </>
                 )}
                 {perfil.role_id === RoleId.RECICLADOR && (
                   <>
                     <Fila etiqueta={t(`${p}.fields.association`)} valor={d?.asociacion || "—"} />
-                    <Fila etiqueta={t(`${p}.fields.conjuntos`)} valor={listaConjuntos(d?.conjuntos)} />
-                    <Fila etiqueta={t(`${p}.fields.directory`)} valor={d?.mostrar_contacto_directorio ? t(`${p}.visible`) : t(`${p}.hidden`)} />
+                    <Fila
+                      etiqueta={t(`${p}.fields.conjuntos`)}
+                      valor={listaConjuntos(d?.conjuntos)}
+                    />
+                    <Fila
+                      etiqueta={t(`${p}.fields.directory`)}
+                      valor={d?.mostrar_contacto_directorio ? t(`${p}.visible`) : t(`${p}.hidden`)}
+                    />
                   </>
                 )}
-                {perfil.role_id === RoleId.ADMIN_CONJUNTO && <Fila etiqueta={t(`${p}.fields.conjuntos`)} valor={listaConjuntos(d?.conjuntos)} />}
+                {perfil.role_id === RoleId.ADMIN_CONJUNTO && (
+                  <Fila
+                    etiqueta={t(`${p}.fields.conjuntos`)}
+                    valor={listaConjuntos(d?.conjuntos)}
+                  />
+                )}
               </dl>
             </section>
 
@@ -112,11 +147,21 @@ export function PerfilUsuarioDetalle({ correo, version }: PerfilUsuarioDetallePr
               <h3 className={tituloSeccion}>{t(`${p}.sections.account`)}</h3>
               <dl className={listaDatos}>
                 <Fila etiqueta={t("common.email")} valor={perfil.correo_electronico} />
-                <Fila etiqueta={t(`${p}.fields.emailVerified`)} valor={perfil.correo_verificado ? t(`${p}.yes`) : t(`${p}.no`)} />
-                <Fila etiqueta={t(`${p}.fields.language`)} valor={perfil.idioma === "en" ? "English" : "Español"} />
+                <Fila
+                  etiqueta={t(`${p}.fields.emailVerified`)}
+                  valor={perfil.correo_verificado ? t(`${p}.yes`) : t(`${p}.no`)}
+                />
+                <Fila
+                  etiqueta={t(`${p}.fields.language`)}
+                  valor={perfil.idioma === "en" ? "English" : "Español"}
+                />
                 <Fila
                   etiqueta={t(`${p}.fields.lockout`)}
-                  valor={perfil.bloqueado_hasta ? t(`${p}.lockedUntil`, { hora: formatoHora(perfil.bloqueado_hasta) }) : t(`${p}.noLockout`)}
+                  valor={
+                    perfil.bloqueado_hasta
+                      ? t(`${p}.lockedUntil`, { hora: formatoHora(perfil.bloqueado_hasta) })
+                      : t(`${p}.noLockout`)
+                  }
                 />
               </dl>
             </section>

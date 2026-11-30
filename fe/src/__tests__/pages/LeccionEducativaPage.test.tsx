@@ -32,7 +32,8 @@ const modulos: ContenidoEducativo[] = [
     ...base,
     id_contenido: ID1,
     titulo_tema: "Pilas: ¿qué hago con las del control remoto?",
-    cuerpo_texto: "Las pilas no van a la basura.\n\nQué hacer: junta las pilas en una bolsa plástica.",
+    cuerpo_texto:
+      "Las pilas no van a la basura.\n\nQué hacer: junta las pilas en una bolsa plástica.",
     url_video: "https://www.youtube.com/watch?v=abc12345678",
     url_guia: "https://bogota.gov.co/guia-pilas",
     orden: 1,
@@ -66,7 +67,7 @@ function renderLeccion(id: string) {
     {
       authContext: { user: mockUser, isAuthenticated: true },
       initialRoute: `/catalogo-educativo/leccion/${id}`,
-    }
+    },
   );
 }
 
@@ -81,10 +82,17 @@ describe("LeccionEducativaPage", () => {
     it("muestra su título como el único h1, con la introducción y sus secciones adentro de una sola tarjeta", async () => {
       renderLeccion(ID2);
 
-      const titulo = await screen.findByRole("heading", { level: 1, name: "Bombillas ahorradoras: ¿qué hago cuando se funden?" });
+      const titulo = await screen.findByRole("heading", {
+        level: 1,
+        name: "Bombillas ahorradoras: ¿qué hago cuando se funden?",
+      });
       const tarjeta = titulo.closest("article")!;
-      expect(within(tarjeta).getByText("Tienen mercurio. Se entregan en puntos de posconsumo.")).toBeInTheDocument();
-      expect(within(tarjeta).getByRole("heading", { level: 3, name: "Cómo llevarlas" })).toBeInTheDocument();
+      expect(
+        within(tarjeta).getByText("Tienen mercurio. Se entregan en puntos de posconsumo."),
+      ).toBeInTheDocument();
+      expect(
+        within(tarjeta).getByRole("heading", { level: 3, name: "Cómo llevarlas" }),
+      ).toBeInTheDocument();
       expect(within(tarjeta).getByText("Guárdalas en una caja de cartón")).toBeInTheDocument();
     });
 
@@ -139,7 +147,9 @@ describe("LeccionEducativaPage", () => {
       mockMarcarVistos.mockRejectedValue(new Error("falló"));
       renderLeccion(ID2);
 
-      expect(await screen.findByRole("heading", { level: 1, name: /Bombillas ahorradoras/ })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("heading", { level: 1, name: /Bombillas ahorradoras/ }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -151,12 +161,15 @@ describe("LeccionEducativaPage", () => {
       const enlaces = within(ruta).getAllByRole("link");
       const catalogo = enlaces.find((a) => a.textContent === "Aprende a reciclar")!;
       expect(catalogo).toHaveAttribute("href", "/catalogo-educativo");
-      const categoria = enlaces.find((a) => a.getAttribute("href") === `/catalogo-educativo/${encodeURIComponent(CATEGORIA)}`)!;
+      const categoria = enlaces.find(
+        (a) => a.getAttribute("href") === `/catalogo-educativo/${encodeURIComponent(CATEGORIA)}`,
+      )!;
       expect(categoria).toBeInTheDocument();
-      expect(within(ruta).getByText("Bombillas ahorradoras: ¿qué hago cuando se funden?", { selector: "li" })).toHaveAttribute(
-        "aria-current",
-        "page"
-      );
+      expect(
+        within(ruta).getByText("Bombillas ahorradoras: ¿qué hago cuando se funden?", {
+          selector: "li",
+        }),
+      ).toHaveAttribute("aria-current", "page");
     });
   });
 
@@ -164,7 +177,9 @@ describe("LeccionEducativaPage", () => {
     it("una lección del medio tiene las dos, en el orden de su categoría", async () => {
       renderLeccion(ID2);
 
-      const vecinos = await screen.findByRole("navigation", { name: "Anterior y siguiente lección" });
+      const vecinos = await screen.findByRole("navigation", {
+        name: "Anterior y siguiente lección",
+      });
       const [anterior, siguiente] = within(vecinos).getAllByRole("link");
       expect(anterior).toHaveAttribute("href", `/catalogo-educativo/leccion/${ID1}`);
       expect(within(anterior).getByText("Anterior")).toBeInTheDocument();
@@ -175,7 +190,9 @@ describe("LeccionEducativaPage", () => {
     it("la primera lección no tiene 'Anterior'", async () => {
       renderLeccion(ID1);
 
-      const vecinos = await screen.findByRole("navigation", { name: "Anterior y siguiente lección" });
+      const vecinos = await screen.findByRole("navigation", {
+        name: "Anterior y siguiente lección",
+      });
       expect(within(vecinos).queryByText("Anterior")).not.toBeInTheDocument();
       expect(within(vecinos).getByText("Siguiente")).toBeInTheDocument();
     });
@@ -183,7 +200,9 @@ describe("LeccionEducativaPage", () => {
     it("la última lección no tiene 'Siguiente'", async () => {
       renderLeccion(ID3);
 
-      const vecinos = await screen.findByRole("navigation", { name: "Anterior y siguiente lección" });
+      const vecinos = await screen.findByRole("navigation", {
+        name: "Anterior y siguiente lección",
+      });
       expect(within(vecinos).getByText("Anterior")).toBeInTheDocument();
       expect(within(vecinos).queryByText("Siguiente")).not.toBeInTheDocument();
     });
@@ -193,7 +212,9 @@ describe("LeccionEducativaPage", () => {
       renderLeccion(ID1);
 
       await screen.findByRole("heading", { level: 1 });
-      expect(screen.queryByRole("navigation", { name: "Anterior y siguiente lección" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("navigation", { name: "Anterior y siguiente lección" }),
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -202,7 +223,10 @@ describe("LeccionEducativaPage", () => {
       renderLeccion("00000000-0000-7000-8000-0000000000ff");
 
       expect(await screen.findByText("Esta lección ya no está disponible.")).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: /Volver a Aprende a reciclar/ })).toHaveAttribute("href", "/catalogo-educativo");
+      expect(screen.getByRole("link", { name: /Volver a Aprende a reciclar/ })).toHaveAttribute(
+        "href",
+        "/catalogo-educativo",
+      );
       expect(mockMarcarVistos).not.toHaveBeenCalled();
     });
 

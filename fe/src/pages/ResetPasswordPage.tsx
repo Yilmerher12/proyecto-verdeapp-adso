@@ -124,10 +124,7 @@ export function ResetPasswordPage() {
       <AuthLayout title={t("auth.resetPassword.invalidLinkTitle")} centered>
         <Alert type="error" message={t("auth.resetPassword.invalidLinkMessage")} />
         <p className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
-          <Link
-            to="/forgot-password"
-            className="link-text touch-target-h inline-flex items-center"
-          >
+          <Link to="/forgot-password" className="link-text touch-target-h inline-flex items-center">
             {t("auth.resetPassword.requestNewLink")}
           </Link>
         </p>

@@ -27,7 +27,9 @@ describe("LoginPage", () => {
     expect(screen.getByRole("heading", { name: "Ingresa a VerdeApp" })).toBeInTheDocument();
     expect(screen.getByLabelText("Correo electrónico")).toBeInTheDocument();
     expect(screen.getByLabelText("Contraseña")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Completa tu correo y contraseña" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Completa tu correo y contraseña" }),
+    ).toBeInTheDocument();
   });
 
   // ¿Qué? El botón de enviar arranca deshabilitado y solo se habilita

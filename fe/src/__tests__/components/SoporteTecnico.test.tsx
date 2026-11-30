@@ -32,25 +32,53 @@ const base = {
   respondida_at: null,
   created_at: new Date().toISOString(),
 };
-const login = { ...base, id: "n-1", texto: "No puedo iniciar sesión.", estado: "NUEVA", prioridad: "ALTA" };
-const sugerencia = { ...base, id: "n-2", texto: "Sería bueno un modo claro.", estado: "EN_REVISION", prioridad: "BAJA" };
-const vieja = { ...base, id: "n-3", texto: "Ya la atendimos.", estado: "RESUELTA", prioridad: "MEDIA", respuesta: "Listo, quedó." };
+const login = {
+  ...base,
+  id: "n-1",
+  texto: "No puedo iniciar sesión.",
+  estado: "NUEVA",
+  prioridad: "ALTA",
+};
+const sugerencia = {
+  ...base,
+  id: "n-2",
+  texto: "Sería bueno un modo claro.",
+  estado: "EN_REVISION",
+  prioridad: "BAJA",
+};
+const vieja = {
+  ...base,
+  id: "n-3",
+  texto: "Ya la atendimos.",
+  estado: "RESUELTA",
+  prioridad: "MEDIA",
+  respuesta: "Listo, quedó.",
+};
 
 // ¿Qué? Imita al backend: sin `estado` solo trae lo pendiente; filtra por prioridad y recorta con limit/offset.
 function mockLista(data: { estado: string; prioridad: string; [campo: string]: unknown }[]) {
   mockGet.mockImplementation(
-    (_url: string, config?: { params?: { limit: number; offset: number; estado?: string; prioridad?: string } }) => {
+    (
+      _url: string,
+      config?: { params?: { limit: number; offset: number; estado?: string; prioridad?: string } },
+    ) => {
       const { limit = 10, offset = 0, estado, prioridad } = config?.params ?? {};
       const filtradas = data.filter(
-        (s) => (estado ? s.estado === estado : s.estado !== "RESUELTA") && (!prioridad || s.prioridad === prioridad),
+        (s) =>
+          (estado ? s.estado === estado : s.estado !== "RESUELTA") &&
+          (!prioridad || s.prioridad === prioridad),
       );
-      return Promise.resolve({ data: { items: filtradas.slice(offset, offset + limit), total: filtradas.length } });
+      return Promise.resolve({
+        data: { items: filtradas.slice(offset, offset + limit), total: filtradas.length },
+      });
     },
   );
 }
 
-const abrirMenuDe = async (user: ReturnType<typeof userEvent.setup>, nombre = /Más acciones de la solicitud de Residente/) =>
-  user.click(await screen.findByRole("button", { name: nombre }));
+const abrirMenuDe = async (
+  user: ReturnType<typeof userEvent.setup>,
+  nombre = /Más acciones de la solicitud de Residente/,
+) => user.click(await screen.findByRole("button", { name: nombre }));
 
 describe("SoporteTecnico", () => {
   beforeEach(() => {
@@ -61,7 +89,9 @@ describe("SoporteTecnico", () => {
   it("muestra el estado vacío cuando no hay consultas pendientes", async () => {
     mockLista([]);
     renderWithProviders(<SoporteTecnico />);
-    expect(await screen.findByText("Todavía no hay consultas de soporte pendientes.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Todavía no hay consultas de soporte pendientes."),
+    ).toBeInTheDocument();
   });
 
   it("lista lo pendiente con su prioridad y su estado, y deja lo resuelto fuera", async () => {
@@ -110,7 +140,9 @@ describe("SoporteTecnico", () => {
     await user.click(screen.getByRole("button", { name: "Prioridad" }));
     await user.click(screen.getByRole("menuitemradio", { name: "Baja" }));
 
-    await waitFor(() => expect(screen.queryByText("No puedo iniciar sesión.")).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByText("No puedo iniciar sesión.")).not.toBeInTheDocument(),
+    );
     expect(screen.getByText("Sería bueno un modo claro.")).toBeInTheDocument();
     expect(mockGet).toHaveBeenCalledWith(expect.stringContaining("/novedades-enviadas/soporte"), {
       params: { limit: 10, offset: 0, estado: undefined, prioridad: "BAJA" },
@@ -140,7 +172,10 @@ describe("SoporteTecnico", () => {
     await user.click(screen.getByRole("menuitem", { name: "Marcar en revisión" }));
 
     await waitFor(() =>
-      expect(mockPatch).toHaveBeenCalledWith(expect.stringContaining("/novedades-enviadas/soporte/n-1"), { estado: "EN_REVISION" }),
+      expect(mockPatch).toHaveBeenCalledWith(
+        expect.stringContaining("/novedades-enviadas/soporte/n-1"),
+        { estado: "EN_REVISION" },
+      ),
     );
   });
 
@@ -153,7 +188,9 @@ describe("SoporteTecnico", () => {
     expect(screen.queryByRole("menuitem", { name: "Marcar en revisión" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("menuitem", { name: "Marcar como resuelta" }));
     await waitFor(() =>
-      expect(mockPatch).toHaveBeenCalledWith(expect.stringContaining("/soporte/n-2"), { estado: "RESUELTA" }),
+      expect(mockPatch).toHaveBeenCalledWith(expect.stringContaining("/soporte/n-2"), {
+        estado: "RESUELTA",
+      }),
     );
 
     await user.click(screen.getByRole("tab", { name: /Resueltas/ }));
@@ -161,7 +198,9 @@ describe("SoporteTecnico", () => {
     await abrirMenuDe(user);
     await user.click(screen.getByRole("menuitem", { name: "Reabrir" }));
     await waitFor(() =>
-      expect(mockPatch).toHaveBeenCalledWith(expect.stringContaining("/soporte/n-3"), { estado: "EN_REVISION" }),
+      expect(mockPatch).toHaveBeenCalledWith(expect.stringContaining("/soporte/n-3"), {
+        estado: "EN_REVISION",
+      }),
     );
   });
 
@@ -171,11 +210,16 @@ describe("SoporteTecnico", () => {
     renderWithProviders(<SoporteTecnico />);
 
     await abrirMenuDe(user);
-    expect(screen.getByRole("menuitemradio", { name: "Prioridad Alta" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("menuitemradio", { name: "Prioridad Alta" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
     await user.click(screen.getByRole("menuitemradio", { name: "Prioridad Baja" }));
 
     await waitFor(() =>
-      expect(mockPatch).toHaveBeenCalledWith(expect.stringContaining("/soporte/n-1"), { prioridad: "BAJA" }),
+      expect(mockPatch).toHaveBeenCalledWith(expect.stringContaining("/soporte/n-1"), {
+        prioridad: "BAJA",
+      }),
     );
   });
 
@@ -189,12 +233,17 @@ describe("SoporteTecnico", () => {
 
     const enviar = screen.getByRole("button", { name: "Enviar respuesta" });
     expect(enviar).toBeDisabled();
-    await user.type(screen.getByLabelText("Respuesta para quien envió la consulta"), "Ya restablecimos tu acceso.");
+    await user.type(
+      screen.getByLabelText("Respuesta para quien envió la consulta"),
+      "Ya restablecimos tu acceso.",
+    );
     expect(enviar).toBeEnabled();
     await user.click(enviar);
 
     await waitFor(() =>
-      expect(mockPatch).toHaveBeenCalledWith(expect.stringContaining("/soporte/n-1"), { respuesta: "Ya restablecimos tu acceso." }),
+      expect(mockPatch).toHaveBeenCalledWith(expect.stringContaining("/soporte/n-1"), {
+        respuesta: "Ya restablecimos tu acceso.",
+      }),
     );
   });
 
@@ -209,11 +258,18 @@ describe("SoporteTecnico", () => {
 
     expect(await screen.findByText("Listo, quedó.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cambiar respuesta" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Ver foto" })).toHaveAttribute("href", expect.stringContaining("/uploads/adjuntos/c.jpg"));
+    expect(screen.getByRole("link", { name: "Ver foto" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/uploads/adjuntos/c.jpg"),
+    );
   });
 
   it("pagina de a 10 filas y pide la siguiente página al backend", async () => {
-    const muchas = Array.from({ length: 12 }, (_, i) => ({ ...login, id: `m-${i}`, texto: `Consulta ${i}` }));
+    const muchas = Array.from({ length: 12 }, (_, i) => ({
+      ...login,
+      id: `m-${i}`,
+      texto: `Consulta ${i}`,
+    }));
     mockLista(muchas);
     const user = userEvent.setup();
     renderWithProviders(<SoporteTecnico />);

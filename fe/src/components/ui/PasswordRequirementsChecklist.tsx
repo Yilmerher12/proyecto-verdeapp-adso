@@ -21,7 +21,10 @@ export function PasswordRequirementsChecklist({ password }: { password: string }
   const { t } = useTranslation();
 
   return (
-    <ul className="-mt-2 mb-4 grid grid-cols-2 gap-x-4 gap-y-1.5" aria-label={t("auth.changePassword.requirements.title")}>
+    <ul
+      className="-mt-2 mb-4 grid grid-cols-2 gap-x-4 gap-y-1.5"
+      aria-label={t("auth.changePassword.requirements.title")}
+    >
       {RULES.map(({ key, test }) => {
         const ok = test(password);
         return (
@@ -29,12 +32,16 @@ export function PasswordRequirementsChecklist({ password }: { password: string }
             key={key}
             data-met={ok}
             className={`flex items-center gap-2 text-xs ${
-              ok ? "font-semibold text-accent-700 dark:text-accent-500" : "text-gray-500 dark:text-gray-400"
+              ok
+                ? "font-semibold text-accent-700 dark:text-accent-500"
+                : "text-gray-500 dark:text-gray-400"
             }`}
           >
             <span
               className={`flex h-4 w-4 items-center justify-center rounded-full ${
-                ok ? "bg-accent-600 text-white dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200" : "bg-gray-200 dark:bg-night-inset"
+                ok
+                  ? "bg-accent-600 text-white dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200"
+                  : "bg-gray-200 dark:bg-night-inset"
               }`}
               aria-hidden="true"
             >

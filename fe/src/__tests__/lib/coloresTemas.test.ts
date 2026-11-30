@@ -52,14 +52,20 @@ describe("Coherencia entre tema claro y oscuro (issue #503)", () => {
   });
 
   it("ningún color va escrito a mano (bg-[#…], border-[#…])", () => {
-    const malas = todas
-      .flatMap(({ lugar, clases }) => clases.filter((c) => /^(?:[a-z-]+:)*(bg|text|border|ring|fill|stroke)-\[#/.test(c)).map((c) => `${lugar} ${c}`));
+    const malas = todas.flatMap(({ lugar, clases }) =>
+      clases
+        .filter((c) => /^(?:[a-z-]+:)*(bg|text|border|ring|fill|stroke)-\[#/.test(c))
+        .map((c) => `${lugar} ${c}`),
+    );
     expect(malas).toEqual([]);
   });
 
   it("todo text-gray-400 trae su pareja oscura (en modo claro da 2.5:1)", () => {
     const malas = todas
-      .filter(({ clases }) => clases.includes("text-gray-400") && !clases.some((c) => c.startsWith("dark:text-")))
+      .filter(
+        ({ clases }) =>
+          clases.includes("text-gray-400") && !clases.some((c) => c.startsWith("dark:text-")),
+      )
       .map(({ lugar }) => lugar);
     expect(malas).toEqual([]);
   });
@@ -83,12 +89,13 @@ describe("Coherencia entre tema claro y oscuro (issue #503)", () => {
   });
 
   it("los fondos de estado en oscuro son translúcidos (X-400/10), no bloques oscuros sólidos", () => {
-    const malas = todas
-      .flatMap(({ lugar, clases }) =>
-        clases
-          .filter((c) => /^dark:(hover:)?bg-(amber|red|purple|indigo|teal|blue|yellow)-(900|950)/.test(c))
-          .map((c) => `${lugar} ${c}`),
-      );
+    const malas = todas.flatMap(({ lugar, clases }) =>
+      clases
+        .filter((c) =>
+          /^dark:(hover:)?bg-(amber|red|purple|indigo|teal|blue|yellow)-(900|950)/.test(c),
+        )
+        .map((c) => `${lugar} ${c}`),
+    );
     expect(malas).toEqual([]);
   });
 
@@ -105,7 +112,12 @@ describe("Coherencia entre tema claro y oscuro (issue #503)", () => {
   // ¿Impacto? Si alguien vuelve a darle un color propio a un rol, esta prueba falla.
   it("los 4 roles usan el mismo acento de sidebar y de badge", () => {
     const temas = Object.values(ROLE_THEME);
-    for (const clave of ["sidebarAccentText", "sidebarActiveNav", "badgeText", "badgeBg"] as const) {
+    for (const clave of [
+      "sidebarAccentText",
+      "sidebarActiveNav",
+      "badgeText",
+      "badgeBg",
+    ] as const) {
       expect(new Set(temas.map((t) => t[clave])).size).toBe(1);
     }
   });

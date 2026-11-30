@@ -50,7 +50,11 @@ export function SolicitudesDesvinculacion() {
     setProcesandoId(s.id);
     setError(null);
     try {
-      await resolverSolicitudDesvinculacion(s.id, aprobar, aprobar ? undefined : motivoRechazo.trim());
+      await resolverSolicitudDesvinculacion(
+        s.id,
+        aprobar,
+        aprobar ? undefined : motivoRechazo.trim(),
+      );
       setRechazandoId(null);
       setMotivoRechazo("");
       cargar();
@@ -77,8 +81,12 @@ export function SolicitudesDesvinculacion() {
             key={s.id}
             className="rounded-xl border border-amber-100 bg-amber-50/50 p-4 dark:border-amber-300/30 dark:bg-amber-400/10"
           >
-            <p className="text-xs text-gray-500 dark:text-gray-400">{formatearFechaCreacion(s.created_at)}</p>
-            <p className="text-sm font-semibold text-gray-900 dark:text-white">{s.nombre_conjunto}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {formatearFechaCreacion(s.created_at)}
+            </p>
+            <p className="text-sm font-semibold text-gray-900 dark:text-white">
+              {s.nombre_conjunto}
+            </p>
             <p className="text-xs text-gray-500 dark:text-gray-400">
               {t("desvinculacion.adminSistema.requestedBy", {
                 nombre: `${s.nombre_administrador} ${s.apellidos_administrador}`,
@@ -91,7 +99,10 @@ export function SolicitudesDesvinculacion() {
 
             {rechazandoId === s.id ? (
               <div className="mt-3 space-y-2">
-                <label htmlFor={`motivo-rechazo-${s.id}`} className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                <label
+                  htmlFor={`motivo-rechazo-${s.id}`}
+                  className="text-xs font-medium text-gray-600 dark:text-gray-400"
+                >
                   {t("desvinculacion.adminSistema.rejectModal.motivoLabel")}
                 </label>
                 <textarea
@@ -110,25 +121,44 @@ export function SolicitudesDesvinculacion() {
                   max={DESVINCULACION_MOTIVO_MAX_LENGTH}
                 />
                 <div className="flex gap-2">
-                  <Button variant="danger" size="sm" onClick={() => resolver(s, false)} disabled={procesandoId === s.id || !motivoRechazo.trim()}>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={() => resolver(s, false)}
+                    disabled={procesandoId === s.id || !motivoRechazo.trim()}
+                  >
                     <OctagonX className="icon-sm icon-draw" />
                     {t("desvinculacion.adminSistema.rejectModal.confirm")}
                   </Button>
-                  <Button variant="secondary" size="sm" onClick={() => {
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
                       setRechazandoId(null);
                       setMotivoRechazo("");
-                    }}>
+                    }}
+                  >
                     {t("common.cancel")}
                   </Button>
                 </div>
               </div>
             ) : (
               <div className="mt-3 flex gap-2">
-                <Button variant="primary" size="sm" onClick={() => resolver(s, true)} disabled={procesandoId === s.id}>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => resolver(s, true)}
+                  disabled={procesandoId === s.id}
+                >
                   <BadgeCheck className="icon-sm icon-draw" />
                   {t("desvinculacion.adminSistema.approve")}
                 </Button>
-                <Button variant="dangerOutline" size="sm" onClick={() => setRechazandoId(s.id)} disabled={procesandoId === s.id}>
+                <Button
+                  variant="dangerOutline"
+                  size="sm"
+                  onClick={() => setRechazandoId(s.id)}
+                  disabled={procesandoId === s.id}
+                >
                   <OctagonX className="icon-sm icon-draw" />
                   {t("desvinculacion.adminSistema.reject")}
                 </Button>

@@ -448,7 +448,15 @@ export function AdminConjuntoAgendaPage() {
           {item.texto}
         </p>
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" fullWidth type="button" onClick={() => archivar(item)} disabled={cambiandoId === item.id} aria-busy={cambiandoId === item.id}>
+          <Button
+            variant="secondary"
+            size="sm"
+            fullWidth
+            type="button"
+            onClick={() => archivar(item)}
+            disabled={cambiandoId === item.id}
+            aria-busy={cambiandoId === item.id}
+          >
             {cambiandoId === item.id ? <Spinner size="sm" /> : <Archive className="icon-sm" />}
             {t("agenda.archive")}
           </Button>
@@ -494,7 +502,14 @@ export function AdminConjuntoAgendaPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" type="button" onClick={() => restaurar(item)} disabled={cambiandoId === item.id} aria-busy={cambiandoId === item.id}>
+          <Button
+            variant="secondary"
+            size="sm"
+            type="button"
+            onClick={() => restaurar(item)}
+            disabled={cambiandoId === item.id}
+            aria-busy={cambiandoId === item.id}
+          >
             {cambiandoId === item.id ? <Spinner size="sm" /> : <Undo2 className="icon-sm" />}
             {t("agenda.restore")}
           </Button>
@@ -532,12 +547,21 @@ export function AdminConjuntoAgendaPage() {
               //       nada, tampoco en celular (no hay "pasar el mouse"). Se muestra el motivo.
               // ¿Impacto? Mismo patrón que los botones apagados del panel del Reciclador. Descarga lo del conjunto elegido
               //           (su nombre sale en la ventana).
-              <Button variant="secondary" onClick={sinTemas ? () => mostrarAvisoSinTemas(true) : abrirDescarga} aria-disabled={sinTemas}>
+              <Button
+                variant="secondary"
+                onClick={sinTemas ? () => mostrarAvisoSinTemas(true) : abrirDescarga}
+                aria-disabled={sinTemas}
+              >
                 <Download className="icon-md" />
                 {t("agenda.download.button")}
               </Button>
             )}
-            <Button variant="primary" type="button" onClick={() => setAgregando(true)} disabled={!idConjunto}>
+            <Button
+              variant="primary"
+              type="button"
+              onClick={() => setAgregando(true)}
+              disabled={!idConjunto}
+            >
               <Plus className="icon-md" />
               {t("agenda.add")}
             </Button>
@@ -560,7 +584,13 @@ export function AdminConjuntoAgendaPage() {
           className="flex flex-wrap items-center gap-3 rounded-xl border border-accent-200 bg-accent-50 px-4 py-3 text-sm text-accent-800 dark:border-accent-300/40 dark:bg-accent-300/10 dark:text-accent-300"
         >
           <span className="flex-1">{t("agenda.archivedToast")}</span>
-          <Button variant="secondary" size="sm" type="button" onClick={deshacerArchivado} disabled={cambiandoId !== null}>
+          <Button
+            variant="secondary"
+            size="sm"
+            type="button"
+            onClick={deshacerArchivado}
+            disabled={cambiandoId !== null}
+          >
             {t("agenda.undo")}
           </Button>
           <button
@@ -740,7 +770,12 @@ export function AdminConjuntoAgendaPage() {
               <Button variant="secondary" type="button" onClick={cerrarFormulario}>
                 {t("common.cancel")}
               </Button>
-              <Button variant="primary" type="button" onClick={guardar} disabled={guardando || !texto.trim()}>
+              <Button
+                variant="primary"
+                type="button"
+                onClick={guardar}
+                disabled={guardando || !texto.trim()}
+              >
                 <Check className="icon-sm" />
                 {guardando ? t("common.saving") : t("agenda.save")}
               </Button>
@@ -778,12 +813,12 @@ export function AdminConjuntoAgendaPage() {
                   <label
                     key={formato}
                     className={`focus-ring has- has-focus-visible:ring-inset has- flex cursor-pointer items-center gap-1.5 px-4 py-2 text-sm font-semibold transition-colors ${
- formato === "pdf" ? "border-l border-edge dark:border-night-edge" : ""
- } ${
- formatoDescarga === formato
- ? "bg-accent-700 text-white dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200"
- : "bg-white text-gray-600 hover:bg-gray-50 dark:bg-night-field dark:text-gray-300 dark:hover:bg-night-hover"
- }`}
+                      formato === "pdf" ? "border-l border-edge dark:border-night-edge" : ""
+                    } ${
+                      formatoDescarga === formato
+                        ? "bg-accent-700 text-white dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200"
+                        : "bg-white text-gray-600 hover:bg-gray-50 dark:bg-night-field dark:text-gray-300 dark:hover:bg-night-hover"
+                    }`}
                   >
                     <input
                       type="radio"
@@ -915,7 +950,13 @@ export function AdminConjuntoAgendaPage() {
               <Button variant="secondary" type="button" onClick={cerrarDescarga}>
                 {t("common.cancel")}
               </Button>
-              <Button variant="primary" type="button" onClick={descargar} disabled={bajando || faltanFechas || fechasAlReves || pasaDelMaximo} aria-busy={bajando}>
+              <Button
+                variant="primary"
+                type="button"
+                onClick={descargar}
+                disabled={bajando || faltanFechas || fechasAlReves || pasaDelMaximo}
+                aria-busy={bajando}
+              >
                 {bajando ? <Spinner size="sm" /> : <Download className="icon-sm" />}
                 {bajando ? t("agenda.download.downloading") : t("agenda.download.confirm")}
               </Button>

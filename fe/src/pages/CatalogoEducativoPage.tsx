@@ -9,10 +9,23 @@ import { Esqueleto } from "@/components/ui/Esqueleto";
 import { extraerIdDeYoutube } from "@/lib/youtube";
 import { IlustracionCategoria } from "@/components/educativo/IlustracionCategoria";
 import { TuSemana } from "@/components/educativo/TuSemana";
-import { FRASE_CATEGORIA, ICONOS_CATEGORIAS, ICONO_CATEGORIA_DEFAULT } from "@/config/categoriasEducativas";
+import {
+  FRASE_CATEGORIA,
+  ICONOS_CATEGORIAS,
+  ICONO_CATEGORIA_DEFAULT,
+} from "@/config/categoriasEducativas";
 import { imagenPropiaSegura } from "@/lib/enlaceSeguro";
-import { listarContenido, listarVistos, type ContenidoEducativo } from "@/lib/contenidoEducativoApi";
-import { agruparPorCategoria, progresoDe, rutaCategoria, rutaLeccion } from "@/lib/progresoEducativo";
+import {
+  listarContenido,
+  listarVistos,
+  type ContenidoEducativo,
+} from "@/lib/contenidoEducativoApi";
+import {
+  agruparPorCategoria,
+  progresoDe,
+  rutaCategoria,
+  rutaLeccion,
+} from "@/lib/progresoEducativo";
 
 /**
  * ¿Qué? "Aprende a reciclar" en tres tarjetas, cada una con su título adentro: (1) el encabezado con "Tu
@@ -45,16 +58,26 @@ export function CatalogoEducativoPage() {
   const categorias = useMemo(() => agruparPorCategoria(contenido), [contenido]);
 
   // ¿Qué? El primer módulo con un video de YouTube, en el orden del catálogo.
-  const destacado = categorias.flatMap((c) => c.modulos).find((m) => m.url_video && extraerIdDeYoutube(m.url_video));
+  const destacado = categorias
+    .flatMap((c) => c.modulos)
+    .find((m) => m.url_video && extraerIdDeYoutube(m.url_video));
   const idDestacado = destacado?.url_video ? extraerIdDeYoutube(destacado.url_video) : null;
   const totalVistas = contenido.filter((c) => vistos.has(c.id_contenido)).length;
   const porcentaje = contenido.length ? Math.round((totalVistas / contenido.length) * 100) : 0;
 
-  const tarjeta = "rounded-3xl border border-gray-100 bg-white p-6 dark:border-night-line dark:bg-night-card sm:p-8";
+  const tarjeta =
+    "rounded-3xl border border-gray-100 bg-white p-6 dark:border-night-line dark:bg-night-card sm:p-8";
 
   return (
     <div className={`${ANCHO_PAGINA.normal} space-y-8 pt-6 pb-12`}>
-      {cargando && <Esqueleto mensaje={t("catalogoEducativo.loading")} variante="tarjetas" cantidad={9} alto="h-80" />}
+      {cargando && (
+        <Esqueleto
+          mensaje={t("catalogoEducativo.loading")}
+          variante="tarjetas"
+          cantidad={9}
+          alto="h-80"
+        />
+      )}
       {error && <Alert type="error" message={error} />}
 
       {!cargando && !error && categorias.length === 0 && (
@@ -68,7 +91,9 @@ export function CatalogoEducativoPage() {
               <h1 id="titulo-aprende" className="text-2xl font-bold text-gray-900 dark:text-white">
                 {t("catalogoEducativo.title")}
               </h1>
-              <p className="max-w-2xl text-base text-gray-600 dark:text-gray-300">{t("catalogoEducativo.subtitle")}</p>
+              <p className="max-w-2xl text-base text-gray-600 dark:text-gray-300">
+                {t("catalogoEducativo.subtitle")}
+              </p>
             </header>
             <div className="flex flex-col gap-6 lg:flex-row lg:items-stretch">
               <div className="min-w-0 lg:flex-[1.7]">
@@ -82,7 +107,9 @@ export function CatalogoEducativoPage() {
                   {t("catalogoEducativo.progress.title")}
                 </span>
                 <p className="text-base text-gray-600 dark:text-gray-300">
-                  <span className="mr-2 text-2xl font-bold text-accent-700 dark:text-accent-400">{totalVistas}</span>
+                  <span className="mr-2 text-2xl font-bold text-accent-700 dark:text-accent-400">
+                    {totalVistas}
+                  </span>
                   {t("catalogoEducativo.progress.of", { total: contenido.length })}
                 </p>
                 <div
@@ -93,9 +120,14 @@ export function CatalogoEducativoPage() {
                   aria-valuemax={contenido.length}
                   aria-label={t("catalogoEducativo.progress.title")}
                 >
-                  <div className="h-full bg-accent-600 dark:bg-accent-300" style={{ width: `${porcentaje}%` }} />
+                  <div
+                    className="h-full bg-accent-600 dark:bg-accent-300"
+                    style={{ width: `${porcentaje}%` }}
+                  />
                 </div>
-                <p className="text-sm text-gray-500 dark:text-gray-400">{t("catalogoEducativo.progress.hint")}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {t("catalogoEducativo.progress.hint")}
+                </p>
               </section>
             </div>
           </section>
@@ -116,7 +148,10 @@ export function CatalogoEducativoPage() {
                     to={rutaCategoria(nombre)}
                     className="group flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white transition-transform hover:-translate-y-0.5 dark:border-night-line dark:bg-night-card"
                   >
-                    <div className="relative h-36 bg-accent-50 dark:bg-accent-300/10" aria-hidden="true">
+                    <div
+                      className="relative h-36 bg-accent-50 dark:bg-accent-300/10"
+                      aria-hidden="true"
+                    >
                       {portada ? (
                         <img src={portada} alt="" className="h-full w-full object-cover" />
                       ) : (
@@ -127,8 +162,14 @@ export function CatalogoEducativoPage() {
                       </span>
                     </div>
                     <div className="flex flex-1 flex-col gap-2 p-5">
-                      <span className="text-base font-bold leading-snug text-gray-900 dark:text-white">{nombre}</span>
-                      {claveFrase && <span className="text-sm text-gray-600 dark:text-gray-300">{t(claveFrase)}</span>}
+                      <span className="text-base font-bold leading-snug text-gray-900 dark:text-white">
+                        {nombre}
+                      </span>
+                      {claveFrase && (
+                        <span className="text-sm text-gray-600 dark:text-gray-300">
+                          {t(claveFrase)}
+                        </span>
+                      )}
                       <div className="mt-auto space-y-2 pt-3">
                         <div
                           className="h-2 overflow-hidden rounded-full bg-accent-50 dark:bg-accent-300/10"
@@ -136,11 +177,16 @@ export function CatalogoEducativoPage() {
                           aria-valuenow={progreso.vistos}
                           aria-valuemin={0}
                           aria-valuemax={progreso.total}
-                          aria-label={t("categoriaEducativa.progress", { vistos: progreso.vistos, total: progreso.total })}
+                          aria-label={t("categoriaEducativa.progress", {
+                            vistos: progreso.vistos,
+                            total: progreso.total,
+                          })}
                         >
                           <div
                             className="h-full bg-accent-600 dark:bg-accent-300"
-                            style={{ width: `${progreso.total ? Math.round((progreso.vistos / progreso.total) * 100) : 0}%` }}
+                            style={{
+                              width: `${progreso.total ? Math.round((progreso.vistos / progreso.total) * 100) : 0}%`,
+                            }}
                           />
                         </div>
                         <div className="flex items-center justify-between gap-2">
@@ -153,10 +199,16 @@ export function CatalogoEducativoPage() {
                             <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
                               {progreso.estado === "sinEmpezar"
                                 ? t("categoriaEducativa.notStarted")
-                                : t("categoriaEducativa.progress", { vistos: progreso.vistos, total: progreso.total })}
+                                : t("categoriaEducativa.progress", {
+                                    vistos: progreso.vistos,
+                                    total: progreso.total,
+                                  })}
                             </span>
                           )}
-                          <ChevronRight className="icon-md shrink-0 text-accent-700 transition-transform group-hover:translate-x-0.5 dark:text-accent-400" aria-hidden="true" />
+                          <ChevronRight
+                            className="icon-md shrink-0 text-accent-700 transition-transform group-hover:translate-x-0.5 dark:text-accent-400"
+                            aria-hidden="true"
+                          />
                         </div>
                       </div>
                     </div>
@@ -175,8 +227,15 @@ export function CatalogoEducativoPage() {
                 to={rutaLeccion(destacado.id_contenido)}
                 className="flex flex-col overflow-hidden rounded-2xl border border-gray-100 transition-transform hover:-translate-y-0.5 dark:border-night-line md:flex-row"
               >
-                <span className="relative block aspect-video bg-gray-900 md:w-1/2" aria-hidden="true">
-                  <img src={`https://img.youtube.com/vi/${idDestacado}/hqdefault.jpg`} alt="" className="h-full w-full object-cover" />
+                <span
+                  className="relative block aspect-video bg-gray-900 md:w-1/2"
+                  aria-hidden="true"
+                >
+                  <img
+                    src={`https://img.youtube.com/vi/${idDestacado}/hqdefault.jpg`}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
                   <span className="absolute inset-0 flex items-center justify-center bg-black/25">
                     <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-red-600 shadow-lg">
                       <Play className="icon-lg fill-current" />
@@ -187,7 +246,9 @@ export function CatalogoEducativoPage() {
                   <span className="text-xs font-semibold uppercase tracking-wide text-accent-700 dark:text-accent-400">
                     {destacado.modulo_categoria}
                   </span>
-                  <span className="text-2xl font-bold leading-snug text-gray-900 dark:text-white">{destacado.titulo_tema}</span>
+                  <span className="text-2xl font-bold leading-snug text-gray-900 dark:text-white">
+                    {destacado.titulo_tema}
+                  </span>
                   <span className="inline-flex items-center gap-1 text-sm font-semibold text-accent-700 dark:text-accent-400">
                     {t("catalogoEducativo.featuredCta")}
                     <ChevronRight className="icon-md" aria-hidden="true" />

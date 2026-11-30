@@ -48,7 +48,12 @@ const conjunto = {
   residentes_registrados: 0,
 };
 
-const conjunto2 = { ...conjunto, id_conjunto_residencial: 2, nombre_conjunto: "Conjunto Los Robles", nit: "800555666" };
+const conjunto2 = {
+  ...conjunto,
+  id_conjunto_residencial: 2,
+  nombre_conjunto: "Conjunto Los Robles",
+  nit: "800555666",
+};
 
 const aviso = (id: string, idConjunto: number | null, extra: object = {}) => ({
   id,
@@ -79,24 +84,33 @@ interface Panel {
 }
 
 function mockPanel(panel: Panel = {}) {
-  mockGet.mockImplementation((url: string, config?: { params?: { limit?: number; offset?: number } }) => {
-    if (url.includes("/conjunto-panel/mis-conjuntos")) return Promise.resolve({ data: panel.conjuntos ?? [conjunto] });
-    if (url.includes("/notificaciones/mis-notificaciones")) return Promise.resolve({ data: panel.general ?? [] });
-    if (url.includes("/notificaciones/no-leidas-por-conjunto")) {
-      const filas = Object.entries(panel.sinLeer ?? {}).map(([id, count]) => ({ id_conjunto_residencial: Number(id), count }));
-      return Promise.resolve({ data: filas });
-    }
-    const avisosDeUnConjunto = url.match(/\/notificaciones\/por-conjunto\/(\d+)/);
-    if (avisosDeUnConjunto) {
-      const todos = panel.avisos?.[Number(avisosDeUnConjunto[1])] ?? [];
-      const offset = config?.params?.offset ?? 0;
-      const limit = config?.params?.limit ?? 10;
-      return Promise.resolve({ data: { items: todos.slice(offset, offset + limit), total: todos.length } });
-    }
-    if (url.includes("/autorizados")) return Promise.resolve({ data: panel.autorizados ?? [] });
-    if (url.includes("/invitaciones")) return Promise.resolve({ data: panel.invitaciones ?? [] });
-    return Promise.resolve({ data: [] });
-  });
+  mockGet.mockImplementation(
+    (url: string, config?: { params?: { limit?: number; offset?: number } }) => {
+      if (url.includes("/conjunto-panel/mis-conjuntos"))
+        return Promise.resolve({ data: panel.conjuntos ?? [conjunto] });
+      if (url.includes("/notificaciones/mis-notificaciones"))
+        return Promise.resolve({ data: panel.general ?? [] });
+      if (url.includes("/notificaciones/no-leidas-por-conjunto")) {
+        const filas = Object.entries(panel.sinLeer ?? {}).map(([id, count]) => ({
+          id_conjunto_residencial: Number(id),
+          count,
+        }));
+        return Promise.resolve({ data: filas });
+      }
+      const avisosDeUnConjunto = url.match(/\/notificaciones\/por-conjunto\/(\d+)/);
+      if (avisosDeUnConjunto) {
+        const todos = panel.avisos?.[Number(avisosDeUnConjunto[1])] ?? [];
+        const offset = config?.params?.offset ?? 0;
+        const limit = config?.params?.limit ?? 10;
+        return Promise.resolve({
+          data: { items: todos.slice(offset, offset + limit), total: todos.length },
+        });
+      }
+      if (url.includes("/autorizados")) return Promise.resolve({ data: panel.autorizados ?? [] });
+      if (url.includes("/invitaciones")) return Promise.resolve({ data: panel.invitaciones ?? [] });
+      return Promise.resolve({ data: [] });
+    },
+  );
 }
 
 function renderPage() {
@@ -130,18 +144,23 @@ describe("AdminConjuntoDashboard", () => {
     renderPage();
     await waitFor(() => {
       expect(
-        screen.getByText("Todavía no tienes ningún conjunto asignado. Contacta al equipo de VerdeApp.")
+        screen.getByText(
+          "Todavía no tienes ningún conjunto asignado. Contacta al equipo de VerdeApp.",
+        ),
       ).toBeInTheDocument();
     });
   });
 
   it("muestra un aviso de error si falla la carga de mis conjuntos (issue #223, f2 y f9 del diagnóstico)", async () => {
     mockGet.mockImplementation((url: string) => {
-      if (url.includes("/conjunto-panel/mis-conjuntos")) return Promise.reject(new Error("Network Error"));
+      if (url.includes("/conjunto-panel/mis-conjuntos"))
+        return Promise.reject(new Error("Network Error"));
       return Promise.resolve({ data: [] });
     });
     renderPage();
-    expect(await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde."),
+    ).toBeInTheDocument();
   });
 
   describe("pestañas de cada conjunto (issue #595)", () => {
@@ -150,7 +169,11 @@ describe("AdminConjuntoDashboard", () => {
       renderPage();
 
       const pestanas = await screen.findAllByRole("tab");
-      expect(pestanas.map((p) => p.textContent?.replace(/\d+$/, ""))).toEqual(["Resumen", "Avisos", "Recicladores"]);
+      expect(pestanas.map((p) => p.textContent?.replace(/\d+$/, ""))).toEqual([
+        "Resumen",
+        "Avisos",
+        "Recicladores",
+      ]);
       expect(screen.getByRole("tab", { name: "Resumen" })).toHaveAttribute("aria-selected", "true");
       expect(screen.getByRole("tablist", { name: "Secciones del conjunto" })).toBeInTheDocument();
       // ¿Qué? Resumen trae la cobertura, el código de acceso y, al final, "Dejar de administrar".
@@ -167,8 +190,13 @@ describe("AdminConjuntoDashboard", () => {
       await screen.findByText("Dejar de administrar este conjunto");
       await abrirPestana(user, /^Recicladores/);
 
-      expect(screen.getByRole("tab", { name: /^Recicladores/ })).toHaveAttribute("aria-selected", "true");
-      expect(screen.queryByRole("button", { name: "Dejar de administrar este conjunto" })).not.toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: /^Recicladores/ })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      expect(
+        screen.queryByRole("button", { name: "Dejar de administrar este conjunto" }),
+      ).not.toBeInTheDocument();
       expect(screen.getByText("Autorizados")).toBeInTheDocument();
       expect(screen.getByText("Invitaciones enviadas")).toBeInTheDocument();
     });
@@ -176,8 +204,22 @@ describe("AdminConjuntoDashboard", () => {
     it("la pestaña Recicladores muestra cuántos hay autorizados", async () => {
       mockPanel({
         autorizados: [
-          { id_reciclador: "r1", nombre: "Ana", apellidos: "Gómez", correo_electronico: "ana@example.com", numero_telefonico: null, asociacion: null },
-          { id_reciclador: "r2", nombre: "Luis", apellidos: "Pérez", correo_electronico: "luis@example.com", numero_telefonico: null, asociacion: null },
+          {
+            id_reciclador: "r1",
+            nombre: "Ana",
+            apellidos: "Gómez",
+            correo_electronico: "ana@example.com",
+            numero_telefonico: null,
+            asociacion: null,
+          },
+          {
+            id_reciclador: "r2",
+            nombre: "Luis",
+            apellidos: "Pérez",
+            correo_electronico: "luis@example.com",
+            numero_telefonico: null,
+            asociacion: null,
+          },
         ],
       });
       renderPage();
@@ -198,7 +240,8 @@ describe("AdminConjuntoDashboard", () => {
   describe("recicladores", () => {
     it("muestra un aviso de error si falla la carga de recicladores autorizados (issue #223, f2 y f9 del diagnóstico)", async () => {
       mockGet.mockImplementation((url: string) => {
-        if (url.includes("/conjunto-panel/mis-conjuntos")) return Promise.resolve({ data: [conjunto] });
+        if (url.includes("/conjunto-panel/mis-conjuntos"))
+          return Promise.resolve({ data: [conjunto] });
         if (url.includes("/autorizados")) return Promise.reject(new Error("Network Error"));
         return Promise.resolve({ data: [] });
       });
@@ -207,7 +250,9 @@ describe("AdminConjuntoDashboard", () => {
 
       await abrirPestana(user, /^Recicladores/);
 
-      expect(await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde.")).toBeInTheDocument();
+      expect(
+        await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde."),
+      ).toBeInTheDocument();
     });
 
     it("invita a un reciclador desde una ventana de un solo campo y se cierra al enviar", async () => {
@@ -218,22 +263,36 @@ describe("AdminConjuntoDashboard", () => {
       await abrirPestana(user, /^Recicladores/);
       await user.click(screen.getByRole("button", { name: "+ Invitar reciclador" }));
       const ventana = await screen.findByRole("dialog", { name: "Invitar reciclador" });
-      await user.type(within(ventana).getByPlaceholderText("correo.del.reciclador@ejemplo.com"), "reciclador@example.com");
+      await user.type(
+        within(ventana).getByPlaceholderText("correo.del.reciclador@ejemplo.com"),
+        "reciclador@example.com",
+      );
       await user.click(within(ventana).getByRole("button", { name: "Invitar" }));
 
       await waitFor(() => {
         expect(mockPost).toHaveBeenCalledWith(
           expect.stringContaining("/reciclador-conjunto/invitar"),
-          { correo_reciclador: "reciclador@example.com", id_conjunto_residencial: 1 }
+          { correo_reciclador: "reciclador@example.com", id_conjunto_residencial: 1 },
         );
       });
-      await waitFor(() => expect(screen.queryByRole("dialog", { name: "Invitar reciclador" })).not.toBeInTheDocument());
+      await waitFor(() =>
+        expect(
+          screen.queryByRole("dialog", { name: "Invitar reciclador" }),
+        ).not.toBeInTheDocument(),
+      );
     });
 
     it("la lista de recicladores sigue a la vista detrás de la ventana de invitar", async () => {
       mockPanel({
         autorizados: [
-          { id_reciclador: "r1", nombre: "Ana", apellidos: "Gómez", correo_electronico: "ana@example.com", numero_telefonico: null, asociacion: null },
+          {
+            id_reciclador: "r1",
+            nombre: "Ana",
+            apellidos: "Gómez",
+            correo_electronico: "ana@example.com",
+            numero_telefonico: null,
+            asociacion: null,
+          },
         ],
       });
       const user = userEvent.setup();
@@ -255,11 +314,16 @@ describe("AdminConjuntoDashboard", () => {
       await abrirPestana(user, /^Recicladores/);
       await user.click(screen.getByRole("button", { name: "+ Invitar reciclador" }));
       const ventana = await screen.findByRole("dialog", { name: "Invitar reciclador" });
-      await user.type(within(ventana).getByPlaceholderText("correo.del.reciclador@ejemplo.com"), "nadie@example.com");
+      await user.type(
+        within(ventana).getByPlaceholderText("correo.del.reciclador@ejemplo.com"),
+        "nadie@example.com",
+      );
       await user.click(within(ventana).getByRole("button", { name: "Invitar" }));
 
       expect(await within(ventana).findByText("El reciclador no existe.")).toBeInTheDocument();
-      expect(within(ventana).getByPlaceholderText("correo.del.reciclador@ejemplo.com")).toHaveValue("nadie@example.com");
+      expect(within(ventana).getByPlaceholderText("correo.del.reciclador@ejemplo.com")).toHaveValue(
+        "nadie@example.com",
+      );
     });
 
     // ¿Qué? Issue #352 — con noValidate, el formato del correo lo revisa la
@@ -277,7 +341,9 @@ describe("AdminConjuntoDashboard", () => {
       await user.type(correo, "no-es-correo");
       await user.click(within(ventana).getByRole("button", { name: "Invitar" }));
 
-      expect(await within(ventana).findByText("El formato del correo no es válido.")).toBeInTheDocument();
+      expect(
+        await within(ventana).findByText("El formato del correo no es válido."),
+      ).toBeInTheDocument();
       expect(correo).toHaveAttribute("aria-invalid", "true");
       expect(mockPost).not.toHaveBeenCalled();
     });
@@ -314,13 +380,15 @@ describe("AdminConjuntoDashboard", () => {
       await abrirPestana(user, /^Recicladores/);
       await screen.findByText("Reciclador De Prueba");
 
-      await user.click(screen.getByRole("button", { name: "Revocar acceso de Reciclador De Prueba" }));
+      await user.click(
+        screen.getByRole("button", { name: "Revocar acceso de Reciclador De Prueba" }),
+      );
       expect(screen.getByText("¿Revocar el acceso de Reciclador De Prueba?")).toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "Sí, revocar" }));
 
       await waitFor(() => {
         expect(mockDelete).toHaveBeenCalledWith(
-          expect.stringContaining("/reciclador-conjunto/mi-conjunto/1/autorizados/r1")
+          expect.stringContaining("/reciclador-conjunto/mi-conjunto/1/autorizados/r1"),
         );
       });
     });
@@ -332,14 +400,18 @@ describe("AdminConjuntoDashboard", () => {
       const user = userEvent.setup();
       renderPage();
 
-      await user.click(await screen.findByRole("button", { name: "Dejar de administrar este conjunto" }));
-      const ventana = await screen.findByRole("dialog", { name: "Dejar de administrar este conjunto" });
+      await user.click(
+        await screen.findByRole("button", { name: "Dejar de administrar este conjunto" }),
+      );
+      const ventana = await screen.findByRole("dialog", {
+        name: "Dejar de administrar este conjunto",
+      });
       await user.click(within(ventana).getByRole("button", { name: "Enviar solicitud" }));
 
       await waitFor(() => {
         expect(mockPost).toHaveBeenCalledWith(
           expect.stringContaining("/conjunto-panel/mis-conjuntos/1/solicitar-desvinculacion"),
-          { motivo: null }
+          { motivo: null },
         );
       });
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -350,15 +422,19 @@ describe("AdminConjuntoDashboard", () => {
       const user = userEvent.setup();
       renderPage();
 
-      await user.click(await screen.findByRole("button", { name: "Dejar de administrar este conjunto" }));
-      const ventana = await screen.findByRole("dialog", { name: "Dejar de administrar este conjunto" });
+      await user.click(
+        await screen.findByRole("button", { name: "Dejar de administrar este conjunto" }),
+      );
+      const ventana = await screen.findByRole("dialog", {
+        name: "Dejar de administrar este conjunto",
+      });
       await user.type(within(ventana).getByLabelText("Motivo (opcional)"), "Fin de contrato");
       await user.click(within(ventana).getByRole("button", { name: "Enviar solicitud" }));
 
       await waitFor(() => {
         expect(mockPost).toHaveBeenCalledWith(
           expect.stringContaining("/solicitar-desvinculacion"),
-          { motivo: "Fin de contrato" }
+          { motivo: "Fin de contrato" },
         );
       });
     });
@@ -369,11 +445,17 @@ describe("AdminConjuntoDashboard", () => {
       const user = userEvent.setup();
       renderPage();
 
-      await user.click(await screen.findByRole("button", { name: "Dejar de administrar este conjunto" }));
-      const ventana = await screen.findByRole("dialog", { name: "Dejar de administrar este conjunto" });
+      await user.click(
+        await screen.findByRole("button", { name: "Dejar de administrar este conjunto" }),
+      );
+      const ventana = await screen.findByRole("dialog", {
+        name: "Dejar de administrar este conjunto",
+      });
       await user.click(within(ventana).getByRole("button", { name: "Enviar solicitud" }));
 
-      expect(await within(ventana).findByText("Ya tienes una solicitud pendiente.")).toBeInTheDocument();
+      expect(
+        await within(ventana).findByText("Ya tienes una solicitud pendiente."),
+      ).toBeInTheDocument();
     });
 
     it("con una solicitud pendiente muestra el aviso en vez del botón", async () => {
@@ -381,7 +463,9 @@ describe("AdminConjuntoDashboard", () => {
       renderPage();
 
       expect(await screen.findByText("Solicitud de desvinculación pendiente")).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Dejar de administrar este conjunto" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Dejar de administrar este conjunto" }),
+      ).not.toBeInTheDocument();
     });
 
     // ¿Qué? Issue #513 — el botón solo ENVÍA una solicitud al equipo de VerdeApp; antes el texto
@@ -390,9 +474,9 @@ describe("AdminConjuntoDashboard", () => {
       mockPanel();
       renderPage();
 
-      expect(await screen.findByText(/Esto envía una solicitud al equipo de VerdeApp/)).toHaveTextContent(
-        "mientras tanto sigues administrando el conjunto",
-      );
+      expect(
+        await screen.findByText(/Esto envía una solicitud al equipo de VerdeApp/),
+      ).toHaveTextContent("mientras tanto sigues administrando el conjunto");
       expect(screen.queryByText(/transfiere la administración/)).not.toBeInTheDocument();
     });
   });
@@ -428,15 +512,23 @@ describe("AdminConjuntoDashboard", () => {
       await screen.findByText("Conjunto Los Alpes");
       await user.click(screen.getByRole("button", { name: /Conjunto Los Robles/ }));
 
-      expect(screen.getByRole("button", { name: /Conjunto Los Alpes/ })).toHaveAttribute("aria-expanded", "true");
-      expect(screen.getByRole("button", { name: /Conjunto Los Robles/ })).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByRole("button", { name: /Conjunto Los Alpes/ })).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
+      expect(screen.getByRole("button", { name: /Conjunto Los Robles/ })).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
     });
 
     it("respeta el orden en que el servidor entrega los conjuntos (alfabético)", async () => {
       mockPanel({ conjuntos: [conjunto, conjunto2] });
       renderPage();
 
-      const nombres = (await screen.findAllByRole("heading", { level: 3 })).map((h) => h.textContent);
+      const nombres = (await screen.findAllByRole("heading", { level: 3 })).map(
+        (h) => h.textContent,
+      );
       expect(nombres).toEqual(["Conjunto Los Alpes", "Conjunto Los Robles"]);
     });
 
@@ -449,7 +541,9 @@ describe("AdminConjuntoDashboard", () => {
       await user.click(screen.getByRole("button", { name: /Conjunto Los Robles/ }));
       await abrirPestana(user, /^Recicladores/, 1);
 
-      const [alpes, robles] = screen.getAllByRole("tab", { name: /^Resumen|^Recicladores/ }).filter((p) => p.getAttribute("aria-selected") === "true");
+      const [alpes, robles] = screen
+        .getAllByRole("tab", { name: /^Resumen|^Recicladores/ })
+        .filter((p) => p.getAttribute("aria-selected") === "true");
       expect(alpes).toHaveTextContent("Resumen");
       expect(robles).toHaveTextContent("Recicladores");
     });
@@ -463,7 +557,9 @@ describe("AdminConjuntoDashboard", () => {
       mockPanel({ conjuntos: [{ ...conjunto, nit: null, total_apartamentos: 120 }] });
       renderPage();
 
-      expect(await screen.findByText(/NIT: sin definir/)).toHaveTextContent("Apartamentos del conjunto: 120");
+      expect(await screen.findByText(/NIT: sin definir/)).toHaveTextContent(
+        "Apartamentos del conjunto: 120",
+      );
     });
 
     it("cada botón se describe con el nombre de su conjunto, para distinguirlos con lector de pantalla", async () => {
@@ -472,7 +568,9 @@ describe("AdminConjuntoDashboard", () => {
       renderPage();
 
       await user.click(await screen.findByRole("button", { name: /Conjunto Los Robles/ }));
-      const [botonAlpes, botonRobles] = screen.getAllByRole("button", { name: "Editar datos del conjunto" });
+      const [botonAlpes, botonRobles] = screen.getAllByRole("button", {
+        name: "Editar datos del conjunto",
+      });
       expect(botonAlpes).toHaveAccessibleDescription("Conjunto Los Alpes");
       expect(botonRobles).toHaveAccessibleDescription("Conjunto Los Robles");
     });
@@ -485,12 +583,16 @@ describe("AdminConjuntoDashboard", () => {
       await user.click(await screen.findByRole("button", { name: "Editar datos del conjunto" }));
       const ventana = await screen.findByRole("dialog", { name: "Editar datos del conjunto" });
       expect(within(ventana).getByDisplayValue("900123456")).toBeInTheDocument();
-      expect(within(ventana).getByLabelText("Cantidad de apartamentos (opcional)")).toBeInTheDocument();
+      expect(
+        within(ventana).getByLabelText("Cantidad de apartamentos (opcional)"),
+      ).toBeInTheDocument();
       // ¿Qué? El contenido del conjunto no se reemplazó: el código de acceso sigue en la pantalla.
       expect(screen.getByText("AB3K9Q")).toBeInTheDocument();
 
       await user.click(within(ventana).getByRole("button", { name: "Cancelar" }));
-      expect(screen.queryByRole("dialog", { name: "Editar datos del conjunto" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("dialog", { name: "Editar datos del conjunto" }),
+      ).not.toBeInTheDocument();
       expect(mockPatch).not.toHaveBeenCalled();
     });
 
@@ -512,11 +614,13 @@ describe("AdminConjuntoDashboard", () => {
       await waitFor(() => {
         expect(mockPatch).toHaveBeenCalledWith(
           expect.stringContaining("/conjunto-panel/mis-conjuntos/1"),
-          { nit: "900111222-1", total_apartamentos: null }
+          { nit: "900111222-1", total_apartamentos: null },
         );
       });
       expect(await screen.findByText("Conjunto actualizado correctamente.")).toBeInTheDocument();
-      expect(screen.queryByRole("dialog", { name: "Editar datos del conjunto" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("dialog", { name: "Editar datos del conjunto" }),
+      ).not.toBeInTheDocument();
     });
 
     it("si falla guardar, el error sale dentro de la ventana y lo escrito se conserva", async () => {
@@ -531,7 +635,9 @@ describe("AdminConjuntoDashboard", () => {
       await user.type(within(ventana).getByLabelText("Cantidad de apartamentos (opcional)"), "80");
       await user.click(within(ventana).getByRole("button", { name: "Guardar" }));
 
-      expect(await within(ventana).findByText("No se pudo guardar el cambio. Intenta de nuevo.")).toBeInTheDocument();
+      expect(
+        await within(ventana).findByText("No se pudo guardar el cambio. Intenta de nuevo."),
+      ).toBeInTheDocument();
       expect(within(ventana).getByLabelText("Cantidad de apartamentos (opcional)")).toHaveValue(80);
     });
   });
@@ -546,8 +652,12 @@ describe("AdminConjuntoDashboard", () => {
       mockPanel({ conjuntos: [gemeloA, gemeloB], sinLeer: { 1: 2, 2: 1 } });
       renderPage();
 
-      const [cabeceraA, cabeceraB] = await screen.findAllByRole("button", { name: /Conjunto Los Alpes/ });
-      expect(await within(cabeceraA).findByRole("img", { name: "2 avisos nuevos" })).toBeInTheDocument();
+      const [cabeceraA, cabeceraB] = await screen.findAllByRole("button", {
+        name: /Conjunto Los Alpes/,
+      });
+      expect(
+        await within(cabeceraA).findByRole("img", { name: "2 avisos nuevos" }),
+      ).toBeInTheDocument();
       expect(within(cabeceraB).getByRole("img", { name: "1 aviso nuevo" })).toBeInTheDocument();
     });
 
@@ -579,7 +689,9 @@ describe("AdminConjuntoDashboard", () => {
       renderPage();
 
       await screen.findByText("Dejar de administrar este conjunto");
-      expect(mockGet.mock.calls.some(([url]) => String(url).includes("/notificaciones/por-conjunto/"))).toBe(false);
+      expect(
+        mockGet.mock.calls.some(([url]) => String(url).includes("/notificaciones/por-conjunto/")),
+      ).toBe(false);
 
       await abrirPestana(user, /^Avisos/);
       expect(await screen.findByText("Mensaje a1")).toBeInTheDocument();
@@ -590,7 +702,10 @@ describe("AdminConjuntoDashboard", () => {
     });
 
     it("cada conjunto pide solo sus avisos, sin mezclarlos con los del otro", async () => {
-      mockPanel({ conjuntos: [gemeloA, gemeloB], avisos: { 1: [aviso("a1", 1), aviso("a2", 1)], 2: [aviso("b1", 2)] } });
+      mockPanel({
+        conjuntos: [gemeloA, gemeloB],
+        avisos: { 1: [aviso("a1", 1), aviso("a2", 1)], 2: [aviso("b1", 2)] },
+      });
       const user = userEvent.setup();
       renderPage();
 
@@ -624,7 +739,11 @@ describe("AdminConjuntoDashboard", () => {
 
       await abrirPestana(user, /^Avisos/);
       await screen.findByText("Mensaje a1");
-      expect(screen.getByText(/Reportes de residentes y recicladores, y respuestas de VerdeApp a tus solicitudes/)).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          /Reportes de residentes y recicladores, y respuestas de VerdeApp a tus solicitudes/,
+        ),
+      ).toBeInTheDocument();
     });
 
     it("sin avisos muestra un mensaje de lista vacía y no hay contador", async () => {
@@ -651,7 +770,9 @@ describe("AdminConjuntoDashboard", () => {
     });
 
     it("con más de 10 avisos pagina de 10 en 10 pidiendo cada página al servidor", async () => {
-      mockPanel({ avisos: { 1: Array.from({ length: 25 }, (_, i) => aviso(`a${i}`, 1, { leida: true })) } });
+      mockPanel({
+        avisos: { 1: Array.from({ length: 25 }, (_, i) => aviso(`a${i}`, 1, { leida: true })) },
+      });
       const user = userEvent.setup();
       renderPage();
 
@@ -672,7 +793,11 @@ describe("AdminConjuntoDashboard", () => {
     });
 
     it("'Marcar leídas' solo marca los avisos de ese conjunto", async () => {
-      mockPanel({ conjuntos: [gemeloA, gemeloB], sinLeer: { 1: 1, 2: 1 }, avisos: { 1: [aviso("a1", 1)], 2: [aviso("b1", 2)] } });
+      mockPanel({
+        conjuntos: [gemeloA, gemeloB],
+        sinLeer: { 1: 1, 2: 1 },
+        avisos: { 1: [aviso("a1", 1)], 2: [aviso("b1", 2)] },
+      });
       const user = userEvent.setup();
       renderPage();
 
@@ -685,11 +810,15 @@ describe("AdminConjuntoDashboard", () => {
         {},
         { params: { id_conjunto_residencial: 1 } },
       );
-      await waitFor(() => expect(screen.queryByRole("button", { name: "Marcar leídas" })).not.toBeInTheDocument());
+      await waitFor(() =>
+        expect(screen.queryByRole("button", { name: "Marcar leídas" })).not.toBeInTheDocument(),
+      );
     });
 
     it("'Limpiar leídas' pide de nuevo la lista de ese conjunto", async () => {
-      const avisos = { 1: [aviso("a1", 1, { leida: true }), aviso("a2", 1)] as { id: string; leida: boolean }[] };
+      const avisos = {
+        1: [aviso("a1", 1, { leida: true }), aviso("a2", 1)] as { id: string; leida: boolean }[],
+      };
       mockPanel({ avisos });
       mockDelete.mockImplementation(() => {
         avisos[1] = avisos[1].filter((n) => !n.leida);
@@ -723,7 +852,13 @@ describe("AdminConjuntoDashboard", () => {
 
     it("el aviso de auditoría se ve en su banner (lista general) y no cuenta en el contador del conjunto", async () => {
       mockPanel({
-        general: [aviso("au1", 1, { tipo: "AUDITORIA_PUBLICADA", mensaje: "El reciclador auditó tu conjunto.", id_referencia: "aud-1" })],
+        general: [
+          aviso("au1", 1, {
+            tipo: "AUDITORIA_PUBLICADA",
+            mensaje: "El reciclador auditó tu conjunto.",
+            id_referencia: "aud-1",
+          }),
+        ],
         sinLeer: {},
       });
       renderPage();
@@ -734,22 +869,34 @@ describe("AdminConjuntoDashboard", () => {
 
     it("la desvinculación aprobada de un conjunto que ya no administra se ve en un banner arriba", async () => {
       mockPanel({
-        general: [aviso("d1", 99, { tipo: "DESVINCULACION_APROBADA", mensaje: "Tu desvinculación de Torres del Sur fue aprobada." })],
+        general: [
+          aviso("d1", 99, {
+            tipo: "DESVINCULACION_APROBADA",
+            mensaje: "Tu desvinculación de Torres del Sur fue aprobada.",
+          }),
+        ],
       });
       const user = userEvent.setup();
       renderPage();
 
-      expect(await screen.findByText("Tu desvinculación de Torres del Sur fue aprobada.")).toBeInTheDocument();
+      expect(
+        await screen.findByText("Tu desvinculación de Torres del Sur fue aprobada."),
+      ).toBeInTheDocument();
       expect(screen.getByText("Desvinculación aprobada")).toBeInTheDocument();
 
       await user.click(screen.getByRole("button", { name: "Entendido" }));
 
       expect(mockPost).toHaveBeenCalledWith(expect.stringContaining("/notificaciones/d1/leer"), {});
-      await waitFor(() => expect(screen.queryByText("Desvinculación aprobada")).not.toBeInTheDocument());
+      await waitFor(() =>
+        expect(screen.queryByText("Desvinculación aprobada")).not.toBeInTheDocument(),
+      );
     });
 
     it("un aviso de desvinculación de un conjunto que sí administra va en la pestaña Avisos, no en el banner", async () => {
-      const rechazada = aviso("d2", 1, { tipo: "DESVINCULACION_RECHAZADA", mensaje: "Tu solicitud fue rechazada." });
+      const rechazada = aviso("d2", 1, {
+        tipo: "DESVINCULACION_RECHAZADA",
+        mensaje: "Tu solicitud fue rechazada.",
+      });
       mockPanel({ general: [rechazada], sinLeer: { 1: 1 }, avisos: { 1: [rechazada] } });
       const user = userEvent.setup();
       renderPage();
@@ -762,8 +909,10 @@ describe("AdminConjuntoDashboard", () => {
 
     it("muestra un aviso de error si falla la carga de los avisos de un conjunto", async () => {
       mockGet.mockImplementation((url: string) => {
-        if (url.includes("/conjunto-panel/mis-conjuntos")) return Promise.resolve({ data: [conjunto] });
-        if (url.includes("/notificaciones/por-conjunto/")) return Promise.reject(new Error("Network Error"));
+        if (url.includes("/conjunto-panel/mis-conjuntos"))
+          return Promise.resolve({ data: [conjunto] });
+        if (url.includes("/notificaciones/por-conjunto/"))
+          return Promise.reject(new Error("Network Error"));
         return Promise.resolve({ data: [] });
       });
       const user = userEvent.setup();
@@ -771,18 +920,24 @@ describe("AdminConjuntoDashboard", () => {
 
       await abrirPestana(user, /^Avisos/);
 
-      expect(await screen.findAllByText("No se pudo cargar la información. Intenta de nuevo más tarde.")).not.toHaveLength(0);
+      expect(
+        await screen.findAllByText("No se pudo cargar la información. Intenta de nuevo más tarde."),
+      ).not.toHaveLength(0);
     });
 
     it("muestra un aviso de error si falla la carga de los contadores", async () => {
       mockGet.mockImplementation((url: string) => {
-        if (url.includes("/conjunto-panel/mis-conjuntos")) return Promise.resolve({ data: [conjunto] });
-        if (url.includes("/notificaciones/no-leidas-por-conjunto")) return Promise.reject(new Error("Network Error"));
+        if (url.includes("/conjunto-panel/mis-conjuntos"))
+          return Promise.resolve({ data: [conjunto] });
+        if (url.includes("/notificaciones/no-leidas-por-conjunto"))
+          return Promise.reject(new Error("Network Error"));
         return Promise.resolve({ data: [] });
       });
       renderPage();
 
-      expect(await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde.")).toBeInTheDocument();
+      expect(
+        await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde."),
+      ).toBeInTheDocument();
     });
   });
 
@@ -812,7 +967,9 @@ describe("AdminConjuntoDashboard", () => {
     it("el botón se ve también si el administrador todavía no tiene conjuntos", async () => {
       renderPage();
 
-      expect(await screen.findByRole("button", { name: /Solicitar otro conjunto/ })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("button", { name: /Solicitar otro conjunto/ }),
+      ).toBeInTheDocument();
     });
 
     it("al pulsarlo abre el paso a paso, con los documentos y el texto de quien ya tiene cuenta", async () => {
@@ -824,8 +981,12 @@ describe("AdminConjuntoDashboard", () => {
 
       const ventana = await screen.findByRole("dialog", { name: "Solicitar otro conjunto" });
       expect(within(ventana).getByText(/el conjunto se asigna a tu cuenta/)).toBeInTheDocument();
-      expect(within(ventana).getByText(/Certificado de Representación Legal de la Propiedad Horizontal/)).toBeInTheDocument();
-      expect(within(ventana).getByText(/Copia de tu cédula de ciudadanía, ampliada al 150 %/)).toBeInTheDocument();
+      expect(
+        within(ventana).getByText(/Certificado de Representación Legal de la Propiedad Horizontal/),
+      ).toBeInTheDocument();
+      expect(
+        within(ventana).getByText(/Copia de tu cédula de ciudadanía, ampliada al 150 %/),
+      ).toBeInTheDocument();
       expect(within(ventana).getByText(/nunca se suben a VerdeApp/)).toBeInTheDocument();
       // ¿Qué? Es el texto del registro ("autorización de registro"): aquí no aplica.
       expect(within(ventana).queryByText(/autorización de registro/)).not.toBeInTheDocument();
@@ -839,7 +1000,9 @@ describe("AdminConjuntoDashboard", () => {
       await user.click(await screen.findByRole("button", { name: /Solicitar otro conjunto/ }));
       await user.click(await screen.findByRole("button", { name: "Cerrar" }));
 
-      expect(screen.queryByRole("dialog", { name: "Solicitar otro conjunto" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("dialog", { name: "Solicitar otro conjunto" }),
+      ).not.toBeInTheDocument();
     });
 
     it("pide el correo con el asunto Otro conjunto, sin botón, y con el ícono de copiar", async () => {
@@ -850,8 +1013,13 @@ describe("AdminConjuntoDashboard", () => {
       await user.click(await screen.findByRole("button", { name: /Solicitar otro conjunto/ }));
       const ventana = await screen.findByRole("dialog", { name: "Solicitar otro conjunto" });
 
-      expect(within(ventana).queryByRole("button", { name: "Solicitar acceso" })).not.toBeInTheDocument();
-      const href = within(ventana).getByRole("link", { name: "administradorverdeapp@gmail.com" }).getAttribute("href") ?? "";
+      expect(
+        within(ventana).queryByRole("button", { name: "Solicitar acceso" }),
+      ).not.toBeInTheDocument();
+      const href =
+        within(ventana)
+          .getByRole("link", { name: "administradorverdeapp@gmail.com" })
+          .getAttribute("href") ?? "";
       const params = new URLSearchParams(href.slice(href.indexOf("?") + 1));
       expect(params.get("subject")).toBe("Otro conjunto");
       expect(params.get("body")).toContain("Mi correo en VerdeApp:");
@@ -868,7 +1036,9 @@ describe("AdminConjuntoDashboard", () => {
 
       const codigo = await screen.findByText("AB3K9Q");
       const cobertura = screen.getByText("Apartamentos registrados en VerdeApp");
-      expect(cobertura.compareDocumentPosition(codigo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        cobertura.compareDocumentPosition(codigo) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
     });
   });
 
@@ -892,22 +1062,34 @@ describe("AdminConjuntoDashboard", () => {
     }
 
     it("muestra cuántos apartamentos están registrados, el avance y cuántos faltan", async () => {
-      mockConjunto({ total_apartamentos: 120, apartamentos_registrados: 62, residentes_registrados: 71 });
+      mockConjunto({
+        total_apartamentos: 120,
+        apartamentos_registrados: 62,
+        residentes_registrados: 71,
+      });
       renderPage();
 
       expect(await screen.findByText("de 120 apartamentos")).toBeInTheDocument();
-      expect(screen.getByRole("img", { name: "62 de 120 apartamentos registrados" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("img", { name: "62 de 120 apartamentos registrados" }),
+      ).toBeInTheDocument();
       expect(screen.getByText("58")).toBeInTheDocument();
       expect(screen.getByText("71")).toBeInTheDocument();
       expect(screen.getByText("52% registrado")).toBeInTheDocument();
     });
 
     it("nunca muestra negativos si hay más registrados que el total escrito", async () => {
-      mockConjunto({ total_apartamentos: 10, apartamentos_registrados: 14, residentes_registrados: 15 });
+      mockConjunto({
+        total_apartamentos: 10,
+        apartamentos_registrados: 14,
+        residentes_registrados: 15,
+      });
       renderPage();
 
       expect(await screen.findByText("100% registrado")).toBeInTheDocument();
-      expect(screen.getByText("apartamentos por registrar").previousElementSibling).toHaveTextContent("0");
+      expect(
+        screen.getByText("apartamentos por registrar").previousElementSibling,
+      ).toHaveTextContent("0");
     });
 
     // ¿Qué? Issue #513 — la cantidad se define solo con "Editar datos del conjunto": ya no
@@ -918,8 +1100,12 @@ describe("AdminConjuntoDashboard", () => {
       renderPage();
 
       expect(await screen.findByText("apartamentos ya tienen residentes")).toBeInTheDocument();
-      expect(screen.getByText(/Define los apartamentos del conjunto con «Editar datos del conjunto»/)).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Definir cantidad de apartamentos" })).not.toBeInTheDocument();
+      expect(
+        screen.getByText(/Define los apartamentos del conjunto con «Editar datos del conjunto»/),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Definir cantidad de apartamentos" }),
+      ).not.toBeInTheDocument();
       // ¿Qué? Sin cantidad definida la cabecera no muestra el porcentaje.
       expect(screen.queryByText(/% registrado/)).not.toBeInTheDocument();
 
@@ -939,7 +1125,7 @@ describe("AdminConjuntoDashboard", () => {
       await waitFor(() => {
         expect(mockPatch).toHaveBeenCalledWith(
           expect.stringContaining("/conjunto-panel/mis-conjuntos/1"),
-          { nit: "900123456", total_apartamentos: 120 }
+          { nit: "900123456", total_apartamentos: 120 },
         );
       });
     });
@@ -953,7 +1139,9 @@ describe("AdminConjuntoDashboard", () => {
       await user.type(screen.getByLabelText("Cantidad de apartamentos (opcional)"), "0");
       await user.click(screen.getByRole("button", { name: "Guardar" }));
 
-      expect(await screen.findByText("Escribe un número entero entre 1 y 20000.")).toBeInTheDocument();
+      expect(
+        await screen.findByText("Escribe un número entero entre 1 y 20000."),
+      ).toBeInTheDocument();
       expect(mockPatch).not.toHaveBeenCalled();
     });
   });

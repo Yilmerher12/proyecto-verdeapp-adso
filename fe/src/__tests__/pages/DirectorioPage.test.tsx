@@ -57,25 +57,44 @@ const puntoEngativa = {
   nombre_localidad: "Engativá",
 };
 
-const sinTildes = (texto: string) => texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const sinTildes = (texto: string) =>
+  texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 
 // ¿Qué? Hace de servidor para los puntos de acopio: aplica la búsqueda y la página como el backend real
 //       (issue #664: llegan por páginas, {items, total}). El filtro de localidad no se simula: cada prueba
 //       entrega ya los puntos que quiere ver.
-function mockRespuestas({ nombreLocalidad, puntos = [] }: { nombreLocalidad: string | null; puntos?: unknown[] }) {
-  mockGet.mockImplementation((url: string, config?: { params?: Record<string, string | number> }) => {
-    if (url.includes("/geography/localidades")) return Promise.resolve({ data: localidades });
-    if (url.includes("/users/me")) return Promise.resolve({ data: { nombre_localidad: nombreLocalidad } });
-    if (url.includes("/directorio/recicladores")) return Promise.resolve({ data: [recicladorUsaquen] });
-    if (url.includes("/directorio/puntos-acopio")) {
-      const { q, limit = 20, offset = 0 } = config?.params ?? {};
-      const filtrados = (puntos as (typeof puntoKennedy)[]).filter(
-        (p) => !q || sinTildes(`${p.nombre} ${p.direccion}`).includes(sinTildes(String(q))),
-      );
-      return Promise.resolve({ data: { items: filtrados.slice(Number(offset), Number(offset) + Number(limit)), total: filtrados.length } });
-    }
-    return Promise.resolve({ data: [] });
-  });
+function mockRespuestas({
+  nombreLocalidad,
+  puntos = [],
+}: {
+  nombreLocalidad: string | null;
+  puntos?: unknown[];
+}) {
+  mockGet.mockImplementation(
+    (url: string, config?: { params?: Record<string, string | number> }) => {
+      if (url.includes("/geography/localidades")) return Promise.resolve({ data: localidades });
+      if (url.includes("/users/me"))
+        return Promise.resolve({ data: { nombre_localidad: nombreLocalidad } });
+      if (url.includes("/directorio/recicladores"))
+        return Promise.resolve({ data: [recicladorUsaquen] });
+      if (url.includes("/directorio/puntos-acopio")) {
+        const { q, limit = 20, offset = 0 } = config?.params ?? {};
+        const filtrados = (puntos as (typeof puntoKennedy)[]).filter(
+          (p) => !q || sinTildes(`${p.nombre} ${p.direccion}`).includes(sinTildes(String(q))),
+        );
+        return Promise.resolve({
+          data: {
+            items: filtrados.slice(Number(offset), Number(offset) + Number(limit)),
+            total: filtrados.length,
+          },
+        });
+      }
+      return Promise.resolve({ data: [] });
+    },
+  );
 }
 
 function renderPage(soloAcopio = false) {
@@ -103,7 +122,7 @@ describe("DirectorioPage", () => {
     await waitFor(() => {
       expect(mockGet).toHaveBeenCalledWith(
         expect.stringContaining("/directorio/recicladores"),
-        expect.objectContaining({ params: { localidad_id: 1 } })
+        expect.objectContaining({ params: { localidad_id: 1 } }),
       );
     });
   });
@@ -112,12 +131,26 @@ describe("DirectorioPage", () => {
   it("en Recicladores cada fila trae Llamar y WhatsApp, o 'No comparte su teléfono' si no lo publica", async () => {
     mockGet.mockImplementation((url: string) => {
       if (url.includes("/geography/localidades")) return Promise.resolve({ data: localidades });
-      if (url.includes("/users/me")) return Promise.resolve({ data: { nombre_localidad: "Usaquén" } });
+      if (url.includes("/users/me"))
+        return Promise.resolve({ data: { nombre_localidad: "Usaquén" } });
       if (url.includes("/directorio/recicladores")) {
         return Promise.resolve({
           data: [
-            { ...recicladorUsaquen, id_reciclador: "r1", nombre: "Ana", apellidos: "Ruiz", numero_telefonico: "3001234567", asociacion: "Asociación Verde" },
-            { ...recicladorUsaquen, id_reciclador: "r2", nombre: "Luis", apellidos: "Mora", numero_telefonico: null },
+            {
+              ...recicladorUsaquen,
+              id_reciclador: "r1",
+              nombre: "Ana",
+              apellidos: "Ruiz",
+              numero_telefonico: "3001234567",
+              asociacion: "Asociación Verde",
+            },
+            {
+              ...recicladorUsaquen,
+              id_reciclador: "r2",
+              nombre: "Luis",
+              apellidos: "Mora",
+              numero_telefonico: null,
+            },
           ],
         });
       }
@@ -127,8 +160,14 @@ describe("DirectorioPage", () => {
 
     const filaAna = (await screen.findByText("Ana Ruiz")).closest("li") as HTMLElement;
     expect(within(filaAna).getByText("Asociación Verde")).toBeInTheDocument();
-    expect(within(filaAna).getByRole("link", { name: "Llamar Ana Ruiz" })).toHaveAttribute("href", "tel:+573001234567");
-    expect(within(filaAna).getByRole("link", { name: "WhatsApp Ana Ruiz" })).toHaveAttribute("href", "https://wa.me/573001234567");
+    expect(within(filaAna).getByRole("link", { name: "Llamar Ana Ruiz" })).toHaveAttribute(
+      "href",
+      "tel:+573001234567",
+    );
+    expect(within(filaAna).getByRole("link", { name: "WhatsApp Ana Ruiz" })).toHaveAttribute(
+      "href",
+      "https://wa.me/573001234567",
+    );
 
     const filaLuis = screen.getByText("Luis Mora").closest("li") as HTMLElement;
     expect(within(filaLuis).getByText("No comparte su teléfono")).toBeInTheDocument();
@@ -163,7 +202,7 @@ describe("DirectorioPage", () => {
     await waitFor(() => {
       expect(mockGet).toHaveBeenCalledWith(
         expect.stringContaining("/directorio/puntos-acopio"),
-        expect.objectContaining({ params: { localidad_id: 2, limit: 20, offset: 0 } })
+        expect.objectContaining({ params: { localidad_id: 2, limit: 20, offset: 0 } }),
       );
     });
 
@@ -181,7 +220,9 @@ describe("DirectorioPage", () => {
 
     await user.click(await screen.findByRole("button", { name: "Puntos de acopio" }));
 
-    const nota = await screen.findByText(/Fuente: UAESP, inventario vigente de ECA \(Resolución 698 de 2023/);
+    const nota = await screen.findByText(
+      /Fuente: UAESP, inventario vigente de ECA \(Resolución 698 de 2023/,
+    );
     expect(nota).toHaveTextContent("Estar en la lista no garantiza que una ECA esté abierta hoy");
     expect(nota).toHaveTextContent("su horario lo define cada organización");
     expect(nota.closest("p")?.querySelector("a")).toBeNull();
@@ -199,9 +240,13 @@ describe("DirectorioPage", () => {
       renderPage();
       await user.click(await screen.findByRole("button", { name: "Puntos de acopio" }));
 
-      expect(await screen.findByText(/Aquí puedes ver las ECA de tu localidad\./)).toBeInTheDocument();
       expect(
-        screen.getByText(/Cualquier persona puede llevar residuos aprovechables a una ECA, según el horario y las condiciones de su organización\./),
+        await screen.findByText(/Aquí puedes ver las ECA de tu localidad\./),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          /Cualquier persona puede llevar residuos aprovechables a una ECA, según el horario y las condiciones de su organización\./,
+        ),
       ).toBeInTheDocument();
     });
 
@@ -209,7 +254,9 @@ describe("DirectorioPage", () => {
       mockRespuestas({ nombreLocalidad: "Usaquén" });
       renderPage(true);
 
-      expect(await screen.findByText(/Aquí puedes ubicar la más cercana a tu ruta\./)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Aquí puedes ubicar la más cercana a tu ruta\./),
+      ).toBeInTheDocument();
       expect(screen.queryByText(/Cualquier persona puede llevar residuos/)).not.toBeInTheDocument();
     });
 
@@ -221,11 +268,15 @@ describe("DirectorioPage", () => {
 
       await user.click(screen.getByRole("button", { name: "Cerrar" }));
 
-      expect(screen.queryByText(/Aquí puedes ubicar la más cercana a tu ruta\./)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(/Aquí puedes ubicar la más cercana a tu ruta\./),
+      ).not.toBeInTheDocument();
       expect(screen.getByText(/Fuente: UAESP, inventario vigente de ECA/)).toBeInTheDocument();
 
       await user.click(screen.getByRole("button", { name: "¿Qué es una ECA?" }));
-      expect(await screen.findByText(/Aquí puedes ubicar la más cercana a tu ruta\./)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Aquí puedes ubicar la más cercana a tu ruta\./),
+      ).toBeInTheDocument();
     });
 
     it("recuerda que se cerró mientras dure la sesión", async () => {
@@ -238,7 +289,9 @@ describe("DirectorioPage", () => {
 
       renderPage(true);
       expect(await screen.findByRole("button", { name: "¿Qué es una ECA?" })).toBeInTheDocument();
-      expect(screen.queryByText(/Aquí puedes ubicar la más cercana a tu ruta\./)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(/Aquí puedes ubicar la más cercana a tu ruta\./),
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -287,7 +340,9 @@ describe("DirectorioPage", () => {
       expect(abierta).toHaveAttribute("aria-expanded", "true");
 
       await user.click(abierta);
-      expect(screen.queryByRole("region", { name: "Ficha de ECA Kennedy" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("region", { name: "Ficha de ECA Kennedy" }),
+      ).not.toBeInTheDocument();
     });
 
     it("un clic en cualquier parte de la fila también la despliega", async () => {
@@ -297,7 +352,9 @@ describe("DirectorioPage", () => {
 
       await user.click(await screen.findByText("ECA Kennedy"));
 
-      expect(await screen.findByRole("region", { name: "Ficha de ECA Kennedy" })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("region", { name: "Ficha de ECA Kennedy" }),
+      ).toBeInTheDocument();
     });
 
     it("solo hay una fila desplegada a la vez", async () => {
@@ -309,8 +366,12 @@ describe("DirectorioPage", () => {
       await screen.findByRole("region", { name: "Ficha de ECA Kennedy" });
       await user.click(screen.getByRole("button", { name: "Ver ficha de ECA Engativá" }));
 
-      expect(await screen.findByRole("region", { name: "Ficha de ECA Engativá" })).toBeInTheDocument();
-      expect(screen.queryByRole("region", { name: "Ficha de ECA Kennedy" })).not.toBeInTheDocument();
+      expect(
+        await screen.findByRole("region", { name: "Ficha de ECA Engativá" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("region", { name: "Ficha de ECA Kennedy" }),
+      ).not.toBeInTheDocument();
     });
 
     it("sin teléfono muestra el texto de respaldo con la línea de la UAESP, aclarando que no es la del punto", async () => {
@@ -323,7 +384,10 @@ describe("DirectorioPage", () => {
       const ficha = await screen.findByRole("region", { name: "Ficha de ECA Kennedy" });
       expect(ficha).toHaveTextContent("Sin teléfono publicado.");
       expect(ficha).toHaveTextContent("Línea general de la UAESP (no es la del punto)");
-      expect(within(ficha).getByRole("link", { name: "601 3580400" })).toHaveAttribute("href", "tel:+576013580400");
+      expect(within(ficha).getByRole("link", { name: "601 3580400" })).toHaveAttribute(
+        "href",
+        "tel:+576013580400",
+      );
       expect(ficha).toHaveTextContent("Sin encargado");
     });
 
@@ -347,7 +411,9 @@ describe("DirectorioPage", () => {
 
       await user.click(await screen.findByRole("button", { name: "Ver ficha de ECA Kennedy" }));
 
-      const enlace = await screen.findByRole("link", { name: "Cómo llegar a ECA Kennedy en Google Maps" });
+      const enlace = await screen.findByRole("link", {
+        name: "Cómo llegar a ECA Kennedy en Google Maps",
+      });
       const url = new URL(enlace.getAttribute("href") ?? "");
       expect(url.hostname).toBe("www.google.com");
       expect(url.searchParams.get("query")).toBe("Carrera 84 # 11A-34, Kennedy, Bogotá, Colombia");
@@ -371,12 +437,17 @@ describe("DirectorioPage", () => {
       renderPage(true);
 
       await screen.findByText("ECA Kennedy");
-      await user.type(screen.getByRole("searchbox", { name: "Buscar por nombre, dirección u organización" }), "engativa");
+      await user.type(
+        screen.getByRole("searchbox", { name: "Buscar por nombre, dirección u organización" }),
+        "engativa",
+      );
 
       expect(await screen.findByText("ECA Engativá")).toBeInTheDocument();
       await waitFor(() => expect(screen.queryByText("ECA Kennedy")).not.toBeInTheDocument());
       // ¿Qué? Una sola petición con el texto completo, no una por cada letra.
-      const conTexto = mockGet.mock.calls.filter(([url, cfg]) => String(url).includes("/directorio/puntos-acopio") && cfg?.params?.q);
+      const conTexto = mockGet.mock.calls.filter(
+        ([url, cfg]) => String(url).includes("/directorio/puntos-acopio") && cfg?.params?.q,
+      );
       expect(conTexto).toHaveLength(1);
       expect(conTexto[0][1].params).toMatchObject({ q: "engativa", offset: 0 });
     });
@@ -401,14 +472,21 @@ describe("DirectorioPage", () => {
       await screen.findByRole("region", { name: "Ficha de ECA Kennedy" });
       await user.type(screen.getByRole("searchbox"), "k");
 
-      await waitFor(() => expect(screen.queryByRole("region", { name: "Ficha de ECA Kennedy" })).not.toBeInTheDocument());
+      await waitFor(() =>
+        expect(
+          screen.queryByRole("region", { name: "Ficha de ECA Kennedy" }),
+        ).not.toBeInTheDocument(),
+      );
     });
 
     describe("foto del punto", () => {
       const FOTO = "/uploads/adjuntos/0b9c1a0e-3f4d-4c52-9b57-6f1f2a3b4c5d.png";
 
       it("si el punto tiene foto, la ficha la muestra", async () => {
-        mockRespuestas({ nombreLocalidad: "Kennedy", puntos: [{ ...puntoKennedy, url_foto: FOTO }] });
+        mockRespuestas({
+          nombreLocalidad: "Kennedy",
+          puntos: [{ ...puntoKennedy, url_foto: FOTO }],
+        });
         const user = userEvent.setup();
         renderPage(true);
 
@@ -420,7 +498,10 @@ describe("DirectorioPage", () => {
       });
 
       it("sin foto la ficha no muestra imagen ni botón para ampliar", async () => {
-        mockRespuestas({ nombreLocalidad: "Kennedy", puntos: [{ ...puntoKennedy, url_foto: null }] });
+        mockRespuestas({
+          nombreLocalidad: "Kennedy",
+          puntos: [{ ...puntoKennedy, url_foto: null }],
+        });
         const user = userEvent.setup();
         renderPage(true);
 
@@ -428,26 +509,39 @@ describe("DirectorioPage", () => {
 
         const ficha = await screen.findByRole("region", { name: "Ficha de ECA Kennedy" });
         expect(within(ficha).queryByRole("img")).not.toBeInTheDocument();
-        expect(within(ficha).queryByRole("button", { name: /Ampliar foto/ })).not.toBeInTheDocument();
+        expect(
+          within(ficha).queryByRole("button", { name: /Ampliar foto/ }),
+        ).not.toBeInTheDocument();
       });
 
       it("tocar la foto la amplía en una ventana, que se cierra con Esc", async () => {
-        mockRespuestas({ nombreLocalidad: "Kennedy", puntos: [{ ...puntoKennedy, url_foto: FOTO }] });
+        mockRespuestas({
+          nombreLocalidad: "Kennedy",
+          puntos: [{ ...puntoKennedy, url_foto: FOTO }],
+        });
         const user = userEvent.setup();
         renderPage(true);
 
         await user.click(await screen.findByRole("button", { name: "Ver ficha de ECA Kennedy" }));
-        await user.click(await screen.findByRole("button", { name: "Ampliar foto de ECA Kennedy" }));
+        await user.click(
+          await screen.findByRole("button", { name: "Ampliar foto de ECA Kennedy" }),
+        );
 
         const ventana = await screen.findByRole("dialog", { name: "Ampliar foto de ECA Kennedy" });
-        expect(within(ventana).getByRole("img", { name: "Foto de ECA Kennedy" })).toHaveAttribute("src", `http://localhost:8000${FOTO}`);
+        expect(within(ventana).getByRole("img", { name: "Foto de ECA Kennedy" })).toHaveAttribute(
+          "src",
+          `http://localhost:8000${FOTO}`,
+        );
 
         await user.keyboard("{Escape}");
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
       });
 
       it("una ruta de foto insegura no se muestra", async () => {
-        mockRespuestas({ nombreLocalidad: "Kennedy", puntos: [{ ...puntoKennedy, url_foto: "/uploads/../secreto.png" }] });
+        mockRespuestas({
+          nombreLocalidad: "Kennedy",
+          puntos: [{ ...puntoKennedy, url_foto: "/uploads/../secreto.png" }],
+        });
         const user = userEvent.setup();
         renderPage(true);
 
@@ -459,13 +553,25 @@ describe("DirectorioPage", () => {
     });
 
     describe("inventario de la UAESP: organización y correo", () => {
-      const eca = { ...puntoKennedy, organizacion: "ASOCIACIÓN DE RECICLADORES ECOALIANZA", correo_contacto: "eca@example.com" };
+      const eca = {
+        ...puntoKennedy,
+        organizacion: "ASOCIACIÓN DE RECICLADORES ECOALIANZA",
+        correo_contacto: "eca@example.com",
+      };
 
       it("la fila muestra la organización que opera la ECA, para distinguir las que se llaman igual", async () => {
-        mockRespuestas({ nombreLocalidad: "Kennedy", puntos: [eca, { ...puntoEngativa, nombre: "ECA Kennedy", organizacion: "OTRA ASOCIACIÓN" }] });
+        mockRespuestas({
+          nombreLocalidad: "Kennedy",
+          puntos: [
+            eca,
+            { ...puntoEngativa, nombre: "ECA Kennedy", organizacion: "OTRA ASOCIACIÓN" },
+          ],
+        });
         renderPage(true);
 
-        expect(await screen.findByText("ASOCIACIÓN DE RECICLADORES ECOALIANZA")).toBeInTheDocument();
+        expect(
+          await screen.findByText("ASOCIACIÓN DE RECICLADORES ECOALIANZA"),
+        ).toBeInTheDocument();
         expect(screen.getByText("OTRA ASOCIACIÓN")).toBeInTheDocument();
       });
 
@@ -478,7 +584,10 @@ describe("DirectorioPage", () => {
 
         const ficha = await screen.findByRole("region", { name: "Ficha de ECA Kennedy" });
         expect(ficha).toHaveTextContent("ASOCIACIÓN DE RECICLADORES ECOALIANZA");
-        expect(within(ficha).getByRole("link", { name: "eca@example.com" })).toHaveAttribute("href", "mailto:eca@example.com");
+        expect(within(ficha).getByRole("link", { name: "eca@example.com" })).toHaveAttribute(
+          "href",
+          "mailto:eca@example.com",
+        );
       });
 
       it("un punto sin esos datos no muestra filas de organización ni de correo", async () => {
@@ -500,7 +609,8 @@ describe("DirectorioPage", () => {
         id_punto_acopio: `p${i}`,
         nombre: `ECA ${String(i + 1).padStart(2, "0")}`,
       }));
-      const llamadasDePuntos = () => mockGet.mock.calls.filter(([url]) => String(url).includes("/directorio/puntos-acopio"));
+      const llamadasDePuntos = () =>
+        mockGet.mock.calls.filter(([url]) => String(url).includes("/directorio/puntos-acopio"));
 
       it("pide de a 20 puntos y muestra cuántos hay en total", async () => {
         mockRespuestas({ nombreLocalidad: "Kennedy", puntos: muchos });
@@ -539,7 +649,9 @@ describe("DirectorioPage", () => {
         await user.type(screen.getByRole("searchbox"), "ECA 3");
 
         // ¿Qué? Se espera la petición, no el texto: "ECA 30" ya se veía en la página 2 antes de buscar.
-        await waitFor(() => expect(llamadasDePuntos().at(-1)?.[1].params).toMatchObject({ q: "ECA 3", offset: 0 }));
+        await waitFor(() =>
+          expect(llamadasDePuntos().at(-1)?.[1].params).toMatchObject({ q: "ECA 3", offset: 0 }),
+        );
         expect(await screen.findByText("Mostrando 1–10 de 10")).toBeInTheDocument();
         expect(screen.getByText("ECA 30")).toBeInTheDocument();
         expect(screen.queryByText("ECA 03")).not.toBeInTheDocument();
@@ -550,7 +662,9 @@ describe("DirectorioPage", () => {
       mockRespuestas({ nombreLocalidad: "Kennedy", puntos: [] });
       renderPage(true);
 
-      expect(await screen.findByText("No hay puntos de acopio registrados en esta localidad.")).toBeInTheDocument();
+      expect(
+        await screen.findByText("No hay puntos de acopio registrados en esta localidad."),
+      ).toBeInTheDocument();
       expect(screen.queryByRole("table")).not.toBeInTheDocument();
     });
   });

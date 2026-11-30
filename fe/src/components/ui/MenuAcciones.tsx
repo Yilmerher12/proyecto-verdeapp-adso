@@ -67,10 +67,15 @@ export function MenuAcciones({ ariaLabel, grupos, etiqueta }: MenuAccionesProps)
     if (!boton) return;
     const rect = boton.getBoundingClientRect();
     const totalOpciones = gruposConOpciones.reduce((suma, g) => suma + g.length, 0);
-    const altoMenu = totalOpciones * ALTO_OPCION + (gruposConOpciones.length - 1) * ALTO_SEPARADOR + 2 * MARGEN;
+    const altoMenu =
+      totalOpciones * ALTO_OPCION + (gruposConOpciones.length - 1) * ALTO_SEPARADOR + 2 * MARGEN;
     const right = window.innerWidth - rect.right;
     const cabeAbajo = rect.bottom + MARGEN + altoMenu <= window.innerHeight;
-    setPosicion(cabeAbajo ? { right, top: rect.bottom + MARGEN } : { right, bottom: window.innerHeight - rect.top + MARGEN });
+    setPosicion(
+      cabeAbajo
+        ? { right, top: rect.bottom + MARGEN }
+        : { right, bottom: window.innerHeight - rect.top + MARGEN },
+    );
   };
 
   // ¿Qué? Con el menú abierto: foco en la primera opción, y se cierra con un
@@ -108,7 +113,9 @@ export function MenuAcciones({ ariaLabel, grupos, etiqueta }: MenuAccionesProps)
   }, [abierto]);
 
   const moverFoco = (e: KeyboardEvent<HTMLDivElement>) => {
-    const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? []);
+    const items = Array.from(
+      menuRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [],
+    );
     const actual = items.indexOf(document.activeElement as HTMLElement);
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -156,12 +163,23 @@ export function MenuAcciones({ ariaLabel, grupos, etiqueta }: MenuAccionesProps)
             role="menu"
             aria-label={ariaLabel}
             onKeyDown={moverFoco}
-            style={{ position: "fixed", right: posicion.right, top: posicion.top, bottom: posicion.bottom, width: ANCHO_MENU }}
+            style={{
+              position: "fixed",
+              right: posicion.right,
+              top: posicion.top,
+              bottom: posicion.bottom,
+              width: ANCHO_MENU,
+            }}
             className="z-30 rounded-xl border border-gray-200 bg-white py-1 shadow-lg dark:border-night-line dark:bg-night-panel"
           >
             {gruposConOpciones.map((grupo, indice) => (
               <div key={indice}>
-                {indice > 0 && <div role="separator" className="my-1 border-t border-gray-100 dark:border-night-line" />}
+                {indice > 0 && (
+                  <div
+                    role="separator"
+                    className="my-1 border-t border-gray-100 dark:border-night-line"
+                  />
+                )}
                 {grupo.map(({ id, label, icon: Icono, peligrosa, marcada, onSelect }) => (
                   <button
                     key={id}

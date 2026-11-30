@@ -25,13 +25,20 @@ interface ContenidoRecargableProps {
   children: ReactNode;
 }
 
-export function ContenidoRecargable({ cargando, mensaje, variante = "filas", cantidad, children }: ContenidoRecargableProps) {
+export function ContenidoRecargable({
+  cargando,
+  mensaje,
+  variante = "filas",
+  cantidad,
+  children,
+}: ContenidoRecargableProps) {
   // ¿Qué? Se vuelve true la primera vez que termina una carga y ya no cambia.
   // ¿Para qué? Distinguir "primera carga" (nada que mostrar) de "recarga" (hay filas que conservar).
   const [yaCargo, setYaCargo] = useState(false);
   if (!cargando && !yaCargo) setYaCargo(true);
 
-  if (cargando && !yaCargo) return <Esqueleto mensaje={mensaje} variante={variante} cantidad={cantidad} />;
+  if (cargando && !yaCargo)
+    return <Esqueleto mensaje={mensaje} variante={variante} cantidad={cantidad} />;
 
   return (
     // ¿Qué? `animate-fade-in` en la raíz: este bloque se crea UNA vez, cuando termina la primera carga.

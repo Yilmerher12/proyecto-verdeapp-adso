@@ -76,7 +76,9 @@ export async function listarSoporte(
   estado?: EstadoSoporte,
   prioridad?: PrioridadSoporte,
 ): Promise<PaginaDeSoporte> {
-  const { data } = await axios.get(`${API_BASE}/soporte`, { params: { limit, offset, estado, prioridad } });
+  const { data } = await axios.get(`${API_BASE}/soporte`, {
+    params: { limit, offset, estado, prioridad },
+  });
   return data;
 }
 

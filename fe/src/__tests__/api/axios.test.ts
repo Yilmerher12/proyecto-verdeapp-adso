@@ -5,7 +5,12 @@
  *           que recibe cada petición y decide qué responder, sin red real.
  *           Así se puede contar cuántas veces se llamó a /auth/refresh.
  */
-import axios, { AxiosError, type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
+import axios, {
+  AxiosError,
+  type AxiosAdapter,
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+} from "axios";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Respuesta = { status: number; data?: unknown };
@@ -194,23 +199,31 @@ describe("motivo del servidor (issue #414)", () => {
     await (await import("@/i18n")).default.changeLanguage("es");
 
     await expect(api.post("/api/v1/auth/login", {})).rejects.toThrow(
-      "Hiciste demasiadas peticiones. Espera un momento e intenta de nuevo."
+      "Hiciste demasiadas peticiones. Espera un momento e intenta de nuevo.",
     );
   });
 
   it("un 429 con detail de texto (cuota de subidas, issue #395) conserva ese texto, no el genérico", async () => {
-    responder = () => ({ status: 429, data: { detail: "Llegaste al máximo de 5 archivos subidos en un día. Intenta de nuevo mañana." } });
+    responder = () => ({
+      status: 429,
+      data: {
+        detail: "Llegaste al máximo de 5 archivos subidos en un día. Intenta de nuevo mañana.",
+      },
+    });
 
     await expect(api.post("/api/v1/uploads/adjunto", {})).rejects.toThrow(
-      "Llegaste al máximo de 5 archivos subidos en un día. Intenta de nuevo mañana."
+      "Llegaste al máximo de 5 archivos subidos en un día. Intenta de nuevo mañana.",
     );
   });
 
   it("un rechazo con detail de texto conserva ese texto", async () => {
-    responder = () => ({ status: 400, data: { detail: "Ya enviaste este aviso a este conjunto hace menos de 5 minutos." } });
+    responder = () => ({
+      status: 400,
+      data: { detail: "Ya enviaste este aviso a este conjunto hace menos de 5 minutos." },
+    });
 
     await expect(api.post("/api/v1/notificaciones/enviar", {})).rejects.toThrow(
-      "Ya enviaste este aviso a este conjunto hace menos de 5 minutos."
+      "Ya enviaste este aviso a este conjunto hace menos de 5 minutos.",
     );
   });
 
@@ -218,7 +231,12 @@ describe("motivo del servidor (issue #414)", () => {
     const { motivoDelServidor } = await import("@/api/axios");
 
     expect(
-      motivoDelServidor({ response: { status: 422, data: { detail: [{ msg: "Campo obligatorio" }, { msg: "Muy corto" }] } } })
+      motivoDelServidor({
+        response: {
+          status: 422,
+          data: { detail: [{ msg: "Campo obligatorio" }, { msg: "Muy corto" }] },
+        },
+      }),
     ).toBe("Campo obligatorio. Muy corto");
     expect(motivoDelServidor({ response: { status: 500, data: {} } })).toBeNull();
     expect(motivoDelServidor(new Error("Network Error"))).toBeNull();

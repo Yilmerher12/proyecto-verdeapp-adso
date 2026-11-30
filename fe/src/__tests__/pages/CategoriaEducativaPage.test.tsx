@@ -46,7 +46,8 @@ const modulos: ContenidoEducativo[] = [
     id_contenido: ID1,
     modulo_categoria: ECOPUNTOS,
     titulo_tema: "Qué son los Ecopuntos",
-    cuerpo_texto: "Puntos gratuitos para lo que no cabe en la recolección normal.\n\nQué reciben: muebles y escombros.",
+    cuerpo_texto:
+      "Puntos gratuitos para lo que no cabe en la recolección normal.\n\nQué reciben: muebles y escombros.",
     url_video: "https://www.youtube.com/watch?v=abc12345678",
     orden: 1,
   },
@@ -69,7 +70,7 @@ function renderConRuta(categoria: string) {
     {
       authContext: { user: mockUser, isAuthenticated: true },
       initialRoute: `/catalogo-educativo/${encodeURIComponent(categoria)}`,
-    }
+    },
   );
 }
 
@@ -96,7 +97,9 @@ describe("CategoriaEducativaPage", () => {
     expect(filas).toHaveLength(2);
     expect(within(filas[0]).getByText("Qué son los Ecopuntos")).toBeInTheDocument();
     expect(within(filas[1]).getByText("Cuándo pasan los Ecopuntos")).toBeInTheDocument();
-    expect(screen.queryByText("Lección de otra categoría", { selector: "li *" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Lección de otra categoría", { selector: "li *" }),
+    ).not.toBeInTheDocument();
   });
 
   it("cada fila lleva a la página de su lección y muestra la primera frase como resumen", async () => {
@@ -104,7 +107,9 @@ describe("CategoriaEducativaPage", () => {
 
     const fila = (await screen.findByText("Qué son los Ecopuntos")).closest("a")!;
     expect(fila).toHaveAttribute("href", `/catalogo-educativo/leccion/${ID1}`);
-    expect(within(fila).getByText("Puntos gratuitos para lo que no cabe en la recolección normal.")).toBeInTheDocument();
+    expect(
+      within(fila).getByText("Puntos gratuitos para lo que no cabe en la recolección normal."),
+    ).toBeInTheDocument();
   });
 
   it("marca las lecciones con video", async () => {
@@ -138,7 +143,9 @@ describe("CategoriaEducativaPage", () => {
       mockListarVistos.mockResolvedValue([ID1]);
       renderConRuta(ECOPUNTOS);
 
-      const boton = await screen.findByRole("link", { name: /Continuar: Cuándo pasan los Ecopuntos/ });
+      const boton = await screen.findByRole("link", {
+        name: /Continuar: Cuándo pasan los Ecopuntos/,
+      });
       expect(boton).toHaveAttribute("href", `/catalogo-educativo/leccion/${ID2}`);
       await waitFor(() => expect(screen.getByText("2 lecciones · 1 vista")).toBeInTheDocument());
       const barra = screen.getByRole("progressbar");
@@ -154,14 +161,19 @@ describe("CategoriaEducativaPage", () => {
 
       expect(await screen.findByText("Categoría completa")).toBeInTheDocument();
       expect(screen.queryByRole("link", { name: /Continuar|Empezar/ })).not.toBeInTheDocument();
-      expect(screen.getByText("Qué son los Ecopuntos").closest("a")).toHaveAttribute("href", `/catalogo-educativo/leccion/${ID1}`);
+      expect(screen.getByText("Qué son los Ecopuntos").closest("a")).toHaveAttribute(
+        "href",
+        `/catalogo-educativo/leccion/${ID1}`,
+      );
     });
 
     it("si no se pueden consultar las vistas, la lista se ve igual, sin marcas", async () => {
       mockListarVistos.mockRejectedValue(new Error("falló"));
       renderConRuta(ECOPUNTOS);
 
-      expect(await screen.findByRole("link", { name: /Empezar: Qué son los Ecopuntos/ })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("link", { name: /Empezar: Qué son los Ecopuntos/ }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -171,13 +183,18 @@ describe("CategoriaEducativaPage", () => {
     await screen.findByRole("heading", { level: 1, name: ECOPUNTOS });
     const seguir = screen.getByRole("heading", { name: "Sigue aprendiendo" }).closest("section")!;
     const enlace = within(seguir).getByText("Otra categoría").closest("a")!;
-    expect(enlace).toHaveAttribute("href", `/catalogo-educativo/${encodeURIComponent("Otra categoría")}`);
+    expect(enlace).toHaveAttribute(
+      "href",
+      `/catalogo-educativo/${encodeURIComponent("Otra categoría")}`,
+    );
   });
 
   it("una categoría que no existe lo dice", async () => {
     renderConRuta("Categoría inexistente");
 
-    expect(await screen.findByText("No se encontró contenido para esta categoría.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("No se encontró contenido para esta categoría."),
+    ).toBeInTheDocument();
   });
 
   it("tiene un enlace para volver a Aprende a reciclar", async () => {

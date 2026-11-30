@@ -1,4 +1,3 @@
- 
 import { ANCHO_PAGINA } from "@/config/anchoPagina";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -65,14 +64,24 @@ interface PerfilData {
 const TIPOS_IMAGEN_PERMITIDOS = ["image/jpeg", "image/png", "image/webp"];
 const TAMANO_MAXIMO_BYTES = 5 * 1024 * 1024;
 
-function InfoField({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
+function InfoField({
+  label,
+  value,
+  icon,
+}: {
+  label: string;
+  value: string;
+  icon?: React.ReactNode;
+}) {
   return (
     <div className="rounded-xl bg-gray-50 dark:bg-night-field/60 px-4 py-3">
       <p className="flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400">
         {icon}
         {label}
       </p>
-      <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-gray-100 break-words">{value}</p>
+      <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-gray-100 break-words">
+        {value}
+      </p>
     </div>
   );
 }
@@ -202,10 +211,19 @@ export function ProfilePage() {
     const maximo = esNombre ? NOMBRE_MAX_LENGTH : APELLIDOS_MAX_LENGTH;
     const motivo = motivoNombreInvalido(esNombre ? formNombre : formApellidos, maximo);
     if (!motivo) return "";
-    if (motivo === "requerido") return t(esNombre ? "profile.validation.firstNameRequired" : "profile.validation.lastNameRequired");
+    if (motivo === "requerido")
+      return t(
+        esNombre ? "profile.validation.firstNameRequired" : "profile.validation.lastNameRequired",
+      );
     if (motivo === "formato") return t("auth.register.validation.nameFormat");
-    if (motivo === "largo") return t(esNombre ? "auth.register.validation.firstNameMax" : "auth.register.validation.lastNameMax", { max: maximo });
-    return t(esNombre ? "auth.register.validation.firstNameMin" : "auth.register.validation.lastNameMin");
+    if (motivo === "largo")
+      return t(
+        esNombre ? "auth.register.validation.firstNameMax" : "auth.register.validation.lastNameMax",
+        { max: maximo },
+      );
+    return t(
+      esNombre ? "auth.register.validation.firstNameMin" : "auth.register.validation.lastNameMin",
+    );
   };
 
   const validarCampo = (campo: "nombre" | "apellidos" | "telefono") => {
@@ -243,8 +261,18 @@ export function ProfilePage() {
     }
   };
 
-  if (cargando) return <div className="pt-6"><Esqueleto mensaje={t("profile.loading")} variante="campos" cantidad={7} /></div>;
-  if (!perfil) return <div className="pt-6"><Alert type="error" message={t("profile.loadError")} /></div>;
+  if (cargando)
+    return (
+      <div className="pt-6">
+        <Esqueleto mensaje={t("profile.loading")} variante="campos" cantidad={7} />
+      </div>
+    );
+  if (!perfil)
+    return (
+      <div className="pt-6">
+        <Alert type="error" message={t("profile.loadError")} />
+      </div>
+    );
 
   const role = ROLE_THEME[perfil.role_id] ?? ROLE_THEME[RoleId.RESIDENTE];
   const { Icon: RoleIcon } = role;
@@ -267,7 +295,8 @@ export function ProfilePage() {
   // ¿Para qué? El Admin del Sistema no tiene ninguno: sin esto dibujaría un
   //           bloque vacío al lado de la información personal.
   const hayDatosDeRol =
-    (perfil.role_id === RoleId.RESIDENTE && !!(perfil.nombre_conjunto || perfil.torre || perfil.apto)) ||
+    (perfil.role_id === RoleId.RESIDENTE &&
+      !!(perfil.nombre_conjunto || perfil.torre || perfil.apto)) ||
     (perfil.role_id === RoleId.RECICLADOR && !!(perfil.nombre_localidad || perfil.asociacion)) ||
     (perfil.role_id === RoleId.ADMIN_CONJUNTO && !!perfil.conjuntos_administrados?.length);
   const tituloDatosRol =
@@ -299,60 +328,68 @@ export function ProfilePage() {
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t("profile.title")}</h1>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t("profile.subtitle")}</p>
 
-      <div className="mt-5 flex flex-col items-center gap-5 border-t border-gray-100 pt-5 text-center dark:border-night-line sm:flex-row sm:text-left">
-        {/* Avatar — foto real si existe, si no el círculo con la inicial de siempre. */}
-        <div className="relative shrink-0">
-          {urlFotoPerfil ? (
-            <img
-              src={urlFotoPerfil}
-              alt={nombreCompleto}
-              className="h-20 w-20 rounded-full object-cover select-none"
+        <div className="mt-5 flex flex-col items-center gap-5 border-t border-gray-100 pt-5 text-center dark:border-night-line sm:flex-row sm:text-left">
+          {/* Avatar — foto real si existe, si no el círculo con la inicial de siempre. */}
+          <div className="relative shrink-0">
+            {urlFotoPerfil ? (
+              <img
+                src={urlFotoPerfil}
+                alt={nombreCompleto}
+                className="h-20 w-20 rounded-full object-cover select-none"
+              />
+            ) : (
+              <div className="h-20 w-20 rounded-full bg-accent-700 flex items-center justify-center text-white text-2xl font-bold select-none">
+                {inicial}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => inputFotoRef.current?.click()}
+              disabled={subiendoFoto}
+              aria-label={t("profile.photo.change")}
+              title={t("profile.photo.change")}
+              className="touch-area absolute -bottom-1 -right-1 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-gray-700 text-white shadow-sm transition-colors hover:bg-gray-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-night-card"
+            >
+              {subiendoFoto ? <Spinner size="sm" tone="current" /> : <Camera className="icon-sm" />}
+            </button>
+            <input
+              ref={inputFotoRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              disabled={subiendoFoto}
+              onChange={(e) => subirFoto(e.target.files?.[0])}
             />
-          ) : (
-            <div className="h-20 w-20 rounded-full bg-accent-700 flex items-center justify-center text-white text-2xl font-bold select-none">
-              {inicial}
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={() => inputFotoRef.current?.click()}
-            disabled={subiendoFoto}
-            aria-label={t("profile.photo.change")}
-            title={t("profile.photo.change")}
-            className="touch-area absolute -bottom-1 -right-1 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-gray-700 text-white shadow-sm transition-colors hover:bg-gray-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-night-card"
-          >
-            {subiendoFoto ? <Spinner size="sm" tone="current" /> : <Camera className="icon-sm" />}
-          </button>
-          <input
-            ref={inputFotoRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="hidden"
-            disabled={subiendoFoto}
-            onChange={(e) => subirFoto(e.target.files?.[0])}
-          />
+          </div>
+
+          <div className="min-w-0">
+            {/* Nombre completo */}
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white leading-snug break-words">
+              {nombreCompleto}
+            </h2>
+
+            {/* Badge de rol — icono Lucide, sin emoji */}
+            <span
+              className={`inline-flex items-center gap-1.5 mt-2 rounded-full ${role.badgeBg} px-3 py-1 text-xs font-semibold ${role.badgeText}`}
+            >
+              <RoleIcon className="icon-sm shrink-0" />
+              {roleLabel}
+            </span>
+
+            {subiendoFoto && (
+              <ProgressBar
+                value={progresoFoto}
+                label={t("profile.photo.uploading")}
+                className="mt-3 max-w-[16rem]"
+              />
+            )}
+            {errorFoto && (
+              <p className="mt-3 max-w-[16rem] text-xs text-red-600 dark:text-red-300">
+                {errorFoto}
+              </p>
+            )}
+          </div>
         </div>
-
-        <div className="min-w-0">
-          {/* Nombre completo */}
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white leading-snug break-words">
-            {nombreCompleto}
-          </h2>
-
-          {/* Badge de rol — icono Lucide, sin emoji */}
-          <span className={`inline-flex items-center gap-1.5 mt-2 rounded-full ${role.badgeBg} px-3 py-1 text-xs font-semibold ${role.badgeText}`}>
-            <RoleIcon className="icon-sm shrink-0" />
-            {roleLabel}
-          </span>
-
-          {subiendoFoto && (
-            <ProgressBar value={progresoFoto} label={t("profile.photo.uploading")} className="mt-3 max-w-[16rem]" />
-          )}
-          {errorFoto && (
-            <p className="mt-3 max-w-[16rem] text-xs text-red-600 dark:text-red-300">{errorFoto}</p>
-          )}
-        </div>
-      </div>
       </div>
 
       {/* ¿Qué? Dos bloques de la misma altura (la cuadrícula los estira): a la
@@ -365,7 +402,9 @@ export function ProfilePage() {
         {/* Información personal editable */}
         <div className="bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line p-6">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-sm font-bold text-gray-900 dark:text-white">{t("profile.personalInfoSection.title")}</h3>
+            <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+              {t("profile.personalInfoSection.title")}
+            </h3>
             {canEdit && !editando && (
               <Button variant="secondary" size="sm" onClick={iniciarEdicion}>
                 <Pencil className="icon-sm" />
@@ -417,7 +456,9 @@ export function ProfilePage() {
           ) : (
             /* Modo edición */
             <div className="space-y-4">
-              {errorMsg && <Alert type="error" message={errorMsg} onClose={() => setErrorMsg(null)} />}
+              {errorMsg && (
+                <Alert type="error" message={errorMsg} onClose={() => setErrorMsg(null)} />
+              )}
 
               <InputField
                 label={t("profile.fields.firstName")}
@@ -454,7 +495,12 @@ export function ProfilePage() {
                 value={formTelefono}
                 onChange={(e) => {
                   // Solo dígitos, igual que en el registro.
-                  setFormTelefono(e.target.value.split("").filter((c) => c >= "0" && c <= "9").join(""));
+                  setFormTelefono(
+                    e.target.value
+                      .split("")
+                      .filter((c) => c >= "0" && c <= "9")
+                      .join(""),
+                  );
                   limpiarError("telefono");
                 }}
                 onBlur={() => validarCampo("telefono")}
@@ -510,7 +556,9 @@ export function ProfilePage() {
                 <div className="rounded-xl border border-gray-100 bg-gray-100/70 px-4 py-2.5 dark:border-night-line dark:bg-night-inset/60">
                   <p className="text-sm text-gray-500 dark:text-gray-400">{perfil.email}</p>
                 </div>
-                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t("profile.emailNote")}</p>
+                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                  {t("profile.emailNote")}
+                </p>
               </div>
 
               <div className="flex gap-2 pt-2">
@@ -530,7 +578,9 @@ export function ProfilePage() {
         {/* Datos propios del rol (no editables aquí) */}
         {hayDatosDeRol && (
           <div className="bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line p-6">
-            <h3 className="mb-6 text-sm font-bold text-gray-900 dark:text-white">{tituloDatosRol}</h3>
+            <h3 className="mb-6 text-sm font-bold text-gray-900 dark:text-white">
+              {tituloDatosRol}
+            </h3>
             <div className="space-y-3">
               {perfil.role_id === RoleId.RESIDENTE && (
                 <>
@@ -544,7 +594,10 @@ export function ProfilePage() {
                   {(perfil.torre || perfil.apto) && (
                     <InfoField
                       label={t("profile.fields.unit")}
-                      value={t("profile.fields.unitFormat", { torre: perfil.torre ?? "", apto: perfil.apto ?? "" })}
+                      value={t("profile.fields.unitFormat", {
+                        torre: perfil.torre ?? "",
+                        apto: perfil.apto ?? "",
+                      })}
                     />
                   )}
                 </>

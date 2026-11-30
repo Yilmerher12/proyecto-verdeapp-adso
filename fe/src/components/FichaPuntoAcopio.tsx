@@ -46,7 +46,8 @@ interface FichaPuntoAcopioProps {
 const LINEA_UAESP = "601 3580400";
 const LINEA_UAESP_HREF = "tel:+576013580400";
 
-const TITULO_BLOQUE = "mb-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400";
+const TITULO_BLOQUE =
+  "mb-2 text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400";
 
 export function FichaPuntoAcopio({ punto, variante }: FichaPuntoAcopioProps) {
   const { t } = useTranslation();
@@ -70,7 +71,11 @@ export function FichaPuntoAcopio({ punto, variante }: FichaPuntoAcopioProps) {
   };
 
   return (
-    <div role="region" aria-label={t(`${k}.ariaLabel`, { nombre: punto.nombre })} className="flex flex-col gap-5 p-5 md:flex-row md:items-start">
+    <div
+      role="region"
+      aria-label={t(`${k}.ariaLabel`, { nombre: punto.nombre })}
+      className="flex flex-col gap-5 p-5 md:flex-row md:items-start"
+    >
       {foto && (
         <button
           type="button"
@@ -79,7 +84,11 @@ export function FichaPuntoAcopio({ punto, variante }: FichaPuntoAcopioProps) {
           title={t(`${k}.enlargePhoto`, { nombre: punto.nombre })}
           className="focus-ring relative aspect-video w-full shrink-0 cursor-pointer overflow-hidden rounded-xl border border-gray-100 transition-opacity hover:opacity-90 md:aspect-[4/3] md:w-56 dark:border-night-line"
         >
-          <img src={foto} alt={t(`${k}.photoAlt`, { nombre: punto.nombre })} className="h-full w-full object-cover" />
+          <img
+            src={foto}
+            alt={t(`${k}.photoAlt`, { nombre: punto.nombre })}
+            className="h-full w-full object-cover"
+          />
           <InsigniaAccionImagen icono={Maximize2} />
         </button>
       )}
@@ -90,7 +99,10 @@ export function FichaPuntoAcopio({ punto, variante }: FichaPuntoAcopioProps) {
           {/* ¿Qué? El texto no se estira (sin flex-1): el botón de copiar queda pegado a la dirección,
               no al borde del bloque. */}
           <p className="flex items-start gap-1.5 text-sm font-medium text-gray-900 dark:text-white">
-            <MapPin className="icon-sm mt-0.5 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+            <MapPin
+              className="icon-sm mt-0.5 shrink-0 text-gray-500 dark:text-gray-400"
+              aria-hidden="true"
+            />
             <span className="min-w-0 break-words">{punto.direccion}</span>
             <button
               type="button"
@@ -99,7 +111,11 @@ export function FichaPuntoAcopio({ punto, variante }: FichaPuntoAcopioProps) {
               aria-label={t("directorio.copyAddress")}
               title={t("directorio.copyAddress")}
             >
-              {copiado ? <Check className="icon-sm text-accent-600 dark:text-accent-400" /> : <Copy className="icon-sm" />}
+              {copiado ? (
+                <Check className="icon-sm text-accent-600 dark:text-accent-400" />
+              ) : (
+                <Copy className="icon-sm" />
+              )}
             </button>
           </p>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{punto.nombre_localidad}</p>
@@ -119,7 +135,9 @@ export function FichaPuntoAcopio({ punto, variante }: FichaPuntoAcopioProps) {
         <section>
           <h3 className={TITULO_BLOQUE}>{t(`${k}.contact`)}</h3>
           <dl className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
-            <dt className="text-gray-500 dark:text-gray-400">{t("adminPuntosAcopio.panel.phone")}</dt>
+            <dt className="text-gray-500 dark:text-gray-400">
+              {t("adminPuntosAcopio.panel.phone")}
+            </dt>
             <dd className="break-words font-medium text-gray-900 dark:text-white">
               {punto.telefono_contacto ? (
                 punto.telefono_contacto
@@ -130,7 +148,10 @@ export function FichaPuntoAcopio({ punto, variante }: FichaPuntoAcopioProps) {
                   {t(`${k}.noPhonePublished`)}
                   <span className="mt-0.5 block text-xs font-normal text-gray-500 dark:text-gray-400">
                     {t(`${k}.uaespLine`)}{" "}
-                    <a href={LINEA_UAESP_HREF} className="link-text whitespace-nowrap font-semibold">
+                    <a
+                      href={LINEA_UAESP_HREF}
+                      className="link-text whitespace-nowrap font-semibold"
+                    >
                       {LINEA_UAESP}
                     </a>
                   </span>
@@ -150,10 +171,14 @@ export function FichaPuntoAcopio({ punto, variante }: FichaPuntoAcopioProps) {
             {punto.organizacion && (
               <>
                 <dt className="text-gray-500 dark:text-gray-400">{t(`${k}.organization`)}</dt>
-                <dd className="break-words font-medium text-gray-900 dark:text-white">{punto.organizacion}</dd>
+                <dd className="break-words font-medium text-gray-900 dark:text-white">
+                  {punto.organizacion}
+                </dd>
               </>
             )}
-            <dt className="text-gray-500 dark:text-gray-400">{t("adminPuntosAcopio.panel.manager")}</dt>
+            <dt className="text-gray-500 dark:text-gray-400">
+              {t("adminPuntosAcopio.panel.manager")}
+            </dt>
             <dd className="break-words font-medium text-gray-900 dark:text-white">
               {punto.nombre_encargado || t("adminPuntosAcopio.noManager")}
             </dd>
@@ -162,8 +187,16 @@ export function FichaPuntoAcopio({ punto, variante }: FichaPuntoAcopioProps) {
       </div>
 
       {foto && fotoAmpliada && (
-        <Modal onClose={() => setFotoAmpliada(false)} wide aria-label={t(`${k}.enlargePhoto`, { nombre: punto.nombre })}>
-          <img src={foto} alt={t(`${k}.photoAlt`, { nombre: punto.nombre })} className="max-h-[80vh] w-full rounded-2xl object-contain" />
+        <Modal
+          onClose={() => setFotoAmpliada(false)}
+          wide
+          aria-label={t(`${k}.enlargePhoto`, { nombre: punto.nombre })}
+        >
+          <img
+            src={foto}
+            alt={t(`${k}.photoAlt`, { nombre: punto.nombre })}
+            className="max-h-[80vh] w-full rounded-2xl object-contain"
+          />
         </Modal>
       )}
     </div>

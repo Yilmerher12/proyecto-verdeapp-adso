@@ -111,7 +111,10 @@ describe("ChangePasswordPage", () => {
       authContext: { user: mockUser, isAuthenticated: true },
     });
 
-    expect(screen.getByRole("link", { name: "Recupérala por correo" })).toHaveAttribute("href", "/forgot-password");
+    expect(screen.getByRole("link", { name: "Recupérala por correo" })).toHaveAttribute(
+      "href",
+      "/forgot-password",
+    );
   });
 
   // ¿Qué? Verifica que changePassword() se ejecuta con datos correctos.

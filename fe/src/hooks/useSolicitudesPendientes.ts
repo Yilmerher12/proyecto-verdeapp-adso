@@ -24,10 +24,12 @@ export interface SolicitudesPendientes {
 }
 
 export function useSolicitudesPendientes(enabled: boolean): SolicitudesPendientes {
-  const [conteo, setConteo] = useState<{ soporte: number | null; desvinculaciones: number | null }>({
-    soporte: null,
-    desvinculaciones: null,
-  });
+  const [conteo, setConteo] = useState<{ soporte: number | null; desvinculaciones: number | null }>(
+    {
+      soporte: null,
+      desvinculaciones: null,
+    },
+  );
 
   const pedir = useCallback(() => {
     // ¿Qué? Cada petición actualiza lo suyo; si una falla, la otra no se pierde ni se pone en cero.
@@ -41,6 +43,9 @@ export function useSolicitudesPendientes(enabled: boolean): SolicitudesPendiente
 
   usePolling(pedir, { enabled, onExternalTrigger: onSolicitudesActualizadas });
 
-  const total = conteo.soporte !== null && conteo.desvinculaciones !== null ? conteo.soporte + conteo.desvinculaciones : null;
+  const total =
+    conteo.soporte !== null && conteo.desvinculaciones !== null
+      ? conteo.soporte + conteo.desvinculaciones
+      : null;
   return { ...conteo, total };
 }

@@ -67,14 +67,16 @@ export async function enviarContenido(id: string, conjuntos: string[]): Promise<
   return data;
 }
 
-export async function crearContenido(payload: ContenidoEducativoPayload): Promise<ContenidoEducativo> {
+export async function crearContenido(
+  payload: ContenidoEducativoPayload,
+): Promise<ContenidoEducativo> {
   const { data } = await axios.post(API_BASE, payload);
   return data;
 }
 
 export async function editarContenido(
   id: string,
-  payload: ContenidoEducativoPayload
+  payload: ContenidoEducativoPayload,
 ): Promise<ContenidoEducativo> {
   const { data } = await axios.put(`${API_BASE}/${id}`, payload);
   return data;

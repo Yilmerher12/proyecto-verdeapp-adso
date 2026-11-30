@@ -43,12 +43,7 @@ export function PoliticaCookiesPage() {
   //           antes (ej. Privacidad → clic en "formulario de contacto").
   // ¿Impacto? <Link> navega del lado del cliente, sin recargar ni perder el
   //           estado de scroll del Landing detrás de los modales.
-  const privacyLink = (
-    <Link
-      to="/privacidad"
-      className="link-text rounded"
-    />
-  );
+  const privacyLink = <Link to="/privacidad" className="link-text rounded" />;
   // ¿Qué? Antes esto era un mailto: hacia un correo inventado
   //       (legal@verdeapp.edu.co, que ni siquiera coincidía con el correo
   //       que definía la constante CONTACTO_EMAIL — un dominio que no
@@ -58,19 +53,10 @@ export function PoliticaCookiesPage() {
   //       cuenta de Administrador de Conjunto (SolicitudAdminConjuntoInfo),
   //       que pide documentos adjuntos y el formulario no puede llevarlos
   //       (issue #457).
-  const emailLink = (
-    <Link
-      to="/contacto"
-      className="link-text rounded"
-    />
-  );
+  const emailLink = <Link to="/contacto" className="link-text rounded" />;
 
   return (
-    <LegalLayout
-      title={t("legal.cookies.title")}
-      lastUpdated="2026-09-11"
-      version="1.1"
-    >
+    <LegalLayout title={t("legal.cookies.title")} lastUpdated="2026-09-11" version="1.1">
       <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-400">
         <Trans i18nKey="legal.cookies.intro1" components={{ strong: S }} />
       </p>
@@ -106,7 +92,10 @@ export function PoliticaCookiesPage() {
 
           <div className="rounded-lg border border-gray-200 bg-gray-50 dark:border-night-line dark:bg-night-panel p-4">
             <p>
-              <Trans i18nKey="legal.cookies.s2.localStorageNote" components={{ strong: S, code: C }} />
+              <Trans
+                i18nKey="legal.cookies.s2.localStorageNote"
+                components={{ strong: S, code: C }}
+              />
             </p>
           </div>
         </div>

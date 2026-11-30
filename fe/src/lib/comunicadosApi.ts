@@ -4,7 +4,8 @@ import { API_BASE_URL } from "@/api/axios";
 // ¿Qué? Cliente HTTP dedicado a los endpoints de /api/v1/comunicados (RQF-014).
 const API_BASE = `${API_BASE_URL}/api/v1/comunicados`;
 
-export type TipoComunicado = "INFORMATIVO" | "URGENTE" | "CONVOCATORIA" | "MANTENIMIENTO" | "RECICLAJE";
+export type TipoComunicado =
+  "INFORMATIVO" | "URGENTE" | "CONVOCATORIA" | "MANTENIMIENTO" | "RECICLAJE";
 export type DestinatariosComunicado = "RESIDENTES" | "RECICLADORES" | "AMBOS";
 // ¿Qué? Issue #632: la lista del admin se pide por pestaña, "Vigentes" o "Vencidos" (el servidor filtra).
 export type VigenciaComunicado = "VIGENTES" | "VENCIDOS";
@@ -58,16 +59,18 @@ export interface PaginaDeComunicados {
 export async function listarMisComunicados(
   limit: number,
   offset: number,
-  vigencia?: VigenciaComunicado
+  vigencia?: VigenciaComunicado,
 ): Promise<PaginaDeComunicados> {
-  const { data } = await axios.get(`${API_BASE}/mis-comunicados`, { params: { limit, offset, vigencia } });
+  const { data } = await axios.get(`${API_BASE}/mis-comunicados`, {
+    params: { limit, offset, vigencia },
+  });
   return data;
 }
 
 // ¿Qué? Admin Conjunto — HU-029.
 export async function editarComunicado(
   idComunicado: string,
-  datos: EditarComunicadoPayload
+  datos: EditarComunicadoPayload,
 ): Promise<Comunicado> {
   const { data } = await axios.patch(`${API_BASE}/${idComunicado}`, datos);
   return data;

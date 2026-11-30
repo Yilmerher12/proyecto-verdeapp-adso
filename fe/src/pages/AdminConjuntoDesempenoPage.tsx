@@ -100,7 +100,12 @@ export function AdminConjuntoDesempenoPage() {
               ))}
             </select>
           </div>
-          <Button variant="primary" type="button" onClick={descargarPdf} disabled={!idConjunto || bajando}>
+          <Button
+            variant="primary"
+            type="button"
+            onClick={descargarPdf}
+            disabled={!idConjunto || bajando}
+          >
             <Download className="icon-sm" />
             {bajando ? t("desempeno.descargando") : t("desempeno.descargarPdf")}
           </Button>
@@ -128,7 +133,10 @@ export function AdminConjuntoDesempenoPage() {
                 ariaLabel={t("desempeno.conjuntoTabs")}
                 activa={idConjunto}
                 onCambiar={setIdConjunto}
-                pestanas={conjuntos.map((c) => ({ id: c.id_conjunto_residencial, etiqueta: c.nombre_conjunto }))}
+                pestanas={conjuntos.map((c) => ({
+                  id: c.id_conjunto_residencial,
+                  etiqueta: c.nombre_conjunto,
+                }))}
               />
             ) : undefined
           }

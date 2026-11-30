@@ -123,7 +123,13 @@ export function AdminPuntosAcopioPage() {
     let cancelado = false;
     setCargando(true);
     setCargaError(false);
-    listarPuntosAcopio({ q: busqueda, estado: filtroEstado, idLocalidad: filtroLocalidad, limit: TAMANO_PAGINA, offset })
+    listarPuntosAcopio({
+      q: busqueda,
+      estado: filtroEstado,
+      idLocalidad: filtroLocalidad,
+      limit: TAMANO_PAGINA,
+      offset,
+    })
       .then((p) => {
         if (cancelado) return;
         setPuntos(p.items);
@@ -276,17 +282,55 @@ export function AdminPuntosAcopioPage() {
     const panel = "adminPuntosAcopio.panel";
     const grupos: OpcionMenu[][] = [
       [
-        { id: "ver", label: t("puntosAcopioTabla.menu.view"), icon: Eye, onSelect: () => alternarFila(p.id_punto_acopio) },
-        { id: "editar", label: t("common.edit"), icon: Pencil, onSelect: () => setEditandoId(p.id_punto_acopio) },
+        {
+          id: "ver",
+          label: t("puntosAcopioTabla.menu.view"),
+          icon: Eye,
+          onSelect: () => alternarFila(p.id_punto_acopio),
+        },
+        {
+          id: "editar",
+          label: t("common.edit"),
+          icon: Pencil,
+          onSelect: () => setEditandoId(p.id_punto_acopio),
+        },
       ],
     ];
     if (p.activo) {
-      grupos.push([{ id: "baja", label: t(`${panel}.deactivate`), icon: MapPinOff, peligrosa: true, onSelect: () => setADarDeBaja(p) }]);
+      grupos.push([
+        {
+          id: "baja",
+          label: t(`${panel}.deactivate`),
+          icon: MapPinOff,
+          peligrosa: true,
+          onSelect: () => setADarDeBaja(p),
+        },
+      ]);
     } else {
-      grupos.push([{ id: "reactivar", label: t(`${panel}.reactivate`), icon: MapPin, onSelect: () => reactivar(p) }]);
-      grupos.push([{ id: "eliminar", label: t(`${panel}.deleteForever`), icon: Trash2, peligrosa: true, onSelect: () => setAEliminar(p) }]);
+      grupos.push([
+        {
+          id: "reactivar",
+          label: t(`${panel}.reactivate`),
+          icon: MapPin,
+          onSelect: () => reactivar(p),
+        },
+      ]);
+      grupos.push([
+        {
+          id: "eliminar",
+          label: t(`${panel}.deleteForever`),
+          icon: Trash2,
+          peligrosa: true,
+          onSelect: () => setAEliminar(p),
+        },
+      ]);
     }
-    return <MenuAcciones ariaLabel={t("puntosAcopioTabla.menu.actionsFor", { nombre: p.nombre })} grupos={grupos} />;
+    return (
+      <MenuAcciones
+        ariaLabel={t("puntosAcopioTabla.menu.actionsFor", { nombre: p.nombre })}
+        grupos={grupos}
+      />
+    );
   };
 
   return (
@@ -297,15 +341,20 @@ export function AdminPuntosAcopioPage() {
                     baja a otra fila. */}
       <div className="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line p-6 shadow-sm">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t("adminPuntosAcopio.title")}</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {t("adminPuntosAcopio.title")}
+          </h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             {t("adminPuntosAcopio.subtitle")}
           </p>
         </div>
-        <Button variant="primary" onClick={() => {
+        <Button
+          variant="primary"
+          onClick={() => {
             setErrorMsg(null);
             setCreando(true);
-          }}>
+          }}
+        >
           <Plus className="icon-md shrink-0" />
           {t("adminPuntosAcopio.newPoint")}
         </Button>
@@ -327,7 +376,9 @@ export function AdminPuntosAcopioPage() {
             </div>
             <select
               value={filtroLocalidad}
-              onChange={(e) => cambiarLocalidad(e.target.value === "" ? "" : Number(e.target.value))}
+              onChange={(e) =>
+                cambiarLocalidad(e.target.value === "" ? "" : Number(e.target.value))
+              }
               aria-label={t("adminPuntosAcopio.fields.locality")}
               className="focus-ring cursor-pointer rounded-lg border border-edge bg-white px-3 py-2.5 text-sm text-gray-700 dark:border-night-edge dark:bg-night-field dark:text-gray-200"
             >
@@ -361,17 +412,24 @@ export function AdminPuntosAcopioPage() {
           <p className="px-1 text-sm text-gray-600 dark:text-gray-300">
             {t("adminPuntosAcopio.summary.pointsIn", {
               puntos: t("adminPuntosAcopio.summary.points", { count: totalPuntos }),
-              localidades: t("adminPuntosAcopio.summary.localities", { count: resumen?.localidades.length ?? 0 }),
+              localidades: t("adminPuntosAcopio.summary.localities", {
+                count: resumen?.localidades.length ?? 0,
+              }),
             })}
-            {totalDeBaja > 0 && ` · ${t("adminPuntosAcopio.summary.inactive", { count: totalDeBaja })}`}
+            {totalDeBaja > 0 &&
+              ` · ${t("adminPuntosAcopio.summary.inactive", { count: totalDeBaja })}`}
           </p>
         </>
       )}
 
-      {errorAccion && <Alert type="error" message={errorAccion} onClose={() => setErrorAccion(null)} />}
+      {errorAccion && (
+        <Alert type="error" message={errorAccion} onClose={() => setErrorAccion(null)} />
+      )}
       {/* ¿Qué? La silueta solo se ve mientras no hay filas que mostrar; al cambiar de página o de filtro quedan
           las de antes hasta que llegan las nuevas, para que la tabla no parpadee con cada tecla. */}
-      {cargando && puntos.length === 0 && <Esqueleto mensaje={t("common.loading")} variante="filas" cantidad={10} enTarjeta />}
+      {cargando && puntos.length === 0 && (
+        <Esqueleto mensaje={t("common.loading")} variante="filas" cantidad={10} enTarjeta />
+      )}
       {!cargando && cargaError && <Alert type="error" message={t("adminPuntosAcopio.loadError")} />}
 
       {/* ¿Qué? "Todavía no hay puntos" solo si de verdad no hay ninguno (el resumen lo dice); si hay pero el
@@ -390,7 +448,9 @@ export function AdminPuntosAcopioPage() {
           abiertoId={abiertoId}
           onAlternar={alternarFila}
           renderMenu={menuDe}
-          renderExtra={(p) => <ComentariosPunto idPunto={p.id_punto_acopio} version={versionComentarios} />}
+          renderExtra={(p) => (
+            <ComentariosPunto idPunto={p.id_punto_acopio} version={versionComentarios} />
+          )}
           ocupadoId={reactivandoId}
           pie={
             <Paginacion
@@ -415,9 +475,16 @@ export function AdminPuntosAcopioPage() {
       )}
 
       {creando && (
-        <Modal onClose={cerrarCrear} wide closeOnBackdrop={false} aria-label={t("adminPuntosAcopio.newPoint")}>
+        <Modal
+          onClose={cerrarCrear}
+          wide
+          closeOnBackdrop={false}
+          aria-label={t("adminPuntosAcopio.newPoint")}
+        >
           <div className="space-y-4 p-6 sm:p-8">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t("adminPuntosAcopio.newPoint")}</h2>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              {t("adminPuntosAcopio.newPoint")}
+            </h2>
             <PuntoAcopioForm
               inicial={FORM_VACIO}
               localidades={localidades}
@@ -433,9 +500,16 @@ export function AdminPuntosAcopioPage() {
       )}
 
       {editando && (
-        <Modal onClose={cerrarEditar} wide closeOnBackdrop={false} aria-label={t("adminPuntosAcopio.modal.editTitle")}>
+        <Modal
+          onClose={cerrarEditar}
+          wide
+          closeOnBackdrop={false}
+          aria-label={t("adminPuntosAcopio.modal.editTitle")}
+        >
           <div className="space-y-4 p-6 sm:p-8">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t("adminPuntosAcopio.modal.editTitle")}</h2>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              {t("adminPuntosAcopio.modal.editTitle")}
+            </h2>
             <PuntoAcopioForm
               // ¿Qué? La key reinicia el formulario al editar otro punto.
               key={editando.id_punto_acopio}

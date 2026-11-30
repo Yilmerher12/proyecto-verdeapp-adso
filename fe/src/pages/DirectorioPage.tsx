@@ -2,7 +2,17 @@ import { ANCHO_PAGINA } from "@/config/anchoPagina";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/useAuth";
-import { Phone, Map as MapIcon, HardHat, Warehouse, MessageCircle, Info, Search, X, TriangleAlert } from "lucide-react";
+import {
+  Phone,
+  Map as MapIcon,
+  HardHat,
+  Warehouse,
+  MessageCircle,
+  Info,
+  Search,
+  X,
+  TriangleAlert,
+} from "lucide-react";
 import { useAvisoCerradoEnSesion } from "@/hooks/useAvisoCerradoEnSesion";
 import axios from "axios";
 import { API_BASE_URL } from "@/api/axios";
@@ -117,7 +127,6 @@ export function DirectorioPage({ soloAcopio = false }: DirectorioPageProps) {
       })
       .catch(() => {})
       .finally(() => setLocalidadCargada(true));
-     
   }, [user]);
 
   // 2a. Espera a que se deje de escribir antes de pedir la búsqueda al servidor. busquedaPedidaRef evita
@@ -184,7 +193,10 @@ export function DirectorioPage({ soloAcopio = false }: DirectorioPageProps) {
       offset,
     };
     axios
-      .get<{ items: PuntoAcopio[]; total: number }>(`${API_BASE_URL}/api/v1/directorio/puntos-acopio`, { params })
+      .get<{ items: PuntoAcopio[]; total: number }>(
+        `${API_BASE_URL}/api/v1/directorio/puntos-acopio`,
+        { params },
+      )
       .then((res) => {
         if (cancelado) return;
         setPuntos(res.data.items);
@@ -218,90 +230,96 @@ export function DirectorioPage({ soloAcopio = false }: DirectorioPageProps) {
           {soloAcopio ? t("appShell.nav.puntosAcopio") : t("appShell.nav.directorioGeneral")}
         </h1>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          {soloAcopio
-            ? t("directorio.subtitleAcopio")
-            : t("directorio.subtitleGeneral")}
+          {soloAcopio ? t("directorio.subtitleAcopio") : t("directorio.subtitleGeneral")}
         </p>
 
-      {/* Controles: tabs + filtro localidad */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        {!soloAcopio && (
-          // ¿Qué? En celular (375 px) las dos pestañas se reparten el ancho de la tarjeta en partes iguales (el
-          //       texto largo baja a una segunda línea); desde `sm` van juntas, cada una del tamaño de su texto.
-          // ¿Para qué? Con `whitespace-nowrap` las dos medían 326 px y se salían 22 px de la tarjeta de 278 px.
-          <div className="grid w-full grid-cols-2 rounded-xl border border-gray-200 bg-white p-1 dark:border-night-line dark:bg-night-panel sm:flex sm:w-auto sm:shrink-0">
-            {(
-              [
-                { id: "recicladores" as TabId, label: t("directorio.tabs.recyclers"), icon: <HardHat className="icon-md shrink-0" /> },
-                { id: "puntos" as TabId, label: t("appShell.nav.puntosAcopio"), icon: <Warehouse className="icon-md shrink-0" /> },
-              ] as const
-            ).map(({ id, label, icon }) => (
-              <button
-                key={id}
-                onClick={() => {
-                  setTab(id);
-                  setPuntoAbiertoId(null);
-                }}
-                className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-center text-sm font-medium leading-tight transition-colors sm:whitespace-nowrap sm:px-4 ${
-                  tab === id
-                    ? "bg-accent-700 text-white shadow-sm dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200"
-                    : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
-                }`}
-              >
-                {icon}
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
+        {/* Controles: tabs + filtro localidad */}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          {!soloAcopio && (
+            // ¿Qué? En celular (375 px) las dos pestañas se reparten el ancho de la tarjeta en partes iguales (el
+            //       texto largo baja a una segunda línea); desde `sm` van juntas, cada una del tamaño de su texto.
+            // ¿Para qué? Con `whitespace-nowrap` las dos medían 326 px y se salían 22 px de la tarjeta de 278 px.
+            <div className="grid w-full grid-cols-2 rounded-xl border border-gray-200 bg-white p-1 dark:border-night-line dark:bg-night-panel sm:flex sm:w-auto sm:shrink-0">
+              {(
+                [
+                  {
+                    id: "recicladores" as TabId,
+                    label: t("directorio.tabs.recyclers"),
+                    icon: <HardHat className="icon-md shrink-0" />,
+                  },
+                  {
+                    id: "puntos" as TabId,
+                    label: t("appShell.nav.puntosAcopio"),
+                    icon: <Warehouse className="icon-md shrink-0" />,
+                  },
+                ] as const
+              ).map(({ id, label, icon }) => (
+                <button
+                  key={id}
+                  onClick={() => {
+                    setTab(id);
+                    setPuntoAbiertoId(null);
+                  }}
+                  className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-center text-sm font-medium leading-tight transition-colors sm:whitespace-nowrap sm:px-4 ${
+                    tab === id
+                      ? "bg-accent-700 text-white shadow-sm dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200"
+                      : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
+                  }`}
+                >
+                  {icon}
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
 
-        {/* ¿Qué? La pestaña Recicladores no deja elegir localidad — queda
+          {/* ¿Qué? La pestaña Recicladores no deja elegir localidad — queda
             fija a la del residente (HU-006/CA-006.6), así que en vez de un
             <select> (que sugeriría que sí se puede cambiar) se muestra un
             indicador fijo. Puntos de Acopio sigue con el filtro libre. */}
-        {tab === "recicladores" && !soloAcopio ? (
-          <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 dark:border-night-line dark:bg-night-panel dark:text-gray-200">
-            <MapIcon className="icon-md shrink-0 text-accent-600" />
-            {localidadPropiaNombre
-              ? t("directorio.ownLocality", { localidad: localidadPropiaNombre })
-              : t("directorio.ownLocalityUnknown")}
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-[12.5rem]">
-              <Search className="icon-md pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
-              <input
-                type="search"
-                value={busquedaEscrita}
-                onChange={(e) => setBusquedaEscrita(e.target.value)}
-                aria-label={t("directorio.searchPoints")}
-                placeholder={t("directorio.searchPoints")}
-                className="focus-ring w-full rounded-lg border border-edge bg-white py-2 pl-9 pr-3 text-sm text-gray-900 dark:border-night-edge dark:bg-night-panel dark:text-white"
-              />
-            </div>
-            <div className="flex items-center gap-2">
+          {tab === "recicladores" && !soloAcopio ? (
+            <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 dark:border-night-line dark:bg-night-panel dark:text-gray-200">
               <MapIcon className="icon-md shrink-0 text-accent-600" />
-              <select
-                value={localidadPuntosId}
-                aria-label={t("adminPuntosAcopio.fields.locality")}
-                onChange={(e) => {
-                  setLocalidadPuntosId(e.target.value === "" ? "" : Number(e.target.value));
-                  setPuntoAbiertoId(null);
-                  reiniciar();
-                }}
-                className="focus-ring min-w-0 max-w-full cursor-pointer rounded-lg border border-edge bg-white px-3 py-2 text-sm text-gray-700 dark:border-night-edge dark:bg-night-panel dark:text-gray-200"
-              >
-                <option value="">{t("directorio.allLocalities")}</option>
-                {localidades.map((l) => (
-                  <option key={l.id_localidad} value={l.id_localidad}>
-                    {l.nombre_localidad}
-                  </option>
-                ))}
-              </select>
+              {localidadPropiaNombre
+                ? t("directorio.ownLocality", { localidad: localidadPropiaNombre })
+                : t("directorio.ownLocalityUnknown")}
             </div>
-          </div>
-        )}
-      </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative min-w-[12.5rem]">
+                <Search className="icon-md pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
+                <input
+                  type="search"
+                  value={busquedaEscrita}
+                  onChange={(e) => setBusquedaEscrita(e.target.value)}
+                  aria-label={t("directorio.searchPoints")}
+                  placeholder={t("directorio.searchPoints")}
+                  className="focus-ring w-full rounded-lg border border-edge bg-white py-2 pl-9 pr-3 text-sm text-gray-900 dark:border-night-edge dark:bg-night-panel dark:text-white"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <MapIcon className="icon-md shrink-0 text-accent-600" />
+                <select
+                  value={localidadPuntosId}
+                  aria-label={t("adminPuntosAcopio.fields.locality")}
+                  onChange={(e) => {
+                    setLocalidadPuntosId(e.target.value === "" ? "" : Number(e.target.value));
+                    setPuntoAbiertoId(null);
+                    reiniciar();
+                  }}
+                  className="focus-ring min-w-0 max-w-full cursor-pointer rounded-lg border border-edge bg-white px-3 py-2 text-sm text-gray-700 dark:border-night-edge dark:bg-night-panel dark:text-gray-200"
+                >
+                  <option value="">{t("directorio.allLocalities")}</option>
+                  {localidades.map((l) => (
+                    <option key={l.id_localidad} value={l.id_localidad}>
+                      {l.nombre_localidad}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Contenido */}
@@ -335,7 +353,12 @@ export function DirectorioPage({ soloAcopio = false }: DirectorioPageProps) {
           ) : (
             <ul className="divide-y divide-gray-200 dark:divide-night-line">
               {recicladores.map((r) => (
-                <FilaReciclador key={r.id_reciclador} reciclador={r} waLink={waLink} callLink={callLink} />
+                <FilaReciclador
+                  key={r.id_reciclador}
+                  reciclador={r}
+                  waLink={waLink}
+                  callLink={callLink}
+                />
               ))}
             </ul>
           )}
@@ -406,7 +429,11 @@ function FranjaEca({ soloAcopio }: { soloAcopio: boolean }) {
         enFranja
         id="directorio-eca"
         titulo={t("directorio.infoPuntos.titulo")}
-        descripcion={t(soloAcopio ? "directorio.infoPuntos.descripcionReciclador" : "directorio.infoPuntos.descripcionResidente")}
+        descripcion={t(
+          soloAcopio
+            ? "directorio.infoPuntos.descripcionReciclador"
+            : "directorio.infoPuntos.descripcionResidente",
+        )}
       />
       <p className="flex items-start gap-2 border-t border-amber-200 bg-amber-50 px-5 py-2 text-xs text-amber-800 dark:border-amber-300/30 dark:bg-amber-400/10 dark:text-amber-200">
         <TriangleAlert className="icon-sm mt-0.5 shrink-0" aria-hidden="true" />
@@ -448,7 +475,11 @@ function InfoBanner({
 
   if (cerrado) {
     const enlace = (
-      <button type="button" onClick={reabrir} className="link-text inline-flex cursor-pointer items-center gap-1.5 text-sm">
+      <button
+        type="button"
+        onClick={reabrir}
+        className="link-text inline-flex cursor-pointer items-center gap-1.5 text-sm"
+      >
         <Info className="icon-sm" aria-hidden="true" />
         {titulo}
       </button>
@@ -469,8 +500,12 @@ function InfoBanner({
         <div className="min-w-0 flex-1 space-y-1.5 text-sm">
           <p className="font-semibold text-accent-900 dark:text-accent-200">{titulo}</p>
           <p className="text-accent-800/90 dark:text-accent-300/90">{descripcion}</p>
-          {paraQueSirve && <p className="text-accent-800/90 dark:text-accent-300/90">{paraQueSirve}</p>}
-          {fuenteTexto && <p className="text-xs text-accent-800 dark:text-accent-300">{fuenteTexto}</p>}
+          {paraQueSirve && (
+            <p className="text-accent-800/90 dark:text-accent-300/90">{paraQueSirve}</p>
+          )}
+          {fuenteTexto && (
+            <p className="text-xs text-accent-800 dark:text-accent-300">{fuenteTexto}</p>
+          )}
         </div>
         <button
           type="button"
@@ -510,8 +545,12 @@ function FilaReciclador({
           <HardHat className="icon-lg text-teal-700 dark:text-teal-300" aria-hidden="true" />
         </div>
         <div className="min-w-0">
-          <p className="break-words text-sm font-semibold text-gray-900 dark:text-white">{nombre}</p>
-          {r.asociacion && <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{r.asociacion}</p>}
+          <p className="break-words text-sm font-semibold text-gray-900 dark:text-white">
+            {nombre}
+          </p>
+          {r.asociacion && (
+            <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{r.asociacion}</p>
+          )}
         </div>
       </div>
 

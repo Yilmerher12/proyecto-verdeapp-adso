@@ -1,4 +1,3 @@
- 
 import { ANCHO_PAGINA } from "@/config/anchoPagina";
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -26,7 +25,10 @@ import { RoleId } from "@/types/auth";
 import { NotificationFeed } from "@/components/dashboard/NotificationFeed";
 import { rutaDeNotificacion, type NotificacionItem } from "@/lib/notificaciones";
 import { HistorialAuditorias } from "@/components/dashboard/HistorialAuditorias";
-import { notificarNotificacionesActualizadas, onCambioDesdeCampanita } from "@/lib/notificationEvents";
+import {
+  notificarNotificacionesActualizadas,
+  onCambioDesdeCampanita,
+} from "@/lib/notificationEvents";
 import { Alert } from "@/components/ui/Alert";
 import { Esqueleto } from "@/components/ui/Esqueleto";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -78,9 +80,13 @@ interface EstadoRecicladorConjunto {
 // ¿Impacto? Espeja EXACTAMENTE las mismas reglas que ya aplica
 //           be/app/routers/notificaciones.py — si el backend cambia
 //           estas reglas, hay que actualizar esta función también.
-type ClaveBloqueo = "yaPresente" | "avisoLlegadaReciente" | "debesLlegarPrimero" | "yaEstaLleno" | "yaEstaLibre";
+type ClaveBloqueo =
+  "yaPresente" | "avisoLlegadaReciente" | "debesLlegarPrimero" | "yaEstaLleno" | "yaEstaLibre";
 
-function claveBloqueo(tipo: string | null, estado: EstadoRecicladorConjunto | undefined): ClaveBloqueo | null {
+function claveBloqueo(
+  tipo: string | null,
+  estado: EstadoRecicladorConjunto | undefined,
+): ClaveBloqueo | null {
   if (!tipo || !estado) return null;
 
   if (tipo === "LLEGADA_RECICLADOR") {
@@ -100,7 +106,7 @@ function claveBloqueo(tipo: string | null, estado: EstadoRecicladorConjunto | un
 function motivoBloqueo(
   tipo: string | null,
   estado: EstadoRecicladorConjunto | undefined,
-  t: (key: string) => string
+  t: (key: string) => string,
 ): string | null {
   const clave = claveBloqueo(tipo, estado);
   return clave ? t(`dashboards.reciclador.modal.${clave}`) : null;
@@ -111,8 +117,10 @@ function motivoBloqueo(
 //       color, para cuando el botón no se puede usar ahora (así no se ve gris ni "roto").
 // ¿Para qué? Antes eran 4 colores y dos eran casi el mismo verde: el color no distinguía nada.
 // ¿Impacto? El ícono y el texto siempre acompañan al color: el significado no depende solo de él.
-const VERDE = "bg-accent-700 hover:bg-accent-600 text-white dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200";
-const VERDE_APAGADO = "border-accent-200 bg-accent-50 text-accent-800 dark:border-accent-300/30 dark:bg-accent-300/10 dark:text-accent-300";
+const VERDE =
+  "bg-accent-700 hover:bg-accent-600 text-white dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200";
+const VERDE_APAGADO =
+  "border-accent-200 bg-accent-50 text-accent-800 dark:border-accent-300/30 dark:bg-accent-300/10 dark:text-accent-300";
 
 const ACCIONES_META = [
   { tipo: "LLEGADA_RECICLADOR", key: "llegada", icon: Truck, color: VERDE, apagado: VERDE_APAGADO },
@@ -120,16 +128,26 @@ const ACCIONES_META = [
     tipo: "SHUT_LLENO",
     key: "shutLleno",
     icon: TriangleAlert,
-    color: "bg-amber-700 hover:bg-amber-600 text-white dark:bg-amber-300 dark:text-amber-950 dark:hover:bg-amber-200",
-    apagado: "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-300/30 dark:bg-amber-400/10 dark:text-amber-200",
+    color:
+      "bg-amber-700 hover:bg-amber-600 text-white dark:bg-amber-300 dark:text-amber-950 dark:hover:bg-amber-200",
+    apagado:
+      "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-300/30 dark:bg-amber-400/10 dark:text-amber-200",
   },
-  { tipo: "SHUT_LIBRE", key: "shutLibre", icon: PackageCheck, color: VERDE, apagado: VERDE_APAGADO },
+  {
+    tipo: "SHUT_LIBRE",
+    key: "shutLibre",
+    icon: PackageCheck,
+    color: VERDE,
+    apagado: VERDE_APAGADO,
+  },
   {
     tipo: "FINALIZACION_RECICLADOR",
     key: "finalizacion",
     icon: DoorOpen,
-    color: "bg-gray-800 hover:bg-gray-700 text-white dark:border-night-edge dark:bg-night-field dark:hover:bg-night-hover",
-    apagado: "border-gray-200 bg-gray-100 text-gray-600 dark:border-night-line dark:bg-night-inset dark:text-gray-400",
+    color:
+      "bg-gray-800 hover:bg-gray-700 text-white dark:border-night-edge dark:bg-night-field dark:hover:bg-night-hover",
+    apagado:
+      "border-gray-200 bg-gray-100 text-gray-600 dark:border-night-line dark:bg-night-inset dark:text-gray-400",
   },
 ] as const;
 
@@ -137,7 +155,8 @@ export function RecicladorDashboard() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const fullName = `${user?.first_name || ""} ${user?.last_name || ""}`.trim() || t("roles.reciclador");
+  const fullName =
+    `${user?.first_name || ""} ${user?.last_name || ""}`.trim() || t("roles.reciclador");
   const { Icon: RolIcon } = ROLE_THEME[RoleId.RECICLADOR];
 
   const ACCIONES = ACCIONES_META.map(({ tipo, key, icon, color, apagado }) => ({
@@ -203,7 +222,11 @@ export function RecicladorDashboard() {
         if (resConj.status === "fulfilled") setConjuntosAutorizados(resConj.value.data);
         if (resNotifs.status === "fulfilled") setNotificaciones(resNotifs.value.data);
         if (ultimas.status === "fulfilled") {
-          setUltimasAuditorias(Object.fromEntries(ultimas.value.map((u) => [u.id_conjunto_residencial, u.ultima_auditoria])));
+          setUltimasAuditorias(
+            Object.fromEntries(
+              ultimas.value.map((u) => [u.id_conjunto_residencial, u.ultima_auditoria]),
+            ),
+          );
         }
         if (resEstado.status === "fulfilled") setEstadoReciclador(resEstado.value.data);
         // ¿Qué? Antes un .catch(() => {}) vacío no dejaba ningún rastro de que
@@ -212,7 +235,7 @@ export function RecicladorDashboard() {
         //           corre cada 20s (polling), el aviso desaparece solo en
         //           cuanto una siguiente carga sí funcione.
         setErrorCarga(
-          [resInv, resConj, resNotifs, ultimas, resEstado].some((r) => r.status === "rejected")
+          [resInv, resConj, resNotifs, ultimas, resEstado].some((r) => r.status === "rejected"),
         );
       })
       .finally(() => setCargando(false));
@@ -226,10 +249,9 @@ export function RecicladorDashboard() {
     setProcesandoId(id);
     setErrorAccion(false);
     try {
-      await axios.post(
-        `${API_BASE_URL}/api/v1/reciclador-conjunto/invitaciones/${id}/responder`,
-        { aceptar }
-      );
+      await axios.post(`${API_BASE_URL}/api/v1/reciclador-conjunto/invitaciones/${id}/responder`, {
+        aceptar,
+      });
       cargarDatos();
     } catch {
       // ¿Qué? Antes, si esto fallaba, el botón simplemente dejaba de girar
@@ -365,15 +387,18 @@ export function RecicladorDashboard() {
   // ¿Para qué? El panel muestra un conjunto a la vez. Las generales del sistema no llevan
   //           conjunto y se siguen viendo siempre.
   const notificacionesDelConjunto = idConjuntoActivo
-    ? notificaciones.filter((n) => !n.id_conjunto_residencial || n.id_conjunto_residencial === idConjuntoActivo)
+    ? notificaciones.filter(
+        (n) => !n.id_conjunto_residencial || n.id_conjunto_residencial === idConjuntoActivo,
+      )
     : notificaciones;
 
   // ¿Qué? El historial pide solo las auditorías del conjunto activo.
   // ¿Impacto? useCallback: HistorialAuditorias vuelve a pedir cada vez que cambia `cargar`, así
   //           que debe cambiar únicamente al cambiar de conjunto, no en cada render.
   const cargarHistorial = useCallback(
-    (limit: number, offset: number) => listarMisAuditorias(limit, offset, idConjuntoActivo ?? undefined),
-    [idConjuntoActivo]
+    (limit: number, offset: number) =>
+      listarMisAuditorias(limit, offset, idConjuntoActivo ?? undefined),
+    [idConjuntoActivo],
   );
 
   const alEnviarAuditoria = () => {
@@ -396,17 +421,26 @@ export function RecicladorDashboard() {
           <RolIcon className="icon-lg text-accent-700 dark:text-accent-300" />
         </div>
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t("dashboards.reciclador.title")}</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {t("dashboards.reciclador.title")}
+          </h1>
           <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
             {t("dashboards.common.welcomePrefix")}{" "}
-            <span className="font-semibold uppercase text-gray-800 dark:text-gray-200">{fullName}</span>.
+            <span className="font-semibold uppercase text-gray-800 dark:text-gray-200">
+              {fullName}
+            </span>
+            .
           </p>
         </div>
       </div>
 
       {!cargando && errorCarga && <Alert type="error" message={t("common.loadError")} />}
       {errorAccion && (
-        <Alert type="error" message={t("common.actionError")} onClose={() => setErrorAccion(false)} />
+        <Alert
+          type="error"
+          message={t("common.actionError")}
+          onClose={() => setErrorAccion(false)}
+        />
       )}
 
       {/* Invitaciones pendientes.
@@ -420,7 +454,9 @@ export function RecicladorDashboard() {
         <div className="bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line p-6 shadow-sm">
           <div className="mb-4 flex items-center gap-2">
             <Mail className="icon-md text-amber-600" />
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t("dashboards.reciclador.invitations.title")}</h2>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              {t("dashboards.reciclador.invitations.title")}
+            </h2>
             <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-700 dark:bg-amber-400/15 dark:text-amber-200">
               {invitaciones.length}
             </span>
@@ -432,16 +468,34 @@ export function RecicladorDashboard() {
                 className="flex flex-col gap-3 rounded-xl border border-amber-100 bg-amber-50/50 p-4 dark:border-amber-300/30 dark:bg-amber-400/10 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
-                  <p className="font-semibold text-gray-900 dark:text-white text-sm">{inv.nombre_conjunto}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{inv.direccion_conjunto}</p>
-                  <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{t("dashboards.reciclador.invitations.invitedBy", { nombre: inv.invitado_por_nombre })}</p>
+                  <p className="font-semibold text-gray-900 dark:text-white text-sm">
+                    {inv.nombre_conjunto}
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    {inv.direccion_conjunto}
+                  </p>
+                  <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                    {t("dashboards.reciclador.invitations.invitedBy", {
+                      nombre: inv.invitado_por_nombre,
+                    })}
+                  </p>
                 </div>
                 <div className="flex shrink-0 gap-2">
-                  <Button variant="primary" size="sm" onClick={() => responderInvitacion(inv.id, true)} disabled={procesandoId === inv.id}>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => responderInvitacion(inv.id, true)}
+                    disabled={procesandoId === inv.id}
+                  >
                     <BadgeCheck className="icon-sm icon-draw" />
                     {t("dashboards.reciclador.invitations.accept")}
                   </Button>
-                  <Button variant="dangerOutline" size="sm" onClick={() => responderInvitacion(inv.id, false)} disabled={procesandoId === inv.id}>
+                  <Button
+                    variant="dangerOutline"
+                    size="sm"
+                    onClick={() => responderInvitacion(inv.id, false)}
+                    disabled={procesandoId === inv.id}
+                  >
                     <OctagonX className="icon-sm icon-draw" />
                     {t("dashboards.reciclador.invitations.reject")}
                   </Button>
@@ -476,7 +530,12 @@ export function RecicladorDashboard() {
           >
             <div className="mb-4 flex items-center gap-2">
               <Building className="icon-md text-accent-600" />
-              <h2 id="reciclador-conjuntos-titulo" className="text-lg font-bold text-gray-900 dark:text-white">{t("dashboards.reciclador.myConjuntos.title")}</h2>
+              <h2
+                id="reciclador-conjuntos-titulo"
+                className="text-lg font-bold text-gray-900 dark:text-white"
+              >
+                {t("dashboards.reciclador.myConjuntos.title")}
+              </h2>
             </div>
             {cargando ? (
               <Esqueleto mensaje={t("common.loading")} variante="bloque" />
@@ -484,7 +543,11 @@ export function RecicladorDashboard() {
               <EmptyState icon={Building} message={t("dashboards.reciclador.myConjuntos.empty")} />
             ) : (
               <>
-                <div role="group" aria-label={t("dashboards.reciclador.myConjuntos.selectorLabel")} className="flex flex-wrap gap-2">
+                <div
+                  role="group"
+                  aria-label={t("dashboards.reciclador.myConjuntos.selectorLabel")}
+                  className="flex flex-wrap gap-2"
+                >
                   {conjuntosAutorizados.map((c) => {
                     const activo = c.id_conjunto_residencial === idConjuntoActivo;
                     return (
@@ -502,7 +565,10 @@ export function RecicladorDashboard() {
                         {c.nombre_conjunto}
                         {necesitaAuditoria(c.id_conjunto_residencial) && (
                           <>
-                            <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+                            <span
+                              aria-hidden="true"
+                              className="h-2 w-2 shrink-0 rounded-full bg-amber-500"
+                            />
                             <span className="sr-only">{`, ${t("dashboards.reciclador.myConjuntos.necesitaAuditoria")}`}</span>
                           </>
                         )}
@@ -531,7 +597,11 @@ export function RecicladorDashboard() {
                           }`}
                         >
                           <Truck className="icon-sm" />
-                          {t(estadoActivo.presente ? "dashboards.reciclador.estado.presente" : "dashboards.reciclador.estado.ausente")}
+                          {t(
+                            estadoActivo.presente
+                              ? "dashboards.reciclador.estado.presente"
+                              : "dashboards.reciclador.estado.ausente",
+                          )}
                         </span>
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${
@@ -540,8 +610,16 @@ export function RecicladorDashboard() {
                               : "bg-gray-200 text-gray-700 dark:bg-night-hover dark:text-gray-300"
                           }`}
                         >
-                          {estadoActivo.shut_lleno ? <TriangleAlert className="icon-sm" /> : <PackageCheck className="icon-sm" />}
-                          {t(estadoActivo.shut_lleno ? "dashboards.reciclador.estado.shutLleno" : "dashboards.reciclador.estado.shutLibre")}
+                          {estadoActivo.shut_lleno ? (
+                            <TriangleAlert className="icon-sm" />
+                          ) : (
+                            <PackageCheck className="icon-sm" />
+                          )}
+                          {t(
+                            estadoActivo.shut_lleno
+                              ? "dashboards.reciclador.estado.shutLleno"
+                              : "dashboards.reciclador.estado.shutLibre",
+                          )}
                         </span>
                       </div>
                     )}
@@ -572,12 +650,17 @@ export function RecicladorDashboard() {
             >
               <div className="flex items-center gap-2">
                 <ClipboardList className="icon-md text-teal-700 dark:text-teal-300" />
-                <h2 id="reciclador-auditoria-titulo" className="text-lg font-bold text-gray-900 dark:text-white">
+                <h2
+                  id="reciclador-auditoria-titulo"
+                  className="text-lg font-bold text-gray-900 dark:text-white"
+                >
                   {t("dashboards.reciclador.auditoria.bannerTitle")}
                 </h2>
               </div>
               <p className="mt-2 text-sm text-gray-700 dark:text-gray-300">
-                {t("dashboards.reciclador.auditoria.bannerSubtitle", { conjunto: conjuntoActivo.nombre_conjunto })}
+                {t("dashboards.reciclador.auditoria.bannerSubtitle", {
+                  conjunto: conjuntoActivo.nombre_conjunto,
+                })}
               </p>
               <button
                 onClick={() => setConjuntoParaAuditar(conjuntoActivo.id_conjunto_residencial)}
@@ -594,7 +677,10 @@ export function RecicladorDashboard() {
             >
               <div className="flex items-center gap-2">
                 <CircleCheck className="icon-md text-accent-600 dark:text-accent-400" />
-                <h2 id="reciclador-auditoria-al-dia-titulo" className="text-lg font-bold text-gray-900 dark:text-white">
+                <h2
+                  id="reciclador-auditoria-al-dia-titulo"
+                  className="text-lg font-bold text-gray-900 dark:text-white"
+                >
                   {t("dashboards.reciclador.auditoria.alDiaTitle")}
                 </h2>
               </div>
@@ -621,10 +707,17 @@ export function RecicladorDashboard() {
             aria-labelledby="reciclador-avisos-titulo"
             className="@container bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line p-6 shadow-sm"
           >
-            <h2 id="reciclador-avisos-titulo" className="mb-1 text-lg font-bold text-gray-900 dark:text-white">{t("dashboards.reciclador.sendSection.title")}</h2>
+            <h2
+              id="reciclador-avisos-titulo"
+              className="mb-1 text-lg font-bold text-gray-900 dark:text-white"
+            >
+              {t("dashboards.reciclador.sendSection.title")}
+            </h2>
             <p className="mb-4 text-xs text-gray-500 dark:text-gray-400">
               {conjuntoActivo
-                ? t("dashboards.reciclador.sendSection.subtitleConjunto", { conjunto: conjuntoActivo.nombre_conjunto })
+                ? t("dashboards.reciclador.sendSection.subtitleConjunto", {
+                    conjunto: conjuntoActivo.nombre_conjunto,
+                  })
                 : t("dashboards.reciclador.sendSection.subtitle")}
             </p>
             {/* ¿Qué? Sin conjuntos autorizados los 4 botones se muestran apagados, con un
@@ -659,9 +752,17 @@ export function RecicladorDashboard() {
                     }}
                     aria-disabled={apagado}
                     aria-label={label}
-                    aria-describedby={razon ? `notif-razon-${tipo}` : sinConjuntos ? "reciclador-sin-conjuntos" : undefined}
+                    aria-describedby={
+                      razon
+                        ? `notif-razon-${tipo}`
+                        : sinConjuntos
+                          ? "reciclador-sin-conjuntos"
+                          : undefined
+                    }
                     className={`flex min-h-14 flex-col items-start justify-center gap-0.5 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors ${
-                      apagado ? `${estiloApagado} cursor-not-allowed` : `${color} cursor-pointer border-transparent`
+                      apagado
+                        ? `${estiloApagado} cursor-not-allowed`
+                        : `${color} cursor-pointer border-transparent`
                     }`}
                   >
                     <span className="flex items-center gap-2">
@@ -698,7 +799,11 @@ export function RecicladorDashboard() {
             <NotificationFeed
               title={t("dashboards.reciclador.notifications.title")}
               notifications={notificacionesDelConjunto}
-              emptyMessage={t(sinConjuntos ? "dashboards.reciclador.notifications.emptyWithoutConjuntos" : "dashboards.reciclador.notifications.empty")}
+              emptyMessage={t(
+                sinConjuntos
+                  ? "dashboards.reciclador.notifications.emptyWithoutConjuntos"
+                  : "dashboards.reciclador.notifications.empty",
+              )}
               accentBg="bg-amber-700"
               accentHighlight="bg-amber-50/60 hover:bg-amber-50 dark:bg-amber-400/10 dark:hover:bg-amber-400/15"
               onMarkRead={marcarLeida}
