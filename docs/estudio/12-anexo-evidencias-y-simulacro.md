@@ -36,9 +36,9 @@ Los 14 criterios son los de la lista que dieron los profesores. La lista de cheq
 | 9 | Reporte de ejecución y defectos con severidad y estado | **Cumple** | `docs/pruebas/reporte-ejecucion-y-defectos.md` (36 defectos cerrados, 0 abiertos) | La escala de severidad y el ciclo de un defecto (D-35 y D-36) |
 | 10 | Frontend (pantallas, enrutamiento, navegación, colores, UX, UI) | **Cumple** | Documentos 7 y 9, `docs/requisitos/restricciones.md`, `auditoria-rnf-003-*.md` | El menú por rol, las guardas, la paleta, WCAG AA y que se auditó el contraste |
 | 11 | README con sección de pruebas; API del 4.º backend documentada | **Parcial** | `README.md` (sección «Pruebas y cobertura»), `docs/api.md` (104 endpoints) y el documento 11 | **Límites:** dos instrucciones del README no coinciden con el código (clave secreta y `DATABASE_URL`, ver el documento 11), y hay que aclarar con los profesores a qué backend se refiere «4.º» |
-| 12 | Manejo del repositorio con ramas y commits | **Cumple** | `docs/gestion-proyecto/uso-de-git.md`, el modelo de ramas del README y el documento 4 | El camino `rama → develop → stg → main`, Conventional Commits y las cifras reales. **Límites:** sin etiquetas de versión y con protecciones de rama parciales |
+| 12 | Manejo del repositorio con ramas y commits | **Cumple** | `docs/gestion-proyecto/uso-de-git.md`, el modelo de ramas del README y el documento 4 | El camino `rama → develop → stg → main`, Conventional Commits y las cifras reales. **Límites:** sin etiquetas de versión; el CI en verde es obligatorio en las tres ramas, pero solo `stg` exige aprobación |
 | 13 | Feedback del equipo, trabajo dividido y asignación de tareas | **Cumple** | `retrospectiva-equipo.md`, `informes-scrum/` y el documento 4 | El reparto **desigual** dicho con honestidad, sus causas y los cuatro acuerdos de mejora |
-| 14 | Reflexión comparativa de los 4 backends; deuda técnica priorizada | **Parcial** | `docs/gestion-proyecto/deuda-tecnica.md` (12 puntos) y el documento 5 | La deuda técnica está documentada y priorizada. **Pendiente:** la reflexión comparativa, hasta aclarar con los profesores a qué backends se refieren (documento 5, sección 8) |
+| 14 | Reflexión comparativa de los 4 backends; deuda técnica priorizada | **Parcial** | `docs/gestion-proyecto/deuda-tecnica.md` (10 puntos) y el documento 5 | La deuda técnica está documentada y priorizada. **Pendiente:** la reflexión comparativa, hasta aclarar con los profesores a qué backends se refieren (documento 5, sección 8) |
 
 ### 1.1 Otros ítems de la lista de chequeo del trimestre 6
 
@@ -87,7 +87,7 @@ El aviso llega a los recicladores autorizados y a los administradores del conjun
 Porque no hay forma de saber qué apartamento entregó qué bolsa. Calificar a una persona sin pruebas sería injusto; calificar al conjunto con fotos sí se puede sostener.
 
 **5. ¿Qué no hace todavía y por qué?** *(Doc. 1)*
-No hay app móvil nativa (la web se adapta al celular), ni chat en tiempo real (exige que alguien conteste al momento), ni calificación del residente al reciclador (riesgo de calificaciones malintencionadas), ni IoT (exige hardware), ni chatbot (costo, seguridad y datos personales).
+Todavía no hay app móvil nativa (la web se adapta al celular; la app de React Native con Expo está decidida y la carpeta `mobile/` preparada en `develop`, sin código de la app), ni chat en tiempo real (exige que alguien conteste al momento), ni calificación del residente al reciclador (riesgo de calificaciones malintencionadas), ni IoT (exige hardware), ni chatbot (costo, seguridad y datos personales).
 
 **6. ¿Cómo se conectan «medir» y «enseñar»?** *(Doc. 1)*
 La auditoría que mide cómo se separa dispara la recomendación automática de la lección del tema calificado, comparando el nombre del tema con el de la categoría. No usa inteligencia artificial.
@@ -135,7 +135,7 @@ Se revisó contra las 10 categorías, se corrigieron los huecos hallados (por ej
 ### 3.4 Pruebas y calidad
 
 **19. ¿Cuántas pruebas tienen y qué cobertura?** *(Doc. 3)*
-Según los últimos registros: 1046 pruebas en el backend con 97,54 % de cobertura, 1127 en el frontend con 89,42 % y 2 pruebas E2E. Son cifras que cambian cada semana: antes de citarlas, vuelve a correrlas.
+Según los últimos registros: 1086 pruebas en el backend con 97,56 % de cobertura, 1181 en el frontend con 89,96 % y 7 pruebas E2E. Son cifras que cambian cada semana: antes de citarlas, vuelve a correrlas.
 
 **20. ¿Qué es la cobertura y por qué el umbral solo sube?** *(Doc. 3)*
 Es el porcentaje de líneas de código que las pruebas ejecutan. El umbral solo sube para que el avance no se pierda: si un cambio baja la cobertura, la integración continua falla.
@@ -149,7 +149,7 @@ Cada defecto se registra con severidad y estado, se corrige en una rama `fix/` c
 **23. ¿El ambiente de pruebas está separado del de desarrollo?** *(Doc. 3)*
 Sí: una base de datos propia (`verdeapp_test_db`, en su propio contenedor), armada con las mismas migraciones, y cada prueba corre dentro de una transacción que se deshace.
 
-**24. ¿Por qué solo 2 pruebas E2E?** *(Doc. 3)*
+**24. ¿Por qué hay pocas pruebas E2E (7)?** *(Doc. 3)*
 Son lentas y frágiles, y los flujos críticos ya se cubren con pruebas de API contra una base real y de componentes. Está anotado como deuda técnica y el bootcamp contempla agregar más.
 
 **25. ¿Qué es el bootcamp de testing y cómo lo organizan?** *(Docs. 3 y 4)*
@@ -212,10 +212,10 @@ No. Corre en Docker en los equipos del equipo. Está preparada para desplegarse 
 La disponibilidad (99,9 %) y el tiempo de respuesta (menos de 2 segundos) solo se pueden medir en un servidor real. Además, el requisito de disponibilidad pide copias de seguridad automáticas, que todavía no están configuradas.
 
 **42. ¿Qué es la deuda técnica de su proyecto?** *(Doc. 5)*
-Doce puntos priorizados: 2 Must (preparar la infraestructura y desplegar), 8 Should y 2 Could. Por ejemplo, el chequeo de salud no revisa la base de datos y los límites de peticiones viven en la memoria del programa.
+Diez puntos priorizados: 2 Must (preparar la infraestructura y desplegar), 7 Should y 1 Could. Por ejemplo, el chequeo de salud no revisa la base de datos y los límites de peticiones viven en la memoria del programa.
 
 **43. ¿Qué harían con más tiempo?** *(Doc. 5)*
-Publicar el sistema para medir disponibilidad y tiempo de respuesta, configurar copias de seguridad automáticas, reforzar las pruebas E2E, activar las protecciones de rama y mostrar las ECA en un mapa.
+Publicar el sistema para medir disponibilidad y tiempo de respuesta, configurar copias de seguridad automáticas, reforzar las pruebas E2E, decidir si `main` y `develop` piden aprobación y mostrar las ECA en un mapa.
 
 ### 3.9 Preguntas incómodas
 
@@ -250,15 +250,15 @@ Para tenerlas a la mano. **La columna «Cómo comprobarlo» importa:** varias ci
 | Lecciones educativas | 33, en 8 categorías | 26 nov 2026 | `be/app/data/contenido_educativo.json` |
 | Conjuntos residenciales | 14.515 | 27 ago 2026 (consulta) | `be/app/data/` |
 | Puntos de acopio (ECA) | 799 | 10 nov 2026 (oficio) | `be/app/data/` |
-| Pruebas del backend | 1046, con 97,54 % de cobertura | 24 nov 2026 | `uv run pytest` desde `be/` |
-| Pruebas del frontend | 1127, con 89,42 % de cobertura | 23 nov 2026 | `pnpm test` desde `fe/` |
-| Pruebas E2E | 2 | 20 nov 2026 | `pnpm test` desde `e2e/` |
+| Pruebas del backend | 1086, con 97,56 % de cobertura | 30 nov 2026 | `uv run pytest` desde `be/` |
+| Pruebas del frontend | 1181, con 89,96 % de cobertura | 30 nov 2026 | `pnpm test` desde `fe/` |
+| Pruebas E2E | 7, en 4 archivos | 30 nov 2026 | `pnpm test` desde `e2e/` |
 | Defectos | 36 cerrados y 0 abiertos | 23 nov 2026 | `docs/pruebas/reporte-ejecucion-y-defectos.md` |
-| Deuda técnica | 12 puntos: 2 Must, 8 Should, 2 Could | 26 nov 2026 | `docs/gestion-proyecto/deuda-tecnica.md` |
+| Deuda técnica | 10 puntos: 2 Must, 7 Should, 1 Could | 26 nov 2026 | `docs/gestion-proyecto/deuda-tecnica.md` |
 | Pull Requests integrados | 415 | 26 nov 2026 | `gh pr list --state merged --limit 2000 --json number --jq length` |
 | Issues | 271 (255 cerrados y 16 abiertos) | 26 nov 2026 | Pestaña *Issues* de GitHub |
 | Commits en `develop` | 892, de los cuales 473 son cambios reales | 26 nov 2026 | `git rev-list --count origin/develop` |
-| Umbral de cobertura | Backend 97 %; frontend 89, 87, 84 y 83 | 26 nov 2026 | `be/pyproject.toml` y `fe/vite.config.ts` |
+| Umbral de cobertura | Backend 97 %; frontend 89, 88, 84 y 83 | 30 nov 2026 | `be/pyproject.toml` y `fe/vite.config.ts` |
 | Estimación original de costos | $14.575.000 COP | — | `docs/gestion-proyecto/costos.md` |
 
 ## 5. Lo que falta actualizar antes de presentar
@@ -270,7 +270,7 @@ Esta lista junta los pendientes que fueron apareciendo al escribir los documento
 | # | Qué | Por qué | Dónde |
 |---|---|---|---|
 | 1 | **Preguntarle al profesor** a qué se refieren «los 4 backends del programa» y «el 4.º backend» | Falta la reflexión comparativa (criterio 14) y no se sabe qué API documentar (criterio 11) | Documento 5, sección 8 |
-| 2 | **Volver a correr las pruebas** y actualizar las cifras | El bootcamp agrega pruebas cada semana, y los documentos citan 1046 y 1127 | Documento 3, sección 4.3 |
+| 2 | **Volver a correr las pruebas** y actualizar las cifras | El bootcamp agrega pruebas cada semana, y los documentos citan 1086 y 1181 (30 de noviembre de 2026) | Documento 3, sección 4.3 |
 | 3 | **Actualizar `scrum-resumen.md` y `retrospectiva-equipo.md`** con la semana 4 | Ambos listan solo las semanas 1 a 3, y existe `semana-04_yordan.md` | `docs/gestion-proyecto/` |
 | 4 | **Corregir dos instrucciones del README** | La clave secreta de ejemplo no funciona «tal cual», y `DATABASE_URL` de ejemplo no es la del Método B | `README.md`, documento 11 |
 | 5 | **Actualizar `informe-pruebas-automatizadas.md`** | Sus cifras son del 20 de noviembre (1012 y 1124) y ya hay más pruebas | `docs/pruebas/` |
@@ -284,7 +284,6 @@ Esta lista junta los pendientes que fueron apareciendo al escribir los documento
 |---|---|---|
 | **Respuesta de la UAESP a la tercera petición** (radicado 20267000909842) | Hacia finales de noviembre o principios de diciembre de 2026 | Anotarla en `fuente-datos-puntos-acopio-eca.md` y decidir qué hacer con las chatarrerías, depósitos y bodegas |
 | **Integración de la rama de la paleta nueva** (`feat/aplicar-paleta-colores`) | Cuando se fusione | Actualizar los documentos 7 y 9 (secciones de colores) y `restricciones.md` |
-| **Alerta ignorada de `picomatch`** | A más tardar el 2 de diciembre de 2026 | Quitar la regla de `fe/pnpm-workspace.yaml` si ya hay una versión corregida |
 | **Aprobación de las decisiones pendientes** | Cuando el grupo y el profesor las revisen | Plazo de 6 meses para las fotos de evidencia y decisión sobre la calificación del residente al reciclador |
 
 ### 5.3 Los límites que conviene tener claros
@@ -294,7 +293,7 @@ Para no ser sorprendido en la presentación, estos son los límites **reconocido
 - No hay despliegue real, ni HTTPS, ni copias de seguridad automáticas.
 - Hay pocas pruebas E2E, y no hay pruebas de carga ni con usuarios reales.
 - El reparto del trabajo fue desigual.
-- Hay pocas revisiones registradas en GitHub, y las protecciones de rama son parciales.
+- Hay pocas revisiones registradas en GitHub, y solo `stg` exige aprobación (el CI en verde ya es obligatorio en las tres ramas).
 - No hay etiquetas de versión.
 - La reflexión comparativa de los backends está pendiente de aclarar.
 - No hay colección Postman.

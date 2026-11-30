@@ -282,7 +282,7 @@ Medidas el 26 de noviembre de 2026 con `git` y `gh`:
 Son cosas que el equipo reconoce que no están como la documentación las describe:
 
 - **No hay etiquetas de versión.** El README dice que `main` «se etiqueta para cada entrega» (por ejemplo `v1.0.0`), pero hoy el repositorio no tiene ninguna. Queda como pendiente para la primera entrega.
-- **Las protecciones de rama son parciales.** Solo `stg` exige una revisión antes de fusionar. En `main` y `develop` no se exige revisión, y ninguna rama obliga a que el CI esté en verde: que el CI deba pasar es un acuerdo del equipo, no algo que GitHub imponga.
+- **Las aprobaciones son parciales.** Desde el 30 de noviembre de 2026 GitHub obliga a que el CI esté en verde para fusionar en `develop`, `stg` y `main`. Pero solo `stg` exige además una revisión de otra persona; en `main` y `develop` no, y el grupo debe decidir si se activa.
 - **Pocas revisiones registradas.** Solo 7 de los 394 PR fusionados (al 21 de noviembre) tienen una revisión registrada en GitHub. Las revisiones del bootcamp se hicieron corriendo y rompiendo el código del compañero, pero no siempre quedaron como revisión en el PR.
 - **Quedan ramas ya fusionadas sin borrar.**
 
