@@ -46,7 +46,10 @@ const TAMANO_MAXIMO_BYTES = 5 * 1024 * 1024;
 
 // ¿Qué? Un PDF/Word/Excel no se puede mostrar como miniatura de imagen.
 function esImagen(value: string): boolean {
-  return /\.(jpe?g|png|webp)$/i.test(value) || (value.startsWith("https://") && !/\.(pdf|docx?|xlsx?)$/i.test(value));
+  return (
+    /\.(jpe?g|png|webp)$/i.test(value) ||
+    (value.startsWith("https://") && !/\.(pdf|docx?|xlsx?)$/i.test(value))
+  );
 }
 
 export function ImagenAdjuntaField({
@@ -68,7 +71,11 @@ export function ImagenAdjuntaField({
     setError(null);
 
     if (!tiposPermitidos.includes(archivo.type)) {
-      setError(permitirDocumentos ? t("imagenAdjunta.tipoInvalidoDocumentos") : t("imagenAdjunta.tipoInvalido"));
+      setError(
+        permitirDocumentos
+          ? t("imagenAdjunta.tipoInvalidoDocumentos")
+          : t("imagenAdjunta.tipoInvalido"),
+      );
       return;
     }
     if (archivo.size > TAMANO_MAXIMO_BYTES) {
@@ -123,7 +130,9 @@ export function ImagenAdjuntaField({
           ) : (
             <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 dark:border-night-line dark:bg-night-field">
               <FileText className="icon-md shrink-0 text-gray-500 dark:text-gray-400" />
-              <span className="truncate text-xs text-gray-600 dark:text-gray-300">{value.split("/").pop()}</span>
+              <span className="truncate text-xs text-gray-600 dark:text-gray-300">
+                {value.split("/").pop()}
+              </span>
             </div>
           )}
           <button
@@ -145,7 +154,9 @@ export function ImagenAdjuntaField({
           ) : (
             <>
               <ImagePlus className="icon-md" />
-              {permitirDocumentos ? t("imagenAdjunta.seleccionarDocumento") : t("imagenAdjunta.seleccionar")}
+              {permitirDocumentos
+                ? t("imagenAdjunta.seleccionarDocumento")
+                : t("imagenAdjunta.seleccionar")}
             </>
           )}
           <input
@@ -158,7 +169,9 @@ export function ImagenAdjuntaField({
           />
         </label>
       )}
-      {subiendo && <ProgressBar value={progreso} label={t("imagenAdjunta.subiendo")} className="mt-2" />}
+      {subiendo && (
+        <ProgressBar value={progreso} label={t("imagenAdjunta.subiendo")} className="mt-2" />
+      )}
       {error && <p className="mt-1 text-xs text-red-600 dark:text-red-300">{error}</p>}
     </div>
   );

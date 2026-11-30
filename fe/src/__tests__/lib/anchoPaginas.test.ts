@@ -56,9 +56,11 @@ describe("ancho de las páginas", () => {
     for (const pagina of PAGINAS) {
       const codigo = codigoDe(pagina) ?? "";
       // El patrón viejo: `max-w-5xl 2xl:max-w-6xl`
-      if (/max-w-\d?[a-z]*xl\s+2xl:max-w-/.test(codigo)) hallazgos.push(`${pagina}: tope de ancho propio con 2xl`);
+      if (/max-w-\d?[a-z]*xl\s+2xl:max-w-/.test(codigo))
+        hallazgos.push(`${pagina}: tope de ancho propio con 2xl`);
       // El relleno doble de los paneles: `px-0 py-6 sm:p-6`
-      if (/px-0\s+py-6\s+sm:p-6/.test(codigo)) hallazgos.push(`${pagina}: relleno lateral propio (sm:p-6)`);
+      if (/px-0\s+py-6\s+sm:p-6/.test(codigo))
+        hallazgos.push(`${pagina}: relleno lateral propio (sm:p-6)`);
     }
     expect(hallazgos).toEqual([]);
   });

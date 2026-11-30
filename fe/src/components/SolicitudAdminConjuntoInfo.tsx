@@ -33,12 +33,18 @@ const DOCUMENTOS: { clave: "doc1" | "doc2"; Icon: LucideIcon }[] = [
  *           documentos y el aviso de privacidad se leen siempre de las mismas
  *           claves, para que corregirlos los cambie en los dos lugares a la vez.
  */
-export function SolicitudAdminConjuntoInfo({ variante = "registro" }: { variante?: "registro" | "otroConjunto" }) {
+export function SolicitudAdminConjuntoInfo({
+  variante = "registro",
+}: {
+  variante?: "registro" | "otroConjunto";
+}) {
   const { t } = useTranslation();
   const [copiado, setCopiado] = useState(false);
   const AdminIcon = ROLE_THEME[RoleId.ADMIN_CONJUNTO].Icon;
   const esOtroConjunto = variante === "otroConjunto";
-  const claves = esOtroConjunto ? "dashboards.adminConjunto.otroConjunto" : "auth.register.adminRequest";
+  const claves = esOtroConjunto
+    ? "dashboards.adminConjunto.otroConjunto"
+    : "auth.register.adminRequest";
 
   // ¿Qué? Enlace que abre la bandeja de correo con el asunto y el cuerpo escritos.
   const enlaceCorreo = `mailto:${SOLICITUD_ADMIN_EMAIL}?subject=${encodeURIComponent(
@@ -79,7 +85,9 @@ export function SolicitudAdminConjuntoInfo({ variante = "registro" }: { variante
             1
           </span>
           <div className="min-w-0 space-y-2">
-            <h4 className="text-sm font-bold text-gray-800 dark:text-gray-200">{t(`${claves}.step1.title`)}</h4>
+            <h4 className="text-sm font-bold text-gray-800 dark:text-gray-200">
+              {t(`${claves}.step1.title`)}
+            </h4>
             <p className="text-sm text-gray-600 dark:text-gray-400">{t(`${claves}.step1.send`)}</p>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -105,11 +113,19 @@ export function SolicitudAdminConjuntoInfo({ variante = "registro" }: { variante
               </span>
             </div>
 
-            <p className="text-sm text-gray-600 dark:text-gray-400">{t(`${claves}.step1.fields`)}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              {t(`${claves}.step1.fields`)}
+            </p>
             <ul className="space-y-1.5">
               {DOCUMENTOS.map(({ clave, Icon }) => (
-                <li key={clave} className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
-                  <Icon className="icon-sm mt-0.5 shrink-0 text-accent-600 dark:text-accent-400" aria-hidden="true" />
+                <li
+                  key={clave}
+                  className="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400"
+                >
+                  <Icon
+                    className="icon-sm mt-0.5 shrink-0 text-accent-600 dark:text-accent-400"
+                    aria-hidden="true"
+                  />
                   <span>{t(`auth.register.adminRequest.${clave}`)}</span>
                 </li>
               ))}
@@ -122,7 +138,9 @@ export function SolicitudAdminConjuntoInfo({ variante = "registro" }: { variante
             2
           </span>
           <div className="min-w-0 space-y-1">
-            <h4 className="text-sm font-bold text-gray-800 dark:text-gray-200">{t(`${claves}.step2.title`)}</h4>
+            <h4 className="text-sm font-bold text-gray-800 dark:text-gray-200">
+              {t(`${claves}.step2.title`)}
+            </h4>
             <p className="text-sm text-gray-600 dark:text-gray-400">{t(`${claves}.step2.body`)}</p>
           </div>
         </li>

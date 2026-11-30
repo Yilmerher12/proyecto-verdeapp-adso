@@ -56,9 +56,12 @@ describe("usePolling", () => {
 
   it("al cambiar reiniciarCon vuelve a pedir al instante y rearma el temporizador", () => {
     const pedir = vi.fn();
-    const { rerender } = renderHook(({ pagina }) => usePolling(pedir, { intervalMs: 1000, reiniciarCon: pagina }), {
-      initialProps: { pagina: 0 },
-    });
+    const { rerender } = renderHook(
+      ({ pagina }) => usePolling(pedir, { intervalMs: 1000, reiniciarCon: pagina }),
+      {
+        initialProps: { pagina: 0 },
+      },
+    );
     vi.advanceTimersByTime(600);
     expect(pedir).toHaveBeenCalledTimes(1);
 
@@ -80,7 +83,9 @@ describe("usePolling", () => {
       disparar = ejecutar;
       return cancelar;
     };
-    const { unmount } = renderHook(() => usePolling(pedir, { intervalMs: 10000, onExternalTrigger: suscribir }));
+    const { unmount } = renderHook(() =>
+      usePolling(pedir, { intervalMs: 10000, onExternalTrigger: suscribir }),
+    );
 
     disparar();
     expect(pedir).toHaveBeenCalledTimes(2);

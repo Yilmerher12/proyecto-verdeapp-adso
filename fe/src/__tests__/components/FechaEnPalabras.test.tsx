@@ -21,7 +21,9 @@ describe("FechaEnPalabras", () => {
   });
 
   it("no dibuja nada si el campo está vacío", () => {
-    const { container } = renderWithProviders(<FechaEnPalabras valor="" frase="comunicados.admin.expiraEl" />);
+    const { container } = renderWithProviders(
+      <FechaEnPalabras valor="" frase="comunicados.admin.expiraEl" />,
+    );
 
     expect(container).toBeEmptyDOMElement();
   });

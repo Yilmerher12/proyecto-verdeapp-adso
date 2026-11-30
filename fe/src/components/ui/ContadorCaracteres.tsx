@@ -7,7 +7,15 @@ import { useTranslation } from "react-i18next";
  * ¿Impacto? Pasar su `id` en el aria-describedby del textarea para que el
  *          lector de pantalla también lo lea.
  */
-export function ContadorCaracteres({ id, actual, max }: { id: string; actual: number; max: number }) {
+export function ContadorCaracteres({
+  id,
+  actual,
+  max,
+}: {
+  id: string;
+  actual: number;
+  max: number;
+}) {
   const { t } = useTranslation();
   return (
     <p id={id} className="mt-1 text-right text-xs text-gray-500 dark:text-gray-400">

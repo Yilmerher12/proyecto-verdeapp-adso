@@ -19,7 +19,9 @@ const TRES = [
 
 describe("Pestanas", () => {
   it("dibuja una pestaña por opción dentro de un tablist con nombre y marca la activa", () => {
-    render(<Pestanas pestanas={TRES} activa="b" onCambiar={() => {}} ariaLabel="Soporte técnico" />);
+    render(
+      <Pestanas pestanas={TRES} activa="b" onCambiar={() => {}} ariaLabel="Soporte técnico" />,
+    );
 
     const lista = screen.getByRole("tablist", { name: "Soporte técnico" });
     expect(lista).toBeInTheDocument();
@@ -28,8 +30,14 @@ describe("Pestanas", () => {
       "Escribir novedad",
       "Historial de novedades",
     ]);
-    expect(screen.getByRole("tab", { name: "Escribir novedad" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tab", { name: "Avisos del sistema" })).toHaveAttribute("aria-selected", "false");
+    expect(screen.getByRole("tab", { name: "Escribir novedad" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("tab", { name: "Avisos del sistema" })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    );
   });
 
   it("al tocar una pestaña avisa cuál se eligió", async () => {
@@ -43,7 +51,16 @@ describe("Pestanas", () => {
   });
 
   it("con idBase e idPanel enlaza cada pestaña con su panel", () => {
-    render(<Pestanas pestanas={TRES} activa="a" onCambiar={() => {}} ariaLabel="x" idBase="tab" idPanel="panel" />);
+    render(
+      <Pestanas
+        pestanas={TRES}
+        activa="a"
+        onCambiar={() => {}}
+        ariaLabel="x"
+        idBase="tab"
+        idPanel="panel"
+      />,
+    );
 
     const pestana = screen.getByRole("tab", { name: "Avisos del sistema" });
     expect(pestana).toHaveAttribute("id", "tab-a");
@@ -75,14 +92,30 @@ describe("Pestanas", () => {
   });
 
   it("acepta clases extra para la fila", () => {
-    render(<Pestanas pestanas={TRES} activa="a" onCambiar={() => {}} ariaLabel="x" className="border-t pt-5" />);
+    render(
+      <Pestanas
+        pestanas={TRES}
+        activa="a"
+        onCambiar={() => {}}
+        ariaLabel="x"
+        className="border-t pt-5"
+      />,
+    );
 
     expect(screen.getByRole("tablist")).toHaveClass("border-t", "pt-5");
   });
 
   describe("variante subrayadas (issue #595)", () => {
     it("dibuja una fila con una línea debajo (no una cuadrícula de píldoras)", () => {
-      render(<Pestanas variante="subrayadas" pestanas={TRES} activa="a" onCambiar={() => {}} ariaLabel="x" />);
+      render(
+        <Pestanas
+          variante="subrayadas"
+          pestanas={TRES}
+          activa="a"
+          onCambiar={() => {}}
+          ariaLabel="x"
+        />,
+      );
 
       const lista = screen.getByRole("tablist");
       expect(lista).toHaveClass("flex", "border-b");
@@ -91,19 +124,45 @@ describe("Pestanas", () => {
     });
 
     it("marca la activa con el color de acento y deja las demás sin subrayar", () => {
-      render(<Pestanas variante="subrayadas" pestanas={TRES} activa="b" onCambiar={() => {}} ariaLabel="x" />);
+      render(
+        <Pestanas
+          variante="subrayadas"
+          pestanas={TRES}
+          activa="b"
+          onCambiar={() => {}}
+          ariaLabel="x"
+        />,
+      );
 
-      expect(screen.getByRole("tab", { name: "Escribir novedad" })).toHaveClass("border-accent-600");
-      expect(screen.getByRole("tab", { name: "Escribir novedad" })).toHaveAttribute("aria-selected", "true");
-      expect(screen.getByRole("tab", { name: "Avisos del sistema" })).toHaveClass("border-transparent");
-      expect(screen.getByRole("tab", { name: "Avisos del sistema" })).toHaveAttribute("aria-selected", "false");
+      expect(screen.getByRole("tab", { name: "Escribir novedad" })).toHaveClass(
+        "border-accent-600",
+      );
+      expect(screen.getByRole("tab", { name: "Escribir novedad" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      expect(screen.getByRole("tab", { name: "Avisos del sistema" })).toHaveClass(
+        "border-transparent",
+      );
+      expect(screen.getByRole("tab", { name: "Avisos del sistema" })).toHaveAttribute(
+        "aria-selected",
+        "false",
+      );
     });
 
     it("avisa cuál se eligió y enlaza cada pestaña con su panel", async () => {
       const user = userEvent.setup();
       const onCambiar = vi.fn();
       render(
-        <Pestanas variante="subrayadas" pestanas={TRES} activa="a" onCambiar={onCambiar} ariaLabel="x" idBase="tab" idPanel="panel" />,
+        <Pestanas
+          variante="subrayadas"
+          pestanas={TRES}
+          activa="a"
+          onCambiar={onCambiar}
+          ariaLabel="x"
+          idBase="tab"
+          idPanel="panel"
+        />,
       );
 
       const pestana = screen.getByRole("tab", { name: "Historial de novedades" });
@@ -114,26 +173,63 @@ describe("Pestanas", () => {
     });
 
     it("ignora dosColumnas y compacta, que son de las píldoras", () => {
-      render(<Pestanas variante="subrayadas" dosColumnas compacta pestanas={TRES} activa="a" onCambiar={() => {}} ariaLabel="x" />);
+      render(
+        <Pestanas
+          variante="subrayadas"
+          dosColumnas
+          compacta
+          pestanas={TRES}
+          activa="a"
+          onCambiar={() => {}}
+          ariaLabel="x"
+        />,
+      );
 
       expect(screen.getByRole("tablist")).not.toHaveClass("grid-cols-2");
       expect(screen.getAllByRole("tab")[2]).not.toHaveClass("last:odd:col-span-2");
     });
 
     it("acepta clases extra para la fila", () => {
-      render(<Pestanas variante="subrayadas" pestanas={TRES} activa="a" onCambiar={() => {}} ariaLabel="x" className="mt-4" />);
+      render(
+        <Pestanas
+          variante="subrayadas"
+          pestanas={TRES}
+          activa="a"
+          onCambiar={() => {}}
+          ariaLabel="x"
+          className="mt-4"
+        />,
+      );
 
       expect(screen.getByRole("tablist")).toHaveClass("mt-4");
     });
 
     it("por omisión, desde 640 px cada pestaña mide lo que su texto (no se estira a todo el ancho)", () => {
-      render(<Pestanas variante="subrayadas" pestanas={TRES} activa="a" onCambiar={() => {}} ariaLabel="x" />);
+      render(
+        <Pestanas
+          variante="subrayadas"
+          pestanas={TRES}
+          activa="a"
+          onCambiar={() => {}}
+          ariaLabel="x"
+        />,
+      );
 
-      for (const pestana of screen.getAllByRole("tab")) expect(pestana).toHaveClass("sm:flex-initial");
+      for (const pestana of screen.getAllByRole("tab"))
+        expect(pestana).toHaveClass("sm:flex-initial");
     });
 
     it("con repartidas se reparten el ancho en partes iguales también en ventana ancha (pestañas de conjunto)", () => {
-      render(<Pestanas variante="subrayadas" repartidas pestanas={TRES} activa="a" onCambiar={() => {}} ariaLabel="x" />);
+      render(
+        <Pestanas
+          variante="subrayadas"
+          repartidas
+          pestanas={TRES}
+          activa="a"
+          onCambiar={() => {}}
+          ariaLabel="x"
+        />,
+      );
 
       for (const pestana of screen.getAllByRole("tab")) {
         expect(pestana).toHaveClass("flex-1");

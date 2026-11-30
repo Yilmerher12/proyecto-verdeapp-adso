@@ -24,7 +24,9 @@ vi.mock("@/api/axios", async (importOriginal) => {
 
 function responderConFoto(fotoPerfilUrl: string | null) {
   mockGet.mockImplementation((url: string) =>
-    Promise.resolve({ data: url.includes("/users/me") ? { foto_perfil_url: fotoPerfilUrl } : { count: 0 } })
+    Promise.resolve({
+      data: url.includes("/users/me") ? { foto_perfil_url: fotoPerfilUrl } : { count: 0 },
+    }),
   );
 }
 
@@ -33,7 +35,7 @@ function renderShell() {
     <AppShell>
       <p>contenido</p>
     </AppShell>,
-    { authContext: { user: mockUser, isAuthenticated: true } }
+    { authContext: { user: mockUser, isAuthenticated: true } },
   );
 }
 
@@ -47,7 +49,9 @@ describe("AppShell — foto de perfil", () => {
     const { container } = renderShell();
 
     await waitFor(() => {
-      expect(container.querySelector(`img[src="${API_BASE_URL}/uploads/perfiles/ana.png"]`)).toBeInTheDocument();
+      expect(
+        container.querySelector(`img[src="${API_BASE_URL}/uploads/perfiles/ana.png"]`),
+      ).toBeInTheDocument();
     });
   });
 
@@ -109,7 +113,7 @@ describe("AppShell — grupo de Puntos de Acopio", () => {
       <AppShell>
         <p>contenido</p>
       </AppShell>,
-      { authContext: { user: { ...mockUser, role_id }, isAuthenticated: true } }
+      { authContext: { user: { ...mockUser, role_id }, isAuthenticated: true } },
     );
   }
 
@@ -127,16 +131,24 @@ describe("AppShell — grupo de Puntos de Acopio", () => {
     const { container, getByText } = renderComo(RoleId.ADMIN_SISTEMA);
 
     // ¿Qué? Issue #596: "Solicitudes" (con su contador) va justo bajo el panel principal.
-    expect(enlacesDelMenu(container).slice(0, 3)).toEqual(["Panel principal", "Solicitudes", "Puntos de acopio"]);
+    expect(enlacesDelMenu(container).slice(0, 3)).toEqual([
+      "Panel principal",
+      "Solicitudes",
+      "Puntos de acopio",
+    ]);
     expect(getByText("Recursos")).toBeInTheDocument();
     const gruposRecursos = getByText("Recursos").parentElement as HTMLElement;
-    expect(Array.from(gruposRecursos.querySelectorAll("a")).map((a) => a.textContent)).toEqual(["Contenido educativo"]);
+    expect(Array.from(gruposRecursos.querySelectorAll("a")).map((a) => a.textContent)).toEqual([
+      "Contenido educativo",
+    ]);
   });
 
   // ¿Qué? Issue #487: "Desempeño" es solo del Admin de Conjunto, junto a Agenda.
   it("Admin de Conjunto: tiene la opción Desempeño y los demás roles no", () => {
     const admin = renderComo(RoleId.ADMIN_CONJUNTO);
-    const enlaceDesempeno = Array.from(admin.container.querySelectorAll("nav a")).find((a) => a.textContent === "Desempeño");
+    const enlaceDesempeno = Array.from(admin.container.querySelectorAll("nav a")).find(
+      (a) => a.textContent === "Desempeño",
+    );
     expect(enlaceDesempeno).toHaveAttribute("href", "/admin-conjunto/desempeno");
     admin.unmount();
 
@@ -166,16 +178,18 @@ describe("AppShell — grupo de Puntos de Acopio", () => {
 // ¿Impacto? En escritorio el menú sigue abierto, como siempre.
 describe("AppShell — menú en celular", () => {
   const mediaDeCelular = (esCelular: boolean) =>
-    (window.matchMedia as unknown as ReturnType<typeof vi.fn>).mockImplementation((query: string) => ({
-      matches: esCelular && query === "(max-width: 639px)",
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
+    (window.matchMedia as unknown as ReturnType<typeof vi.fn>).mockImplementation(
+      (query: string) => ({
+        matches: esCelular && query === "(max-width: 639px)",
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }),
+    );
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -194,7 +208,7 @@ describe("AppShell — menú en celular", () => {
       <AppShell>
         <IrAOtraPagina />
       </AppShell>,
-      { authContext: { user: mockUser, isAuthenticated: true } }
+      { authContext: { user: mockUser, isAuthenticated: true } },
     );
 
   it("en escritorio el menú arranca abierto", () => {

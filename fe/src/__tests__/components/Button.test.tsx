@@ -108,14 +108,22 @@ describe("Button", () => {
   // ¿Qué? Issue #640 — el botón acepta los atributos normales de un botón, para poder reemplazar los escritos a mano.
   describe("atributos extra (issue #640)", () => {
     it("pasa aria-label, title y aria-describedby al botón", () => {
-      render(<Button aria-label="Cerrar aviso" title="Cerrar" aria-describedby="ayuda">X</Button>);
+      render(
+        <Button aria-label="Cerrar aviso" title="Cerrar" aria-describedby="ayuda">
+          X
+        </Button>,
+      );
       const boton = screen.getByRole("button", { name: "Cerrar aviso" });
       expect(boton).toHaveAttribute("title", "Cerrar");
       expect(boton).toHaveAttribute("aria-describedby", "ayuda");
     });
 
     it("pasa aria-pressed y aria-disabled", () => {
-      render(<Button aria-pressed={true} aria-disabled={true}>Filtro</Button>);
+      render(
+        <Button aria-pressed={true} aria-disabled={true}>
+          Filtro
+        </Button>,
+      );
       const boton = screen.getByRole("button", { name: "Filtro" });
       expect(boton).toHaveAttribute("aria-pressed", "true");
       expect(boton).toHaveAttribute("aria-disabled", "true");
@@ -135,8 +143,14 @@ describe("Button", () => {
 
     it("mientras carga y sin aria-label, el nombre accesible es 'Procesando'; con aria-label propio se respeta", () => {
       const { rerender } = render(<Button isLoading>Guardar</Button>);
-      expect(screen.getByRole("button", { name: "Procesando, por favor espera" })).toBeInTheDocument();
-      rerender(<Button isLoading aria-label="Eliminando…">Eliminando…</Button>);
+      expect(
+        screen.getByRole("button", { name: "Procesando, por favor espera" }),
+      ).toBeInTheDocument();
+      rerender(
+        <Button isLoading aria-label="Eliminando…">
+          Eliminando…
+        </Button>,
+      );
       expect(screen.getByRole("button", { name: "Eliminando…" })).toBeInTheDocument();
     });
   });
@@ -144,7 +158,10 @@ describe("Button", () => {
   describe("variante warning (issue #640)", () => {
     it("es ámbar sólido con letra blanca, para las confirmaciones delicadas", () => {
       render(<Button variant="warning">Reportar</Button>);
-      expect(screen.getByRole("button", { name: "Reportar" })).toHaveClass("bg-amber-700", "text-white");
+      expect(screen.getByRole("button", { name: "Reportar" })).toHaveClass(
+        "bg-amber-700",
+        "text-white",
+      );
     });
   });
 
@@ -157,7 +174,12 @@ describe("Button", () => {
     });
 
     it("deja un espacio entre el ícono y el texto", () => {
-      render(<Button><svg data-testid="icono" />Archivar</Button>);
+      render(
+        <Button>
+          <svg data-testid="icono" />
+          Archivar
+        </Button>,
+      );
       expect(screen.getByRole("button")).toHaveClass("gap-1.5");
     });
   });

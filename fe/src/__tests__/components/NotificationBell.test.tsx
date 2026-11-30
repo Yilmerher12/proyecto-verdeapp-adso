@@ -9,7 +9,11 @@ import userEvent from "@testing-library/user-event";
 import { vi, beforeEach, describe, it, expect } from "vitest";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { NotificationBell } from "@/components/layout/NotificationBell";
-import { onCambioDesdeCampanita, onCualquierCambioDeNotificaciones, onNotificacionesActualizadas } from "@/lib/notificationEvents";
+import {
+  onCambioDesdeCampanita,
+  onCualquierCambioDeNotificaciones,
+  onNotificacionesActualizadas,
+} from "@/lib/notificationEvents";
 import { rutaDeContenidoRecomendado } from "@/lib/contenidoRecomendado";
 import { RoleId } from "@/types/auth";
 import { renderWithProviders } from "../helpers";
@@ -55,7 +59,16 @@ function Destino() {
 function renderBell(noLeidas = 2, rolId?: RoleId) {
   return renderWithProviders(
     <Routes>
-      <Route path="/" element={<NotificationBell noLeidas={noLeidas} dashboardHref="/dashboard/residente" rolId={rolId} />} />
+      <Route
+        path="/"
+        element={
+          <NotificationBell
+            noLeidas={noLeidas}
+            dashboardHref="/dashboard/residente"
+            rolId={rolId}
+          />
+        }
+      />
       <Route path="/dashboard/residente" element={<Destino />} />
       <Route path="/catalogo-educativo/:categoria" element={<Destino />} />
       <Route path="/comunicados" element={<Destino />} />
@@ -80,7 +93,10 @@ describe("NotificationBell", () => {
     vi.clearAllMocks();
     mockPost.mockResolvedValue({ data: {} });
     mockDelete.mockResolvedValue({ data: {} });
-    responderCon([aviso("a1"), aviso("a2", { leida: true, nombre_conjunto: null, id_conjunto_residencial: null })]);
+    responderCon([
+      aviso("a1"),
+      aviso("a2", { leida: true, nombre_conjunto: null, id_conjunto_residencial: null }),
+    ]);
   });
 
   it("arranca cerrada: no pide la lista y dice cuántas notificaciones hay sin leer", () => {
@@ -99,7 +115,10 @@ describe("NotificationBell", () => {
     const menu = await screen.findByRole("region", { name: "Notificaciones" });
     expect(await within(menu).findByText("Mensaje a1")).toBeInTheDocument();
     expect(mockGet).toHaveBeenCalledWith("/api/v1/notificaciones/mis-notificaciones");
-    expect(screen.getByRole("button", { name: /Notificaciones/ })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: /Notificaciones/ })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
     // ¿Qué? La nueva trae su conjunto y "Nueva"; la leída, de plataforma, trae "VerdeApp" y "Leída".
     expect(within(menu).getByText("Conjunto Los Alpes")).toBeInTheDocument();
     expect(within(menu).getByText("Nueva")).toBeInTheDocument();
@@ -120,7 +139,9 @@ describe("NotificationBell", () => {
     renderBell();
     await abrirMenu();
 
-    expect(await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde."),
+    ).toBeInTheDocument();
   });
 
   it("marcar una como leída llama al servidor, la deja como Leída y avisa para que se actualicen el contador y los paneles", async () => {
@@ -167,7 +188,9 @@ describe("NotificationBell", () => {
 
     await user.click(await screen.findByText("Mensaje a1"));
 
-    expect(await screen.findByText("No se pudo completar la acción. Inténtalo de nuevo.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("No se pudo completar la acción. Inténtalo de nuevo."),
+    ).toBeInTheDocument();
     expect(screen.getByText("Nueva")).toBeInTheDocument();
   });
 
@@ -193,7 +216,9 @@ describe("NotificationBell", () => {
   });
 
   it("tocar el aviso de una auditoría lleva al panel y NO la marca como leída (su banner sigue visible)", async () => {
-    responderCon([aviso("au1", { tipo: "AUDITORIA_PUBLICADA", mensaje: "El reciclador auditó tu conjunto." })]);
+    responderCon([
+      aviso("au1", { tipo: "AUDITORIA_PUBLICADA", mensaje: "El reciclador auditó tu conjunto." }),
+    ]);
     renderBell(1);
     const user = await abrirMenu();
 
@@ -205,7 +230,13 @@ describe("NotificationBell", () => {
 
   it("tocar un contenido recomendado lo marca como leído y lleva a esa categoría de Aprender", async () => {
     vi.mocked(rutaDeContenidoRecomendado).mockResolvedValue("/catalogo-educativo/Vidrio");
-    responderCon([aviso("c1", { tipo: "CONTENIDO_RECOMENDADO", mensaje: "Te recomendamos aprender sobre vidrio.", id_referencia: "aud-1" })]);
+    responderCon([
+      aviso("c1", {
+        tipo: "CONTENIDO_RECOMENDADO",
+        mensaje: "Te recomendamos aprender sobre vidrio.",
+        id_referencia: "aud-1",
+      }),
+    ]);
     renderBell(1);
     const user = await abrirMenu();
 
@@ -218,7 +249,9 @@ describe("NotificationBell", () => {
   // ¿Qué? Tocar el aviso de un comunicado, una novedad o una respuesta de soporte lleva a su página
   //       y la marca leída (antes solo la marcaba leída y no pasaba nada más).
   it("tocar un comunicado lo marca como leído y lleva a la página de Comunicados", async () => {
-    responderCon([aviso("co1", { tipo: "COMUNICADO_NUEVO", mensaje: "Nuevo comunicado: asamblea el jueves." })]);
+    responderCon([
+      aviso("co1", { tipo: "COMUNICADO_NUEVO", mensaje: "Nuevo comunicado: asamblea el jueves." }),
+    ]);
     renderBell(1, RoleId.RESIDENTE);
     const user = await abrirMenu();
 
@@ -229,14 +262,18 @@ describe("NotificationBell", () => {
   });
 
   it("tocar una novedad lleva a Soporte técnico y, para el Admin del Sistema, a su página de novedades", async () => {
-    responderCon([aviso("n1", { tipo: "NOVEDAD_NUEVA", mensaje: "Hay una novedad de la plataforma." })]);
+    responderCon([
+      aviso("n1", { tipo: "NOVEDAD_NUEVA", mensaje: "Hay una novedad de la plataforma." }),
+    ]);
     const { unmount } = renderBell(1, RoleId.RESIDENTE);
     let user = await abrirMenu();
     await user.click(await screen.findByText("Hay una novedad de la plataforma."));
     expect(await screen.findByText("destino:/novedades")).toBeInTheDocument();
     unmount();
 
-    responderCon([aviso("n2", { tipo: "NOVEDAD_NUEVA", mensaje: "Otra novedad de la plataforma." })]);
+    responderCon([
+      aviso("n2", { tipo: "NOVEDAD_NUEVA", mensaje: "Otra novedad de la plataforma." }),
+    ]);
     renderBell(1, RoleId.ADMIN_SISTEMA);
     user = await abrirMenu();
     await user.click(await screen.findByText("Otra novedad de la plataforma."));
@@ -244,7 +281,9 @@ describe("NotificationBell", () => {
   });
 
   it("un aviso de SHUT ya leído sigue sin ser un botón aunque haya páginas para otros tipos", async () => {
-    responderCon([aviso("s1", { tipo: "SHUT_LLENO", mensaje: "El SHUT está lleno.", leida: true })]);
+    responderCon([
+      aviso("s1", { tipo: "SHUT_LLENO", mensaje: "El SHUT está lleno.", leida: true }),
+    ]);
     renderBell(0, RoleId.RECICLADOR);
     await abrirMenu();
     await screen.findByText("El SHUT está lleno.");

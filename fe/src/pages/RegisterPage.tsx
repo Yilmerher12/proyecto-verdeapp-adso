@@ -41,9 +41,24 @@ type DocumentoLegal = "terminos" | "privacidad" | null;
 // ¿Para qué? "admin_conjunto" no se envía nunca al backend: al elegirlo, el
 //           formulario se reemplaza por SolicitudAdminConjuntoInfo.
 const OPCIONES_ROL = [
-  { rol: "residente", Icon: ROLE_THEME[RoleId.RESIDENTE].Icon, etiqueta: "auth.register.roleResident", descripcion: "auth.register.roleResidentDesc" },
-  { rol: "reciclador", Icon: ROLE_THEME[RoleId.RECICLADOR].Icon, etiqueta: "auth.register.roleRecycler", descripcion: "auth.register.roleRecyclerDesc" },
-  { rol: "admin_conjunto", Icon: ROLE_THEME[RoleId.ADMIN_CONJUNTO].Icon, etiqueta: "auth.register.roleAdminConjunto", descripcion: "auth.register.roleAdminConjuntoDesc" },
+  {
+    rol: "residente",
+    Icon: ROLE_THEME[RoleId.RESIDENTE].Icon,
+    etiqueta: "auth.register.roleResident",
+    descripcion: "auth.register.roleResidentDesc",
+  },
+  {
+    rol: "reciclador",
+    Icon: ROLE_THEME[RoleId.RECICLADOR].Icon,
+    etiqueta: "auth.register.roleRecycler",
+    descripcion: "auth.register.roleRecyclerDesc",
+  },
+  {
+    rol: "admin_conjunto",
+    Icon: ROLE_THEME[RoleId.ADMIN_CONJUNTO].Icon,
+    etiqueta: "auth.register.roleAdminConjunto",
+    descripcion: "auth.register.roleAdminConjuntoDesc",
+  },
 ] as const;
 
 // ¿Qué? Campos que se revisan tanto en tiempo real (al salir del campo)
@@ -134,9 +149,10 @@ export function RegisterPage() {
   // ¿Para qué? Issue #458: con mala conexión quedaba vacío sin avisar nada.
   const [cargandoLocalidades, setCargandoLocalidades] = useState(true);
   useEffect(() => {
-    axios.get(`${API_BASE_URL}/api/v1/geography/localidades`)
-      .then(res => setLocalidades(res.data))
-      .catch(err => console.error("Error cargando localidades", err))
+    axios
+      .get(`${API_BASE_URL}/api/v1/geography/localidades`)
+      .then((res) => setLocalidades(res.data))
+      .catch((err) => console.error("Error cargando localidades", err))
       .finally(() => setCargandoLocalidades(false));
   }, []);
 
@@ -147,7 +163,7 @@ export function RegisterPage() {
   //           queda limpiar la selección anterior.
   useEffect(() => {
     setConjuntoSeleccionado(null);
-    setFormData(prev => ({ ...prev, id_conjunto_residencial: "" }));
+    setFormData((prev) => ({ ...prev, id_conjunto_residencial: "" }));
   }, [formData.localidad_id]);
 
   // ¿Qué? Busca conjuntos de la localidad elegida que coincidan con `query`.
@@ -160,18 +176,18 @@ export function RegisterPage() {
       .get(`${API_BASE_URL}/api/v1/geography/conjuntos/${formData.localidad_id}`, {
         params: { search: query || undefined, limit: 20 },
       })
-      .then(res => res.data)
+      .then((res) => res.data)
       .catch(() => []);
   };
 
   const handleConjuntoChange = (conjunto: ConjuntoOption | null) => {
     setConjuntoSeleccionado(conjunto);
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       id_conjunto_residencial: conjunto ? String(conjunto.id_conjunto_residencial) : "",
     }));
     if (fieldErrors.id_conjunto_residencial) {
-      setFieldErrors(prev => {
+      setFieldErrors((prev) => {
         const copy = { ...prev };
         delete copy.id_conjunto_residencial;
         return copy;
@@ -194,19 +210,23 @@ export function RegisterPage() {
         const motivo = motivoNombreInvalido(data.nombre, NOMBRE_MAX_LENGTH);
         if (!motivo) return undefined;
         if (motivo === "formato") return t("auth.register.validation.nameFormat");
-        if (motivo === "largo") return t("auth.register.validation.firstNameMax", { max: NOMBRE_MAX_LENGTH });
+        if (motivo === "largo")
+          return t("auth.register.validation.firstNameMax", { max: NOMBRE_MAX_LENGTH });
         return t("auth.register.validation.firstNameMin");
       }
       case "apellidos": {
         const motivo = motivoNombreInvalido(data.apellidos, APELLIDOS_MAX_LENGTH);
         if (!motivo) return undefined;
         if (motivo === "formato") return t("auth.register.validation.nameFormat");
-        if (motivo === "largo") return t("auth.register.validation.lastNameMax", { max: APELLIDOS_MAX_LENGTH });
+        if (motivo === "largo")
+          return t("auth.register.validation.lastNameMax", { max: APELLIDOS_MAX_LENGTH });
         return t("auth.register.validation.lastNameMin");
       }
       // ¿Qué? Solo aplica al Residente; vacío lo controla checkFormIncomplete.
       case "codigo_acceso":
-        return data.rol === "residente" && data.codigo_acceso && !CODIGO_ACCESO_REGEX.test(data.codigo_acceso)
+        return data.rol === "residente" &&
+          data.codigo_acceso &&
+          !CODIGO_ACCESO_REGEX.test(data.codigo_acceso)
           ? t("auth.register.validation.codigoAccesoFormat", { n: CODIGO_ACCESO_LONGITUD })
           : undefined;
       case "numero_telefonico":
@@ -222,7 +242,9 @@ export function RegisterPage() {
           ? t("auth.register.validation.unitFormatInvalid")
           : undefined;
       case "email":
-        return !/\S+@\S+\.\S+/.test(data.email) ? t("auth.register.validation.emailInvalid") : undefined;
+        return !/\S+@\S+\.\S+/.test(data.email)
+          ? t("auth.register.validation.emailInvalid")
+          : undefined;
       case "confirmEmail":
         if (!data.confirmEmail) return t("auth.register.validation.confirmEmailRequired");
         if (data.email !== data.confirmEmail) return t("auth.register.validation.emailsMismatch");
@@ -278,7 +300,11 @@ export function RegisterPage() {
   // ¿Para qué? Así se escribe igual que en la cartelera del conjunto, y no
   //           hay que adivinar si importan las mayúsculas.
   const handleCodigoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const limpio = e.target.value.toUpperCase().split(" ").join("").slice(0, CODIGO_ACCESO_LONGITUD);
+    const limpio = e.target.value
+      .toUpperCase()
+      .split(" ")
+      .join("")
+      .slice(0, CODIGO_ACCESO_LONGITUD);
     setFormData((prev) => ({ ...prev, codigo_acceso: limpio }));
     limpiarError("codigo_acceso");
   };
@@ -351,7 +377,9 @@ export function RegisterPage() {
 
     setIsLoading(true);
     try {
-      const torreCompleta = `${formData.prefijo_unidad} ${formData.numero_bloque}`.trim().toUpperCase();
+      const torreCompleta = `${formData.prefijo_unidad} ${formData.numero_bloque}`
+        .trim()
+        .toUpperCase();
 
       await register({
         rol: formData.rol,
@@ -360,12 +388,14 @@ export function RegisterPage() {
         nombre: formData.nombre,
         apellidos: formData.apellidos,
         numero_telefonico: formData.numero_telefonico || "N/A",
-        id_conjunto_residencial: formData.rol === "residente" ? formData.id_conjunto_residencial : undefined,
+        id_conjunto_residencial:
+          formData.rol === "residente" ? formData.id_conjunto_residencial : undefined,
         torre: formData.rol === "residente" ? torreCompleta : undefined,
         apto: formData.rol === "residente" ? formData.apto.trim().toUpperCase() : undefined,
-        codigo_acceso: formData.rol === "residente" ? formData.codigo_acceso.trim().toUpperCase() : undefined,
+        codigo_acceso:
+          formData.rol === "residente" ? formData.codigo_acceso.trim().toUpperCase() : undefined,
         asociacion: formData.rol === "reciclador" ? formData.asociacion : undefined,
-        localidad_id: formData.rol === "reciclador" ? parseInt(formData.localidad_id) : undefined
+        localidad_id: formData.rol === "reciclador" ? parseInt(formData.localidad_id) : undefined,
       });
 
       setShowSuccessModal(true);
@@ -386,7 +416,10 @@ export function RegisterPage() {
           <div className="p-6 sm:p-8 text-center max-w-sm mx-auto">
             <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-accent-50 ring-8 ring-accent-50 dark:bg-accent-300/10 dark:ring-accent-900/20">
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-accent-100 dark:bg-accent-300/10">
-                <MailCheck className="icon-xl text-accent-600 dark:text-accent-400" strokeWidth={2} />
+                <MailCheck
+                  className="icon-xl text-accent-600 dark:text-accent-400"
+                  strokeWidth={2}
+                />
               </div>
             </div>
 
@@ -395,7 +428,10 @@ export function RegisterPage() {
             </h2>
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-5 leading-relaxed">
               {t("auth.register.success.bodyPrefix")}{" "}
-              <span className="font-semibold text-gray-700 dark:text-gray-300">{formData.email}</span>.
+              <span className="font-semibold text-gray-700 dark:text-gray-300">
+                {formData.email}
+              </span>
+              .
             </p>
 
             <div className="text-left bg-accent-50 dark:bg-accent-300/10 rounded-xl p-4 mb-6 space-y-3">
@@ -434,12 +470,22 @@ export function RegisterPage() {
                  visualmente DETRÁS del de registro.
       */}
       {documentoAbierto === "terminos" && (
-        <Modal onClose={() => setDocumentoAbierto(null)} wide layer="stacked" aria-label={t("legal.terms.title")}>
+        <Modal
+          onClose={() => setDocumentoAbierto(null)}
+          wide
+          layer="stacked"
+          aria-label={t("legal.terms.title")}
+        >
           <TerminosDeUsoPage />
         </Modal>
       )}
       {documentoAbierto === "privacidad" && (
-        <Modal onClose={() => setDocumentoAbierto(null)} wide layer="stacked" aria-label={t("legal.privacy.title")}>
+        <Modal
+          onClose={() => setDocumentoAbierto(null)}
+          wide
+          layer="stacked"
+          aria-label={t("legal.privacy.title")}
+        >
           <PoliticaPrivacidadPage />
         </Modal>
       )}
@@ -471,7 +517,9 @@ export function RegisterPage() {
             <div className="mb-3 flex justify-center">
               <BrandLogo variant="mark" className="h-12" />
             </div>
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t("auth.register.title")}</h2>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              {t("auth.register.title")}
+            </h2>
             <p className="text-gray-500 dark:text-gray-400 mt-1">
               {t(rolElegido ? "auth.register.subtitle" : "auth.register.chooseRoleSubtitle")}
             </p>
@@ -497,9 +545,16 @@ export function RegisterPage() {
                   onClick={() => setSearchParams({ rol })}
                   className="focus-ring flex cursor-pointer flex-col items-center justify-start rounded-2xl border-2 border-gray-200 p-4 text-center transition-all hover:border-accent-400 dark:border-night-line"
                 >
-                  <Icon className="icon-xl mb-2 text-accent-600 dark:text-accent-400" aria-hidden="true" />
-                  <span className="text-base font-semibold leading-tight text-gray-900 dark:text-white">{t(etiqueta)}</span>
-                  <span className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t(descripcion)}</span>
+                  <Icon
+                    className="icon-xl mb-2 text-accent-600 dark:text-accent-400"
+                    aria-hidden="true"
+                  />
+                  <span className="text-base font-semibold leading-tight text-gray-900 dark:text-white">
+                    {t(etiqueta)}
+                  </span>
+                  <span className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    {t(descripcion)}
+                  </span>
                 </button>
               ))}
             </div>
@@ -558,22 +613,45 @@ export function RegisterPage() {
                 <div className="space-y-4 p-6 bg-gray-50/50 dark:bg-night-inset/60 border border-gray-100 dark:border-night-line rounded-2xl">
                   <div className="flex items-center gap-2 mb-2">
                     <MapIcon className="icon-lg text-accent-600" />
-                    <h3 className="font-bold text-gray-800 dark:text-gray-200">{t("auth.register.fields.residenceLocationHeading")}</h3>
+                    <h3 className="font-bold text-gray-800 dark:text-gray-200">
+                      {t("auth.register.fields.residenceLocationHeading")}
+                    </h3>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="localidad_id" className="text-xs font-medium text-gray-600 dark:text-gray-400">{t("auth.register.fields.locality")}</label>
-                      <select id="localidad_id" name="localidad_id" value={formData.localidad_id} onChange={handleChange} disabled={cargandoLocalidades} aria-busy={cargandoLocalidades} className="focus-ring w-full cursor-pointer p-2.5 border border-edge dark:border-night-edge rounded-lg mt-1 bg-white dark:bg-night-field text-gray-900 dark:text-gray-100 ">
-                        <option value="">{cargandoLocalidades ? t("common.loading") : t("auth.register.fields.selectPlaceholder")}</option>
-                        {localidades.map(loc => (
-                          <option key={loc.id_localidad} value={loc.id_localidad}>{loc.nombre_localidad}</option>
+                      <label
+                        htmlFor="localidad_id"
+                        className="text-xs font-medium text-gray-600 dark:text-gray-400"
+                      >
+                        {t("auth.register.fields.locality")}
+                      </label>
+                      <select
+                        id="localidad_id"
+                        name="localidad_id"
+                        value={formData.localidad_id}
+                        onChange={handleChange}
+                        disabled={cargandoLocalidades}
+                        aria-busy={cargandoLocalidades}
+                        className="focus-ring w-full cursor-pointer p-2.5 border border-edge dark:border-night-edge rounded-lg mt-1 bg-white dark:bg-night-field text-gray-900 dark:text-gray-100 "
+                      >
+                        <option value="">
+                          {cargandoLocalidades
+                            ? t("common.loading")
+                            : t("auth.register.fields.selectPlaceholder")}
+                        </option>
+                        {localidades.map((loc) => (
+                          <option key={loc.id_localidad} value={loc.id_localidad}>
+                            {loc.nombre_localidad}
+                          </option>
                         ))}
                       </select>
                     </div>
 
                     <div>
-                      <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t("auth.register.fields.conjunto")}</label>
+                      <label className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                        {t("auth.register.fields.conjunto")}
+                      </label>
                       <ConjuntoCombobox
                         value={conjuntoSeleccionado}
                         onChange={handleConjuntoChange}
@@ -589,25 +667,89 @@ export function RegisterPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-gray-200 dark:border-night-line">
                     <div>
-                      <label htmlFor="prefijo_unidad" className="text-xs font-medium text-gray-600 dark:text-gray-400">{t("auth.register.fields.unitType")}</label>
-                      <select id="prefijo_unidad" name="prefijo_unidad" value={formData.prefijo_unidad} onChange={handleChange} disabled={!formData.id_conjunto_residencial} className="focus-ring w-full cursor-pointer p-2.5 border border-edge dark:border-night-edge rounded-lg mt-1 bg-white dark:bg-night-field text-gray-900 dark:text-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100 dark:disabled:bg-night-inset">
+                      <label
+                        htmlFor="prefijo_unidad"
+                        className="text-xs font-medium text-gray-600 dark:text-gray-400"
+                      >
+                        {t("auth.register.fields.unitType")}
+                      </label>
+                      <select
+                        id="prefijo_unidad"
+                        name="prefijo_unidad"
+                        value={formData.prefijo_unidad}
+                        onChange={handleChange}
+                        disabled={!formData.id_conjunto_residencial}
+                        className="focus-ring w-full cursor-pointer p-2.5 border border-edge dark:border-night-edge rounded-lg mt-1 bg-white dark:bg-night-field text-gray-900 dark:text-gray-100 disabled:cursor-not-allowed disabled:bg-gray-100 dark:disabled:bg-night-inset"
+                      >
                         <option value="TORRE">{t("auth.register.fields.unitTypeTower")}</option>
-                        <option value="INTERIOR">{t("auth.register.fields.unitTypeInterior")}</option>
+                        <option value="INTERIOR">
+                          {t("auth.register.fields.unitTypeInterior")}
+                        </option>
                         <option value="BLOQUE">{t("auth.register.fields.unitTypeBlock")}</option>
                         <option value="CASA">{t("auth.register.fields.unitTypeHouse")}</option>
                       </select>
                     </div>
 
                     <div>
-                      <label htmlFor="numero_bloque" className="text-xs font-medium text-gray-600 dark:text-gray-400">{t("auth.register.fields.unitNumber")}</label>
-                      <input id="numero_bloque" type="text" name="numero_bloque" maxLength={UNIDAD_MAX_LENGTH} aria-invalid={!!fieldErrors.numero_bloque} aria-describedby={fieldErrors.numero_bloque ? "numero_bloque-error" : undefined} placeholder={t("auth.register.fields.unitNumberPlaceholder")} value={formData.numero_bloque} onChange={handleChange} onBlur={handleBlur} disabled={!formData.id_conjunto_residencial} className="focus-ring w-full p-2.5 border border-edge dark:border-night-edge rounded-lg mt-1 bg-white dark:bg-night-field text-gray-900 dark:text-gray-100 disabled:bg-gray-100 dark:disabled:bg-night-inset uppercase" />
-                      {fieldErrors.numero_bloque && <p id="numero_bloque-error" role="alert" className="text-xs text-red-500 mt-1">{fieldErrors.numero_bloque}</p>}
+                      <label
+                        htmlFor="numero_bloque"
+                        className="text-xs font-medium text-gray-600 dark:text-gray-400"
+                      >
+                        {t("auth.register.fields.unitNumber")}
+                      </label>
+                      <input
+                        id="numero_bloque"
+                        type="text"
+                        name="numero_bloque"
+                        maxLength={UNIDAD_MAX_LENGTH}
+                        aria-invalid={!!fieldErrors.numero_bloque}
+                        aria-describedby={
+                          fieldErrors.numero_bloque ? "numero_bloque-error" : undefined
+                        }
+                        placeholder={t("auth.register.fields.unitNumberPlaceholder")}
+                        value={formData.numero_bloque}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        disabled={!formData.id_conjunto_residencial}
+                        className="focus-ring w-full p-2.5 border border-edge dark:border-night-edge rounded-lg mt-1 bg-white dark:bg-night-field text-gray-900 dark:text-gray-100 disabled:bg-gray-100 dark:disabled:bg-night-inset uppercase"
+                      />
+                      {fieldErrors.numero_bloque && (
+                        <p
+                          id="numero_bloque-error"
+                          role="alert"
+                          className="text-xs text-red-500 mt-1"
+                        >
+                          {fieldErrors.numero_bloque}
+                        </p>
+                      )}
                     </div>
 
                     <div>
-                      <label htmlFor="apto" className="text-xs font-medium text-gray-600 dark:text-gray-400">{t("auth.register.fields.apto")}</label>
-                      <input id="apto" type="text" name="apto" maxLength={UNIDAD_MAX_LENGTH} aria-invalid={!!fieldErrors.apto} aria-describedby={fieldErrors.apto ? "apto-error" : undefined} placeholder={t("auth.register.fields.aptoPlaceholder")} value={formData.apto} onChange={handleChange} onBlur={handleBlur} disabled={!formData.id_conjunto_residencial} className="focus-ring w-full p-2.5 border border-edge dark:border-night-edge rounded-lg mt-1 bg-white dark:bg-night-field text-gray-900 dark:text-gray-100 disabled:bg-gray-100 dark:disabled:bg-night-inset uppercase" />
-                      {fieldErrors.apto && <p id="apto-error" role="alert" className="text-xs text-red-500 mt-1">{fieldErrors.apto}</p>}
+                      <label
+                        htmlFor="apto"
+                        className="text-xs font-medium text-gray-600 dark:text-gray-400"
+                      >
+                        {t("auth.register.fields.apto")}
+                      </label>
+                      <input
+                        id="apto"
+                        type="text"
+                        name="apto"
+                        maxLength={UNIDAD_MAX_LENGTH}
+                        aria-invalid={!!fieldErrors.apto}
+                        aria-describedby={fieldErrors.apto ? "apto-error" : undefined}
+                        placeholder={t("auth.register.fields.aptoPlaceholder")}
+                        value={formData.apto}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        disabled={!formData.id_conjunto_residencial}
+                        className="focus-ring w-full p-2.5 border border-edge dark:border-night-edge rounded-lg mt-1 bg-white dark:bg-night-field text-gray-900 dark:text-gray-100 disabled:bg-gray-100 dark:disabled:bg-night-inset uppercase"
+                      />
+                      {fieldErrors.apto && (
+                        <p id="apto-error" role="alert" className="text-xs text-red-500 mt-1">
+                          {fieldErrors.apto}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -621,7 +763,12 @@ export function RegisterPage() {
                               y merece su propia aclaración debajo.
                   */}
                   <div className="pt-3 border-t border-gray-200 dark:border-night-line">
-                    <label htmlFor="codigo_acceso" className="text-xs font-medium text-gray-600 dark:text-gray-400">{t("auth.register.fields.codigoAcceso")}</label>
+                    <label
+                      htmlFor="codigo_acceso"
+                      className="text-xs font-medium text-gray-600 dark:text-gray-400"
+                    >
+                      {t("auth.register.fields.codigoAcceso")}
+                    </label>
                     <input
                       id="codigo_acceso"
                       type="text"
@@ -633,12 +780,24 @@ export function RegisterPage() {
                       maxLength={CODIGO_ACCESO_LONGITUD}
                       autoComplete="off"
                       aria-invalid={!!fieldErrors.codigo_acceso}
-                      aria-describedby={fieldErrors.codigo_acceso ? "codigo_acceso-error" : undefined}
+                      aria-describedby={
+                        fieldErrors.codigo_acceso ? "codigo_acceso-error" : undefined
+                      }
                       disabled={!formData.id_conjunto_residencial}
                       className="focus-ring w-full p-2.5 border border-edge dark:border-night-edge rounded-lg mt-1 bg-white dark:bg-night-field text-gray-900 dark:text-gray-100 disabled:bg-gray-100 dark:disabled:bg-night-inset uppercase tracking-widest font-mono"
                     />
-                    {fieldErrors.codigo_acceso && <p id="codigo_acceso-error" role="alert" className="text-xs text-red-500 mt-1">{fieldErrors.codigo_acceso}</p>}
-                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t("auth.register.fields.codigoAccesoHint")}</p>
+                    {fieldErrors.codigo_acceso && (
+                      <p
+                        id="codigo_acceso-error"
+                        role="alert"
+                        className="text-xs text-red-500 mt-1"
+                      >
+                        {fieldErrors.codigo_acceso}
+                      </p>
+                    )}
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                      {t("auth.register.fields.codigoAccesoHint")}
+                    </p>
                   </div>
                 </div>
               )}
@@ -647,20 +806,48 @@ export function RegisterPage() {
                 <div className="space-y-4 p-6 bg-accent-50/30 dark:bg-accent-300/10 border border-accent-100 dark:border-accent-300/40 rounded-2xl">
                   <div className="flex items-center gap-2 mb-2">
                     <HardHat className="icon-lg text-accent-600" />
-                    <h3 className="font-bold text-gray-800 dark:text-gray-200">{t("auth.register.fields.operativeProfileHeading")}</h3>
+                    <h3 className="font-bold text-gray-800 dark:text-gray-200">
+                      {t("auth.register.fields.operativeProfileHeading")}
+                    </h3>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="localidad_id" className="text-xs font-medium text-gray-600 dark:text-gray-400">{t("auth.register.fields.workLocality")}</label>
-                      <select id="localidad_id" name="localidad_id" value={formData.localidad_id} onChange={handleChange} disabled={cargandoLocalidades} aria-busy={cargandoLocalidades} className="focus-ring w-full cursor-pointer p-2.5 border border-edge dark:border-night-edge rounded-lg mt-1 bg-white dark:bg-night-field text-gray-900 dark:text-gray-100 ">
-                        <option value="">{cargandoLocalidades ? t("common.loading") : t("auth.register.fields.selectYourLocality")}</option>
-                        {localidades.map(loc => (
-                          <option key={loc.id_localidad} value={loc.id_localidad}>{loc.nombre_localidad}</option>
+                      <label
+                        htmlFor="localidad_id"
+                        className="text-xs font-medium text-gray-600 dark:text-gray-400"
+                      >
+                        {t("auth.register.fields.workLocality")}
+                      </label>
+                      <select
+                        id="localidad_id"
+                        name="localidad_id"
+                        value={formData.localidad_id}
+                        onChange={handleChange}
+                        disabled={cargandoLocalidades}
+                        aria-busy={cargandoLocalidades}
+                        className="focus-ring w-full cursor-pointer p-2.5 border border-edge dark:border-night-edge rounded-lg mt-1 bg-white dark:bg-night-field text-gray-900 dark:text-gray-100 "
+                      >
+                        <option value="">
+                          {cargandoLocalidades
+                            ? t("common.loading")
+                            : t("auth.register.fields.selectYourLocality")}
+                        </option>
+                        {localidades.map((loc) => (
+                          <option key={loc.id_localidad} value={loc.id_localidad}>
+                            {loc.nombre_localidad}
+                          </option>
                         ))}
                       </select>
                     </div>
-                    <InputField label={t("auth.register.fields.association")} name="asociacion" maxLength={ASOCIACION_MAX_LENGTH} value={formData.asociacion} onChange={handleChange} placeholder={t("auth.register.fields.associationPlaceholder")} />
+                    <InputField
+                      label={t("auth.register.fields.association")}
+                      name="asociacion"
+                      maxLength={ASOCIACION_MAX_LENGTH}
+                      value={formData.asociacion}
+                      onChange={handleChange}
+                      placeholder={t("auth.register.fields.associationPlaceholder")}
+                    />
                   </div>
                 </div>
               )}
@@ -742,7 +929,10 @@ export function RegisterPage() {
                   onChange={(e) => setAcceptedTerms(e.target.checked)}
                   className="focus-ring mt-0.5 h-5 w-5 rounded border-edge dark:border-night-edge text-accent-600 accent-accent-600 cursor-pointer sm:mt-1 sm:h-4 sm:w-4"
                 />
-                <label htmlFor="terms" className="text-sm text-gray-600 dark:text-gray-400 cursor-pointer">
+                <label
+                  htmlFor="terms"
+                  className="text-sm text-gray-600 dark:text-gray-400 cursor-pointer"
+                >
                   {t("auth.register.termsPrefix")}{" "}
                   <button
                     type="button"
@@ -750,22 +940,24 @@ export function RegisterPage() {
                     className="link-text"
                   >
                     {t("auth.register.termsLinkLabel")}
-                  </button>
-                  {" "}{t("auth.register.andThe")}{" "}
+                  </button>{" "}
+                  {t("auth.register.andThe")}{" "}
                   <button
                     type="button"
                     onClick={() => setDocumentoAbierto("privacidad")}
                     className="link-text"
                   >
                     {t("auth.register.privacyLinkLabel")}
-                  </button>
-                  {" "}{t("auth.register.brandSuffix")}
+                  </button>{" "}
+                  {t("auth.register.brandSuffix")}
                 </label>
               </div>
 
               <div className="w-full pt-4">
                 <Button type="submit" fullWidth isLoading={isLoading} disabled={isButtonDisabled}>
-                  {isButtonDisabled ? t("auth.register.submitIncomplete") : t("auth.register.submitFull")}
+                  {isButtonDisabled
+                    ? t("auth.register.submitIncomplete")
+                    : t("auth.register.submitFull")}
                 </Button>
               </div>
             </form>

@@ -23,7 +23,11 @@ describe("LandingPage — ¿Cómo funciona?", () => {
     const titulos = within(lista)
       .getAllByRole("heading", { level: 3 })
       .map((h) => h.textContent);
-    expect(titulos).toEqual(["El conjunto se afilia", "Los residentes participan", "El reciclador actúa"]);
+    expect(titulos).toEqual([
+      "El conjunto se afilia",
+      "Los residentes participan",
+      "El reciclador actúa",
+    ]);
   });
 
   // ¿Qué? Cada paso lleva un ícono SVG (lucide) y ninguna imagen <img>.
@@ -79,7 +83,13 @@ describe("LandingPage — hero", () => {
   it("adapta los colores de los botones al modo oscuro", () => {
     renderWithProviders(<LandingPage />, { initialRoute: "/" });
 
-    expect(screen.getByRole("link", { name: /Unirse a VerdeApp/ })).toHaveClass("dark:bg-accent-300", "dark:text-accent-950");
-    expect(screen.getByRole("link", { name: "Ya tengo cuenta" })).toHaveClass("dark:border-accent-200", "dark:text-accent-50");
+    expect(screen.getByRole("link", { name: /Unirse a VerdeApp/ })).toHaveClass(
+      "dark:bg-accent-300",
+      "dark:text-accent-950",
+    );
+    expect(screen.getByRole("link", { name: "Ya tengo cuenta" })).toHaveClass(
+      "dark:border-accent-200",
+      "dark:text-accent-50",
+    );
   });
 });

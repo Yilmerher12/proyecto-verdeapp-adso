@@ -103,7 +103,9 @@ describe("ResidenteDashboard", () => {
       screen.getByRole("heading", { name: "Mi conjunto" }),
     ];
     for (let i = 0; i < titulos.length - 1; i++) {
-      expect(titulos[i].compareDocumentPosition(titulos[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        titulos[i].compareDocumentPosition(titulos[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
     }
   });
 
@@ -133,13 +135,17 @@ describe("ResidenteDashboard", () => {
     const error = screen.getByText("No se pudo cargar la información. Intenta de nuevo más tarde.");
     const reportar = screen.getByRole("heading", { name: "Reportar SHUT lleno" });
     expect(error.compareDocumentPosition(reportar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(reportar.compareDocumentPosition(auditoria) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      reportar.compareDocumentPosition(auditoria) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("muestra un aviso de error si falla la carga (issue #223, f9 del diagnóstico)", async () => {
     mockGet.mockRejectedValue(new Error("Network Error"));
     renderPage();
-    expect(await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde."),
+    ).toBeInTheDocument();
   });
 
   it("si falla el estado del SHUT, igual pinta las notificaciones y avisa del error (issue #406)", async () => {
@@ -165,14 +171,18 @@ describe("ResidenteDashboard", () => {
     renderPage();
 
     expect(await screen.findByText("Nueva auditoría de tu conjunto")).toBeInTheDocument();
-    expect(screen.getByText("No se pudo cargar la información. Intenta de nuevo más tarde.")).toBeInTheDocument();
+    expect(
+      screen.getByText("No se pudo cargar la información. Intenta de nuevo más tarde."),
+    ).toBeInTheDocument();
   });
 
   it("carga el estado del SHUT y las notificaciones al montar", async () => {
     renderPage();
     await waitFor(() => {
       expect(mockGet).toHaveBeenCalledWith(expect.stringContaining("/notificaciones/estado-shut"));
-      expect(mockGet).toHaveBeenCalledWith(expect.stringContaining("/notificaciones/mis-notificaciones"));
+      expect(mockGet).toHaveBeenCalledWith(
+        expect.stringContaining("/notificaciones/mis-notificaciones"),
+      );
     });
   });
 
@@ -180,7 +190,9 @@ describe("ResidenteDashboard", () => {
     renderPage();
     await waitFor(() => {
       expect(
-        screen.getByText("No tienes notificaciones aún. Aquí aparecerán los avisos del reciclador y de tu administración.")
+        screen.getByText(
+          "No tienes notificaciones aún. Aquí aparecerán los avisos del reciclador y de tu administración.",
+        ),
       ).toBeInTheDocument();
     });
   });
@@ -212,10 +224,9 @@ describe("ResidenteDashboard", () => {
     await user.click(screen.getByRole("button", { name: "Reportar" }));
 
     await waitFor(() => {
-      expect(mockPost).toHaveBeenCalledWith(
-        expect.stringContaining("/notificaciones/enviar"),
-        { tipo: "SHUT_LLENO" }
-      );
+      expect(mockPost).toHaveBeenCalledWith(expect.stringContaining("/notificaciones/enviar"), {
+        tipo: "SHUT_LLENO",
+      });
     });
     expect(await screen.findByRole("button", { name: "Reporte enviado" })).toBeDisabled();
     expect(screen.queryByText("¿Reportar que el SHUT está lleno?")).not.toBeInTheDocument();
@@ -234,8 +245,10 @@ describe("ResidenteDashboard", () => {
 
   it("la confirmación nombra el conjunto del residente cuando el perfil lo trae", async () => {
     mockGet.mockImplementation((url: string) => {
-      if (url.includes("estado-shut")) return Promise.resolve({ data: { lleno: false, created_at: null } });
-      if (url.endsWith("/users/me")) return Promise.resolve({ data: { nombre_conjunto: "Conjunto Los Alpes" } });
+      if (url.includes("estado-shut"))
+        return Promise.resolve({ data: { lleno: false, created_at: null } });
+      if (url.endsWith("/users/me"))
+        return Promise.resolve({ data: { nombre_conjunto: "Conjunto Los Alpes" } });
       return Promise.resolve(respuestaPorDefecto(url));
     });
     const user = userEvent.setup();
@@ -244,7 +257,9 @@ describe("ResidenteDashboard", () => {
     await user.click(await screen.findByRole("button", { name: "Reportar SHUT lleno" }));
 
     expect(
-      await screen.findByText("Se notificará al reciclador y al administrador de Conjunto Los Alpes."),
+      await screen.findByText(
+        "Se notificará al reciclador y al administrador de Conjunto Los Alpes.",
+      ),
     ).toBeInTheDocument();
   });
 
@@ -266,7 +281,10 @@ describe("ResidenteDashboard", () => {
   // ¿Qué? Issue #414: el motivo exacto del rechazo llega a la pantalla.
   it("si el backend rechaza el reporte de SHUT lleno, muestra su motivo exacto", async () => {
     mockPost.mockRejectedValue({
-      response: { status: 400, data: { detail: "El SHUT de tu conjunto ya está reportado como lleno." } },
+      response: {
+        status: 400,
+        data: { detail: "El SHUT de tu conjunto ya está reportado como lleno." },
+      },
     });
     const user = userEvent.setup();
     renderPage();
@@ -275,13 +293,16 @@ describe("ResidenteDashboard", () => {
     await user.click(screen.getByRole("button", { name: "Reportar" }));
 
     // ¿Qué? El motivo sale dentro de la ventana de confirmación, que sigue abierta.
-    expect(await screen.findByText("El SHUT de tu conjunto ya está reportado como lleno.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("El SHUT de tu conjunto ya está reportado como lleno."),
+    ).toBeInTheDocument();
     expect(screen.getByText("¿Reportar que el SHUT está lleno?")).toBeInTheDocument();
   });
 
   it("muestra el aviso de auditoría publicada, aparte del feed normal, y su detalle al hacer clic en Ver", async () => {
     mockGet.mockImplementation((url: string) => {
-      if (url.includes("estado-shut")) return Promise.resolve({ data: { lleno: false, created_at: null } });
+      if (url.includes("estado-shut"))
+        return Promise.resolve({ data: { lleno: false, created_at: null } });
       if (url.includes("mis-notificaciones")) {
         return Promise.resolve({
           data: [
@@ -320,7 +341,9 @@ describe("ResidenteDashboard", () => {
     // ¿Qué? El aviso debe verse aparte, no como una fila más del feed normal.
     await screen.findByText("Nueva auditoría de tu conjunto");
     expect(
-      screen.queryByText("El reciclador auditó la separación de residuos de tu conjunto.", { selector: "li p" })
+      screen.queryByText("El reciclador auditó la separación de residuos de tu conjunto.", {
+        selector: "li p",
+      }),
     ).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Ver" }));
@@ -339,7 +362,8 @@ describe("ResidenteDashboard", () => {
 
   it("muestra el historial de auditorías y abre el detalle al hacer clic en una fila", async () => {
     mockGet.mockImplementation((url: string) => {
-      if (url.includes("estado-shut")) return Promise.resolve({ data: { lleno: false, created_at: null } });
+      if (url.includes("estado-shut"))
+        return Promise.resolve({ data: { lleno: false, created_at: null } });
       // ¿Qué? Con 4 o más auditorías en el período el panel muestra la gráfica y las pestañas.
       if (url.endsWith("/auditorias-conjunto/desempeno")) {
         return Promise.resolve({
@@ -391,7 +415,9 @@ describe("ResidenteDashboard", () => {
     const user = userEvent.setup();
     renderPage();
 
-    await user.click(await screen.findByRole("tab", { name: "Todas las auditorías" }, { timeout: 5000 }));
+    await user.click(
+      await screen.findByRole("tab", { name: "Todas las auditorías" }, { timeout: 5000 }),
+    );
     await user.click(await screen.findByText("Economía circular y aprovechamiento"));
 
     expect(await screen.findByText("Resultado de la auditoría")).toBeInTheDocument();
@@ -401,7 +427,12 @@ describe("ResidenteDashboard", () => {
   // ¿Qué? HU-053 (issue #488): el Residente ve el mismo panel de desempeño que el Admin de
   //       Conjunto (PanelDesempeno, ya probado a fondo en PanelDesempeno.test.tsx), sin selector.
   describe("desempeño semanal de mi conjunto", () => {
-    const semana = (lunes: string, bueno = 0, regular = 0, malo = 0) => ({ lunes, bueno, regular, malo });
+    const semana = (lunes: string, bueno = 0, regular = 0, malo = 0) => ({
+      lunes,
+      bueno,
+      regular,
+      malo,
+    });
     const DESEMPENO = {
       id_conjunto_residencial: "c1",
       total: 6,
@@ -416,7 +447,8 @@ describe("ResidenteDashboard", () => {
 
     function responderDesempeno(datos: unknown) {
       mockGet.mockImplementation((url: string) => {
-        if (url.includes("estado-shut")) return Promise.resolve({ data: { lleno: false, created_at: null } });
+        if (url.includes("estado-shut"))
+          return Promise.resolve({ data: { lleno: false, created_at: null } });
         if (url.endsWith("/auditorias-conjunto/desempeno")) return Promise.resolve({ data: datos });
         return Promise.resolve(respuestaPorDefecto(url));
       });
@@ -430,15 +462,19 @@ describe("ResidenteDashboard", () => {
       // ¿Qué? Plazo de 5 s: es la primera prueba de este archivo que descarga la gráfica (carga bajo demanda)
       //       y con la cobertura activa la importación de recharts tarda más que el 1 s por defecto.
       expect(
-        await screen.findByRole("button", { name: /^Semana en curso, del .*: Bueno 2, Regular 0, Malo 1$/ }, { timeout: 5000 }),
+        await screen.findByRole(
+          "button",
+          { name: /^Semana en curso, del .*: Bueno 2, Regular 0, Malo 1$/ },
+          { timeout: 5000 },
+        ),
       ).toBeInTheDocument();
       // ¿Qué? Tres pestañas dentro de la misma tarjeta: semana elegida, todas las auditorías y por tema.
       const pestanas = screen.getByRole("tablist", { name: "Qué ver del desempeño" });
-      expect(within(pestanas).getAllByRole("tab").map((p) => p.textContent)).toEqual([
-        "Semana elegida",
-        "Todas las auditorías",
-        "Por tema",
-      ]);
+      expect(
+        within(pestanas)
+          .getAllByRole("tab")
+          .map((p) => p.textContent),
+      ).toEqual(["Semana elegida", "Todas las auditorías", "Por tema"]);
       expect(screen.getAllByRole("button", { name: "Ver como tabla" })).toHaveLength(1);
       expect(screen.queryByRole("tablist", { name: "Conjunto" })).not.toBeInTheDocument();
       expect(screen.queryByLabelText("Período")).not.toBeInTheDocument();
@@ -456,10 +492,16 @@ describe("ResidenteDashboard", () => {
     });
 
     it("con menos de 4 auditorías avisa que faltan datos y la lista de auditorías sigue visible", async () => {
-      responderDesempeno({ ...DESEMPENO, total: 2, semanas: [semana("2026-10-12", 1), semana("2026-10-19", 1)] });
+      responderDesempeno({
+        ...DESEMPENO,
+        total: 2,
+        semanas: [semana("2026-10-12", 1), semana("2026-10-19", 1)],
+      });
       renderPage();
 
-      expect(await screen.findByText(/Todavía no hay suficientes auditorías para mostrar la gráfica/)).toBeInTheDocument();
+      expect(
+        await screen.findByText(/Todavía no hay suficientes auditorías para mostrar la gráfica/),
+      ).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /^Semana/ })).not.toBeInTheDocument();
       // ¿Qué? Con pocas auditorías no hay pestañas: se ve directo el historial completo.
       expect(await screen.findByText("Todavía no hay auditorías registradas.")).toBeInTheDocument();
@@ -467,8 +509,10 @@ describe("ResidenteDashboard", () => {
 
     it("si falla el desempeño lo avisa en su sección y el resto del panel sigue funcionando", async () => {
       mockGet.mockImplementation((url: string) => {
-        if (url.includes("estado-shut")) return Promise.resolve({ data: { lleno: false, created_at: null } });
-        if (url.endsWith("/auditorias-conjunto/desempeno")) return Promise.reject(new Error("falló"));
+        if (url.includes("estado-shut"))
+          return Promise.resolve({ data: { lleno: false, created_at: null } });
+        if (url.endsWith("/auditorias-conjunto/desempeno"))
+          return Promise.reject(new Error("falló"));
         return Promise.resolve(respuestaPorDefecto(url));
       });
       renderPage();
@@ -483,7 +527,8 @@ describe("ResidenteDashboard", () => {
   // ¿Qué? Tocar el aviso de un comunicado lleva a Comunicados y lo marca leído (antes solo lo marcaba leído).
   it("tocar un comunicado nuevo lo marca como leído y lleva a la página de Comunicados", async () => {
     mockGet.mockImplementation((url: string) => {
-      if (url.includes("estado-shut")) return Promise.resolve({ data: { lleno: false, created_at: null } });
+      if (url.includes("estado-shut"))
+        return Promise.resolve({ data: { lleno: false, created_at: null } });
       if (url.includes("mis-notificaciones")) {
         return Promise.resolve({
           data: [
@@ -508,7 +553,7 @@ describe("ResidenteDashboard", () => {
         <Route path="/" element={<ResidenteDashboard />} />
         <Route path="/comunicados" element={<p>Página de comunicados</p>} />
       </Routes>,
-      { authContext: { user: mockUser, isAuthenticated: true } }
+      { authContext: { user: mockUser, isAuthenticated: true } },
     );
 
     await user.click(await screen.findByText("Nuevo comunicado: asamblea el jueves."));

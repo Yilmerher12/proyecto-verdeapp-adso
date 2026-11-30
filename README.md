@@ -257,11 +257,7 @@ docker compose up -d verde_db
 docker ps
 ```
 
-**3. Recrear la base de datos de pruebas** (`pytest` usa una base aparte, `verdeapp_test_db`, que también se borró con el volumen):
-
-```bash
-docker exec verde_db psql -U verde_user -d verdeapp_db -c "CREATE DATABASE verdeapp_test_db OWNER verde_user;"
-```
+**3. La base de datos de pruebas no necesita nada.** `pytest` usa su propio contenedor (`verde_db_test`, puerto 5434), que no usa el volumen que acabas de borrar. Si no está encendido, mira la sección "Pruebas y cobertura" más abajo.
 
 **4. Borrar las fotos y adjuntos viejos** (en el Método B se guardan en `be/app/uploads/`, no en un volumen de Docker). Desde la raíz del proyecto, en PowerShell:
 
@@ -459,7 +455,7 @@ verde-app/
 ├── scripts/                 # Utilidades Bash (start.sh, stop.sh) para automatizar contenedores
 ├── be/                      # Backend (Python + FastAPI)
 │   ├── app/                 # Código fuente principal de la API
-│   │   ├── data/            # CSV de conjuntos residenciales reales y de las 799 ECA de la UAESP (lo usa seed.py)
+│   │   ├── data/            # CSV de conjuntos residenciales reales y de las 799 ECA de la UAESP, y el JSON de los módulos educativos (lo usa seed.py)
 │   │   ├── models/          # Entidades e imperativos relacionales de SQLAlchemy
 │   │   ├── routers/         # Controladores de endpoints divididos por recursos
 │   │   ├── schemas/         # Modelos de validación estricta de Pydantic (DTOs)
@@ -467,7 +463,7 @@ verde-app/
 │   │   ├── tests/           # Entorno de pruebas automatizadas (pytest)
 │   │   ├── uploads/         # Imágenes subidas por los usuarios, servidas en /uploads
 │   │   ├── utils/           # Helpers de infraestructura (seguridad, correo, imágenes, logs)
-│   │   ├── seed.py          # Siembra roles, localidades, cuentas de prueba, conjuntos reales y ECA de la UAESP
+│   │   ├── seed.py          # Siembra roles, localidades, cuentas de prueba, conjuntos reales, ECA de la UAESP y módulos educativos
 │   │   ├── database.py      # Configuración de la sesión y conexión con la BD
 │   │   ├── dependencies.py  # Inyección de dependencias (Autenticación, Sesión DB)
 │   │   └── main.py          # Punto de entrada y configuración central de FastAPI
@@ -597,13 +593,37 @@ Cada HU/RF/RNF tiene un campo **Estado** (`Implementada`, `Parcial`, `Por implem
 | Componentes React | `fe/src/__tests__/` | `pnpm test` desde `fe/` |
 | E2E (navegador real) | `e2e/tests/` | `pnpm test` desde `e2e/` |
 
+**BD de pruebas del backend** (contenedor `verde_db_test`, puerto 5434, sin volumen: no guarda nada al apagarse). Requiere `TEST_DATABASE_URL` en `be/.env` (el valor está en `be/.env.example`). Tres comandos, desde la raíz del proyecto:
+
+```bash
+docker compose up -d --wait verde_db_test
+```
+
+```bash
+cd be
+```
+
+```bash
+uv run pytest -q
+```
+
+Para apagarla y borrar todo rastro (desde la raíz):
+
+```bash
+docker compose down -v verde_db_test
+```
+
+Si `pytest` se detiene con "Falta TEST_DATABASE_URL", agrega esa variable a `be/.env`. Si falla con "connection refused" en el puerto 5434, enciende la BD con el primer comando.
+
 **Documentación de las pruebas** (`docs/pruebas/`): el [plan de pruebas](docs/pruebas/plan-de-pruebas.md) (alcance, niveles, ambiente y criterios), el [informe de pruebas automatizadas](docs/pruebas/informe-pruebas-automatizadas.md) (resultados y casos de una ejecución real) y el [reporte de ejecución y defectos](docs/pruebas/reporte-ejecucion-y-defectos.md) (defectos con su severidad y su estado).
 
-**Última ejecución documentada (20 de noviembre de 2026):** 2138 pruebas automatizadas (1012 del backend, 1124 del frontend y 2 E2E), 2137 pasaron y 1 quedó omitida a propósito por un defecto conocido (issue #685). La cobertura fue de 97.3 % de líneas en el backend y 89.4 % en el frontend. El detalle está en el [informe de pruebas automatizadas](docs/pruebas/informe-pruebas-automatizadas.md).
+**Última ejecución documentada (20 de noviembre de 2026):** 2138 pruebas automatizadas (1012 del backend, 1124 del frontend y 2 E2E), 2137 pasaron y 1 quedó omitida a propósito por un defecto conocido (issue #685, corregido después en el PR #693: el frontend quedó en 1127 de 1127 pruebas en verde). La cobertura fue de 97.3 % de líneas en el backend y 89.4 % en el frontend. El detalle está en el [informe de pruebas automatizadas](docs/pruebas/informe-pruebas-automatizadas.md).
 
 **Cobertura**: `uv run pytest` y `pnpm test` (en `fe/`) miden siempre qué porcentaje del código ejecutan las pruebas, y **fallan** si baja del umbral configurado (`fail_under` en `be/pyproject.toml`, `thresholds` en `fe/vite.config.ts`). El CI corre esos mismos comandos, así que un PR que baje la cobertura queda en rojo. El umbral solo sube; su historial está en [`docs/matriz-rotacion.md`](docs/matriz-rotacion.md).
 
 **E2E, primera vez** (desde `e2e/`): `pnpm install`, luego `pnpm exec playwright install chromium` (descarga el navegador) y copia `e2e/.env.example` como `e2e/.env` (las cuentas de prueba que leen los tests; ese archivo no se sube a Git). Antes de `pnpm test`, el backend y la BD deben estar encendidos (Método B); el frontend lo levanta Playwright solo. `pnpm codegen` abre un navegador que graba lo que haces y lo convierte en código de test.
+
+**E2E que crean sus propios datos** (`e2e/tests/registro-residente.spec.js`): registran un Residente nuevo desde la pantalla (correo único por ejecución), abren el enlace de verificación que llega a Mailpit e inician sesión. No usan cuentas del seed. Para que corran sobre la BD de pruebas y no sobre la de desarrollo, desde la raíz: `docker compose up -d --wait verde_db_test` y `docker compose up -d verde_mailpit`. Luego, en una terminal PowerShell desde `be/`, apunta el backend a la BD de pruebas con `$env:DATABASE_URL = "postgresql://verde_user:verde_password@localhost:5434/verdeapp_test_db"` (solo vale en esa terminal), corre `uv run alembic upgrade head`, `uv run python -m app.seed` y `uv run uvicorn app.main:app --port 8000` (el backend de desarrollo en el 8000 debe estar apagado). Por último `pnpm test` desde `e2e/`. La prueba lee el código de acceso del conjunto con `docker exec verde_db_test psql`, así que el contenedor debe llamarse `verde_db_test`. El registro permite 5 intentos por minuto por IP: no repitas la suite más de dos veces seguidas en menos de un minuto.
 
 **E2E y el CI**: las carpetas `e2e/playwright-report/` y `e2e/test-results/` **no se suben como artefacto** del CI (ya están en `.gitignore`). Las trazas de Playwright guardan paso a paso lo que hizo el navegador, y pueden incluir el correo y la contraseña de las cuentas de prueba. Si algún día el CI sube esos reportes, hay que revisar primero qué contienen. Las dependencias de `e2e/` las vigilan Dependabot y un paso `pnpm audit` del CI, igual que las de `fe/`.
 

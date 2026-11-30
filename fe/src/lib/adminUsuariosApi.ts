@@ -43,7 +43,11 @@ export async function obtenerPerfilUsuario(correo: string): Promise<PerfilUsuari
   return res.data;
 }
 
-export async function cambiarHabilitado(correo: string, habilitado: boolean, motivo?: string): Promise<void> {
+export async function cambiarHabilitado(
+  correo: string,
+  habilitado: boolean,
+  motivo?: string,
+): Promise<void> {
   await axios.patch(`${API_BASE}/${encodeURIComponent(correo)}/habilitado`, {
     habilitado,
     ...(motivo ? { motivo } : {}),

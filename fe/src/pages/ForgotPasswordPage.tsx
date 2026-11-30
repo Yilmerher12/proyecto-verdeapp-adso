@@ -67,66 +67,66 @@ export function ForgotPasswordPage() {
 
   return (
     <>
-    {showConfirm && (
-      <ConfirmModal
-        icon={Mail}
-        variant="primary"
-        ariaLabel={t("auth.forgotPassword.confirmTitle")}
-        title={t("auth.forgotPassword.confirmTitle")}
-        description={t("auth.forgotPassword.confirmDescription", { email })}
-        error={errorEnvio}
-        onDismissError={() => setErrorEnvio(null)}
-        isConfirming={isLoading}
-        confirmLabel={t("auth.forgotPassword.confirmButton")}
-        confirmingLabel={t("auth.forgotPassword.confirmSending")}
-        onConfirm={confirmSend}
-        onClose={() => setShowConfirm(false)}
-      />
-    )}
-    <AuthLayout title={t("auth.forgotPassword.title")} subtitle={t("auth.forgotPassword.subtitle")}>
-      {success && (
-        <div className="mb-4">
-          <Alert type="success" message={success} onClose={() => setSuccess(null)} />
-        </div>
-      )}
-      {error && (
-        <div className="mb-4">
-          <Alert type="error" message={error} onClose={() => setError(null)} />
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} noValidate>
-        <InputField
-          label={t("common.email")}
-          name="email"
-          type="email"
-          value={email}
-          placeholder={t("common.emailPlaceholder")}
-          autoComplete="email"
-          autoFocus
-          icon={<Mail className="icon-lg" />}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            setError(null);
-          }}
+      {showConfirm && (
+        <ConfirmModal
+          icon={Mail}
+          variant="primary"
+          ariaLabel={t("auth.forgotPassword.confirmTitle")}
+          title={t("auth.forgotPassword.confirmTitle")}
+          description={t("auth.forgotPassword.confirmDescription", { email })}
+          error={errorEnvio}
+          onDismissError={() => setErrorEnvio(null)}
+          isConfirming={isLoading}
+          confirmLabel={t("auth.forgotPassword.confirmButton")}
+          confirmingLabel={t("auth.forgotPassword.confirmSending")}
+          onConfirm={confirmSend}
+          onClose={() => setShowConfirm(false)}
         />
+      )}
+      <AuthLayout
+        title={t("auth.forgotPassword.title")}
+        subtitle={t("auth.forgotPassword.subtitle")}
+      >
+        {success && (
+          <div className="mb-4">
+            <Alert type="success" message={success} onClose={() => setSuccess(null)} />
+          </div>
+        )}
+        {error && (
+          <div className="mb-4">
+            <Alert type="error" message={error} onClose={() => setError(null)} />
+          </div>
+        )}
 
-        <div className="mt-2 flex justify-end">
-          <Button type="submit" fullWidth isLoading={isLoading} disabled={formularioIncompleto}>
-            {formularioIncompleto ? t("common.formIncomplete") : t("auth.forgotPassword.submit")}
-          </Button>
-        </div>
-      </form>
+        <form onSubmit={handleSubmit} noValidate>
+          <InputField
+            label={t("common.email")}
+            name="email"
+            type="email"
+            value={email}
+            placeholder={t("common.emailPlaceholder")}
+            autoComplete="email"
+            autoFocus
+            icon={<Mail className="icon-lg" />}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setError(null);
+            }}
+          />
 
-      <p className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
-        <Link
-          to="/login"
-          className="link-text touch-target-h inline-flex items-center"
-        >
-          {t("auth.forgotPassword.backToLogin")}
-        </Link>
-      </p>
-    </AuthLayout>
+          <div className="mt-2 flex justify-end">
+            <Button type="submit" fullWidth isLoading={isLoading} disabled={formularioIncompleto}>
+              {formularioIncompleto ? t("common.formIncomplete") : t("auth.forgotPassword.submit")}
+            </Button>
+          </div>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
+          <Link to="/login" className="link-text touch-target-h inline-flex items-center">
+            {t("auth.forgotPassword.backToLogin")}
+          </Link>
+        </p>
+      </AuthLayout>
     </>
   );
 }

@@ -23,7 +23,13 @@ const TIPO_ESTILO: Record<TipoComunicado, string> = {
 };
 
 // ¿Qué? Orden fijo de los filtros por tipo (solo salen los tipos que de verdad hay).
-const ORDEN_TIPOS: TipoComunicado[] = ["URGENTE", "INFORMATIVO", "CONVOCATORIA", "MANTENIMIENTO", "RECICLAJE"];
+const ORDEN_TIPOS: TipoComunicado[] = [
+  "URGENTE",
+  "INFORMATIVO",
+  "CONVOCATORIA",
+  "MANTENIMIENTO",
+  "RECICLAJE",
+];
 
 function TarjetaComunicado({ item, fijado }: { item: Comunicado; fijado: boolean }) {
   const { t } = useTranslation();
@@ -38,20 +44,31 @@ function TarjetaComunicado({ item, fijado }: { item: Comunicado; fijado: boolean
       }`}
     >
       <div className="flex flex-wrap items-center gap-2">
-        {item.tipo === "URGENTE" && <TriangleAlert className="icon-md text-red-600 dark:text-red-300" />}
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${TIPO_ESTILO[item.tipo]}`}>
+        {item.tipo === "URGENTE" && (
+          <TriangleAlert className="icon-md text-red-600 dark:text-red-300" />
+        )}
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${TIPO_ESTILO[item.tipo]}`}
+        >
           {t(`comunicados.tipos.${item.tipo}`)}
         </span>
         <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-600 dark:bg-night-inset dark:text-gray-300">
           {item.nombre_conjunto}
         </span>
         {item.editado && (
-          <span className="text-xs italic text-gray-500 dark:text-gray-400">{t("comunicados.editedBadge")}</span>
+          <span className="text-xs italic text-gray-500 dark:text-gray-400">
+            {t("comunicados.editedBadge")}
+          </span>
         )}
-        <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">{formatearFechaCreacion(item.created_at)}</span>
+        <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">
+          {formatearFechaCreacion(item.created_at)}
+        </span>
       </div>
 
-      <TextoRecortable texto={item.texto} className="mt-3 text-sm text-gray-800 dark:text-gray-200 whitespace-pre-line" />
+      <TextoRecortable
+        texto={item.texto}
+        className="mt-3 text-sm text-gray-800 dark:text-gray-200 whitespace-pre-line"
+      />
 
       {enlaceAdjuntoSeguro(item.url_adjunto) && (
         <a
@@ -102,7 +119,7 @@ export function ComunicadosFeedPage() {
   const organizar = comunicados.length >= MINIMO_PARA_ORGANIZAR;
   const { fijados, estaSemana, anteriores } = useMemo(
     () => organizarComunicados(comunicados, organizar ? tipoFiltro : null),
-    [comunicados, organizar, tipoFiltro]
+    [comunicados, organizar, tipoFiltro],
   );
   const tiposPresentes = ORDEN_TIPOS.filter((tipo) => comunicados.some((c) => c.tipo === tipo));
 
@@ -115,11 +132,17 @@ export function ComunicadosFeedPage() {
     //           tamaño siempre. Ver docs/gestion-proyecto/decision-ancho-de-paginas.md.
     <div className={`${ANCHO_PAGINA.lectura} space-y-6 pt-6`}>
       <div className="bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line p-6 shadow-sm">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t("comunicados.feed.title")}</h1>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t("comunicados.feed.subtitle")}</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+          {t("comunicados.feed.title")}
+        </h1>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          {t("comunicados.feed.subtitle")}
+        </p>
       </div>
 
-      {cargando && <Esqueleto mensaje={t("common.loading")} variante="filas" cantidad={3} enTarjeta />}
+      {cargando && (
+        <Esqueleto mensaje={t("common.loading")} variante="filas" cantidad={3} enTarjeta />
+      )}
 
       {!cargando && error && <Alert type="error" message={t("common.loadError")} />}
 
@@ -128,7 +151,11 @@ export function ComunicadosFeedPage() {
       )}
 
       {organizar && (
-        <div role="group" aria-label={t("comunicados.feed.filtroLabel")} className="flex flex-wrap gap-2">
+        <div
+          role="group"
+          aria-label={t("comunicados.feed.filtroLabel")}
+          className="flex flex-wrap gap-2"
+        >
           {[null, ...tiposPresentes].map((tipo) => {
             const activo = tipoFiltro === tipo;
             return (
@@ -162,7 +189,10 @@ export function ComunicadosFeedPage() {
         <>
           {estaSemana.length > 0 && (
             <section aria-labelledby="comunicados-esta-semana" className="space-y-3">
-              <h2 id="comunicados-esta-semana" className="px-1 text-lg font-bold text-gray-900 dark:text-white">
+              <h2
+                id="comunicados-esta-semana"
+                className="px-1 text-lg font-bold text-gray-900 dark:text-white"
+              >
                 {t("comunicados.feed.estaSemana")}
               </h2>
               {estaSemana.map((item) => (
@@ -172,7 +202,10 @@ export function ComunicadosFeedPage() {
           )}
           {anteriores.length > 0 && (
             <section aria-labelledby="comunicados-anteriores" className="space-y-3">
-              <h2 id="comunicados-anteriores" className="px-1 text-lg font-bold text-gray-900 dark:text-white">
+              <h2
+                id="comunicados-anteriores"
+                className="px-1 text-lg font-bold text-gray-900 dark:text-white"
+              >
                 {t("comunicados.feed.anteriores")}
               </h2>
               {anteriores.map((item) => (

@@ -33,7 +33,8 @@ export function InvitarRecicladorModal({
 
   const validarCorreo = () => {
     const limpio = correo.trim();
-    const mensaje = limpio && !CORREO_REGEX.test(limpio) ? t("auth.register.validation.emailInvalid") : null;
+    const mensaje =
+      limpio && !CORREO_REGEX.test(limpio) ? t("auth.register.validation.emailInvalid") : null;
     setErrorCorreo(mensaje);
     return !mensaje;
   };
@@ -57,7 +58,11 @@ export function InvitarRecicladorModal({
   const idError = `recicladores-correo-error-${idConjunto}`;
 
   return (
-    <Modal onClose={onClose} closeOnBackdrop={false} aria-label={t("dashboards.adminConjunto.recyclersSection.inviteModalTitle")}>
+    <Modal
+      onClose={onClose}
+      closeOnBackdrop={false}
+      aria-label={t("dashboards.adminConjunto.recyclersSection.inviteModalTitle")}
+    >
       <form onSubmit={invitar} noValidate className="space-y-4 p-6 sm:p-8">
         <div>
           <h2 className="pr-8 text-lg font-bold text-gray-900 dark:text-white">
@@ -87,8 +92,10 @@ export function InvitarRecicladorModal({
               aria-invalid={!!errorCorreo}
               aria-describedby={errorCorreo ? idError : undefined}
               className={`focus-ring w-full rounded-lg border bg-white p-2.5 pl-9 text-sm text-gray-900 transition-colors dark:bg-night-field dark:text-white ${
- errorCorreo ? "border-red-500 dark:border-red-400" : "border-edge dark:border-night-edge"
- }`}
+                errorCorreo
+                  ? "border-red-500 dark:border-red-400"
+                  : "border-edge dark:border-night-edge"
+              }`}
             />
           </div>
           {errorCorreo && (
@@ -104,7 +111,9 @@ export function InvitarRecicladorModal({
           </Button>
           <Button type="submit" isLoading={enviando} disabled={!correo.trim()}>
             <Send className="icon-sm mr-1" />
-            {enviando ? t("dashboards.adminConjunto.recyclersSection.sending") : t("dashboards.adminConjunto.recyclersSection.inviteButton")}
+            {enviando
+              ? t("dashboards.adminConjunto.recyclersSection.sending")
+              : t("dashboards.adminConjunto.recyclersSection.inviteButton")}
           </Button>
         </div>
       </form>

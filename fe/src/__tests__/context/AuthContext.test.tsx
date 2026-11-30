@@ -49,9 +49,7 @@ const usuarioConIngles: UserResponse = {
 function LoginTrigger() {
   const { login } = useAuth();
   return (
-    <button onClick={() => void login({ email: "test@example.com", password: "x" })}>
-      Entrar
-    </button>
+    <button onClick={() => void login({ email: "test@example.com", password: "x" })}>Entrar</button>
   );
 }
 
@@ -242,7 +240,9 @@ describe("AuthProvider — registro (issue #373)", () => {
     function RegisterTrigger() {
       const { register } = useAuth();
       return (
-        <button onClick={() => void register({ email: "nuevo@example.com", password: "x" } as never)}>
+        <button
+          onClick={() => void register({ email: "nuevo@example.com", password: "x" } as never)}
+        >
           Registrar
         </button>
       );

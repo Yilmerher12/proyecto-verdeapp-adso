@@ -102,7 +102,9 @@ describe("AdminDashboard", () => {
       return Promise.resolve({ data: [] });
     });
     renderPage();
-    expect(await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde."),
+    ).toBeInTheDocument();
   });
 
   // ¿Qué? Issue #458: los totales muestran un spinner mientras llegan, no un guion.
@@ -115,7 +117,9 @@ describe("AdminDashboard", () => {
       const pendientes: Array<(valor: unknown) => void> = [];
       mockGet.mockImplementation((url: string, config?: { params?: { limit?: number } }) => {
         if (url.includes("/admin/vista-residentes") && config?.params?.limit === 1) {
-          return new Promise((resolver) => { pendientes.push(resolver); });
+          return new Promise((resolver) => {
+            pendientes.push(resolver);
+          });
         }
         if (
           url.includes("/admin/vista-residentes") ||
@@ -128,7 +132,9 @@ describe("AdminDashboard", () => {
       });
       renderPage();
 
-      const tarjeta = (await screen.findByText("Totales del sistema")).closest("div[class*='rounded']") as HTMLElement;
+      const tarjeta = (await screen.findByText("Totales del sistema")).closest(
+        "div[class*='rounded']",
+      ) as HTMLElement;
       expect(tarjeta.querySelectorAll("svg.animate-spin").length).toBe(3);
       expect(tarjeta).not.toHaveTextContent("—");
 
@@ -139,12 +145,15 @@ describe("AdminDashboard", () => {
 
     it("si la petición falla muestra el guion, no un spinner para siempre", async () => {
       mockGet.mockImplementation((url: string) => {
-        if (url.includes("/admin/vista-residentes")) return Promise.reject(new Error("Network Error"));
+        if (url.includes("/admin/vista-residentes"))
+          return Promise.reject(new Error("Network Error"));
         return Promise.resolve({ data: [] });
       });
       renderPage();
 
-      const tarjeta = (await screen.findByText("Totales del sistema")).closest("div[class*='rounded']") as HTMLElement;
+      const tarjeta = (await screen.findByText("Totales del sistema")).closest(
+        "div[class*='rounded']",
+      ) as HTMLElement;
       await waitFor(() => expect(tarjeta.querySelectorAll("svg.animate-spin").length).toBe(0));
       expect(tarjeta).toHaveTextContent("—");
     });
@@ -155,7 +164,7 @@ describe("AdminDashboard", () => {
     await waitFor(() => {
       expect(mockGet).toHaveBeenCalledWith(
         expect.stringContaining("/admin/vista-residentes"),
-        expect.objectContaining({ params: expect.anything() })
+        expect.objectContaining({ params: expect.anything() }),
       );
     });
   });
@@ -178,7 +187,10 @@ describe("AdminDashboard", () => {
       if (url.includes("/admin/sp-recicladores")) {
         return Promise.resolve({ data: { items: [reciclador], total: 1 } });
       }
-      if (url.includes("/admin/vista-residentes") || url.includes("/admin/administradores-conjunto")) {
+      if (
+        url.includes("/admin/vista-residentes") ||
+        url.includes("/admin/administradores-conjunto")
+      ) {
         return Promise.resolve({ data: { items: [], total: 0 } });
       }
       return Promise.resolve({ data: [] });
@@ -220,9 +232,14 @@ describe("AdminDashboard", () => {
     let habilitado = true;
     mockGet.mockImplementation((url: string) => {
       if (url.includes("/admin/vista-residentes")) {
-        return Promise.resolve({ data: { items: [{ ...residente, Habilitado: habilitado }], total: 1 } });
+        return Promise.resolve({
+          data: { items: [{ ...residente, Habilitado: habilitado }], total: 1 },
+        });
       }
-      if (url.includes("/admin/sp-recicladores") || url.includes("/admin/administradores-conjunto")) {
+      if (
+        url.includes("/admin/sp-recicladores") ||
+        url.includes("/admin/administradores-conjunto")
+      ) {
         return Promise.resolve({ data: { items: [], total: 0 } });
       }
       return Promise.resolve({ data: [] });
@@ -243,8 +260,10 @@ describe("AdminDashboard", () => {
 
     await waitFor(() => {
       expect(mockPatch).toHaveBeenCalledWith(
-        expect.stringContaining(`/admin/usuarios/${encodeURIComponent(residente.Correo)}/habilitado`),
-        { habilitado: false }
+        expect.stringContaining(
+          `/admin/usuarios/${encodeURIComponent(residente.Correo)}/habilitado`,
+        ),
+        { habilitado: false },
       );
     });
     await waitFor(() => expect(screen.getByText("Inactivo")).toBeInTheDocument());
@@ -257,7 +276,10 @@ describe("AdminDashboard", () => {
           data: { items: [{ ...residente, Correo: adminUser.email }], total: 1 },
         });
       }
-      if (url.includes("/admin/sp-recicladores") || url.includes("/admin/administradores-conjunto")) {
+      if (
+        url.includes("/admin/sp-recicladores") ||
+        url.includes("/admin/administradores-conjunto")
+      ) {
         return Promise.resolve({ data: { items: [], total: 0 } });
       }
       return Promise.resolve({ data: [] });
@@ -282,7 +304,7 @@ describe("AdminDashboard", () => {
     await waitFor(() => {
       expect(mockGet).toHaveBeenCalledWith(
         expect.stringContaining("/admin/vista-residentes"),
-        expect.objectContaining({ params: expect.objectContaining({ search: "juan" }) })
+        expect.objectContaining({ params: expect.objectContaining({ search: "juan" }) }),
       );
     });
   });
@@ -323,7 +345,7 @@ describe("AdminDashboard", () => {
         expect.stringContaining("/admin/vista-residentes"),
         expect.objectContaining({
           params: expect.objectContaining({ order_by: "correo", order_dir: "asc" }),
-        })
+        }),
       );
     });
     expect(thCorreo).toHaveAttribute("aria-sort", "ascending");
@@ -335,7 +357,7 @@ describe("AdminDashboard", () => {
         expect.stringContaining("/admin/vista-residentes"),
         expect.objectContaining({
           params: expect.objectContaining({ order_by: "correo", order_dir: "desc" }),
-        })
+        }),
       );
     });
     expect(thCorreo).toHaveAttribute("aria-sort", "descending");
@@ -361,7 +383,7 @@ describe("AdminDashboard", () => {
     await waitFor(() => {
       expect(mockGet).toHaveBeenCalledWith(
         expect.stringContaining("/admin/vista-residentes"),
-        expect.objectContaining({ params: expect.objectContaining({ order_by: "correo" }) })
+        expect.objectContaining({ params: expect.objectContaining({ order_by: "correo" }) }),
       );
     });
 
@@ -373,7 +395,7 @@ describe("AdminDashboard", () => {
         expect.stringContaining("/admin/sp-recicladores"),
         expect.objectContaining({
           params: expect.not.objectContaining({ order_by: expect.anything() }),
-        })
+        }),
       );
     });
   });
@@ -397,7 +419,11 @@ describe("AdminDashboard", () => {
 
   it("no muestra el buscador de conjuntos hasta elegir una localidad", async () => {
     mockGet.mockImplementation((url: string) => {
-      if (url.includes("/admin/vista-residentes") || url.includes("/admin/sp-recicladores") || url.includes("/admin/administradores-conjunto")) {
+      if (
+        url.includes("/admin/vista-residentes") ||
+        url.includes("/admin/sp-recicladores") ||
+        url.includes("/admin/administradores-conjunto")
+      ) {
         return Promise.resolve({ data: { items: [], total: 0 } });
       }
       if (url.includes("/geography/localidades")) {
@@ -410,14 +436,18 @@ describe("AdminDashboard", () => {
 
     await user.click(screen.getByRole("button", { name: "+ Invitar administrador" }));
 
-    expect(screen.getByText("Selecciona una localidad para poder buscar el conjunto.")).toBeInTheDocument();
-    expect(screen.queryByPlaceholderText("Escribe el nombre del conjunto...")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Selecciona una localidad para poder buscar el conjunto."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByPlaceholderText("Escribe el nombre del conjunto..."),
+    ).not.toBeInTheDocument();
 
     await user.selectOptions(screen.getByRole("combobox", { name: "Localidad" }), "1");
 
     expect(screen.getByPlaceholderText("Escribe el nombre del conjunto...")).toBeInTheDocument();
     expect(
-      screen.queryByText("Selecciona una localidad para poder buscar el conjunto.")
+      screen.queryByText("Selecciona una localidad para poder buscar el conjunto."),
     ).not.toBeInTheDocument();
   });
 
@@ -427,7 +457,11 @@ describe("AdminDashboard", () => {
   //       pasar en ningún formulario de la app.
   it("mantiene deshabilitado el botón de invitar mientras falte el correo", async () => {
     mockGet.mockImplementation((url: string) => {
-      if (url.includes("/admin/vista-residentes") || url.includes("/admin/sp-recicladores") || url.includes("/admin/administradores-conjunto")) {
+      if (
+        url.includes("/admin/vista-residentes") ||
+        url.includes("/admin/sp-recicladores") ||
+        url.includes("/admin/administradores-conjunto")
+      ) {
         return Promise.resolve({ data: { items: [], total: 0 } });
       }
       if (url.includes("/geography/localidades")) {
@@ -435,7 +469,13 @@ describe("AdminDashboard", () => {
       }
       if (url.includes("/geography/conjuntos/todos")) {
         return Promise.resolve({
-          data: [{ id_conjunto_residencial: 1, nombre_conjunto: "TORRES DE ARANJUEZ", nombre_localidad: "Usaquén" }],
+          data: [
+            {
+              id_conjunto_residencial: 1,
+              nombre_conjunto: "TORRES DE ARANJUEZ",
+              nombre_localidad: "Usaquén",
+            },
+          ],
         });
       }
       return Promise.resolve({ data: [] });
@@ -460,19 +500,32 @@ describe("AdminDashboard", () => {
     expect(botonInvitar.textContent).toContain("Completa el formulario");
     expect(botonInvitar).toBeDisabled();
 
-    await user.type(screen.getByLabelText("Correo del administrador a invitar *"), "nuevo@admin.com");
+    await user.type(
+      screen.getByLabelText("Correo del administrador a invitar *"),
+      "nuevo@admin.com",
+    );
     expect(botonInvitar.textContent).toContain("Enviar invitación");
     expect(botonInvitar).not.toBeDisabled();
   });
 
   it("busca conjuntos por nombre y permite elegir/quitar varios en el formulario de invitar", async () => {
     mockGet.mockImplementation((url: string) => {
-      if (url.includes("/admin/vista-residentes") || url.includes("/admin/sp-recicladores") || url.includes("/admin/administradores-conjunto")) {
+      if (
+        url.includes("/admin/vista-residentes") ||
+        url.includes("/admin/sp-recicladores") ||
+        url.includes("/admin/administradores-conjunto")
+      ) {
         return Promise.resolve({ data: { items: [], total: 0 } });
       }
       if (url.includes("/geography/conjuntos/todos")) {
         return Promise.resolve({
-          data: [{ id_conjunto_residencial: 1, nombre_conjunto: "TORRES DE ARANJUEZ", nombre_localidad: "Usaquén" }],
+          data: [
+            {
+              id_conjunto_residencial: 1,
+              nombre_conjunto: "TORRES DE ARANJUEZ",
+              nombre_localidad: "Usaquén",
+            },
+          ],
         });
       }
       if (url.includes("/geography/localidades")) {
@@ -503,7 +556,11 @@ describe("AdminDashboard", () => {
 
   it("busca un administrador, busca un conjunto sin administrador por nombre y lo asigna", async () => {
     mockGet.mockImplementation((url: string) => {
-      if (url.includes("/admin/vista-residentes") || url.includes("/admin/sp-recicladores") || url.includes("/admin/administradores-conjunto")) {
+      if (
+        url.includes("/admin/vista-residentes") ||
+        url.includes("/admin/sp-recicladores") ||
+        url.includes("/admin/administradores-conjunto")
+      ) {
         return Promise.resolve({ data: { items: [], total: 0 } });
       }
       if (url.includes("/admin-conjunto/listar")) {
@@ -521,7 +578,13 @@ describe("AdminDashboard", () => {
       }
       if (url.includes("/geography/conjuntos/sin-administrador")) {
         return Promise.resolve({
-          data: [{ id_conjunto_residencial: 9, nombre_conjunto: "RESERVA DE PRUEBA", nombre_localidad: "Usaquén" }],
+          data: [
+            {
+              id_conjunto_residencial: 9,
+              nombre_conjunto: "RESERVA DE PRUEBA",
+              nombre_localidad: "Usaquén",
+            },
+          ],
         });
       }
       if (url.includes("/geography/localidades")) {
@@ -554,7 +617,7 @@ describe("AdminDashboard", () => {
     await waitFor(() => {
       expect(mockPost).toHaveBeenCalledWith(
         expect.stringContaining("/admin-conjunto/asignar-conjunto-adicional"),
-        { id_administrador: 7, id_conjunto_residencial: 9 }
+        { id_administrador: 7, id_conjunto_residencial: 9 },
       );
     });
     expect(await screen.findByText("Conjunto asignado correctamente.")).toBeInTheDocument();
@@ -571,7 +634,13 @@ describe("AdminDashboard", () => {
       }
       if (url.includes("/geography/conjuntos/todos")) {
         return Promise.resolve({
-          data: [{ id_conjunto_residencial: "c-1", nombre_conjunto: "RESERVA DE PRUEBA", nombre_localidad: "Usaquén" }],
+          data: [
+            {
+              id_conjunto_residencial: "c-1",
+              nombre_conjunto: "RESERVA DE PRUEBA",
+              nombre_localidad: "Usaquén",
+            },
+          ],
         });
       }
       return Promise.resolve({ data: [] });
@@ -586,18 +655,26 @@ describe("AdminDashboard", () => {
     await waitFor(() => {
       expect(mockGet).toHaveBeenCalledWith(
         expect.stringContaining("/admin/vista-residentes"),
-        expect.objectContaining({ params: expect.objectContaining({ conjunto_id: "c-1" }) })
+        expect.objectContaining({ params: expect.objectContaining({ conjunto_id: "c-1" }) }),
       );
     });
     const llamadasALaTabla = mockGet.mock.calls.filter(
-      ([url, opciones]) => String(url).includes("/admin/vista-residentes") && (opciones as { params?: Record<string, unknown> })?.params?.limit !== 1
+      ([url, opciones]) =>
+        String(url).includes("/admin/vista-residentes") &&
+        (opciones as { params?: Record<string, unknown> })?.params?.limit !== 1,
     );
     for (const [, opciones] of llamadasALaTabla) {
-      expect((opciones as { params: Record<string, unknown> }).params).not.toHaveProperty("localidad_id");
+      expect((opciones as { params: Record<string, unknown> }).params).not.toHaveProperty(
+        "localidad_id",
+      );
     }
     // ¿Qué? El buscador de conjunto pide conjuntos sin acotar por localidad.
-    const llamadaConjuntos = mockGet.mock.calls.find(([url]) => String(url).includes("/geography/conjuntos/todos"));
-    expect((llamadaConjuntos?.[1] as { params: Record<string, unknown> }).params).not.toHaveProperty("id_localidad");
+    const llamadaConjuntos = mockGet.mock.calls.find(([url]) =>
+      String(url).includes("/geography/conjuntos/todos"),
+    );
+    expect(
+      (llamadaConjuntos?.[1] as { params: Record<string, unknown> }).params,
+    ).not.toHaveProperty("id_localidad");
   });
 
   it("avisa con una franja cuántas solicitudes hay pendientes y 'Ver solicitudes' lleva a su página", async () => {
@@ -637,12 +714,20 @@ describe("AdminDashboard", () => {
     //       mismo del menú lateral; el panel ya no abre un modal, solo enlaza a /admin/solicitudes.
     expect(await screen.findByText("1 solicitud pendiente por resolver.")).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Ver solicitudes" })).toHaveAttribute("href", "/admin/solicitudes");
+    expect(screen.getByRole("link", { name: "Ver solicitudes" })).toHaveAttribute(
+      "href",
+      "/admin/solicitudes",
+    );
   });
 
   it("sin solicitudes pendientes no muestra la franja de aviso", async () => {
     renderPage();
-    await waitFor(() => expect(mockGet).toHaveBeenCalledWith(expect.stringContaining("/novedades-enviadas/soporte"), expect.anything()));
+    await waitFor(() =>
+      expect(mockGet).toHaveBeenCalledWith(
+        expect.stringContaining("/novedades-enviadas/soporte"),
+        expect.anything(),
+      ),
+    );
     expect(screen.queryByRole("link", { name: "Ver solicitudes" })).not.toBeInTheDocument();
   });
   describe("botón Inactivos, motivo de desactivación y perfil", () => {
@@ -677,13 +762,18 @@ describe("AdminDashboard", () => {
     //       perfil de una persona.
     function mockConInactivos(opts: { items?: unknown[]; perfil?: unknown } = {}) {
       mockGet.mockImplementation((url: string, config?: { params?: Record<string, unknown> }) => {
-        if (url.includes("/admin/usuarios/")) return Promise.resolve({ data: opts.perfil ?? perfilResidente });
+        if (url.includes("/admin/usuarios/"))
+          return Promise.resolve({ data: opts.perfil ?? perfilResidente });
         if (url.includes("/admin/vista-residentes")) {
-          const soloInactivos = config?.params?.habilitado === false || config?.params?.habilitado === "false";
+          const soloInactivos =
+            config?.params?.habilitado === false || config?.params?.habilitado === "false";
           const items = soloInactivos ? [inactivo] : (opts.items ?? [residente, inactivo]);
           return Promise.resolve({ data: { items, total: items.length } });
         }
-        if (url.includes("/admin/sp-recicladores") || url.includes("/admin/administradores-conjunto")) {
+        if (
+          url.includes("/admin/sp-recicladores") ||
+          url.includes("/admin/administradores-conjunto")
+        ) {
           return Promise.resolve({ data: { items: [], total: 0 } });
         }
         return Promise.resolve({ data: [] });
@@ -695,8 +785,12 @@ describe("AdminDashboard", () => {
         if (url.includes("/geography/localidades")) {
           return Promise.resolve({ data: [{ id_localidad: 1, nombre_localidad: "Usaquén" }] });
         }
-        if (url.includes("/admin/vista-residentes")) return Promise.resolve({ data: { items: [residente], total: 1 } });
-        if (url.includes("/admin/sp-recicladores") || url.includes("/admin/administradores-conjunto")) {
+        if (url.includes("/admin/vista-residentes"))
+          return Promise.resolve({ data: { items: [residente], total: 1 } });
+        if (
+          url.includes("/admin/sp-recicladores") ||
+          url.includes("/admin/administradores-conjunto")
+        ) {
           return Promise.resolve({ data: { items: [], total: 0 } });
         }
         return Promise.resolve({ data: [] });
@@ -712,7 +806,9 @@ describe("AdminDashboard", () => {
       await waitFor(() =>
         expect(mockGet).toHaveBeenCalledWith(
           expect.stringContaining("/admin/vista-residentes"),
-          expect.objectContaining({ params: expect.objectContaining({ localidad_id: 1, offset: 0 }) }),
+          expect.objectContaining({
+            params: expect.objectContaining({ localidad_id: 1, offset: 0 }),
+          }),
         ),
       );
     });
@@ -723,7 +819,9 @@ describe("AdminDashboard", () => {
       await waitFor(() => expect(screen.getByText("Juan Pérez")).toBeInTheDocument());
       const tarjeta = screen.getByRole("heading", { name: "Totales del sistema" });
       const tabla = screen.getByRole("heading", { name: "Usuarios registrados" });
-      expect(tarjeta.compareDocumentPosition(tabla) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        tarjeta.compareDocumentPosition(tabla) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
     });
 
     it("una cuenta inactiva muestra la fecha y el motivo en la tabla", async () => {
@@ -734,7 +832,11 @@ describe("AdminDashboard", () => {
 
     it("con Inactivos encendido y sin cuentas inactivas, la tabla lo dice en vez de 'no hay residentes'", async () => {
       mockGet.mockImplementation((url: string) => {
-        if (url.includes("/admin/vista-residentes") || url.includes("/admin/sp-recicladores") || url.includes("/admin/administradores-conjunto")) {
+        if (
+          url.includes("/admin/vista-residentes") ||
+          url.includes("/admin/sp-recicladores") ||
+          url.includes("/admin/administradores-conjunto")
+        ) {
           return Promise.resolve({ data: { items: [], total: 0 } });
         }
         return Promise.resolve({ data: [] });
@@ -742,7 +844,9 @@ describe("AdminDashboard", () => {
       const user = userEvent.setup();
       renderPage();
       await user.click(await screen.findByRole("button", { name: /Inactivos 0/ }));
-      expect(await screen.findByText("No hay cuentas inactivas en esta pestaña.")).toBeInTheDocument();
+      expect(
+        await screen.findByText("No hay cuentas inactivas en esta pestaña."),
+      ).toBeInTheDocument();
       expect(screen.queryByText(/No hay residentes registrados/)).not.toBeInTheDocument();
     });
 
@@ -755,11 +859,15 @@ describe("AdminDashboard", () => {
     it("el botón Inactivos muestra el conteo, filtra con habilitado=false y al apagarlo vuelve a mostrar todo", async () => {
       mockGet.mockImplementation((url: string, config?: { params?: Record<string, unknown> }) => {
         if (url.includes("/admin/vista-residentes")) {
-          const soloInactivos = config?.params?.habilitado === false || config?.params?.habilitado === "false";
+          const soloInactivos =
+            config?.params?.habilitado === false || config?.params?.habilitado === "false";
           const items = soloInactivos ? [inactivo] : [residente, inactivo];
           return Promise.resolve({ data: { items, total: items.length } });
         }
-        if (url.includes("/admin/sp-recicladores") || url.includes("/admin/administradores-conjunto")) {
+        if (
+          url.includes("/admin/sp-recicladores") ||
+          url.includes("/admin/administradores-conjunto")
+        ) {
           return Promise.resolve({ data: { items: [], total: 0 } });
         }
         return Promise.resolve({ data: [] });
@@ -774,7 +882,7 @@ describe("AdminDashboard", () => {
       await waitFor(() => {
         expect(mockGet).toHaveBeenCalledWith(
           expect.stringContaining("/admin/vista-residentes"),
-          expect.objectContaining({ params: expect.objectContaining({ habilitado: "false" }) })
+          expect.objectContaining({ params: expect.objectContaining({ habilitado: "false" }) }),
         );
       });
       expect(boton).toHaveAttribute("aria-pressed", "true");
@@ -785,10 +893,14 @@ describe("AdminDashboard", () => {
       await user.click(boton);
       await waitFor(() => {
         const llamadaTabla = mockGet.mock.calls.find(
-          ([url, opciones]) => String(url).includes("/admin/vista-residentes") && (opciones as { params: Record<string, unknown> }).params.limit !== 1
+          ([url, opciones]) =>
+            String(url).includes("/admin/vista-residentes") &&
+            (opciones as { params: Record<string, unknown> }).params.limit !== 1,
         );
         expect(llamadaTabla).toBeDefined();
-        expect((llamadaTabla?.[1] as { params: Record<string, unknown> }).params).not.toHaveProperty("habilitado");
+        expect(
+          (llamadaTabla?.[1] as { params: Record<string, unknown> }).params,
+        ).not.toHaveProperty("habilitado");
       });
       expect(boton).toHaveAttribute("aria-pressed", "false");
       expect(await screen.findByText("Juan Pérez")).toBeInTheDocument();
@@ -796,9 +908,15 @@ describe("AdminDashboard", () => {
 
     it("con Inactivos encendido, cada pestaña muestra su número de cuentas inactivas", async () => {
       mockGet.mockImplementation((url: string, config?: { params?: Record<string, unknown> }) => {
-        const inactivosPedidos = config?.params?.habilitado === false || config?.params?.habilitado === "false";
+        const inactivosPedidos =
+          config?.params?.habilitado === false || config?.params?.habilitado === "false";
         if (url.includes("/admin/vista-residentes")) {
-          return Promise.resolve({ data: { items: inactivosPedidos ? [inactivo] : [residente], total: inactivosPedidos ? 3 : 5 } });
+          return Promise.resolve({
+            data: {
+              items: inactivosPedidos ? [inactivo] : [residente],
+              total: inactivosPedidos ? 3 : 5,
+            },
+          });
         }
         if (url.includes("/admin/sp-recicladores")) {
           return Promise.resolve({ data: { items: [], total: inactivosPedidos ? 2 : 4 } });
@@ -830,8 +948,10 @@ describe("AdminDashboard", () => {
 
       await waitFor(() => {
         expect(mockPatch).toHaveBeenCalledWith(
-          expect.stringContaining(`/admin/usuarios/${encodeURIComponent(residente.Correo)}/habilitado`),
-          { habilitado: false, motivo: "Se mudó de conjunto" }
+          expect.stringContaining(
+            `/admin/usuarios/${encodeURIComponent(residente.Correo)}/habilitado`,
+          ),
+          { habilitado: false, motivo: "Se mudó de conjunto" },
         );
       });
     });
@@ -849,7 +969,11 @@ describe("AdminDashboard", () => {
     });
 
     // ¿Qué? Abre el kebab de una fila y elige una de sus opciones del menú.
-    async function elegirOpcion(user: ReturnType<typeof userEvent.setup>, nombre: string, opcion: string) {
+    async function elegirOpcion(
+      user: ReturnType<typeof userEvent.setup>,
+      nombre: string,
+      opcion: string,
+    ) {
       await user.click(screen.getByRole("button", { name: `Acciones de ${nombre}` }));
       await user.click(screen.getByRole("menuitem", { name: opcion }));
     }
@@ -863,7 +987,9 @@ describe("AdminDashboard", () => {
       await elegirOpcion(user, "Juan Pérez", "Ver información");
 
       const detalle = await screen.findByRole("region", { name: "Información de Juan Pérez" });
-      expect(mockGet).toHaveBeenCalledWith(expect.stringContaining(`/admin/usuarios/${encodeURIComponent(residente.Correo)}`));
+      expect(mockGet).toHaveBeenCalledWith(
+        expect.stringContaining(`/admin/usuarios/${encodeURIComponent(residente.Correo)}`),
+      );
       expect(await within(detalle).findByText("Conjunto Los Alpes")).toBeInTheDocument();
       expect(within(detalle).getByText("A · 101")).toBeInTheDocument();
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -894,7 +1020,9 @@ describe("AdminDashboard", () => {
       await screen.findAllByRole("region", { name: /Información de/ });
       await elegirOpcion(user, "Laura Gómez", "Ver información");
 
-      await waitFor(() => expect(screen.getAllByRole("region", { name: /Información de/ })).toHaveLength(1));
+      await waitFor(() =>
+        expect(screen.getAllByRole("region", { name: /Información de/ })).toHaveLength(1),
+      );
     });
 
     it("Desactivar en el menú abre la confirmación, no la información", async () => {
@@ -937,7 +1065,9 @@ describe("AdminDashboard", () => {
       expect(screen.getByText("¿Desactivar esta cuenta?")).toBeInTheDocument();
 
       await user.keyboard("{Escape}");
-      await waitFor(() => expect(screen.queryByText("¿Desactivar esta cuenta?")).not.toBeInTheDocument());
+      await waitFor(() =>
+        expect(screen.queryByText("¿Desactivar esta cuenta?")).not.toBeInTheDocument(),
+      );
       expect(screen.getByRole("region", { name: "Información de Juan Pérez" })).toBeInTheDocument();
     });
 
@@ -983,8 +1113,12 @@ describe("AdminDashboard", () => {
     it("muestra un aviso si no se puede cargar la información de la fila", async () => {
       mockGet.mockImplementation((url: string) => {
         if (url.includes("/admin/usuarios/")) return Promise.reject(new Error("Network Error"));
-        if (url.includes("/admin/vista-residentes")) return Promise.resolve({ data: { items: [residente], total: 1 } });
-        if (url.includes("/admin/sp-recicladores") || url.includes("/admin/administradores-conjunto")) {
+        if (url.includes("/admin/vista-residentes"))
+          return Promise.resolve({ data: { items: [residente], total: 1 } });
+        if (
+          url.includes("/admin/sp-recicladores") ||
+          url.includes("/admin/administradores-conjunto")
+        ) {
           return Promise.resolve({ data: { items: [], total: 0 } });
         }
         return Promise.resolve({ data: [] });
@@ -995,7 +1129,9 @@ describe("AdminDashboard", () => {
 
       await elegirOpcion(user, "Juan Pérez", "Ver información");
 
-      expect(await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde.")).toBeInTheDocument();
+      expect(
+        await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde."),
+      ).toBeInTheDocument();
     });
   });
 });

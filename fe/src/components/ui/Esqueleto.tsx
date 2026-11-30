@@ -35,7 +35,12 @@ interface EsqueletoProps {
   enTarjeta?: boolean;
 }
 
-const CANTIDAD_POR_OMISION: Record<VarianteEsqueleto, number> = { filas: 5, tarjetas: 3, campos: 4, bloque: 1 };
+const CANTIDAD_POR_OMISION: Record<VarianteEsqueleto, number> = {
+  filas: 5,
+  tarjetas: 3,
+  campos: 4,
+  bloque: 1,
+};
 
 // ¿Qué? Color de toda forma gris: el mismo de la barra de progreso (claro: gray-200; oscuro: night-line).
 const GRIS = "bg-gray-200 dark:bg-night-line";
@@ -65,7 +70,14 @@ function Campo() {
   );
 }
 
-export function Esqueleto({ mensaje, variante = "filas", cantidad, className = "", alto, enTarjeta = false }: EsqueletoProps) {
+export function Esqueleto({
+  mensaje,
+  variante = "filas",
+  cantidad,
+  className = "",
+  alto,
+  enTarjeta = false,
+}: EsqueletoProps) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const espera = setTimeout(() => setVisible(true), RETRASO_ESQUELETO_MS);
@@ -78,7 +90,11 @@ export function Esqueleto({ mensaje, variante = "filas", cantidad, className = "
   return (
     <div role="status" aria-live="polite" className={className}>
       <span className="sr-only">{mensaje}</span>
-      <div aria-hidden="true" data-esqueleto={variante} className={`animate-latido ${visible ? "" : "invisible"}`}>
+      <div
+        aria-hidden="true"
+        data-esqueleto={variante}
+        className={`animate-latido ${visible ? "" : "invisible"}`}
+      >
         {variante === "filas" && (
           <div
             className={`divide-y divide-gray-100 dark:divide-night-line ${enTarjeta ? "overflow-hidden rounded-2xl border border-gray-100 bg-white dark:border-night-line dark:bg-night-card" : ""}`}

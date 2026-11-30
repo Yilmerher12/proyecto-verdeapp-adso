@@ -40,7 +40,7 @@ export interface RecicladorAutorizado {
  */
 export async function invitarReciclador(
   correoReciclador: string,
-  idConjuntoResidencial: string
+  idConjuntoResidencial: string,
 ): Promise<void> {
   await axios.post(`${API_BASE}/invitar`, {
     correo_reciclador: correoReciclador,
@@ -53,7 +53,7 @@ export async function invitarReciclador(
  *       Conjunto ha enviado para un conjunto específico.
  */
 export async function obtenerInvitacionesDeConjunto(
-  idConjuntoResidencial: string
+  idConjuntoResidencial: string,
 ): Promise<InvitacionEnviada[]> {
   const response = await axios.get(`${API_BASE}/mi-conjunto/${idConjuntoResidencial}/invitaciones`);
   return response.data;
@@ -64,7 +64,7 @@ export async function obtenerInvitacionesDeConjunto(
  *       tabla recicladores_conjuntos) — no el historial de invitaciones.
  */
 export async function obtenerRecicladoresAutorizados(
-  idConjuntoResidencial: string
+  idConjuntoResidencial: string,
 ): Promise<RecicladorAutorizado[]> {
   const response = await axios.get(`${API_BASE}/mi-conjunto/${idConjuntoResidencial}/autorizados`);
   return response.data;
@@ -78,7 +78,9 @@ export async function obtenerRecicladoresAutorizados(
  */
 export async function revocarReciclador(
   idConjuntoResidencial: string,
-  idReciclador: string
+  idReciclador: string,
 ): Promise<void> {
-  await axios.delete(`${API_BASE}/mi-conjunto/${idConjuntoResidencial}/autorizados/${idReciclador}`);
+  await axios.delete(
+    `${API_BASE}/mi-conjunto/${idConjuntoResidencial}/autorizados/${idReciclador}`,
+  );
 }

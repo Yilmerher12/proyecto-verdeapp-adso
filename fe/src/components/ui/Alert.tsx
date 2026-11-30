@@ -50,11 +50,11 @@ export function Alert({ type, message, onClose }: AlertProps) {
 
   // ¿Qué? Clases CSS para el botón de cierre según el tipo de alerta.
   const closeClasses = {
-    success: "text-accent-600 hover:text-accent-800 dark:text-accent-400 dark:hover:text-accent-200",
+    success:
+      "text-accent-600 hover:text-accent-800 dark:text-accent-400 dark:hover:text-accent-200",
     error: "text-red-600 hover:text-red-800 dark:text-red-300 dark:hover:text-red-200",
     info: "text-blue-600 hover:text-blue-800 dark:text-blue-300 dark:hover:text-blue-200",
-    warning:
-      "text-yellow-600 hover:text-yellow-800 dark:text-amber-200 dark:hover:text-amber-100",
+    warning: "text-yellow-600 hover:text-yellow-800 dark:text-amber-200 dark:hover:text-amber-100",
   };
 
   return (

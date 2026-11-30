@@ -33,7 +33,8 @@ interface TablaPuntosAcopioProps<T extends PuntoFicha> {
   pie?: ReactNode;
 }
 
-const ENCABEZADO = "px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400";
+const ENCABEZADO =
+  "px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400";
 
 export function TablaPuntosAcopio<T extends PuntoFicha>({
   puntos,
@@ -65,7 +66,9 @@ export function TablaPuntosAcopio<T extends PuntoFicha>({
             <th className={`${ENCABEZADO} hidden sm:table-cell`}>{t(`${k}.headers.locality`)}</th>
             {gestion && <th className={ENCABEZADO}>{t(`${k}.headers.status`)}</th>}
             <th className="w-14 px-3 py-3">
-              <span className="sr-only">{t(gestion ? `${k}.headers.actions` : `${k}.headers.details`)}</span>
+              <span className="sr-only">
+                {t(gestion ? `${k}.headers.actions` : `${k}.headers.details`)}
+              </span>
             </th>
           </tr>
         </thead>
@@ -81,7 +84,9 @@ export function TablaPuntosAcopio<T extends PuntoFicha>({
                   }`}
                 >
                   <td className="px-5 py-3">
-                    <p className="text-sm font-semibold text-gray-900 dark:text-white">{p.nombre}</p>
+                    <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                      {p.nombre}
+                    </p>
                     <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                       {p.direccion}
                       <span className="sm:hidden"> · {p.nombre_localidad}</span>
@@ -89,10 +94,14 @@ export function TablaPuntosAcopio<T extends PuntoFicha>({
                     {/* ¿Qué? La organización que opera la ECA, debajo de la dirección.
                         ¿Para qué? Los nombres del inventario se repiten ("ECA" ×80): sin ella dos filas se ven iguales. */}
                     {p.organizacion && (
-                      <p className="mt-0.5 break-words text-xs text-gray-500 dark:text-gray-400">{p.organizacion}</p>
+                      <p className="mt-0.5 break-words text-xs text-gray-500 dark:text-gray-400">
+                        {p.organizacion}
+                      </p>
                     )}
                   </td>
-                  <td className="hidden px-5 py-3 text-sm text-gray-600 dark:text-gray-300 sm:table-cell">{p.nombre_localidad}</td>
+                  <td className="hidden px-5 py-3 text-sm text-gray-600 dark:text-gray-300 sm:table-cell">
+                    {p.nombre_localidad}
+                  </td>
                   {gestion && (
                     <td className="px-5 py-3">
                       {ocupadoId === p.id_punto_acopio ? (
@@ -105,7 +114,9 @@ export function TablaPuntosAcopio<T extends PuntoFicha>({
                               : "bg-accent-50 text-accent-700 dark:bg-accent-300/10 dark:text-accent-400"
                           }`}
                         >
-                          {p.activo === false ? t("adminPuntosAcopio.inactiveBadge") : t("adminPuntosAcopio.panel.active")}
+                          {p.activo === false
+                            ? t("adminPuntosAcopio.inactiveBadge")
+                            : t("adminPuntosAcopio.panel.active")}
                         </span>
                       )}
                     </td>
@@ -117,7 +128,9 @@ export function TablaPuntosAcopio<T extends PuntoFicha>({
                       <button
                         type="button"
                         aria-expanded={abierto}
-                        aria-label={t(abierto ? `${k}.collapse` : `${k}.expand`, { nombre: p.nombre })}
+                        aria-label={t(abierto ? `${k}.collapse` : `${k}.expand`, {
+                          nombre: p.nombre,
+                        })}
                         title={t(abierto ? `${k}.collapse` : `${k}.expand`, { nombre: p.nombre })}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -125,7 +138,10 @@ export function TablaPuntosAcopio<T extends PuntoFicha>({
                         }}
                         className="touch-target focus-ring inline-flex cursor-pointer items-center justify-center rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-night-hover"
                       >
-                        <ChevronDown className={`icon-md transition-transform ${abierto ? "rotate-180" : ""}`} aria-hidden="true" />
+                        <ChevronDown
+                          className={`icon-md transition-transform ${abierto ? "rotate-180" : ""}`}
+                          aria-hidden="true"
+                        />
                       </button>
                     )}
                   </td>

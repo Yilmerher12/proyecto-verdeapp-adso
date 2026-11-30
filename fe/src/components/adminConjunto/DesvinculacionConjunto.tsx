@@ -70,7 +70,9 @@ export function DesvinculacionConjunto({
           <Button variant="dangerOutline" size="sm" type="button" onClick={() => setAbierta(true)}>
             {t("desvinculacion.solicitarButton")}
           </Button>
-          <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">{t("desvinculacion.clarification")}</p>
+          <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+            {t("desvinculacion.clarification")}
+          </p>
         </div>
       )}
 
@@ -90,7 +92,10 @@ export function DesvinculacionConjunto({
           onClose={cerrar}
         >
           <div className="space-y-2 text-left">
-            <label htmlFor={`desvinculacion-motivo-${idConjunto}`} className="text-xs font-medium text-gray-600 dark:text-gray-400">
+            <label
+              htmlFor={`desvinculacion-motivo-${idConjunto}`}
+              className="text-xs font-medium text-gray-600 dark:text-gray-400"
+            >
               {t("desvinculacion.motivoLabel")}
             </label>
             <textarea

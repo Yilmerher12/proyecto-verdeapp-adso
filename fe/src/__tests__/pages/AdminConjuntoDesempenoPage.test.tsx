@@ -31,7 +31,15 @@ vi.mock("@/lib/descargarArchivo", () => ({
 //       interesa con qué conjunto y período lo monta la página, y que le pase las pestañas por `cabecera`
 //       (el mock la dibuja arriba, dentro de la misma tarjeta, como hace el panel real).
 vi.mock("@/components/desempeno/PanelDesempeno", () => ({
-  PanelDesempeno: ({ idConjunto, semanas, cabecera }: { idConjunto?: string; semanas: number; cabecera?: ReactNode }) => (
+  PanelDesempeno: ({
+    idConjunto,
+    semanas,
+    cabecera,
+  }: {
+    idConjunto?: string;
+    semanas: number;
+    cabecera?: ReactNode;
+  }) => (
     <div data-testid="tarjeta-panel">
       {cabecera}
       <p>
@@ -167,7 +175,10 @@ describe("AdminConjuntoDesempenoPage", () => {
 
   describe("pestañas de conjunto dentro de la tarjeta del panel (issue #632)", () => {
     it("las pestañas van dentro de la misma tarjeta que el contenido del panel, no sueltas", async () => {
-      mockObtenerMisConjuntos.mockResolvedValue([conjunto("c1", "Los Alpes"), conjunto("c2", "Capellanía")]);
+      mockObtenerMisConjuntos.mockResolvedValue([
+        conjunto("c1", "Los Alpes"),
+        conjunto("c2", "Capellanía"),
+      ]);
       renderWithProviders(<AdminConjuntoDesempenoPage />);
 
       const tarjeta = await screen.findByTestId("tarjeta-panel");
@@ -178,14 +189,20 @@ describe("AdminConjuntoDesempenoPage", () => {
     });
 
     it("son subrayadas, con una línea debajo", async () => {
-      mockObtenerMisConjuntos.mockResolvedValue([conjunto("c1", "Los Alpes"), conjunto("c2", "Capellanía")]);
+      mockObtenerMisConjuntos.mockResolvedValue([
+        conjunto("c1", "Los Alpes"),
+        conjunto("c2", "Capellanía"),
+      ]);
       renderWithProviders(<AdminConjuntoDesempenoPage />);
 
       expect(await screen.findByRole("tablist", { name: "Conjunto" })).toHaveClass("border-b");
     });
 
     it("el período y 'Descargar PDF' se quedan en el encabezado, fuera de la tarjeta del panel", async () => {
-      mockObtenerMisConjuntos.mockResolvedValue([conjunto("c1", "Los Alpes"), conjunto("c2", "Capellanía")]);
+      mockObtenerMisConjuntos.mockResolvedValue([
+        conjunto("c1", "Los Alpes"),
+        conjunto("c2", "Capellanía"),
+      ]);
       renderWithProviders(<AdminConjuntoDesempenoPage />);
 
       const tarjeta = await screen.findByTestId("tarjeta-panel");
@@ -203,7 +220,10 @@ describe("AdminConjuntoDesempenoPage", () => {
 
     it("al cambiar de conjunto con las pestañas, el PDF baja el del conjunto elegido", async () => {
       const user = userEvent.setup();
-      mockObtenerMisConjuntos.mockResolvedValue([conjunto("c1", "Los Alpes"), conjunto("c2", "Capellanía")]);
+      mockObtenerMisConjuntos.mockResolvedValue([
+        conjunto("c1", "Los Alpes"),
+        conjunto("c2", "Capellanía"),
+      ]);
       mockDescargarPdf.mockResolvedValue(new Blob(["%PDF"]));
       renderWithProviders(<AdminConjuntoDesempenoPage />);
 

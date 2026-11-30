@@ -50,7 +50,12 @@ export function TextoRecortable({ texto, lineas = 3, className = "" }: TextoReco
         style={
           abierto
             ? undefined
-            : { display: "-webkit-box", WebkitLineClamp: lineas, WebkitBoxOrient: "vertical", overflow: "hidden" }
+            : {
+                display: "-webkit-box",
+                WebkitLineClamp: lineas,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+              }
         }
       >
         {texto}

@@ -16,7 +16,10 @@ import { Spinner } from "./Spinner";
  *           Issue #640: acepta también los atributos normales de un botón (aria-*, title, onBlur, id, ref...) para poder
  *           reemplazar los botones escritos a mano, pero NO className ni style: el aspecto sale solo de variant y size.
  */
-interface ButtonProps extends Omit<React.ComponentPropsWithRef<"button">, "className" | "style" | "children" | "type"> {
+interface ButtonProps extends Omit<
+  React.ComponentPropsWithRef<"button">,
+  "className" | "style" | "children" | "type"
+> {
   children: React.ReactNode;
   type?: "button" | "submit" | "reset";
   variant?: "primary" | "secondary" | "danger" | "dangerOutline" | "warning";
@@ -57,8 +60,7 @@ export function Button({
       "bg-accent-700 text-white hover:bg-accent-800 dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200",
     secondary:
       "bg-white text-gray-700 border border-edge hover:bg-gray-50 dark:bg-night-inset dark:text-gray-300 dark:border-night-edge dark:hover:bg-night-hover",
-    danger:
-      "bg-red-600 text-white hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700",
+    danger: "bg-red-600 text-white hover:bg-red-700 dark:bg-red-600 dark:hover:bg-red-700",
     // ¿Qué? Acción delicada pero reversible (ámbar sólido): la de las confirmaciones de tipo "warning". accent: amber-700 con texto blanco
     //       cumple el contraste (amber-600 no llega a 4.5:1).
     warning:

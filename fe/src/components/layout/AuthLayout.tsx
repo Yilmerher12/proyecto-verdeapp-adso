@@ -23,7 +23,14 @@ interface AuthLayoutProps {
   notice?: React.ReactNode;
 }
 
-export function AuthLayout({ children, title, subtitle, wide = false, notice, centered = false }: AuthLayoutProps) {
+export function AuthLayout({
+  children,
+  title,
+  subtitle,
+  wide = false,
+  notice,
+  centered = false,
+}: AuthLayoutProps) {
   const { t } = useTranslation();
 
   return (

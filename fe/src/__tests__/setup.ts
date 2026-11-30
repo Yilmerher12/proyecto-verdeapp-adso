@@ -68,7 +68,10 @@ vi.mock("react-i18next", () => ({
 //           con el mismo idioma en los dos lados, las pruebas dan lo mismo en cualquier computador.
 // ¿Impacto? Una prueba que necesite otro idioma lo cambia con i18n.changeLanguage o pasa el idioma a la función.
 Object.defineProperty(window.navigator, "language", { value: "es-CO", configurable: true });
-Object.defineProperty(window.navigator, "languages", { value: ["es-CO", "es"], configurable: true });
+Object.defineProperty(window.navigator, "languages", {
+  value: ["es-CO", "es"],
+  configurable: true,
+});
 
 // ¿Qué? Limpia el DOM después de cada test.
 // ¿Para qué? Evitar que el estado de un test interfiera con el siguiente.
@@ -119,8 +122,11 @@ vi.mock("recharts", async (importOriginal) => {
   const original = await importOriginal<typeof import("recharts")>();
   return {
     ...original,
-    ResponsiveContainer: ({ children }: { children: React.ReactElement<{ width?: number; height?: number }> }) =>
-      React.cloneElement(children, { width: 640, height: 300 }),
+    ResponsiveContainer: ({
+      children,
+    }: {
+      children: React.ReactElement<{ width?: number; height?: number }>;
+    }) => React.cloneElement(children, { width: 640, height: 300 }),
   };
 });
 

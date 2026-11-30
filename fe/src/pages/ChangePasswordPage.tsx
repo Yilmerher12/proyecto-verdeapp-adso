@@ -91,7 +91,8 @@ export function ChangePasswordPage() {
   // ¿Para qué? El checklist y el mensaje de coincidencia ya muestran en vivo qué
   //            falta, así que no hace falta esperar a pulsar "Guardar" para avisar.
   // ¿Impacto? validate() sigue corriendo al enviar como red de seguridad.
-  const passwordsMatch = formData.confirmPassword !== "" && formData.confirmPassword === formData.new_password;
+  const passwordsMatch =
+    formData.confirmPassword !== "" && formData.confirmPassword === formData.new_password;
   const formularioIncompleto =
     !formData.current_password.trim() ||
     getPasswordRequirementError(formData.new_password) !== null ||
@@ -204,10 +205,14 @@ export function ChangePasswordPage() {
             <p
               role="status"
               className={`-mt-2 mb-4 text-xs font-semibold ${
-                passwordsMatch ? "text-accent-700 dark:text-accent-500" : "text-red-600 dark:text-red-300"
+                passwordsMatch
+                  ? "text-accent-700 dark:text-accent-500"
+                  : "text-red-600 dark:text-red-300"
               }`}
             >
-              {passwordsMatch ? t("auth.changePassword.passwordsMatch") : t("auth.changePassword.passwordsNoMatch")}
+              {passwordsMatch
+                ? t("auth.changePassword.passwordsMatch")
+                : t("auth.changePassword.passwordsNoMatch")}
             </p>
           )}
 

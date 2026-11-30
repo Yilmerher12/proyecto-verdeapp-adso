@@ -76,17 +76,21 @@ describe("ProfilePage", () => {
 
   // ¿Qué? Issue #400 (CN-048): la foto de perfil pasa por enlaceAdjuntoSeguro.
   it("muestra la foto de perfil subida con la URL del backend", async () => {
-    mockGet.mockResolvedValue({ data: { ...perfil, foto_perfil_url: "/uploads/perfiles/ana.png" } });
+    mockGet.mockResolvedValue({
+      data: { ...perfil, foto_perfil_url: "/uploads/perfiles/ana.png" },
+    });
     renderPage();
 
     expect(await screen.findByRole("img", { name: "Ana Martínez" })).toHaveAttribute(
       "src",
-      `${API_BASE_URL}/uploads/perfiles/ana.png`
+      `${API_BASE_URL}/uploads/perfiles/ana.png`,
     );
   });
 
   it("no pinta la foto si la ruta guardada no es segura", async () => {
-    mockGet.mockResolvedValue({ data: { ...perfil, foto_perfil_url: "/uploads/%2e%2e/api/ana.png" } });
+    mockGet.mockResolvedValue({
+      data: { ...perfil, foto_perfil_url: "/uploads/%2e%2e/api/ana.png" },
+    });
     renderPage();
 
     await screen.findByRole("heading", { name: "Ana Martínez" });
@@ -104,7 +108,7 @@ describe("ProfilePage", () => {
     await waitFor(() => {
       expect(mockPut).toHaveBeenCalledWith(
         expect.stringContaining("/users/me"),
-        expect.objectContaining({ nombre: "Ana", apellidos: "Martínez" })
+        expect.objectContaining({ nombre: "Ana", apellidos: "Martínez" }),
       );
     });
   });
@@ -123,36 +127,63 @@ describe("ProfilePage", () => {
 
     it("Reciclador: localidad base y asociación en el bloque de su zona de trabajo", async () => {
       mockGet.mockResolvedValue({
-        data: { ...perfil, role_id: 3, asociacion: "INDEPENDIENTE", nombre_conjunto: null, torre: null, apto: null },
+        data: {
+          ...perfil,
+          role_id: 3,
+          asociacion: "INDEPENDIENTE",
+          nombre_conjunto: null,
+          torre: null,
+          apto: null,
+        },
       });
       renderPage();
 
-      expect(await screen.findByRole("heading", { name: "Mi zona de trabajo" })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("heading", { name: "Mi zona de trabajo" }),
+      ).toBeInTheDocument();
       expect(screen.getByText("Usaquén")).toBeInTheDocument();
       expect(screen.getByText("INDEPENDIENTE")).toBeInTheDocument();
     });
 
     it("Admin de Conjunto: cada conjunto que administra va en su propia casilla", async () => {
       mockGet.mockResolvedValue({
-        data: { ...perfil, role_id: 4, conjuntos_administrados: ["CONJUNTO UNO", "CONJUNTO DOS"], nombre_conjunto: null, torre: null, apto: null },
+        data: {
+          ...perfil,
+          role_id: 4,
+          conjuntos_administrados: ["CONJUNTO UNO", "CONJUNTO DOS"],
+          nombre_conjunto: null,
+          torre: null,
+          apto: null,
+        },
       });
       renderPage();
 
-      expect(await screen.findByRole("heading", { name: "Conjuntos que administras" })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("heading", { name: "Conjuntos que administras" }),
+      ).toBeInTheDocument();
       expect(screen.getByText("CONJUNTO UNO")).toBeInTheDocument();
       expect(screen.getByText("CONJUNTO DOS")).toBeInTheDocument();
     });
 
     it("Admin del Sistema: no dibuja el bloque de datos del rol", async () => {
       mockGet.mockResolvedValue({
-        data: { ...perfil, role_id: 1, nombre_conjunto: null, torre: null, apto: null, nombre_localidad: null },
+        data: {
+          ...perfil,
+          role_id: 1,
+          nombre_conjunto: null,
+          torre: null,
+          apto: null,
+          nombre_localidad: null,
+        },
       });
       renderPage();
 
       await screen.findByRole("heading", { name: "Ana Martínez" });
       expect(screen.getByRole("heading", { name: "Información personal" })).toBeInTheDocument();
       expect(screen.queryByRole("heading", { name: "Mi conjunto" })).not.toBeInTheDocument();
-      expect(screen.queryByRole("heading", { name: "Conjuntos que administras" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("heading", { name: "Conjuntos que administras" }),
+      ).not.toBeInTheDocument();
     });
   });
 
@@ -170,7 +201,9 @@ describe("ProfilePage", () => {
     await user.type(inputNombre, "Ana2");
     await user.tab();
 
-    expect(await screen.findByText("Solo se permiten letras, espacios, apóstrofe, punto o guion")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Solo se permiten letras, espacios, apóstrofe, punto o guion"),
+    ).toBeInTheDocument();
     expect(inputNombre).toHaveAttribute("maxLength", "100");
   });
 
@@ -203,7 +236,9 @@ describe("ProfilePage", () => {
     await user.tab();
 
     // Assert
-    expect(await screen.findByText("El número telefónico tiene un formato inválido.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("El número telefónico tiene un formato inválido."),
+    ).toBeInTheDocument();
   });
 
   // ¿Qué? Verifica que una foto de más de 5 MB se rechaza en el navegador, antes de subirla.

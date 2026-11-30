@@ -5,12 +5,7 @@
 // ¿Impacto? Solo decide si un nombre ya existe; no cambia lo que se guarda ni el backend.
 
 export function normalizarCategoria(texto: string): string {
-  return texto
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
+  return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 
 // ¿Qué? El nombre de la categoría ya creada que coincide con el texto escrito (null si no hay ninguna igual).

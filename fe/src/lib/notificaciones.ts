@@ -40,7 +40,10 @@ export interface NotificacionItem {
 // ¿Impacto? Depende del rol porque cada uno tiene su propia pantalla: el Admin de Conjunto
 //           escribe los comunicados (no los lee en el feed) y el Admin del Sistema escribe las novedades.
 //           Los avisos de auditoría y contenido recomendado no pasan por aquí (tienen su propia lógica).
-export function rutaDeNotificacion(notificacion: Pick<NotificacionItem, "tipo">, rol?: RoleId): string | null {
+export function rutaDeNotificacion(
+  notificacion: Pick<NotificacionItem, "tipo">,
+  rol?: RoleId,
+): string | null {
   switch (notificacion.tipo) {
     case "COMUNICADO_NUEVO":
     case "COMUNICADO_ACTUALIZADO":

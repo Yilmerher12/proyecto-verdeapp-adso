@@ -23,7 +23,10 @@ vi.mock("@/lib/contenidoEducativoApi", () => ({
   listarContenido: () => mockListarContenido(),
 }));
 
-const CONJUNTO_A = { id_conjunto_residencial: "id-conjunto-a", nombre_conjunto: "Torres del Parque" };
+const CONJUNTO_A = {
+  id_conjunto_residencial: "id-conjunto-a",
+  nombre_conjunto: "Torres del Parque",
+};
 const CONJUNTO_B = { id_conjunto_residencial: "id-conjunto-b", nombre_conjunto: "Villas del Sol" };
 
 // ¿Qué? Un tema por categoría, más "Economía circular..." que el formulario debe esconder
@@ -32,6 +35,9 @@ const CONTENIDO = [
   { modulo_categoria: "Tipos de residuos y su preparación" },
   { modulo_categoria: "Separación en la fuente y código de colores" },
   { modulo_categoria: "Economía circular y aprovechamiento" },
+  // ¿Qué? Las dos categorías nuevas de la tarjeta #597: una se califica y la otra solo se lee.
+  { modulo_categoria: "Residuos peligrosos del hogar" },
+  { modulo_categoria: "Aparatos, llantas y baterías" },
 ];
 
 const TEMA_ELEGIDO = "Tipos de residuos y su preparación";
@@ -46,7 +52,12 @@ function renderFormulario(props: Partial<React.ComponentProps<typeof AuditoriaCo
   const onClose = vi.fn();
   const onSuccess = vi.fn();
   const resultado = render(
-    <AuditoriaConjuntoForm conjuntos={[CONJUNTO_A]} onClose={onClose} onSuccess={onSuccess} {...props} />
+    <AuditoriaConjuntoForm
+      conjuntos={[CONJUNTO_A]}
+      onClose={onClose}
+      onSuccess={onSuccess}
+      {...props}
+    />,
   );
   return { ...resultado, onClose, onSuccess };
 }
@@ -54,7 +65,7 @@ function renderFormulario(props: Partial<React.ComponentProps<typeof AuditoriaCo
 // ¿Qué? Espera a que el desplegable de temas termine de cargarse del catálogo.
 // ¿Para qué? Si se elige un tema antes de que lleguen las opciones, selectOptions falla.
 async function esperarTemas() {
-  await screen.findByRole("option", { name: "Cómo entregar el material" });
+  await screen.findByRole("option", { name: "Cómo preparar el material" });
 }
 
 function botonEnviar() {
@@ -68,7 +79,10 @@ async function botonConfirmar() {
   return within(confirmacion).getByRole("button", { name: "Enviar auditoría" });
 }
 
-async function completarFormulario(user: ReturnType<typeof userEvent.setup>, container: HTMLElement) {
+async function completarFormulario(
+  user: ReturnType<typeof userEvent.setup>,
+  container: HTMLElement,
+) {
   await esperarTemas();
   await user.click(screen.getByRole("radio", { name: "Regular" }));
   await user.selectOptions(screen.getByLabelText("Tema relacionado"), TEMA_ELEGIDO);
@@ -93,8 +107,24 @@ describe("AuditoriaConjuntoForm", () => {
       expect(screen.getByRole("radio", { name: "Bueno" })).toBeInTheDocument();
       expect(screen.getByRole("radio", { name: "Regular" })).toBeInTheDocument();
       expect(screen.getByRole("radio", { name: "Malo" })).toBeInTheDocument();
-      expect(screen.getByRole("option", { name: "Separación por colores de bolsa" })).toBeInTheDocument();
-      expect(screen.queryByRole("option", { name: "Por qué es importante reciclar" })).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("option", { name: "Separación por colores de bolsa" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("option", { name: "Por qué es importante reciclar" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("ofrece 'Peligrosos mezclados con las bolsas' y esconde 'Aparatos, llantas y baterías'", async () => {
+      renderFormulario();
+      await esperarTemas();
+
+      expect(
+        screen.getByRole("option", { name: "Peligrosos mezclados con las bolsas" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("option", { name: "Aparatos, llantas y baterías" }),
+      ).not.toBeInTheDocument();
     });
 
     it("deja la lista de temas vacía (sin romperse) si el catálogo no carga", async () => {
@@ -117,7 +147,10 @@ describe("AuditoriaConjuntoForm", () => {
     });
 
     it("no pregunta el conjunto si vino preseleccionado, aunque haya varios", () => {
-      renderFormulario({ conjuntos: [CONJUNTO_A, CONJUNTO_B], conjuntoPreseleccionado: CONJUNTO_B.id_conjunto_residencial });
+      renderFormulario({
+        conjuntos: [CONJUNTO_A, CONJUNTO_B],
+        conjuntoPreseleccionado: CONJUNTO_B.id_conjunto_residencial,
+      });
       expect(screen.queryByLabelText("Conjunto")).not.toBeInTheDocument();
     });
   });
@@ -146,7 +179,10 @@ describe("AuditoriaConjuntoForm", () => {
       await esperarTemas();
 
       await user.selectOptions(screen.getByLabelText("Tema relacionado"), TEMA_ELEGIDO);
-      await user.upload(container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement, crearFoto());
+      await user.upload(
+        container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement,
+        crearFoto(),
+      );
 
       expect(botonEnviar()).toBeDisabled();
     });
@@ -157,7 +193,10 @@ describe("AuditoriaConjuntoForm", () => {
       await esperarTemas();
 
       await user.click(screen.getByRole("radio", { name: "Malo" }));
-      await user.upload(container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement, crearFoto());
+      await user.upload(
+        container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement,
+        crearFoto(),
+      );
 
       expect(botonEnviar()).toBeDisabled();
     });
@@ -168,7 +207,10 @@ describe("AuditoriaConjuntoForm", () => {
       await completarFormulario(user, container);
       expect(botonEnviar()).toBeDisabled();
 
-      await user.selectOptions(screen.getByLabelText("Conjunto"), CONJUNTO_B.id_conjunto_residencial);
+      await user.selectOptions(
+        screen.getByLabelText("Conjunto"),
+        CONJUNTO_B.id_conjunto_residencial,
+      );
       expect(botonEnviar()).toBeEnabled();
     });
 
@@ -181,14 +223,12 @@ describe("AuditoriaConjuntoForm", () => {
       expect(botonEnviar()).toHaveTextContent("Enviar auditoría");
     });
 
-    // ¿Qué? Hallazgo de esta tarjeta: quitar una foto rompe el formulario.
-    // ¿Para qué? Las miniaturas se dibujan con `previews.map` y leen `evidencias[i].name`;
-    //           al quitar una foto, `evidencias` ya está actualizada pero `previews` se
-    //           recalcula un render después (useEffect), y en ese render `evidencias[i]`
-    //           es undefined (AuditoriaConjuntoForm.tsx:288).
-    // ¿Impacto? Se deja en skip hasta que una tarjeta `fix/` aparte lo corrija; al
-    //           corregirlo, quitar el skip: el test ya describe el comportamiento esperado.
-    it.skip("vuelve a deshabilitarse si se quita la única foto (bug conocido: el formulario se rompe)", async () => {
+    // ¿Qué? Quitar una foto no debe romper el formulario (defecto D-36, issue #685).
+    // ¿Para qué? Antes las miniaturas salían de dos listas (fotos y enlaces) que se
+    //           actualizaban en momentos distintos; al quitar una foto el formulario se caía.
+    //           Ahora foto y enlace van en el mismo par.
+    // ¿Impacto? Sin esta prueba, volver a separar las dos listas rompería el formulario sin aviso.
+    it("vuelve a deshabilitarse si se quita la única foto", async () => {
       const user = userEvent.setup();
       const { container } = renderFormulario();
       await completarFormulario(user, container);
@@ -196,6 +236,42 @@ describe("AuditoriaConjuntoForm", () => {
       await user.click(screen.getByRole("button", { name: "Quitar esta foto" }));
 
       expect(botonEnviar()).toBeDisabled();
+      expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    });
+
+    it("al quitar una de dos fotos deja la otra con su miniatura y sigue habilitado", async () => {
+      const user = userEvent.setup();
+      const { container } = renderFormulario();
+      await completarFormulario(user, container);
+      const input = container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement;
+      await user.upload(input, crearFoto("segunda.png"));
+      expect(screen.getAllByRole("img")).toHaveLength(2);
+
+      await user.click(screen.getAllByRole("button", { name: "Quitar esta foto" })[0]);
+
+      expect(screen.getAllByRole("img")).toHaveLength(1);
+      expect(screen.getByRole("img")).toHaveAttribute("alt", "segunda.png");
+      expect(botonEnviar()).toBeEnabled();
+    });
+
+    it("libera el enlace de la foto que se quita", async () => {
+      const user = userEvent.setup();
+      const { container } = renderFormulario();
+      await completarFormulario(user, container);
+
+      await user.click(screen.getByRole("button", { name: "Quitar esta foto" }));
+
+      expect(URL.revokeObjectURL).toHaveBeenCalledTimes(1);
+    });
+
+    it("libera los enlaces de las fotos que quedan al cerrar el formulario", async () => {
+      const user = userEvent.setup();
+      const { container, unmount } = renderFormulario();
+      await completarFormulario(user, container);
+
+      unmount();
+
+      expect(URL.revokeObjectURL).toHaveBeenCalledTimes(1);
     });
 
     it("no llama a la API si se intenta enviar incompleto", async () => {
@@ -222,7 +298,8 @@ describe("AuditoriaConjuntoForm", () => {
     it("admite hasta 3 fotos y entonces avisa que alcanzó el máximo", async () => {
       const user = userEvent.setup();
       const { container } = renderFormulario();
-      const input = () => container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement;
+      const input = () =>
+        container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement;
 
       await user.upload(input(), crearFoto("uno.png"));
       await user.upload(input(), crearFoto("dos.png"));
@@ -243,7 +320,11 @@ describe("AuditoriaConjuntoForm", () => {
       await user.click(botonEnviar());
 
       expect(await screen.findByText("¿Enviar esta auditoría?")).toBeInTheDocument();
-      expect(screen.getByText("Vas a calificar Cómo entregar el material como Regular en Torres del Parque.")).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "Vas a calificar Cómo preparar el material como Regular en Torres del Parque.",
+        ),
+      ).toBeInTheDocument();
       expect(screen.getByText("Después de enviarla no podrás editarla.")).toBeInTheDocument();
       expect(mockCrearAuditoria).not.toHaveBeenCalled();
     });
@@ -269,7 +350,10 @@ describe("AuditoriaConjuntoForm", () => {
       const user = userEvent.setup();
       const { container, onSuccess } = renderFormulario();
       await completarFormulario(user, container);
-      await user.type(screen.getByLabelText("Descripción (opcional)"), "  Bolsas mezcladas en el SHUT  ");
+      await user.type(
+        screen.getByLabelText("Descripción (opcional)"),
+        "  Bolsas mezcladas en el SHUT  ",
+      );
 
       await user.click(botonEnviar());
       await user.click(await botonConfirmar());
@@ -306,19 +390,26 @@ describe("AuditoriaConjuntoForm", () => {
       const user = userEvent.setup();
       const { container, onSuccess } = renderFormulario({ conjuntos: [CONJUNTO_A, CONJUNTO_B] });
       await completarFormulario(user, container);
-      await user.selectOptions(screen.getByLabelText("Conjunto"), CONJUNTO_B.id_conjunto_residencial);
+      await user.selectOptions(
+        screen.getByLabelText("Conjunto"),
+        CONJUNTO_B.id_conjunto_residencial,
+      );
 
       await user.click(botonEnviar());
       await user.click(await botonConfirmar());
 
       await waitFor(() => expect(onSuccess).toHaveBeenCalled());
-      expect(mockCrearAuditoria.mock.calls[0][0].id_conjunto_residencial).toBe(CONJUNTO_B.id_conjunto_residencial);
+      expect(mockCrearAuditoria.mock.calls[0][0].id_conjunto_residencial).toBe(
+        CONJUNTO_B.id_conjunto_residencial,
+      );
     });
   });
 
   describe("cuando la API falla", () => {
     it("muestra el mensaje del error, no llama a onSuccess y deja el botón habilitado para reintentar", async () => {
-      mockCrearAuditoria.mockRejectedValue(new Error("Espera 24 horas entre auditorías del mismo conjunto."));
+      mockCrearAuditoria.mockRejectedValue(
+        new Error("Espera 24 horas entre auditorías del mismo conjunto."),
+      );
       const user = userEvent.setup();
       const { container, onSuccess } = renderFormulario();
       await completarFormulario(user, container);
@@ -326,7 +417,9 @@ describe("AuditoriaConjuntoForm", () => {
       await user.click(botonEnviar());
       await user.click(await botonConfirmar());
 
-      expect(await screen.findByText("Espera 24 horas entre auditorías del mismo conjunto.")).toBeInTheDocument();
+      expect(
+        await screen.findByText("Espera 24 horas entre auditorías del mismo conjunto."),
+      ).toBeInTheDocument();
       expect(onSuccess).not.toHaveBeenCalled();
       expect(botonEnviar()).toBeEnabled();
     });
@@ -344,7 +437,10 @@ describe("AuditoriaConjuntoForm", () => {
     });
 
     it("si la subida se cuelga (timeout), explica que es un problema de conexión", async () => {
-      mockCrearAuditoria.mockRejectedValue({ code: "ECONNABORTED", message: "timeout of 30000ms exceeded" });
+      mockCrearAuditoria.mockRejectedValue({
+        code: "ECONNABORTED",
+        message: "timeout of 30000ms exceeded",
+      });
       const user = userEvent.setup();
       const { container } = renderFormulario();
       await completarFormulario(user, container);
@@ -353,7 +449,9 @@ describe("AuditoriaConjuntoForm", () => {
       await user.click(await botonConfirmar());
 
       expect(
-        await screen.findByText("La subida está tardando demasiado — revisa tu conexión e intenta de nuevo.")
+        await screen.findByText(
+          "La subida está tardando demasiado — revisa tu conexión e intenta de nuevo.",
+        ),
       ).toBeInTheDocument();
     });
   });

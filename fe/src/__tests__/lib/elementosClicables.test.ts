@@ -35,7 +35,8 @@ function textoVisible(hijos: string): boolean {
 function atributos(elemento: ts.JsxOpeningElement | ts.JsxSelfClosingElement) {
   const mapa: Record<string, string> = {};
   elemento.attributes.properties.forEach((a) => {
-    if (ts.isJsxAttribute(a)) mapa[a.name.getText()] = a.initializer ? a.initializer.getText() : "true";
+    if (ts.isJsxAttribute(a))
+      mapa[a.name.getText()] = a.initializer ? a.initializer.getText() : "true";
   });
   return mapa;
 }
@@ -61,7 +62,9 @@ function revisar(): Hallazgo[] {
           const tieneNombre = "aria-label" in attrs || "aria-labelledby" in attrs;
           if (!tieneNombre) hallazgos.push(`${lugar} <button> sin texto ni aria-label`);
           else if (!("title" in attrs) && !("aria-labelledby" in attrs)) {
-            hallazgos.push(`${lugar} <button> de solo ícono sin title (no hay pista al pasar el mouse o enfocar)`);
+            hallazgos.push(
+              `${lugar} <button> de solo ícono sin title (no hay pista al pasar el mouse o enfocar)`,
+            );
           }
         }
 
@@ -71,12 +74,18 @@ function revisar(): Hallazgo[] {
           const pareceBoton = /\brounded/.test(clases) && /\b(bg-|border|px-)/.test(clases);
           const sePareceAEnlace = /\b(link-text|underline)\b/.test(clases);
           if (!esImagenOLogo && !pareceBoton && !sePareceAEnlace) {
-            hallazgos.push(`${lugar} <${etiqueta}> de texto sin subrayado (usar la clase link-text)`);
+            hallazgos.push(
+              `${lugar} <${etiqueta}> de texto sin subrayado (usar la clase link-text)`,
+            );
           }
         }
 
         // Regla 3: una imagen clicable lleva una insignia visible en la esquina.
-        if ((etiqueta === "button" || etiqueta === "a") && /<img/.test(hijos) && !/InsigniaAccionImagen|Play|bg-black/.test(hijos)) {
+        if (
+          (etiqueta === "button" || etiqueta === "a") &&
+          /<img/.test(hijos) &&
+          !/InsigniaAccionImagen|Play|bg-black/.test(hijos)
+        ) {
           hallazgos.push(`${lugar} <${etiqueta}> con imagen sin InsigniaAccionImagen`);
         }
       }

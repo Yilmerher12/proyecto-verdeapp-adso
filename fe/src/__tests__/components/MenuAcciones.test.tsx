@@ -38,7 +38,10 @@ describe("MenuAcciones", () => {
     await user.click(screen.getByRole("button", { name: "Acciones de Ana" }));
 
     expect(screen.getByRole("menu")).toBeInTheDocument();
-    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Ver información", "Desactivar"]);
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
+      "Ver información",
+      "Desactivar",
+    ]);
     expect(screen.getAllByRole("separator")).toHaveLength(1);
   });
 
@@ -59,7 +62,9 @@ describe("MenuAcciones", () => {
     renderMenu();
 
     await user.click(screen.getByRole("button", { name: "Acciones de Ana" }));
-    await waitFor(() => expect(screen.getByRole("menuitem", { name: "Ver información" })).toHaveFocus());
+    await waitFor(() =>
+      expect(screen.getByRole("menuitem", { name: "Ver información" })).toHaveFocus(),
+    );
 
     await user.keyboard("{ArrowDown}");
     expect(screen.getByRole("menuitem", { name: "Desactivar" })).toHaveFocus();

@@ -44,7 +44,8 @@ export interface RoleTheme {
 // ¿Impacto? Si algún día se quiere un color por rol, se cambia aquí una sola vez:
 //           los 4 apuntan a las mismas constantes.
 const ACENTO_SIDEBAR = "text-accent-200 dark:text-accent-300";
-const NAV_ACTIVO = "bg-white/15 text-white font-semibold dark:bg-accent-300/15 dark:text-accent-300";
+const NAV_ACTIVO =
+  "bg-white/15 text-white font-semibold dark:bg-accent-300/15 dark:text-accent-300";
 const BADGE_TEXTO = "text-accent-800 dark:text-accent-300";
 const BADGE_FONDO = "bg-accent-50 dark:bg-accent-300/10";
 
