@@ -22,8 +22,8 @@
 | Prioridad | Cuántas | Qué significa |
 |---|---|---|
 | **Must (P0)** | 2 | Hay que resolverlas antes de entregar o de desplegar |
-| **Should (P1)** | 8 | Mejoran de forma clara la calidad, sin urgencia |
-| **Could (P2)** | 2 | Pulido y funcionalidad opcional |
+| **Should (P1)** | 7 | Mejoran de forma clara la calidad, sin urgencia |
+| **Could (P2)** | 1 | Pulido y funcionalidad opcional |
 
 ## 2. Lista priorizada
 
@@ -42,9 +42,8 @@ El tamaño es una estimación a ojo, como en el resto de las tarjetas.
 |---|---|---|---|---|---|---|
 | DT-04 | **`GET /api/v1/health` no revisa la base de datos:** responde «ok» aunque PostgreSQL esté caída | El `HEALTHCHECK` de Docker diría que el backend está sano cuando no lo está | `be/app/main.py` y `be/Dockerfile` | Media | Baja | XS |
 | DT-05 | **Los límites de peticiones viven en la memoria del proceso** (`Limiter` sin almacén compartido) | Con más de una instancia del backend, cada una cuenta por separado y el límite se multiplica | `be/app/utils/limiter.py` y la issue #317 | Media | Media | M |
-| DT-06 | **Solo hay 2 pruebas E2E y no corren en el CI** | Un fallo que solo aparece al juntar frontend, backend y base de datos puede pasar sin detectarse | `e2e/tests/` y [plan de pruebas, sección 9](../pruebas/plan-de-pruebas.md) | Media | Media | M |
+| DT-06 | **Hay pocas pruebas E2E (7) y no corren en el CI** | Un fallo que solo aparece al juntar frontend, backend y base de datos puede pasar sin detectarse | `e2e/tests/` y [plan de pruebas, sección 9](../pruebas/plan-de-pruebas.md) | Media | Media | M |
 | DT-07 | **La cobertura del frontend (89 %) es menor que la del backend (97 %)** y no hay pruebas de carga | Más lógica de pantalla sin probar, y no se conoce el límite de usuarios simultáneos | [Informe de pruebas](../pruebas/informe-pruebas-automatizadas.md) | Media | Media | L |
-| DT-08 | **Protecciones de rama flojas:** solo `stg` exige revisión; `main` y `develop` no, y ninguna obliga a que el CI esté en verde | Que el CI deba pasar es un acuerdo del equipo y no algo que GitHub imponga | Configuración de GitHub y la sección «Límites de hoy» de `docs/gestion-proyecto/uso-de-git.md` | Media | Baja | XS |
 | DT-09 | **Los diagramas se desactualizan sin que nadie lo note:** al revisarlos faltaban columnas en 3 tablas y una relación, y las cifras de tablas estaban viejas | La documentación deja de coincidir con la base de datos real | `docs/referencia-proyecto/diagramas-UML/`, corregidos en el criterio 1 | Media | Media | S |
 | DT-10 | **Actualizaciones de versión mayor del frontend sin evaluar** (Vite 8, Vitest 5, ESLint 10, TypeScript 7) y 15 avisos nuevos de `eslint-plugin-react-hooks` 7.1 | Las versiones quedan atrás y las vulnerabilidades futuras serán más difíciles de actualizar | Issues [#331](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/331) y [#330](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/330) | Media | Media | L |
 | DT-11 | **Decisiones sin aprobar:** el plazo de 6 meses para borrar las fotos de evidencia (el comando existe pero no está programado) y la calificación entre Residente y Reciclador | Mientras no se aprueben, quedan como propuesta | [Retención de fotos](politica-retencion-fotos-evidencia.md) y [decisión de calificación](decision-calificacion-residente-reciclador.md) | Media | Baja | XS |
@@ -53,7 +52,6 @@ El tamaño es una estimación a ojo, como en el resto de las tarjetas.
 
 | ID | Qué falta | Por qué importa | Dónde se ve | Importancia | Complejidad | Tamaño |
 |---|---|---|---|---|---|---|
-| DT-12 | **Una alerta de seguridad ignorada de forma temporal** (`GHSA-fc5q-39xc-vjpf`, de `picomatch`) en `pnpm audit` | Es una vulnerabilidad conocida sin corregir, aunque solo afecta herramientas de desarrollo | `fe/pnpm-workspace.yaml` | Baja | Baja | XS |
 | DT-14 | **CORS acepta cualquier método y cabecera** (`allow_methods` y `allow_headers` en `*`), aunque el origen ya sale de `FRONTEND_URL` | Es más permisivo de lo necesario | `be/app/main.py` e issue #317 | Baja | Baja | XS |
 
 ## 3. Funcionalidad abierta y por revisar
@@ -75,6 +73,8 @@ La deuda también se paga. De la lista original de seguridad de infraestructura 
 - **La política de retención de fotos de evidencia** tiene su comando de limpieza (`app.limpiar_evidencias`).
 - **El formulario de auditoría ya no se rompe al quitar una foto de evidencia** (issue #685, defecto D-36, PR #693). Era el punto DT-01 de la lista Must; los demás puntos conservan su número.
 - **Prettier se aplicó a todo `fe/src` y el CI lo revisa** (issue #332, antes DT-13). El paso «Revisar formato (prettier)» corre `pnpm format:check`. Además, `endOfLine` pasó de `lf` a `auto` en `fe/.prettierrc`: en Windows, git deja los archivos con saltos de línea CRLF y con `lf` cada clonado marcaba todo el proyecto como sin formato.
+- **Los checks del CI son obligatorios en `develop`, `stg` y `main`** (antes DT-08, configurado con `gh api` el 30 de noviembre de 2026). GitHub bloquea el botón de fusionar mientras `Backend (ruff + pytest)` o `Frontend (tsc + eslint + vitest)` estén corriendo o en rojo. Queda como decisión del grupo si `main` y `develop` piden también una aprobación: hoy solo `stg` pide 1.
+- **La alerta ignorada de `picomatch` se quitó** (antes DT-12, PR #721). El aviso `GHSA-fc5q-39xc-vjpf` fue retirado (*withdrawn*) por la base de avisos de GitHub el 18 de noviembre de 2026; `pnpm audit` da 0 alertas sin la regla, en `fe/` y en `e2e/`.
 
 ## 5. Cómo se comprobó
 

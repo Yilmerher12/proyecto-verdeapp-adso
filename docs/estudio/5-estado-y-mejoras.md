@@ -145,7 +145,7 @@ La **deuda técnica** son las cosas que hoy funcionan, o que se dejaron así a p
 
 Cada punto está documentado en `docs/gestion-proyecto/deuda-tecnica.md` y se priorizó con el método del proyecto (documento 4): importancia, complejidad, prioridad (Must, Should, Could) y tamaño. El estado de la tabla se comprobó contra el código el 26 de noviembre de 2026.
 
-**Resumen:** 12 puntos abiertos: **2 Must (P0)**, **8 Should (P1)** y **2 Could (P2)**.
+**Resumen:** 10 puntos abiertos: **2 Must (P0)**, **7 Should (P1)** y **1 Could (P2)**.
 
 ### 3.2 Must (P0): hay que resolverlas antes de entregar o desplegar
 
@@ -167,14 +167,11 @@ El endpoint `GET /api/v1/health` siempre responde «ok», aunque PostgreSQL est�
 **DT-05. Los límites de peticiones viven en la memoria del programa** (M)
 El limitador de peticiones guarda sus cuentas en la memoria de cada copia del backend, sin un almacén compartido. *Por qué importa:* con más de una copia del backend, cada una contaría por separado y el límite real se multiplicaría. *Solución:* guardar las cuentas en un almacén compartido (por ejemplo Redis).
 
-**DT-06. Solo hay 2 pruebas E2E y no corren en el CI** (M)
+**DT-06. Hay pocas pruebas E2E (7) y no corren en el CI** (M)
 *Por qué importa:* un fallo que solo aparece al juntar frontend, backend y base de datos puede pasar sin detectarse. *Solución:* más flujos E2E y correrlos en el CI (el bootcamp de testing ya contempla más).
 
 **DT-07. La cobertura del frontend es menor que la del backend, y no hay pruebas de carga** (L)
 Frontend 89 % frente a backend 97 %. *Por qué importa:* hay más lógica de pantalla sin probar, y no se conoce cuántos usuarios simultáneos aguanta el sistema.
-
-**DT-08. Las protecciones de rama son flojas** (XS)
-Consultado con `gh api` el 26 de noviembre: `stg` exige 1 revisión; `develop` y `main` exigen 0, y ninguna obliga a que el CI esté en verde. *Por qué importa:* que el CI deba pasar es un acuerdo del equipo y no algo que GitHub imponga. *Solución:* activar la regla en la configuración de GitHub.
 
 **DT-09. Los diagramas se desactualizan sin que nadie lo note** (S)
 Al revisarlos, faltaban columnas en 3 tablas y una relación, y las cifras de tablas estaban viejas. *Por qué importa:* la documentación deja de coincidir con la base de datos real. Se corrigieron el 20 de noviembre; el riesgo es que vuelva a pasar con cada migración.
@@ -186,9 +183,6 @@ Vite 8, Vitest 5, ESLint 10 y TypeScript 7, más 15 avisos nuevos de un plugin d
 Hay dos decisiones que están como propuesta: el **plazo de 6 meses para borrar las fotos de evidencia** (el comando existe, pero no está programado ni aprobado) y **no permitir que el residente califique al reciclador**. Mientras no se aprueben, siguen como propuesta.
 
 ### 3.4 Could (P2): pulido y funcionalidad opcional
-
-**DT-12. Una alerta de seguridad ignorada de forma temporal** (XS)
-Una alerta de la librería `picomatch` en `pnpm audit` está ignorada en `fe/pnpm-workspace.yaml`, porque no tiene versión corregida disponible y solo afecta herramientas de desarrollo. Es temporal: se debe quitar en cuanto exista una versión corregida, o a más tardar el **2 de diciembre de 2026**.
 
 **DT-14. CORS acepta cualquier método y cabecera** (XS)
 El origen sí es una lista explícita, pero los métodos y cabeceras permitidos están en `*` (cualquiera). Es más permisivo de lo necesario.
@@ -205,6 +199,8 @@ La deuda también se paga. De la lista original de seguridad de infraestructura 
 - **La política de retención de fotos de evidencia** tiene su comando de limpieza.
 - **El formulario de auditoría ya no se rompe al quitar una foto** (defecto D-36, documento 3).
 - **Prettier se aplicó a todo el frontend y el CI lo revisa** (issue #332): un PR con código sin formato queda en rojo.
+- **Los checks del CI son obligatorios en `develop`, `stg` y `main`:** GitHub bloquea la fusión mientras el CI corre o está en rojo. Falta decidir con el grupo si `main` y `develop` piden también una aprobación (hoy solo `stg`).
+- **La alerta ignorada de `picomatch` se quitó:** el aviso fue retirado por GitHub el 18 de noviembre de 2026 y `pnpm audit` da 0 alertas.
 - **El catálogo educativo se amplió y se reorganizó:** pasó de 6 a 33 lecciones en 8 categorías, con avance real por módulo.
 
 ## 4. Funcionalidad pendiente y por revisar
@@ -242,9 +238,9 @@ Si alguien pregunta «¿y esto qué limitaciones tiene?», estas son las respues
 3. **No hay copias de seguridad automáticas** de la base de datos.
 4. **Los avisos no son instantáneos:** tardan hasta 20 segundos en aparecer.
 5. **No hay autenticación de dos factores** ni prueba de penetración externa.
-6. **No hay aplicación móvil nativa:** la web se adapta al celular.
+6. **Todavía no hay aplicación móvil nativa:** la web se adapta al celular. La app (React Native con Expo, en `mobile/`) está decidida y la carpeta preparada en `develop`, pero sin código de la app.
 7. **Hay pocas pruebas E2E** y no corren en el CI, y **no hay pruebas de carga**.
-8. **Las protecciones de rama en GitHub son parciales:** que el CI esté en verde es un acuerdo del equipo.
+8. **Las aprobaciones en GitHub son parciales:** el CI en verde ya es obligatorio en las tres ramas, pero solo `stg` exige que otra persona apruebe el PR; en `develop` y `main` es una decisión pendiente del grupo.
 9. **Los límites de peticiones viven en la memoria** de cada copia del backend.
 10. **El reparto del trabajo entre integrantes fue desigual** (documento 4).
 
@@ -255,12 +251,12 @@ Ordenado por prioridad, y conectado con los puntos anteriores:
 1. **Publicar VerdeApp:** resolver la infraestructura (DT-02) y desplegar (DT-03). Con eso se pueden medir la disponibilidad y el tiempo de respuesta y cerrar los dos requisitos parciales.
 2. **Configurar copias de seguridad automáticas** de la base de datos.
 3. **Reforzar las pruebas:** más flujos E2E en el CI (DT-06) y pruebas de carga (DT-07).
-4. **Activar las protecciones de rama** en GitHub (DT-08), para que el CI en verde sea obligatorio.
+4. **Decidir con el grupo si `main` y `develop` exigen una aprobación**, además del CI en verde que ya es obligatorio.
 5. **Mostrar las ECA en un mapa** (#666) y completar las fichas de los puntos de acopio (foto, coordenadas, teléfono).
 6. **Seguimiento educativo:** confirmar que el conjunto leyó la lección recomendada y un cuestionario corto cuando la auditoría sale Regular o Mala.
 7. **Soporte técnico con ayuda escrita** para resolver cada motivo, y que el Administrador de Conjunto atienda las consultas de su conjunto.
 8. **Más desempeño:** descargar el desempeño semanal en PDF.
-9. **Evaluar autenticación de dos factores** y una **aplicación móvil**.
+9. **Construir la aplicación móvil** (ya decidida: React Native con Expo, empezando por Residente y Reciclador; primero los cambios del backend que necesita) y **evaluar autenticación de dos factores**.
 10. **Aprobar las decisiones pendientes:** el plazo de retención de fotos y la decisión sobre calificar al reciclador.
 
 ## 8. Lo que falta definir con los profesores
@@ -290,7 +286,7 @@ Se prepara el archivo `.env` con valores reales, se construye la imagen del back
 El backend se niega a arrancar: rechaza la `SECRET_KEY` de ejemplo y la que tenga menos de 32 caracteres, y exige `ENVIRONMENT`. Hay pruebas automáticas de eso.
 
 **¿Qué es la deuda técnica de su proyecto?**
-Son 12 puntos priorizados. Los dos más importantes son preparar la infraestructura para un despliegue seguro y desplegar. Después vienen mejoras de calidad, como más pruebas E2E, protecciones de rama y revisar el chequeo de salud.
+Son 10 puntos priorizados. Los dos más importantes son preparar la infraestructura para un despliegue seguro y desplegar. Después vienen mejoras de calidad, como más pruebas E2E y revisar el chequeo de salud.
 
 **¿Tienen copias de seguridad de la base de datos?**
 Todavía no están automatizadas. El requisito de disponibilidad las pide y por eso figura como parcial. Es parte de los pasos previos al despliegue.

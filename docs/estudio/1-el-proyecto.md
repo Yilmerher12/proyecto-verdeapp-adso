@@ -229,7 +229,7 @@ Las funcionalidades se agrupan así:
 
 Ninguna de estas exclusiones es «para siempre». Son decisiones de alcance de este trimestre, y cada una tiene su razón escrita.
 
-- **App móvil nativa (Android o iOS).** No existe. La versión web ya se adapta al celular y mantener un solo código es lo que el equipo puede sostener. Como el backend ya es una API, una app móvil podría usarlo más adelante sin rehacer las reglas.
+- **App móvil nativa (Android o iOS).** Todavía no existe, pero está **decidida y en preparación**. La versión web ya se adapta al celular. La app será de **React Native con Expo**, dentro del mismo repositorio (carpeta `mobile/`) y con el **mismo backend y la misma base de datos** que la web, así que no se rehacen las reglas. Empezará con **Residente y Reciclador**. Hoy `develop` solo trae la carpeta preparada y su documentación (PR #720); el proyecto de la app y los cambios del backend que necesita (login que entregue los tokens a la app, notificaciones push, dirección pública para las fotos) son tarjetas aparte, después de esta entrega.
 - **Chat en tiempo real.** Un chat solo funciona si alguien contesta al momento, y somos cuatro personas con 10 horas por semana cada una. Además, la infraestructura actual no está preparada para conexiones continuas. En su lugar existe el soporte técnico, con motivo, prioridad, estado y respuesta.
 - **Que el residente califique al reciclador.** Se descartó por el riesgo de calificaciones malintencionadas sin motivo. El semáforo ya mide lo que importa: cómo llega el material.
 - **Cámaras y sensores (IoT) en el SHUT.** Exigen hardware; hoy el aviso lo da una persona con un botón.
@@ -305,7 +305,7 @@ Por el riesgo de calificaciones malintencionadas sin motivo. El semáforo ya mid
 Un chat solo funciona si alguien contesta al momento, y el equipo son cuatro personas con 10 horas por semana cada una. En su lugar hay soporte técnico, con motivo, prioridad, estado y respuesta.
 
 **¿Por qué no hay una app móvil?**
-La web ya se adapta al celular, y mantener un solo código es lo que el equipo puede sostener. Como el backend es una API, una app móvil podría usarla más adelante.
+Todavía no hay código de la app, pero está decidida y preparada. La web ya se adapta al celular, y el equipo prefirió terminar y medir la web antes de abrir un segundo frente. La app será de React Native con Expo, en la carpeta `mobile/` del mismo repositorio, con el mismo backend y la misma base de datos, empezando por Residente y Reciclador. Hoy solo está la carpeta preparada y su documentación en `develop`; el desarrollo sigue después de la entrega.
 
 **¿VerdeApp ya está en un servidor público?**
 No. Corre en los computadores del equipo. Está preparada para publicarse (toda su configuración sale de variables de entorno, y el modo producción se probó en local), pero faltan el servidor, el dominio y la conexión segura (HTTPS). Se explica en el documento 5.
