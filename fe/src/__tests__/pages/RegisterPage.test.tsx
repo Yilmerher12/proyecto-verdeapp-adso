@@ -48,7 +48,10 @@ const LOCALIDADES_MOCK = [
 ];
 
 const CONJUNTOS_MOCK = [
-  { id_conjunto_residencial: "00000000-0000-7000-8000-000000000001", nombre_conjunto: "TORRES DE ARANJUEZ" },
+  {
+    id_conjunto_residencial: "00000000-0000-7000-8000-000000000001",
+    nombre_conjunto: "TORRES DE ARANJUEZ",
+  },
 ];
 
 beforeEach(() => {
@@ -120,7 +123,9 @@ describe("RegisterPage", () => {
     expect(screen.getByLabelText("Confirmar Correo Electrónico *")).toBeInTheDocument();
     expect(screen.getByLabelText("Contraseña *")).toBeInTheDocument();
     expect(screen.getByLabelText("Confirmar Contraseña *")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Registrar Cuenta|Completa los campos/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Registrar Cuenta|Completa los campos/ }),
+    ).toBeInTheDocument();
   });
 
   it("muestra los campos de Ubicación de Residencia cuando el rol es Residente", () => {
@@ -257,7 +262,9 @@ describe("RegisterPage", () => {
   });
 
   it("desactiva la validación nativa del navegador (noValidate)", () => {
-    const { container } = renderWithProviders(<RegisterPage />, { initialRoute: "/register?rol=residente" });
+    const { container } = renderWithProviders(<RegisterPage />, {
+      initialRoute: "/register?rol=residente",
+    });
 
     // ¿Qué? Sin esto, Chrome mostraba sus propios globos de aviso (ej. en
     //       los campos de correo) en vez de los mensajes en rojo del
@@ -336,7 +343,9 @@ describe("RegisterPage", () => {
   // ¿Qué? Issue #373: el modal de éxito sale solo si register() no falla;
   //       un error real del backend se muestra tal cual, sin modal.
   it("muestra el error del backend y no el modal de éxito si el registro falla", async () => {
-    const registerMock = vi.fn().mockRejectedValue(new Error("El código de acceso no es válido para este conjunto."));
+    const registerMock = vi
+      .fn()
+      .mockRejectedValue(new Error("El código de acceso no es válido para este conjunto."));
     const user = userEvent.setup();
 
     renderWithProviders(<RegisterPage />, {
@@ -355,7 +364,9 @@ describe("RegisterPage", () => {
     await user.selectOptions(screen.getAllByRole("combobox")[0], "1");
     await user.click(screen.getByRole("button", { name: "Registrar Cuenta" }));
 
-    expect(await screen.findByText("El código de acceso no es válido para este conjunto.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("El código de acceso no es válido para este conjunto."),
+    ).toBeInTheDocument();
     expect(screen.queryByText("¡Revisa tu bandeja!")).not.toBeInTheDocument();
   });
 
@@ -435,7 +446,9 @@ describe("RegisterPage", () => {
     await user.type(screen.getByPlaceholderText("Ej: 3, B"), "A");
     await user.type(screen.getByPlaceholderText("Ej: 402"), "101");
 
-    expect(screen.getByRole("button", { name: "Completa los campos y acepta los términos" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Completa los campos y acepta los términos" }),
+    ).toBeDisabled();
   });
 
   it("muestra error si el número de unidad es solo símbolos, apenas se sale del campo", async () => {
@@ -490,7 +503,9 @@ describe("RegisterPage", () => {
     await user.type(screen.getByLabelText("Nombres *"), "Juan123");
     await user.tab();
 
-    expect(await screen.findByText("Solo se permiten letras, espacios, apóstrofe, punto o guion")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Solo se permiten letras, espacios, apóstrofe, punto o guion"),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText("Nombres *")).toHaveAttribute("aria-invalid", "true");
   });
 
@@ -502,7 +517,9 @@ describe("RegisterPage", () => {
     await user.type(screen.getByLabelText("Apellidos *"), "O'Connor");
     await user.tab();
 
-    expect(screen.queryByText("Solo se permiten letras, espacios, apóstrofe, punto o guion")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Solo se permiten letras, espacios, apóstrofe, punto o guion"),
+    ).not.toBeInTheDocument();
   });
 
   it("limita cada campo al máximo de la base de datos", () => {
@@ -525,7 +542,9 @@ describe("RegisterPage", () => {
       expect(screen.getByText("Elige tu rol para mostrarte lo que necesitas")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /Residente/ })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /Reciclador/ })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /¿Administras un conjunto\?/ })).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: /¿Administras un conjunto\?/ }),
+      ).toBeInTheDocument();
       expect(screen.queryByLabelText("Nombres *")).not.toBeInTheDocument();
       expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
     });
@@ -556,13 +575,17 @@ describe("RegisterPage", () => {
       renderWithProviders(<RegisterPage />, { initialRoute: "/register?rol=reciclador" });
 
       expect(screen.getByText("Perfil Operativo *")).toBeInTheDocument();
-      expect(screen.queryByText("Elige tu rol para mostrarte lo que necesitas")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("Elige tu rol para mostrarte lo que necesitas"),
+      ).not.toBeInTheDocument();
     });
 
     it("la dirección con ?rol=admin_conjunto abre directo las instrucciones", () => {
       renderWithProviders(<RegisterPage />, { initialRoute: "/register?rol=admin_conjunto" });
 
-      expect(screen.getByText("Las cuentas de administrador se crean por invitación")).toBeInTheDocument();
+      expect(
+        screen.getByText("Las cuentas de administrador se crean por invitación"),
+      ).toBeInTheDocument();
       expect(screen.queryByLabelText("Nombres *")).not.toBeInTheDocument();
     });
 
@@ -594,14 +617,22 @@ describe("RegisterPage", () => {
 
       await user.click(screen.getByRole("button", { name: /¿Administras un conjunto\?/ }));
 
-      expect(screen.getByText("Las cuentas de administrador se crean por invitación")).toBeInTheDocument();
-      expect(screen.getByText(/Certificado de Representación Legal de la Propiedad Horizontal/)).toBeInTheDocument();
-      expect(screen.getByText(/Copia de tu cédula de ciudadanía, ampliada al 150 %/)).toBeInTheDocument();
+      expect(
+        screen.getByText("Las cuentas de administrador se crean por invitación"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/Certificado de Representación Legal de la Propiedad Horizontal/),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/Copia de tu cédula de ciudadanía, ampliada al 150 %/),
+      ).toBeInTheDocument();
       expect(screen.getByText(/nunca se suben a VerdeApp/)).toBeInTheDocument();
       expect(screen.queryByLabelText("Nombres *")).not.toBeInTheDocument();
       expect(screen.queryByLabelText("Contraseña *")).not.toBeInTheDocument();
       expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: /Registrar Cuenta|Completa los campos/ })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /Registrar Cuenta|Completa los campos/ }),
+      ).not.toBeInTheDocument();
     });
 
     // ¿Qué? Issue #457 — son dos documentos y dos pasos, y se pide por correo directo.
@@ -613,7 +644,9 @@ describe("RegisterPage", () => {
 
       expect(screen.getByText("Envía tus documentos por correo")).toBeInTheDocument();
       expect(screen.getByText("Recibe tu autorización de ingreso")).toBeInTheDocument();
-      expect(screen.queryByText(/Acta de la asamblea|Contrato firmado|Cámara de Comercio/)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(/Acta de la asamblea|Contrato firmado|Cámara de Comercio/),
+      ).not.toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Solicitar acceso" })).not.toBeInTheDocument();
     });
 

@@ -64,7 +64,10 @@ const TIPO_META: Record<string, { Icon: LucideIcon; color: string }> = {
   // RQF-013 (recomendación de contenido educativo según auditoría)
   CONTENIDO_RECOMENDADO: { Icon: GraduationCap, color: "text-amber-700 dark:text-amber-200" },
   // RQF-013, Flujo C (Admin del Sistema envía un módulo a mano, sin auditoría de por medio)
-  CONTENIDO_RECOMENDADO_MANUAL: { Icon: GraduationCap, color: "text-amber-700 dark:text-amber-200" },
+  CONTENIDO_RECOMENDADO_MANUAL: {
+    Icon: GraduationCap,
+    color: "text-amber-700 dark:text-amber-200",
+  },
 };
 
 interface NotificationFeedProps {
@@ -164,7 +167,11 @@ export function FilaNotificacion({
           : undefined
       }
       className={`flex items-start gap-3 px-5 py-3.5 transition-colors ${interactiva ? "cursor-pointer" : ""} ${
-        !n.leida ? accentHighlight : interactiva ? "hover:bg-gray-50 dark:hover:bg-night-inset/60" : ""
+        !n.leida
+          ? accentHighlight
+          : interactiva
+            ? "hover:bg-gray-50 dark:hover:bg-night-inset/60"
+            : ""
       }`}
     >
       {/* ¿Qué? Issue #516 — el ícono va en un círculo, y debajo del mensaje una fila
@@ -175,7 +182,9 @@ export function FilaNotificacion({
         <meta.Icon className={`icon-md ${meta.color}`} aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className={`text-sm ${!n.leida ? "font-semibold text-gray-900 dark:text-white" : "text-gray-600 dark:text-gray-400"}`}>
+        <p
+          className={`text-sm ${!n.leida ? "font-semibold text-gray-900 dark:text-white" : "text-gray-600 dark:text-gray-400"}`}
+        >
           {n.mensaje}
         </p>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
@@ -220,15 +229,25 @@ export function NotificationFeed({
   const noLeidas = notifications.filter((n) => !n.leida).length;
 
   return (
-    <div className={flat ? "" : "bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line shadow-sm"}>
+    <div
+      className={
+        flat
+          ? ""
+          : "bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line shadow-sm"
+      }
+    >
       {/* ¿Qué? `flex-wrap` y `shrink-0` en el ícono: en un espacio angosto los botones "Marcar leídas / Limpiar
                 leídas" bajan a otra fila en vez de apretar el título y encoger el ícono del reloj (barrido #602). */}
-      <div className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-5 pt-5 ${description ? "pb-2" : "pb-3"}`}>
+      <div
+        className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-5 pt-5 ${description ? "pb-2" : "pb-3"}`}
+      >
         <div className="flex items-center gap-2">
           <Clock className="icon-md shrink-0 text-accent-600" />
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">{title}</h2>
           {noLeidas > 0 && (
-            <span className={`rounded-full px-1.5 py-0.5 text-[0.6875rem] font-bold text-white ${accentBg}`}>
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[0.6875rem] font-bold text-white ${accentBg}`}
+            >
               {noLeidas}
             </span>
           )}
@@ -240,7 +259,10 @@ export function NotificationFeed({
             </button>
           )}
           {notifications.some((n) => n.leida) && (
-            <button onClick={onClearRead} className="focus-ring cursor-pointer rounded text-xs font-medium text-gray-500 underline underline-offset-2 transition-colors hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400">
+            <button
+              onClick={onClearRead}
+              className="focus-ring cursor-pointer rounded text-xs font-medium text-gray-500 underline underline-offset-2 transition-colors hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400"
+            >
               {t("notificationFeed.clearRead")}
             </button>
           )}
@@ -249,7 +271,11 @@ export function NotificationFeed({
 
       {/* ¿Qué? Mismo tamaño y color que el mensaje de lista vacía (text-sm), a propósito:
                 con dos tamaños distintos se leían como dos textos sueltos (issue #513). */}
-      {description && <p className="px-5 pb-3 text-sm leading-relaxed text-gray-500 dark:text-gray-400">{description}</p>}
+      {description && (
+        <p className="px-5 pb-3 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+          {description}
+        </p>
+      )}
 
       {notifications.length === 0 ? (
         <p className="px-5 pb-5 text-sm text-gray-500 dark:text-gray-400">{emptyMessage}</p>
@@ -273,7 +299,9 @@ export function NotificationFeed({
               onClick={() => setExpandido((v) => !v)}
               className="w-full cursor-pointer py-2.5 text-xs font-medium text-gray-500 hover:text-gray-600 dark:text-gray-400 dark:hover:text-gray-300 border-t border-gray-200 dark:border-night-line transition-colors"
             >
-              {expandido ? t("notificationFeed.showLess") : t("notificationFeed.showMore", { count: notifications.length - 5 })}
+              {expandido
+                ? t("notificationFeed.showLess")
+                : t("notificationFeed.showMore", { count: notifications.length - 5 })}
             </button>
           )}
         </>

@@ -8,7 +8,10 @@
 
 import axios from "axios";
 import i18n from "@/i18n";
-import { notificarServidorInalcanzable, notificarServidorRecuperado } from "@/lib/serverStatusEvents";
+import {
+  notificarServidorInalcanzable,
+  notificarServidorRecuperado,
+} from "@/lib/serverStatusEvents";
 import { borrarSesionActiva, haySesionActiva } from "@/lib/sesionActiva";
 
 // La URL de la API sale de esta única variable de entorno de Vite. Antes había
@@ -86,7 +89,11 @@ function esRutaSinRenovacion(url: string | undefined): boolean {
 // ¿Para qué? Si la renovación usara "api" o "axios", su propio 401 pasaría
 //           por manejarErrorDeRespuesta y mandaría al login antes de que se
 //           pudiera hacer el reintento de abajo.
-const clienteRenovacion = axios.create({ baseURL: API_BASE_URL, withCredentials: true, timeout: 10000 });
+const clienteRenovacion = axios.create({
+  baseURL: API_BASE_URL,
+  withCredentials: true,
+  timeout: 10000,
+});
 
 // ¿Qué? La renovación que está en curso, compartida por todas las
 //       peticiones que fallen con 401 al mismo tiempo.
@@ -147,10 +154,13 @@ function renovarSesion(): Promise<void> {
 // ¿Impacto? No usa axios.isAxiosError a propósito: varias pruebas simulan el
 //           módulo "axios" sin esa función. Se revisa la forma del error.
 export function motivoDelServidor(error: unknown): string | null {
-  const respuesta = (error as { response?: { status?: number; data?: { detail?: unknown } } } | null)?.response;
+  const respuesta = (
+    error as { response?: { status?: number; data?: { detail?: unknown } } } | null
+  )?.response;
   if (!respuesta) return null;
   const detail = respuesta.data?.detail;
-  if (respuesta.status === 429) return typeof detail === "string" ? detail : i18n.t("common.tooManyRequests");
+  if (respuesta.status === 429)
+    return typeof detail === "string" ? detail : i18n.t("common.tooManyRequests");
   if (respuesta.status === 422 && Array.isArray(detail)) {
     return detail.map((e: { msg: string }) => e.msg).join(". ");
   }

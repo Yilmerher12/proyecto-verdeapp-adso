@@ -72,7 +72,7 @@ export interface FiltrosNovedades {
 export async function listarTodasLasNovedades(
   limit: number,
   offset: number,
-  filtros: FiltrosNovedades = {}
+  filtros: FiltrosNovedades = {},
 ): Promise<PaginaDeNovedades> {
   const { data } = await axios.get(`${API_BASE}/todas`, {
     params: {
@@ -87,7 +87,10 @@ export async function listarTodasLasNovedades(
 }
 
 // ¿Qué? Admin Sistema — HU-034.
-export async function editarNovedad(idNovedad: string, datos: EditarNovedadPayload): Promise<Novedad> {
+export async function editarNovedad(
+  idNovedad: string,
+  datos: EditarNovedadPayload,
+): Promise<Novedad> {
   const { data } = await axios.patch(`${API_BASE}/${idNovedad}`, datos);
   return data;
 }

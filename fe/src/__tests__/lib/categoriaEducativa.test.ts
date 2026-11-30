@@ -15,8 +15,12 @@ describe("normalizarCategoria", () => {
 
 describe("categoriaDuplicada", () => {
   it("encuentra la categoría ya creada sin importar mayúsculas, tildes ni espacios de más", () => {
-    expect(categoriaDuplicada("separacion  en la FUENTE", CATEGORIAS)).toBe("Separación en la fuente");
-    expect(categoriaDuplicada("economia circular y aprovechamiento", CATEGORIAS)).toBe("Economía circular y aprovechamiento");
+    expect(categoriaDuplicada("separacion  en la FUENTE", CATEGORIAS)).toBe(
+      "Separación en la fuente",
+    );
+    expect(categoriaDuplicada("economia circular y aprovechamiento", CATEGORIAS)).toBe(
+      "Economía circular y aprovechamiento",
+    );
   });
 
   it("devuelve null con un nombre distinto o vacío", () => {

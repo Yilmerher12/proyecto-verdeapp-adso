@@ -72,7 +72,9 @@ describe("RecicladorDashboard", () => {
   it("muestra un aviso de error si falla la carga (issue #223, f9 del diagnóstico)", async () => {
     mockGet.mockRejectedValue(new Error("Network Error"));
     renderPage();
-    expect(await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde."),
+    ).toBeInTheDocument();
   });
 
   it("si falla una de las 5 cargas, pinta las otras y avisa del error (issue #406)", async () => {
@@ -97,17 +99,23 @@ describe("RecicladorDashboard", () => {
     renderPage();
 
     expect(await screen.findByText("Conjunto Los Alpes")).toBeInTheDocument();
-    expect(screen.getByText("No se pudo cargar la información. Intenta de nuevo más tarde.")).toBeInTheDocument();
+    expect(
+      screen.getByText("No se pudo cargar la información. Intenta de nuevo más tarde."),
+    ).toBeInTheDocument();
   });
 
   it("carga invitaciones, conjuntos y notificaciones al montar", async () => {
     renderPage();
     await waitFor(() => {
-      expect(mockGet).toHaveBeenCalledWith(expect.stringContaining("/reciclador-conjunto/mis-invitaciones"));
       expect(mockGet).toHaveBeenCalledWith(
-        expect.stringContaining("/reciclador-conjunto/mis-conjuntos-autorizados")
+        expect.stringContaining("/reciclador-conjunto/mis-invitaciones"),
       );
-      expect(mockGet).toHaveBeenCalledWith(expect.stringContaining("/notificaciones/mis-notificaciones"));
+      expect(mockGet).toHaveBeenCalledWith(
+        expect.stringContaining("/reciclador-conjunto/mis-conjuntos-autorizados"),
+      );
+      expect(mockGet).toHaveBeenCalledWith(
+        expect.stringContaining("/notificaciones/mis-notificaciones"),
+      );
     });
   });
 
@@ -118,7 +126,9 @@ describe("RecicladorDashboard", () => {
     renderPage();
     await waitFor(() => {
       expect(
-        screen.getByText("Todavía no tienes ningún conjunto autorizado. Cuando un administrador te invite y aceptes, aparecerá aquí.")
+        screen.getByText(
+          "Todavía no tienes ningún conjunto autorizado. Cuando un administrador te invite y aceptes, aparecerá aquí.",
+        ),
       ).toBeInTheDocument();
     });
 
@@ -133,21 +143,28 @@ describe("RecicladorDashboard", () => {
     expect(screen.queryByText("¿Avisar que llegaste?")).not.toBeInTheDocument();
 
     expect(
-      screen.getByText(/Los avisos de los residentes \(como SHUT lleno\) llegan de los conjuntos donde estés autorizado/)
+      screen.getByText(
+        /Los avisos de los residentes \(como SHUT lleno\) llegan de los conjuntos donde estés autorizado/,
+      ),
     ).toBeInTheDocument();
   });
 
   it("con un conjunto autorizado no muestra el aviso de sin conjuntos y los botones quedan activos", async () => {
     mockGet.mockImplementation((url: string) => {
-      if (url.includes("mis-conjuntos-autorizados")) return Promise.resolve({ data: [conjuntoAutorizado] });
+      if (url.includes("mis-conjuntos-autorizados"))
+        return Promise.resolve({ data: [conjuntoAutorizado] });
       return Promise.resolve(respuestaPorDefecto(url));
     });
     renderPage();
 
     const boton = await screen.findByRole("button", { name: "Llegué al conjunto" });
     expect(boton).toHaveAttribute("aria-disabled", "false");
-    expect(screen.queryByText("Los botones se activan cuando tengas un conjunto autorizado.")).not.toBeInTheDocument();
-    expect(screen.queryByText(/llegan de los conjuntos donde estés autorizado/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Los botones se activan cuando tengas un conjunto autorizado."),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/llegan de los conjuntos donde estés autorizado/),
+    ).not.toBeInTheDocument();
   });
 
   it("permite responder una invitación pendiente", async () => {
@@ -178,7 +195,7 @@ describe("RecicladorDashboard", () => {
     await waitFor(() => {
       expect(mockPost).toHaveBeenCalledWith(
         expect.stringContaining("/reciclador-conjunto/invitaciones/inv-1/responder"),
-        { aceptar: true }
+        { aceptar: true },
       );
     });
   });
@@ -186,7 +203,8 @@ describe("RecicladorDashboard", () => {
   it("abre el modal y envía una notificación cuando hay un conjunto autorizado", async () => {
     mockGet.mockImplementation((url: string) => {
       if (url.includes("mis-invitaciones")) return Promise.resolve({ data: [] });
-      if (url.includes("mis-conjuntos-autorizados")) return Promise.resolve({ data: [conjuntoAutorizado] });
+      if (url.includes("mis-conjuntos-autorizados"))
+        return Promise.resolve({ data: [conjuntoAutorizado] });
       return Promise.resolve(respuestaPorDefecto(url));
     });
     const user = userEvent.setup();
@@ -197,14 +215,16 @@ describe("RecicladorDashboard", () => {
 
     // ¿Qué? El conjunto ya está elegido arriba: el modal solo confirma, sin volver a preguntar cuál.
     expect(screen.getByText("¿Avisar que llegaste?")).toBeInTheDocument();
-    expect(screen.getByText(/Se lo diremos a los residentes y al administrador de Conjunto Los Alpes/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Se lo diremos a los residentes y al administrador de Conjunto Los Alpes/),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Enviar aviso" }));
 
     await waitFor(() => {
-      expect(mockPost).toHaveBeenCalledWith(
-        expect.stringContaining("/notificaciones/enviar"),
-        { tipo: "LLEGADA_RECICLADOR", id_conjunto_residencial: 1 }
-      );
+      expect(mockPost).toHaveBeenCalledWith(expect.stringContaining("/notificaciones/enviar"), {
+        tipo: "LLEGADA_RECICLADOR",
+        id_conjunto_residencial: 1,
+      });
     });
   });
 
@@ -230,7 +250,8 @@ describe("RecicladorDashboard", () => {
           ],
         });
       }
-      if (url.includes("mis-conjuntos-autorizados")) return Promise.resolve({ data: [conjuntoAutorizado] });
+      if (url.includes("mis-conjuntos-autorizados"))
+        return Promise.resolve({ data: [conjuntoAutorizado] });
       return Promise.resolve(respuestaPorDefecto(url));
     });
     renderPage();
@@ -244,13 +265,16 @@ describe("RecicladorDashboard", () => {
       screen.getByRole("heading", { name: "Mis auditorías" }),
     ];
     for (let i = 0; i < titulos.length - 1; i++) {
-      expect(titulos[i].compareDocumentPosition(titulos[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        titulos[i].compareDocumentPosition(titulos[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
     }
   });
 
   it("el mensaje de aviso enviado aparece dentro del bloque de los botones", async () => {
     mockGet.mockImplementation((url: string) => {
-      if (url.includes("mis-conjuntos-autorizados")) return Promise.resolve({ data: [conjuntoAutorizado] });
+      if (url.includes("mis-conjuntos-autorizados"))
+        return Promise.resolve({ data: [conjuntoAutorizado] });
       return Promise.resolve(respuestaPorDefecto(url));
     });
     const user = userEvent.setup();
@@ -266,7 +290,8 @@ describe("RecicladorDashboard", () => {
   // ¿Qué? Issue #414: el motivo exacto del rechazo sale DENTRO del modal.
   async function abrirModalLlegada() {
     mockGet.mockImplementation((url: string) => {
-      if (url.includes("mis-conjuntos-autorizados")) return Promise.resolve({ data: [conjuntoAutorizado] });
+      if (url.includes("mis-conjuntos-autorizados"))
+        return Promise.resolve({ data: [conjuntoAutorizado] });
       return Promise.resolve(respuestaPorDefecto(url));
     });
     const user = userEvent.setup();
@@ -277,12 +302,17 @@ describe("RecicladorDashboard", () => {
 
   it("si el backend rechaza el aviso, muestra su motivo exacto dentro del modal", async () => {
     mockPost.mockRejectedValue({
-      response: { status: 400, data: { detail: "Ya enviaste este aviso a este conjunto hace menos de 5 minutos." } },
+      response: {
+        status: 400,
+        data: { detail: "Ya enviaste este aviso a este conjunto hace menos de 5 minutos." },
+      },
     });
     await abrirModalLlegada();
 
     const alerta = await screen.findByRole("alert");
-    expect(alerta).toHaveTextContent("Ya enviaste este aviso a este conjunto hace menos de 5 minutos.");
+    expect(alerta).toHaveTextContent(
+      "Ya enviaste este aviso a este conjunto hace menos de 5 minutos.",
+    );
     expect(screen.getByText("¿Avisar que llegaste?")).toBeInTheDocument();
   });
 
@@ -290,16 +320,21 @@ describe("RecicladorDashboard", () => {
     mockPost.mockRejectedValue(new Error("Network Error"));
     await abrirModalLlegada();
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo completar la acción. Inténtalo de nuevo.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No se pudo completar la acción. Inténtalo de nuevo.",
+    );
   });
 
   it("muestra el aviso de auditoría pendiente y envía la auditoría con evidencia", async () => {
     mockGet.mockImplementation((url: string) => {
       if (url.includes("mis-invitaciones")) return Promise.resolve({ data: [] });
-      if (url.includes("mis-conjuntos-autorizados")) return Promise.resolve({ data: [conjuntoAutorizado] });
+      if (url.includes("mis-conjuntos-autorizados"))
+        return Promise.resolve({ data: [conjuntoAutorizado] });
       if (url.includes("/contenido-educativo")) {
         return Promise.resolve({
-          data: [{ id_contenido: 1, modulo_categoria: "Separación en la fuente y código de colores" }],
+          data: [
+            { id_contenido: 1, modulo_categoria: "Separación en la fuente y código de colores" },
+          ],
         });
       }
       return Promise.resolve(respuestaPorDefecto(url));
@@ -327,16 +362,22 @@ describe("RecicladorDashboard", () => {
     // ¿Qué? Issue #9 — enviar ya no dispara la petición directo, primero
     //       pide confirmar (ConfirmModal apilado sobre el formulario).
     expect(screen.getByText("¿Enviar esta auditoría?")).toBeInTheDocument();
-    await user.click(within(screen.getByRole("dialog", { name: "Confirmar auditoría" })).getByRole("button", { name: "Enviar auditoría" }));
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Confirmar auditoría" })).getByRole("button", {
+        name: "Enviar auditoría",
+      }),
+    );
 
     await waitFor(() => {
       expect(mockPost).toHaveBeenCalledWith(
         expect.stringContaining("/auditorias-conjunto"),
         expect.any(FormData),
-        expect.anything()
+        expect.anything(),
       );
     });
-    const formData = mockPost.mock.calls.find(([url]) => url.includes("/auditorias-conjunto"))?.[1] as FormData;
+    const formData = mockPost.mock.calls.find(([url]) =>
+      url.includes("/auditorias-conjunto"),
+    )?.[1] as FormData;
     expect(formData.get("id_conjunto_residencial")).toBe("1");
     expect(formData.get("nivel_desempeno")).toBe("BUENA");
     expect(formData.get("tema_educativo")).toBe("Separación en la fuente y código de colores");
@@ -353,10 +394,13 @@ describe("RecicladorDashboard", () => {
   it("adjunta la foto aunque el navegador vacíe la lista de archivos al limpiar el campo (Chrome)", async () => {
     mockGet.mockImplementation((url: string) => {
       if (url.includes("mis-invitaciones")) return Promise.resolve({ data: [] });
-      if (url.includes("mis-conjuntos-autorizados")) return Promise.resolve({ data: [conjuntoAutorizado] });
+      if (url.includes("mis-conjuntos-autorizados"))
+        return Promise.resolve({ data: [conjuntoAutorizado] });
       if (url.includes("/contenido-educativo")) {
         return Promise.resolve({
-          data: [{ id_contenido: 1, modulo_categoria: "Separación en la fuente y código de colores" }],
+          data: [
+            { id_contenido: 1, modulo_categoria: "Separación en la fuente y código de colores" },
+          ],
         });
       }
       return Promise.resolve(respuestaPorDefecto(url));
@@ -367,7 +411,10 @@ describe("RecicladorDashboard", () => {
     await screen.findByText("Califica cómo separan el material en Conjunto Los Alpes esta semana.");
     await user.click(screen.getByRole("button", { name: "Auditar ahora" }));
     await user.click(screen.getByRole("radio", { name: "Bueno" }));
-    await user.selectOptions(await screen.findByRole("combobox"), "Separación en la fuente y código de colores");
+    await user.selectOptions(
+      await screen.findByRole("combobox"),
+      "Separación en la fuente y código de colores",
+    );
 
     const archivo = new File(["contenido"], "evidencia.jpg", { type: "image/jpeg" });
     const input = screen.getByLabelText(/JPG, PNG o WEBP/) as HTMLInputElement;
@@ -391,12 +438,14 @@ describe("RecicladorDashboard", () => {
   // ¿Para qué? Con la lista paginada, la auditoría más reciente de un conjunto puede quedar fuera
   //           de la primera página y el panel avisaría "pendiente" aunque se auditó hace poco.
   describe("aviso de auditoría pendiente", () => {
-    const haceDias = (dias: number) => new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString();
+    const haceDias = (dias: number) =>
+      new Date(Date.now() - dias * 24 * 60 * 60 * 1000).toISOString();
     const AVISO = "Califica cómo separan el material en Conjunto Los Alpes esta semana.";
 
     function mockConUltima(ultima: string | null) {
       mockGet.mockImplementation((url: string) => {
-        if (url.includes("mis-conjuntos-autorizados")) return Promise.resolve({ data: [conjuntoAutorizado] });
+        if (url.includes("mis-conjuntos-autorizados"))
+          return Promise.resolve({ data: [conjuntoAutorizado] });
         if (url.endsWith("/auditorias-conjunto/mias/ultimas")) {
           return Promise.resolve({
             data: ultima ? [{ id_conjunto_residencial: 1, ultima_auditoria: ultima }] : [],
@@ -413,7 +462,9 @@ describe("RecicladorDashboard", () => {
       // ¿Qué? El conjunto ya se pintó (terminó la carga), y aun así el aviso no está.
       await screen.findAllByText("Conjunto Los Alpes");
       await waitFor(() => {
-        expect(mockGet).toHaveBeenCalledWith(expect.stringContaining("/auditorias-conjunto/mias/ultimas"));
+        expect(mockGet).toHaveBeenCalledWith(
+          expect.stringContaining("/auditorias-conjunto/mias/ultimas"),
+        );
       });
       expect(screen.queryByText(AVISO)).not.toBeInTheDocument();
     });
@@ -423,9 +474,13 @@ describe("RecicladorDashboard", () => {
       mockConUltima(haceDias(2));
       renderPage();
 
-      expect(await screen.findByRole("heading", { name: "Auditoría de esta semana" })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("heading", { name: "Auditoría de esta semana" }),
+      ).toBeInTheDocument();
       expect(screen.getByText(/Ya enviaste la de Conjunto Los Alpes/)).toBeInTheDocument();
-      expect(screen.queryByRole("heading", { name: "Auditoría semanal pendiente" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("heading", { name: "Auditoría semanal pendiente" }),
+      ).not.toBeInTheDocument();
     });
 
     it("avisa un conjunto cuya última auditoría tiene 7 días o más", async () => {
@@ -459,7 +514,8 @@ describe("RecicladorDashboard", () => {
 
     function renderConRutas(notificaciones: object[]) {
       mockGet.mockImplementation((url: string) => {
-        if (url.includes("mis-conjuntos-autorizados")) return Promise.resolve({ data: [conjuntoAutorizado] });
+        if (url.includes("mis-conjuntos-autorizados"))
+          return Promise.resolve({ data: [conjuntoAutorizado] });
         if (url.includes("mis-notificaciones")) return Promise.resolve({ data: notificaciones });
         return Promise.resolve(respuestaPorDefecto(url));
       });
@@ -469,18 +525,23 @@ describe("RecicladorDashboard", () => {
           <Route path="/comunicados" element={<p>Página de comunicados</p>} />
           <Route path="/novedades" element={<p>Página de soporte técnico</p>} />
         </Routes>,
-        { authContext: { user: mockUser, isAuthenticated: true } }
+        { authContext: { user: mockUser, isAuthenticated: true } },
       );
     }
 
     it("tocar un comunicado nuevo lo marca como leído y lleva a Comunicados", async () => {
       const user = userEvent.setup();
-      renderConRutas([notificacion("n1", "COMUNICADO_NUEVO", "Nuevo comunicado: asamblea el jueves.")]);
+      renderConRutas([
+        notificacion("n1", "COMUNICADO_NUEVO", "Nuevo comunicado: asamblea el jueves."),
+      ]);
 
       await user.click(await screen.findByText("Nuevo comunicado: asamblea el jueves."));
 
       await waitFor(() => {
-        expect(mockPost).toHaveBeenCalledWith(expect.stringContaining("/notificaciones/n1/leer"), {});
+        expect(mockPost).toHaveBeenCalledWith(
+          expect.stringContaining("/notificaciones/n1/leer"),
+          {},
+        );
       });
       expect(await screen.findByText("Página de comunicados")).toBeInTheDocument();
     });
@@ -517,8 +578,18 @@ describe("RecicladorDashboard", () => {
   // ¿Para qué? Antes, con 2 o más conjuntos los 4 botones quedaban siempre activos porque no se sabía
   //           cuál elegiría el Reciclador; ahora se encienden y se apagan según el conjunto elegido.
   describe("varios conjuntos: el panel sigue al conjunto elegido", () => {
-    const alpes = { id_conjunto_residencial: "c-alpes", nombre_conjunto: "Conjunto Los Alpes", direccion: "Cra 10 # 20-30", nombre_localidad: "Suba" };
-    const flores = { id_conjunto_residencial: "c-flores", nombre_conjunto: "Conjunto Las Flores", direccion: "Cra 5 # 6-7", nombre_localidad: "Usaquén" };
+    const alpes = {
+      id_conjunto_residencial: "c-alpes",
+      nombre_conjunto: "Conjunto Los Alpes",
+      direccion: "Cra 10 # 20-30",
+      nombre_localidad: "Suba",
+    };
+    const flores = {
+      id_conjunto_residencial: "c-flores",
+      nombre_conjunto: "Conjunto Las Flores",
+      direccion: "Cra 5 # 6-7",
+      nombre_localidad: "Usaquén",
+    };
     const estado = (id: string, presente: boolean, shutLleno = false) => ({
       id_conjunto_residencial: id,
       presente,
@@ -539,7 +610,8 @@ describe("RecicladorDashboard", () => {
     // ¿Qué? Alpes: no ha llegado. Flores: ya llegó y el SHUT está libre.
     function mockDosConjuntos() {
       mockGet.mockImplementation((url: string) => {
-        if (url.includes("mis-conjuntos-autorizados")) return Promise.resolve({ data: [alpes, flores] });
+        if (url.includes("mis-conjuntos-autorizados"))
+          return Promise.resolve({ data: [alpes, flores] });
         if (url.includes("mi-estado-reciclador")) {
           return Promise.resolve({ data: [estado("c-alpes", false), estado("c-flores", true)] });
         }
@@ -547,8 +619,10 @@ describe("RecicladorDashboard", () => {
       });
     }
 
-    const pastilla = (nombre: string) => screen.getByRole("button", { name: new RegExp(`^${nombre}`) });
-    const apagado = (nombre: string) => screen.getByRole("button", { name: nombre }).getAttribute("aria-disabled") === "true";
+    const pastilla = (nombre: string) =>
+      screen.getByRole("button", { name: new RegExp(`^${nombre}`) });
+    const apagado = (nombre: string) =>
+      screen.getByRole("button", { name: nombre }).getAttribute("aria-disabled") === "true";
 
     it("arranca en el conjunto donde ya está presente y sus botones reflejan ese estado", async () => {
       mockDosConjuntos();
@@ -583,9 +657,12 @@ describe("RecicladorDashboard", () => {
 
     it("con el SHUT lleno se apaga 'lleno' y se enciende 'libre'", async () => {
       mockGet.mockImplementation((url: string) => {
-        if (url.includes("mis-conjuntos-autorizados")) return Promise.resolve({ data: [alpes, flores] });
+        if (url.includes("mis-conjuntos-autorizados"))
+          return Promise.resolve({ data: [alpes, flores] });
         if (url.includes("mi-estado-reciclador")) {
-          return Promise.resolve({ data: [estado("c-alpes", false), estado("c-flores", true, true)] });
+          return Promise.resolve({
+            data: [estado("c-alpes", false), estado("c-flores", true, true)],
+          });
         }
         return Promise.resolve(respuestaPorDefecto(url));
       });
@@ -634,11 +711,21 @@ describe("RecicladorDashboard", () => {
       await screen.findByText("Estás en el conjunto");
 
       // Las Flores: ya llegó y el SHUT está libre.
-      expect(within(screen.getByRole("button", { name: "Llegué al conjunto" })).getByText("Ya llegaste")).toBeInTheDocument();
+      expect(
+        within(screen.getByRole("button", { name: "Llegué al conjunto" })).getByText("Ya llegaste"),
+      ).toBeInTheDocument();
       // Los Alpes: no ha llegado.
       await user.click(pastilla("Conjunto Los Alpes"));
-      expect(within(screen.getByRole("button", { name: "SHUT está lleno" })).getByText("Avisa tu llegada primero")).toBeInTheDocument();
-      expect(within(screen.getByRole("button", { name: "Finalicé separación" })).getByText("Avisa tu llegada primero")).toBeInTheDocument();
+      expect(
+        within(screen.getByRole("button", { name: "SHUT está lleno" })).getByText(
+          "Avisa tu llegada primero",
+        ),
+      ).toBeInTheDocument();
+      expect(
+        within(screen.getByRole("button", { name: "Finalicé separación" })).getByText(
+          "Avisa tu llegada primero",
+        ),
+      ).toBeInTheDocument();
     });
 
     it("el aviso se envía al conjunto elegido", async () => {
@@ -649,20 +736,23 @@ describe("RecicladorDashboard", () => {
 
       await user.click(pastilla("Conjunto Los Alpes"));
       await user.click(screen.getByRole("button", { name: "Llegué al conjunto" }));
-      expect(screen.getByText(/Se lo diremos a los residentes y al administrador de Conjunto Los Alpes/)).toBeInTheDocument();
+      expect(
+        screen.getByText(/Se lo diremos a los residentes y al administrador de Conjunto Los Alpes/),
+      ).toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "Enviar aviso" }));
 
       await waitFor(() => {
-        expect(mockPost).toHaveBeenCalledWith(
-          expect.stringContaining("/notificaciones/enviar"),
-          { tipo: "LLEGADA_RECICLADOR", id_conjunto_residencial: "c-alpes" }
-        );
+        expect(mockPost).toHaveBeenCalledWith(expect.stringContaining("/notificaciones/enviar"), {
+          tipo: "LLEGADA_RECICLADOR",
+          id_conjunto_residencial: "c-alpes",
+        });
       });
     });
 
     it("muestra las notificaciones del conjunto elegido y las generales, no las de otro conjunto", async () => {
       mockGet.mockImplementation((url: string) => {
-        if (url.includes("mis-conjuntos-autorizados")) return Promise.resolve({ data: [alpes, flores] });
+        if (url.includes("mis-conjuntos-autorizados"))
+          return Promise.resolve({ data: [alpes, flores] });
         if (url.includes("mi-estado-reciclador")) {
           return Promise.resolve({ data: [estado("c-alpes", false), estado("c-flores", true)] });
         }
@@ -716,16 +806,21 @@ describe("RecicladorDashboard", () => {
     it("marca con un aviso la pastilla del conjunto que necesita auditoría", async () => {
       const reciente = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
       mockGet.mockImplementation((url: string) => {
-        if (url.includes("mis-conjuntos-autorizados")) return Promise.resolve({ data: [alpes, flores] });
+        if (url.includes("mis-conjuntos-autorizados"))
+          return Promise.resolve({ data: [alpes, flores] });
         if (url.endsWith("/auditorias-conjunto/mias/ultimas")) {
-          return Promise.resolve({ data: [{ id_conjunto_residencial: "c-flores", ultima_auditoria: reciente }] });
+          return Promise.resolve({
+            data: [{ id_conjunto_residencial: "c-flores", ultima_auditoria: reciente }],
+          });
         }
         return Promise.resolve(respuestaPorDefecto(url));
       });
       renderPage();
 
       // Los Alpes nunca se auditó; Las Flores se auditó ayer.
-      expect(await screen.findByRole("button", { name: "Conjunto Los Alpes, Necesita auditoría" })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("button", { name: "Conjunto Los Alpes, Necesita auditoría" }),
+      ).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Conjunto Las Flores" })).toBeInTheDocument();
     });
   });
@@ -746,14 +841,18 @@ describe("RecicladorDashboard", () => {
     });
 
     it("pide el historial de a 10 y pasa a la página siguiente con el offset correcto", async () => {
-      mockGet.mockImplementation((url: string, config?: { params?: { limit: number; offset: number } }) => {
-        if (url.endsWith("/auditorias-conjunto/mias")) {
-          const desde = config?.params?.offset ?? 0;
-          const items = Array.from({ length: Math.min(10, 25 - desde) }, (_, i) => auditoria(desde + i + 1));
-          return Promise.resolve({ data: { items, total: 25 } });
-        }
-        return Promise.resolve(respuestaPorDefecto(url));
-      });
+      mockGet.mockImplementation(
+        (url: string, config?: { params?: { limit: number; offset: number } }) => {
+          if (url.endsWith("/auditorias-conjunto/mias")) {
+            const desde = config?.params?.offset ?? 0;
+            const items = Array.from({ length: Math.min(10, 25 - desde) }, (_, i) =>
+              auditoria(desde + i + 1),
+            );
+            return Promise.resolve({ data: { items, total: 25 } });
+          }
+          return Promise.resolve(respuestaPorDefecto(url));
+        },
+      );
       const user = userEvent.setup();
       renderPage();
 

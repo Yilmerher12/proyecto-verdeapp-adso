@@ -36,12 +36,16 @@ describe("ContactoModalPage", () => {
     await user.type(screen.getByLabelText("Mensaje"), "corto");
     await user.tab();
 
-    expect(screen.getByText("Solo se permiten letras, espacios, apóstrofe, punto o guion")).toBeInTheDocument();
+    expect(
+      screen.getByText("Solo se permiten letras, espacios, apóstrofe, punto o guion"),
+    ).toBeInTheDocument();
     expect(screen.getByText("El formato del correo no es válido.")).toBeInTheDocument();
     expect(screen.getByText("El asunto debe tener al menos 3 caracteres")).toBeInTheDocument();
     expect(screen.getByText("El mensaje debe tener al menos 10 caracteres")).toBeInTheDocument();
     expect(screen.getByLabelText("Mensaje")).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByRole("button", { name: "Completa todos los campos correctamente" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Completa todos los campos correctamente" }),
+    ).toBeDisabled();
   });
 
   it("envía el mensaje al API y solo entonces muestra el éxito", async () => {
@@ -69,7 +73,9 @@ describe("ContactoModalPage", () => {
     await llenarFormulario(user);
     await user.click(screen.getByRole("button", { name: "Enviar Mensaje" }));
 
-    expect(await screen.findByText("No pudimos enviar tu mensaje en este momento.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("No pudimos enviar tu mensaje en este momento."),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/Mensaje enviado con éxito/)).not.toBeInTheDocument();
     expect(screen.getByLabelText("Mensaje")).toHaveValue("No puedo ver las auditorías.");
   });

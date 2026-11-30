@@ -30,7 +30,9 @@ describe("subirAdjunto", () => {
     const onProgress = vi.fn();
     await subirAdjunto(archivo, { onProgress });
 
-    const config = mockPost.mock.calls[0][2] as { onUploadProgress: (e: { loaded: number; total?: number }) => void };
+    const config = mockPost.mock.calls[0][2] as {
+      onUploadProgress: (e: { loaded: number; total?: number }) => void;
+    };
     config.onUploadProgress({ loaded: 50, total: 200 });
     config.onUploadProgress({ loaded: 2, total: 3 });
 
@@ -42,7 +44,9 @@ describe("subirAdjunto", () => {
     const onProgress = vi.fn();
     await subirAdjunto(archivo, { onProgress });
 
-    const config = mockPost.mock.calls[0][2] as { onUploadProgress: (e: { loaded: number; total?: number }) => void };
+    const config = mockPost.mock.calls[0][2] as {
+      onUploadProgress: (e: { loaded: number; total?: number }) => void;
+    };
     config.onUploadProgress({ loaded: 10 });
 
     expect(onProgress).not.toHaveBeenCalled();
@@ -52,7 +56,9 @@ describe("subirAdjunto", () => {
     await subirAdjunto(archivo, { permitirDocumentos: true });
 
     expect(mockPost.mock.calls[0][0]).toContain("permitir_documentos=true");
-    const config = mockPost.mock.calls[0][2] as { onUploadProgress: (e: { loaded: number; total: number }) => void };
+    const config = mockPost.mock.calls[0][2] as {
+      onUploadProgress: (e: { loaded: number; total: number }) => void;
+    };
     expect(() => config.onUploadProgress({ loaded: 1, total: 2 })).not.toThrow();
   });
 });

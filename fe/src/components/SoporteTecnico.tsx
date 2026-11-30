@@ -119,7 +119,9 @@ export function SoporteTecnico() {
 
   // ¿Qué? El número de cada pestaña: se pide solo 1 fila de cada estado para leer su total.
   useEffect(() => {
-    Promise.all(FILTROS_ESTADO.map(({ id }) => listarSoporte(1, 0, id === "PENDIENTES" ? undefined : id)))
+    Promise.all(
+      FILTROS_ESTADO.map(({ id }) => listarSoporte(1, 0, id === "PENDIENTES" ? undefined : id)),
+    )
       .then((paginas) => {
         const nuevos = {} as Conteos;
         FILTROS_ESTADO.forEach(({ id }, i) => {
@@ -185,8 +187,18 @@ export function SoporteTecnico() {
     }
     estado.push(
       s.estado === "RESUELTA"
-        ? { id: "reabrir", label: t("soporteAdmin.reabrir"), icon: RotateCcw, onSelect: () => actualizar(s, { estado: "EN_REVISION" }) }
-        : { id: "resolver", label: t("soporteAdmin.marcarResuelta"), icon: BadgeCheck, onSelect: () => actualizar(s, { estado: "RESUELTA" }) },
+        ? {
+            id: "reabrir",
+            label: t("soporteAdmin.reabrir"),
+            icon: RotateCcw,
+            onSelect: () => actualizar(s, { estado: "EN_REVISION" }),
+          }
+        : {
+            id: "resolver",
+            label: t("soporteAdmin.marcarResuelta"),
+            icon: BadgeCheck,
+            onSelect: () => actualizar(s, { estado: "RESUELTA" }),
+          },
     );
     const prioridad: OpcionMenu[] = PRIORIDADES.map((p) => ({
       id: `prioridad-${p}`,
@@ -198,7 +210,10 @@ export function SoporteTecnico() {
   };
 
   const etiquetaPrioridadFiltro = t("soporteAdmin.prioridadFiltro", {
-    valor: filtroPrioridad === "TODAS" ? t("soporteAdmin.filtroPrioridad.todas") : t(`soporteAdmin.prioridad.${filtroPrioridad}`),
+    valor:
+      filtroPrioridad === "TODAS"
+        ? t("soporteAdmin.filtroPrioridad.todas")
+        : t(`soporteAdmin.prioridad.${filtroPrioridad}`),
   });
 
   return (
@@ -234,7 +249,10 @@ export function SoporteTecnico() {
           grupos={[
             FILTROS_PRIORIDAD.map((p) => ({
               id: `filtro-${p}`,
-              label: p === "TODAS" ? t("soporteAdmin.filtroPrioridad.todas") : t(`soporteAdmin.prioridad.${p}`),
+              label:
+                p === "TODAS"
+                  ? t("soporteAdmin.filtroPrioridad.todas")
+                  : t(`soporteAdmin.prioridad.${p}`),
               marcada: filtroPrioridad === p,
               onSelect: () => cambiarFiltroPrioridad(p),
             })),
@@ -255,7 +273,9 @@ export function SoporteTecnico() {
           <EmptyState
             icon={Headset}
             message={
-              filtroEstado === "PENDIENTES" && filtroPrioridad === "TODAS" ? t("soporteAdmin.empty") : t("soporteAdmin.emptyFiltro")
+              filtroEstado === "PENDIENTES" && filtroPrioridad === "TODAS"
+                ? t("soporteAdmin.empty")
+                : t("soporteAdmin.emptyFiltro")
             }
           />
         ) : (
@@ -268,7 +288,10 @@ export function SoporteTecnico() {
                   key={s.id}
                   className="flex overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-night-line dark:bg-night-card"
                 >
-                  <span aria-hidden="true" className={`w-1 shrink-0 ${BARRA_PRIORIDAD[s.prioridad]}`} />
+                  <span
+                    aria-hidden="true"
+                    className={`w-1 shrink-0 ${BARRA_PRIORIDAD[s.prioridad]}`}
+                  />
                   <div className="min-w-0 flex-1 p-3.5">
                     <button
                       type="button"
@@ -277,11 +300,17 @@ export function SoporteTecnico() {
                       className="focus-ring block w-full cursor-pointer rounded text-left"
                     >
                       <span className="flex items-baseline gap-2">
-                        <span className="min-w-0 truncate text-sm font-semibold text-gray-900 dark:text-white">{nombre}</span>
-                        <span className="ml-auto shrink-0 text-xs text-gray-500 dark:text-gray-400">{formatearFechaCreacion(s.created_at)}</span>
+                        <span className="min-w-0 truncate text-sm font-semibold text-gray-900 dark:text-white">
+                          {nombre}
+                        </span>
+                        <span className="ml-auto shrink-0 text-xs text-gray-500 dark:text-gray-400">
+                          {formatearFechaCreacion(s.created_at)}
+                        </span>
                       </span>
                       {s.nombre_conjunto && (
-                        <span className="block truncate text-xs text-gray-500 dark:text-gray-400">{s.nombre_conjunto}</span>
+                        <span className="block truncate text-xs text-gray-500 dark:text-gray-400">
+                          {s.nombre_conjunto}
+                        </span>
                       )}
                       <span
                         className={`mt-1 block text-xs text-gray-600 dark:text-gray-300 ${abierta ? "whitespace-pre-line" : "truncate"}`}
@@ -305,15 +334,22 @@ export function SoporteTecnico() {
                     {abierta && s.respuesta && respondiendoId !== s.id && (
                       <div className="mt-3 rounded-lg bg-gray-50 p-3 dark:bg-night-field">
                         <p className="text-xs font-bold text-gray-600 dark:text-gray-400">
-                          {t("soporteAdmin.respuestaEnviada", { fecha: formatearFechaCreacion(s.respondida_at ?? s.created_at) })}
+                          {t("soporteAdmin.respuestaEnviada", {
+                            fecha: formatearFechaCreacion(s.respondida_at ?? s.created_at),
+                          })}
                         </p>
-                        <p className="mt-1 whitespace-pre-line text-xs text-gray-700 dark:text-gray-200">{s.respuesta}</p>
+                        <p className="mt-1 whitespace-pre-line text-xs text-gray-700 dark:text-gray-200">
+                          {s.respuesta}
+                        </p>
                       </div>
                     )}
 
                     {respondiendoId === s.id && (
                       <div className="mt-3 space-y-2">
-                        <label htmlFor={`respuesta-${s.id}`} className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                        <label
+                          htmlFor={`respuesta-${s.id}`}
+                          className="text-xs font-medium text-gray-600 dark:text-gray-400"
+                        >
                           {t("soporteAdmin.respuestaLabel")}
                         </label>
                         <textarea
@@ -332,7 +368,13 @@ export function SoporteTecnico() {
                           max={SOPORTE_RESPUESTA_MAX_LENGTH}
                         />
                         <div className="flex gap-2">
-                          <Button variant="primary" size="sm" type="button" onClick={() => actualizar(s, { respuesta: textoRespuesta.trim() })} disabled={procesandoId === s.id || !textoRespuesta.trim()}>
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            type="button"
+                            onClick={() => actualizar(s, { respuesta: textoRespuesta.trim() })}
+                            disabled={procesandoId === s.id || !textoRespuesta.trim()}
+                          >
                             <Send className="icon-sm" />
                             {t("soporteAdmin.enviarRespuesta")}
                           </Button>
@@ -358,16 +400,29 @@ export function SoporteTecnico() {
                         <Flag className="icon-sm" aria-hidden="true" />
                         {t(`soporteAdmin.prioridad.${s.prioridad}`)}
                       </span>
-                      <span className={`rounded-full px-2 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wide ${CLASE_ESTADO[s.estado]}`}>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wide ${CLASE_ESTADO[s.estado]}`}
+                      >
                         {t(`soporteAdmin.estado.${s.estado}`)}
                       </span>
                       <div className="ml-auto flex items-center gap-1.5">
                         {respondiendoId !== s.id && (
-                          <Button variant="secondary" size="sm" type="button" onClick={() => abrirRespuesta(s)} disabled={procesandoId === s.id}>
-                            {s.respuesta ? t("soporteAdmin.cambiarRespuesta") : t("soporteAdmin.responder")}
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            type="button"
+                            onClick={() => abrirRespuesta(s)}
+                            disabled={procesandoId === s.id}
+                          >
+                            {s.respuesta
+                              ? t("soporteAdmin.cambiarRespuesta")
+                              : t("soporteAdmin.responder")}
                           </Button>
                         )}
-                        <MenuAcciones ariaLabel={t("soporteAdmin.masAcciones", { nombre })} grupos={opcionesDe(s)} />
+                        <MenuAcciones
+                          ariaLabel={t("soporteAdmin.masAcciones", { nombre })}
+                          grupos={opcionesDe(s)}
+                        />
                       </div>
                     </div>
                   </div>

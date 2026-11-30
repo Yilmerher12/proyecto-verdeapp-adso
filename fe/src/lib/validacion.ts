@@ -90,7 +90,8 @@ export function validarFechaAviso(valor: string): "datePast" | "dateTooFar" | nu
 //           se reconoce desde el issue #414: el backend ya aceptaba ese
 //           dominio (DOMINIOS_YOUTUBE) y sin esto un video guardado así no se
 //           mostraba.
-export const REGEX_VIDEO_YOUTUBE = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/)([\w-]{11})/;
+export const REGEX_VIDEO_YOUTUBE =
+  /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/)([\w-]{11})/;
 
 // ¿Qué? Mismo chequeo de formato de correo que ya usan registro y login.
 export const CORREO_REGEX = /\S+@\S+\.\S+/;

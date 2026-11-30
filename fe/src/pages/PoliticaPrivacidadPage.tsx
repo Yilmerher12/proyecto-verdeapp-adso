@@ -43,12 +43,7 @@ export function PoliticaPrivacidadPage() {
   const { t } = useTranslation();
 
   const S = <strong className="text-gray-700 dark:text-gray-300" />;
-  const rightsLink = (
-    <a
-      href="#derechos"
-      className="link-text rounded"
-    />
-  );
+  const rightsLink = <a href="#derechos" className="link-text rounded" />;
   // ¿Qué? Antes era un <a href="..."> plano.
   // ¿Para qué? Un <a> hacia una ruta interna hace una recarga completa de
   //           página (no una navegación de React Router), lo que perdía el
@@ -57,12 +52,7 @@ export function PoliticaPrivacidadPage() {
   //           antes (ej. Privacidad → clic en "formulario de contacto").
   // ¿Impacto? <Link> navega del lado del cliente, sin recargar ni perder el
   //           estado de scroll del Landing detrás de los modales.
-  const emailLink = (
-    <Link
-      to="/contacto"
-      className="link-text rounded"
-    />
-  );
+  const emailLink = <Link to="/contacto" className="link-text rounded" />;
   const sicLink = (
     <a
       href="https://www.sic.gov.co"
@@ -73,11 +63,7 @@ export function PoliticaPrivacidadPage() {
   );
 
   return (
-    <LegalLayout
-      title={t("legal.privacy.title")}
-      lastUpdated="2026-10-06"
-      version="1.1"
-    >
+    <LegalLayout title={t("legal.privacy.title")} lastUpdated="2026-10-06" version="1.1">
       <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-400">
         <Trans
           i18nKey="legal.privacy.intro1"
@@ -115,10 +101,7 @@ export function PoliticaPrivacidadPage() {
               <strong className="text-gray-700 dark:text-gray-300">
                 {t("legal.privacy.s1.contactLabel")}
               </strong>{" "}
-              <Link
-                to="/contacto"
-                className="link-text rounded"
-              >
+              <Link to="/contacto" className="link-text rounded">
                 {t("legal.privacy.s1.contactValue")}
               </Link>
             </li>

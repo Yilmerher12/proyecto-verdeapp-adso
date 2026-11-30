@@ -58,8 +58,16 @@ const NOVEDAD: Novedad = {
   archivada: false,
 };
 
-const CONJUNTO = { id_conjunto_residencial: "c-1", nombre_conjunto: "Torres de Aranjuez", nombre_localidad: "Usaquén" };
-const CONJUNTO_2 = { id_conjunto_residencial: "c-2", nombre_conjunto: "Conjunto Los Alpes", nombre_localidad: "Suba" };
+const CONJUNTO = {
+  id_conjunto_residencial: "c-1",
+  nombre_conjunto: "Torres de Aranjuez",
+  nombre_localidad: "Usaquén",
+};
+const CONJUNTO_2 = {
+  id_conjunto_residencial: "c-2",
+  nombre_conjunto: "Conjunto Los Alpes",
+  nombre_localidad: "Suba",
+};
 
 function renderPage() {
   return renderWithProviders(<AdminNovedadesPage />, {
@@ -82,7 +90,9 @@ describe("AdminNovedadesPage", () => {
 
     // ¿Para qué? Issue #633 — la fecha sigue el idioma de la app (español → día/mes/año), no el del navegador.
     const creadoEsperado = new Date(FECHA_CREACION).toLocaleDateString("es-CO");
-    const expiraEsperado = new Date(FECHA_EXPIRACION).toLocaleDateString("es-CO", { timeZone: "UTC" });
+    const expiraEsperado = new Date(FECHA_EXPIRACION).toLocaleDateString("es-CO", {
+      timeZone: "UTC",
+    });
 
     await waitFor(() => {
       expect(screen.getByText(`Creado el ${creadoEsperado}`)).toBeInTheDocument();
@@ -102,7 +112,11 @@ describe("AdminNovedadesPage", () => {
     await user.click(screen.getByRole("button", { name: "Página siguiente" }));
 
     await waitFor(() => {
-      expect(mockListar).toHaveBeenLastCalledWith(8, 8, expect.objectContaining({ incluirArchivadas: false }));
+      expect(mockListar).toHaveBeenLastCalledWith(
+        8,
+        8,
+        expect.objectContaining({ incluirArchivadas: false }),
+      );
     });
   });
 
@@ -136,7 +150,11 @@ describe("AdminNovedadesPage", () => {
     it("por defecto pide la lista sin archivadas y sin filtro de alcance", async () => {
       renderPage();
       await waitFor(() => {
-        expect(mockListar).toHaveBeenCalledWith(8, 0, { alcance: undefined, incluirArchivadas: false, search: "" });
+        expect(mockListar).toHaveBeenCalledWith(8, 0, {
+          alcance: undefined,
+          incluirArchivadas: false,
+          search: "",
+        });
       });
     });
 
@@ -159,7 +177,11 @@ describe("AdminNovedadesPage", () => {
       await user.click(screen.getByRole("button", { name: "Residentes" }));
 
       await waitFor(() => {
-        expect(mockListar).toHaveBeenLastCalledWith(8, 0, expect.objectContaining({ alcance: "RESIDENTES" }));
+        expect(mockListar).toHaveBeenLastCalledWith(
+          8,
+          0,
+          expect.objectContaining({ alcance: "RESIDENTES" }),
+        );
       });
       // ¿Qué? Con un filtro activo, el vacío ya no dice "no has publicado
       //       nada" (sería falso) sino que no hay coincidencias.
@@ -177,7 +199,11 @@ describe("AdminNovedadesPage", () => {
 
       expect(interruptor).toHaveAttribute("aria-checked", "true");
       await waitFor(() => {
-        expect(mockListar).toHaveBeenLastCalledWith(8, 0, expect.objectContaining({ incluirArchivadas: true }));
+        expect(mockListar).toHaveBeenLastCalledWith(
+          8,
+          0,
+          expect.objectContaining({ incluirArchivadas: true }),
+        );
       });
     });
 
@@ -189,7 +215,11 @@ describe("AdminNovedadesPage", () => {
       await user.type(screen.getByPlaceholderText("Buscar en el texto de la novedad…"), "vidrio");
 
       await waitFor(() => {
-        expect(mockListar).toHaveBeenLastCalledWith(8, 0, expect.objectContaining({ search: "vidrio" }));
+        expect(mockListar).toHaveBeenLastCalledWith(
+          8,
+          0,
+          expect.objectContaining({ search: "vidrio" }),
+        );
       });
       // Nunca se pidió una búsqueda a medias ("v", "vi", ...).
       expect(mockListar).not.toHaveBeenCalledWith(8, 0, expect.objectContaining({ search: "vi" }));
@@ -212,7 +242,12 @@ describe("AdminNovedadesPage", () => {
         items: [
           NOVEDAD,
           { ...NOVEDAD, id_novedad: "n2", texto: "Solo para un conjunto.", conjuntos: [CONJUNTO] },
-          { ...NOVEDAD, id_novedad: "n3", texto: "Para dos conjuntos.", conjuntos: [CONJUNTO, CONJUNTO_2] },
+          {
+            ...NOVEDAD,
+            id_novedad: "n3",
+            texto: "Para dos conjuntos.",
+            conjuntos: [CONJUNTO, CONJUNTO_2],
+          },
         ],
         total: 3,
       });
@@ -228,7 +263,10 @@ describe("AdminNovedadesPage", () => {
 
     it("marca 'Expira en N días' cuando vence en una semana o menos", async () => {
       const enTresDias = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
-      mockListar.mockResolvedValue({ items: [{ ...NOVEDAD, fecha_expiracion: enTresDias }], total: 1 });
+      mockListar.mockResolvedValue({
+        items: [{ ...NOVEDAD, fecha_expiracion: enTresDias }],
+        total: 1,
+      });
       renderPage();
 
       // ¿Qué? El mock de t() no pluraliza (siempre singular) — se acepta
@@ -244,7 +282,10 @@ describe("AdminNovedadesPage", () => {
     });
 
     it("muestra el enlace al video cuando la novedad lo trae", async () => {
-      mockListar.mockResolvedValue({ items: [{ ...NOVEDAD, url_video: "https://www.youtube.com/watch?v=abc123DEF45" }], total: 1 });
+      mockListar.mockResolvedValue({
+        items: [{ ...NOVEDAD, url_video: "https://www.youtube.com/watch?v=abc123DEF45" }],
+        total: 1,
+      });
       renderPage();
 
       const enlace = await screen.findByRole("link", { name: "Ver video" });
@@ -254,18 +295,27 @@ describe("AdminNovedadesPage", () => {
     // ¿Qué? Issue #400 (CN-048, CN-065): adjunto y video pasan por
     //       enlaceAdjuntoSeguro; uno inseguro no se pinta.
     it("pinta el adjunto subido a VerdeApp con la URL del backend", async () => {
-      mockListar.mockResolvedValue({ items: [{ ...NOVEDAD, url_adjunto: "/uploads/adjuntos/circular.pdf" }], total: 1 });
+      mockListar.mockResolvedValue({
+        items: [{ ...NOVEDAD, url_adjunto: "/uploads/adjuntos/circular.pdf" }],
+        total: 1,
+      });
       renderPage();
 
       expect(await screen.findByRole("link", { name: "Ver adjunto" })).toHaveAttribute(
         "href",
-        `${API_BASE_URL}/uploads/adjuntos/circular.pdf`
+        `${API_BASE_URL}/uploads/adjuntos/circular.pdf`,
       );
     });
 
     it("no pinta un adjunto ni un video con enlace inseguro", async () => {
       mockListar.mockResolvedValue({
-        items: [{ ...NOVEDAD, url_adjunto: "/uploads/%2e%2e/api/v1/users/me", url_video: "javascript:alert(1)" }],
+        items: [
+          {
+            ...NOVEDAD,
+            url_adjunto: "/uploads/%2e%2e/api/v1/users/me",
+            url_video: "javascript:alert(1)",
+          },
+        ],
         total: 1,
       });
       renderPage();
@@ -287,13 +337,23 @@ describe("AdminNovedadesPage", () => {
       renderPage();
       const dialogo = await abrirFormulario(user);
 
-      expect(within(dialogo).getByRole("radio", { name: "Elegir uno o varios" })).toHaveAttribute("aria-checked", "true");
-      expect(within(dialogo).getByRole("radio", { name: "Todos los conjuntos" })).toHaveAttribute("aria-checked", "false");
-      expect(within(dialogo).getByText("Elige al menos un conjunto para poder publicar.")).toBeInTheDocument();
+      expect(within(dialogo).getByRole("radio", { name: "Elegir uno o varios" })).toHaveAttribute(
+        "aria-checked",
+        "true",
+      );
+      expect(within(dialogo).getByRole("radio", { name: "Todos los conjuntos" })).toHaveAttribute(
+        "aria-checked",
+        "false",
+      );
+      expect(
+        within(dialogo).getByText("Elige al menos un conjunto para poder publicar."),
+      ).toBeInTheDocument();
 
       // Aunque ya haya mensaje, sin conjuntos el botón sigue bloqueado.
       await user.type(within(dialogo).getByLabelText(/Mensaje/), "Reunión presencial.");
-      expect(within(dialogo).getByRole("button", { name: "Completa el formulario" })).toBeDisabled();
+      expect(
+        within(dialogo).getByRole("button", { name: "Completa el formulario" }),
+      ).toBeDisabled();
       expect(mockCrear).not.toHaveBeenCalled();
     });
 
@@ -309,7 +369,9 @@ describe("AdminNovedadesPage", () => {
       expect(within(dialogo).getByLabelText(/Enlace de video/)).toBeInTheDocument();
       expect(within(dialogo).getByText(/Imagen o archivo adjunto/)).toBeInTheDocument();
       // El selector de conjuntos sigue siendo uno solo, el de arriba.
-      expect(within(dialogo).getAllByRole("radio", { name: "Todos los conjuntos" })).toHaveLength(1);
+      expect(within(dialogo).getAllByRole("radio", { name: "Todos los conjuntos" })).toHaveLength(
+        1,
+      );
     });
 
     it("marcar 'Todos los conjuntos' avisa que es masivo y deja publicar sin mandar ids", async () => {
@@ -325,14 +387,21 @@ describe("AdminNovedadesPage", () => {
 
       await waitFor(() => {
         expect(mockCrear).toHaveBeenCalledWith(
-          expect.objectContaining({ alcance: "TODOS", texto: "Aviso general.", conjuntos: [], url_video: null })
+          expect.objectContaining({
+            alcance: "TODOS",
+            texto: "Aviso general.",
+            conjuntos: [],
+            url_video: null,
+          }),
         );
       });
     });
 
     it("publica para varios conjuntos, con video", async () => {
       mockAxiosGet.mockImplementation((_url: string, config?: { params?: { search?: string } }) =>
-        Promise.resolve({ data: config?.params?.search?.includes("Alpes") ? [CONJUNTO_2] : [CONJUNTO] })
+        Promise.resolve({
+          data: config?.params?.search?.includes("Alpes") ? [CONJUNTO_2] : [CONJUNTO],
+        }),
       );
       const user = userEvent.setup();
       renderPage();
@@ -358,7 +427,10 @@ describe("AdminNovedadesPage", () => {
       expect(within(dialogo).getByText(/^2 conjunto/)).toBeInTheDocument();
 
       await user.click(within(dialogo).getByRole("button", { name: /Más opciones/ }));
-      await user.type(within(dialogo).getByLabelText(/Enlace de video/), "https://www.youtube.com/watch?v=abc123DEF45");
+      await user.type(
+        within(dialogo).getByLabelText(/Enlace de video/),
+        "https://www.youtube.com/watch?v=abc123DEF45",
+      );
       await user.click(within(dialogo).getByRole("button", { name: "Guardar" }));
 
       await waitFor(() => {
@@ -367,7 +439,7 @@ describe("AdminNovedadesPage", () => {
             texto: "Reunión presencial.",
             conjuntos: ["c-1", "c-2"],
             url_video: "https://www.youtube.com/watch?v=abc123DEF45",
-          })
+          }),
         );
       });
     });
@@ -391,17 +463,24 @@ describe("AdminNovedadesPage", () => {
       await user.click(await screen.findByRole("button", { name: /Editar Nueva funcionalidad/ }));
       const dialogo = await screen.findByRole("dialog", { name: "Editar novedad" });
 
-      expect(within(dialogo).getByText(/Torres de Aranjuez, Conjunto Los Alpes/)).toBeInTheDocument();
-      expect(within(dialogo).queryByRole("radio", { name: "Elegir uno o varios" })).not.toBeInTheDocument();
+      expect(
+        within(dialogo).getByText(/Torres de Aranjuez, Conjunto Los Alpes/),
+      ).toBeInTheDocument();
+      expect(
+        within(dialogo).queryByRole("radio", { name: "Elegir uno o varios" }),
+      ).not.toBeInTheDocument();
 
       await user.click(within(dialogo).getByRole("button", { name: /Más opciones/ }));
-      await user.type(within(dialogo).getByLabelText(/Enlace de video/), "https://youtu.be/abc123DEF45");
+      await user.type(
+        within(dialogo).getByLabelText(/Enlace de video/),
+        "https://youtu.be/abc123DEF45",
+      );
       await user.click(within(dialogo).getByRole("button", { name: "Guardar" }));
 
       await waitFor(() => {
         expect(mockEditar).toHaveBeenCalledWith(
           NOVEDAD.id_novedad,
-          expect.objectContaining({ url_video: "https://youtu.be/abc123DEF45" })
+          expect.objectContaining({ url_video: "https://youtu.be/abc123DEF45" }),
         );
       });
       // ¿Qué? EditarNovedadPayload a propósito no lleva conjuntos ni alcance.

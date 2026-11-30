@@ -11,15 +11,15 @@ import { TerminosDeUsoPage } from "@/pages/TerminosDeUsoPage";
  *           o el profesor puede entrar directo) sin dejar de sentirse un modal.
  */
 export function TerminosModalPage() {
-    const navigate = useNavigate();
-    const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { t } = useTranslation();
 
-return (
+  return (
     <>
-        <LandingPage asBackdrop />
-        <Modal onClose={() => navigate("/")} wide aria-label={t("legal.terms.title")}>
+      <LandingPage asBackdrop />
+      <Modal onClose={() => navigate("/")} wide aria-label={t("legal.terms.title")}>
         <TerminosDeUsoPage />
-        </Modal>
+      </Modal>
     </>
-);
+  );
 }

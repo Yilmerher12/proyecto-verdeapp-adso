@@ -83,7 +83,7 @@ export interface UserResponse {
   is_active: boolean;
   locale?: string;
   first_name: string; // Sincronizado para Navbar y AppShell
-  last_name: string;  // Sincronizado para Navbar y AppShell
+  last_name: string; // Sincronizado para Navbar y AppShell
   perfil?: {
     tipo: "administrador" | "residente" | "reciclador";
     nombre_completo: string;

@@ -1,7 +1,16 @@
 ﻿import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, BookOpen, Building, HardHat, Truck, Users, Recycle, type LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Building,
+  HardHat,
+  Truck,
+  Users,
+  Recycle,
+  type LucideIcon,
+} from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { BackToTopButton } from "@/components/ui/BackToTopButton";
@@ -131,9 +140,7 @@ function PilarCard({
         <span className="text-[0.6875rem] font-bold tracking-widest text-accent-300">{numero}</span>
       </div>
       <h3 className="mb-2 text-base font-bold text-white sm:text-lg">{titulo}</h3>
-      <p className="text-sm leading-relaxed text-white/60 dark:text-gray-400">
-        {descripcion}
-      </p>
+      <p className="text-sm leading-relaxed text-white/60 dark:text-gray-400">{descripcion}</p>
     </div>
   );
 }
@@ -271,11 +278,8 @@ export function LandingPage({ asBackdrop = false }: LandingPageProps = {}) {
 
   return (
     <div className="min-h-screen bg-white dark:bg-night-page">
-
       {/* ── HEADER ── */}
-      <header
-        className="fixed left-0 right-0 top-0 z-50 border-b border-white/10 bg-accent-950/60 backdrop-blur-md dark:border-night-line dark:bg-night-base/80"
-      >
+      <header className="fixed left-0 right-0 top-0 z-50 border-b border-white/10 bg-accent-950/60 backdrop-blur-md dark:border-night-line dark:bg-night-base/80">
         <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link
             to="/"
@@ -288,8 +292,12 @@ export function LandingPage({ asBackdrop = false }: LandingPageProps = {}) {
           </Link>
 
           <ul className="m-0 flex list-none items-center gap-2 p-0">
-            <li><LanguageSwitcher /></li>
-            <li><ThemeToggle onDark /></li>
+            <li>
+              <LanguageSwitcher />
+            </li>
+            <li>
+              <ThemeToggle onDark />
+            </li>
             <li className="hidden sm:block">
               <Link
                 to="/login"
@@ -375,7 +383,6 @@ export function LandingPage({ asBackdrop = false }: LandingPageProps = {}) {
               </span>
             </h1>
 
-
             <p
               className={`${heroAnim} mb-3 text-lg font-semibold text-white/90 sm:text-xl lg:text-2xl`}
               style={{ animationDelay: "120ms" }}
@@ -427,7 +434,8 @@ export function LandingPage({ asBackdrop = false }: LandingPageProps = {}) {
                 to="/register"
                 className="focus-ring flex w-full items-center justify-center gap-2 rounded-xl bg-white px-8 py-3.5 text-sm font-bold text-accent-900 shadow-lg transition-all hover:bg-accent-50 hover:shadow-xl active:scale-95 focus-visible:ring-white/70 sm:w-auto dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200 lg:px-10 lg:py-4 lg:text-base"
               >
-                {t("landing.hero.ctaRegister")} <ArrowRight className="icon-md" aria-hidden="true" />
+                {t("landing.hero.ctaRegister")}{" "}
+                <ArrowRight className="icon-md" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -503,10 +511,7 @@ export function LandingPage({ asBackdrop = false }: LandingPageProps = {}) {
               <p className="mb-2 text-xs font-bold uppercase tracking-widest text-accent-300">
                 {t("landing.pillars.eyebrow")}
               </p>
-              <h2
-                id="pilares-heading"
-                className="text-3xl font-bold text-white sm:text-4xl"
-              >
+              <h2 id="pilares-heading" className="text-3xl font-bold text-white sm:text-4xl">
                 {t("landing.pillars.title")}
               </h2>
             </div>

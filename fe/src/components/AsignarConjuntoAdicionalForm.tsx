@@ -118,7 +118,10 @@ export function AsignarConjuntoAdicionalForm() {
     setAsignando(true);
     setError(null);
     try {
-      await asignarConjuntoAdicional(seleccionado.id_administrador, conjuntoElegido.id_conjunto_residencial);
+      await asignarConjuntoAdicional(
+        seleccionado.id_administrador,
+        conjuntoElegido.id_conjunto_residencial,
+      );
       setMensajeExito(t("desvinculacion.asignarAdicional.successMessage"));
 
       const nombreNuevoConjunto = conjuntoElegido.nombre_conjunto;
@@ -132,11 +135,13 @@ export function AsignarConjuntoAdicionalForm() {
         prev.map((a) =>
           a.id_administrador === seleccionado.id_administrador
             ? { ...a, conjuntos_actuales: [...a.conjuntos_actuales, nombreNuevoConjunto] }
-            : a
-        )
+            : a,
+        ),
       );
       setSeleccionado((prev) =>
-        prev ? { ...prev, conjuntos_actuales: [...prev.conjuntos_actuales, nombreNuevoConjunto] } : prev
+        prev
+          ? { ...prev, conjuntos_actuales: [...prev.conjuntos_actuales, nombreNuevoConjunto] }
+          : prev,
       );
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
@@ -159,7 +164,9 @@ export function AsignarConjuntoAdicionalForm() {
       </div>
 
       {/* Paso 1 — buscar al administrador */}
-      <p className="mb-2 text-xs font-bold text-gray-600 dark:text-gray-400">{t("desvinculacion.asignarAdicional.stepSearch")}</p>
+      <p className="mb-2 text-xs font-bold text-gray-600 dark:text-gray-400">
+        {t("desvinculacion.asignarAdicional.stepSearch")}
+      </p>
       <div className="relative mb-2">
         <Search className="icon-md absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
         <input
@@ -172,7 +179,9 @@ export function AsignarConjuntoAdicionalForm() {
         />
       </div>
       {!query.trim() && (
-        <p className="mb-4 text-xs text-gray-500 dark:text-gray-400">{t("desvinculacion.asignarAdicional.searchHint")}</p>
+        <p className="mb-4 text-xs text-gray-500 dark:text-gray-400">
+          {t("desvinculacion.asignarAdicional.searchHint")}
+        </p>
       )}
       {buscando && <ProgressBar compacta label={t("common.loading")} className="mb-3" />}
 
@@ -183,7 +192,9 @@ export function AsignarConjuntoAdicionalForm() {
       )}
 
       {busquedaHecha && resultados.length === 0 && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">{t("desvinculacion.asignarAdicional.noResults")}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          {t("desvinculacion.asignarAdicional.noResults")}
+        </p>
       )}
 
       {resultados.length > 0 && (
@@ -225,9 +236,17 @@ export function AsignarConjuntoAdicionalForm() {
           </div>
         )}
 
-        <div inert={!seleccionado} className={`mb-3 transition-opacity ${seleccionado ? "" : "opacity-50"}`}>
-          <p className="mb-2 text-xs font-bold text-gray-600 dark:text-gray-400">{t("desvinculacion.asignarAdicional.stepPlace")}</p>
-          <label htmlFor="asignar-localidad" className="text-xs font-medium text-gray-600 dark:text-gray-400 flex items-center gap-1 mb-2">
+        <div
+          inert={!seleccionado}
+          className={`mb-3 transition-opacity ${seleccionado ? "" : "opacity-50"}`}
+        >
+          <p className="mb-2 text-xs font-bold text-gray-600 dark:text-gray-400">
+            {t("desvinculacion.asignarAdicional.stepPlace")}
+          </p>
+          <label
+            htmlFor="asignar-localidad"
+            className="text-xs font-medium text-gray-600 dark:text-gray-400 flex items-center gap-1 mb-2"
+          >
             <MapIcon className="icon-md" />
             {t("desvinculacion.asignarAdicional.localityLabel")}
           </label>
@@ -240,7 +259,9 @@ export function AsignarConjuntoAdicionalForm() {
             }}
             className="focus-ring mb-3 w-full cursor-pointer rounded-lg border border-edge bg-white p-2.5 text-sm text-gray-900 dark:border-night-edge dark:bg-night-field dark:text-gray-100"
           >
-            <option value="">{t("desvinculacion.asignarAdicional.localitySelectPlaceholder")}</option>
+            <option value="">
+              {t("desvinculacion.asignarAdicional.localitySelectPlaceholder")}
+            </option>
             {localidades.map((l) => (
               <option key={l.id_localidad} value={l.id_localidad}>
                 {l.nombre_localidad}
@@ -270,10 +291,22 @@ export function AsignarConjuntoAdicionalForm() {
           )}
         </div>
 
-        <div inert={!conjuntoElegido} className={`transition-opacity ${conjuntoElegido ? "" : "opacity-50"}`}>
-          <p className="mb-2 text-xs font-bold text-gray-600 dark:text-gray-400">{t("desvinculacion.asignarAdicional.stepConfirm")}</p>
-          <Button variant="primary" type="button" onClick={asignar} disabled={!seleccionado || !conjuntoElegido || asignando}>
-            {asignando ? t("desvinculacion.asignarAdicional.assigning") : t("desvinculacion.asignarAdicional.assignButton")}
+        <div
+          inert={!conjuntoElegido}
+          className={`transition-opacity ${conjuntoElegido ? "" : "opacity-50"}`}
+        >
+          <p className="mb-2 text-xs font-bold text-gray-600 dark:text-gray-400">
+            {t("desvinculacion.asignarAdicional.stepConfirm")}
+          </p>
+          <Button
+            variant="primary"
+            type="button"
+            onClick={asignar}
+            disabled={!seleccionado || !conjuntoElegido || asignando}
+          >
+            {asignando
+              ? t("desvinculacion.asignarAdicional.assigning")
+              : t("desvinculacion.asignarAdicional.assignButton")}
           </Button>
         </div>
       </div>

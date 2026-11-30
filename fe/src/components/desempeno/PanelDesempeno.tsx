@@ -56,7 +56,12 @@ interface PanelDesempenoProps {
   cargarHistorial?: (limit: number, offset: number) => Promise<PaginaAuditorias>;
 }
 
-export function PanelDesempeno({ idConjunto, semanas, cabecera, cargarHistorial }: PanelDesempenoProps) {
+export function PanelDesempeno({
+  idConjunto,
+  semanas,
+  cabecera,
+  cargarHistorial,
+}: PanelDesempenoProps) {
   const { t, i18n } = useTranslation();
   const [pestana, setPestana] = useState<Pestana>("semana");
 
@@ -65,7 +70,10 @@ export function PanelDesempeno({ idConjunto, semanas, cabecera, cargarHistorial 
   //           respuesta vieja no se muestra: no coincide con la clave actual, y
   //           mientras no haya una que coincida se muestra "cargando".
   const clave = `${idConjunto ?? ""}|${semanas}`;
-  const [respuesta, setRespuesta] = useState<{ clave: string; datos: DesempenoConjunto | null } | null>(null);
+  const [respuesta, setRespuesta] = useState<{
+    clave: string;
+    datos: DesempenoConjunto | null;
+  } | null>(null);
   const [eleccion, setEleccion] = useState<{ clave: string; lunes: string } | null>(null);
   const [comoTabla, setComoTabla] = useState(false);
   // ¿Qué? Auditorías de cada semana ya pedidas, por "clave|lunes" (null = falló).
@@ -114,11 +122,22 @@ export function PanelDesempeno({ idConjunto, semanas, cabecera, cargarHistorial 
     }
   }, [llave, clave, idConjunto]);
 
-  if (!actual) return <Marco cabecera={cabecera}><Esqueleto mensaje={t("common.loading")} variante="bloque" alto="h-[48rem]" /></Marco>;
-  if (!desempeno) return <Marco cabecera={cabecera}><Alert type="error" message={t("desempeno.errorCarga")} /></Marco>;
+  if (!actual)
+    return (
+      <Marco cabecera={cabecera}>
+        <Esqueleto mensaje={t("common.loading")} variante="bloque" alto="h-[48rem]" />
+      </Marco>
+    );
+  if (!desempeno)
+    return (
+      <Marco cabecera={cabecera}>
+        <Alert type="error" message={t("desempeno.errorCarga")} />
+      </Marco>
+    );
 
   const deSemana = (lunes: string | null) => (lunes ? listas[`${clave}|${lunes}`] : undefined);
-  const fechaUltima = desempeno.total > 0 ? (deSemana(lunesPorDefecto)?.[0]?.created_at ?? null) : null;
+  const fechaUltima =
+    desempeno.total > 0 ? (deSemana(lunesPorDefecto)?.[0]?.created_at ?? null) : null;
   const elegir = (lunes: string) => setEleccion({ clave, lunes });
   const ultimoLunes = desempeno.semanas[desempeno.semanas.length - 1]?.lunes;
 
@@ -153,11 +172,16 @@ export function PanelDesempeno({ idConjunto, semanas, cabecera, cargarHistorial 
     );
   }
 
-  const { desde, hasta } = seleccionada ? rangoSemana(seleccionada, i18n.language) : { desde: "", hasta: "" };
-  const tituloSemana = t(seleccionada === ultimoLunes ? "desempeno.semana.tituloEnCurso" : "desempeno.semana.titulo", {
-    desde,
-    hasta,
-  });
+  const { desde, hasta } = seleccionada
+    ? rangoSemana(seleccionada, i18n.language)
+    : { desde: "", hasta: "" };
+  const tituloSemana = t(
+    seleccionada === ultimoLunes ? "desempeno.semana.tituloEnCurso" : "desempeno.semana.titulo",
+    {
+      desde,
+      hasta,
+    },
+  );
 
   const pestanas: { id: Pestana; clave: string }[] = [
     { id: "semana", clave: "desempeno.pestanas.semana" },
@@ -175,24 +199,52 @@ export function PanelDesempeno({ idConjunto, semanas, cabecera, cargarHistorial 
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="desempeno-grafica-titulo" className="text-lg font-bold text-gray-900 dark:text-white">
+            <h2
+              id="desempeno-grafica-titulo"
+              className="text-lg font-bold text-gray-900 dark:text-white"
+            >
               {t("desempeno.grafica.titulo")}
             </h2>
-            <p className="mt-0.5 max-w-2xl text-xs text-gray-500 dark:text-gray-400">{t("desempeno.grafica.ayuda")}</p>
+            <p className="mt-0.5 max-w-2xl text-xs text-gray-500 dark:text-gray-400">
+              {t("desempeno.grafica.ayuda")}
+            </p>
           </div>
-          <Button variant="secondary" size="sm" type="button" onClick={() => setComoTabla((v) => !v)}>
-            {comoTabla ? <ChartColumn className="icon-sm" aria-hidden="true" /> : <Table2 className="icon-sm" aria-hidden="true" />}
-            {comoTabla ? t("desempeno.grafica.verComoGrafica") : t("desempeno.grafica.verComoTabla")}
+          <Button
+            variant="secondary"
+            size="sm"
+            type="button"
+            onClick={() => setComoTabla((v) => !v)}
+          >
+            {comoTabla ? (
+              <ChartColumn className="icon-sm" aria-hidden="true" />
+            ) : (
+              <Table2 className="icon-sm" aria-hidden="true" />
+            )}
+            {comoTabla
+              ? t("desempeno.grafica.verComoGrafica")
+              : t("desempeno.grafica.verComoTabla")}
           </Button>
         </div>
 
         <LeyendaNiveles />
 
         {comoTabla ? (
-          <TablaDesempenoSemanal semanas={desempeno.semanas} seleccionada={seleccionada} onSeleccionar={elegir} />
+          <TablaDesempenoSemanal
+            semanas={desempeno.semanas}
+            seleccionada={seleccionada}
+            onSeleccionar={elegir}
+          />
         ) : (
-          <Suspense fallback={<Esqueleto mensaje={t("common.loading")} variante="bloque" alto="h-[18.75rem]" />}>
-            <GraficaDesempenoSemanal semanas={desempeno.semanas} seleccionada={seleccionada} onSeleccionar={elegir} />
+          <Suspense
+            fallback={
+              <Esqueleto mensaje={t("common.loading")} variante="bloque" alto="h-[18.75rem]" />
+            }
+          >
+            <GraficaDesempenoSemanal
+              semanas={desempeno.semanas}
+              seleccionada={seleccionada}
+              onSeleccionar={elegir}
+            />
           </Suspense>
         )}
       </section>
@@ -214,7 +266,11 @@ export function PanelDesempeno({ idConjunto, semanas, cabecera, cargarHistorial 
         className="border-t border-gray-100 pt-5 dark:border-night-line"
       />
 
-      <PanelPestana id="desempeno-pestana-contenido" labelledBy={`desempeno-pestana-${pestana}`} claveActiva={pestana}>
+      <PanelPestana
+        id="desempeno-pestana-contenido"
+        labelledBy={`desempeno-pestana-${pestana}`}
+        claveActiva={pestana}
+      >
         {pestana === "semana" && (
           <ListaAuditoriasSemana
             sinTarjeta
@@ -223,7 +279,9 @@ export function PanelDesempeno({ idConjunto, semanas, cabecera, cargarHistorial 
             mensajeVacio={t("desempeno.semana.vacia")}
           />
         )}
-        {pestana === "todas" && cargarHistorial && <HistorialAuditorias sinTarjeta cargar={cargarHistorial} />}
+        {pestana === "todas" && cargarHistorial && (
+          <HistorialAuditorias sinTarjeta cargar={cargarHistorial} />
+        )}
         {pestana === "temas" && <RankingTemas sinTarjeta temas={desempeno.temas} />}
       </PanelPestana>
     </Marco>

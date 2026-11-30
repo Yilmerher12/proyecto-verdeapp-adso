@@ -31,7 +31,12 @@ interface ListaAuditoriasSemanaProps {
   sinTarjeta?: boolean;
 }
 
-export function ListaAuditoriasSemana({ titulo, auditorias, mensajeVacio, sinTarjeta = false }: ListaAuditoriasSemanaProps) {
+export function ListaAuditoriasSemana({
+  titulo,
+  auditorias,
+  mensajeVacio,
+  sinTarjeta = false,
+}: ListaAuditoriasSemanaProps) {
   const { t } = useTranslation();
   const [idAbierta, setIdAbierta] = useState<string | null>(null);
 
@@ -39,7 +44,9 @@ export function ListaAuditoriasSemana({ titulo, auditorias, mensajeVacio, sinTar
     <section
       aria-label={titulo}
       className={`space-y-3 ${
-        sinTarjeta ? "" : "rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-night-line dark:bg-night-card"
+        sinTarjeta
+          ? ""
+          : "rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-night-line dark:bg-night-card"
       }`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -62,10 +69,15 @@ export function ListaAuditoriasSemana({ titulo, auditorias, mensajeVacio, sinTar
           {auditorias.map((a) => {
             const nivel = NIVELES_DESEMPENO[a.nivel_desempeno];
             return (
-              <li key={a.id_auditoria} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+              <li
+                key={a.id_auditoria}
+                className="flex flex-wrap items-center justify-between gap-3 py-2.5"
+              >
                 <div className="min-w-0">
                   <p className="text-sm text-gray-800 dark:text-gray-200">{a.tema_educativo}</p>
-                  <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{formatearFechaCreacion(a.created_at)}</p>
+                  <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                    {formatearFechaCreacion(a.created_at)}
+                  </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <span
@@ -74,7 +86,13 @@ export function ListaAuditoriasSemana({ titulo, auditorias, mensajeVacio, sinTar
                     <nivel.icon className="icon-sm" aria-hidden="true" />
                     {t(claveNivel(a.nivel_desempeno))}
                   </span>
-                  <Button variant="secondary" size="sm" type="button" onClick={() => setIdAbierta(a.id_auditoria)} aria-label={t("desempeno.semana.verDetalleDe", { tema: a.tema_educativo })}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    type="button"
+                    onClick={() => setIdAbierta(a.id_auditoria)}
+                    aria-label={t("desempeno.semana.verDetalleDe", { tema: a.tema_educativo })}
+                  >
                     {t("desempeno.semana.verDetalle")}
                   </Button>
                 </div>
@@ -84,7 +102,9 @@ export function ListaAuditoriasSemana({ titulo, auditorias, mensajeVacio, sinTar
         </ul>
       )}
 
-      {idAbierta && <AuditoriaResultadoModal idAuditoria={idAbierta} onClose={() => setIdAbierta(null)} />}
+      {idAbierta && (
+        <AuditoriaResultadoModal idAuditoria={idAbierta} onClose={() => setIdAbierta(null)} />
+      )}
     </section>
   );
 }

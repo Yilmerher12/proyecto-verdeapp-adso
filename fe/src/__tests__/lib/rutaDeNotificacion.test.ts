@@ -9,13 +9,18 @@ import { rutaDeNotificacion } from "@/lib/notificaciones";
 import { RoleId } from "@/types/auth";
 
 describe("rutaDeNotificacion", () => {
-  it.each(["COMUNICADO_NUEVO", "COMUNICADO_ACTUALIZADO"])("%s lleva a Comunicados al Residente y al Reciclador", (tipo) => {
-    expect(rutaDeNotificacion({ tipo }, RoleId.RESIDENTE)).toBe("/comunicados");
-    expect(rutaDeNotificacion({ tipo }, RoleId.RECICLADOR)).toBe("/comunicados");
-  });
+  it.each(["COMUNICADO_NUEVO", "COMUNICADO_ACTUALIZADO"])(
+    "%s lleva a Comunicados al Residente y al Reciclador",
+    (tipo) => {
+      expect(rutaDeNotificacion({ tipo }, RoleId.RESIDENTE)).toBe("/comunicados");
+      expect(rutaDeNotificacion({ tipo }, RoleId.RECICLADOR)).toBe("/comunicados");
+    },
+  );
 
   it("un comunicado lleva al Admin de Conjunto a su gestión de comunicados (no puede abrir /comunicados)", () => {
-    expect(rutaDeNotificacion({ tipo: "COMUNICADO_NUEVO" }, RoleId.ADMIN_CONJUNTO)).toBe("/admin-conjunto/comunicados");
+    expect(rutaDeNotificacion({ tipo: "COMUNICADO_NUEVO" }, RoleId.ADMIN_CONJUNTO)).toBe(
+      "/admin-conjunto/comunicados",
+    );
   });
 
   it.each(["NOVEDAD_NUEVA", "NOVEDAD_ACTUALIZADA", "RESPUESTA_SOPORTE", "ESTADO_SOPORTE"])(
@@ -25,19 +30,26 @@ describe("rutaDeNotificacion", () => {
       expect(rutaDeNotificacion({ tipo }, RoleId.RECICLADOR)).toBe("/novedades");
       expect(rutaDeNotificacion({ tipo }, RoleId.ADMIN_CONJUNTO)).toBe("/novedades");
       expect(rutaDeNotificacion({ tipo }, RoleId.ADMIN_SISTEMA)).toBe("/admin/novedades");
-    }
+    },
   );
 
   // Issue #617: lo que le llega al Admin del Sistema por atender lo lleva a la página de Solicitudes.
-  it.each(["SOPORTE_NUEVO", "DESVINCULACION_SOLICITADA"])("%s lleva al Admin del Sistema a Solicitudes", (tipo) => {
-    expect(rutaDeNotificacion({ tipo }, RoleId.ADMIN_SISTEMA)).toBe("/admin/solicitudes");
-    expect(rutaDeNotificacion({ tipo }, RoleId.RESIDENTE)).toBeNull();
-  });
-
-  it.each(["SHUT_LLENO", "SHUT_LIBRE", "LLEGADA_RECICLADOR", "AUDITORIA_PUBLICADA", "CONTENIDO_RECOMENDADO", "TIPO_DESCONOCIDO"])(
-    "%s no tiene página propia",
+  it.each(["SOPORTE_NUEVO", "DESVINCULACION_SOLICITADA"])(
+    "%s lleva al Admin del Sistema a Solicitudes",
     (tipo) => {
-      expect(rutaDeNotificacion({ tipo }, RoleId.RECICLADOR)).toBeNull();
-    }
+      expect(rutaDeNotificacion({ tipo }, RoleId.ADMIN_SISTEMA)).toBe("/admin/solicitudes");
+      expect(rutaDeNotificacion({ tipo }, RoleId.RESIDENTE)).toBeNull();
+    },
   );
+
+  it.each([
+    "SHUT_LLENO",
+    "SHUT_LIBRE",
+    "LLEGADA_RECICLADOR",
+    "AUDITORIA_PUBLICADA",
+    "CONTENIDO_RECOMENDADO",
+    "TIPO_DESCONOCIDO",
+  ])("%s no tiene página propia", (tipo) => {
+    expect(rutaDeNotificacion({ tipo }, RoleId.RECICLADOR)).toBeNull();
+  });
 });

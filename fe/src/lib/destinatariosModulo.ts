@@ -15,7 +15,10 @@ export interface Destinatario {
   fecha: string;
 }
 
-export function destinatariosAutoDe(modulo: ContenidoEducativo, auditorias: AuditoriaAdmin[]): Destinatario[] {
+export function destinatariosAutoDe(
+  modulo: ContenidoEducativo,
+  auditorias: AuditoriaAdmin[],
+): Destinatario[] {
   const vistos = new Set<string>();
   const out: Destinatario[] = [];
   const ordenadas = [...auditorias]

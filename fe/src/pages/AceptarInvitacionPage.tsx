@@ -12,9 +12,9 @@ import { PasswordStrengthIndicator } from "@/components/ui/PasswordStrengthIndic
 import { getPasswordRequirementError, type PasswordRequirementError } from "@/lib/passwordStrength";
 import { BadgeCheck, Building, OctagonX } from "lucide-react";
 import {
-    consultarInvitacion,
-    aceptarInvitacion,
-    type InvitacionInfo,
+  consultarInvitacion,
+  aceptarInvitacion,
+  type InvitacionInfo,
 } from "@/lib/adminConjuntoApi";
 import {
   APELLIDOS_MAX_LENGTH,
@@ -76,7 +76,9 @@ export function AceptarInvitacionPage() {
     }
     consultarInvitacion(token)
       .then((info) => setInfoInvitacion(info))
-      .catch(() => setInfoInvitacion({ correo_electronico: "", nombres_conjuntos: [], valido: false }))
+      .catch(() =>
+        setInfoInvitacion({ correo_electronico: "", nombres_conjuntos: [], valido: false }),
+      )
       .finally(() => setCargandoInfo(false));
   }, [token]);
 
@@ -94,8 +96,13 @@ export function AceptarInvitacionPage() {
 
   // ¿Qué? Solo dígitos en el teléfono, igual que en el registro.
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const soloDigitos = e.target.value.split("").filter((c) => c >= "0" && c <= "9").join("");
-    handleChange({ target: { name: "numero_telefonico", value: soloDigitos } } as React.ChangeEvent<HTMLInputElement>);
+    const soloDigitos = e.target.value
+      .split("")
+      .filter((c) => c >= "0" && c <= "9")
+      .join("");
+    handleChange({
+      target: { name: "numero_telefonico", value: soloDigitos },
+    } as React.ChangeEvent<HTMLInputElement>);
   };
 
   // ¿Qué? Error de nombre, apellidos o teléfono ("" si es válido). Mismas
@@ -104,16 +111,29 @@ export function AceptarInvitacionPage() {
   const errorDe = (campo: "nombre" | "apellidos" | "numero_telefonico"): string => {
     if (campo === "numero_telefonico") {
       const telefono = formData.numero_telefonico.trim();
-      return telefono && !TELEFONO_REGEX.test(telefono) ? t("auth.register.validation.phoneInvalid") : "";
+      return telefono && !TELEFONO_REGEX.test(telefono)
+        ? t("auth.register.validation.phoneInvalid")
+        : "";
     }
     const esNombre = campo === "nombre";
     const maximo = esNombre ? NOMBRE_MAX_LENGTH : APELLIDOS_MAX_LENGTH;
     const motivo = motivoNombreInvalido(formData[campo], maximo);
     if (!motivo) return "";
-    if (motivo === "requerido") return t(esNombre ? "aceptarInvitacion.errors.nameRequired" : "aceptarInvitacion.errors.lastNameRequired");
+    if (motivo === "requerido")
+      return t(
+        esNombre
+          ? "aceptarInvitacion.errors.nameRequired"
+          : "aceptarInvitacion.errors.lastNameRequired",
+      );
     if (motivo === "formato") return t("auth.register.validation.nameFormat");
-    if (motivo === "largo") return t(esNombre ? "auth.register.validation.firstNameMax" : "auth.register.validation.lastNameMax", { max: maximo });
-    return t(esNombre ? "auth.register.validation.firstNameMin" : "auth.register.validation.lastNameMin");
+    if (motivo === "largo")
+      return t(
+        esNombre ? "auth.register.validation.firstNameMax" : "auth.register.validation.lastNameMax",
+        { max: maximo },
+      );
+    return t(
+      esNombre ? "auth.register.validation.firstNameMin" : "auth.register.validation.lastNameMin",
+    );
   };
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -175,7 +195,9 @@ export function AceptarInvitacionPage() {
       <>
         <LandingPage asBackdrop />
         <Modal onClose={() => navigate("/")}>
-          <div className="p-10 text-center text-gray-500 dark:text-gray-400">{t("aceptarInvitacion.verifying")}</div>
+          <div className="p-10 text-center text-gray-500 dark:text-gray-400">
+            {t("aceptarInvitacion.verifying")}
+          </div>
         </Modal>
       </>
     );
@@ -191,7 +213,9 @@ export function AceptarInvitacionPage() {
             <div className="mx-auto w-16 h-16 bg-red-100 flex items-center justify-center rounded-full border border-red-200 dark:bg-red-400/15 dark:border-red-400/30">
               <OctagonX className="icon-xl text-red-600 dark:text-red-300 icon-appear icon-shake" />
             </div>
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t("aceptarInvitacion.invalid.title")}</h2>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              {t("aceptarInvitacion.invalid.title")}
+            </h2>
             <p className="text-gray-600 text-sm dark:text-gray-400">
               {t("aceptarInvitacion.invalid.message")}
             </p>
@@ -214,7 +238,9 @@ export function AceptarInvitacionPage() {
             <div className="mx-auto w-20 h-20 bg-accent-100 flex items-center justify-center rounded-full border border-accent-200 dark:bg-accent-300/10 dark:border-accent-300/40">
               <BadgeCheck className="icon-xl text-accent-600 dark:text-accent-400 icon-appear icon-hop" />
             </div>
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t("aceptarInvitacion.success.title")}</h2>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              {t("aceptarInvitacion.success.title")}
+            </h2>
             <p className="text-gray-600 text-sm dark:text-gray-400">
               {t("aceptarInvitacion.success.message")}
             </p>
@@ -239,9 +265,12 @@ export function AceptarInvitacionPage() {
             <div className="mb-3 flex justify-center">
               <BrandLogo variant="mark" className="h-12" />
             </div>
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t("aceptarInvitacion.form.title")}</h2>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              {t("aceptarInvitacion.form.title")}
+            </h2>
             <p className="text-gray-500 mt-1 dark:text-gray-400">
-              {t("aceptarInvitacion.form.invitationFor")} <strong>{infoInvitacion.correo_electronico}</strong>
+              {t("aceptarInvitacion.form.invitationFor")}{" "}
+              <strong>{infoInvitacion.correo_electronico}</strong>
             </p>
           </div>
 
@@ -306,7 +335,9 @@ export function AceptarInvitacionPage() {
                 />
                 <PasswordStrengthIndicator password={formData.password} />
                 {fieldErrors.password && (
-                  <p className="text-xs text-red-500 dark:text-red-300 mt-1 font-medium">{fieldErrors.password}</p>
+                  <p className="text-xs text-red-500 dark:text-red-300 mt-1 font-medium">
+                    {fieldErrors.password}
+                  </p>
                 )}
               </div>
               <div>
@@ -320,14 +351,18 @@ export function AceptarInvitacionPage() {
                   disablePaste
                 />
                 {fieldErrors.confirmPassword && (
-                  <p className="text-xs text-red-500 dark:text-red-300 mt-1 font-medium">{fieldErrors.confirmPassword}</p>
+                  <p className="text-xs text-red-500 dark:text-red-300 mt-1 font-medium">
+                    {fieldErrors.confirmPassword}
+                  </p>
                 )}
               </div>
             </div>
 
             <div className="w-full pt-4">
               <Button type="submit" fullWidth isLoading={isLoading} disabled={formularioIncompleto}>
-                {formularioIncompleto ? t("common.formIncomplete") : t("aceptarInvitacion.form.submit")}
+                {formularioIncompleto
+                  ? t("common.formIncomplete")
+                  : t("aceptarInvitacion.form.submit")}
               </Button>
             </div>
           </form>

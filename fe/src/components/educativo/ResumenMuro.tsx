@@ -20,7 +20,11 @@ export function ResumenMuro({ texto }: { texto: string }) {
   const { introduccion, tarjetas, cierre } = partirEnTarjetas(texto);
 
   return (
-    <div role="status" aria-label={t(`${p}.title`)} className="rounded-xl border border-gray-200 bg-white p-3 text-xs dark:border-night-line dark:bg-night-inset/60">
+    <div
+      role="status"
+      aria-label={t(`${p}.title`)}
+      className="rounded-xl border border-gray-200 bg-white p-3 text-xs dark:border-night-line dark:bg-night-inset/60"
+    >
       <p className="mb-1.5 font-bold text-gray-700 dark:text-gray-200">{t(`${p}.title`)}</p>
       {!texto.trim() ? (
         <p className="text-gray-500 dark:text-gray-400">{t(`${p}.empty`)}</p>
@@ -28,7 +32,11 @@ export function ResumenMuro({ texto }: { texto: string }) {
         <ul className="space-y-1 text-gray-600 dark:text-gray-300">
           <li>
             <span className="font-semibold">{t(`${p}.intro`)}:</span>{" "}
-            {introduccion ? resumir(introduccion) : <span className="text-gray-500 dark:text-gray-400">{t(`${p}.none`)}</span>}
+            {introduccion ? (
+              resumir(introduccion)
+            ) : (
+              <span className="text-gray-500 dark:text-gray-400">{t(`${p}.none`)}</span>
+            )}
           </li>
           <li>
             <span className="font-semibold">{t(`${p}.cards`, { count: tarjetas.length })}</span>
@@ -36,7 +44,11 @@ export function ResumenMuro({ texto }: { texto: string }) {
               <ol className="mt-0.5 list-decimal space-y-0.5 pl-5">
                 {tarjetas.map((tarjeta, i) => (
                   <li key={`${i}-${tarjeta.titulo ?? ""}`}>
-                    {tarjeta.titulo ?? <span className="italic text-gray-500 dark:text-gray-400">{t(`${p}.noTitle`)}</span>}
+                    {tarjeta.titulo ?? (
+                      <span className="italic text-gray-500 dark:text-gray-400">
+                        {t(`${p}.noTitle`)}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ol>
@@ -44,7 +56,11 @@ export function ResumenMuro({ texto }: { texto: string }) {
           </li>
           <li>
             <span className="font-semibold">{t(`${p}.closing`)}:</span>{" "}
-            {cierre ? resumir(cierre) : <span className="text-gray-500 dark:text-gray-400">{t(`${p}.none`)}</span>}
+            {cierre ? (
+              resumir(cierre)
+            ) : (
+              <span className="text-gray-500 dark:text-gray-400">{t(`${p}.none`)}</span>
+            )}
           </li>
         </ul>
       )}

@@ -29,7 +29,10 @@ const renderPage = () =>
 
 // ¿Qué? Llena el formulario completo con datos válidos; la confirmación se puede cambiar.
 // ¿Para qué? Los tests de envío (éxito, error del servidor, contraseñas distintas) parten del mismo formulario.
-async function llenarFormulario(user: ReturnType<typeof userEvent.setup>, confirmacion = "ClaveFuerte123") {
+async function llenarFormulario(
+  user: ReturnType<typeof userEvent.setup>,
+  confirmacion = "ClaveFuerte123",
+) {
   await user.type(await screen.findByLabelText("Nombres *"), "Ana");
   await user.type(screen.getByLabelText("Apellidos *"), "Pérez");
   await user.type(screen.getByLabelText("Teléfono"), "3001234567");
@@ -48,7 +51,9 @@ describe("AceptarInvitacionPage", () => {
     await user.type(nombre, "Juan123");
     await user.tab();
 
-    expect(await screen.findByText("Solo se permiten letras, espacios, apóstrofe, punto o guion")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Solo se permiten letras, espacios, apóstrofe, punto o guion"),
+    ).toBeInTheDocument();
     expect(nombre).toHaveAttribute("aria-invalid", "true");
   });
 
@@ -111,7 +116,9 @@ describe("AceptarInvitacionPage", () => {
     renderPage();
 
     // Assert
-    expect(await screen.findByRole("heading", { name: "Invitación no válida" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Invitación no válida" }),
+    ).toBeInTheDocument();
     expect(screen.queryByLabelText("Nombres *")).not.toBeInTheDocument();
   });
 

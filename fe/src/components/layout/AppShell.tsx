@@ -55,7 +55,11 @@ interface AppShellProps {
 // ¿Impacto? `matchMedia` no existe en algunos entornos de prueba: sin él se
 //           asume escritorio (menú abierto), el comportamiento de siempre.
 function esCelular() {
-  return typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(max-width: 639px)").matches;
+  return (
+    typeof window !== "undefined" &&
+    !!window.matchMedia &&
+    window.matchMedia("(max-width: 639px)").matches
+  );
 }
 
 export function AppShell({ children }: AppShellProps) {
@@ -201,9 +205,10 @@ export function AppShell({ children }: AppShellProps) {
 
   const rawEmail = user?.email || "usuario@verdeapp.com";
   const fallbackName = rawEmail.split("@")[0].toUpperCase();
-  const displayName = user?.first_name && user.first_name !== "Usuario"
-    ? `${user.first_name} ${user.last_name || ""}`.toUpperCase()
-    : fallbackName;
+  const displayName =
+    user?.first_name && user.first_name !== "Usuario"
+      ? `${user.first_name} ${user.last_name || ""}`.toUpperCase()
+      : fallbackName;
 
   // ¿Qué? Cada opción lleva un "group" (principal/comunidad/recursos/cuenta)
   //       para que la barra lateral las muestre separadas visualmente, en
@@ -221,24 +226,68 @@ export function AppShell({ children }: AppShellProps) {
   //           GRUPOS_NAV más abajo).
   type GrupoNav = "principal" | "comunidad" | "recursos" | "cuenta";
   // ¿Qué? `badge` es un contador opcional que se muestra a la derecha de la opción (solo "Solicitudes").
-  type ItemNav = { icon: LucideIcon; label: string; href: string; enabled: boolean; group: GrupoNav; badge?: number };
+  type ItemNav = {
+    icon: LucideIcon;
+    label: string;
+    href: string;
+    enabled: boolean;
+    group: GrupoNav;
+    badge?: number;
+  };
 
   const getNavItemsByRole = (): ItemNav[] => {
     const commonStart = [
-      { icon: LayoutDashboard, label: t("appShell.nav.panelPrincipal"), href: roleMeta.dashboardHref, enabled: true, group: "principal" as GrupoNav },
+      {
+        icon: LayoutDashboard,
+        label: t("appShell.nav.panelPrincipal"),
+        href: roleMeta.dashboardHref,
+        enabled: true,
+        group: "principal" as GrupoNav,
+      },
     ];
 
     const commonEnd = [
-      { icon: KeyRound, label: t("appShell.nav.seguridad"), href: "/change-password", enabled: true, group: "cuenta" as GrupoNav },
+      {
+        icon: KeyRound,
+        label: t("appShell.nav.seguridad"),
+        href: "/change-password",
+        enabled: true,
+        group: "cuenta" as GrupoNav,
+      },
     ];
 
     if (roleId === RoleId.ADMIN_SISTEMA) {
       return [
         ...commonStart,
-        { icon: Inbox, label: t("appShell.nav.solicitudes"), href: "/admin/solicitudes", enabled: true, group: "principal" as GrupoNav, badge: solicitudesPendientes.total ?? 0 },
-        { icon: Newspaper, label: t("appShell.nav.crearNovedades"), href: "/admin/novedades", enabled: true, group: "comunidad" as GrupoNav },
-        { icon: BookOpen, label: t("appShell.nav.contenidoEducativo"), href: "/admin/contenido-educativo", enabled: true, group: "recursos" as GrupoNav },
-        { icon: Warehouse, label: t("appShell.nav.puntosAcopio"), href: "/admin/puntos-acopio", enabled: true, group: "principal" as GrupoNav },
+        {
+          icon: Inbox,
+          label: t("appShell.nav.solicitudes"),
+          href: "/admin/solicitudes",
+          enabled: true,
+          group: "principal" as GrupoNav,
+          badge: solicitudesPendientes.total ?? 0,
+        },
+        {
+          icon: Newspaper,
+          label: t("appShell.nav.crearNovedades"),
+          href: "/admin/novedades",
+          enabled: true,
+          group: "comunidad" as GrupoNav,
+        },
+        {
+          icon: BookOpen,
+          label: t("appShell.nav.contenidoEducativo"),
+          href: "/admin/contenido-educativo",
+          enabled: true,
+          group: "recursos" as GrupoNav,
+        },
+        {
+          icon: Warehouse,
+          label: t("appShell.nav.puntosAcopio"),
+          href: "/admin/puntos-acopio",
+          enabled: true,
+          group: "principal" as GrupoNav,
+        },
         ...commonEnd,
       ];
     }
@@ -246,10 +295,34 @@ export function AppShell({ children }: AppShellProps) {
     if (roleId === RoleId.RECICLADOR) {
       return [
         ...commonStart,
-        { icon: Megaphone, label: t("appShell.nav.comunicados"), href: "/comunicados", enabled: true, group: "comunidad" as GrupoNav },
-        { icon: Newspaper, label: t("appShell.nav.novedades"), href: "/novedades", enabled: true, group: "comunidad" as GrupoNav },
-        { icon: Warehouse, label: t("appShell.nav.puntosAcopio"), href: "/puntos-acopio", enabled: true, group: "principal" as GrupoNav },
-        { icon: User, label: t("appShell.nav.miPerfil"), href: "/profile", enabled: true, group: "cuenta" as GrupoNav },
+        {
+          icon: Megaphone,
+          label: t("appShell.nav.comunicados"),
+          href: "/comunicados",
+          enabled: true,
+          group: "comunidad" as GrupoNav,
+        },
+        {
+          icon: Newspaper,
+          label: t("appShell.nav.novedades"),
+          href: "/novedades",
+          enabled: true,
+          group: "comunidad" as GrupoNav,
+        },
+        {
+          icon: Warehouse,
+          label: t("appShell.nav.puntosAcopio"),
+          href: "/puntos-acopio",
+          enabled: true,
+          group: "principal" as GrupoNav,
+        },
+        {
+          icon: User,
+          label: t("appShell.nav.miPerfil"),
+          href: "/profile",
+          enabled: true,
+          group: "cuenta" as GrupoNav,
+        },
         ...commonEnd,
       ];
     }
@@ -257,22 +330,82 @@ export function AppShell({ children }: AppShellProps) {
     if (roleId === RoleId.ADMIN_CONJUNTO) {
       return [
         ...commonStart,
-        { icon: Megaphone, label: t("appShell.nav.gestionarComunicados"), href: "/admin-conjunto/comunicados", enabled: true, group: "comunidad" as GrupoNav },
-        { icon: ClipboardList, label: t("appShell.nav.agenda"), href: "/admin-conjunto/agenda", enabled: true, group: "comunidad" as GrupoNav },
-        { icon: ChartColumn, label: t("appShell.nav.desempeno"), href: "/admin-conjunto/desempeno", enabled: true, group: "comunidad" as GrupoNav },
-        { icon: Newspaper, label: t("appShell.nav.novedades"), href: "/novedades", enabled: true, group: "comunidad" as GrupoNav },
-        { icon: User, label: t("appShell.nav.miPerfil"), href: "/profile", enabled: true, group: "cuenta" as GrupoNav },
+        {
+          icon: Megaphone,
+          label: t("appShell.nav.gestionarComunicados"),
+          href: "/admin-conjunto/comunicados",
+          enabled: true,
+          group: "comunidad" as GrupoNav,
+        },
+        {
+          icon: ClipboardList,
+          label: t("appShell.nav.agenda"),
+          href: "/admin-conjunto/agenda",
+          enabled: true,
+          group: "comunidad" as GrupoNav,
+        },
+        {
+          icon: ChartColumn,
+          label: t("appShell.nav.desempeno"),
+          href: "/admin-conjunto/desempeno",
+          enabled: true,
+          group: "comunidad" as GrupoNav,
+        },
+        {
+          icon: Newspaper,
+          label: t("appShell.nav.novedades"),
+          href: "/novedades",
+          enabled: true,
+          group: "comunidad" as GrupoNav,
+        },
+        {
+          icon: User,
+          label: t("appShell.nav.miPerfil"),
+          href: "/profile",
+          enabled: true,
+          group: "cuenta" as GrupoNav,
+        },
         ...commonEnd,
       ];
     }
 
     return [
       ...commonStart,
-      { icon: Megaphone, label: t("appShell.nav.comunicados"), href: "/comunicados", enabled: true, group: "comunidad" as GrupoNav },
-      { icon: Newspaper, label: t("appShell.nav.novedades"), href: "/novedades", enabled: true, group: "comunidad" as GrupoNav },
-      { icon: BookOpen, label: t("appShell.nav.aprenderGuias"), href: "/catalogo-educativo", enabled: true, group: "recursos" as GrupoNav },
-      { icon: MapPinned, label: t("appShell.nav.directorioGeneral"), href: "/directorio", enabled: true, group: "recursos" as GrupoNav },
-      { icon: User, label: t("appShell.nav.miPerfil"), href: "/profile", enabled: true, group: "cuenta" as GrupoNav },
+      {
+        icon: Megaphone,
+        label: t("appShell.nav.comunicados"),
+        href: "/comunicados",
+        enabled: true,
+        group: "comunidad" as GrupoNav,
+      },
+      {
+        icon: Newspaper,
+        label: t("appShell.nav.novedades"),
+        href: "/novedades",
+        enabled: true,
+        group: "comunidad" as GrupoNav,
+      },
+      {
+        icon: BookOpen,
+        label: t("appShell.nav.aprenderGuias"),
+        href: "/catalogo-educativo",
+        enabled: true,
+        group: "recursos" as GrupoNav,
+      },
+      {
+        icon: MapPinned,
+        label: t("appShell.nav.directorioGeneral"),
+        href: "/directorio",
+        enabled: true,
+        group: "recursos" as GrupoNav,
+      },
+      {
+        icon: User,
+        label: t("appShell.nav.miPerfil"),
+        href: "/profile",
+        enabled: true,
+        group: "cuenta" as GrupoNav,
+      },
       ...commonEnd,
     ];
   };
@@ -287,7 +420,6 @@ export function AppShell({ children }: AppShellProps) {
     { id: "recursos", labelKey: "appShell.nav.groupRecursos" },
     { id: "cuenta", labelKey: "appShell.nav.groupCuenta" },
   ];
-
 
   return (
     // ¿Qué? w-full en el contenedor raíz + min-w-0 en cada nivel flex hijo.
@@ -376,10 +508,15 @@ export function AppShell({ children }: AppShellProps) {
                               aunque el menú tiene alto de sobra (issue #454).
                     ¿Impacto? Con más de 2 líneas sí se corta, y title muestra
                              el nombre completo al pasar el mouse. */}
-                <p className="line-clamp-2 break-words text-sm font-bold leading-snug text-white" title={displayName}>
+                <p
+                  className="line-clamp-2 break-words text-sm font-bold leading-snug text-white"
+                  title={displayName}
+                >
                   {displayName}
                 </p>
-                <span className={`flex min-w-0 items-center gap-1.5 text-xs font-medium mt-0.5 ${roleMeta.sidebarAccentText}`}>
+                <span
+                  className={`flex min-w-0 items-center gap-1.5 text-xs font-medium mt-0.5 ${roleMeta.sidebarAccentText}`}
+                >
                   <roleMeta.Icon className="icon-sm shrink-0" />
                   <span className="truncate">{roleLabel}</span>
                 </span>
@@ -389,7 +526,10 @@ export function AppShell({ children }: AppShellProps) {
         )}
 
         {/* Navegación */}
-        <nav className={`min-w-0 flex-1 overflow-y-auto overflow-x-hidden py-3 ${collapsed ? "hidden sm:block" : "block"}`} aria-label={t("appShell.ariaLabel")}>
+        <nav
+          className={`min-w-0 flex-1 overflow-y-auto overflow-x-hidden py-3 ${collapsed ? "hidden sm:block" : "block"}`}
+          aria-label={t("appShell.ariaLabel")}
+        >
           {GRUPOS_NAV.map(({ id: grupoId, labelKey }) => {
             const itemsDelGrupo = navItems.filter((item) => item.group === grupoId);
             if (itemsDelGrupo.length === 0) return null;
@@ -433,7 +573,10 @@ export function AppShell({ children }: AppShellProps) {
                               <Icon className={"icon-lg shrink-0 icon-draw"} />
                               {/* ¿Qué? Con el menú colapsado no cabe el número: un punto sobre el ícono. */}
                               {collapsed && !!badge && (
-                                <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-400" />
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-400"
+                                />
                               )}
                             </span>
                             {!collapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
@@ -476,7 +619,9 @@ export function AppShell({ children }: AppShellProps) {
         </nav>
 
         {/* Footer — cerrar sesión */}
-        <div className={`min-w-0 border-t border-white/10 px-3 py-3 ${collapsed ? "hidden sm:block" : "block"}`}>
+        <div
+          className={`min-w-0 border-t border-white/10 px-3 py-3 ${collapsed ? "hidden sm:block" : "block"}`}
+        >
           <button
             type="button"
             onClick={() => setShowLogoutConfirm(true)}
@@ -526,7 +671,11 @@ export function AppShell({ children }: AppShellProps) {
         <header className="flex h-16 shrink-0 items-center justify-end gap-3 border-b border-gray-200 bg-white px-6 dark:border-night-line dark:bg-night-page">
           {/* ¿Qué? Campana de notificaciones: abre un menú con la lista (issue #516). Antes
                     llevaba al panel principal, donde estaban mezcladas con otros bloques. */}
-          <NotificationBell noLeidas={noLeidas} dashboardHref={roleMeta.dashboardHref} rolId={roleId} />
+          <NotificationBell
+            noLeidas={noLeidas}
+            dashboardHref={roleMeta.dashboardHref}
+            rolId={roleId}
+          />
           <LanguageSwitcher />
           <ThemeToggle />
         </header>

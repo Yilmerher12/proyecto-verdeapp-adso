@@ -360,10 +360,12 @@ export function AdminConjuntoComunicadosPage() {
           ]}
         />
 
-        <PanelPestana id="comunicados-panel" labelledBy={`comunicados-tab-${vigencia}`} claveActiva={vigencia}>
-          {cargando && (
-            <Esqueleto mensaje={t("common.loading")} variante="filas" />
-          )}
+        <PanelPestana
+          id="comunicados-panel"
+          labelledBy={`comunicados-tab-${vigencia}`}
+          claveActiva={vigencia}
+        >
+          {cargando && <Esqueleto mensaje={t("common.loading")} variante="filas" />}
 
           {!cargando && errorCarga && (
             <div className="p-5">
@@ -705,7 +707,10 @@ export function AdminConjuntoComunicadosPage() {
                     }
                     className={claseFecha(errorFechaExpiracion)}
                   />
-                  <FechaEnPalabras valor={form.fecha_expiracion} frase="comunicados.admin.expiraEl" />
+                  <FechaEnPalabras
+                    valor={form.fecha_expiracion}
+                    frase="comunicados.admin.expiraEl"
+                  />
                   {errorFechaExpiracion && (
                     <p
                       id="comunicado-fecha-expiracion-error"
@@ -733,7 +738,12 @@ export function AdminConjuntoComunicadosPage() {
               <Button variant="secondary" fullWidth onClick={cerrarFormulario}>
                 {t("common.cancel")}
               </Button>
-              <Button variant="primary" fullWidth onClick={guardar} disabled={guardando || formularioIncompleto}>
+              <Button
+                variant="primary"
+                fullWidth
+                onClick={guardar}
+                disabled={guardando || formularioIncompleto}
+              >
                 {guardando
                   ? t("common.saving")
                   : formularioIncompleto

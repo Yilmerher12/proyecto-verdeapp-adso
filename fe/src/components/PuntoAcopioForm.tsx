@@ -59,7 +59,10 @@ export function PuntoAcopioForm({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   // ¿Qué? Limpia el error de un campo apenas el usuario vuelve a escribir en él.
-  const actualizarCampo = <K extends keyof PuntoAcopioPayload>(campo: K, valor: PuntoAcopioPayload[K]) => {
+  const actualizarCampo = <K extends keyof PuntoAcopioPayload>(
+    campo: K,
+    valor: PuntoAcopioPayload[K],
+  ) => {
     setForm((prev) => ({ ...prev, [campo]: valor }));
     if (fieldErrors[campo]) {
       setFieldErrors((prev) => {
@@ -71,9 +74,12 @@ export function PuntoAcopioForm({
   };
 
   const mensajeDe = (campo: "nombre" | "direccion" | "id_localidad"): string => {
-    if (campo === "nombre" && !form.nombre.trim()) return t("adminPuntosAcopio.validation.nameRequired");
-    if (campo === "direccion" && !form.direccion.trim()) return t("adminPuntosAcopio.validation.addressRequired");
-    if (campo === "id_localidad" && !form.id_localidad) return t("adminPuntosAcopio.validation.localityRequired");
+    if (campo === "nombre" && !form.nombre.trim())
+      return t("adminPuntosAcopio.validation.nameRequired");
+    if (campo === "direccion" && !form.direccion.trim())
+      return t("adminPuntosAcopio.validation.addressRequired");
+    if (campo === "id_localidad" && !form.id_localidad)
+      return t("adminPuntosAcopio.validation.localityRequired");
     return "";
   };
 
@@ -126,7 +132,10 @@ export function PuntoAcopioForm({
         />
 
         <div>
-          <label htmlFor="acopio-localidad" className="mb-1.5 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label
+            htmlFor="acopio-localidad"
+            className="mb-1.5 block text-xs font-medium text-gray-500 dark:text-gray-400"
+          >
             {t("adminPuntosAcopio.fields.locality")} <span className="text-red-500">*</span>
           </label>
           <select
@@ -152,7 +161,11 @@ export function PuntoAcopioForm({
             ))}
           </select>
           {fieldErrors.id_localidad && (
-            <p id="acopio-localidad-error" className="mt-1 text-sm text-red-600 dark:text-red-300" role="alert">
+            <p
+              id="acopio-localidad-error"
+              className="mt-1 text-sm text-red-600 dark:text-red-300"
+              role="alert"
+            >
               {fieldErrors.id_localidad}
             </p>
           )}
@@ -176,7 +189,7 @@ export function PuntoAcopioForm({
           name="nombre_encargado"
           value={form.nombre_encargado ?? ""}
           onChange={(e) => actualizarCampo("nombre_encargado", e.target.value)}
-        maxLength={PUNTO_ACOPIO_ENCARGADO_MAX_LENGTH}
+          maxLength={PUNTO_ACOPIO_ENCARGADO_MAX_LENGTH}
         />
 
         <InputField
@@ -184,7 +197,7 @@ export function PuntoAcopioForm({
           name="telefono_contacto"
           value={form.telefono_contacto ?? ""}
           onChange={(e) => actualizarCampo("telefono_contacto", e.target.value)}
-        maxLength={PUNTO_ACOPIO_TELEFONO_MAX_LENGTH}
+          maxLength={PUNTO_ACOPIO_TELEFONO_MAX_LENGTH}
         />
       </div>
 
@@ -205,9 +218,14 @@ export function PuntoAcopioForm({
 
       {esEdicion && (
         <div>
-          <label htmlFor="acopio-motivo" className="mb-1.5 block text-xs font-medium text-gray-500 dark:text-gray-400">
+          <label
+            htmlFor="acopio-motivo"
+            className="mb-1.5 block text-xs font-medium text-gray-500 dark:text-gray-400"
+          >
             {t("adminPuntosAcopio.form.changeReason")}{" "}
-            <span className="font-normal text-gray-500 dark:text-gray-400">{t("adminPuntosAcopio.form.changeReasonHint")}</span>
+            <span className="font-normal text-gray-500 dark:text-gray-400">
+              {t("adminPuntosAcopio.form.changeReasonHint")}
+            </span>
           </label>
           <textarea
             id="acopio-motivo"
@@ -225,8 +243,18 @@ export function PuntoAcopioForm({
         <Button variant="secondary" fullWidth type="button" onClick={onCancel}>
           {t("common.cancel")}
         </Button>
-        <Button variant="primary" fullWidth type="button" onClick={guardar} disabled={guardando || formularioIncompleto}>
-          {guardando ? t("common.saving") : formularioIncompleto ? t("common.formIncomplete") : t("common.save")}
+        <Button
+          variant="primary"
+          fullWidth
+          type="button"
+          onClick={guardar}
+          disabled={guardando || formularioIncompleto}
+        >
+          {guardando
+            ? t("common.saving")
+            : formularioIncompleto
+              ? t("common.formIncomplete")
+              : t("common.save")}
         </Button>
       </div>
     </div>

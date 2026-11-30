@@ -18,7 +18,10 @@ import { rutaDeNotificacion, tiempoRelativo, type NotificacionItem } from "@/lib
 import { AuditoriaResultadoBanner } from "@/components/dashboard/AuditoriaResultadoBanner";
 import { PanelDesempeno } from "@/components/desempeno/PanelDesempeno";
 import { SEMANAS_POR_DEFECTO } from "@/config/desempeno";
-import { notificarNotificacionesActualizadas, onCambioDesdeCampanita } from "@/lib/notificationEvents";
+import {
+  notificarNotificacionesActualizadas,
+  onCambioDesdeCampanita,
+} from "@/lib/notificationEvents";
 import { listarHistorial } from "@/lib/auditoriaConjuntoApi";
 import { rutaDeContenidoRecomendado } from "@/lib/contenidoRecomendado";
 
@@ -31,7 +34,8 @@ export function ResidenteDashboard() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const fullName = `${user?.first_name || ""} ${user?.last_name || ""}`.trim() || t("roles.residente");
+  const fullName =
+    `${user?.first_name || ""} ${user?.last_name || ""}`.trim() || t("roles.residente");
   const { Icon: RolIcon } = ROLE_THEME[RoleId.RESIDENTE];
 
   const [estadoShut, setEstadoShut] = useState<EstadoShut>({ lleno: false, created_at: null });
@@ -172,10 +176,15 @@ export function ResidenteDashboard() {
           <RolIcon className="icon-lg text-accent-700 dark:text-accent-300" />
         </div>
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t("dashboards.residente.title")}</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {t("dashboards.residente.title")}
+          </h1>
           <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
             {t("dashboards.common.welcomePrefix")}{" "}
-            <span className="font-semibold uppercase text-gray-800 dark:text-gray-200">{fullName}</span>.
+            <span className="font-semibold uppercase text-gray-800 dark:text-gray-200">
+              {fullName}
+            </span>
+            .
           </p>
         </div>
       </div>
@@ -200,13 +209,18 @@ export function ResidenteDashboard() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-1 items-start gap-3">
             {!cargando && yaReportado && (
-              <TriangleAlert className="icon-lg mt-0.5 shrink-0 text-amber-700 icon-appear icon-shake dark:text-amber-200" aria-hidden="true" />
+              <TriangleAlert
+                className="icon-lg mt-0.5 shrink-0 text-amber-700 icon-appear icon-shake dark:text-amber-200"
+                aria-hidden="true"
+              />
             )}
             <div className="min-w-0">
               <h2
                 id="residente-reporte-titulo"
                 className={`text-lg font-bold ${
-                  !cargando && yaReportado ? "text-amber-900 dark:text-amber-200" : "text-gray-900 dark:text-white"
+                  !cargando && yaReportado
+                    ? "text-amber-900 dark:text-amber-200"
+                    : "text-gray-900 dark:text-white"
                 }`}
               >
                 {!cargando && yaReportado
@@ -217,7 +231,9 @@ export function ResidenteDashboard() {
                 <>
                   {estadoShut.created_at && (
                     <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-200">
-                      {t("dashboards.residente.shutBanner.reportedAt", { time: tiempoRelativo(estadoShut.created_at) })}
+                      {t("dashboards.residente.shutBanner.reportedAt", {
+                        time: tiempoRelativo(estadoShut.created_at),
+                      })}
                     </p>
                   )}
                   <p className="mt-1 text-xs leading-relaxed text-amber-700 dark:text-amber-200">
@@ -244,7 +260,9 @@ export function ResidenteDashboard() {
             {yaReportado ? (
               <>
                 <BadgeCheck className="icon-md icon-appear icon-hop" />
-                {feedbackOk ? t("dashboards.residente.reportSection.sent") : t("dashboards.residente.reportSection.alreadyReported")}
+                {feedbackOk
+                  ? t("dashboards.residente.reportSection.sent")
+                  : t("dashboards.residente.reportSection.alreadyReported")}
               </>
             ) : (
               <>
@@ -278,16 +296,15 @@ export function ResidenteDashboard() {
             setErrorReporte(null);
           }}
         >
-          <p className="text-center text-xs text-gray-500 dark:text-gray-400">{t("dashboards.residente.confirmReport.anonymous")}</p>
+          <p className="text-center text-xs text-gray-500 dark:text-gray-400">
+            {t("dashboards.residente.confirmReport.anonymous")}
+          </p>
         </ConfirmModal>
       )}
 
       {/* Resultado de auditoría del reciclador (RQF-009) — aparte del feed normal */}
       {!cargando && (
-        <AuditoriaResultadoBanner
-          notificaciones={notificaciones}
-          onMarcarLeida={marcarLeida}
-        />
+        <AuditoriaResultadoBanner notificaciones={notificaciones} onMarcarLeida={marcarLeida} />
       )}
 
       {/* Notificaciones recibidas.
@@ -299,7 +316,11 @@ export function ResidenteDashboard() {
       ) : (
         <>
           {errorAccion && (
-            <Alert type="error" message={t("common.actionError")} onClose={() => setErrorAccion(false)} />
+            <Alert
+              type="error"
+              message={t("common.actionError")}
+              onClose={() => setErrorAccion(false)}
+            />
           )}
           <NotificationFeed
             title={t("dashboards.residente.notifications.title")}
@@ -331,13 +352,21 @@ export function ResidenteDashboard() {
           cabecera={
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-100 dark:bg-accent-300/10">
-                <ChartColumn className="icon-md text-accent-700 dark:text-accent-300" aria-hidden="true" />
+                <ChartColumn
+                  className="icon-md text-accent-700 dark:text-accent-300"
+                  aria-hidden="true"
+                />
               </div>
               <div>
-                <h2 id="residente-mi-conjunto-titulo" className="text-lg font-bold text-gray-900 dark:text-white">
+                <h2
+                  id="residente-mi-conjunto-titulo"
+                  className="text-lg font-bold text-gray-900 dark:text-white"
+                >
                   {t("dashboards.residente.miConjunto.title")}
                 </h2>
-                <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{t("dashboards.residente.miConjunto.subtitle")}</p>
+                <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                  {t("dashboards.residente.miConjunto.subtitle")}
+                </p>
               </div>
             </div>
           }

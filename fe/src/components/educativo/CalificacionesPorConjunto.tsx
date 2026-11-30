@@ -71,7 +71,12 @@ interface CalificacionesPorConjuntoProps {
  * ¿Impacto? Cambiar un filtro, el periodo o el orden vuelve a la página 1. Si la semana en curso está vacía (los
  *           lunes y martes casi siempre), abre en la última semana que tenga datos y lo explica en una franja.
  */
-export function CalificacionesPorConjunto({ semanaActual, ultimaFecha, recientesCargadas, onAbrir }: CalificacionesPorConjuntoProps) {
+export function CalificacionesPorConjunto({
+  semanaActual,
+  ultimaFecha,
+  recientesCargadas,
+  onAbrir,
+}: CalificacionesPorConjuntoProps) {
   const { t, i18n } = useTranslation();
   const p = "adminContenidoEducativo";
 
@@ -107,11 +112,13 @@ export function CalificacionesPorConjunto({ semanaActual, ultimaFecha, recientes
   const { offset } = paginacion;
 
   const rango = useMemo(() => {
-    if (modo === "semana") return { desde: semana, hasta: isoToDateInputUTC(domingoDeLunesUTC(semana).toISOString()) };
+    if (modo === "semana")
+      return { desde: semana, hasta: isoToDateInputUTC(domingoDeLunesUTC(semana).toISOString()) };
     if (modo === "mes") return rangoDeMes(mes);
     return { desde: desdeLibre, hasta: hastaLibre };
   }, [modo, semana, mes, desdeLibre, hastaLibre]);
-  const rangoInvalido = modo === "rango" && Boolean(desdeLibre && hastaLibre && hastaLibre < desdeLibre);
+  const rangoInvalido =
+    modo === "rango" && Boolean(desdeLibre && hastaLibre && hastaLibre < desdeLibre);
   const hayFiltros = Boolean(busqueda || localidadId || conjunto || nivel);
 
   useEffect(() => {
@@ -165,7 +172,17 @@ export function CalificacionesPorConjunto({ semanaActual, ultimaFecha, recientes
     return () => {
       vigente = false;
     };
-  }, [rango.desde, rango.hasta, rangoInvalido, localidadId, conjunto, busqueda, nivel, orden, offset]);
+  }, [
+    rango.desde,
+    rango.hasta,
+    rangoInvalido,
+    localidadId,
+    conjunto,
+    busqueda,
+    nivel,
+    orden,
+    offset,
+  ]);
 
   // ¿Qué? Abre en la última semana con datos cuando la semana en curso está vacía (se decide una sola vez).
   // ¿Para qué? Los lunes y martes la semana en curso casi nunca tiene calificaciones, y la pestaña abría vacía
@@ -233,7 +250,11 @@ export function CalificacionesPorConjunto({ semanaActual, ultimaFecha, recientes
   const buscarConjuntos = (query: string): Promise<ConjuntoOption[]> =>
     axios
       .get(`${API_BASE_URL}/api/v1/geography/conjuntos/todos`, {
-        params: { search: query || undefined, limit: 20, ...(localidadId ? { id_localidad: Number(localidadId) } : {}) },
+        params: {
+          search: query || undefined,
+          limit: 20,
+          ...(localidadId ? { id_localidad: Number(localidadId) } : {}),
+        },
       })
       .then((res) => res.data)
       .catch(() => []);
@@ -261,12 +282,22 @@ export function CalificacionesPorConjunto({ semanaActual, ultimaFecha, recientes
           {modo === "semana" && (
             <>
               <div className="flex items-center gap-1.5">
-                <button type="button" onClick={() => moverSemana(-7)} aria-label={t(`${p}.week.prev`)} title={t(`${p}.week.prev`)} className={CLASE_FLECHA}>
+                <button
+                  type="button"
+                  onClick={() => moverSemana(-7)}
+                  aria-label={t(`${p}.week.prev`)}
+                  title={t(`${p}.week.prev`)}
+                  className={CLASE_FLECHA}
+                >
                   <ChevronLeft className="icon-md" />
                 </button>
                 <div className="min-w-[8.125rem] text-center">
-                  <p className="text-xs font-bold text-gray-800 dark:text-gray-200">{rangoSemanaUTC(semana)}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{t(`${p}.week.mondayToSunday`)}</p>
+                  <p className="text-xs font-bold text-gray-800 dark:text-gray-200">
+                    {rangoSemanaUTC(semana)}
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    {t(`${p}.week.mondayToSunday`)}
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -286,17 +317,27 @@ export function CalificacionesPorConjunto({ semanaActual, ultimaFecha, recientes
                     : "bg-gray-100 text-gray-500 dark:bg-night-inset dark:text-gray-400"
                 }`}
               >
-                {enCurso ? t(`${p}.week.inProgress`) : t(`${p}.week.closed`, { fecha: domingoDeLunesUTC(semana).getUTCDate() })}
+                {enCurso
+                  ? t(`${p}.week.inProgress`)
+                  : t(`${p}.week.closed`, { fecha: domingoDeLunesUTC(semana).getUTCDate() })}
               </span>
             </>
           )}
 
           {modo === "mes" && (
             <div className="flex items-center gap-1.5">
-              <button type="button" onClick={() => moverElMes(-1)} aria-label={t(`${p}.period.prevMonth`)} title={t(`${p}.period.prevMonth`)} className={CLASE_FLECHA}>
+              <button
+                type="button"
+                onClick={() => moverElMes(-1)}
+                aria-label={t(`${p}.period.prevMonth`)}
+                title={t(`${p}.period.prevMonth`)}
+                className={CLASE_FLECHA}
+              >
                 <ChevronLeft className="icon-md" />
               </button>
-              <p className="min-w-[8.125rem] text-center text-xs font-bold first-letter:uppercase text-gray-800 dark:text-gray-200">{etiquetaMes(mes, i18n.language)}</p>
+              <p className="min-w-[8.125rem] text-center text-xs font-bold first-letter:uppercase text-gray-800 dark:text-gray-200">
+                {etiquetaMes(mes, i18n.language)}
+              </p>
               <button
                 type="button"
                 onClick={() => moverElMes(1)}
@@ -313,7 +354,10 @@ export function CalificacionesPorConjunto({ semanaActual, ultimaFecha, recientes
           {modo === "rango" && (
             <div className="flex flex-wrap items-end gap-3">
               <div>
-                <label htmlFor="cal-periodo-desde" className="block text-xs font-medium text-gray-500 dark:text-gray-400">
+                <label
+                  htmlFor="cal-periodo-desde"
+                  className="block text-xs font-medium text-gray-500 dark:text-gray-400"
+                >
                   {t(`${p}.period.from`)}
                 </label>
                 <input
@@ -331,7 +375,10 @@ export function CalificacionesPorConjunto({ semanaActual, ultimaFecha, recientes
                 <FechaEnPalabras valor={desdeLibre} />
               </div>
               <div>
-                <label htmlFor="cal-periodo-hasta" className="block text-xs font-medium text-gray-500 dark:text-gray-400">
+                <label
+                  htmlFor="cal-periodo-hasta"
+                  className="block text-xs font-medium text-gray-500 dark:text-gray-400"
+                >
                   {t(`${p}.period.to`)}
                 </label>
                 <input
@@ -360,8 +407,13 @@ export function CalificacionesPorConjunto({ semanaActual, ultimaFecha, recientes
 
         {avisoUltimaSemana && modo === "semana" && !enCurso && (
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-accent-300 bg-accent-50 px-4 py-3 dark:border-accent-300/40 dark:bg-accent-300/10">
-            <CalendarSearch className="icon-md shrink-0 text-accent-700 dark:text-accent-400" aria-hidden="true" />
-            <p className="min-w-0 flex-1 text-xs text-accent-900 dark:text-accent-200">{t(`${p}.week.lastWeekNotice`, { rango: rangoSemanaUTC(semana) })}</p>
+            <CalendarSearch
+              className="icon-md shrink-0 text-accent-700 dark:text-accent-400"
+              aria-hidden="true"
+            />
+            <p className="min-w-0 flex-1 text-xs text-accent-900 dark:text-accent-200">
+              {t(`${p}.week.lastWeekNotice`, { rango: rangoSemanaUTC(semana) })}
+            </p>
             <Button variant="secondary" size="sm" type="button" onClick={verEstaSemana}>
               {t(`${p}.week.viewThisWeek`)}
             </Button>
@@ -380,7 +432,10 @@ export function CalificacionesPorConjunto({ semanaActual, ultimaFecha, recientes
             />
           </div>
           <div className="w-full sm:w-auto">
-            <label htmlFor="cal-filtro-localidad" className="block text-xs font-medium text-gray-500 dark:text-gray-400">
+            <label
+              htmlFor="cal-filtro-localidad"
+              className="block text-xs font-medium text-gray-500 dark:text-gray-400"
+            >
               {t(`${p}.week.filters.localidad`)}
             </label>
             <select
@@ -398,7 +453,9 @@ export function CalificacionesPorConjunto({ semanaActual, ultimaFecha, recientes
             </select>
           </div>
           <div className="w-full sm:w-56">
-            <span className="block text-xs font-semibold text-gray-500 dark:text-gray-400">{t(`${p}.week.filters.conjunto`)}</span>
+            <span className="block text-xs font-semibold text-gray-500 dark:text-gray-400">
+              {t(`${p}.week.filters.conjunto`)}
+            </span>
             <div className="mt-1 [&_input]:!mt-0 [&_input]:!py-1.5 [&_input]:!text-xs [&_input]:touch-target-h">
               <ConjuntoCombobox
                 key={localidadId}
@@ -414,7 +471,10 @@ export function CalificacionesPorConjunto({ semanaActual, ultimaFecha, recientes
             </div>
           </div>
           <div className="w-full sm:w-auto">
-            <label htmlFor="cal-orden" className="block text-xs font-medium text-gray-500 dark:text-gray-400">
+            <label
+              htmlFor="cal-orden"
+              className="block text-xs font-medium text-gray-500 dark:text-gray-400"
+            >
               {t(`${p}.week.sort.label`)}
             </label>
             <select
@@ -458,7 +518,9 @@ export function CalificacionesPorConjunto({ semanaActual, ultimaFecha, recientes
                   : "border-gray-200 bg-white text-gray-500 hover:bg-gray-50 dark:border-night-line dark:bg-night-panel dark:text-gray-400"
               }`}
             >
-              {n === "" ? t(`${p}.week.all`, { count: sumaConteos }) : `${t(`dashboards.reciclador.auditoria.niveles.${n.toLowerCase()}`)} ${conteos[n]}`}
+              {n === ""
+                ? t(`${p}.week.all`, { count: sumaConteos })
+                : `${t(`dashboards.reciclador.auditoria.niveles.${n.toLowerCase()}`)} ${conteos[n]}`}
             </button>
           ))}
         </div>
@@ -475,15 +537,23 @@ export function CalificacionesPorConjunto({ semanaActual, ultimaFecha, recientes
           // ¿Qué? Sin resultados, el mensaje va FUERA de la tabla: la tabla mide mínimo 820 px y, en celular, el
           //       texto centrado dentro de ella quedaba cortado.
           <div className="border-t border-gray-100 px-5 py-6 dark:border-night-line">
-            <EmptyState icon={Search} message={sinFiltrosNiRango ? t(`${p}.week.emptyPeriod`) : t(`${p}.week.empty`)} />
+            <EmptyState
+              icon={Search}
+              message={sinFiltrosNiRango ? t(`${p}.week.emptyPeriod`) : t(`${p}.week.empty`)}
+            />
           </div>
         ) : (
           <div className="overflow-x-auto border-t border-gray-100 dark:border-night-line">
             <table className="w-full min-w-[51.25rem] text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50 dark:border-night-line dark:bg-night-inset/60">
-                  {(["conjunto", "tema", "nivel", "observaciones", "fecha", "avisados"] as const).map((h) => (
-                    <th key={h} className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  {(
+                    ["conjunto", "tema", "nivel", "observaciones", "fecha", "avisados"] as const
+                  ).map((h) => (
+                    <th
+                      key={h}
+                      className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+                    >
                       {t(`${p}.week.headers.${h}`)}
                     </th>
                   ))}
@@ -505,28 +575,42 @@ export function CalificacionesPorConjunto({ semanaActual, ultimaFecha, recientes
                         >
                           {a.nombre_conjunto}
                         </button>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">{a.nombre_reciclador}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                          {a.nombre_reciclador}
+                        </p>
                       </td>
-                      <td className="px-5 py-3 text-xs text-gray-600 dark:text-gray-300">{a.tema_educativo}</td>
+                      <td className="px-5 py-3 text-xs text-gray-600 dark:text-gray-300">
+                        {a.tema_educativo}
+                      </td>
                       <td className="px-5 py-3">
-                        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${meta.claseBadge}`}>
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${meta.claseBadge}`}
+                        >
                           <meta.icon className="icon-sm" />
-                          {t(`dashboards.reciclador.auditoria.niveles.${a.nivel_desempeno.toLowerCase()}`)}
+                          {t(
+                            `dashboards.reciclador.auditoria.niveles.${a.nivel_desempeno.toLowerCase()}`,
+                          )}
                         </span>
                       </td>
                       <td className="max-w-[13.75rem] px-5 py-3 text-xs text-gray-600 dark:text-gray-300">
                         {a.descripcion ? (
                           <span className="line-clamp-2">{a.descripcion}</span>
                         ) : (
-                          <span className="italic text-gray-500 dark:text-gray-400">{t(`${p}.week.noObservations`)}</span>
+                          <span className="italic text-gray-500 dark:text-gray-400">
+                            {t(`${p}.week.noObservations`)}
+                          </span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-5 py-3 text-xs text-gray-500 dark:text-gray-400">{formatearFechaCreacion(a.created_at)}</td>
+                      <td className="whitespace-nowrap px-5 py-3 text-xs text-gray-500 dark:text-gray-400">
+                        {formatearFechaCreacion(a.created_at)}
+                      </td>
                       <td className="px-5 py-3 text-xs text-gray-600 dark:text-gray-300">
                         {a.avisados > 0 ? (
                           t(`${p}.week.notified`, { count: a.avisados })
                         ) : (
-                          <span className="text-gray-500 dark:text-gray-400">{t(`${p}.week.noRecommendation`)}</span>
+                          <span className="text-gray-500 dark:text-gray-400">
+                            {t(`${p}.week.noRecommendation`)}
+                          </span>
                         )}
                       </td>
                     </tr>

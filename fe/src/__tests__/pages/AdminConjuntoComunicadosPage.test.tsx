@@ -91,7 +91,9 @@ describe("AdminConjuntoComunicadosPage", () => {
     //       locale ICU tenga configurado el entorno donde corran los tests.
     // ¿Para qué? Issue #633 — la fecha sigue el idioma de la app (español → día/mes/año), no el del navegador.
     const creadoEsperado = new Date(FECHA_CREACION).toLocaleDateString("es-CO");
-    const expiraEsperado = new Date(FECHA_EXPIRACION).toLocaleDateString("es-CO", { timeZone: "UTC" });
+    const expiraEsperado = new Date(FECHA_EXPIRACION).toLocaleDateString("es-CO", {
+      timeZone: "UTC",
+    });
 
     await waitFor(() => {
       expect(screen.getByText(`Creado el ${creadoEsperado}`)).toBeInTheDocument();
@@ -103,8 +105,18 @@ describe("AdminConjuntoComunicadosPage", () => {
   it("pinta el adjunto subido a VerdeApp y no pinta uno inseguro", async () => {
     mockListar.mockResolvedValue({
       items: [
-        { ...COMUNICADO, id_comunicado: "c-seguro", texto: "Con adjunto seguro.", url_adjunto: "/uploads/adjuntos/circular.pdf" },
-        { ...COMUNICADO, id_comunicado: "c-malo", texto: "Con adjunto inseguro.", url_adjunto: "/uploads/%2e%2e/api/v1/users/me" },
+        {
+          ...COMUNICADO,
+          id_comunicado: "c-seguro",
+          texto: "Con adjunto seguro.",
+          url_adjunto: "/uploads/adjuntos/circular.pdf",
+        },
+        {
+          ...COMUNICADO,
+          id_comunicado: "c-malo",
+          texto: "Con adjunto inseguro.",
+          url_adjunto: "/uploads/%2e%2e/api/v1/users/me",
+        },
       ],
       total: 2,
     });
@@ -215,7 +227,9 @@ describe("AdminConjuntoComunicadosPage", () => {
       fireEvent.change(campo, { target: { value: fechaEnDias(400) } });
       fireEvent.blur(campo);
 
-      expect(screen.getByRole("alert")).toHaveTextContent("La fecha no puede superar 365 días desde hoy.");
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "La fecha no puede superar 365 días desde hoy.",
+      );
       await user.click(screen.getByRole("button", { name: "Guardar" }));
       expect(mockCrear).not.toHaveBeenCalled();
     });
@@ -232,7 +246,9 @@ describe("AdminConjuntoComunicadosPage", () => {
       const dialogo = await screen.findByRole("dialog");
       await user.click(within(dialogo).getByRole("button", { name: "Guardar" }));
 
-      expect(within(dialogo).getByRole("alert")).toHaveTextContent("La fecha debe ser hoy o una fecha futura.");
+      expect(within(dialogo).getByRole("alert")).toHaveTextContent(
+        "La fecha debe ser hoy o una fecha futura.",
+      );
       expect(mockEditar).not.toHaveBeenCalled();
     });
   });
@@ -249,14 +265,24 @@ describe("AdminConjuntoComunicadosPage", () => {
       renderPage();
 
       await screen.findByText(/No tienes comunicados vigentes/);
-      expect(screen.getByRole("tab", { name: "Vigentes" })).toHaveAttribute("aria-selected", "true");
-      expect(screen.getByRole("tab", { name: "Vencidos" })).toHaveAttribute("aria-selected", "false");
+      expect(screen.getByRole("tab", { name: "Vigentes" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      expect(screen.getByRole("tab", { name: "Vencidos" })).toHaveAttribute(
+        "aria-selected",
+        "false",
+      );
       expect(mockListar).toHaveBeenCalledWith(10, 0, "VIGENTES");
     });
 
     it("al pasar a Vencidos pide los vencidos desde la primera página", async () => {
       mockListar.mockImplementation((_limit: number, _offset: number, vigencia: string) =>
-        Promise.resolve(vigencia === "VENCIDOS" ? { items: [VENCIDO], total: 1 } : { items: [COMUNICADO], total: 1 }),
+        Promise.resolve(
+          vigencia === "VENCIDOS"
+            ? { items: [VENCIDO], total: 1 }
+            : { items: [COMUNICADO], total: 1 },
+        ),
       );
       const user = userEvent.setup();
       renderPage();
@@ -289,7 +315,9 @@ describe("AdminConjuntoComunicadosPage", () => {
 
       await user.click(screen.getByRole("tab", { name: "Vencidos" }));
 
-      expect(await screen.findByText("Todavía no tienes comunicados vencidos.")).toBeInTheDocument();
+      expect(
+        await screen.findByText("Todavía no tienes comunicados vencidos."),
+      ).toBeInTheDocument();
     });
 
     it("un vencido dice «Venció el» y no «Expira el»; un vigente al revés", async () => {
@@ -311,7 +339,9 @@ describe("AdminConjuntoComunicadosPage", () => {
       });
       renderPage();
 
-      const franjaVigente = (await screen.findByText("Urgente vigente.")).closest("li")!.firstElementChild!;
+      const franjaVigente = (await screen.findByText("Urgente vigente.")).closest(
+        "li",
+      )!.firstElementChild!;
       const franjaVencida = screen.getByText(VENCIDO.texto).closest("li")!.firstElementChild!;
       expect(franjaVigente).toHaveClass("bg-red-500");
       expect(franjaVencida).toHaveClass("bg-gray-300");
@@ -362,7 +392,9 @@ describe("AdminConjuntoComunicadosPage", () => {
       mockListar.mockRejectedValue(new Error("Network Error"));
       renderPage();
 
-      expect(await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde.")).toBeInTheDocument();
+      expect(
+        await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde."),
+      ).toBeInTheDocument();
       expect(screen.queryByText(/No tienes comunicados vigentes/)).not.toBeInTheDocument();
     });
 
@@ -379,14 +411,20 @@ describe("AdminConjuntoComunicadosPage", () => {
       await user.click(screen.getByRole("button", { name: "Guardar" }));
 
       await waitFor(() => expect(mockCrear).toHaveBeenCalled());
-      await waitFor(() => expect(screen.getByRole("tab", { name: "Vigentes" })).toHaveAttribute("aria-selected", "true"));
+      await waitFor(() =>
+        expect(screen.getByRole("tab", { name: "Vigentes" })).toHaveAttribute(
+          "aria-selected",
+          "true",
+        ),
+      );
       expect(mockListar).toHaveBeenLastCalledWith(10, 0, "VIGENTES");
     });
   });
 
   describe("orden del formulario (issue #632)", () => {
     // ¿Qué? Devuelve true si el primer elemento va antes que el segundo en el documento.
-    const va_antes = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const va_antes = (a: Element, b: Element) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
     it("sigue el orden: para quién, qué dices, cuándo y la imagen al final", async () => {
       const user = userEvent.setup();
@@ -413,7 +451,10 @@ describe("AdminConjuntoComunicadosPage", () => {
       renderPage();
       await user.click(await screen.findByRole("button", { name: "Nuevo comunicado" }));
       const dialogo = await screen.findByRole("dialog");
-      await user.selectOptions(within(dialogo).getByLabelText(/Tipo de comunicado/), "CONVOCATORIA");
+      await user.selectOptions(
+        within(dialogo).getByLabelText(/Tipo de comunicado/),
+        "CONVOCATORIA",
+      );
 
       const mensaje = within(dialogo).getByLabelText(/Mensaje/);
       const evento = within(dialogo).getByLabelText(/Fecha del evento/);
@@ -447,7 +488,9 @@ describe("AdminConjuntoComunicadosPage", () => {
       await user.click(await screen.findByRole("button", { name: /Editar/ }));
       const dialogo = await screen.findByRole("dialog");
 
-      const fijo = within(dialogo).getByText(/El conjunto y los destinatarios no se pueden cambiar/);
+      const fijo = within(dialogo).getByText(
+        /El conjunto y los destinatarios no se pueden cambiar/,
+      );
       const tipo = within(dialogo).getByLabelText(/Tipo de comunicado/);
       const mensaje = within(dialogo).getByLabelText(/Mensaje/);
       const expiracion = within(dialogo).getByLabelText(/Fecha de expiración/);
@@ -455,7 +498,6 @@ describe("AdminConjuntoComunicadosPage", () => {
       expect(va_antes(tipo, mensaje)).toBe(true);
       expect(va_antes(mensaje, expiracion)).toBe(true);
     });
-
   });
 
   // ¿Qué? Issue #632 — ajustes de espacio pedidos al revisar la página con el usuario.
@@ -463,7 +505,9 @@ describe("AdminConjuntoComunicadosPage", () => {
     it("las pestañas Vigentes y Vencidos tienen margen a cada lado, como en Desempeño", async () => {
       renderPage();
 
-      expect(await screen.findByRole("tablist", { name: "Vigencia de los comunicados" })).toHaveClass("mx-5");
+      expect(
+        await screen.findByRole("tablist", { name: "Vigencia de los comunicados" }),
+      ).toHaveClass("mx-5");
     });
 
     it("la barra del tipo es delgada y no está pegada al borde de la tarjeta", async () => {

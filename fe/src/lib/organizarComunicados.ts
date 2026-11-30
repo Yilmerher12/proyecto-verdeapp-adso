@@ -25,7 +25,7 @@ export interface ComunicadosOrganizados {
 export function organizarComunicados(
   comunicados: Comunicado[],
   tipo: TipoComunicado | null = null,
-  ahora: Date = new Date()
+  ahora: Date = new Date(),
 ): ComunicadosOrganizados {
   const filtrados = (tipo ? comunicados.filter((c) => c.tipo === tipo) : comunicados)
     .slice()

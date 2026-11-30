@@ -50,7 +50,9 @@ describe("NovedadesFeedPage", () => {
   });
 
   it("muestra el video de una novedad que lo trae", async () => {
-    mockFeed.mockResolvedValue(pagina([{ ...NOVEDAD, url_video: "https://www.youtube.com/watch?v=abc123DEF45" }]));
+    mockFeed.mockResolvedValue(
+      pagina([{ ...NOVEDAD, url_video: "https://www.youtube.com/watch?v=abc123DEF45" }]),
+    );
     renderPage();
 
     expect(await screen.findByText(NOVEDAD.texto)).toBeInTheDocument();
@@ -67,25 +69,28 @@ describe("NovedadesFeedPage", () => {
 
   // ¿Qué? Issue #400 (CN-048): el adjunto pasa por enlaceAdjuntoSeguro.
   it("pinta el adjunto subido a VerdeApp con la URL del backend", async () => {
-    mockFeed.mockResolvedValue(pagina([{ ...NOVEDAD, url_adjunto: "/uploads/adjuntos/circular.pdf" }]));
+    mockFeed.mockResolvedValue(
+      pagina([{ ...NOVEDAD, url_adjunto: "/uploads/adjuntos/circular.pdf" }]),
+    );
     renderPage();
 
     expect(await screen.findByRole("link", { name: "Ver adjunto" })).toHaveAttribute(
       "href",
-      `${API_BASE_URL}/uploads/adjuntos/circular.pdf`
+      `${API_BASE_URL}/uploads/adjuntos/circular.pdf`,
     );
   });
 
-  it.each(["javascript:alert(1)", "/uploads/%2e%2e/api/v1/users/me", "http://sitio-malo.com/f.pdf"])(
-    "no pinta el adjunto %s",
-    async (url) => {
-      mockFeed.mockResolvedValue(pagina([{ ...NOVEDAD, url_adjunto: url }]));
-      renderPage();
+  it.each([
+    "javascript:alert(1)",
+    "/uploads/%2e%2e/api/v1/users/me",
+    "http://sitio-malo.com/f.pdf",
+  ])("no pinta el adjunto %s", async (url) => {
+    mockFeed.mockResolvedValue(pagina([{ ...NOVEDAD, url_adjunto: url }]));
+    renderPage();
 
-      expect(await screen.findByText(NOVEDAD.texto)).toBeInTheDocument();
-      expect(screen.queryByRole("link", { name: "Ver adjunto" })).not.toBeInTheDocument();
-    }
-  );
+    expect(await screen.findByText(NOVEDAD.texto)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Ver adjunto" })).not.toBeInTheDocument();
+  });
 
   describe("una sola tarjeta con las pestañas dentro (issue #632)", () => {
     it("las tres pestañas son subrayadas y viven dentro de la misma tarjeta que la lista", async () => {
@@ -106,7 +111,9 @@ describe("NovedadesFeedPage", () => {
     });
 
     it("cada novedad es una fila de una lista, no una tarjeta suelta", async () => {
-      mockFeed.mockResolvedValue(pagina([NOVEDAD, { ...NOVEDAD, id_novedad: "2", texto: "Segunda novedad." }]));
+      mockFeed.mockResolvedValue(
+        pagina([NOVEDAD, { ...NOVEDAD, id_novedad: "2", texto: "Segunda novedad." }]),
+      );
       renderPage();
 
       await screen.findByText(NOVEDAD.texto);
@@ -119,7 +126,9 @@ describe("NovedadesFeedPage", () => {
       renderPage();
 
       expect(
-        await screen.findByText("Escribe al equipo de VerdeApp y revisa las novedades de la plataforma."),
+        await screen.findByText(
+          "Escribe al equipo de VerdeApp y revisa las novedades de la plataforma.",
+        ),
       ).toBeInTheDocument();
     });
   });
@@ -158,7 +167,9 @@ describe("NovedadesFeedPage", () => {
 
       const aviso = await screen.findByText(NOVEDAD.texto);
       expect(screen.getByRole("tabpanel")).toContainElement(aviso);
-      expect(screen.getByRole("tabpanel")).toContainElement(screen.getByText("Mostrando 1–10 de 25"));
+      expect(screen.getByRole("tabpanel")).toContainElement(
+        screen.getByText("Mostrando 1–10 de 25"),
+      );
     });
 
     it("sin novedades muestra el mensaje de lista vacía", async () => {
@@ -171,7 +182,9 @@ describe("NovedadesFeedPage", () => {
       mockFeed.mockRejectedValue(new Error("Network Error"));
       renderPage();
 
-      expect(await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde.")).toBeInTheDocument();
+      expect(
+        await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde."),
+      ).toBeInTheDocument();
       expect(screen.queryByText("No hay novedades activas por ahora.")).not.toBeInTheDocument();
     });
   });

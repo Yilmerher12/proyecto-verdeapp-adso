@@ -46,8 +46,12 @@ export function AdminSolicitudesPage() {
           <Inbox className="icon-lg" />
         </span>
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t("solicitudesAdmin.title")}</h1>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t("solicitudesAdmin.subtitle")}</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {t("solicitudesAdmin.title")}
+          </h1>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            {t("solicitudesAdmin.subtitle")}
+          </p>
         </div>
       </div>
 
@@ -64,11 +68,24 @@ export function AdminSolicitudesPage() {
           activa={pestana}
           onCambiar={setPestana}
           pestanas={[
-            { id: "soporte", etiqueta: etiqueta("solicitudesAdmin.tabs.soporte", pendientes.soporte) },
-            { id: "desvinculaciones", etiqueta: etiqueta("solicitudesAdmin.tabs.desvinculaciones", pendientes.desvinculaciones) },
+            {
+              id: "soporte",
+              etiqueta: etiqueta("solicitudesAdmin.tabs.soporte", pendientes.soporte),
+            },
+            {
+              id: "desvinculaciones",
+              etiqueta: etiqueta(
+                "solicitudesAdmin.tabs.desvinculaciones",
+                pendientes.desvinculaciones,
+              ),
+            },
           ]}
         />
-        <PanelPestana id="solicitudes-panel" labelledBy={`solicitudes-tab-${pestana}`} claveActiva={pestana}>
+        <PanelPestana
+          id="solicitudes-panel"
+          labelledBy={`solicitudes-tab-${pestana}`}
+          claveActiva={pestana}
+        >
           {pestana === "soporte" ? <SoporteTecnico /> : <SolicitudesDesvinculacion />}
         </PanelPestana>
       </div>
