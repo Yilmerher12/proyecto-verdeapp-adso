@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Qué es VerdeApp
 
-Plataforma de coordinación de reciclaje para conjuntos residenciales de Bogotá — proyecto de formación ADSO del SENA. Conecta 4 roles (Administrador del Sistema, Administrador de Conjunto, Reciclador, Residente) para gestionar auditorías de separación de residuos, comunicados, novedades, notificaciones de recolección y contenido educativo. Monorepo: `be/` (FastAPI) + `fe/` (React).
+Plataforma de coordinación de reciclaje para conjuntos residenciales de Bogotá — proyecto de formación ADSO del SENA. Conecta 4 roles (Administrador del Sistema, Administrador de Conjunto, Reciclador, Residente) para gestionar auditorías de separación de residuos, comunicados, novedades, notificaciones de recolección y contenido educativo. Monorepo: `be/` (FastAPI) + `fe/` (React) + `mobile/` (React Native, en preparación).
 
 Para contexto de negocio detallado (historias de usuario, requisitos funcionales, reglas de negocio), ver `docs/requisitos/` — cada HU/RF tiene un campo **Estado** que es la fuente de verdad más confiable sobre qué tan avanzado está algo, más que este archivo o el README.
 
@@ -90,6 +90,18 @@ docker compose up -d verde_db verde_mailpit   # solo BD + correo de prueba en Do
 - **Validación de formularios**: por campo al salir de él (`onBlur`), con el mensaje anclado a ese campo vía `error` de `InputField` (ver `RegisterPage.tsx`); el submit revisa todos los campos juntos. El `Alert` genérico queda solo para fallos reales de guardado o de red, no para "falta un campo".
 - **Fechas**: formatear siempre con `lib/dateFormat.ts` (`formatearFechaCreacion` para instantes como `created_at`, `formatearFechaUTC` para fechas elegidas a mano como `fecha_expiracion`), nunca con `new Date(x).toLocaleDateString()` suelto.
 - **Tema visual**: token `accent-*` (nunca un color Tailwind concreto como `bg-green-600` en un componente reutilizable — el valor real se define una sola vez en `fe/src/index.css`), superficies del modo oscuro con los tokens `night-*` (nunca un hex a mano como `dark:bg-[#12231a]`; tabla en `docs/requisitos/restricciones.md`), sin degradados, sans-serif únicamente, modo oscuro obligatorio desde el primer commit, íconos solo de `lucide-react` (un ícono por concepto, tamaño solo con las clases `icon-sm`/`md`/`lg`/`xl`/`deco`; ver `docs/requisitos/restricciones.md`). Cualquier elemento clicable (`<button>`, `<select>`, `<label>` que envuelve un input oculto) necesita la clase `cursor-pointer` explícita — ningún navegador se la pone sola a esos elementos por defecto.
+
+### App móvil (`mobile/`) — en preparación
+
+La app para celulares vive en esta misma carpeta raíz, no en un repo aparte: así un cambio que toca backend y app va en un solo PR y comparten requisitos, plantillas, ramas y CI. Si algún día la app necesita su propio ritmo de publicación, se separa después.
+
+- **Mismo backend y misma BD que la web.** Nunca se copia `be/`: dos copias contra la misma base generarían migraciones de Alembic distintas (`test_migraciones.py` fallaría) y habría que arreglar cada falla de seguridad dos veces.
+- **Alcance inicial:** solo Residente y Reciclador. Los otros dos roles llegan después.
+- **Tecnología (decidida, no se vuelve a discutir):** React Native con TypeScript sobre Expo, Expo Router, axios, `expo-secure-store` para los tokens, i18next con `expo-localization` (`es` por defecto y `en`), `expo-image-picker`, `expo-notifications`, Jest con `jest-expo` y Testing Library para React Native, ESLint, Prettier y TypeScript estricto. Versiones exactas, sin `^` ni `~`, fijadas por quien instale mirando la documentación vigente.
+- **Estilos:** `StyleSheet` con un archivo de tokens, nunca un color suelto. NativeWind queda como alternativa por evaluar.
+- **Aún sin decidir:** cómo instalar pnpm con Expo, NativeWind o `StyleSheet`, y las librerías de gráficas y de Markdown para móvil. No se agrega librería de estado ni de GPS mientras no haya un requisito.
+- **Lo que el backend necesita para atender a la app** (cada punto es una tarjeta aparte, aditiva y sin cambiar lo que hoy hace la web): login y refresh que devuelvan los tokens en el cuerpo cuando el cliente lo pida (cabecera `X-Client: mobile`), `response_model` en todos los endpoints para generar los tipos con `openapi-typescript`, notificaciones push (tabla de dispositivos y envío desde `crear_notificacion`), URL pública para los archivos de `/uploads` y CORS con el dominio real.
+- Los comandos de `mobile/` se agregan a la sección "Comandos" cuando exista el proyecto de Expo.
 
 ### Convenciones que ya están decididas (no se renegocian por tarea)
 
