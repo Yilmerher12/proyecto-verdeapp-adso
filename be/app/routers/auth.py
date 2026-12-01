@@ -1,7 +1,7 @@
 """
 Módulo: routers/auth.py
 """
-from fastapi import APIRouter, BackgroundTasks, Depends, Request, Response, status, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, Request, Response, status, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
@@ -41,6 +41,18 @@ _COOKIE_PATH = "/"
 # ¿Impacto? Si algún día otro endpoint necesita el refresh_token, debe colgar de este
 #           prefijo (o hay que ampliar la ruta aquí).
 _COOKIE_REFRESH_PATH = router.prefix
+
+
+def _es_cliente_movil(x_client: str | None) -> bool:
+    """Dice si la petición viene de la app móvil.
+
+    ¿Qué? La app agrega la cabecera "X-Client: mobile" en login y refresh; el navegador nunca la manda.
+    ¿Para qué? Un celular no tiene cookies automáticas: necesita los tokens en el cuerpo de la
+              respuesta para guardarlos él mismo en el almacenamiento cifrado del teléfono.
+    ¿Impacto? Solo con esta cabecera el cuerpo lleva los tokens. A la web nunca se le entregan ahí:
+              un script malicioso (XSS) podría leerlos y httpOnly dejaría de servir.
+    """
+    return x_client is not None and x_client.lower() == "mobile"
 
 
 def _fijar_cookies_de_sesion(response: Response, tokens: TokenResponse) -> None:
@@ -111,19 +123,30 @@ def register(
     log_registro_solicitado(user_data.correo_electronico)
     return MessageResponse(message="Registro recibido. Revisa tu correo para activar tu cuenta.")
 
-@router.post("/login", response_model=MessageResponse)
+@router.post("/login", response_model=MessageResponse | TokenResponse)
 @limiter.limit("10/minute")
-def login(request: Request, response: Response, login_data: UserLogin, db: Session = Depends(get_db)):
+def login(
+    request: Request,
+    response: Response,
+    login_data: UserLogin,
+    db: Session = Depends(get_db),
+    x_client: str | None = Header(default=None),
+):
     # ¿Qué? RNF-001.9: los tokens ya no viajan en el cuerpo de la respuesta
     #       — se guardan como cookies httpOnly, invisibles para JavaScript.
+    #       Única excepción: la app móvil (cabecera X-Client: mobile), que no
+    #       tiene cookies automáticas y los recibe en el cuerpo.
     # ¿Para qué? El frontend, justo después de este login, llama a
     #           GET /users/me (la cookie ya viaja sola) para obtener los
     #           datos del usuario — nunca necesitó leer el token en sí.
+    # ¿Impacto? Las cookies se fijan igual para ambos clientes: la app las ignora.
     tokens = auth_service.login_user(db=db, login_data=login_data)
     _fijar_cookies_de_sesion(response, tokens)
+    if _es_cliente_movil(x_client):
+        return tokens
     return MessageResponse(message="Sesión iniciada correctamente")
 
-@router.post("/refresh", response_model=MessageResponse)
+@router.post("/refresh", response_model=MessageResponse | TokenResponse)
 # ¿Qué? Issue #310 (CN-013): límite más holgado que el de login porque es
 #       uso normal de la sesión, pero sin permitir miles de peticiones.
 @limiter.limit("30/minute")
@@ -132,14 +155,23 @@ def refresh_token(
     response: Response,
     token_data: RefreshTokenRequest | None = None,
     db: Session = Depends(get_db),
+    x_client: str | None = Header(default=None),
 ):
     # ¿Qué? El refresh token real de VerdeApp llega por la cookie httpOnly;
     #       el cuerpo (token_data) queda como vía alterna para pruebas
     #       automáticas y herramientas externas, igual que el header
     #       Authorization en get_current_user.
-    refresh_token_value = (
-        token_data.refresh_token if token_data else None
-    ) or request.cookies.get(_COOKIE_REFRESH)
+    # ¿Para qué? La app móvil (X-Client: mobile) manda el token en el cuerpo y
+    #           recibe el par nuevo también en el cuerpo. En ese modo la
+    #           cookie se ignora a propósito.
+    # ¿Impacto? Si con la cabecera móvil se leyera la cookie, un script
+    #           malicioso (XSS) podría llamar a este endpoint, dejar que el
+    #           navegador adjunte la cookie y leer los tokens de la
+    #           respuesta: httpOnly no serviría de nada.
+    es_movil = _es_cliente_movil(x_client)
+    refresh_token_value = (token_data.refresh_token if token_data else None) or (
+        None if es_movil else request.cookies.get(_COOKIE_REFRESH)
+    )
     if not refresh_token_value:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -147,6 +179,8 @@ def refresh_token(
         )
     tokens = auth_service.refresh_access_token(db=db, refresh_token=refresh_token_value)
     _fijar_cookies_de_sesion(response, tokens)
+    if es_movil:
+        return tokens
     return MessageResponse(message="Sesión renovada correctamente")
 
 @router.post("/logout", response_model=MessageResponse)

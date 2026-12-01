@@ -544,6 +544,65 @@ class TestLogin:
         assert "httponly" in access_cookie.lower()
         assert "samesite=strict" in access_cookie.lower()
 
+    # ¿Qué? Cabecera con la que la app móvil se identifica ante el backend.
+    # ¿Para qué? El navegador nunca la manda: sin ella el login responde solo con cookies.
+    CABECERA_MOVIL = {"X-Client": "mobile"}
+
+    def test_login_movil_devuelve_los_tokens_en_el_cuerpo(self, client: TestClient, test_user: object) -> None:
+        """La app no tiene cookies automáticas: necesita los tokens en el cuerpo para guardarlos ella."""
+        response = client.post(
+            self.URL,
+            json={"correo_electronico": TEST_USER_EMAIL, "password": TEST_USER_PASSWORD},
+            headers=self.CABECERA_MOVIL,
+        )
+        assert response.status_code == 200
+        cuerpo = response.json()
+        assert len(cuerpo["access_token"]) > 0
+        assert len(cuerpo["refresh_token"]) > 0
+        assert cuerpo["token_type"] == "bearer"
+
+    def test_login_sin_cabecera_no_devuelve_tokens_en_el_cuerpo(self, client: TestClient, test_user: object) -> None:
+        """La web sigue igual: si el cuerpo trajera los tokens, un script malicioso (XSS) podría leerlos."""
+        response = client.post(
+            self.URL,
+            json={"correo_electronico": TEST_USER_EMAIL, "password": TEST_USER_PASSWORD},
+        )
+        assert response.status_code == 200
+        assert response.json() == {"message": "Sesión iniciada correctamente"}
+
+    def test_login_con_otro_valor_de_cabecera_se_trata_como_web(self, client: TestClient, test_user: object) -> None:
+        response = client.post(
+            self.URL,
+            json={"correo_electronico": TEST_USER_EMAIL, "password": TEST_USER_PASSWORD},
+            headers={"X-Client": "web"},
+        )
+        assert "access_token" not in response.json()
+
+    def test_el_access_token_del_cuerpo_sirve_como_bearer(self, client: TestClient, test_user: object) -> None:
+        """Es lo que hará la app: guardar el token y mandarlo en Authorization en cada petición."""
+        login = client.post(
+            self.URL,
+            json={"correo_electronico": TEST_USER_EMAIL, "password": TEST_USER_PASSWORD},
+            headers=self.CABECERA_MOVIL,
+        )
+        # Se borran las cookies para probar solo la cabecera, como en un celular.
+        client.cookies.clear()
+        me = client.get(
+            "/api/v1/users/me",
+            headers={"Authorization": f"Bearer {login.json()['access_token']}"},
+        )
+        assert me.status_code == 200
+        assert me.json()["first_name"] == TEST_USER_NOMBRE
+
+    def test_login_movil_con_contrasena_incorrecta_sigue_dando_401(self, client: TestClient, test_user: object) -> None:
+        response = client.post(
+            self.URL,
+            json={"correo_electronico": TEST_USER_EMAIL, "password": "WrongPassword123"},
+            headers=self.CABECERA_MOVIL,
+        )
+        assert response.status_code == 401
+        assert "access_token" not in response.json()
+
     def test_refresh_token_solo_viaja_a_las_rutas_de_auth(self, client: TestClient, test_user: object) -> None:
         """Issue #403 (CN-063): el refresh_token (7 días) solo lo leen /auth/refresh y /auth/logout."""
         response = client.post(
@@ -755,6 +814,54 @@ class TestRefresh:
         assert response.status_code == 200
         assert len(response.cookies.get("access_token") or "") > 0
         assert len(response.cookies.get("refresh_token") or "") > 0
+
+    CABECERA_MOVIL = {"X-Client": "mobile"}
+
+    def test_refresh_movil_devuelve_tokens_nuevos_en_el_cuerpo(
+        self, client: TestClient, test_user: object
+    ) -> None:
+        """La app manda su refresh token en el cuerpo y recibe el par nuevo en el cuerpo."""
+        sesion = _iniciar_sesion(client)
+
+        response = client.post(
+            self.URL, json={"refresh_token": sesion["refresh_token"]}, headers=self.CABECERA_MOVIL
+        )
+
+        assert response.status_code == 200
+        cuerpo = response.json()
+        assert len(cuerpo["access_token"]) > 0
+        assert cuerpo["refresh_token"] != sesion["refresh_token"]
+
+    def test_refresh_movil_ignora_la_cookie(self, client: TestClient, test_user: object) -> None:
+        """Con la cabecera móvil solo cuenta el token del cuerpo.
+
+        ¿Qué? Un script malicioso en la web (XSS) no puede leer la cookie httpOnly, pero sí podría
+              llamar a refresh y dejar que el navegador la adjunte.
+        ¿Para qué? Si refresh leyera la cookie y devolviera los tokens en el cuerpo, ese script los
+                  leería y httpOnly no serviría de nada.
+        """
+        client.post(
+            "/api/v1/auth/login",
+            json={"correo_electronico": TEST_USER_EMAIL, "password": TEST_USER_PASSWORD},
+        )
+
+        response = client.post(self.URL, headers=self.CABECERA_MOVIL)
+
+        assert response.status_code == 401
+        assert "access_token" not in response.json()
+
+    def test_refresh_sin_cabecera_no_devuelve_tokens_en_el_cuerpo(
+        self, client: TestClient, test_user: object
+    ) -> None:
+        client.post(
+            "/api/v1/auth/login",
+            json={"correo_electronico": TEST_USER_EMAIL, "password": TEST_USER_PASSWORD},
+        )
+
+        response = client.post(self.URL)
+
+        assert response.status_code == 200
+        assert response.json() == {"message": "Sesión renovada correctamente"}
 
     def test_refresh_token_solo_sirve_una_vez(
         self, client: TestClient, test_user: object
