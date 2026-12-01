@@ -10,7 +10,7 @@ lo que podría causar errores silenciosos o difíciles de depurar en tiempo de e
 
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # ¿Qué? Palabras que aparecen en claves de ejemplo o de relleno, nunca en una
@@ -214,6 +214,24 @@ class Settings(BaseSettings):
     #           de cuentas de prueba). Ahora, si falta, el backend no arranca.
     #           be/.env.example y el CI ya la definen, así que en desarrollo nada cambia.
     ENVIRONMENT: Literal["development", "production"]
+
+    # ¿Qué? Interruptor del límite de peticiones por minuto (slowapi) de /login,
+    #       /register, /verify-email y los demás endpoints con @limiter.limit.
+    # ¿Para qué? Los E2E salen todos desde la misma IP y, con --repeat-each=5,
+    #            superan el límite de /register (5 por minuto) y reciben 429
+    #            sin que la app tenga ningún defecto. Quien levanta el backend
+    #            para los E2E lo apaga con RATE_LIMIT_ENABLED=false en su terminal.
+    # ¿Impacto? Por defecto sigue encendido (desarrollo y producción no cambian).
+    #           Apagarlo con ENVIRONMENT=production detiene el arranque: sin el
+    #           límite, el login quedaría abierto a fuerza bruta (OWASP A04).
+    RATE_LIMIT_ENABLED: bool = True
+
+    @model_validator(mode="after")
+    def rechazar_limite_apagado_en_produccion(self) -> "Settings":
+        """Impide arrancar en producción con el límite de peticiones apagado."""
+        if self.ENVIRONMENT == "production" and not self.RATE_LIMIT_ENABLED:
+            raise ValueError("RATE_LIMIT_ENABLED no puede ser false cuando ENVIRONMENT es production")
+        return self
 
     # ¿Qué? Configuración del modelo Pydantic Settings.
     # ¿Para qué? Indicar que las variables se cargan desde el archivo .env en la carpeta be/.

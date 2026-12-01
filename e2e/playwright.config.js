@@ -22,7 +22,18 @@ export default defineConfig({
   },
   reporter: [["list"], ["html", { open: "never" }]],
   retries: process.env.CI ? 1 : 0,
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // ¿Qué? Dos proyectos: "setup" corre los archivos *.setup.js (inicia sesión una vez y
+  //       busca el conjunto de prueba, guardando ambos en e2e/.auth/) y "chromium" corre
+  //       los tests de verdad, después de "setup".
+  // ¿Para qué? Que la sesión del Administrador de Conjunto y el conjunto para registrarse
+  //           se preparen UNA vez y los tests solo los lean (test.use({ storageState })).
+  // ¿Impacto? Cada "pnpm test" hace un login y una consulta extra antes de los demás tests.
+  //           Si "setup" falla (cuenta del seed inexistente, backend o BD apagados), no
+  //           corre ningún test.
+  projects: [
+    { name: "setup", testMatch: /\.setup\.js$/ },
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, dependencies: ["setup"] },
+  ],
   // ¿Qué? Playwright levanta el frontend solo; el backend y la BD se levantan
   //       antes a mano (ver "Método B" del README raíz).
   // ¿Para qué? Se lanza vite con node y no con "pnpm dev": con pnpm de por

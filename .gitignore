@@ -63,6 +63,10 @@ e2e/test-results/
 e2e/playwright-report/
 e2e/blob-report/
 
+# Sesiones ya iniciadas que guarda e2e/tests/auth.setup.js. Traen la cookie de
+# sesión de las cuentas de prueba: cada computador las crea solo y no se suben.
+e2e/.auth/
+
 # Cache de Vite
 fe/.vite/
 .vite/

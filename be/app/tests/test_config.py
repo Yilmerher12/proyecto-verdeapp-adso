@@ -60,6 +60,20 @@ def test_rechaza_un_algoritmo_distinto_de_hs256() -> None:
         _settings(ALGORITHM="none")
 
 
+def test_el_limite_de_peticiones_esta_encendido_por_defecto() -> None:
+    assert _settings().RATE_LIMIT_ENABLED is True
+
+
+def test_permite_apagar_el_limite_de_peticiones_en_desarrollo() -> None:
+    """Es lo que hacen los E2E con --repeat-each: salen todos desde la misma IP."""
+    assert _settings(RATE_LIMIT_ENABLED="false").RATE_LIMIT_ENABLED is False
+
+
+def test_rechaza_apagar_el_limite_de_peticiones_en_produccion() -> None:
+    with pytest.raises(ValidationError, match="RATE_LIMIT_ENABLED"):
+        _settings(ENVIRONMENT="production", RATE_LIMIT_ENABLED="false")
+
+
 def test_database_url_sin_driver_usa_psycopg2() -> None:
     """SQLAlchemy 2.1 usaría psycopg (v3) por defecto, que no está instalado."""
     assert _settings().DATABASE_URL == "postgresql+psycopg2://u:p@localhost/db"
