@@ -1076,7 +1076,7 @@ def change_password(
 
 (\*) Requieren un token especial (refresh, recuperación o verificación), pero no el access token estándar.
 
-Los tokens de sesión viajan en cookies `httpOnly` (`access_token`, `refresh_token`), nunca en el cuerpo de la respuesta.
+Los tokens de sesión viajan en cookies `httpOnly` (`access_token`, `refresh_token`), nunca en el cuerpo de la respuesta. Única excepción: la app móvil, que no tiene cookies automáticas. Si `login` o `refresh` reciben la cabecera `X-Client: mobile`, devuelven además `access_token`, `refresh_token` y `token_type` en el cuerpo. En ese modo, `refresh` solo acepta el token enviado en el cuerpo y ignora la cookie, para que un script malicioso (XSS) no pueda pedir los tokens con la cookie del navegador.
 
 ### 14.3 Otros routers del dominio (resumen)
 

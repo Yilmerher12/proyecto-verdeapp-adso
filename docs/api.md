@@ -32,7 +32,7 @@ Con `ENVIRONMENT=production` las tres responden 404 a propósito, para no entreg
 
 ## 2. Reglas comunes
 
-- **Sesión.** El token viaja en una cookie `httpOnly` que el navegador adjunta solo: `access_token` (15 minutos) y `refresh_token` (7 días, solo para `/api/v1/auth`). El backend también acepta el encabezado `Authorization: Bearer <token>`, útil para probar con Swagger.
+- **Sesión.** El token viaja en una cookie `httpOnly` que el navegador adjunta solo: `access_token` (15 minutos) y `refresh_token` (7 días, solo para `/api/v1/auth`). El backend también acepta el encabezado `Authorization: Bearer <token>`, útil para probar con Swagger y para la app móvil. La app, que no tiene cookies automáticas, pide los tokens en el cuerpo de `login` y `refresh` enviando el encabezado `X-Client: mobile`; el navegador nunca lo manda.
 - **Quién puede usarlo.** «Cualquier rol con sesión» quiere decir que la ruta no exige un rol concreto, pero el servicio devuelve solo lo que le corresponde a quien consulta (por ejemplo, los conjuntos de ese Residente). Cuando una ruta sí exige un rol, la columna lo dice.
 - **Errores.**
 
@@ -58,8 +58,8 @@ Con `ENVIRONMENT=production` las tres responden 404 a propósito, para no entreg
 | Método | Ruta | Quién puede usarlo | Qué hace |
 |---|---|---|---|
 | POST | `/api/v1/auth/register` | Público | Crea una cuenta de Residente o Reciclador y envía el correo de verificación. |
-| POST | `/api/v1/auth/login` | Público | Inicia sesión: valida el correo y la contraseña y entrega las cookies de sesión. |
-| POST | `/api/v1/auth/refresh` | Con el refresh token (cookie) | Renueva la sesión con el refresh token. Cada uno sirve una sola vez y la respuesta trae cookies nuevas. |
+| POST | `/api/v1/auth/login` | Público | Inicia sesión: valida el correo y la contraseña y entrega las cookies de sesión. Con `X-Client: mobile` devuelve además los tokens en el cuerpo. |
+| POST | `/api/v1/auth/refresh` | Con el refresh token (cookie) | Renueva la sesión con el refresh token. Cada uno sirve una sola vez y la respuesta trae cookies nuevas. Con `X-Client: mobile` solo acepta el token del cuerpo (ignora la cookie) y devuelve los tokens nuevos en el cuerpo. |
 | POST | `/api/v1/auth/logout` | Cualquier rol con sesión | Cierra la sesión: revoca el access token y el refresh token y borra las cookies. |
 | POST | `/api/v1/auth/change-password` | Cualquier rol con sesión | Cambia la contraseña e invalida los tokens anteriores de la cuenta. |
 | POST | `/api/v1/auth/forgot-password` | Público | Envía el enlace para recuperar la contraseña. Responde igual exista o no el correo. |

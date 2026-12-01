@@ -10,7 +10,7 @@
 | **Nombre** | Usabilidad y Adaptabilidad                             |
 | **Categoría** | UX / UI (Experiencia e Interfaz de Usuario)            |
 | **Prioridad** | Alta                                                   |
-| **Estado** | Implementado                                           |
+| **Estado** | Implementado (003.4 pendiente)                         |
 
 ---
 
@@ -27,6 +27,11 @@ El frontend debe ejecutarse sin errores de renderizado o funcionalidad en las ve
 
 ### RNF-003.3 — Accesibilidad Básica
 La interfaz (construida en React) debe utilizar un contraste de colores adecuado, tamaños de letra legibles en móviles y botones de acción con áreas táctiles suficientemente grandes para evitar toques accidentales.
+
+### RNF-003.4 — Aplicación móvil nativa
+El sistema debe poder usarse desde la web y también desde una aplicación móvil nativa (Android e iPhone), con la misma cuenta, el mismo backend y los mismos datos. La aplicación atiende primero a los roles **Residente** y **Reciclador**; los roles Administrador de Conjunto y Administrador del Sistema llegan después. Se construye con React Native sobre Expo, vive en la carpeta `mobile/` de este repositorio y no copia el backend.
+
+> **Estado de 003.4 (2026-12-01): Pendiente.** Es un requisito, no una funcionalidad ya disponible. Hecho hasta ahora: la carpeta `mobile/` (sin proyecto de Expo todavía) y la entrega de tokens en el cuerpo de `login` y `refresh` para la app (ver RNF-001.9). Falta el proyecto de la app, sus pantallas y las notificaciones push.
 
 > **Estado real (2026-08-28)**: **Implementado y verificado**, con auditoría propia documentada en `docs/gestion-proyecto/auditoria-rnf-003-*.md` (6 archivos, 2026-08-24/25): contraste corregido en dashboards y páginas restantes (003.3), responsive verificado en tablet sin problemas de overflow (003.1), y verificado en escritorio (1280px) + cross-browser (Chrome/Edge/Firefox) sin problemas (003.2). El propio cierre de esa auditoría dice textualmente: *"Con esto, RNF-003 queda completamente verificado (contraste + responsive + cross-browser)."* Solo queda un detalle cosmético menor sin confirmar en el footer de `AuthLayout`, no bloqueante.
 
