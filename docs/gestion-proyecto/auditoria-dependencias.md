@@ -267,6 +267,8 @@ Dependabot abría PR cada lunes (hasta 6 por semana, uno por ecosistema) y el eq
 
 ## Actualización — alerta de `picomatch` ignorada de forma temporal (2026-11-18)
 
+> **Resuelto el 30 de noviembre de 2026:** GitHub retiró (*withdrawn*) el aviso GHSA-fc5q-39xc-vjpf el 18 de noviembre, y la regla `auditConfig.ignoreGhsas` se quitó de `fe/pnpm-workspace.yaml` (PR #721). `pnpm audit` da 0 alertas en `fe/` y en `e2e/`. Lo que sigue es el registro de lo que se hizo entonces.
+
 El paso `pnpm audit` del CI quedó en rojo en todos los PR del frontend (se vio el 17 de noviembre) con 1 alerta alta: GHSA-fc5q-39xc-vjpf ("picomatch vulnerable to ReDoS through single-branch repeated extglobs"), en `picomatch` 4.0.7 o anterior. Llega como dependencia indirecta por `.>@tailwindcss/vite>vite>fdir>picomatch`; el proyecto no la usa directamente. La alerta se publicó el 19 de octubre y la base de GitHub no le da versión corregida (`first_patched_version` vacío): el registro de npm solo llega a la 4.0.7 (24 de agosto) y la 4.0.8 que sugiere `pnpm audit` no existe. Las pruebas de los PR no fallaban; fallaba solo este paso.
 
 - **Qué se hizo:** se agregó `auditConfig.ignoreGhsas` con ese identificador en `fe/pnpm-workspace.yaml`, con su comentario. No se tocó `package.json`, `pnpm-lock.yaml` ni `ci.yml`. La regla vale igual en local y en CI.

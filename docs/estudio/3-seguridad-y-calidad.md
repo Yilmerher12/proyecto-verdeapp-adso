@@ -174,7 +174,7 @@ Al pasarse, el backend responde `429`.
 
 **Tokens de un solo uso con hash.** Los enlaces que se mandan por correo (verificar la cuenta, recuperar la contraseña, aceptar una invitación) llevan un token. En la base de datos **no se guarda ese token, sino su hash** (sha256). Así, quien llegara a leer la base de datos no podría usar esos tokens para activar cuentas ajenas ni cambiar contraseñas.
 
-**Dependencias.** Todas las librerías tienen versión exacta, y en cada cambio se corre una **auditoría automática** (`pip-audit` para el backend y `pnpm audit` para el frontend) que revisa si alguna tiene una vulnerabilidad conocida y publicada. **Dependabot** propone actualizaciones cada semana. Hay una sola alerta ignorada de forma temporal (de la librería `picomatch`, que solo afecta herramientas de desarrollo), registrada y comentada en `fe/pnpm-workspace.yaml`.
+**Dependencias.** Todas las librerías tienen versión exacta, y en cada cambio se corre una **auditoría automática** (`pip-audit` para el backend y `pnpm audit` para el frontend) que revisa si alguna tiene una vulnerabilidad conocida y publicada. **Dependabot** propone actualizaciones cada semana. Hoy no hay ninguna alerta ignorada: la única que hubo (de la librería `picomatch`) fue retirada por GitHub el 18 de noviembre de 2026 y se quitó la regla que la ignoraba.
 
 **Datos personales.** El contacto del Administrador de Conjunto se pide por correo con dos documentos (certificado de representación legal y cédula) que se **eliminan al terminar la revisión**. La Política de Privacidad describe este tratamiento, y una investigación del equipo analizó la **Ley 1581 de 2012** (protección de datos personales en Colombia). El aviso «SHUT lleno» es anónimo para quien lo recibe: no muestra quién lo envió.
 
@@ -261,7 +261,7 @@ La **cobertura** es el **porcentaje de líneas de código que las pruebas ejecut
 | Capa | Umbral |
 |---|---|
 | Backend | 97 % de líneas (`fail_under` en `be/pyproject.toml`) |
-| Frontend | 89 % de líneas, 87 % de sentencias, 84 % de ramas y 83 % de funciones (`thresholds` en `fe/vite.config.ts`) |
+| Frontend | 89 % de líneas, 88 % de sentencias, 84 % de ramas y 83 % de funciones (`thresholds` en `fe/vite.config.ts`) |
 
 **La regla del equipo:** los umbrales **solo suben, nunca bajan**. Al cerrar cada semana del bootcamp de testing (sección 8), se mide la cobertura real y el umbral de la semana siguiente es ese valor redondeado hacia abajo.
 
@@ -271,9 +271,9 @@ Las cifras más recientes registradas:
 
 | Capa | Pruebas | Resultado | Cobertura | Fuente y fecha |
 |---|---|---|---|---|
-| Backend (`pytest`) | 1046 | Todas pasan | 97,54 % de líneas | `docs/matriz-rotacion.md`, 24 de nov de 2026 |
-| Frontend (`vitest`) | 1127 | Todas pasan | 89,42 % de líneas | `docs/pruebas/informe-pruebas-automatizadas.md`, 23 de nov de 2026 |
-| E2E (`playwright`) | 2 | Pasan | — | informe del 20 de nov de 2026 |
+| Backend (`pytest`) | 1086 | Todas pasan | 97,56 % de líneas | `docs/matriz-rotacion.md` (cierre de la semana 6), 30 de nov de 2026 |
+| Frontend (`vitest`) | 1181 | Todas pasan | 89,96 % de líneas | `docs/matriz-rotacion.md` (cierre de la semana 6), 30 de nov de 2026 |
+| E2E (`playwright`) | 7, en 4 archivos | Pasan | — | `e2e/tests/`, 30 de nov de 2026 |
 
 Además, `ruff`, `tsc` y `eslint` (verificación estática) terminan sin errores.
 
@@ -303,11 +303,13 @@ Cada uno de estos casos existe como una prueba automática en el repositorio:
 **Qué corre, en cada Pull Request hacia `develop`, `stg` o `main`:**
 
 - **Backend:** `ruff` (estilo y errores comunes), `pytest` (las pruebas, contra una base PostgreSQL temporal) y `pip-audit` (vulnerabilidades en las dependencias).
-- **Frontend:** `tsc` (comprobación de tipos), `eslint` (estilo), `vitest` (las pruebas), `pnpm build` (que compile para producción) y `pnpm audit` (vulnerabilidades), también sobre la carpeta `e2e/`.
+- **Frontend:** `tsc` (comprobación de tipos), `eslint` (estilo), `prettier` (formato), `vitest` (las pruebas), `pnpm build` (que compile para producción) y `pnpm audit` (vulnerabilidades), también sobre la carpeta `e2e/`.
 
 **Seguridad del propio CI:** el flujo usa el principio de **mínimo privilegio** (solo puede leer el código), no deja guardado el token de GitHub y usa versiones exactas de las herramientas.
 
-**Un límite honesto:** hoy solo la rama `stg` exige una revisión antes de aceptar cambios. En `main` y `develop`, que el CI esté en verde es un acuerdo del equipo, no algo que GitHub imponga (deuda DT-08, documento 5).
+**Protección de ramas:** desde el 30 de noviembre de 2026, GitHub bloquea la fusión en `develop`, `stg` y `main` mientras los dos jobs del CI (`Backend` y `Frontend`) estén corriendo o en rojo.
+
+**Un límite honesto:** solo la rama `stg` exige además la aprobación de otra persona. En `main` y `develop` no se exige, y el grupo debe decidir si se activa (documento 5).
 
 ## 6. Defectos: cómo se registran y se corrigen
 
@@ -370,6 +372,8 @@ Durante el trimestre seguimos el *Bootcamp Testing ADSO* del instructor (ficha 3
 | S2 (3 de noviembre) | 86,4 | 97,17 |
 | S3 (10 de noviembre) | 89,36 | 97,24 |
 | S4 (24 de noviembre) | 89,41 | 97,54 |
+| S5 (28 de noviembre) | 89,91 | 97,56 |
+| S6 (30 de noviembre) | 89,96 | 97,56 |
 
 El bootcamp **no reemplaza** el trabajo de la semana: corre en paralelo.
 
@@ -379,7 +383,7 @@ Además de las pruebas, el equipo hizo y dejó por escrito auditorías propias e
 
 ## 10. Límites honestos de la calidad
 
-- **Solo hay 2 pruebas E2E** y **no corren en el CI.** Un fallo que solo aparece al juntar frontend, backend y base de datos puede pasar sin detectarse. Los flujos críticos se cubren a nivel de API y de componentes (deuda DT-06).
+- **Hay pocas pruebas E2E (7)** y **no corren en el CI.** Un fallo que solo aparece al juntar frontend, backend y base de datos puede pasar sin detectarse. Los flujos críticos se cubren a nivel de API y de componentes (deuda DT-06).
 - **El frontend tiene menos cobertura que el backend** (89 % frente a 97 %): hay más lógica de pantalla sin probar (DT-07).
 - **No hay pruebas de carga:** no se conoce cuántos usuarios simultáneos aguanta el sistema.
 - **No hubo pruebas con usuarios reales.**
@@ -447,7 +451,7 @@ El mensaje de error al iniciar sesión es siempre el mismo, un registro con un c
 **¿Cómo sé que las pruebas realmente protegen el sistema?**
 Cada defecto que se corrige deja una prueba que lo habría detectado, y la integración continua las corre en cada cambio: un cambio que rompa algo no se integra.
 
-**¿Por qué solo hay 2 pruebas E2E?**
+**¿Por qué hay pocas pruebas E2E (7)?**
 Porque son lentas y frágiles, y los flujos críticos ya se cubren a nivel de API (contra una base real) y de componentes. Está registrado como deuda técnica y el bootcamp contempla agregar más.
 
 **¿Hicieron una prueba de penetración?**
