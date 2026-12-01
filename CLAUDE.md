@@ -53,6 +53,19 @@ pnpm codegen                           # grabar un flujo en el navegador y gener
 
 Bootcamp de testing del trimestre (repo del instructor: `ergrato-dev/bc-testing-adso`): cada semana tiene un reto que se resuelve en este repo, en una rama `test/semana-NN`. La matriz de capas por integrante y el historial de cobertura viven en `docs/matriz-rotacion.md`; el umbral de cobertura (`fail_under` en `be/pyproject.toml`, `thresholds` en `fe/vite.config.ts`) solo sube, nunca baja.
 
+### App móvil (`mobile/`) — Expo, gestor de paquetes `pnpm`, nunca `npm`/`yarn`
+
+```bash
+pnpm install        # instalar dependencias
+pnpm start          # servidor de desarrollo de Expo (QR para abrir la app en Expo Go, SDK 58)
+pnpm typecheck      # solo chequeo de tipos (tsc --noEmit)
+pnpm lint           # eslint con la configuración de Expo
+pnpm format         # prettier --write
+pnpm format:check   # prettier --check
+```
+
+Todavía no hay pruebas ni job de CI para `mobile/`: se agregan en tarjetas aparte.
+
 ### Entorno completo
 
 Ver `README.md` para el detalle completo (variables de entorno, Docker, credenciales de las 4 cuentas de prueba). Resumen:
@@ -91,7 +104,7 @@ docker compose up -d verde_db verde_mailpit   # solo BD + correo de prueba en Do
 - **Fechas**: formatear siempre con `lib/dateFormat.ts` (`formatearFechaCreacion` para instantes como `created_at`, `formatearFechaUTC` para fechas elegidas a mano como `fecha_expiracion`), nunca con `new Date(x).toLocaleDateString()` suelto.
 - **Tema visual**: token `accent-*` (nunca un color Tailwind concreto como `bg-green-600` en un componente reutilizable — el valor real se define una sola vez en `fe/src/index.css`), superficies del modo oscuro con los tokens `night-*` (nunca un hex a mano como `dark:bg-[#12231a]`; tabla en `docs/requisitos/restricciones.md`), sin degradados, sans-serif únicamente, modo oscuro obligatorio desde el primer commit, íconos solo de `lucide-react` (un ícono por concepto, tamaño solo con las clases `icon-sm`/`md`/`lg`/`xl`/`deco`; ver `docs/requisitos/restricciones.md`). Cualquier elemento clicable (`<button>`, `<select>`, `<label>` que envuelve un input oculto) necesita la clase `cursor-pointer` explícita — ningún navegador se la pone sola a esos elementos por defecto.
 
-### App móvil (`mobile/`) — en preparación
+### App móvil (`mobile/`) — proyecto de Expo creado, sin pantallas reales todavía
 
 La app para celulares vive en esta misma carpeta raíz, no en un repo aparte: así un cambio que toca backend y app va en un solo PR y comparten requisitos, plantillas, ramas y CI. Si algún día la app necesita su propio ritmo de publicación, se separa después.
 
@@ -99,9 +112,10 @@ La app para celulares vive en esta misma carpeta raíz, no en un repo aparte: as
 - **Alcance inicial:** solo Residente y Reciclador. Los otros dos roles llegan después.
 - **Tecnología (decidida, no se vuelve a discutir):** React Native con TypeScript sobre Expo, Expo Router, axios, `expo-secure-store` para los tokens, i18next con `expo-localization` (`es` por defecto y `en`), `expo-image-picker`, `expo-notifications`, Jest con `jest-expo` y Testing Library para React Native, ESLint, Prettier y TypeScript estricto. Versiones exactas, sin `^` ni `~`, fijadas por quien instale mirando la documentación vigente.
 - **Estilos:** `StyleSheet` con un archivo de tokens, nunca un color suelto. NativeWind queda como alternativa por evaluar.
-- **Aún sin decidir:** cómo instalar pnpm con Expo, NativeWind o `StyleSheet`, y las librerías de gráficas y de Markdown para móvil. No se agrega librería de estado ni de GPS mientras no haya un requisito.
+- **Cómo está montado el proyecto** (ver `docs/gestion-proyecto/investigacion-expo-con-pnpm.md`): Expo SDK 58, proyecto pnpm independiente igual que `fe/` y `e2e/` (su propio `package.json`, `pnpm-lock.yaml` y `node_modules`, sin workspace en la raíz) y `nodeLinker: hoisted` en `mobile/pnpm-workspace.yaml`, porque algunas librerías de React Native fallan con el modo aislado de pnpm.
+- **Aún sin decidir:** NativeWind o `StyleSheet`, y las librerías de gráficas y de Markdown para móvil. No se agrega librería de estado ni de GPS mientras no haya un requisito.
 - **Lo que el backend necesita para atender a la app** (cada punto es una tarjeta aparte, aditiva y sin cambiar lo que hoy hace la web): login y refresh que devuelvan los tokens en el cuerpo cuando el cliente lo pida (cabecera `X-Client: mobile`), `response_model` en todos los endpoints para generar los tipos con `openapi-typescript`, notificaciones push (tabla de dispositivos y envío desde `crear_notificacion`), URL pública para los archivos de `/uploads` y CORS con el dominio real.
-- Los comandos de `mobile/` se agregan a la sección "Comandos" cuando exista el proyecto de Expo.
+- Los comandos de `mobile/` están en la sección "Comandos".
 
 ### Convenciones que ya están decididas (no se renegocian por tarea)
 

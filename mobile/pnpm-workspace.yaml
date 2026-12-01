@@ -1,0 +1,7 @@
+# ¿Qué? Ajustes de pnpm solo para esta carpeta (mobile/). No es un workspace de varios proyectos.
+# ¿Para qué? "hoisted" deja todas las librerías en el primer nivel de node_modules: es lo que
+#           Expo escribe por defecto con pnpm, porque algunas librerías de React Native fallan
+#           con el modo aislado (documentación de Expo, ver docs/gestion-proyecto/investigacion-expo-con-pnpm.md).
+# ¿Impacto? Con este modo el código podría importar una librería que no declaró en package.json
+#           sin que pnpm avise; se revisa en el code review. Si todo funciona, se puede probar el modo aislado.
+nodeLinker: hoisted
