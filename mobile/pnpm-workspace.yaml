@@ -5,3 +5,14 @@
 # ¿Impacto? Con este modo el código podría importar una librería que no declaró en package.json
 #           sin que pnpm avise; se revisa en el code review. Si todo funciona, se puede probar el modo aislado.
 nodeLinker: hoisted
+
+# ¿Qué? Regla que obliga a usar una versión corregida de una librería indirecta.
+#       - minimatch (alertas moderada y alta, entre ellas GHSA-g3hv-75wg-m249): la trae Expo por
+#         dentro (@expo/fingerprint) con una versión vieja. Ninguna anterior a la 11.0.8 está corregida.
+# ¿Para qué? Dejar `pnpm audit` en 0 sin esperar a que Expo suba su dependencia. Es la misma
+#           regla (y la misma versión) que ya usa fe/pnpm-workspace.yaml.
+# ¿Impacto? Si Expo deja de funcionar con minimatch 11 (por ejemplo `expo export` o `pnpm lint`
+#           fallan), quitar esta regla y sacar `pnpm audit` del job mobile de ci.yml hasta que
+#           Expo suba la dependencia. Si Expo ya trae una versión corregida, esta regla se puede quitar.
+overrides:
+  minimatch@<11.0.8: 11.0.8

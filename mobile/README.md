@@ -4,7 +4,7 @@ Aplicación para celulares de VerdeApp, hecha con React Native y Expo (SDK 58). 
 
 ## Estado
 
-Proyecto de Expo creado, con una sola pantalla provisional. Faltan el esqueleto de la app (colores, idiomas, almacenamiento seguro del token y login), las pantallas reales, las pruebas con Jest y el job de CI. La decisión de cómo crearlo está en `docs/gestion-proyecto/investigacion-expo-con-pnpm.md`.
+Proyecto de Expo creado, con una sola pantalla provisional. Faltan el esqueleto de la app (colores, idiomas, almacenamiento seguro del token y login), las pantallas reales, y las pruebas con Jest. El CI ya revisa esta carpeta (job `Mobile (tsc + eslint + prettier)` en `.github/workflows/ci.yml`) y Dependabot propone sus actualizaciones. La decisión de cómo crearlo está en `docs/gestion-proyecto/investigacion-expo-con-pnpm.md`.
 
 ## Alcance inicial
 

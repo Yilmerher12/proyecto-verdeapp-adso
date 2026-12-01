@@ -307,7 +307,7 @@ Cada uno de estos casos existe como una prueba automática en el repositorio:
 
 **Seguridad del propio CI:** el flujo usa el principio de **mínimo privilegio** (solo puede leer el código), no deja guardado el token de GitHub y usa versiones exactas de las herramientas.
 
-**Protección de ramas:** desde el 30 de noviembre de 2026, GitHub bloquea la fusión en `develop`, `stg` y `main` mientras los dos jobs del CI (`Backend` y `Frontend`) estén corriendo o en rojo.
+**Protección de ramas:** desde el 30 de noviembre de 2026, GitHub bloquea la fusión en `develop`, `stg` y `main` mientras los dos jobs obligatorios del CI (`Backend` y `Frontend`) estén corriendo o en rojo. El job `Mobile` de la app móvil también corre, pero todavía no es obligatorio.
 
 **Un límite honesto:** solo la rama `stg` exige además la aprobación de otra persona. En `main` y `develop` no se exige, y el grupo debe decidir si se activa (documento 5).
 
