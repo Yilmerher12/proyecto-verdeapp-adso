@@ -113,6 +113,10 @@ app.add_middleware(
 # ¿Impacto? OWASP A04 (Insecure Design): ahora superar el límite responde
 #           siempre con 429 y un mensaje claro, en vez de un error genérico.
 app.state.limiter = limiter
+# ¿Qué? Aplica RATE_LIMIT_ENABLED (config.py) al limiter. Encendido por defecto.
+# ¿Para qué? Poder apagarlo al levantar el backend para los E2E.
+# ¿Impacto? config.py ya impide apagarlo con ENVIRONMENT=production.
+limiter.enabled = settings.RATE_LIMIT_ENABLED
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
