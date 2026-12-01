@@ -88,7 +88,7 @@ Otras piezas que cuidan el repositorio:
 Son cosas que el equipo reconoce que no están como la documentación las describe:
 
 - **No hay etiquetas de versión.** El README dice que `main` «se etiqueta para cada entrega (ej. `v1.0.0`)», pero hoy el repositorio no tiene ninguna (`git tag` y `gh release list` salen vacíos). Queda como pendiente para la primera entrega.
-- **Las aprobaciones son parciales.** Desde el 30 de noviembre de 2026 GitHub exige que los jobs `Backend (ruff + pytest)` y `Frontend (tsc + eslint + vitest)` pasen para fusionar en `develop`, `stg` y `main`. Solo `stg` exige además una revisión de otra persona; `main` y `develop` no, y está pendiente que el grupo decida si se activa.
+- **Las aprobaciones son parciales.** Desde el 30 de noviembre de 2026 GitHub exige que los jobs `Backend (ruff + pytest)` y `Frontend (tsc + eslint + vitest)` pasen para fusionar en `develop`, `stg` y `main` (el job `Mobile (tsc + eslint + prettier)` corre en cada PR pero todavía no es obligatorio). Solo `stg` exige además una revisión de otra persona; `main` y `develop` no, y está pendiente que el grupo decida si se activa.
 - **Pocas revisiones registradas.** Solo 7 de los 394 PR fusionados tienen una revisión registrada en GitHub. Las revisiones del bootcamp de testing se hicieron corriendo y rompiendo el código del compañero, pero no siempre quedaron como revisión en el PR.
 - **Ramas ya fusionadas sin borrar.** Quedan ramas remotas de trabajo cuyos PR ya se fusionaron, que se pueden limpiar.
 - **El trabajo no se reparte por igual.** Casi todos los commits y los PR son de una sola persona. Cuánto hizo cada integrante, y por qué, está en los [informes semanales](informes-scrum/README.md); el número de commits no mide el aporte.

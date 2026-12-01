@@ -64,7 +64,7 @@ pnpm format         # prettier --write
 pnpm format:check   # prettier --check
 ```
 
-Todavía no hay pruebas ni job de CI para `mobile/`: se agregan en tarjetas aparte.
+El CI tiene un job `Mobile (tsc + eslint + prettier)` que corre `typecheck`, `lint`, `format:check`, el empaquetado de Android (`expo export`) y `pnpm audit`. Todavía no hay pruebas (Jest) en `mobile/`: se agregan en la tarjeta del esqueleto. Mientras `Mobile (tsc + eslint + prettier)` no esté en los checks obligatorios de las ramas protegidas, un PR en rojo en `mobile/` no bloquea la fusión.
 
 ### Entorno completo
 

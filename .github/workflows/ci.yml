@@ -218,3 +218,66 @@ jobs:
         #           instalar nada: pnpm audit lee solo el lockfile.
         working-directory: e2e
         run: pnpm audit
+
+  mobile:
+    name: Mobile (tsc + eslint + prettier)
+    runs-on: ubuntu-24.04
+    # ¿Qué? Revisa la app móvil (mobile/), que es un proyecto pnpm aparte con su propio lockfile.
+    # ¿Para qué? Antes un PR que rompiera mobile/ no ponía nada en rojo: el CI solo miraba be/, fe/ y
+    #           la auditoría de e2e/. Es el mismo recorrido del job del frontend.
+    # ¿Impacto? Todavía no corre pruebas (mobile/ no tiene Jest). Para que este job bloquee de
+    #           verdad la fusión de un PR, hay que agregar "Mobile (tsc + eslint + prettier)" a los
+    #           checks obligatorios de develop, stg y main en Settings > Branches de GitHub.
+
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - name: Descargar el código del repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Activar pnpm (Corepack)
+        # ¿Qué? Misma versión exacta que fija "packageManager" en mobile/package.json.
+        run: corepack enable && corepack prepare pnpm@11.0.9 --activate
+
+      - name: Instalar Node.js
+        # actions/setup-node@v7.0.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: mobile/pnpm-lock.yaml
+
+      - name: Instalar dependencias exactas (pnpm-lock.yaml)
+        run: pnpm install --frozen-lockfile
+
+      - name: Revisar tipos (TypeScript)
+        run: pnpm typecheck
+
+      - name: Revisar estilo (eslint)
+        run: pnpm lint
+
+      - name: Revisar formato (prettier)
+        # ¿Qué? Falla si algún archivo de mobile/src no tiene el formato de mobile/.prettierrc
+        #       (copia del de fe/). Se arregla corriendo `pnpm format` en mobile/.
+        run: pnpm format:check
+
+      - name: Empaquetar la app para Android (expo export)
+        # ¿Qué? tsc y eslint revisan el código fuente, pero no arman el paquete que correría en
+        #       el teléfono. Es el equivalente a "vite build" del frontend.
+        # ¿Para qué? Hay errores que solo aparecen al empaquetar (un import roto, un asset faltante).
+        # ¿Impacto? Solo se genera el paquete de Android: el de iPhone se arma con el mismo código.
+        run: pnpm exec expo export --platform android
+        env:
+          EXPO_NO_TELEMETRY: "1"
+
+      - name: Auditar dependencias (pnpm audit)
+        # ¿Qué? Revisa TODAS las dependencias de mobile/, de producción y de desarrollo.
+        # ¿Para qué? Con Dependabot proponiendo actualizaciones cada mes, este paso es el que deja
+        #           en rojo un PR que traiga una versión con una alerta conocida.
+        # ¿Impacto? Si aparece una alerta en una dependencia indirecta que trae Expo, se corrige con
+        #           una regla "overrides" en mobile/pnpm-workspace.yaml, como en fe/.
+        run: pnpm audit

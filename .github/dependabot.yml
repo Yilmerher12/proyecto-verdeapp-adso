@@ -19,7 +19,7 @@
 #     (solo daily, weekly, monthly, etc. y cron). Antes revisaba cada lunes y
 #     era demasiado seguido para el equipo; con los días 1 y 15 son dos
 #     revisiones al mes, aunque no siempre caigan en lunes. Cambiar solo la
-#     línea cronjob (en los 6 bloques) si se quiere otra frecuencia.
+#     línea cronjob (en los 7 bloques) si se quiere otra frecuencia.
 #   - groups "*": UN solo PR por ecosistema en cada revisión, con todo junto,
 #     en vez de uno por paquete.
 #   - cooldown 7 días: no propone una versión hasta que lleve una semana
@@ -101,6 +101,42 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+
+  # --- App móvil: mobile/package.json + mobile/pnpm-lock.yaml ---
+  # ¿Qué? La app tiene su propia lista de dependencias, aparte de /fe y /e2e. Mismas reglas
+  #       que /fe, con una excepción: las librerías que Expo fija para cada SDK.
+  # ¿Para qué? Expo prueba juntas las versiones de react, react-native y de las librerías
+  #           react-native-* de cada SDK. Una subida "menor" de esas (ej. react-native 0.88 a 0.89)
+  #           puede romper la app aunque el CI pase.
+  # ¿Impacto? Esas librerías solo reciben parches. Subirlas de nivel se hace a mano al cambiar de
+  #           SDK, con `pnpm exec expo install` (ver mobile/README.md).
+  - package-ecosystem: "npm"
+    directory: "/mobile"
+    target-branch: "develop"
+    schedule:
+      interval: "cron"
+      cronjob: "0 9 1,15 * *"
+      timezone: "America/Bogota"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      mobile:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "react"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "react-dom"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "react-native"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "react-native-*"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-minor"]
 
   # --- Actions usadas en .github/workflows/ (fijadas por SHA) ---
   # ¿Qué? Dependabot actualiza el SHA y el comentario de versión que lo
