@@ -16,11 +16,16 @@ from app.schemas.notificacion import (
     ContadorNoLeidasResponse,
     EstadoRecicladorConjuntoResponse,
     EstadoShutResponse,
+    NotificacionEnviadaResponse,
     NotificacionEnviarBody,
+    NotificacionesEliminadasResponse,
+    NotificacionesMarcadasResponse,
     NoLeidasDeConjuntoResponse,
     NotificacionResponse,
     PaginaDeNotificacionesResponse,
 )
+# ¿Qué? OkResponse ({"ok": true}) ya existe para PUT /users/me; se reutiliza, no se copia.
+from app.schemas.user import OkResponse
 from app.services import notificaciones_service as service
 from app.utils.limiter import limiter
 
@@ -30,7 +35,7 @@ router = APIRouter(prefix="/api/v1/notificaciones", tags=["notificaciones"])
 MAX_LIMIT_AVISOS = 50
 
 
-@router.post("/enviar", status_code=status.HTTP_201_CREATED)
+@router.post("/enviar", response_model=NotificacionEnviadaResponse, status_code=status.HTTP_201_CREATED)
 # ¿Qué? Issue #398 (CN-055): máximo 10 avisos por minuto desde una misma IP.
 # ¿Para qué? Cada llamada crea una notificación más una fila por cada residente
 #           y administrador del conjunto; sin límite, un reciclador podía
@@ -85,7 +90,7 @@ def no_leidas_count(
     return {"count": service.contar_no_leidas(db, current_user)}
 
 
-@router.post("/{id_notificacion}/leer", status_code=status.HTTP_200_OK)
+@router.post("/{id_notificacion}/leer", response_model=OkResponse, status_code=status.HTTP_200_OK)
 def marcar_leida(
     id_notificacion: UUID,
     db: Session = Depends(get_db),
@@ -95,7 +100,7 @@ def marcar_leida(
     return {"ok": True}
 
 
-@router.post("/marcar-todas-leidas", status_code=status.HTTP_200_OK)
+@router.post("/marcar-todas-leidas", response_model=NotificacionesMarcadasResponse, status_code=status.HTTP_200_OK)
 def marcar_todas_leidas(
     # ¿Qué? Issue #436: si llega, solo se marcan las de ese conjunto.
     id_conjunto_residencial: Optional[UUID] = Query(default=None),
@@ -106,7 +111,7 @@ def marcar_todas_leidas(
     return {"ok": True, "marcadas": marcadas}
 
 
-@router.delete("/limpiar-leidas", status_code=status.HTTP_200_OK)
+@router.delete("/limpiar-leidas", response_model=NotificacionesEliminadasResponse, status_code=status.HTTP_200_OK)
 def limpiar_leidas(
     id_conjunto_residencial: Optional[UUID] = Query(default=None),
     db: Session = Depends(get_db),

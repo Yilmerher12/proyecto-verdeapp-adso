@@ -400,6 +400,59 @@ class TestNotificacionesPorConjunto:
         assert respuesta.status_code == 422
 
 
+class TestResponseModelNotificaciones:
+    """Los 4 endpoints de acción de /notificaciones que no declaraban su respuesta (response_model).
+
+    ¿Qué? Antes /openapi.json mostraba su respuesta como `{}`. Ahora la forma sale de
+          schemas/notificacion.py (y OkResponse, reutilizado de schemas/user.py).
+    ¿Para qué? response_model quita los campos que el esquema no incluya: estas pruebas fijan las
+              claves exactas para que ninguna desaparezca sin que nadie lo note.
+    """
+
+    def test_openapi_declara_la_respuesta_de_los_4_endpoints(self, client: TestClient):
+        spec = client.get("/openapi.json").json()
+        esperado = {
+            ("/api/v1/notificaciones/enviar", "post", "201"): "NotificacionEnviadaResponse",
+            ("/api/v1/notificaciones/{id_notificacion}/leer", "post", "200"): "OkResponse",
+            ("/api/v1/notificaciones/marcar-todas-leidas", "post", "200"): "NotificacionesMarcadasResponse",
+            ("/api/v1/notificaciones/limpiar-leidas", "delete", "200"): "NotificacionesEliminadasResponse",
+        }
+        for (ruta, metodo, codigo), esquema in esperado.items():
+            declarado = spec["paths"][ruta][metodo]["responses"][codigo]["content"]["application/json"]["schema"]
+            assert declarado == {"$ref": f"#/components/schemas/{esquema}"}, ruta
+
+    def test_enviar_responde_ok_y_destinatarios(self, client: TestClient, auth_headers):
+        respuesta = client.post("/api/v1/notificaciones/enviar", headers=auth_headers, json={"tipo": "SHUT_LLENO"})
+
+        assert respuesta.status_code == 201
+        cuerpo = respuesta.json()
+        assert set(cuerpo) == {"ok", "destinatarios"}
+        assert cuerpo["ok"] is True
+        assert isinstance(cuerpo["destinatarios"], int)
+
+    def test_leer_responde_solo_ok(
+        self, client: TestClient, db: Session, admin_conjunto_test, admin_conjunto_auth_headers, conjunto_verificado
+    ):
+        _avisar_al_admin(db, admin_conjunto_test, conjunto_verificado.id_conjunto_residencial, cantidad=1)
+        lista = client.get("/api/v1/notificaciones/mis-notificaciones", headers=admin_conjunto_auth_headers).json()
+
+        respuesta = client.post(f"/api/v1/notificaciones/{lista[0]['id']}/leer", headers=admin_conjunto_auth_headers)
+
+        assert respuesta.status_code == 200
+        assert respuesta.json() == {"ok": True}
+
+    def test_marcar_todas_y_limpiar_responden_con_su_contador(
+        self, client: TestClient, db: Session, admin_conjunto_test, admin_conjunto_auth_headers, conjunto_verificado
+    ):
+        _avisar_al_admin(db, admin_conjunto_test, conjunto_verificado.id_conjunto_residencial, cantidad=2)
+
+        marcadas = client.post("/api/v1/notificaciones/marcar-todas-leidas", headers=admin_conjunto_auth_headers)
+        eliminadas = client.delete("/api/v1/notificaciones/limpiar-leidas", headers=admin_conjunto_auth_headers)
+
+        assert marcadas.json() == {"ok": True, "marcadas": 2}
+        assert eliminadas.json() == {"ok": True, "eliminadas": 2}
+
+
 class TestEstadoShut:
     def test_sin_reportes_no_esta_lleno(self, client: TestClient, auth_headers):
         response = client.get("/api/v1/notificaciones/estado-shut", headers=auth_headers)
