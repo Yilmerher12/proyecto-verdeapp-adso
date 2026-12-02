@@ -97,6 +97,101 @@ class TestMotivoDeDesactivacion:
         assert test_user.motivo_desactivacion is None
 
 
+class TestResponseModelAdmin:
+    """Los 4 endpoints de /admin que no declaraban su respuesta (response_model).
+
+    ¿Qué? Antes /openapi.json mostraba su respuesta como `{}` y la web copiaba sus campos a mano
+          (AdminDashboard.tsx). Ahora la forma sale de schemas/admin.py.
+    ¿Para qué? response_model quita los campos que el esquema no incluya: estas pruebas fijan las
+              claves exactas de cada fila para que ningún campo desaparezca sin que nadie lo note.
+    ¿Impacto? Si cambian las columnas de la Vista, del Procedimiento o de la consulta de
+              administradores, hay que actualizar también el esquema y esta lista.
+    """
+
+    CLAVES_RESIDENTE = {
+        "Correo", "Nombre", "Apellido", "Teléfono", "Conjunto", "Bloque", "Apartamento",
+        "id_localidad", "Localidad", "Habilitado", "id_conjunto_residencial",
+        "Fecha_Desactivacion", "Motivo_Desactivacion",
+    }
+    CLAVES_RECICLADOR = {
+        "Correo", "Nombre_Completo", "Asociacion", "id_localidad", "Localidad", "Habilitado",
+        "Fecha_Desactivacion", "Motivo_Desactivacion",
+    }
+    CLAVES_ADMIN_CONJUNTO = {
+        "Correo", "Nombre", "Apellido", "Teléfono", "Habilitado", "Fecha_Desactivacion",
+        "Motivo_Desactivacion", "Conjuntos",
+    }
+
+    def test_openapi_declara_la_respuesta_de_los_4_endpoints(self, client: TestClient):
+        spec = client.get("/openapi.json").json()
+        esperado = {
+            ("/api/v1/admin/usuarios/{correo_electronico}/habilitado", "patch"): "HabilitadoCambiadoResponse",
+            ("/api/v1/admin/vista-residentes", "get"): "ListadoResidentesResponse",
+            ("/api/v1/admin/sp-recicladores", "get"): "ListadoRecicladoresResponse",
+            ("/api/v1/admin/administradores-conjunto", "get"): "ListadoAdministradoresConjuntoResponse",
+        }
+        for (ruta, metodo), esquema in esperado.items():
+            declarado = spec["paths"][ruta][metodo]["responses"]["200"]["content"]["application/json"]["schema"]
+            assert declarado == {"$ref": f"#/components/schemas/{esquema}"}, ruta
+
+    def test_listado_de_residentes_trae_las_claves_exactas_de_cada_fila(
+        self, client: TestClient, admin_sistema_auth_headers, test_user
+    ):
+        response = client.get("/api/v1/admin/vista-residentes", headers=admin_sistema_auth_headers)
+
+        assert response.status_code == 200
+        cuerpo = response.json()
+        assert set(cuerpo) == {"items", "total"}
+        assert cuerpo["total"] >= 1
+        assert all(set(fila) == self.CLAVES_RESIDENTE for fila in cuerpo["items"])
+
+    def test_listado_de_recicladores_trae_las_claves_exactas_de_cada_fila(
+        self, client: TestClient, admin_sistema_auth_headers, reciclador_test
+    ):
+        response = client.get("/api/v1/admin/sp-recicladores", headers=admin_sistema_auth_headers)
+
+        assert response.status_code == 200
+        cuerpo = response.json()
+        assert set(cuerpo) == {"items", "total"}
+        assert cuerpo["total"] >= 1
+        assert all(set(fila) == self.CLAVES_RECICLADOR for fila in cuerpo["items"])
+
+    def test_listado_de_administradores_de_conjunto_trae_las_claves_exactas_de_cada_fila(
+        self, client: TestClient, admin_sistema_auth_headers, admin_conjunto_test
+    ):
+        response = client.get("/api/v1/admin/administradores-conjunto", headers=admin_sistema_auth_headers)
+
+        assert response.status_code == 200
+        cuerpo = response.json()
+        assert set(cuerpo) == {"items", "total"}
+        assert cuerpo["total"] >= 1
+        assert all(set(fila) == self.CLAVES_ADMIN_CONJUNTO for fila in cuerpo["items"])
+
+    def test_cuenta_desactivada_muestra_su_fecha_y_motivo_en_el_listado_y_en_el_patch(
+        self, client: TestClient, admin_sistema_auth_headers, test_user, db
+    ):
+        """La fecha es un instante con zona horaria: el esquema la serializa como ISO 8601 y,
+        al leerla de vuelta, es el mismo instante que quedó guardado."""
+        patch = _desactivar(client, admin_sistema_auth_headers, test_user.correo_electronico, "Cuenta duplicada")
+        assert patch.status_code == 200
+        assert set(patch.json()) == {
+            "correo_electronico", "habilitado", "fecha_desactivacion", "motivo_desactivacion"
+        }
+        assert patch.json()["habilitado"] is False
+
+        db.refresh(test_user)
+        assert datetime.fromisoformat(patch.json()["fecha_desactivacion"]) == test_user.fecha_desactivacion
+
+        listado = client.get(
+            "/api/v1/admin/vista-residentes",
+            headers=admin_sistema_auth_headers,
+            params={"search": test_user.correo_electronico, "habilitado": False},
+        )
+        fila = next(f for f in listado.json()["items"] if f["Correo"] == test_user.correo_electronico)
+        assert fila["Motivo_Desactivacion"] == "Cuenta duplicada"
+        assert datetime.fromisoformat(fila["Fecha_Desactivacion"]) == test_user.fecha_desactivacion
+
+
 class TestFiltroHabilitado:
     """¿Por qué? El botón "Inactivos" del panel necesita que los 3 listados
     (vista SQL, procedimiento almacenado y administradores) filtren por
