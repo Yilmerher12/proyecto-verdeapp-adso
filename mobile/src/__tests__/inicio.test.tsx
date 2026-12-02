@@ -15,11 +15,17 @@ import { reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 // ¿Impacto? Se entra con una sesión ya guardada; el perfil sale del backend simulado.
 const TOKENS = { access_token: "acceso-1", refresh_token: "renovacion-1" };
 
-async function abrirInicio(roleId: number) {
+async function abrirInicio(roleId: number, fotoPerfilUrl: string | null = null) {
   await guardarTokens(TOKENS);
   simular(() => ({
     status: 200,
-    data: { id: "u1", role_id: roleId, first_name: "Ana", last_name: "Pérez" },
+    data: {
+      id: "u1",
+      role_id: roleId,
+      first_name: "Ana",
+      last_name: "Pérez",
+      foto_perfil_url: fotoPerfilUrl,
+    },
   }));
   await render(
     <SesionProvider>
@@ -45,6 +51,31 @@ describe("pantalla inicial", () => {
     expect(await screen.findByText("Hola, Ana")).toBeOnTheScreen();
     expect(screen.getByText("Residente")).toBeOnTheScreen();
     expect(screen.queryByText("Todavía no hay pantallas para tu rol en la app móvil.")).toBeNull();
+  });
+
+  it("muestra la foto de perfil con la dirección completa del backend", async () => {
+    await abrirInicio(2, "/uploads/perfiles/ffdad4e2-29bf-4bde-b79d-da0112f61964.jpg");
+
+    const foto = await screen.findByLabelText("Tu foto de perfil");
+
+    // expo-image entrega `source` como una lista de un elemento.
+    expect(foto.props.source).toEqual([
+      { uri: "http://localhost:8000/uploads/perfiles/ffdad4e2-29bf-4bde-b79d-da0112f61964.jpg" },
+    ]);
+  });
+
+  it("sin foto de perfil no muestra ninguna imagen", async () => {
+    await abrirInicio(2, null);
+    await screen.findByText("Hola, Ana");
+
+    expect(screen.queryByLabelText("Tu foto de perfil")).toBeNull();
+  });
+
+  it("si la ruta de la foto no es segura, no muestra ninguna imagen", async () => {
+    await abrirInicio(2, "@sitio-malo.com/foto.jpg");
+    await screen.findByText("Hola, Ana");
+
+    expect(screen.queryByLabelText("Tu foto de perfil")).toBeNull();
   });
 
   it("el botón Cerrar sesión borra la sesión guardada", async () => {

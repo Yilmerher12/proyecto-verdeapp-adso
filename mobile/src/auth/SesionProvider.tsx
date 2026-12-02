@@ -12,6 +12,8 @@ export type Perfil = {
   first_name: string;
   last_name: string;
   locale: string | null;
+  // ¿Qué? Ruta de la foto de perfil ("/uploads/perfiles/..."), o null si el usuario no tiene foto.
+  foto_perfil_url: string | null;
 };
 
 // ¿Qué? En qué punto está la sesión: "cargando" mientras se leen los tokens guardados al abrir la app.

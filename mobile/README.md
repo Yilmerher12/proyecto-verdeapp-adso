@@ -42,8 +42,35 @@ La app usa español (por defecto) e inglés, según el idioma del teléfono (`ex
 - **Tokens:** `src/auth/tokens.ts` los guarda en `expo-secure-store`. La sesión **solo funciona en Android e iPhone**: en la web ese almacén no existe y se muestra siempre el login.
 - **Cliente de peticiones:** `src/api/cliente.ts`. Manda `X-Client: mobile` siempre y `Authorization: Bearer <token de acceso>` cuando hay sesión. Si el backend responde 401, renueva la sesión una sola vez (aunque fallen varias peticiones juntas) y repite la petición; si no puede renovar, borra los tokens y vuelve al login.
 - **Estado de la sesión:** `src/auth/SesionProvider.tsx`, usado con `useSesion()`. La navegación (`src/app/_layout.tsx`) cambia sola entre login y pantalla inicial con `Stack.Protected`.
-- **Dirección del backend:** variable `EXPO_PUBLIC_API_URL` (por defecto `http://localhost:8000`). En un teléfono `localhost` es el propio teléfono: para probar contra el backend local hay que poner la IP del computador, por ejemplo en PowerShell `$env:EXPO_PUBLIC_API_URL = "http://192.168.20.22:8000"` antes de `pnpm start`. **Ojo:** por diseño el backend solo acepta conexiones del propio computador (`docker-compose.yml` publica el puerto como `127.0.0.1:8000`, y `uvicorn` escucha en `127.0.0.1` si no se le dice otra cosa), así que un teléfono no puede llegar a él con los comandos normales. Para probar en un teléfono real contra el backend local hay que abrirlo a la red a propósito, solo mientras se prueba: `uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000` (sin Docker) y dejar que el firewall de Windows lo permita (la Wi-Fi debería estar marcada como red privada). Con un backend desplegado en un servidor, la app solo necesita su URL en `EXPO_PUBLIC_API_URL`.
+- **Dirección del backend:** variable `EXPO_PUBLIC_API_URL` (por defecto `http://localhost:8000`). En un teléfono `localhost` es el propio teléfono: para probar contra el backend local hay que poner la IP del computador, por ejemplo en PowerShell `$env:EXPO_PUBLIC_API_URL = "http://192.168.20.22:8000"` antes de `pnpm start`. Sin barra al final. Con un backend desplegado en un servidor, la app solo necesita su URL en esta variable. Para probar contra el backend local en un teléfono real, ver "Probar en un teléfono real" más abajo.
 - **Pruebas:** `src/test-utils/adaptador-falso.ts` hace que el cliente responda lo que cada prueba necesita, sin backend.
+
+## Archivos subidos (fotos)
+
+Las fotos que suben los usuarios (perfil, puntos de acopio, lecciones, evidencias) las guarda el backend en `be/app/uploads/`, y la base de datos solo anota la ruta, por ejemplo `/uploads/adjuntos/0151aba1-....jpg`. Para mostrarlas hay que completarla con la dirección del backend:
+
+- **`urlDeArchivo(ruta)`** (`src/api/archivos.ts`) devuelve la dirección completa, o `null` si la ruta no es segura. Solo acepta una ruta que empiece por `/uploads/` (sin `..` ni `%2e`/`%2f`) o un enlace `https://`. Son las mismas reglas de `enlaceAdjuntoSeguro` (`fe/src/lib/enlaceSeguro.ts`) y de `validar_enlace_adjunto` (`be/app/utils/enlaces.py`). Toda pantalla que muestre un archivo subido debe pasar la ruta por esta función, y no armar la dirección a mano.
+- Los archivos de `/uploads/` se piden **sin sesión** (el backend no los protege con token), así que no hace falta mandar `Authorization` para mostrarlos.
+- Para mostrar una imagen se usa `Image` de `expo-image` con `source={{ uri: urlDeArchivo(ruta) }}`. Si la función devuelve `null`, la pantalla no pinta nada.
+
+## Probar en un teléfono real
+
+Por diseño el backend solo acepta conexiones del propio computador (`docker-compose.yml` publica el puerto como `127.0.0.1:8000`, y `uvicorn` escucha en `127.0.0.1` si no se le dice otra cosa), así que un teléfono no puede llegar a él con los comandos normales. Hay que abrirlo a la red a propósito, solo mientras se prueba. Con un backend desplegado en un servidor, nada de esto hace falta: basta su URL en `EXPO_PUBLIC_API_URL`.
+
+**Una sola vez por computador (Windows):**
+
+1. Marcar la Wi-Fi como **red privada** (Configuración → Red e Internet → Wi-Fi → tu red → Tipo de perfil de red). Es una etiqueta de Windows, no del router: Windows pone "pública" a toda red nueva, y en una pública el firewall bloquea casi todo lo que entra. Hacerlo solo en una red de confianza, como la de la casa.
+2. Dejar que el firewall permita **Node.js** (lo corre Expo, puerto `8081`) y **python.exe** (lo corre el backend, puerto `8000`) **en redes privadas**. Windows pregunta la primera vez que cada uno recibe una conexión; marcar solo "Redes privadas". Si el aviso no aparece, o quedó detrás de otras ventanas, crear la regla con una terminal de administrador: `New-NetFirewallRule -DisplayName "Node.js JavaScript Runtime (Privada)" -Direction Inbound -Program "C:\Program Files\nodejs\node.exe" -Action Allow -Profile Private`. Las reglas de Node.js que ya existían podían ser solo de redes públicas: con la red en privado dejan de aplicar, y el teléfono se queda cargando la app sin ningún error.
+
+**Cada vez que se prueba (el teléfono y el computador en la misma Wi-Fi, no con datos móviles):**
+
+1. Abrir el backend (en `be/`, sin Docker): `uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000`. `0.0.0.0` significa "acepta conexiones de cualquier dispositivo de la red".
+2. Comprobar desde el navegador del teléfono `http://<IP del computador>:8000/api/v1/health` (debe mostrar `"status":"ok"`) y `http://<IP del computador>:8081/status` (debe mostrar `packager-status:running`). La IP se ve con `ipconfig` (la de la Wi-Fi, por ejemplo `192.168.20.22`) y cambia si se cambia de red.
+3. En `mobile/`, poner la dirección y arrancar Expo con la caché limpia (Expo copia la variable dentro del paquete al armarlo, por eso `--clear`). En PowerShell: `$env:EXPO_PUBLIC_API_URL = "http://<IP del computador>:8000"` y `pnpm exec expo start --clear`; en Git Bash: `export EXPO_PUBLIC_API_URL=http://<IP del computador>:8000`.
+4. Cerrar Expo Go por completo y escanear el QR otra vez.
+5. **Al terminar, volver a arrancar el backend con el comando normal** (sin `--host 0.0.0.0`): solo mientras corre así queda abierto a la Wi-Fi. Las reglas de `python.exe` que permiten también la red pública deberían limitarse a privada, para que un `--host 0.0.0.0` en un sitio público no deje el backend abierto.
+
+Si la app dice "No se pudo conectar con el servidor", casi siempre es la dirección (`EXPO_PUBLIC_API_URL` sin definir, que usa `localhost`, es decir, el propio teléfono) o el backend sin `--host 0.0.0.0`. Las cuentas de prueba están en el `README.md` de la raíz. En la web (`http://localhost:8081`) solo se ve el login: el almacén seguro de los tokens no existe en el navegador.
 
 ## Reglas clave
 

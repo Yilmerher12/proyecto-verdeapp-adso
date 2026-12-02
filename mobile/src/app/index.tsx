@@ -1,12 +1,15 @@
+import { Image } from "expo-image";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { urlDeArchivo } from "@/api/archivos";
 import { useSesion } from "@/auth/SesionProvider";
 import { useTheme } from "@/hooks/use-theme";
 
-// ¿Qué? Pantalla inicial provisional: saluda al usuario, dice su rol y deja cerrar la sesión.
-// ¿Para qué? Comprobar que el login y el cierre de sesión funcionan antes de construir las pantallas
-//           reales de cada rol.
+// ¿Qué? Pantalla inicial provisional: saluda al usuario, muestra su foto de perfil (si tiene), dice su rol
+//       y deja cerrar la sesión.
+// ¿Para qué? Comprobar que el login, el cierre de sesión y la carga de archivos de /uploads funcionan
+//           antes de construir las pantallas reales de cada rol.
 // ¿Impacto? Se reemplaza por las pantallas de Residente y Reciclador. Los otros dos roles ven el aviso
 //           de que todavía no tienen pantallas. El botón cierra la sesión sin pedir confirmación (la web
 //           sí la pide); al cerrarla, la navegación (_layout.tsx) lleva sola al login.
@@ -23,9 +26,18 @@ export default function Index() {
   const theme = useTheme();
   const { t } = useTranslation();
   const { perfil, cerrarSesion } = useSesion();
+  // ¿Qué? Dirección completa de la foto, o null si no tiene foto o la ruta no es segura (ver urlDeArchivo).
+  const urlFoto = urlDeArchivo(perfil?.foto_perfil_url);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
+      {urlFoto && (
+        <Image
+          accessibilityLabel={t("inicio.fotoPerfil")}
+          source={{ uri: urlFoto }}
+          style={[styles.foto, { backgroundColor: theme.inset }]}
+        />
+      )}
       <Text style={[styles.titulo, { color: theme.text }]}>
         {t("inicio.bienvenida", { nombre: perfil?.first_name })}
       </Text>
@@ -52,6 +64,7 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 8,
   },
+  foto: { width: 96, height: 96, borderRadius: 48, marginBottom: 8 },
   titulo: { fontSize: 20, fontWeight: "600", textAlign: "center" },
   aviso: { marginTop: 8, textAlign: "center" },
   boton: {

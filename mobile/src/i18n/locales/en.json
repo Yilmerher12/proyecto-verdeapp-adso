@@ -50,7 +50,8 @@
   },
   "inicio": {
     "bienvenida": "Hi, {{nombre}}",
-    "sinPantallas": "There are no screens for your role in the mobile app yet."
+    "sinPantallas": "There are no screens for your role in the mobile app yet.",
+    "fotoPerfil": "Your profile picture"
   },
   "appShell": {
     "cerrarSesion": "Sign out"
