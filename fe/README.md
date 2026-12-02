@@ -602,22 +602,31 @@ export interface RegisterRequest {
   // …torre, apto, asociacion, numero_telefonico
 }
 
-export interface UserResponse {
-  id: string;          // UUID
-  email: string;
+// El perfil del usuario en sesión (lo que devuelve GET /users/me): NO se escribe a mano,
+// sale de be/openapi.json. Solo se reduce role_id a los 4 roles conocidos (RoleId).
+export type PerfilResponse = Omit<components["schemas"]["PerfilResponse"], "role_id"> & {
   role_id: RoleId;
-  is_active: boolean;
-  locale?: string;     // idioma preferido; AuthContext lo aplica al iniciar sesión
-  first_name: string;
-  last_name: string;
-  perfil?: { tipo: "administrador" | "residente" | "reciclador"; nombre_completo: string; /* … */ };
-}
+};
 ```
+
+### Tipos generados de la API – `types/esquemaApi.ts`
+
+Los tipos de **lo que responde el backend** no se escriben a mano: se generan de `be/openapi.json` (la descripción completa de la API, ver `be/README.md` sección 10.5) con `openapi-typescript`. El archivo `src/types/esquemaApi.ts` está en el repositorio, trae el aviso "auto-generated" y **no se edita**.
+
+```bash
+pnpm generate:api   # regenera src/types/esquemaApi.ts desde ../be/openapi.json
+pnpm typecheck      # tsc -b --noEmit: falla si el código ya no coincide con los tipos
+```
+
+Cómo se usan: `types/auth.ts` y los `lib/*Api.ts` toman el tipo del esquema (`components["schemas"]["ComunicadoResponse"]`). Cuando el backend declara un campo como texto libre pero solo guarda unos valores (por ejemplo `tipo` de un comunicado), el tipo reduce ese campo con `Omit<…> & { tipo: TipoComunicado }`, con un comentario que lo explica. Ese es el único retoque permitido.
+
+**Cuando cambie un endpoint o un schema del backend:** en `be/` correr `uv run python -m app.generar_openapi`, luego `pnpm generate:api` aquí (y en `mobile/`) y subir los archivos que cambien. El CI regenera los tipos y deja el PR en rojo si el archivo subido no coincide.
 
 ### Convenciones de nombrado
 
 - **Sufijo `Request`** — lo que el frontend envía. **Sufijo `Response`** — lo que el backend devuelve.
 - Los campos conservan el nombre del backend (`correo_electronico`, `role_id`): la respuesta HTTP se usa directo, sin transformarla.
+- Los tipos de las **respuestas** vienen de `types/esquemaApi.ts` (generado); los de lo que el frontend **envía** (`RegisterRequest`, `CrearComunicadoPayload`…) siguen escritos a mano, porque dependen de cómo arma cada formulario sus datos.
 - **Siempre `RoleId.X`**, nunca el número a mano (`role_id === 4`): si un día cambia un número, se cambia en un solo lugar.
 
 ---
@@ -663,7 +672,7 @@ export async function listarMisComunicados(limit: number, offset: number): Promi
 }
 ```
 
-> El genérico (`api.get<UserResponse>(...)`) le dice a TypeScript qué forma tiene `response.data`. Sin él, sería `any` y se perdería la verificación de tipos en todo el código que lo usa.
+> El genérico (`api.get<PerfilResponse>(...)`) le dice a TypeScript qué forma tiene `response.data`. Sin él, sería `any` y se perdería la verificación de tipos en todo el código que lo usa.
 
 ---
 
@@ -683,7 +692,7 @@ React Fast Refresh (la recarga en caliente de Vite) exige que un archivo que exp
 
 ### `AuthProvider` — qué guarda y qué hace
 
-- **Estado:** `user` (`UserResponse | null`) e `isLoading`. `isAuthenticated` es simplemente `!!user`: los tokens no pasan por aquí (sección 10).
+- **Estado:** `user` (`PerfilResponse | null`) e `isLoading`. `isAuthenticated` es simplemente `!!user`: los tokens no pasan por aquí (sección 10).
 - **`login`:** `POST /auth/login` (el backend deja las cookies) → marca la sesión como activa → `GET /me` → guarda el usuario y cambia el idioma al `locale` que tenga guardado.
 - **`register`:** solo `POST /auth/register`. **No** inicia sesión: la cuenta queda pendiente hasta que la persona abra el enlace de verificación que le llega al correo.
 - **`logout`:** borra la marca y el usuario. El botón "Cerrar sesión" de `AppShell` llama antes a `POST /auth/logout` para que el backend borre las cookies.
@@ -1153,14 +1162,18 @@ Se ejecuta antes de cada archivo de tests y prepara 4 cosas:
 ### Utilidades compartidas — `__tests__/helpers.tsx`
 
 ```typescript
-export const mockUser: UserResponse = {
+// Trae los 15 campos de PerfilResponse (GET /users/me): si el backend agrega o quita uno,
+// `pnpm typecheck` falla aquí.
+export const mockUser: PerfilResponse = {
   id: "00000000-0000-7000-8000-000000000001",
   email: "test@example.com",
   first_name: "Test",
   last_name: "User",
   role_id: 2,          // Residente por defecto
-  is_active: true,
   locale: "es",
+  numero_telefonico: "3001234567",
+  // …nombre_conjunto, torre, apto, asociacion, nombre_localidad, conjuntos_administrados,
+  //   mostrar_contacto_directorio y foto_perfil_url (en null salvo que la prueba los necesite)
 };
 
 // Envuelve el componente con MemoryRouter + AuthContext.Provider.
@@ -1242,6 +1255,8 @@ pnpm test               # Ejecuta todos los tests + cobertura (falla si baja del
 pnpm test:watch         # Modo interactivo — ideal durante desarrollo
 
 # ── Calidad de código ─────────────────────────────────────────────────────
+pnpm typecheck          # TypeScript sin compilar (tsc -b --noEmit)
+pnpm generate:api       # Regenera src/types/esquemaApi.ts desde ../be/openapi.json (tipos de la API)
 pnpm lint               # ESLint — detecta problemas
 pnpm format             # Prettier — formatea src/**/*.{ts,tsx,css,json}
 pnpm format:check       # Prettier — verifica sin cambiar (también corre en el CI: un PR sin formato queda en rojo)
@@ -1273,6 +1288,7 @@ pnpm dev
 pnpm test:watch
 
 # 7. Antes de hacer commit — lo mismo que revisa el CI, un comando a la vez
+# (si cambiaste el backend: antes corre pnpm generate:api, ver sección 9)
 pnpm exec tsc -b --noEmit
 pnpm lint
 pnpm test

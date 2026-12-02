@@ -28,6 +28,8 @@ Con el backend en modo desarrollo (`ENVIRONMENT=development`) hay tres direccion
 | `http://localhost:8000/redoc` | La misma documentación en otro formato |
 | `http://localhost:8000/openapi.json` | El esquema OpenAPI completo, en JSON |
 
+Ese mismo esquema está guardado en el repositorio como [`be/openapi.json`](../be/openapi.json), que se puede leer aunque el servidor esté apagado o en producción (ver la sección 5).
+
 Con `ENVIRONMENT=production` las tres responden 404 a propósito, para no entregar un mapa de la API a quien la ataque. Por eso existe este documento.
 
 ## 2. Reglas comunes
@@ -290,3 +292,15 @@ uv run python -c "from app.main import app; print(sum(len(m) for m in app.openap
 ```
 
 Si el número cambia, se agregó o se quitó un endpoint y hay que actualizar este documento y la tabla de routers del [README del backend](../be/README.md) (sección 14.3).
+
+## 5. Tipos de TypeScript generados
+
+La web y la app móvil no escriben a mano la forma de lo que responde el backend: la generan de [`be/openapi.json`](../be/openapi.json).
+
+| Quién | Archivo generado | Comando |
+|---|---|---|
+| Backend | `be/openapi.json` | `uv run python -m app.generar_openapi` (desde `be/`) |
+| Web | `fe/src/types/esquemaApi.ts` | `pnpm generate:api` (desde `fe/`) |
+| App móvil | `mobile/src/api/esquema-api.ts` | `pnpm generate:api` (desde `mobile/`) |
+
+Cuando se agrega o se cambia un endpoint o un schema, se corren los tres comandos en ese orden y se suben los archivos que cambien. El CI lo vigila: `pytest` falla si `be/openapi.json` está desactualizado, y los jobs de la web y de la app móvil fallan si sus tipos no coinciden con él. Todo endpoint que devuelve JSON declara su respuesta con `response_model`; una prueba (`TestContratoOpenapiCompleto`) recorre toda la API y falla si alguno no lo hace. Detalle en la sección 10 del [README del backend](../be/README.md).

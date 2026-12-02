@@ -18,6 +18,7 @@ Se corren desde esta carpeta (`mobile/`), con `pnpm`, nunca `npm` ni `yarn`:
 pnpm install        # instalar dependencias
 pnpm start          # servidor de desarrollo de Expo; muestra un QR para abrir la app en Expo Go
 pnpm typecheck      # revisa los tipos de TypeScript sin compilar
+pnpm generate:api   # regenera los tipos de la API (src/api/esquema-api.ts) desde ../be/openapi.json
 pnpm lint           # eslint con la configuración de Expo
 pnpm format         # prettier --write
 pnpm format:check   # prettier --check
@@ -44,6 +45,15 @@ La app usa español (por defecto) e inglés, según el idioma del teléfono (`ex
 - **Estado de la sesión:** `src/auth/SesionProvider.tsx`, usado con `useSesion()`. La navegación (`src/app/_layout.tsx`) cambia sola entre login y pantalla inicial con `Stack.Protected`.
 - **Dirección del backend:** variable `EXPO_PUBLIC_API_URL` (por defecto `http://localhost:8000`). En un teléfono `localhost` es el propio teléfono: para probar contra el backend local hay que poner la IP del computador, por ejemplo en PowerShell `$env:EXPO_PUBLIC_API_URL = "http://192.168.20.22:8000"` antes de `pnpm start`. Sin barra al final. Con un backend desplegado en un servidor, la app solo necesita su URL en esta variable. Para probar contra el backend local en un teléfono real, ver "Probar en un teléfono real" más abajo.
 - **Pruebas:** `src/test-utils/adaptador-falso.ts` hace que el cliente responda lo que cada prueba necesita, sin backend.
+
+## Tipos de la API (generados)
+
+Los tipos de **lo que responde el backend** no se escriben a mano: se generan de `be/openapi.json` (la descripción completa de la API, ver `be/README.md` sección 10.5) con `openapi-typescript`. El archivo `src/api/esquema-api.ts` está en el repositorio, trae el aviso "auto-generated" y **no se edita**.
+
+- Se usan así: `export type Perfil = components["schemas"]["PerfilResponse"]` (ver `src/auth/SesionProvider.tsx`) y `Tokens` en `src/auth/tokens.ts`. Las pruebas arman el perfil con `perfilDePrueba()` (`src/test-utils/perfil.ts`), que trae los 15 campos reales.
+- Si el backend cambia o quita un campo, `pnpm typecheck` falla en el código que lo usa, en vez de romper una pantalla en silencio.
+- **Cuando cambie un endpoint o un schema del backend:** en `be/` correr `uv run python -m app.generar_openapi`, luego `pnpm generate:api` aquí (y en `fe/`) y subir los archivos que cambien. El CI regenera los tipos y deja el PR en rojo si el archivo subido no coincide.
+- Los campos que el backend declara con valor por defecto aparecen como opcionales (`campo?: ...`) aunque la respuesta siempre los trae: se leen con `?.` o `?? valor`.
 
 ## Archivos subidos (fotos)
 
