@@ -6,6 +6,9 @@ node_modules/
 # Expo
 .expo/
 dist/
+
+# testing: informe de cobertura que genera `pnpm test --coverage`
+coverage/
 web-build/
 expo-env.d.ts
 

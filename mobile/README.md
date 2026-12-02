@@ -4,7 +4,7 @@ Aplicación para celulares de VerdeApp, hecha con React Native y Expo (SDK 58). 
 
 ## Estado
 
-Proyecto de Expo creado, con una sola pantalla provisional. Faltan el esqueleto de la app (colores, idiomas, almacenamiento seguro del token y login), las pantallas reales, y las pruebas con Jest. El CI ya revisa esta carpeta (job `Mobile (tsc + eslint + prettier)` en `.github/workflows/ci.yml`) y Dependabot propone sus actualizaciones. La decisión de cómo crearlo está en `docs/gestion-proyecto/investigacion-expo-con-pnpm.md`.
+Proyecto de Expo creado, con una sola pantalla provisional que ya usa el tema de colores (claro y oscuro, en `src/constants/theme.ts` y `src/hooks/use-theme.ts`) y con Jest configurado. Faltan el resto del esqueleto de la app (idiomas, almacenamiento seguro del token y login) y las pantallas reales. El CI ya revisa esta carpeta (job `Mobile (tsc + eslint + prettier)` en `.github/workflows/ci.yml`) y Dependabot propone sus actualizaciones. La decisión de cómo crearlo está en `docs/gestion-proyecto/investigacion-expo-con-pnpm.md`.
 
 ## Alcance inicial
 
@@ -21,6 +21,7 @@ pnpm typecheck      # revisa los tipos de TypeScript sin compilar
 pnpm lint           # eslint con la configuración de Expo
 pnpm format         # prettier --write
 pnpm format:check   # prettier --check
+pnpm test           # pruebas con Jest (jest-expo); las pruebas viven en src/__tests__/
 ```
 
 Para ver la app en un teléfono: instala **Expo Go** (Play Store o App Store), conecta el teléfono y el computador a la misma red Wi-Fi, corre `pnpm start` y escanea el QR. Expo Go debe soportar el SDK 58 (se ve en la propia app de Expo Go).
@@ -31,6 +32,7 @@ Para ver la app en un teléfono: instala **Expo Go** (Play Store o App Store), c
 - Los tokens de sesión se guardan en `expo-secure-store`, nunca en un almacenamiento común.
 - Es un proyecto pnpm independiente, igual que `fe/` y `e2e/`: tiene su propio `package.json`, `pnpm-lock.yaml` y `node_modules`. `pnpm-workspace.yaml` solo guarda ajustes de pnpm (`nodeLinker: hoisted`); no es un workspace de varios proyectos.
 - Las mismas reglas del resto del repo aplican aquí: código en inglés, comentarios en español, versiones exactas de dependencias (sin `^` ni `~`) y pruebas con cada funcionalidad.
+- `react-server-dom-webpack` está en `devDependencies` solo porque `jest-expo` lo pide. Se fijó en la 19.3.1 porque la 19.3.0 tiene una alerta crítica. `pnpm peers check` avisa que esa versión pide React 19.3.1 y el SDK 58 fija la 19.3.0: es solo un aviso, y se resuelve cuando Expo suba React.
 - Las versiones de las librerías de Expo las fija el SDK 58. Para agregar una librería de Expo se usa `pnpm exec expo install <paquete>`, y después se quita el `^` o `~` del `package.json`.
 
 El detalle de las decisiones tecnológicas está en la sección "App móvil" del `CLAUDE.md` de la raíz.
