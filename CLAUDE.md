@@ -62,9 +62,12 @@ pnpm typecheck      # solo chequeo de tipos (tsc --noEmit)
 pnpm lint           # eslint con la configuración de Expo
 pnpm format         # prettier --write
 pnpm format:check   # prettier --check
+pnpm test           # pruebas con Jest (jest-expo); `pnpm test --coverage` agrega el informe de cobertura
 ```
 
-El CI tiene un job `Mobile (tsc + eslint + prettier)` que corre `typecheck`, `lint`, `format:check`, el empaquetado de Android (`expo export`) y `pnpm audit`. Todavía no hay pruebas (Jest) en `mobile/`: se agregan en la tarjeta del esqueleto. Mientras `Mobile (tsc + eslint + prettier)` no esté en los checks obligatorios de las ramas protegidas, un PR en rojo en `mobile/` no bloquea la fusión.
+Las pruebas viven en `mobile/src/__tests__/`. El preset de Jest de React Native ya reemplaza `useColorScheme` por una función de prueba que siempre devuelve `"light"`: una prueba que necesite otro modo se lo fija con `jest.mocked(useColorScheme).mockReturnValue("dark")`. TypeScript 6 no carga solo los tipos de `@types/*`: por eso `mobile/tsconfig.json` declara `"types": ["jest"]`.
+
+El CI tiene un job `Mobile (tsc + eslint + prettier)` que corre `typecheck`, `lint`, `format:check`, las pruebas de Jest (`pnpm test`), el empaquetado de Android (`expo export`) y `pnpm audit`. El nombre del job no menciona Jest a propósito, para no cambiar el check que hay que marcar como obligatorio. Mientras `Mobile (tsc + eslint + prettier)` no esté en los checks obligatorios de las ramas protegidas, un PR en rojo en `mobile/` no bloquea la fusión.
 
 ### Entorno completo
 
@@ -134,8 +137,8 @@ Esta subsección explica la decisión desde cero, sin suponer que se conoce el t
 
 **Cómo queda en `mobile/`:**
 
-- Un solo archivo, `theme.ts`, guarda los colores en dos grupos, `light` y `dark`, con los mismos nombres. Cumple el papel de `fe/src/index.css`.
-- El hook `useTheme()` llama a `useColorScheme()` y devuelve el grupo que corresponde.
+- Un solo archivo, `mobile/src/constants/theme.ts`, guarda los colores en dos grupos, `light` y `dark`, con los mismos nombres. Cumple el papel de `fe/src/index.css`.
+- El hook `useTheme()` (`mobile/src/hooks/use-theme.ts`) llama a `useColorScheme()` y devuelve el grupo que corresponde.
 - Cada pantalla llama a `useTheme()` y pide los colores por nombre (`theme.card`). No hay `dark:` ni ningún `if` en la pantalla.
 - Lo que no cambia con el modo (márgenes, esquinas) va en el `StyleSheet.create` de esa misma pantalla. Los colores **no** van ahí: `StyleSheet.create` se calcula una sola vez al cargar el archivo y no se enteraría de un cambio de modo.
 - Los nombres de los tokens de diseño van por función (`background`, `card`, `text`), no por tono (`green-600`).

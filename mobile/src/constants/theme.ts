@@ -1,0 +1,44 @@
+// ¿Qué? Colores de la app (tokens de diseño) en dos grupos con los mismos nombres: modo claro y modo oscuro.
+// ¿Para qué? Es el único lugar con valores de color de la app, igual que fe/src/index.css en la web.
+//           Las pantallas los piden por nombre con useTheme() (theme.card) y nunca escriben un color suelto.
+// ¿Impacto? Cambiar un color es tocar una línea aquí. Si se agrega un nombre a `light`, TypeScript
+//           obliga a agregarlo también a `dark`. Los valores salen de fe/src/index.css (la escala
+//           green, las superficies night-* y edge) y de los grises de Tailwind 4, pasados de oklch a
+//           hexadecimal. Los colores de estado (error, éxito, aviso) se agregan con la primera
+//           pantalla que los necesite.
+
+// ¿Qué? Modo claro ("Páramo Fresco" en la web).
+const light = {
+  background: "#f4f8f7", // fondo de la pantalla (gray-50)
+  card: "#ffffff", // tarjetas
+  panel: "#ffffff", // modales y paneles que van encima de todo
+  field: "#ffffff", // fondo de los campos de formulario
+  inset: "#e9f0ef", // zonas hundidas: botón secundario, filas (gray-100)
+  border: "#dbe5e2", // bordes decorativos (gray-200)
+  borderControl: "#7f8f8a", // borde de campos y botones secundarios (edge, 3:1 contra el fondo)
+  text: "#101828", // texto principal (gray-900)
+  textMuted: "#6a7282", // texto secundario (gray-500)
+  accent: "#126749", // botón principal (accent-700)
+  onAccent: "#ffffff", // texto sobre el botón principal
+  link: "#126749", // enlaces (accent-700)
+};
+
+export type ThemeColors = Record<keyof typeof light, string>;
+
+// ¿Qué? Modo oscuro ("Bosque Andino" en la web).
+const dark: ThemeColors = {
+  background: "#050a08", // night-base
+  card: "#1a2b22", // night-card
+  panel: "#20352a", // night-panel
+  field: "#223a2d", // night-field
+  inset: "#131f19", // night-inset
+  border: "#3a5a47", // night-line
+  borderControl: "#5a8f72", // night-edge
+  text: "#e9f0ef", // gray-100
+  textMuted: "#99a1af", // gray-400
+  accent: "#86d6a6", // accent-300 (menta)
+  onAccent: "#0a2018", // accent-950
+  link: "#5fbf86", // accent-400
+};
+
+export const Colors = { light, dark };

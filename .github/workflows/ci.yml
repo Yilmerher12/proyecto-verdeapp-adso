@@ -225,8 +225,9 @@ jobs:
     # ¿Qué? Revisa la app móvil (mobile/), que es un proyecto pnpm aparte con su propio lockfile.
     # ¿Para qué? Antes un PR que rompiera mobile/ no ponía nada en rojo: el CI solo miraba be/, fe/ y
     #           la auditoría de e2e/. Es el mismo recorrido del job del frontend.
-    # ¿Impacto? Todavía no corre pruebas (mobile/ no tiene Jest). Para que este job bloquee de
-    #           verdad la fusión de un PR, hay que agregar "Mobile (tsc + eslint + prettier)" a los
+    # ¿Impacto? También corre las pruebas de Jest (pnpm test), aunque el nombre del job no lo diga: se
+    #           dejó igual para no cambiar el check que hay que marcar como obligatorio. Para que este job
+    #           bloquee de verdad la fusión de un PR, hay que agregar "Mobile (tsc + eslint + prettier)" a los
     #           checks obligatorios de develop, stg y main en Settings > Branches de GitHub.
 
     defaults:
@@ -264,6 +265,11 @@ jobs:
         # ¿Qué? Falla si algún archivo de mobile/src no tiene el formato de mobile/.prettierrc
         #       (copia del de fe/). Se arregla corriendo `pnpm format` en mobile/.
         run: pnpm format:check
+
+      - name: Correr pruebas (jest)
+        # ¿Qué? Corre las pruebas de mobile/src/__tests__ con jest-expo (el equivalente a vitest en fe/).
+        # ¿Para qué? Que un cambio que rompa un hook o un componente ponga el PR en rojo.
+        run: pnpm test
 
       - name: Empaquetar la app para Android (expo export)
         # ¿Qué? tsc y eslint revisan el código fuente, pero no arman el paquete que correría en
