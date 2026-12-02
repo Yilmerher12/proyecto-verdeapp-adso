@@ -1205,6 +1205,100 @@ class TestChangePassword:
         headers_nuevos = {"Authorization": f"Bearer {nuevo_access}"}
         assert client.get("/api/v1/users/me", headers=headers_nuevos).status_code == 200
 
+    # ¿Qué? Cabecera con la que la app móvil se identifica ante el backend.
+    # ¿Para qué? El navegador nunca la manda: sin ella change-password responde solo con cookies.
+    CABECERA_MOVIL = {"X-Client": "mobile"}
+
+    def test_change_password_movil_devuelve_los_tokens_nuevos_y_sirven(
+        self, client: TestClient, test_user: object
+    ) -> None:
+        """La app no lee cookies: con los tokens del cuerpo mantiene su sesión,
+        y los anteriores (de antes del cambio) dejan de servir."""
+        mi_sesion = _iniciar_sesion(client)
+
+        response = client.post(
+            self.URL,
+            json={"current_password": TEST_USER_PASSWORD, "new_password": "NewSecure456"},
+            headers={"Authorization": f"Bearer {mi_sesion['access_token']}", **self.CABECERA_MOVIL},
+        )
+
+        assert response.status_code == 200
+        cuerpo = response.json()
+        assert cuerpo["token_type"] == "bearer"
+        assert cuerpo["access_token"] != mi_sesion["access_token"]
+        assert cuerpo["refresh_token"] != mi_sesion["refresh_token"]
+        assert (
+            client.get(
+                "/api/v1/users/me", headers={"Authorization": f"Bearer {cuerpo['access_token']}"}
+            ).status_code
+            == 200
+        )
+        renovada = client.post(
+            "/api/v1/auth/refresh",
+            json={"refresh_token": cuerpo["refresh_token"]},
+            headers=self.CABECERA_MOVIL,
+        )
+        assert renovada.status_code == 200
+        assert (
+            client.get(
+                "/api/v1/users/me", headers={"Authorization": f"Bearer {mi_sesion['access_token']}"}
+            ).status_code
+            == 401
+        )
+
+    def test_change_password_movil_sigue_cerrando_las_demas_sesiones(
+        self, client: TestClient, test_user: object
+    ) -> None:
+        otra_sesion = _iniciar_sesion(client)
+        mi_sesion = _iniciar_sesion(client)
+
+        response = client.post(
+            self.URL,
+            json={"current_password": TEST_USER_PASSWORD, "new_password": "NewSecure456"},
+            headers={"Authorization": f"Bearer {mi_sesion['access_token']}", **self.CABECERA_MOVIL},
+        )
+
+        assert response.status_code == 200
+        headers_otra = {"Authorization": f"Bearer {otra_sesion['access_token']}"}
+        assert client.get("/api/v1/users/me", headers=headers_otra).status_code == 401
+
+    def test_change_password_sin_cabecera_no_devuelve_tokens_en_el_cuerpo(
+        self, client: TestClient, auth_headers: dict[str, str]
+    ) -> None:
+        """La web sigue igual: si el cuerpo trajera los tokens, un script malicioso (XSS) podría leerlos."""
+        response = client.post(
+            self.URL,
+            json={"current_password": TEST_USER_PASSWORD, "new_password": "NewSecure456"},
+            headers=auth_headers,
+        )
+
+        assert response.status_code == 200
+        assert response.json() == {"message": "Contraseña actualizada exitosamente"}
+
+    def test_change_password_con_otro_valor_de_cabecera_se_trata_como_web(
+        self, client: TestClient, auth_headers: dict[str, str]
+    ) -> None:
+        response = client.post(
+            self.URL,
+            json={"current_password": TEST_USER_PASSWORD, "new_password": "NewSecure456"},
+            headers={**auth_headers, "X-Client": "web"},
+        )
+
+        assert response.status_code == 200
+        assert "access_token" not in response.json()
+
+    def test_change_password_movil_con_contrasena_actual_incorrecta_no_entrega_tokens(
+        self, client: TestClient, auth_headers: dict[str, str]
+    ) -> None:
+        response = client.post(
+            self.URL,
+            json={"current_password": "WrongCurrent123", "new_password": "NewSecure456"},
+            headers={**auth_headers, **self.CABECERA_MOVIL},
+        )
+
+        assert response.status_code == 400
+        assert "access_token" not in response.text
+
 
 class TestForgotPassword:
     """Tests para el endpoint de solicitud de recuperación de contraseña."""
