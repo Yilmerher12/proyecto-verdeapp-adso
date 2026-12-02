@@ -226,7 +226,7 @@ def logout(
     log_logout(current_user.correo_electronico)
     return MessageResponse(message="Sesión cerrada correctamente")
 
-@router.post("/change-password", response_model=MessageResponse)
+@router.post("/change-password", response_model=MessageResponse | TokenResponse)
 # ¿Qué? Issue #310 (CN-013): sin límite, alguien con una sesión robada podía
 #       probar miles de "contraseñas actuales" por minuto hasta acertar y
 #       quedarse con la cuenta. "request" lo exige slowapi para saber la IP.
@@ -237,6 +237,7 @@ def change_password(
     password_data: ChangePasswordRequest,
     current_user: Usuario = Depends(get_current_user),
     db: Session = Depends(get_db),
+    x_client: str | None = Header(default=None),
 ):
     # ¿Qué? Antes esta función llamaba a bcrypt directamente, en vez de usar
     #       hash_password()/verify_password() de app/utils/security.py — el
@@ -261,9 +262,19 @@ def change_password(
     #           ver "contraseña actualizada".
     # ¿Impacto? Se cierran las demás sesiones (otro navegador, otro
     #           dispositivo); la de quien cambió la contraseña continúa.
-    _fijar_cookies_de_sesion(response, auth_service.emitir_tokens(current_user))
+    # ¿Qué? La app móvil (X-Client: mobile) no lee cookies: recibe los tokens
+    #       nuevos también en el cuerpo, igual que en login y refresh.
+    # ¿Para qué? Sin ellos la app se quedaría con los tokens anteriores, que
+    #           ya no sirven, y su siguiente petición la sacaría al login.
+    # ¿Impacto? Sigue exigiendo la contraseña actual, así que un script
+    #           malicioso (XSS) no puede aprovechar la cabecera: la web nunca
+    #           la manda y, sin esa contraseña, el endpoint responde 400.
+    tokens = auth_service.emitir_tokens(current_user)
+    _fijar_cookies_de_sesion(response, tokens)
 
     log_password_cambiada(current_user.correo_electronico)
+    if _es_cliente_movil(x_client):
+        return tokens
     return MessageResponse(message="Contraseña actualizada exitosamente")
 
 @router.post("/forgot-password", response_model=MessageResponse)
