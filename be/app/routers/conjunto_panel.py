@@ -337,7 +337,17 @@ def contar_historial_agenda(
     return {"total": total, "maximo": agenda_conjunto_service.MAX_FILAS_DESCARGA}
 
 
-@router.get("/mis-conjuntos/{id_conjunto_residencial}/agenda/historial/csv")
+# ¿Qué? Las dos descargas (CSV y PDF) devuelven un archivo, no JSON: no llevan response_model, pero
+#       sí declaran en `responses` qué tipo de archivo entregan. `response_class=Response` evita que
+#       FastAPI agregue además un "application/json" vacío por defecto.
+# ¿Para qué? Sin eso, /openapi.json las describe como JSON vacío y los tipos generados para la web y
+#           la app las tomarían como un objeto, cuando en realidad es texto o bytes.
+# ¿Impacto? Solo cambia la documentación (/docs y /openapi.json); la respuesta real no cambia.
+@router.get(
+    "/mis-conjuntos/{id_conjunto_residencial}/agenda/historial/csv",
+    response_class=Response,
+    responses={200: {"description": "Archivo CSV", "content": {"text/csv": {"schema": {"type": "string"}}}}},
+)
 def descargar_historial_agenda_csv(
     id_conjunto_residencial: UUID,
     request: Request,
@@ -358,7 +368,16 @@ def descargar_historial_agenda_csv(
     )
 
 
-@router.get("/mis-conjuntos/{id_conjunto_residencial}/agenda/historial/pdf")
+@router.get(
+    "/mis-conjuntos/{id_conjunto_residencial}/agenda/historial/pdf",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "Archivo PDF",
+            "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}},
+        }
+    },
+)
 def descargar_historial_agenda_pdf(
     id_conjunto_residencial: UUID,
     request: Request,

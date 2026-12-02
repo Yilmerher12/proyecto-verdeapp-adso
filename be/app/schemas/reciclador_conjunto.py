@@ -20,6 +20,14 @@ class InvitarRecicladorRequest(BaseModel):
     id_conjunto_residencial: UUID
 
 
+class InvitacionEnviadaResponse(BaseModel):
+    """Respuesta de POST /api/v1/reciclador-conjunto/invitar: la invitación recién creada."""
+
+    id: UUID
+    estado: str
+    message: str
+
+
 class InvitacionRecicladorResponse(BaseModel):
     """¿Qué? Una invitación tal como se muestra en la lista del Admin de Conjunto."""
     id: UUID
