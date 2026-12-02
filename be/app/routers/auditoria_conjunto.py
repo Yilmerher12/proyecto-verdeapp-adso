@@ -246,8 +246,18 @@ def auditorias_de_semana(
     return [_a_response(a) for a in auditorias]
 
 
+# ¿Qué? Descarga un archivo PDF, no JSON: no lleva response_model; declara su tipo de archivo en `responses`
+#       y `response_class=Response` evita el "application/json" vacío que FastAPI agrega por defecto.
+# ¿Para qué? Que los tipos generados para la web y la app no la tomen como un objeto (ver conjunto_panel.py).
 @router.get(
     "/desempeno/pdf",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "Archivo PDF",
+            "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}},
+        }
+    },
     summary="Admin de Conjunto descarga el desempeño semanal de su conjunto en PDF (gráfica, tabla por semana y temas)",
 )
 def desempeno_pdf(

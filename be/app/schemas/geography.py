@@ -21,3 +21,11 @@ class ConjuntoResponse(BaseModel):
     direccion: str
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class ConjuntoVerificadoResponse(BaseModel):
+    """Un conjunto verificado con el nombre de su localidad (GET /api/v1/geography/conjuntos/todos)."""
+
+    id_conjunto_residencial: UUID
+    nombre_conjunto: str
+    nombre_localidad: str

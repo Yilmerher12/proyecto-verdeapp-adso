@@ -19,6 +19,7 @@ from app.schemas.comunicado import (
     ComunicadoResponse,
     CrearComunicadoRequest,
     EditarComunicadoRequest,
+    PaginaDeComunicadosResponse,
     VigenciaComunicado,
 )
 from app.schemas.user import MessageResponse
@@ -54,7 +55,7 @@ def crear_comunicado(
     return comunicado
 
 
-@router.get("/mis-comunicados")
+@router.get("/mis-comunicados", response_model=PaginaDeComunicadosResponse)
 def listar_mis_comunicados(
     limit: int = Query(10, ge=1, le=MAX_LIMIT_COMUNICADOS),
     offset: int = Query(0, ge=0),
