@@ -4,7 +4,7 @@ Aplicación para celulares de VerdeApp, hecha con React Native y Expo (SDK 58). 
 
 ## Estado
 
-Proyecto de Expo creado, con una sola pantalla provisional que ya usa el tema de colores (claro y oscuro, en `src/constants/theme.ts` y `src/hooks/use-theme.ts`) y con Jest configurado. Faltan el resto del esqueleto de la app (idiomas, almacenamiento seguro del token y login) y las pantallas reales. El CI ya revisa esta carpeta (job `Mobile (tsc + eslint + prettier)` en `.github/workflows/ci.yml`) y Dependabot propone sus actualizaciones. La decisión de cómo crearlo está en `docs/gestion-proyecto/investigacion-expo-con-pnpm.md`.
+Proyecto de Expo creado, con una sola pantalla provisional que ya usa el tema de colores (claro y oscuro, en `src/constants/theme.ts` y `src/hooks/use-theme.ts`) con idiomas (español e inglés según el teléfono, en `src/i18n/`) y con Jest configurado. Faltan el resto del esqueleto de la app (almacenamiento seguro del token y login) y las pantallas reales. El CI ya revisa esta carpeta (job `Mobile (tsc + eslint + prettier)` en `.github/workflows/ci.yml`) y Dependabot propone sus actualizaciones. La decisión de cómo crearlo está en `docs/gestion-proyecto/investigacion-expo-con-pnpm.md`.
 
 ## Alcance inicial
 
@@ -25,6 +25,14 @@ pnpm test           # pruebas con Jest (jest-expo); las pruebas viven en src/__t
 ```
 
 Para ver la app en un teléfono: instala **Expo Go** (Play Store o App Store), conecta el teléfono y el computador a la misma red Wi-Fi, corre `pnpm start` y escanea el QR. Expo Go debe soportar el SDK 58 (se ve en la propia app de Expo Go).
+
+## Idiomas y textos
+
+La app usa español (por defecto) e inglés, según el idioma del teléfono (`expo-localization`). Si el teléfono está en otro idioma, se usa español. Es la misma lista y el mismo `i18next` que la web.
+
+- Los textos viven en `src/i18n/locales/es.json` y `en.json`, con **las mismas claves que `fe/src/locales/`** (por ejemplo `common.save`). Solo se copian los textos que la app usa; cada pantalla nueva agrega los suyos.
+- Ningún texto visible va escrito directo en una pantalla: se pide con `const { t } = useTranslation()` y `t("common.save")`. La única excepción es el nombre de la marca, "VerdeApp".
+- Para agregar un texto: se pone la clave en **los dos** archivos. Una prueba (`src/__tests__/i18n.test.ts`) falla si a un idioma le falta una clave que tiene el otro.
 
 ## Reglas clave
 

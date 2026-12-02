@@ -1,0 +1,39 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "processing": "Processing, please wait",
+    "loadError": "We couldn't load this information. Please try again later.",
+    "actionError": "The action couldn't be completed. Please try again.",
+    "tooManyRequests": "You made too many requests. Wait a moment and try again.",
+    "email": "Email address",
+    "emailPlaceholder": "email@example.com",
+    "password": "Password",
+    "passwordPlaceholder": "••••••••",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back",
+    "or": "or",
+    "close": "Close",
+    "viewMore": "Show more",
+    "viewLess": "Show less",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "edit": "Edit",
+    "phone": "Phone",
+    "saving": "Saving...",
+    "saveError": "Could not save. Please try again."
+  },
+  "language": {
+    "selector": "Language",
+    "es": "Español",
+    "en": "English"
+  },
+  "auth": {
+    "login": {
+      "title": "Log in to VerdeApp",
+      "subtitle": "Manage recycling and reports for your community."
+    }
+  }
+}

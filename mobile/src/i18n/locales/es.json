@@ -1,0 +1,39 @@
+{
+  "common": {
+    "loading": "Cargando...",
+    "processing": "Procesando, por favor espera",
+    "loadError": "No se pudo cargar la información. Intenta de nuevo más tarde.",
+    "actionError": "No se pudo completar la acción. Inténtalo de nuevo.",
+    "tooManyRequests": "Hiciste demasiadas peticiones. Espera un momento e intenta de nuevo.",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "correo@ejemplo.com",
+    "password": "Contraseña",
+    "passwordPlaceholder": "••••••••",
+    "firstName": "Nombres",
+    "lastName": "Apellidos",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "back": "Volver",
+    "or": "o",
+    "close": "Cerrar",
+    "viewMore": "Ver más",
+    "viewLess": "Ver menos",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "edit": "Editar",
+    "phone": "Teléfono",
+    "saving": "Guardando...",
+    "saveError": "No se pudo guardar. Intenta de nuevo."
+  },
+  "language": {
+    "selector": "Idioma",
+    "es": "Español",
+    "en": "English"
+  },
+  "auth": {
+    "login": {
+      "title": "Ingresa a VerdeApp",
+      "subtitle": "Gestiona el reciclaje y los reportes de tu comunidad."
+    }
+  }
+}
