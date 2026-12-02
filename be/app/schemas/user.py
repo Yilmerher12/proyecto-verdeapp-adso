@@ -342,6 +342,51 @@ class MessageResponse(BaseModel):
     message: str
 
 
+class PerfilResponse(BaseModel):
+    """Respuesta de GET /api/v1/users/me: el perfil de quien tiene la sesión abierta.
+
+    ¿Qué? Los 15 campos que user_service.obtener_perfil arma hoy, en el mismo orden.
+    ¿Para qué? Declarar la forma de la respuesta (response_model): así /openapi.json la
+              describe, y la web y la app pueden generar sus tipos en vez de copiarlos a mano.
+    ¿Impacto? No se parece a UserResponse (el de PATCH /users/me/locale): este NO trae is_active
+              y trae los datos de la unidad, la localidad y la asociación. Los campos que no
+              aplican a un rol (torre para un Reciclador, por ejemplo) llegan como null; los 15
+              llegan siempre, para los 4 roles. Lo vigila test_contrato_api_frontend.py.
+    """
+
+    id: UUID
+    # ¿Qué? str y no EmailStr: la respuesta no vuelve a validar el correo (ya se validó al
+    #       registrarse); EmailStr podría rechazar con 500 una cuenta antigua con un correo raro.
+    email: str
+    role_id: int
+    locale: Optional[str]
+    first_name: str
+    last_name: str
+    numero_telefonico: str
+    nombre_conjunto: Optional[str]
+    torre: Optional[str]
+    apto: Optional[str]
+    asociacion: Optional[str]
+    nombre_localidad: Optional[str]
+    conjuntos_administrados: Optional[list[str]]
+    mostrar_contacto_directorio: bool
+    foto_perfil_url: Optional[str]
+
+
+class OkResponse(BaseModel):
+    """Respuesta de las acciones que solo confirman que se hicieron: {"ok": true}."""
+
+    ok: bool
+
+
+class FotoPerfilResponse(BaseModel):
+    """Respuesta de POST /api/v1/users/me/foto-perfil: la ruta de la foto guardada."""
+
+    # ¿Qué? Ruta relativa ("/uploads/perfiles/<uuid>.jpg"), no la dirección completa: el cliente
+    #       la completa con la dirección del backend (en la app, urlDeArchivo()).
+    url: str
+
+
 class UpdateProfileBody(BaseModel):
     nombre: str
     apellidos: str

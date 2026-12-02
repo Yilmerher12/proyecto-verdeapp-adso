@@ -9,7 +9,14 @@ from sqlalchemy.orm import Session
 
 from app.dependencies import get_current_user, get_db
 from app.models.usuario import Usuario
-from app.schemas.user import UpdateLocaleRequest, UpdateProfileBody, UserResponse
+from app.schemas.user import (
+    FotoPerfilResponse,
+    OkResponse,
+    PerfilResponse,
+    UpdateLocaleRequest,
+    UpdateProfileBody,
+    UserResponse,
+)
 from app.services import user_service
 from app.services.auth_service import obtener_nombre_real, update_user_locale
 
@@ -19,7 +26,7 @@ router = APIRouter(
 )
 
 
-@router.get("/me", summary="Obtiene el perfil del usuario activo")
+@router.get("/me", response_model=PerfilResponse, summary="Obtiene el perfil del usuario activo")
 def read_users_me(current_user: Usuario = Depends(get_current_user), db: Session = Depends(get_db)):
     """
     Retorna la información del usuario en sesión, realizando los cruces relacionales
@@ -28,7 +35,11 @@ def read_users_me(current_user: Usuario = Depends(get_current_user), db: Session
     return user_service.obtener_perfil(db, current_user)
 
 
-@router.put("/me", summary="Actualizar nombre, apellidos, teléfono y asociación del usuario")
+@router.put(
+    "/me",
+    response_model=OkResponse,
+    summary="Actualizar nombre, apellidos, teléfono y asociación del usuario",
+)
 def update_profile(
     body: UpdateProfileBody,
     current_user: Usuario = Depends(get_current_user),
@@ -38,7 +49,12 @@ def update_profile(
     return {"ok": True}
 
 
-@router.post("/me/foto-perfil", status_code=status.HTTP_201_CREATED, summary="Subir o reemplazar la foto de perfil del usuario en sesión")
+@router.post(
+    "/me/foto-perfil",
+    response_model=FotoPerfilResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Subir o reemplazar la foto de perfil del usuario en sesión",
+)
 async def subir_foto_perfil(
     archivo: UploadFile,
     current_user: Usuario = Depends(get_current_user),

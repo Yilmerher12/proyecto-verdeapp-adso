@@ -167,6 +167,44 @@ class TestContratoPerfilPorRol:
         assert data["numero_telefonico"] == "No registrado"
 
 
+class TestContratoOpenapiUsers:
+    """/openapi.json describe la respuesta de los tres endpoints de /users (response_model).
+
+    ¿Qué? Antes GET /users/me, PUT /users/me y POST /users/me/foto-perfil aparecían con la
+          respuesta `{}` ("devuelvo algo, no sé qué") y la web y la app escribían a mano una copia
+          de sus campos. Ahora la forma sale de un esquema de schemas/user.py.
+    ¿Impacto? Si alguien quita el response_model, o cambia los campos del esquema sin tocar el
+              frontend, esta prueba falla.
+    """
+
+    @staticmethod
+    def _esquema_de(spec: dict, ruta: str, metodo: str, codigo: str) -> dict:
+        return spec["paths"][ruta][metodo]["responses"][codigo]["content"]["application/json"]["schema"]
+
+    def test_get_me_declara_el_esquema_con_las_15_claves_siempre_presentes(
+        self, client: TestClient
+    ) -> None:
+        spec = client.get("/openapi.json").json()
+
+        assert self._esquema_de(spec, URL_ME, "get", "200") == {
+            "$ref": "#/components/schemas/PerfilResponse"
+        }
+        esquema = spec["components"]["schemas"]["PerfilResponse"]
+        assert set(esquema["properties"]) == CLAVES_PERFIL
+        # ¿Qué? Las 15 son obligatorias: la respuesta siempre las trae (con null si no aplican).
+        assert set(esquema["required"]) == CLAVES_PERFIL
+
+    def test_put_me_y_foto_perfil_declaran_su_respuesta(self, client: TestClient) -> None:
+        spec = client.get("/openapi.json").json()
+
+        assert self._esquema_de(spec, URL_ME, "put", "200") == {
+            "$ref": "#/components/schemas/OkResponse"
+        }
+        assert self._esquema_de(spec, f"{URL_ME}/foto-perfil", "post", "201") == {
+            "$ref": "#/components/schemas/FotoPerfilResponse"
+        }
+
+
 class TestContratoErrores:
     """Formato de los errores que la interfaz lee y muestra."""
 
