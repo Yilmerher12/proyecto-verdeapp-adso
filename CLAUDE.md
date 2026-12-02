@@ -111,11 +111,78 @@ La app para celulares vive en esta misma carpeta raíz, no en un repo aparte: as
 - **Mismo backend y misma BD que la web.** Nunca se copia `be/`: dos copias contra la misma base generarían migraciones de Alembic distintas (`test_migraciones.py` fallaría) y habría que arreglar cada falla de seguridad dos veces.
 - **Alcance inicial:** solo Residente y Reciclador. Los otros dos roles llegan después.
 - **Tecnología (decidida, no se vuelve a discutir):** React Native con TypeScript sobre Expo, Expo Router, axios, `expo-secure-store` para los tokens, i18next con `expo-localization` (`es` por defecto y `en`), `expo-image-picker`, `expo-notifications`, Jest con `jest-expo` y Testing Library para React Native, ESLint, Prettier y TypeScript estricto. Versiones exactas, sin `^` ni `~`, fijadas por quien instale mirando la documentación vigente.
-- **Estilos:** `StyleSheet` con un archivo de tokens, nunca un color suelto. NativeWind queda como alternativa por evaluar.
+- **Estilos (decidido):** `StyleSheet` con un archivo de tokens de diseño (`theme.ts`) y un hook `useTheme()`; nunca un color suelto. NativeWind se descartó por ahora. El detalle está en la subsección "Estilos de la app móvil" de abajo y en `docs/gestion-proyecto/investigacion-estilos-nativewind-o-stylesheet.md`.
 - **Cómo está montado el proyecto** (ver `docs/gestion-proyecto/investigacion-expo-con-pnpm.md`): Expo SDK 58, proyecto pnpm independiente igual que `fe/` y `e2e/` (su propio `package.json`, `pnpm-lock.yaml` y `node_modules`, sin workspace en la raíz) y `nodeLinker: hoisted` en `mobile/pnpm-workspace.yaml`, porque algunas librerías de React Native fallan con el modo aislado de pnpm.
-- **Aún sin decidir:** NativeWind o `StyleSheet`, y las librerías de gráficas y de Markdown para móvil. No se agrega librería de estado ni de GPS mientras no haya un requisito.
+- **Aún sin decidir:** las librerías de gráficas y de Markdown para móvil. No se agrega librería de estado ni de GPS mientras no haya un requisito.
 - **Lo que el backend necesita para atender a la app** (cada punto es una tarjeta aparte, aditiva y sin cambiar lo que hoy hace la web): login y refresh que devuelvan los tokens en el cuerpo cuando el cliente lo pida (cabecera `X-Client: mobile`), `response_model` en todos los endpoints para generar los tipos con `openapi-typescript`, notificaciones push (tabla de dispositivos y envío desde `crear_notificacion`), URL pública para los archivos de `/uploads` y CORS con el dominio real.
 - Los comandos de `mobile/` están en la sección "Comandos".
+
+#### Estilos de la app móvil
+
+Esta subsección explica la decisión desde cero, sin suponer que se conoce el tema.
+
+**Palabras que se usan:**
+
+- **HTML, CSS y JavaScript.** Un navegador entiende los tres: HTML dice qué elementos hay, CSS dice cómo se ven y JavaScript dice qué hacen. La web (`fe/`) usa los tres.
+- **`className`.** En React (web), el atributo que le pone a un elemento una o varias etiquetas con nombre (`className="bg-white p-4"`) para que el CSS les dé estilo.
+- **Tailwind.** Librería de la web (`fe/`) que ya trae esas etiquetas creadas (`p-4` = margen interno de 16 píxeles). Genera el CSS sola a partir de las que se usan.
+- **Token de diseño.** Un nombre para un valor de estilo: `night-card` = `#1a2b22` en `fe/src/index.css`. **No es el token de sesión** (el JWT que el backend entrega al hacer login y la app guarda en `expo-secure-store`): solo comparten la palabra. En los documentos se escribe siempre con el apellido, "de diseño" o "de sesión".
+- **React Native.** Lo que se usa en `mobile/`. No corre dentro de un navegador, así que **no hay HTML ni CSS ni `className`**. En vez de `<div>` y `<p>` hay `<View>` (un recuadro) y `<Text>` (un texto), que el sistema operativo (Android o iOS) dibuja con sus propios elementos.
+- **`StyleSheet`.** Herramienta que ya viene con React Native (`import { StyleSheet } from 'react-native'`). Los estilos son objetos de JavaScript, listas de pares `nombre: valor` (`{ backgroundColor: 'green', padding: 16 }`), y se entregan al componente con `style`, no con `className`. No trae colores ni nombres de marca: esos los escribimos nosotros.
+- **Hook.** Función de React que se llama dentro de un componente y cuyo nombre empieza con `use`. `useColorScheme` (viene con React Native) le pregunta al teléfono si está en modo claro (`'light'`) u oscuro (`'dark'`) y avisa a React si el usuario lo cambia con la app abierta.
+- **NativeWind.** Librería que traduce las clases al estilo Tailwind a esos objetos para poder escribir `className` en el celular. Se descartó por ahora: su versión 5 (la que usa Tailwind 4, como `fe/`) es candidata a lanzamiento, no apta para producción según su documentación, y solo declara pruebas con Expo 57 (usamos el 58).
+
+**Cómo queda en `mobile/`:**
+
+- Un solo archivo, `theme.ts`, guarda los colores en dos grupos, `light` y `dark`, con los mismos nombres. Cumple el papel de `fe/src/index.css`.
+- El hook `useTheme()` llama a `useColorScheme()` y devuelve el grupo que corresponde.
+- Cada pantalla llama a `useTheme()` y pide los colores por nombre (`theme.card`). No hay `dark:` ni ningún `if` en la pantalla.
+- Lo que no cambia con el modo (márgenes, esquinas) va en el `StyleSheet.create` de esa misma pantalla. Los colores **no** van ahí: `StyleSheet.create` se calcula una sola vez al cargar el archivo y no se enteraría de un cambio de modo.
+- Los nombres de los tokens de diseño van por función (`background`, `card`, `text`), no por tono (`green-600`).
+
+Los colores de este ejemplo son inventados, salvo `#1a2b22`, que es el `night-card` real de `fe/`:
+
+```ts
+// theme.ts
+export const Colors = {
+  light: { background: '#ffffff', card: '#f3f4f6', text: '#111827' },
+  dark: { background: '#0f1a14', card: '#1a2b22', text: '#f9fafb' },
+};
+```
+
+```ts
+// use-theme.ts
+import { useColorScheme } from 'react-native';
+import { Colors } from './theme';
+
+export function useTheme() {
+  const scheme = useColorScheme(); // 'light', 'dark' o null
+  return Colors[scheme === 'dark' ? 'dark' : 'light'];
+}
+```
+
+```tsx
+// Card.tsx
+import { StyleSheet, Text, View } from 'react-native';
+import { useTheme } from './use-theme';
+
+export function Card() {
+  const theme = useTheme();
+  return (
+    <View style={[styles.card, { backgroundColor: theme.card }]}>
+      <Text style={{ color: theme.text }}>Hola</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { padding: 16, borderRadius: 12 },
+});
+```
+
+En `style={[styles.card, { backgroundColor: theme.card }]}` los corchetes combinan dos estilos en uno: lo fijo (`styles.card`) más el color que depende del modo. El proyecto de Expo trae `reactCompiler` activado en `mobile/app.json`: por eso los colores deben llegar siempre por `useTheme()` y nunca leerse de un objeto suelto, o la pantalla no se volvería a dibujar al cambiar el modo.
+
+**Cuándo volver a mirar NativeWind:** cuando su versión 5 sea estable y su documentación declare soporte del SDK de Expo que usemos. Cambiar después implica reescribir los estilos de las pantallas ya hechas.
 
 ### Convenciones que ya están decididas (no se renegocian por tarea)
 
