@@ -33,7 +33,26 @@
   "auth": {
     "login": {
       "title": "Ingresa a VerdeApp",
-      "subtitle": "Gestiona el reciclaje y los reportes de tu comunidad."
+      "subtitle": "Gestiona el reciclaje y los reportes de tu comunidad.",
+      "submit": "Iniciar Sesión",
+      "errorDefault": "Credenciales incorrectas. Verifica tu correo y contraseña.",
+      "sessionExpired": "Tu sesión expiró. Vuelve a iniciar sesión."
     }
+  },
+  "serverError": {
+    "message": "No se pudo conectar con el servidor. Verifica tu conexión — reintentaremos automáticamente."
+  },
+  "roles": {
+    "adminSistema": "Administrador",
+    "residente": "Residente",
+    "reciclador": "Reciclador",
+    "adminConjunto": "Admin. de Conjunto"
+  },
+  "inicio": {
+    "bienvenida": "Hola, {{nombre}}",
+    "sinPantallas": "Todavía no hay pantallas para tu rol en la app móvil."
+  },
+  "appShell": {
+    "cerrarSesion": "Cerrar sesión"
   }
 }

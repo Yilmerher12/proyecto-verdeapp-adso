@@ -1,21 +1,45 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { useSesion } from "@/auth/SesionProvider";
 import { useTheme } from "@/hooks/use-theme";
 
-// ¿Qué? Pantalla inicial provisional del proyecto.
-// ¿Para qué? Comprobar que la app abre en el teléfono antes de construir las pantallas reales.
-// ¿Impacto? Se reemplaza por la pantalla de login en la tarjeta del esqueleto de la app.
-//           Ya usa el tema (los colores cambian solos con el modo del teléfono) y las traducciones
-//           (el subtítulo cambia solo con el idioma del teléfono).
+// ¿Qué? Pantalla inicial provisional: saluda al usuario, dice su rol y deja cerrar la sesión.
+// ¿Para qué? Comprobar que el login y el cierre de sesión funcionan antes de construir las pantallas
+//           reales de cada rol.
+// ¿Impacto? Se reemplaza por las pantallas de Residente y Reciclador. Los otros dos roles ven el aviso
+//           de que todavía no tienen pantallas. El botón cierra la sesión sin pedir confirmación (la web
+//           sí la pide); al cerrarla, la navegación (_layout.tsx) lleva sola al login.
+const TEXTO_DEL_ROL: Record<number, string> = {
+  1: "roles.adminSistema",
+  2: "roles.residente",
+  3: "roles.reciclador",
+  4: "roles.adminConjunto",
+};
+
+const ROLES_CON_PANTALLAS = [2, 3];
+
 export default function Index() {
   const theme = useTheme();
   const { t } = useTranslation();
+  const { perfil, cerrarSesion } = useSesion();
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <Text style={{ color: theme.text }}>VerdeApp</Text>
-      <Text style={[styles.subtitle, { color: theme.textMuted }]}>{t("auth.login.subtitle")}</Text>
+      <Text style={[styles.titulo, { color: theme.text }]}>
+        {t("inicio.bienvenida", { nombre: perfil?.first_name })}
+      </Text>
+      {perfil && <Text style={{ color: theme.textMuted }}>{t(TEXTO_DEL_ROL[perfil.role_id])}</Text>}
+      {perfil && !ROLES_CON_PANTALLAS.includes(perfil.role_id) && (
+        <Text style={[styles.aviso, { color: theme.textMuted }]}>{t("inicio.sinPantallas")}</Text>
+      )}
+      <Pressable
+        accessibilityRole="button"
+        onPress={cerrarSesion}
+        style={[styles.boton, { backgroundColor: theme.inset, borderColor: theme.borderControl }]}
+      >
+        <Text style={[styles.textoBoton, { color: theme.text }]}>{t("appShell.cerrarSesion")}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -26,9 +50,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
+    gap: 8,
   },
-  subtitle: {
-    marginTop: 8,
-    textAlign: "center",
+  titulo: { fontSize: 20, fontWeight: "600", textAlign: "center" },
+  aviso: { marginTop: 8, textAlign: "center" },
+  boton: {
+    marginTop: 24,
+    minHeight: 48,
+    minWidth: 160,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 16,
   },
+  textoBoton: { fontSize: 16, fontWeight: "600" },
 });
