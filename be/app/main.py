@@ -11,6 +11,7 @@ from slowapi.errors import RateLimitExceeded
 from app.config import settings
 from app.utils.limiter import limiter
 from app.utils.audit_log import ip_de_origen
+from app.schemas.health import HealthResponse
 from app.routers import auth, users, geography, admin
 from app.routers import admin_conjunto
 from app.routers import conjunto_panel
@@ -213,6 +214,6 @@ _CARPETA_UPLOADS.mkdir(exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=_CARPETA_UPLOADS), name="uploads")
 
 
-@app.get("/api/v1/health")
+@app.get("/api/v1/health", response_model=HealthResponse)
 def health():
     return {"status": "ok", "message": "Servidor VerdeApp operando"}

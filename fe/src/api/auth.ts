@@ -13,6 +13,7 @@ import type {
   ForgotPasswordRequest,
   LoginRequest,
   MessageResponse,
+  PerfilResponse,
   RegisterRequest,
   ResetPasswordRequest,
   UserResponse,
@@ -120,8 +121,8 @@ export async function verifyEmail(token: string): Promise<MessageResponse> {
  * ¿Para qué? Enviar GET /api/v1/users/me con el access token en el header.
  * ¿Impacto? Se usa al cargar la app para verificar si el usuario está logueado.
  */
-export async function getMe(): Promise<UserResponse> {
-  const response = await api.get<UserResponse>(`${USERS_PREFIX}/me`);
+export async function getMe(): Promise<PerfilResponse> {
+  const response = await api.get<PerfilResponse>(`${USERS_PREFIX}/me`);
   return response.data;
 }
 

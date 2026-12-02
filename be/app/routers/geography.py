@@ -16,7 +16,7 @@ from app.models.conjunto_residencial import ConjuntoResidencial
 from app.models.rol import RolId
 from app.models.usuario import Usuario
 from app.schemas.desvinculacion import ConjuntoSinAdministradorResponse
-from app.schemas.geography import LocalidadResponse, ConjuntoResponse
+from app.schemas.geography import LocalidadResponse, ConjuntoResponse, ConjuntoVerificadoResponse
 
 router = APIRouter(
     prefix="/api/v1/geography",
@@ -49,7 +49,7 @@ def get_localidades(db: Session = Depends(get_db)):
     return db.execute(stmt).scalars().all()
 
 
-@router.get("/conjuntos/todos")
+@router.get("/conjuntos/todos", response_model=List[ConjuntoVerificadoResponse])
 def listar_todos_los_conjuntos_verificados(
     search: Optional[str] = Query(
         None, max_length=MAX_LENGTH_BUSQUEDA, description="Filtra por nombre de conjunto (contiene, sin distinguir mayúsculas)"

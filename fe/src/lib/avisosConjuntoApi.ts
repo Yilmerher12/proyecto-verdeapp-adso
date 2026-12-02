@@ -9,17 +9,14 @@
  */
 import axios from "axios";
 import { API_BASE_URL } from "@/api/axios";
-import type { NotificacionItem } from "@/lib/notificaciones";
+import type { components } from "@/types/esquemaApi";
 
 const API_BASE = `${API_BASE_URL}/api/v1/notificaciones`;
 
 // ¿Qué? Avisos por página en la pestaña "Avisos", igual que el resto de listas paginadas del proyecto.
 export const AVISOS_POR_PAGINA = 10;
 
-export interface PaginaDeAvisos {
-  items: NotificacionItem[];
-  total: number;
-}
+export type PaginaDeAvisos = components["schemas"]["PaginaDeNotificacionesResponse"];
 
 export async function obtenerAvisosDeConjunto(
   idConjunto: string,
@@ -35,7 +32,7 @@ export async function obtenerAvisosDeConjunto(
 // ¿Qué? Cuántos avisos sin leer tiene cada conjunto, como { idConjunto: cantidad }. Los conjuntos sin avisos
 //       sin leer no aparecen (se leen como 0).
 export async function obtenerNoLeidasPorConjunto(): Promise<Record<string, number>> {
-  const { data } = await axios.get<{ id_conjunto_residencial: string; count: number }[]>(
+  const { data } = await axios.get<components["schemas"]["NoLeidasDeConjuntoResponse"][]>(
     `${API_BASE}/no-leidas-por-conjunto`,
   );
   return Object.fromEntries(data.map((fila) => [fila.id_conjunto_residencial, fila.count]));

@@ -1,35 +1,20 @@
 import axios from "axios";
 import { API_BASE_URL } from "@/api/axios";
+import type { components } from "@/types/esquemaApi";
 
 // ¿Qué? Cliente HTTP dedicado a /api/v1/contenido-educativo.
 // ¿Para qué? Centralizar las llamadas del catálogo educativo (RQF-004/RQF-010)
 //           en un solo lugar, igual que el resto de los módulos de la app.
 const API_BASE = `${API_BASE_URL}/api/v1/contenido-educativo`;
 
-export interface ContenidoEducativo {
-  id_contenido: string;
-  modulo_categoria: string;
-  titulo_tema: string;
-  cuerpo_texto: string;
-  url_video: string | null;
-  url_guia: string | null;
-  // ¿Qué? Imagen de portada opcional que sube el Administrador del Sistema.
-  url_imagen: string | null;
-  fecha_publicacion: string;
-  // ¿Qué? Posición del módulo dentro de su categoría (1 es el primero que se lee). La asigna el servidor.
-  orden: number;
-}
+export type ContenidoEducativo = components["schemas"]["ContenidoEducativoResponse"];
 
 export type ContenidoEducativoPayload = Omit<
   ContenidoEducativo,
   "id_contenido" | "fecha_publicacion" | "orden"
 >;
 
-export interface EnvioContenido {
-  id_conjunto_residencial: string;
-  nombre_conjunto: string;
-  created_at: string;
-}
+export type EnvioContenido = components["schemas"]["EnvioContenidoResponse"];
 
 export async function listarContenido(): Promise<ContenidoEducativo[]> {
   const { data } = await axios.get(API_BASE);
@@ -46,14 +31,16 @@ export async function obtenerContenido(id: string): Promise<ContenidoEducativo> 
 
 // ¿Qué? Lecciones vistas del Residente en sesión: los ids de los módulos que ya abrió.
 export async function listarVistos(): Promise<string[]> {
-  const { data } = await axios.get<{ ids: string[] }>(`${API_BASE}/vistos`);
+  const { data } = await axios.get<components["schemas"]["VistosResponse"]>(`${API_BASE}/vistos`);
   return data.ids;
 }
 
 // ¿Qué? Marca como vistos los módulos que el Residente acaba de abrir y devuelve
 //       todos los que lleva vistos. Es idempotente: repetirlo no cambia nada.
 export async function marcarVistos(ids: string[]): Promise<string[]> {
-  const { data } = await axios.post<{ ids: string[] }>(`${API_BASE}/vistos`, { ids });
+  const { data } = await axios.post<components["schemas"]["VistosResponse"]>(`${API_BASE}/vistos`, {
+    ids,
+  });
   return data.ids;
 }
 

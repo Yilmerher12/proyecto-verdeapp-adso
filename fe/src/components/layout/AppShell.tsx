@@ -27,7 +27,7 @@ import * as authApi from "@/api/auth";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { RoleId } from "@/types/auth";
+import { RoleId, type PerfilResponse } from "@/types/auth";
 import api from "@/api/axios";
 import { enlaceAdjuntoSeguro } from "@/lib/enlaceSeguro";
 import { ROLE_THEME } from "@/config/roleTheme";
@@ -38,6 +38,7 @@ import { NotificationBell } from "@/components/layout/NotificationBell";
 import { onFotoPerfilActualizada } from "@/lib/profileEvents";
 import { borrarSesionActiva } from "@/lib/sesionActiva";
 import { limpiarAvisosCerrados } from "@/hooks/useAvisoCerradoEnSesion";
+import type { components } from "@/types/esquemaApi";
 
 interface AppShellProps {
   children: ReactNode;
@@ -145,7 +146,9 @@ export function AppShell({ children }: AppShellProps) {
   // Polling de notificaciones no leídas cada 20s
   const fetchCount = () => {
     api
-      .get<{ count: number }>("/api/v1/notificaciones/no-leidas-count")
+      .get<components["schemas"]["ContadorNoLeidasResponse"]>(
+        "/api/v1/notificaciones/no-leidas-count",
+      )
       .then((r) => setNoLeidas(r.data.count ?? 0))
       .catch(() => {});
   };
@@ -165,7 +168,7 @@ export function AppShell({ children }: AppShellProps) {
     if (!user) return;
     const cargarFotoPerfil = () => {
       api
-        .get<{ foto_perfil_url: string | null }>("/api/v1/users/me")
+        .get<Pick<PerfilResponse, "foto_perfil_url">>("/api/v1/users/me")
         .then((r) => setFotoPerfilUrl(r.data.foto_perfil_url ?? null))
         .catch(() => {});
     };

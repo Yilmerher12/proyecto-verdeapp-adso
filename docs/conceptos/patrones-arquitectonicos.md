@@ -237,7 +237,7 @@ React comparte estado global (la sesión del usuario) sin pasar props manualment
 ```tsx
 // fe/src/context/AuthContext.tsx
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<UserResponse | null>(null);
+  const [user, setUser] = useState<PerfilResponse | null>(null);
   // El token ya no vive aquí — es una cookie httpOnly que ni siquiera
   // este componente puede leer (RNF-001.9).
   // ...login/register/logout/changePassword...

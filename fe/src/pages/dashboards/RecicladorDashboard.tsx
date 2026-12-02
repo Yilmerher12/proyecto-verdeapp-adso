@@ -37,6 +37,7 @@ import { AuditoriaConjuntoForm } from "@/components/AuditoriaConjuntoForm";
 import { listarMisAuditorias, listarUltimasAuditorias } from "@/lib/auditoriaConjuntoApi";
 import { formatearFechaCreacion } from "@/lib/dateFormat";
 import { Button } from "@/components/ui/Button";
+import type { components } from "@/types/esquemaApi";
 
 // ¿Qué? Cada cuántos días se le vuelve a sugerir al reciclador auditar el
 //       mismo conjunto. Ver issue #5: se decidió semanal porque no todos
@@ -45,32 +46,15 @@ import { Button } from "@/components/ui/Button";
 //       negocio grabada en piedra.
 const DIAS_ENTRE_AUDITORIAS = 7;
 
-interface InvitacionPendiente {
-  id: string;
-  nombre_conjunto: string;
-  direccion_conjunto: string;
-  invitado_por_nombre: string;
-  estado: string;
-  expires_at: string;
-}
+type InvitacionPendiente = components["schemas"]["InvitacionPendienteRecicladorResponse"];
 
-interface ConjuntoAutorizado {
-  id_conjunto_residencial: string;
-  nombre_conjunto: string;
-  direccion: string;
-  nombre_localidad: string;
-}
+type ConjuntoAutorizado = components["schemas"]["ConjuntoAutorizadoResponse"];
 
 // ¿Qué? Estado de "control de presencia" (issue: control de notificaciones
 //       del reciclador según si está en el conjunto) — uno por cada
 //       conjunto autorizado, calculado por el backend en
 //       GET /notificaciones/mi-estado-reciclador.
-interface EstadoRecicladorConjunto {
-  id_conjunto_residencial: string;
-  presente: boolean;
-  shut_lleno: boolean;
-  puede_avisar_llegada: boolean;
-}
+type EstadoRecicladorConjunto = components["schemas"]["EstadoRecicladorConjuntoResponse"];
 
 // ¿Qué? Dado un tipo de notificación y el estado real de ESE conjunto,
 //       ¿por qué no se podría enviar ahora mismo? `null` = sí se puede.

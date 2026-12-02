@@ -25,8 +25,8 @@ export interface PuntoFicha {
   nombre: string;
   direccion: string;
   nombre_localidad: string;
-  telefono_contacto: string | null;
-  nombre_encargado: string | null;
+  telefono_contacto?: string | null;
+  nombre_encargado?: string | null;
   /** ¿Qué? Ruta de la foto del punto (/uploads/adjuntos/...); sin ella no se muestra el bloque. */
   url_foto?: string | null;
   /** ¿Qué? Solo lo trae la gestión del Admin; el Directorio solo lista puntos activos. */

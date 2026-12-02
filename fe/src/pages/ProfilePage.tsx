@@ -18,7 +18,7 @@ import {
   EyeOff,
   X,
 } from "lucide-react";
-import { RoleId } from "@/types/auth";
+import { RoleId, type PerfilResponse } from "@/types/auth";
 import { Spinner } from "@/components/ui/Spinner";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ROLE_THEME } from "@/config/roleTheme";
@@ -37,25 +37,10 @@ import { Esqueleto } from "@/components/ui/Esqueleto";
 import { InputField } from "@/components/ui/InputField";
 import { Button } from "@/components/ui/Button";
 
-interface PerfilData {
-  id: number;
-  email: string;
-  role_id: RoleId;
-  first_name: string;
-  last_name: string;
-  numero_telefonico: string | null;
-  nombre_conjunto: string | null;
-  torre: string | null;
-  apto: string | null;
-  asociacion: string | null;
-  nombre_localidad: string | null;
-  conjuntos_administrados: string[] | null;
-  // ¿Qué? Solo aplica al rol Reciclador — ver ProfilePage/DirectorioPage.
-  mostrar_contacto_directorio: boolean;
-  // ¿Qué? Ruta relativa (/uploads/perfiles/...) o null si nunca ha subido
-  //       una — en ese caso se sigue mostrando el círculo con la inicial.
-  foto_perfil_url: string | null;
-}
+// ¿Qué? Los datos de GET /users/me. El tipo es PerfilResponse (types/auth.ts), generado de be/openapi.json.
+// ¿Para qué? Aquí había una copia escrita a mano con dos errores: `id` como number (es un UUID de texto) y
+//           `numero_telefonico` como string | null (el backend siempre lo manda como texto).
+type PerfilData = PerfilResponse;
 
 // ¿Qué? Misma lista y mismo tope que ya valida el backend
 //       (be/app/utils/imagenes.py) — se revisa aquí también para avisar al

@@ -9,6 +9,27 @@ class NotificacionEnviarBody(BaseModel):
     id_conjunto_residencial: Optional[UUID] = None  # required for reciclador, inferred for residente
 
 
+class NotificacionEnviadaResponse(BaseModel):
+    """Respuesta de POST /api/v1/notificaciones/enviar: a cuántas personas les llegó el aviso."""
+
+    ok: bool
+    destinatarios: int
+
+
+class NotificacionesMarcadasResponse(BaseModel):
+    """Respuesta de POST /api/v1/notificaciones/marcar-todas-leidas: cuántas se marcaron como leídas."""
+
+    ok: bool
+    marcadas: int
+
+
+class NotificacionesEliminadasResponse(BaseModel):
+    """Respuesta de DELETE /api/v1/notificaciones/limpiar-leidas: cuántas se quitaron del feed."""
+
+    ok: bool
+    eliminadas: int
+
+
 class NotificacionResponse(BaseModel):
     id: UUID
     tipo: str

@@ -9,20 +9,29 @@
 import { render, type RenderOptions } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AuthContext } from "@/context/authContextDef";
-import type { AuthContextType, UserResponse } from "@/types/auth";
+import type { AuthContextType, PerfilResponse } from "@/types/auth";
 import type { ReactNode } from "react";
 
 // ¿Qué? Usuario fake para tests que necesitan sesión activa.
 // ¿Para qué? Simular un usuario autenticado sin llamar al backend.
-// ¿Impacto? Se adaptaron las propiedades para que coincidan con el UserResponse de VerdeApp.
-export const mockUser: UserResponse = {
+// ¿Impacto? Trae los 15 campos de PerfilResponse (lo que devuelve GET /users/me, tipo generado de
+//           be/openapi.json): si el backend agrega o quita un campo, `pnpm typecheck` falla aquí.
+export const mockUser: PerfilResponse = {
   id: "00000000-0000-7000-8000-000000000001",
   email: "test@example.com",
   first_name: "Test",
   last_name: "User",
-  role_id: 2, // Añadido: Rol de residente por defecto para las pruebas
-  is_active: true,
+  role_id: 2, // Rol de residente por defecto para las pruebas
   locale: "es",
+  numero_telefonico: "3001234567",
+  nombre_conjunto: null,
+  torre: null,
+  apto: null,
+  asociacion: null,
+  nombre_localidad: null,
+  conjuntos_administrados: null,
+  mostrar_contacto_directorio: true,
+  foto_perfil_url: null,
 };
 
 // ¿Qué? Valor por defecto del AuthContext para tests.

@@ -163,6 +163,18 @@ jobs:
       - name: Instalar dependencias exactas (pnpm-lock.yaml)
         run: pnpm install --frozen-lockfile
 
+      - name: Revisar que los tipos de la API estén al día
+        # ¿Qué? Regenera fe/src/types/esquemaApi.ts desde be/openapi.json y falla si el resultado
+        #       no es idéntico al archivo subido.
+        # ¿Para qué? Issue #748: los tipos de la API no se escriben a mano. Si alguien cambia un
+        #           endpoint (el job del backend ya exige que be/openapi.json esté al día) y olvida
+        #           correr `pnpm generate:api`, los tipos de la web quedarían describiendo una API
+        #           que ya no existe, y el paso de tipos de abajo no lo notaría.
+        # ¿Impacto? Si falla: en fe/ correr `pnpm generate:api` y subir el archivo que cambie.
+        run: |
+          pnpm generate:api
+          git diff --exit-code -- src/types/esquemaApi.ts
+
       - name: Revisar tipos (TypeScript)
         run: pnpm exec tsc -b --noEmit
 
@@ -254,6 +266,14 @@ jobs:
 
       - name: Instalar dependencias exactas (pnpm-lock.yaml)
         run: pnpm install --frozen-lockfile
+
+      - name: Revisar que los tipos de la API estén al día
+        # ¿Qué? Regenera mobile/src/api/esquema-api.ts desde be/openapi.json y falla si el resultado
+        #       no es idéntico al archivo subido. Es el mismo paso del job del frontend.
+        # ¿Impacto? Si falla: en mobile/ correr `pnpm generate:api` y subir el archivo que cambie.
+        run: |
+          pnpm generate:api
+          git diff --exit-code -- src/api/esquema-api.ts
 
       - name: Revisar tipos (TypeScript)
         run: pnpm typecheck

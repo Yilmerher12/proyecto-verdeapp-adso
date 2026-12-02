@@ -12,6 +12,76 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 
+class TestResponseModelRecicladorConjunto:
+    """Los 2 endpoints de acción de /reciclador-conjunto que no declaraban su respuesta (response_model),
+    más las 2 descargas (CSV y PDF) de la agenda del conjunto, que devuelven un archivo.
+
+    ¿Qué? Antes /openapi.json mostraba esas respuestas como `{}`. Ahora invitar y responder salen de
+          esquemas, y las descargas declaran su tipo de archivo en `responses`.
+    ¿Para qué? response_model quita los campos que el esquema no incluya: estas pruebas fijan las
+              claves exactas para que ninguna desaparezca sin que nadie lo note.
+    """
+
+    def test_openapi_declara_la_respuesta_de_invitar_y_responder(self, client: TestClient):
+        spec = client.get("/openapi.json").json()
+        esperado = {
+            ("/api/v1/reciclador-conjunto/invitar", "201"): "InvitacionEnviadaResponse",
+            ("/api/v1/reciclador-conjunto/invitaciones/{id_invitacion}/responder", "200"): "MessageResponse",
+        }
+        for (ruta, codigo), esquema in esperado.items():
+            declarado = spec["paths"][ruta]["post"]["responses"][codigo]["content"]["application/json"]["schema"]
+            assert declarado == {"$ref": f"#/components/schemas/{esquema}"}, ruta
+
+    def test_openapi_declara_las_descargas_como_archivo_no_como_json(self, client: TestClient):
+        spec = client.get("/openapi.json").json()
+        base = "/api/v1/conjunto-panel/mis-conjuntos/{id_conjunto_residencial}/agenda/historial"
+
+        csv = spec["paths"][f"{base}/csv"]["get"]["responses"]["200"]["content"]
+        pdf = spec["paths"][f"{base}/pdf"]["get"]["responses"]["200"]["content"]
+
+        assert csv == {"text/csv": {"schema": {"type": "string"}}}
+        assert pdf == {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}
+
+    def test_invitar_responde_id_estado_y_mensaje(
+        self, client: TestClient, admin_conjunto_auth_headers, conjunto_verificado, reciclador_test
+    ):
+        response = client.post(
+            "/api/v1/reciclador-conjunto/invitar",
+            headers=admin_conjunto_auth_headers,
+            json={
+                "correo_reciclador": reciclador_test.correo_electronico,
+                "id_conjunto_residencial": str(conjunto_verificado.id_conjunto_residencial),
+            },
+        )
+
+        assert response.status_code == 201
+        cuerpo = response.json()
+        assert set(cuerpo) == {"id", "estado", "message"}
+        assert cuerpo["estado"] == "PENDIENTE"
+        assert cuerpo["message"] == "Invitación enviada correctamente."
+
+    def test_responder_devuelve_solo_el_mensaje(
+        self, client: TestClient, admin_conjunto_auth_headers, reciclador_auth_headers, conjunto_verificado, reciclador_test
+    ):
+        invitar = client.post(
+            "/api/v1/reciclador-conjunto/invitar",
+            headers=admin_conjunto_auth_headers,
+            json={
+                "correo_reciclador": reciclador_test.correo_electronico,
+                "id_conjunto_residencial": str(conjunto_verificado.id_conjunto_residencial),
+            },
+        )
+
+        response = client.post(
+            f"/api/v1/reciclador-conjunto/invitaciones/{invitar.json()['id']}/responder",
+            headers=reciclador_auth_headers,
+            json={"aceptar": True},
+        )
+
+        assert response.status_code == 200
+        assert response.json() == {"message": "Invitación aceptada. Ya estás autorizado en ese conjunto."}
+
+
 class TestInvitar:
     def test_admin_conjunto_invita_a_su_reciclador(
         self, client: TestClient, admin_conjunto_auth_headers, conjunto_verificado, reciclador_test, acciones_admin

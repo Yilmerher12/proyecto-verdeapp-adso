@@ -16,7 +16,8 @@ import userEvent from "@testing-library/user-event";
 import { vi, beforeEach } from "vitest";
 import { AuthProvider } from "@/context/AuthContext";
 import { useAuth } from "@/hooks/useAuth";
-import type { UserResponse } from "@/types/auth";
+import type { PerfilResponse } from "@/types/auth";
+import { mockUser } from "../helpers";
 
 const mockChangeLanguage = vi.fn().mockResolvedValue(undefined);
 
@@ -34,13 +35,9 @@ vi.mock("@/api/auth", () => ({
   registerUser: (...args: unknown[]) => mockRegisterUser(...args),
 }));
 
-const usuarioConIngles: UserResponse = {
+const usuarioConIngles: PerfilResponse = {
+  ...mockUser,
   id: "00000000-0000-7000-8000-000000000002",
-  email: "test@example.com",
-  first_name: "Test",
-  last_name: "User",
-  role_id: 2,
-  is_active: true,
   locale: "en",
 };
 

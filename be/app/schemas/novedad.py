@@ -95,3 +95,10 @@ class NovedadResponse(BaseModel):
     created_at: datetime
     editado: bool
     archivada: bool
+
+
+class PaginaDeNovedadesResponse(BaseModel):
+    """Respuesta de GET /api/v1/novedades/todas y /feed: una página de novedades + cuántas hay en total."""
+
+    items: list[NovedadResponse]
+    total: int

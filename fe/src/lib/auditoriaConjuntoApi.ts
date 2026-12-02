@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_BASE_URL } from "@/api/axios";
+import type { components } from "@/types/esquemaApi";
 
 // ¿Qué? Cliente HTTP para la auditoría del Reciclador al conjunto (RQF-009).
 // ¿Para qué? Centralizar el envío (multipart, por la foto de evidencia) y
@@ -8,20 +9,7 @@ const API_BASE = `${API_BASE_URL}/api/v1/auditorias-conjunto`;
 
 export type NivelDesempeno = "BUENA" | "REGULAR" | "DEFICIENTE";
 
-export interface AuditoriaConjunto {
-  id_auditoria: string;
-  id_conjunto_residencial: string;
-  nombre_conjunto: string;
-  nivel_desempeno: NivelDesempeno;
-  tema_educativo: string;
-  descripcion: string | null;
-  // ¿Qué? null cuando la foto ya se borró por el plazo de retención de 6 meses (issue #587).
-  ruta_evidencia: string | null;
-  ruta_evidencia_2: string | null;
-  ruta_evidencia_3: string | null;
-  created_at: string;
-  nombre_reciclador: string;
-}
+export type AuditoriaConjunto = components["schemas"]["AuditoriaConjuntoResponse"];
 
 export interface NuevaAuditoria {
   id_conjunto_residencial: string;
@@ -67,10 +55,7 @@ export async function crearAuditoria(
 
 // ¿Qué? Una página de auditorías con el total que hay (limit/offset en el servidor).
 // ¿Para qué? Las listas que pueden crecer ya no traen todo ni se cortan en un tope fijo.
-export interface PaginaAuditorias {
-  items: AuditoriaConjunto[];
-  total: number;
-}
+export type PaginaAuditorias = components["schemas"]["AuditoriasListResponse"];
 
 // ¿Qué? Las auditorías que el Reciclador ya envió, de a páginas, más recientes primero.
 // ¿Para qué? Con `idConjunto` solo las de ese conjunto (su panel muestra un conjunto a la vez);
@@ -86,10 +71,7 @@ export async function listarMisAuditorias(
   return data;
 }
 
-export interface UltimaAuditoria {
-  id_conjunto_residencial: string;
-  ultima_auditoria: string;
-}
+export type UltimaAuditoria = components["schemas"]["UltimaAuditoriaConjuntoResponse"];
 
 // ¿Qué? Por cada conjunto que el Reciclador ya auditó, la fecha de su última auditoría.
 // ¿Para qué? El aviso "este conjunto necesita auditoría" (a los 7 días): con la lista paginada
@@ -122,26 +104,11 @@ export async function listarHistorial(limit: number, offset: number): Promise<Pa
 //           lunes a domingo en hora de Bogotá.
 // ¿Impacto? `lunes` es una fecha de calendario (YYYY-MM-DD), no un instante:
 //           no se convierte de zona horaria.
-export interface SemanaDesempeno {
-  lunes: string;
-  bueno: number;
-  regular: number;
-  malo: number;
-}
+export type SemanaDesempeno = components["schemas"]["SemanaDesempeno"];
 
-export interface TemaDesempeno {
-  tema: string;
-  bueno: number;
-  regular: number;
-  malo: number;
-}
+export type TemaDesempeno = components["schemas"]["TemaDesempeno"];
 
-export interface DesempenoConjunto {
-  id_conjunto_residencial: string;
-  total: number;
-  semanas: SemanaDesempeno[];
-  temas: TemaDesempeno[];
-}
+export type DesempenoConjunto = components["schemas"]["DesempenoConjuntoResponse"];
 
 // ¿Qué? Sin `idConjunto` el backend usa el único conjunto del usuario (el caso
 //       del Residente); un Admin de Conjunto con varios debe mandarlo (si no, 422).
@@ -202,25 +169,13 @@ export async function listarAuditoriasDeSemana(
   return data;
 }
 
-export interface AuditoriaAdmin extends AuditoriaConjunto {
-  avisados: number;
-  id_localidad: number;
-  nombre_localidad: string;
-}
+export type AuditoriaAdmin = components["schemas"]["AuditoriaAdminResponse"];
 
 // ¿Qué? Cuántas calificaciones hay de cada nivel con todos los filtros puestos MENOS el de nivel (issue #618).
 // ¿Para qué? Son los números de los botones de nivel ("Malo 4", "Regular 2"): los cuenta el servidor.
-export interface ConteosNivelAdmin {
-  BUENA: number;
-  REGULAR: number;
-  DEFICIENTE: number;
-}
+export type ConteosNivelAdmin = components["schemas"]["ConteosNivelAdmin"];
 
-export interface AuditoriasAdminResultado {
-  items: AuditoriaAdmin[];
-  total: number;
-  conteos: ConteosNivelAdmin;
-}
+export type AuditoriasAdminResultado = components["schemas"]["AuditoriasAdminListResponse"];
 
 export type OrdenCalificaciones = "criticas" | "recientes" | "conjunto";
 
@@ -253,13 +208,7 @@ export async function listarAuditoriasAdmin(
 }
 
 // ¿Qué? Conteos por nivel y temas con recomendación de una semana (issue #618), para las dos tarjetas de arriba.
-export interface ResumenSemanaAdmin {
-  lunes: string;
-  bueno: number;
-  regular: number;
-  malo: number;
-  temas_con_recomendacion: string[];
-}
+export type ResumenSemanaAdmin = components["schemas"]["ResumenSemanaAdminResponse"];
 
 export async function obtenerResumenSemanaAdmin(lunes: string): Promise<ResumenSemanaAdmin> {
   const { data } = await axios.get(`${API_BASE}/admin/resumen-semana`, { params: { lunes } });

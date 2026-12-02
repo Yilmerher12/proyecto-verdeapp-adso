@@ -22,33 +22,16 @@ import { Esqueleto } from "@/components/ui/Esqueleto";
 import { TablaPuntosAcopio } from "@/components/TablaPuntosAcopio";
 import { Paginacion } from "@/components/ui/Paginacion";
 import { usePaginacion } from "@/hooks/usePaginacion";
+import type { components } from "@/types/esquemaApi";
 
 interface Localidad {
   id_localidad: number;
   nombre_localidad: string;
 }
 
-interface Reciclador {
-  id_reciclador: number;
-  nombre: string;
-  apellidos: string;
-  numero_telefonico: string | null;
-  asociacion: string | null;
-  nombre_localidad: string | null;
-}
+type Reciclador = components["schemas"]["RecicladorDirectorioResponse"];
 
-interface PuntoAcopio {
-  id_punto_acopio: string;
-  nombre: string;
-  direccion: string;
-  telefono_contacto: string | null;
-  nombre_encargado: string | null;
-  nombre_localidad: string;
-  url_foto: string | null;
-  // ¿Qué? Datos del inventario de la UAESP (issue #664); null en los puntos creados a mano.
-  organizacion: string | null;
-  correo_contacto: string | null;
-}
+type PuntoAcopio = components["schemas"]["PuntoAcopioDirectorioResponse"];
 
 type TabId = "recicladores" | "puntos";
 
@@ -193,7 +176,7 @@ export function DirectorioPage({ soloAcopio = false }: DirectorioPageProps) {
       offset,
     };
     axios
-      .get<{ items: PuntoAcopio[]; total: number }>(
+      .get<components["schemas"]["PuntoAcopioDirectorioPagina"]>(
         `${API_BASE_URL}/api/v1/directorio/puntos-acopio`,
         { params },
       )

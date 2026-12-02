@@ -84,6 +84,7 @@ be/
 ├── pyproject.toml          # Dependencias del proyecto y metadatos (lo lee uv)
 ├── uv.lock                 # Versiones EXACTAS resueltas de cada dependencia — SÍ versionado
 ├── alembic.ini             # Configuración de Alembic (migraciones)
+├── openapi.json            # Descripción completa de la API, GENERADA (no se edita a mano): de ella salen los tipos de fe/ y mobile/ (ver 10.5)
 ├── alembic/
 │   ├── env.py              # Conecta Alembic con la BD y los modelos
 │   └── versions/           # Archivos de migración (uno por cambio en el esquema)
@@ -94,6 +95,7 @@ be/
     ├── dependencies.py     # get_db, get_current_user, require_role, require_admin_conjunto
     ├── seed.py             # Siembra roles, localidades, cuentas de prueba, conjuntos reales, las ECA de la UAESP y los módulos educativos (idempotente)
     ├── seed_demo.py        # Comando manual: historia de demostración para presentar (3 conjuntos, auditorías con fotos, etc.)
+    ├── generar_openapi.py  # Comando manual: escribe be/openapi.json sin encender el servidor (ver 10.5)
     ├── limpiar_adjuntos.py # Comando manual: borra de uploads/adjuntos/ lo que ninguna fila usa (ver abajo)
     ├── limpiar_evidencias.py # Comando manual: borra las fotos de evidencia de auditorías con más de 6 meses (ver abajo)
     ├── purgar_tokens.py    # Comando manual: borra los tokens vencidos de 4 tablas (ver abajo)
@@ -653,6 +655,50 @@ class UserResponse(BaseModel):
 | `UserResponse`          | Response | id, email, role_id, is_active, first_name, last_name, locale                       |
 | `TokenResponse`         | Response | access_token, refresh_token, token_type                                           |
 | `MessageResponse`       | Response | message                                                                            |
+| `PerfilResponse`        | Response | los 15 campos de `GET /users/me` (el perfil de quien tiene la sesión abierta)      |
+| `OkResponse`            | Response | ok (confirma que una acción se hizo: `{"ok": true}`)                               |
+
+Esta tabla muestra solo los schemas de autenticación y perfil. Cada router tiene los suyos en `app/schemas/`, uno por tipo de respuesta.
+
+### 10.4 Todo endpoint declara su respuesta (`response_model`)
+
+Cada endpoint que devuelve JSON lleva `response_model=` con un schema de este directorio:
+
+```python
+@router.get("/me", response_model=PerfilResponse)
+def get_me(...):
+    ...
+```
+
+Tiene tres efectos: FastAPI **filtra** lo que no esté en el schema (nunca sale un campo por accidente), **valida** la respuesta antes de enviarla, y **describe** la respuesta en `/openapi.json`. Esto último es lo que usan la web y la app móvil para generar sus tipos de TypeScript (sección 10.5).
+
+Dos casos no llevan `response_model` JSON:
+
+- **Respuestas 204** (sin cuerpo), como borrar un registro.
+- **Descargas de archivos** (CSV y PDF): declaran su tipo con `response_class=Response` y `responses={200: {"content": {"text/csv": ...}}}`. Ejemplo: `conjunto_panel.py`, `auditoria_conjunto.py`.
+
+Cualquier otro endpoint sin esquema hace fallar `TestContratoOpenapiCompleto` (`app/tests/test_contrato_api_frontend.py`), que recorre toda la API.
+
+**Diferencia que conviene conocer:** con `response_model`, una fecha en UTC sale como `2026-12-02T15:30:45Z` y no como `2026-12-02T15:30:45+00:00`. Es el mismo instante; el frontend lee ambas con `new Date(...)`.
+
+### 10.5 `be/openapi.json` y los tipos del frontend
+
+`be/openapi.json` es la descripción completa de la API (cada endpoint y la forma exacta de su respuesta), guardada en el repositorio. De ella generan sus tipos de TypeScript la web (`fe/src/types/esquemaApi.ts`) y la app móvil (`mobile/src/api/esquema-api.ts`). Así, si un campo cambia en el backend, el chequeo de tipos del frontend falla en vez de romper una pantalla en silencio.
+
+**Cuando cambias un endpoint o un schema**, corre esto en orden y sube los tres archivos que cambien en el mismo commit:
+
+```bash
+# 1. Desde be/: regenera la descripción de la API (no hace falta tener el servidor encendido)
+uv run python -m app.generar_openapi
+
+# 2. Desde fe/: regenera los tipos de la web
+pnpm generate:api
+
+# 3. Desde mobile/: regenera los tipos de la app
+pnpm generate:api
+```
+
+Si lo olvidas, el CI lo detecta: `pytest` incluye `app/tests/test_openapi_actualizado.py` (falla si `be/openapi.json` está desactualizado), y los jobs del frontend y de la app móvil regeneran sus tipos y fallan si el resultado no es idéntico al archivo subido.
 
 ---
 

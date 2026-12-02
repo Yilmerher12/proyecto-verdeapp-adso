@@ -27,6 +27,7 @@
 - [ ] Las pruebas y el lint pasan en local
 - [ ] Actualicé la documentación afectada (README, `docs/requisitos/` con su campo Estado, diagramas)
 - [ ] Si hay migración de Alembic, la revisé a mano y dejé el comando para actualizar la BD
+- [ ] Si cambié un endpoint o un schema del backend, regeneré `be/openapi.json` y los tipos de `fe/` y `mobile/` (`uv run python -m app.generar_openapi`, y `pnpm generate:api` en cada una) y subí los archivos
 - [ ] Si el cambio es de interfaz: probé modo claro y oscuro, y las claves `es` y `en` de i18n
 
 ## ¿Cómo lo pruebo?

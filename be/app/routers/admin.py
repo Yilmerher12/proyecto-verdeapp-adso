@@ -13,7 +13,14 @@ from sqlalchemy import select, text
 from app.dependencies import get_db, require_role
 from app.models.usuario import Usuario
 from app.models.rol import RolId
-from app.schemas.admin import CambiarHabilitadoRequest, PerfilUsuarioAdminResponse
+from app.schemas.admin import (
+    CambiarHabilitadoRequest,
+    HabilitadoCambiadoResponse,
+    ListadoAdministradoresConjuntoResponse,
+    ListadoRecicladoresResponse,
+    ListadoResidentesResponse,
+    PerfilUsuarioAdminResponse,
+)
 from app.services import admin_usuarios_service
 from app.utils.audit_log import log_accion_admin, redactar_correo
 
@@ -64,7 +71,11 @@ def _resolver_orden(
     return columna_sql, direccion_sql
 
 
-@router.patch("/usuarios/{correo_electronico}/habilitado", summary="Activar o desactivar la cuenta de un usuario")
+@router.patch(
+    "/usuarios/{correo_electronico}/habilitado",
+    response_model=HabilitadoCambiadoResponse,
+    summary="Activar o desactivar la cuenta de un usuario",
+)
 def cambiar_habilitado(
     correo_electronico: str,
     body: CambiarHabilitadoRequest,
@@ -146,7 +157,11 @@ COLUMNAS_ORDENABLES_RESIDENTES = {
 }
 
 
-@router.get("/vista-residentes", summary="Criterio 6: Listado mediante Vista SQL")
+@router.get(
+    "/vista-residentes",
+    response_model=ListadoResidentesResponse,
+    summary="Criterio 6: Listado mediante Vista SQL",
+)
 def obtener_vista_residentes(
     search: Optional[str] = Query(None, description="Busca por nombre, apellido o correo"),
     localidad_id: Optional[int] = Query(None),
@@ -204,7 +219,11 @@ def obtener_vista_residentes(
 COLUMNAS_ORDENABLES_RECICLADORES = {"correo", "nombre", "asociacion", "estado"}
 
 
-@router.get("/sp-recicladores", summary="Criterio 7: Listado mediante Procedimiento Almacenado")
+@router.get(
+    "/sp-recicladores",
+    response_model=ListadoRecicladoresResponse,
+    summary="Criterio 7: Listado mediante Procedimiento Almacenado",
+)
 def obtener_sp_recicladores(
     search: Optional[str] = Query(None, description="Busca por nombre, apellido o correo"),
     localidad_id: Optional[int] = Query(None),
@@ -283,7 +302,11 @@ COLUMNAS_ORDENABLES_ADMINS = {
 }
 
 
-@router.get("/administradores-conjunto", summary="Listado de Administradores de Conjunto")
+@router.get(
+    "/administradores-conjunto",
+    response_model=ListadoAdministradoresConjuntoResponse,
+    summary="Listado de Administradores de Conjunto",
+)
 def obtener_administradores_conjunto(
     search: Optional[str] = Query(None, description="Busca por nombre, apellido o correo"),
     localidad_id: Optional[int] = Query(None, description="Filtra por localidad de alguno de sus conjuntos"),

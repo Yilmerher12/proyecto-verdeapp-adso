@@ -16,6 +16,7 @@ from app.models.administrador_conjunto import AdministradorConjunto
 from app.models.rol import RolId
 from app.models.usuario import Usuario
 from app.schemas.reciclador_conjunto import (
+    InvitacionEnviadaResponse,
     InvitarRecicladorRequest,
     InvitacionRecicladorResponse,
     InvitacionPendienteRecicladorResponse,
@@ -23,6 +24,7 @@ from app.schemas.reciclador_conjunto import (
     ConjuntoAutorizadoResponse,
     RecicladorAutorizadoResponse,
 )
+from app.schemas.user import MessageResponse
 from app.services import reciclador_conjunto_service
 from app.utils.audit_log import log_accion_admin, redactar_correo
 from app.utils.limiter import limiter
@@ -41,7 +43,12 @@ _requiere_admin_conjunto = require_admin_conjunto("Solo un Administrador de Conj
 _requiere_reciclador = require_role(RolId.RECICLADOR, "Solo un Reciclador puede hacer esto.")
 
 
-@router.post("/invitar", status_code=status.HTTP_201_CREATED, summary="Admin de Conjunto invita a un Reciclador")
+@router.post(
+    "/invitar",
+    response_model=InvitacionEnviadaResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Admin de Conjunto invita a un Reciclador",
+)
 # ¿Qué? Issue #398 (CN-056): máximo 20 invitaciones por hora desde una misma IP.
 # ¿Para qué? Sin límite, un Admin de Conjunto podía probar correos sin freno: el
 #           404 ("No existe ningún Reciclador...") frente al 201 revela qué
@@ -117,7 +124,11 @@ def listar_mis_invitaciones(
     return resultados
 
 
-@router.post("/invitaciones/{id_invitacion}/responder", summary="Reciclador acepta o rechaza una invitación")
+@router.post(
+    "/invitaciones/{id_invitacion}/responder",
+    response_model=MessageResponse,
+    summary="Reciclador acepta o rechaza una invitación",
+)
 def responder_invitacion(
     id_invitacion: UUID,
     data: ResponderInvitacionRequest,

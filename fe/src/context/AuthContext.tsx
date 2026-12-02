@@ -26,7 +26,7 @@ import type {
   LoginRequest,
   RegisterRequest,
   ResetPasswordRequest,
-  UserResponse, // Importamos el modelo global unificado
+  PerfilResponse, // El perfil de GET /users/me, generado de be/openapi.json
 } from "@/types/auth";
 
 interface AuthProviderProps {
@@ -46,8 +46,7 @@ interface AuthProviderProps {
 //           la app llama a getMe() una vez de más o de menos.
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  // El estado ahora maneja directamente el tipo UserResponse corregido
-  const [user, setUser] = useState<UserResponse | null>(null);
+  const [user, setUser] = useState<PerfilResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const isAuthenticated = !!user;

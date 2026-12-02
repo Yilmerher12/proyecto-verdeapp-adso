@@ -16,7 +16,7 @@ from app.dependencies import get_current_user, get_db, require_role
 from app.models.novedad import AlcanceNovedad
 from app.models.rol import RolId
 from app.models.usuario import Usuario
-from app.schemas.novedad import CrearNovedadRequest, EditarNovedadRequest, NovedadResponse
+from app.schemas.novedad import CrearNovedadRequest, EditarNovedadRequest, NovedadResponse, PaginaDeNovedadesResponse
 from app.schemas.user import MessageResponse
 from app.services import novedad_service
 from app.utils.audit_log import log_accion_admin
@@ -48,7 +48,7 @@ def crear_novedad(
     return novedad
 
 
-@router.get("/todas")
+@router.get("/todas", response_model=PaginaDeNovedadesResponse)
 def listar_todas(
     limit: int = Query(8, ge=1, le=MAX_LIMIT_NOVEDADES),
     offset: int = Query(0, ge=0),
@@ -95,7 +95,7 @@ def archivar_novedad(
     return MessageResponse(message="Novedad archivada correctamente.")
 
 
-@router.get("/feed")
+@router.get("/feed", response_model=PaginaDeNovedadesResponse)
 def ver_feed(
     limit: int = Query(10, ge=1, le=MAX_LIMIT_NOVEDADES),
     offset: int = Query(0, ge=0),

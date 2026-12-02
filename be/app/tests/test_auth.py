@@ -1587,6 +1587,16 @@ class TestUpdateProfile:
         )
         assert response.status_code == 403
 
+    def test_update_profile_responde_exactamente_ok_true(
+        self, client: TestClient, auth_headers: dict[str, str]
+    ) -> None:
+        """El response_model (OkResponse) no cambia el cuerpo que la web ya recibía."""
+        response = client.put(
+            self.URL, json={"nombre": "Nombre", "apellidos": "Apellido"}, headers=auth_headers
+        )
+        assert response.status_code == 200
+        assert response.json() == {"ok": True}
+
     def test_update_profile_reciclador_updates_asociacion(
         self, client: TestClient, reciclador_auth_headers: dict[str, str]
     ) -> None:
@@ -1639,6 +1649,8 @@ class TestSubirFotoPerfil:
             files={"archivo": ("foto.png", io.BytesIO(IMAGEN_VALIDA_PERFIL), "image/png")},
         )
         assert response.status_code == 201
+        # El response_model (FotoPerfilResponse) no agrega ni quita claves: solo "url".
+        assert set(response.json()) == {"url"}
         url = response.json()["url"]
         assert url.startswith("/uploads/perfiles/")
 

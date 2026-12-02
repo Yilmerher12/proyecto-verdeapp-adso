@@ -7,6 +7,8 @@
  * permitiendo errores que solo se detectarían en producción.
  */
 
+import type { components } from "@/types/esquemaApi";
+
 // Antes cada pantalla comparaba el rol del usuario contra números sueltos (1, 2, 3, 4),
 // cada una a su manera, sin que hubiera un solo lugar que dijera qué significa cada
 // número. Con esto, en cualquier componente comparamos contra RoleId.RESIDENTE en vez
@@ -76,28 +78,28 @@ export interface ResetPasswordRequest {
 // 📤 Tipos de RESPONSE
 // ════════════════════════════════════════
 
-export interface UserResponse {
-  id: string; // UUID — antes era number, la BD ya no usa enteros autoincrementales
-  email: string;
+// ¿Qué? El perfil del usuario en sesión: lo que devuelve GET /api/v1/users/me. El tipo sale de
+//       be/openapi.json (esquema PerfilResponse, archivo types/esquemaApi.ts), no se escribe a mano.
+// ¿Para qué? Antes aquí había un `UserResponse` escrito a mano que NO coincidía con la respuesta real:
+//           tenía `is_active` y `perfil`, que /users/me nunca ha devuelto, y le faltaban 8 campos. Nadie
+//           leía esos dos campos, pero TypeScript los daba por existentes. Ahora, si el backend cambia
+//           un campo, `pnpm typecheck` falla aquí.
+// ¿Impacto? El único cambio sobre el esquema generado es `role_id`: el backend lo declara como entero
+//           cualquiera y la app lo reduce a los 4 roles conocidos (RoleId), para poder indexar
+//           ROLE_THEME[perfil.role_id] sin conversiones. NO se llama UserResponse porque el backend
+//           tiene un esquema con ese nombre que es otro (el de PATCH /users/me/locale).
+export type PerfilResponse = Omit<components["schemas"]["PerfilResponse"], "role_id"> & {
   role_id: RoleId;
-  is_active: boolean;
-  locale?: string;
-  first_name: string; // Sincronizado para Navbar y AppShell
-  last_name: string; // Sincronizado para Navbar y AppShell
-  perfil?: {
-    tipo: "administrador" | "residente" | "reciclador";
-    nombre_completo: string;
-    telefono?: string;
-    unidad_id?: string;
-    asociacion?: string;
-  };
-}
+};
+
+// ¿Qué? Lo que devuelve PATCH /api/v1/users/me/locale (el único endpoint que usa ese esquema).
+export type UserResponse = components["schemas"]["UserResponse"];
 
 export interface AuthContextType {
-  user: UserResponse | null;
+  user: PerfilResponse | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (data: LoginRequest) => Promise<UserResponse>;
+  login: (data: LoginRequest) => Promise<PerfilResponse>;
   register: (data: RegisterRequest) => Promise<void>;
   logout: () => void;
   changePassword: (data: ChangePasswordRequest) => Promise<void>;

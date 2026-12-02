@@ -18,6 +18,7 @@ from app.dependencies import get_current_user, get_db
 from app.utils.limiter import limiter
 from app.models.rol import RolId
 from app.models.usuario import Usuario
+from app.schemas.upload import AdjuntoSubidoResponse
 from app.services import cuota_subidas_service
 from app.utils.imagenes import guardar_imagen_subida
 
@@ -39,7 +40,7 @@ ROLES_PERMITIDOS = {RolId.ADMIN_CONJUNTO, RolId.ADMIN_SISTEMA}
 ROLES_SOLO_IMAGEN = {RolId.RESIDENTE, RolId.RECICLADOR}
 
 
-@router.post("/adjunto", status_code=status.HTTP_201_CREATED)
+@router.post("/adjunto", response_model=AdjuntoSubidoResponse, status_code=status.HTTP_201_CREATED)
 # ¿Qué? Issue #310 (CN-013): sin límite, una sesión de admin podía subir
 #       archivos en bucle hasta llenar el disco del servidor. 30/minuto no
 #       estorba a quien sube varios adjuntos seguidos para un comunicado.

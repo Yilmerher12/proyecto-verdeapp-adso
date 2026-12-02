@@ -1,20 +1,15 @@
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { api, registrarAlExpirarSesion } from "@/api/cliente";
+import type { components } from "@/api/esquema-api";
 import { borrarTokens, guardarTokens, leerTokens, type Tokens } from "@/auth/tokens";
 
-// ¿Qué? Los datos del usuario que devuelve GET /users/me (solo los que la app usa hoy).
+// ¿Qué? Los datos del usuario que devuelve GET /users/me. El tipo NO se escribe a mano: sale de
+//       be/openapi.json (PerfilResponse), con `pnpm generate:api`.
+// ¿Para qué? Si el backend cambia o quita un campo, `pnpm typecheck` falla aquí en vez de romper una pantalla.
 // ¿Impacto? role_id: 1 Administrador del Sistema, 2 Residente, 3 Reciclador, 4 Administrador de Conjunto.
-export type Perfil = {
-  id: string;
-  email: string;
-  role_id: number;
-  first_name: string;
-  last_name: string;
-  locale: string | null;
-  // ¿Qué? Ruta de la foto de perfil ("/uploads/perfiles/..."), o null si el usuario no tiene foto.
-  foto_perfil_url: string | null;
-};
+//           foto_perfil_url es la ruta ("/uploads/perfiles/...") o null si no hay foto.
+export type Perfil = components["schemas"]["PerfilResponse"];
 
 // ¿Qué? En qué punto está la sesión: "cargando" mientras se leen los tokens guardados al abrir la app.
 type Estado = "cargando" | "sin-sesion" | "con-sesion";

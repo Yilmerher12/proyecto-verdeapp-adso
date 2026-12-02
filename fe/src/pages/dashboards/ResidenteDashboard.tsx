@@ -24,11 +24,9 @@ import {
 } from "@/lib/notificationEvents";
 import { listarHistorial } from "@/lib/auditoriaConjuntoApi";
 import { rutaDeContenidoRecomendado } from "@/lib/contenidoRecomendado";
+import type { components } from "@/types/esquemaApi";
 
-interface EstadoShut {
-  lleno: boolean;
-  created_at: string | null;
-}
+type EstadoShut = components["schemas"]["EstadoShutResponse"];
 
 export function ResidenteDashboard() {
   const { t } = useTranslation();

@@ -1,24 +1,10 @@
 import axios from "axios";
 import { API_BASE_URL } from "@/api/axios";
+import type { components } from "@/types/esquemaApi";
 
 const API_BASE = `${API_BASE_URL}/api/v1/conjunto-panel`;
 
-export interface ConjuntoAdministrado {
-  id_conjunto_residencial: string;
-  nombre_conjunto: string;
-  nit: string | null;
-  direccion: string;
-  nombre_localidad: string;
-  tiene_solicitud_pendiente: boolean;
-  // ¿Qué? Issue #168 — código que se reparte fuera de la app para que un
-  //       Residente demuestre que vive en este conjunto al registrarse.
-  codigo_acceso: string;
-  // ¿Qué? Cantidad de apartamentos que define el Admin de Conjunto (null = sin
-  //       definir) y cuántos ya tienen al menos un residente con cuenta activa.
-  total_apartamentos: number | null;
-  apartamentos_registrados: number;
-  residentes_registrados: number;
-}
+export type ConjuntoAdministrado = components["schemas"]["ConjuntoAdministradoResponse"];
 
 export async function obtenerMisConjuntos(): Promise<ConjuntoAdministrado[]> {
   const { data } = await axios.get(`${API_BASE}/mis-conjuntos`);
@@ -41,7 +27,7 @@ export async function editarMiConjunto(
 //       reemplazando el anterior (por ejemplo, si se filtró a alguien
 //       que no vive ahí).
 export async function regenerarCodigoAcceso(idConjunto: string): Promise<string> {
-  const { data } = await axios.post<{ codigo_acceso: string }>(
+  const { data } = await axios.post<components["schemas"]["CodigoAccesoResponse"]>(
     `${API_BASE}/mis-conjuntos/${idConjunto}/regenerar-codigo-acceso`,
     {},
   );
@@ -60,19 +46,9 @@ export async function solicitarDesvinculacion(idConjunto: string, motivo: string
   return data;
 }
 
-export interface ItemAgenda {
-  id: string;
-  texto: string;
-  url_evidencia: string | null;
-  estado: "PENDIENTE" | "ARCHIVADA";
-  created_at: string;
-  archivado_en: string | null;
-}
+export type ItemAgenda = components["schemas"]["AgendaItemResponse"];
 
-export interface PaginaDeAgenda {
-  items: ItemAgenda[];
-  total: number;
-}
+export type PaginaDeAgenda = components["schemas"]["PaginaDeAgendaResponse"];
 
 // ¿Qué? Agenda interna del Admin de Conjunto, por conjunto — temas para
 //       llevar al comité (texto + foto opcional). Nunca llega al Admin Sistema.
@@ -130,11 +106,7 @@ export interface FiltroDescargaAgenda {
 
 export type FormatoDescargaAgenda = "csv" | "pdf";
 
-export interface ConteoDescargaAgenda {
-  total: number;
-  // ¿Qué? Tope de temas por archivo que fija el backend; la pantalla no lo repite a mano.
-  maximo: number;
-}
+export type ConteoDescargaAgenda = components["schemas"]["ConteoDescargaResponse"];
 
 // ¿Qué? Cuántos temas traería la descarga con estos filtros (HU-049), sin bajar el archivo.
 // ¿Para qué? Que la ventana "Descargar agenda" lo muestre antes de pulsar "Descargar".

@@ -90,3 +90,10 @@ class ComunicadoResponse(BaseModel):
     fecha_expiracion: datetime
     created_at: datetime
     editado: bool
+
+
+class PaginaDeComunicadosResponse(BaseModel):
+    """Respuesta de GET /api/v1/comunicados/mis-comunicados: una página de comunicados + cuántos hay en total."""
+
+    items: list[ComunicadoResponse]
+    total: int

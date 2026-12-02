@@ -6,6 +6,7 @@ Descripción: Schemas Pydantic para los endpoints exclusivos del panel del
 
 from datetime import datetime
 from typing import Optional
+from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -30,6 +31,89 @@ class CambiarHabilitadoRequest(BaseModel):
             return None
         texto = v.strip()
         return texto or None
+
+
+class HabilitadoCambiadoResponse(BaseModel):
+    """Respuesta de PATCH /api/v1/admin/usuarios/{correo}/habilitado: cómo quedó la cuenta."""
+
+    correo_electronico: str
+    habilitado: bool
+    fecha_desactivacion: Optional[datetime]
+    motivo_desactivacion: Optional[str]
+
+
+# ¿Qué? Los tres listados del panel del Administrador del Sistema devuelven filas con claves que
+#       NO son snake_case ("Correo", "Teléfono", "Nombre_Completo"...): son los nombres que ya
+#       tienen la Vista SQL, el Procedimiento Almacenado y la consulta de cada listado, y la
+#       interfaz (AdminDashboard.tsx) los lee tal cual.
+# ¿Para qué? Declararlas con esos mismos nombres, y no renombrarlas, mantiene idéntica la
+#           respuesta de hoy. Renombrarlas cambiaría la web, y eso no es parte de esta tarjeta.
+# ¿Impacto? Cada clase refleja las columnas de su listado: si una columna cambia en la Vista o en
+#           el Procedimiento, hay que cambiar también la clase (lo vigilan los tests del admin).
+
+
+class ResidenteListadoItem(BaseModel):
+    """Una fila de GET /api/v1/admin/vista-residentes (Vista SQL vista_directorio_residentes)."""
+
+    Correo: str
+    Nombre: str
+    Apellido: str
+    # ¿Qué? numero_telefonico es la única columna de la Vista que puede ser nula (el resto sale
+    #       de uniones obligatorias: unidad, conjunto y localidad).
+    Teléfono: Optional[str]
+    Conjunto: str
+    Bloque: str
+    Apartamento: str
+    id_localidad: int
+    Localidad: str
+    Habilitado: bool
+    id_conjunto_residencial: UUID
+    Fecha_Desactivacion: Optional[datetime]
+    Motivo_Desactivacion: Optional[str]
+
+
+class RecicladorListadoItem(BaseModel):
+    """Una fila de GET /api/v1/admin/sp-recicladores (Procedimiento Almacenado sp_obtener_recicladores)."""
+
+    Correo: str
+    Nombre_Completo: str
+    # ¿Qué? Asociacion, id_localidad y Localidad pueden ser nulas: la asociación es opcional y el
+    #       Procedimiento une la localidad con LEFT JOIN (un Reciclador puede no tener localidad).
+    Asociacion: Optional[str]
+    id_localidad: Optional[int]
+    Localidad: Optional[str]
+    Habilitado: bool
+    Fecha_Desactivacion: Optional[datetime]
+    Motivo_Desactivacion: Optional[str]
+
+
+class AdministradorConjuntoListadoItem(BaseModel):
+    """Una fila de GET /api/v1/admin/administradores-conjunto."""
+
+    Correo: str
+    Nombre: str
+    Apellido: str
+    Teléfono: Optional[str]
+    Habilitado: bool
+    Fecha_Desactivacion: Optional[datetime]
+    Motivo_Desactivacion: Optional[str]
+    # ¿Qué? Los nombres de sus conjuntos separados por coma, o "—" si no tiene ninguno.
+    Conjuntos: str
+
+
+class ListadoResidentesResponse(BaseModel):
+    items: list[ResidenteListadoItem]
+    total: int
+
+
+class ListadoRecicladoresResponse(BaseModel):
+    items: list[RecicladorListadoItem]
+    total: int
+
+
+class ListadoAdministradoresConjuntoResponse(BaseModel):
+    items: list[AdministradorConjuntoListadoItem]
+    total: int
 
 
 class PerfilUsuarioAdminResponse(BaseModel):
