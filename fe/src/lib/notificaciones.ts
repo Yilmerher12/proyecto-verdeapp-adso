@@ -13,24 +13,9 @@
  */
 import i18n from "@/i18n";
 import { RoleId } from "@/types/auth";
+import type { components } from "@/types/esquemaApi";
 
-export interface NotificacionItem {
-  id: string;
-  tipo: string;
-  mensaje: string;
-  // ¿Qué? Puntero opcional al registro relacionado (ej. id_auditoria para
-  //       AUDITORIA_PUBLICADA) — la mayoría de tipos no lo usan.
-  id_referencia: string | null;
-  // ¿Qué? Puede ser null — las novedades de plataforma (RQF-015) no
-  //       pertenecen a ningún conjunto residencial.
-  nombre_conjunto: string | null;
-  // ¿Qué? Issue #436 — id del conjunto de la notificación (null en las de
-  //       plataforma). Es lo que se compara para repartir los avisos entre los
-  //       conjuntos del Admin: el nombre puede repetirse, el id no.
-  id_conjunto_residencial: string | null;
-  leida: boolean;
-  created_at: string;
-}
+export type NotificacionItem = components["schemas"]["NotificacionResponse"];
 
 // ¿Qué? La página donde vive lo que la notificación anuncia, o null si no hay una (ej. "SHUT lleno":
 //       eso se ve en el propio panel).

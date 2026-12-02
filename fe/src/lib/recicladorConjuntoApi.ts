@@ -9,31 +9,17 @@
 
 import axios from "axios";
 import { API_BASE_URL } from "@/api/axios";
+import type { components } from "@/types/esquemaApi";
 
 const API_BASE = `${API_BASE_URL}/api/v1/reciclador-conjunto`;
 
-export interface InvitacionEnviada {
-  id: string;
-  nombre_reciclador: string;
-  apellidos_reciclador: string;
-  correo_reciclador: string;
-  nombre_conjunto: string;
-  estado: string;
-  created_at: string;
-}
+export type InvitacionEnviada = components["schemas"]["InvitacionRecicladorResponse"];
 
 // ¿Qué? Un reciclador YA autorizado en el conjunto — distinto de
 //       InvitacionEnviada, que es el historial de invitaciones y puede
 //       estar vacío aunque sí haya recicladores autorizados (ej. vinculados
 //       directo en la base de datos, sin pasar por el flujo de invitar).
-export interface RecicladorAutorizado {
-  id_reciclador: string;
-  nombre: string;
-  apellidos: string;
-  correo_electronico: string;
-  numero_telefonico: string | null;
-  asociacion: string | null;
-}
+export type RecicladorAutorizado = components["schemas"]["RecicladorAutorizadoResponse"];
 
 /**
  * ¿Qué? El Admin de Conjunto invita a un Reciclador (ya registrado) por correo.

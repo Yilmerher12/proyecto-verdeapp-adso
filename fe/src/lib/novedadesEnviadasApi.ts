@@ -1,22 +1,22 @@
 import axios from "axios";
 import { API_BASE_URL } from "@/api/axios";
+import type { components } from "@/types/esquemaApi";
 
 const API_BASE = `${API_BASE_URL}/api/v1/novedades-enviadas`;
 
 export type EstadoSoporte = "NUEVA" | "EN_REVISION" | "RESUELTA";
 export type PrioridadSoporte = "ALTA" | "MEDIA" | "BAJA";
 
-export interface NovedadEnviada {
-  id: string;
-  texto: string;
-  url_imagen: string | null;
-  estado: EstadoSoporte;
-  prioridad: PrioridadSoporte;
-  nombre_conjunto: string | null;
-  respuesta: string | null;
-  respondida_at: string | null;
-  created_at: string;
-}
+// ¿Qué? Tipos generados de be/openapi.json, con `estado` y `prioridad` reducidos a sus valores conocidos.
+// ¿Para qué? El backend los declara como texto cualquiera (`str`), pero solo guarda estos valores, y la
+//           pantalla indexa tablas de colores y de textos por ellos y necesita la lista cerrada.
+type ConEstadoYPrioridad = { estado: EstadoSoporte; prioridad: PrioridadSoporte };
+
+export type NovedadEnviada = Omit<
+  components["schemas"]["NovedadEnviadaResponse"],
+  keyof ConEstadoYPrioridad
+> &
+  ConEstadoYPrioridad;
 
 // ¿Qué? Novedades que Residente, Reciclador o Admin de Conjunto le ENVÍAN al
 //       Admin Sistema — no confundir con novedadesApi.ts (RQF-015), que son
@@ -33,10 +33,10 @@ export async function enviarNovedad(payload: {
   return data;
 }
 
-export interface PaginaDeNovedadesEnviadas {
-  items: NovedadEnviada[];
-  total: number;
-}
+export type PaginaDeNovedadesEnviadas = Omit<
+  components["schemas"]["PaginaDeNovedadesEnviadasResponse"],
+  "items"
+> & { items: NovedadEnviada[] };
 
 // ¿Qué? Issue #399 — "Historial de novedades" se pide de a páginas (limit/offset), igual
 //       que la bandeja del Admin Sistema y los comunicados.
@@ -49,24 +49,15 @@ export async function misNovedadesEnviadas(
 }
 
 // ¿Qué? Issue #512 — una fila de la bandeja "Soporte técnico" del Admin Sistema.
-export interface SoporteItem {
-  id: string;
-  origen: string;
-  nombre_autor: string;
-  nombre_conjunto: string;
-  texto: string;
-  url_imagen: string | null;
-  estado: EstadoSoporte;
-  prioridad: PrioridadSoporte;
-  respuesta: string | null;
-  respondida_at: string | null;
-  created_at: string;
-}
+export type SoporteItem = Omit<
+  components["schemas"]["SoporteItemResponse"],
+  keyof ConEstadoYPrioridad
+> &
+  ConEstadoYPrioridad;
 
-export interface PaginaDeSoporte {
+export type PaginaDeSoporte = Omit<components["schemas"]["PaginaDeSoporteResponse"], "items"> & {
   items: SoporteItem[];
-  total: number;
-}
+};
 
 // ¿Qué? Sin `estado` el backend trae lo pendiente (NUEVA y EN_REVISION); con
 //       `estado: "RESUELTA"` trae el historial de lo ya atendido.

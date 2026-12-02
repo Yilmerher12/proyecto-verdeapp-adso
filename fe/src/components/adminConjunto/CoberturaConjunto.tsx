@@ -19,7 +19,9 @@ export function CoberturaConjunto({ conjunto }: { conjunto: ConjuntoAdministrado
     apartamentos_registrados: registrados,
     residentes_registrados: residentes,
   } = conjunto;
-  const tieneTotal = total !== null && total > 0;
+  // ¿Qué? `!= null` (y no `!== null`) cubre también `undefined`: el esquema generado marca
+  //       total_apartamentos como opcional además de nulo (el campo tiene valor por defecto en el backend).
+  const tieneTotal = total != null && total > 0;
   // ¿Qué? Se topa en 100% / 0 faltantes por si hay más registrados que el total escrito.
   const porcentaje = tieneTotal ? Math.min(100, Math.round((registrados / total) * 100)) : 0;
   const faltan = tieneTotal ? Math.max(0, total - registrados) : 0;

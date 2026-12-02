@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_BASE_URL } from "@/api/axios";
+import type { components } from "@/types/esquemaApi";
 
 // ¿Qué? Cliente HTTP para el endpoint genérico de subida de imágenes
 //       adjuntas (comunicados/novedades) — POST /api/v1/uploads/adjunto.
@@ -31,7 +32,7 @@ export async function subirAdjunto(
   //           se veía un círculo girando, igual con una subida que avanza que
   //           con una que se colgó.
   // ¿Impacto? Es opcional: quien no lo pasa sigue funcionando igual.
-  const response = await axios.post<{ url: string }>(url, formData, {
+  const response = await axios.post<components["schemas"]["AdjuntoSubidoResponse"]>(url, formData, {
     onUploadProgress: (evento) => {
       if (!opciones?.onProgress || !evento.total) return;
       opciones.onProgress(Math.round((evento.loaded / evento.total) * 100));

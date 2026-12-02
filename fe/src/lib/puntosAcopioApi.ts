@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_BASE_URL } from "@/api/axios";
+import type { components } from "@/types/esquemaApi";
 
 // ¿Qué? Cliente HTTP dedicado a /api/v1/admin/puntos-acopio (RQF-011).
 // ¿Para qué? Gestión (crear/editar/dar de baja) exclusiva del Admin Sistema —
@@ -7,38 +8,15 @@ import { API_BASE_URL } from "@/api/axios";
 //           Recicladores en DirectorioPage.tsx.
 const API_BASE = `${API_BASE_URL}/api/v1/admin/puntos-acopio`;
 
-export interface PuntoAcopioAdmin {
-  id_punto_acopio: string;
-  nombre: string;
-  direccion: string;
-  id_localidad: number;
-  nombre_localidad: string;
-  nombre_encargado: string | null;
-  telefono_contacto: string | null;
-  activo: boolean;
-  // ¿Qué? Ruta de la foto del punto (/uploads/adjuntos/...); null si no tiene.
-  url_foto: string | null;
-  // ¿Qué? Datos del inventario de la UAESP (issue #664); null en los puntos creados a mano.
-  //       Solo de lectura: el formulario de edición no los envía.
-  organizacion: string | null;
-  correo_contacto: string | null;
-}
+export type PuntoAcopioAdmin = components["schemas"]["PuntoAcopioAdminResponse"];
 
 export type FiltroEstadoPunto = "todos" | "activos" | "baja";
 
 // ¿Qué? Una página del listado y cuántos puntos hay en total con esos filtros.
-export interface PaginaPuntosAcopio {
-  items: PuntoAcopioAdmin[];
-  total: number;
-}
+export type PaginaPuntosAcopio = components["schemas"]["PuntoAcopioAdminPagina"];
 
 // ¿Qué? Conteos de TODOS los puntos, sin filtros (cabecera, chips de estado y localidades con puntos).
-export interface ResumenPuntosAcopio {
-  total: number;
-  activos: number;
-  de_baja: number;
-  localidades: { id_localidad: number; nombre_localidad: string }[];
-}
+export type ResumenPuntosAcopio = components["schemas"]["ResumenPuntosAcopio"];
 
 export type PuntoAcopioPayload = {
   nombre: string;
@@ -53,12 +31,7 @@ export type PuntoAcopioPayload = {
   motivo_cambio?: string | null;
 };
 
-export interface ComentarioPunto {
-  id_comentario: string;
-  texto: string;
-  created_at: string;
-  autor: string | null;
-}
+export type ComentarioPunto = components["schemas"]["ComentarioResponse"];
 
 export interface FiltrosPuntosAcopio {
   q: string;

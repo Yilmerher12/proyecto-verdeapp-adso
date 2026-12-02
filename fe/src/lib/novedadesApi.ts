@@ -1,30 +1,20 @@
 import axios from "axios";
 import { API_BASE_URL } from "@/api/axios";
+import type { components } from "@/types/esquemaApi";
 
 // ¿Qué? Cliente HTTP dedicado a los endpoints de /api/v1/novedades (RQF-015).
 const API_BASE = `${API_BASE_URL}/api/v1/novedades`;
 
 export type AlcanceNovedad = "TODOS" | "RESIDENTES" | "RECICLADORES" | "ADMIN_CONJUNTO";
 
-export interface ConjuntoDestino {
-  id_conjunto_residencial: string;
-  nombre_conjunto: string;
-}
+export type ConjuntoDestino = components["schemas"]["ConjuntoDestino"];
 
-export interface Novedad {
-  id_novedad: string;
+// ¿Qué? Tipo generado de be/openapi.json (NovedadResponse), con `alcance` reducido a sus valores conocidos.
+// ¿Para qué? El backend lo declara como texto cualquiera (`str`), pero solo guarda estos valores, y la
+//           pantalla necesita la lista cerrada para elegir la etiqueta de cada alcance.
+export type Novedad = Omit<components["schemas"]["NovedadResponse"], "alcance"> & {
   alcance: AlcanceNovedad;
-  texto: string;
-  url_adjunto: string | null;
-  url_video: string | null;
-  // ¿Qué? Vacía = la novedad llega a todos los conjuntos del alcance; con
-  //       uno o varios, solo a esos (ver models/novedad.py en el backend).
-  conjuntos: ConjuntoDestino[];
-  fecha_expiracion: string;
-  created_at: string;
-  editado: boolean;
-  archivada: boolean;
-}
+};
 
 export interface CrearNovedadPayload {
   alcance: AlcanceNovedad;
@@ -51,10 +41,12 @@ export async function crearNovedad(datos: CrearNovedadPayload): Promise<Novedad>
   return data;
 }
 
-export interface PaginaDeNovedades {
+export type PaginaDeNovedades = Omit<
+  components["schemas"]["PaginaDeNovedadesResponse"],
+  "items"
+> & {
   items: Novedad[];
-  total: number;
-}
+};
 
 // ¿Qué? Admin Sistema — historial completo, activas y archivadas (CA-035.4).
 // ¿Para qué? Issue #227 — antes traía todo el historial de una sola vez;

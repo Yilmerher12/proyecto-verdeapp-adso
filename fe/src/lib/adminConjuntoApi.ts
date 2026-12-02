@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_BASE_URL } from "@/api/axios";
+import type { components } from "@/types/esquemaApi";
 
 // ¿Qué? Cliente HTTP dedicado a los endpoints de /api/v1/admin-conjunto.
 // ¿Para qué? Mantener en un solo lugar la URL base y los métodos del
@@ -13,37 +14,14 @@ export interface ConjuntoOption {
   nombre_localidad?: string;
 }
 
-export interface InvitacionInfo {
-  correo_electronico: string;
-  nombres_conjuntos: string[];
-  valido: boolean;
-}
+export type InvitacionInfo = components["schemas"]["InvitacionInfoResponse"];
 
-export interface SolicitudDesvinculacion {
-  id: string;
-  id_conjunto_residencial: string;
-  nombre_conjunto: string;
-  id_administrador: string;
-  nombre_administrador: string;
-  apellidos_administrador: string;
-  motivo: string | null;
-  estado: string;
-  created_at: string;
-}
+export type SolicitudDesvinculacion = components["schemas"]["SolicitudDesvinculacionResponse"];
 
-export interface ConjuntoSinAdministrador {
-  id_conjunto_residencial: string;
-  nombre_conjunto: string;
-  nombre_localidad: string;
-}
+export type ConjuntoSinAdministrador = components["schemas"]["ConjuntoSinAdministradorResponse"];
 
-export interface AdministradorConjuntoResumen {
-  id_administrador: string;
-  nombre: string;
-  apellidos: string;
-  correo_electronico: string;
-  conjuntos_actuales: string[];
-}
+export type AdministradorConjuntoResumen =
+  components["schemas"]["AdministradorConjuntoResumenResponse"];
 
 /**
  * ¿Qué? El Administrador del Sistema invita a alguien por correo.

@@ -39,38 +39,13 @@ import { PerfilUsuarioDetalle } from "@/components/PerfilUsuarioDetalle";
 import { cambiarHabilitado, MOTIVO_MAX_LENGTH } from "@/lib/adminUsuariosApi";
 import { formatearFechaCreacion } from "@/lib/dateFormat";
 import { Button } from "@/components/ui/Button";
+import type { components } from "@/types/esquemaApi";
 
-interface ResidenteRow {
-  Correo: string;
-  Nombre: string;
-  Apellido: string;
-  Conjunto: string;
-  Bloque: string;
-  Apartamento: string;
-  Habilitado: boolean;
-  Fecha_Desactivacion?: string | null;
-  Motivo_Desactivacion?: string | null;
-}
+type ResidenteRow = components["schemas"]["ResidenteListadoItem"];
 
-interface RecicladorRow {
-  Correo: string;
-  Nombre_Completo: string;
-  Asociacion: string;
-  Habilitado: boolean;
-  Fecha_Desactivacion?: string | null;
-  Motivo_Desactivacion?: string | null;
-}
+type RecicladorRow = components["schemas"]["RecicladorListadoItem"];
 
-interface AdminConjuntoRow {
-  Correo: string;
-  Nombre: string;
-  Apellido: string;
-  Teléfono: string;
-  Conjuntos: string;
-  Habilitado: boolean;
-  Fecha_Desactivacion?: string | null;
-  Motivo_Desactivacion?: string | null;
-}
+type AdminConjuntoRow = components["schemas"]["AdministradorConjuntoListadoItem"];
 
 type TabUsuarios = "residentes" | "recicladores" | "administradores";
 type OrderDir = "asc" | "desc";
