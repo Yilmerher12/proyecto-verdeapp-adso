@@ -8,6 +8,7 @@ import { SesionProvider } from "@/auth/SesionProvider";
 import { borrarTokens, guardarTokens, leerTokens } from "@/auth/tokens";
 import i18n from "@/i18n";
 import { reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
+import { perfilDePrueba } from "@/test-utils/perfil";
 
 // ¿Qué? Pruebas de la pantalla inicial: el saludo, el rol y el aviso de los roles sin pantallas.
 // ¿Para qué? El login funciona para los 4 roles, pero solo Residente y Reciclador tendrán pantallas al
@@ -19,13 +20,7 @@ async function abrirInicio(roleId: number, fotoPerfilUrl: string | null = null) 
   await guardarTokens(TOKENS);
   simular(() => ({
     status: 200,
-    data: {
-      id: "u1",
-      role_id: roleId,
-      first_name: "Ana",
-      last_name: "Pérez",
-      foto_perfil_url: fotoPerfilUrl,
-    },
+    data: perfilDePrueba({ role_id: roleId, foto_perfil_url: fotoPerfilUrl }),
   }));
   await render(
     <SesionProvider>

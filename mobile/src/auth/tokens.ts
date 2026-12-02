@@ -1,13 +1,16 @@
 import * as SecureStore from "expo-secure-store";
 
+import type { components } from "@/api/esquema-api";
+
 // ¿Qué? Los dos tokens de sesión que entrega el backend: el de acceso (dura 15 minutos y va en cada
 //       petición) y el de renovación (dura 7 días y sirve una sola vez para pedir un par nuevo).
 // ¿Para qué? Es la prueba de quién eres. En la web la guarda el navegador en cookies; en la app la
 //           guardamos nosotros, siempre en expo-secure-store (almacén cifrado de Android y de iPhone) y
 //           nunca en un almacenamiento común.
-// ¿Impacto? Los nombres access_token y refresh_token son los mismos que devuelve el backend, para poder
-//           guardar la respuesta tal cual.
-export type Tokens = { access_token: string; refresh_token: string };
+// ¿Impacto? El tipo sale de TokenResponse en be/openapi.json (`pnpm generate:api`); de ahí se toman solo
+//           los dos tokens, porque `token_type` ("bearer") no se guarda. Los nombres son los mismos que
+//           devuelve el backend, para poder guardar la respuesta tal cual.
+export type Tokens = Pick<components["schemas"]["TokenResponse"], "access_token" | "refresh_token">;
 
 // ¿Qué? Nombres con los que se guardan en el almacén seguro. Solo admite letras, números, "." "-" y "_".
 const CLAVE_ACCESO = "verdeapp.access_token";

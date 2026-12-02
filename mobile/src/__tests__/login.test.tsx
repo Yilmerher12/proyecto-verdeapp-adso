@@ -8,6 +8,7 @@ import { SesionProvider } from "@/auth/SesionProvider";
 import { borrarTokens, guardarTokens, leerTokens } from "@/auth/tokens";
 import i18n from "@/i18n";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
+import { perfilDePrueba } from "@/test-utils/perfil";
 
 // ¿Qué? Pruebas de la pantalla de login: lo que el usuario escribe, ve y toca.
 // ¿Para qué? Que el botón no funcione con el formulario incompleto, que los errores se vean y que el
@@ -15,7 +16,7 @@ import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adapt
 // ¿Impacto? La pantalla se prueba sola, sin la navegación: Stack.Protected (que la reemplaza al entrar)
 //           se comprueba a mano. El idioma se fija en español para leer los textos.
 const TOKENS = { access_token: "acceso-1", refresh_token: "renovacion-1", token_type: "bearer" };
-const PERFIL = { id: "u1", role_id: 2, first_name: "Ana", last_name: "Pérez" };
+const PERFIL = perfilDePrueba();
 
 async function abrirLogin() {
   await render(

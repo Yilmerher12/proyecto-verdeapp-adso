@@ -4,19 +4,13 @@ import { registrarAlExpirarSesion } from "@/api/cliente";
 import { SesionProvider, useSesion } from "@/auth/SesionProvider";
 import { borrarTokens, guardarTokens, leerTokens } from "@/auth/tokens";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
+import { perfilDePrueba } from "@/test-utils/perfil";
 
 // ¿Qué? Pruebas del estado de la sesión: qué pasa al abrir la app y al iniciar sesión.
 // ¿Para qué? Es lo que decide si el usuario ve el login o la pantalla inicial, y si los tokens quedan
 //           guardados o borrados. Un error aquí deja sesiones a medias o saca al usuario sin motivo.
 // ¿Impacto? No hay backend: src/test-utils/adaptador-falso.ts responde lo que cada prueba pide.
-const PERFIL = {
-  id: "u1",
-  email: "residente.prueba@verdeapp.com",
-  role_id: 2,
-  first_name: "Ana",
-  last_name: "Pérez",
-  locale: "es",
-};
+const PERFIL = perfilDePrueba();
 
 const TOKENS = { access_token: "acceso-1", refresh_token: "renovacion-1", token_type: "bearer" };
 
