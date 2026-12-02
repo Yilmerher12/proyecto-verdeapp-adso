@@ -4,8 +4,8 @@
 // ¿Impacto? Cambiar un color es tocar una línea aquí. Si se agrega un nombre a `light`, TypeScript
 //           obliga a agregarlo también a `dark`. Los valores salen de fe/src/index.css (la escala
 //           green, las superficies night-* y edge) y de los grises de Tailwind 4, pasados de oklch a
-//           hexadecimal. Los colores de estado (error, éxito, aviso) se agregan con la primera
-//           pantalla que los necesite.
+//           hexadecimal. Los colores de estado se agregan con la primera pantalla que los necesite:
+//           hoy solo `error` (lo usa el login); éxito y aviso llegan cuando alguna pantalla los pida.
 
 // ¿Qué? Modo claro ("Páramo Fresco" en la web).
 const light = {
@@ -21,6 +21,7 @@ const light = {
   accent: "#126749", // botón principal (accent-700)
   onAccent: "#ffffff", // texto sobre el botón principal
   link: "#126749", // enlaces (accent-700)
+  error: "#9f0712", // texto de error (red-800, como el Alert de la web; 7,8:1 sobre el fondo)
 };
 
 export type ThemeColors = Record<keyof typeof light, string>;
@@ -39,6 +40,7 @@ const dark: ThemeColors = {
   accent: "#86d6a6", // accent-300 (menta)
   onAccent: "#0a2018", // accent-950
   link: "#5fbf86", // accent-400
+  error: "#ffa2a2", // red-300 (10,4:1 sobre el fondo)
 };
 
 export const Colors = { light, dark };

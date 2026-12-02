@@ -69,6 +69,8 @@ Las pruebas viven en `mobile/src/__tests__/`. El preset de Jest de React Native 
 
 Los textos de la app van en `mobile/src/i18n/locales/` (`es.json` y `en.json`, con las mismas claves que `fe/src/locales/`) y se piden con `useTranslation()`. El idioma sale de `expo-localization`, no de un detector de navegador: `i18next-browser-languagedetector` no se usa en `mobile/`. Detalle en `mobile/README.md`.
 
+La sesión de la app (login, renovación y cierre) vive en `mobile/src/auth/` y `mobile/src/api/cliente.ts`: los tokens van en `expo-secure-store`, el cliente manda `X-Client: mobile` y `Authorization: Bearer`, y renueva la sesión una sola vez aunque fallen varias peticiones juntas. Solo funciona en Android e iPhone (en la web no existe el almacén seguro). La dirección del backend sale de `EXPO_PUBLIC_API_URL`. Detalle en `mobile/README.md`.
+
 El CI tiene un job `Mobile (tsc + eslint + prettier)` que corre `typecheck`, `lint`, `format:check`, las pruebas de Jest (`pnpm test`), el empaquetado de Android (`expo export`) y `pnpm audit`. El nombre del job no menciona Jest a propósito, para no cambiar el check que hay que marcar como obligatorio. Mientras `Mobile (tsc + eslint + prettier)` no esté en los checks obligatorios de las ramas protegidas, un PR en rojo en `mobile/` no bloquea la fusión.
 
 ### Entorno completo
@@ -114,7 +116,7 @@ docker compose up -d verde_db verde_mailpit   # solo BD + correo de prueba en Do
 La app para celulares vive en esta misma carpeta raíz, no en un repo aparte: así un cambio que toca backend y app va en un solo PR y comparten requisitos, plantillas, ramas y CI. Si algún día la app necesita su propio ritmo de publicación, se separa después.
 
 - **Mismo backend y misma BD que la web.** Nunca se copia `be/`: dos copias contra la misma base generarían migraciones de Alembic distintas (`test_migraciones.py` fallaría) y habría que arreglar cada falla de seguridad dos veces.
-- **Alcance inicial:** solo Residente y Reciclador. Los otros dos roles llegan después.
+- **Alcance inicial:** las pantallas se construyen primero para Residente y Reciclador; las de Administrador de Conjunto y Administrador del Sistema llegan después. El login funciona para los 4 roles (el backend ya lo permite y no hay razón técnica para limitarlo): un rol sin pantallas todavía ve un aviso sencillo y el botón de cerrar sesión.
 - **Tecnología (decidida, no se vuelve a discutir):** React Native con TypeScript sobre Expo, Expo Router, axios, `expo-secure-store` para los tokens, i18next con `expo-localization` (`es` por defecto y `en`), `expo-image-picker`, `expo-notifications`, Jest con `jest-expo` y Testing Library para React Native, ESLint, Prettier y TypeScript estricto. Versiones exactas, sin `^` ni `~`, fijadas por quien instale mirando la documentación vigente.
 - **Estilos (decidido):** `StyleSheet` con un archivo de tokens de diseño (`theme.ts`) y un hook `useTheme()`; nunca un color suelto. NativeWind se descartó por ahora. El detalle está en la subsección "Estilos de la app móvil" de abajo y en `docs/gestion-proyecto/investigacion-estilos-nativewind-o-stylesheet.md`.
 - **Cómo está montado el proyecto** (ver `docs/gestion-proyecto/investigacion-expo-con-pnpm.md`): Expo SDK 58, proyecto pnpm independiente igual que `fe/` y `e2e/` (su propio `package.json`, `pnpm-lock.yaml` y `node_modules`, sin workspace en la raíz) y `nodeLinker: hoisted` en `mobile/pnpm-workspace.yaml`, porque algunas librerías de React Native fallan con el modo aislado de pnpm.

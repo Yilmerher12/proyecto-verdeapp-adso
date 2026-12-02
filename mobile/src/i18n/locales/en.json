@@ -33,7 +33,26 @@
   "auth": {
     "login": {
       "title": "Log in to VerdeApp",
-      "subtitle": "Manage recycling and reports for your community."
+      "subtitle": "Manage recycling and reports for your community.",
+      "submit": "Log In",
+      "errorDefault": "Incorrect credentials. Check your email and password.",
+      "sessionExpired": "Your session expired. Please log in again."
     }
+  },
+  "serverError": {
+    "message": "Couldn't connect to the server. Check your connection — we'll retry automatically."
+  },
+  "roles": {
+    "adminSistema": "System Admin",
+    "residente": "Resident",
+    "reciclador": "Recycler",
+    "adminConjunto": "Building Admin"
+  },
+  "inicio": {
+    "bienvenida": "Hi, {{nombre}}",
+    "sinPantallas": "There are no screens for your role in the mobile app yet."
+  },
+  "appShell": {
+    "cerrarSesion": "Sign out"
   }
 }

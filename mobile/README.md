@@ -8,7 +8,7 @@ Proyecto de Expo creado, con una sola pantalla provisional que ya usa el tema de
 
 ## Alcance inicial
 
-Solo dos roles: **Residente** y **Reciclador**. Administrador de Conjunto y Administrador del Sistema llegan después.
+Las pantallas se construyen primero para **Residente** y **Reciclador**. Las de Administrador de Conjunto y Administrador del Sistema llegan después. El login funciona para los 4 roles: un rol sin pantallas todavía ve un aviso sencillo y el botón de cerrar sesión.
 
 ## Comandos
 
@@ -33,6 +33,17 @@ La app usa español (por defecto) e inglés, según el idioma del teléfono (`ex
 - Los textos viven en `src/i18n/locales/es.json` y `en.json`, con **las mismas claves que `fe/src/locales/`** (por ejemplo `common.save`). Solo se copian los textos que la app usa; cada pantalla nueva agrega los suyos.
 - Ningún texto visible va escrito directo en una pantalla: se pide con `const { t } = useTranslation()` y `t("common.save")`. La única excepción es el nombre de la marca, "VerdeApp".
 - Para agregar un texto: se pone la clave en **los dos** archivos. Una prueba (`src/__tests__/i18n.test.ts`) falla si a un idioma le falta una clave que tiene el otro.
+- La sección `inicio` solo existe en la app (la pantalla inicial); el resto de las claves viene de la web.
+- Los mensajes de error que escribe el backend (`detail`) llegan siempre en español, aunque el teléfono esté en inglés.
+
+## Sesión y conexión con el backend
+
+- **Login:** `src/app/login.tsx`. Sirve para los 4 roles. Después de entrar, la app pide `GET /users/me` y muestra la pantalla inicial; si el rol aún no tiene pantallas (Administrador de Conjunto y del Sistema), ve un aviso.
+- **Tokens:** `src/auth/tokens.ts` los guarda en `expo-secure-store`. La sesión **solo funciona en Android e iPhone**: en la web ese almacén no existe y se muestra siempre el login.
+- **Cliente de peticiones:** `src/api/cliente.ts`. Manda `X-Client: mobile` siempre y `Authorization: Bearer <token de acceso>` cuando hay sesión. Si el backend responde 401, renueva la sesión una sola vez (aunque fallen varias peticiones juntas) y repite la petición; si no puede renovar, borra los tokens y vuelve al login.
+- **Estado de la sesión:** `src/auth/SesionProvider.tsx`, usado con `useSesion()`. La navegación (`src/app/_layout.tsx`) cambia sola entre login y pantalla inicial con `Stack.Protected`.
+- **Dirección del backend:** variable `EXPO_PUBLIC_API_URL` (por defecto `http://localhost:8000`). En un teléfono `localhost` es el propio teléfono: para probar contra el backend local hay que poner la IP del computador, por ejemplo en PowerShell `$env:EXPO_PUBLIC_API_URL = "http://192.168.20.22:8000"` antes de `pnpm start`. **Ojo:** por diseño el backend solo acepta conexiones del propio computador (`docker-compose.yml` publica el puerto como `127.0.0.1:8000`, y `uvicorn` escucha en `127.0.0.1` si no se le dice otra cosa), así que un teléfono no puede llegar a él con los comandos normales. Para probar en un teléfono real contra el backend local hay que abrirlo a la red a propósito, solo mientras se prueba: `uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000` (sin Docker) y dejar que el firewall de Windows lo permita (la Wi-Fi debería estar marcada como red privada). Con un backend desplegado en un servidor, la app solo necesita su URL en `EXPO_PUBLIC_API_URL`.
+- **Pruebas:** `src/test-utils/adaptador-falso.ts` hace que el cliente responda lo que cada prueba necesita, sin backend.
 
 ## Reglas clave
 

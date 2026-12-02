@@ -1,0 +1,120 @@
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+} from "react-native";
+import { useTranslation } from "react-i18next";
+
+import { mensajeDelLogin } from "@/auth/errores";
+import { useSesion } from "@/auth/SesionProvider";
+import { useTheme } from "@/hooks/use-theme";
+
+// ¿Qué? Pantalla de login: correo, contraseña y botón para entrar.
+// ¿Para qué? Es la única pantalla que se ve sin sesión. Es la versión móvil del login de la web.
+// ¿Impacto? Al entrar bien, SesionProvider cambia el estado a "con-sesion" y la navegación (_layout.tsx)
+//           lleva sola a la pantalla inicial: aquí no hay ninguna redirección escrita a mano.
+//           El botón queda deshabilitado mientras falte el correo o la contraseña.
+export default function Login() {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const { iniciarSesion, sesionExpirada } = useSesion();
+
+  const [correo, setCorreo] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  const completo = correo.trim() !== "" && password !== "";
+  const aviso = error ?? (sesionExpirada ? t("auth.login.sessionExpired") : null);
+
+  async function enviar() {
+    setError(null);
+    setEnviando(true);
+    try {
+      await iniciarSesion(correo.trim(), password);
+    } catch (e) {
+      setError(mensajeDelLogin(e, t));
+      setEnviando(false);
+    }
+    // Si entró bien, esta pantalla desaparece sola: no se vuelve a tocar su estado.
+  }
+
+  const estiloCampo = [
+    styles.campo,
+    { backgroundColor: theme.field, borderColor: theme.borderControl, color: theme.text },
+  ];
+
+  return (
+    <ScrollView
+      contentContainerStyle={styles.contenedor}
+      keyboardShouldPersistTaps="handled"
+      style={{ backgroundColor: theme.background }}
+    >
+      <Text style={[styles.titulo, { color: theme.text }]}>{t("auth.login.title")}</Text>
+      <Text style={[styles.subtitulo, { color: theme.textMuted }]}>{t("auth.login.subtitle")}</Text>
+
+      <TextInput
+        accessibilityLabel={t("common.email")}
+        autoCapitalize="none"
+        autoComplete="email"
+        autoCorrect={false}
+        keyboardType="email-address"
+        onChangeText={setCorreo}
+        placeholder={t("common.emailPlaceholder")}
+        placeholderTextColor={theme.textMuted}
+        style={estiloCampo}
+        value={correo}
+      />
+      <TextInput
+        accessibilityLabel={t("common.password")}
+        autoCapitalize="none"
+        autoComplete="current-password"
+        onChangeText={setPassword}
+        placeholder={t("common.passwordPlaceholder")}
+        placeholderTextColor={theme.textMuted}
+        secureTextEntry
+        style={estiloCampo}
+        value={password}
+      />
+
+      {aviso && (
+        <Text accessibilityRole="alert" style={[styles.aviso, { color: theme.error }]}>
+          {aviso}
+        </Text>
+      )}
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !completo || enviando }}
+        disabled={!completo || enviando}
+        onPress={enviar}
+        style={[
+          styles.boton,
+          { backgroundColor: theme.accent, opacity: !completo || enviando ? 0.5 : 1 },
+        ]}
+      >
+        {enviando ? (
+          <ActivityIndicator color={theme.onAccent} />
+        ) : (
+          <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
+            {t("auth.login.submit")}
+          </Text>
+        )}
+      </Pressable>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  contenedor: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 12 },
+  titulo: { fontSize: 24, fontWeight: "700", textAlign: "center" },
+  subtitulo: { textAlign: "center", marginBottom: 12 },
+  campo: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, minHeight: 48, fontSize: 16 },
+  aviso: { textAlign: "center" },
+  boton: { alignItems: "center", justifyContent: "center", borderRadius: 8, minHeight: 48 },
+  textoBoton: { fontSize: 16, fontWeight: "600" },
+});
