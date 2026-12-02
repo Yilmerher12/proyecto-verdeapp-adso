@@ -50,7 +50,8 @@
   },
   "inicio": {
     "bienvenida": "Hola, {{nombre}}",
-    "sinPantallas": "Todavía no hay pantallas para tu rol en la app móvil."
+    "sinPantallas": "Todavía no hay pantallas para tu rol en la app móvil.",
+    "fotoPerfil": "Tu foto de perfil"
   },
   "appShell": {
     "cerrarSesion": "Cerrar sesión"

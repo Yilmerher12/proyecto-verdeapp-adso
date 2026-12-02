@@ -10,7 +10,12 @@ import { borrarTokens, guardarTokens, leerTokens, type Tokens } from "@/auth/tok
 // ¿Para qué? En un teléfono "localhost" es el propio teléfono, no tu computador: para probar contra el
 //           backend local hay que poner la IP del computador (EXPO_PUBLIC_API_URL=http://192.168.20.22:8000).
 // ¿Impacto? Es el equivalente de VITE_API_URL en fe/src/api/axios.ts.
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000";
+// ¿Impacto? Se le quitan las barras del final: así una dirección escrita con "/" al final no deja
+//           "//uploads/..." al armar la dirección de un archivo.
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000").replace(
+  /\/+$/,
+  "",
+);
 
 // ¿Qué? Cliente de peticiones (axios) que usa toda la app para hablar con el backend.
 // ¿Para qué? Manda siempre la cabecera X-Client: mobile (el backend solo la mira en login y refresh:
