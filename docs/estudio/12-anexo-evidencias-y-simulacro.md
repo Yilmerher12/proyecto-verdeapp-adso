@@ -158,7 +158,7 @@ Un reto semanal de pruebas del instructor. Cada integrante rota de capa (Front, 
 ### 3.5 Datos y fuentes
 
 **26. ¿De dónde sacaron los conjuntos y los puntos de acopio?** *(Doc. 6)*
-Los 14.515 conjuntos, del servicio «Propiedad Horizontal» de la Secretaría de Gobierno en Datos Abiertos Bogotá (noviembre de 2025). Las 799 ECA, del inventario que nos entregó la UAESP (Resolución 698 de 2023).
+Los 14.515 conjuntos, del servicio «Propiedad Horizontal» de la Secretaría de Gobierno en Datos Abiertos Bogotá (noviembre de 2025). Las 798 ECA, del inventario corregido que nos entregó la UAESP (Resolución 698 de 2023).
 
 **27. ¿Qué entregó la UAESP y qué no?** *(Doc. 6)*
 Entregó 799 ECA con organización, coordenadas, dirección y localidad. No entregó teléfono, horario, estado de funcionamiento ni fecha de corte; «vigente» significa registrada en el acto administrativo, no que esté abierta. Después (1 de diciembre de 2026) mandó un Excel corregido de 798 filas, sin la columna de organización, y aclaró que la fecha de referencia del inventario es el 11 de septiembre de 2023.
@@ -249,7 +249,7 @@ Para tenerlas a la mano. **La columna «Cómo comprobarlo» importa:** varias ci
 | Migraciones | 45 | 26 nov 2026 | `be/alembic/versions/` |
 | Lecciones educativas | 33, en 8 categorías | 26 nov 2026 | `be/app/data/contenido_educativo.json` |
 | Conjuntos residenciales | 14.515 | 27 ago 2026 (consulta) | `be/app/data/` |
-| Puntos de acopio (ECA) | 799 | 10 nov 2026 (oficio) | `be/app/data/` |
+| Puntos de acopio (ECA) | 798 | 1 dic 2026 (oficio, Excel corregido) | `be/app/data/` |
 | Pruebas del backend | 1086, con 97,56 % de cobertura | 30 nov 2026 | `uv run pytest` desde `be/` |
 | Pruebas del frontend | 1181, con 89,96 % de cobertura | 30 nov 2026 | `pnpm test` desde `fe/` |
 | Pruebas E2E | 7, en 4 archivos | 30 nov 2026 | `pnpm test` desde `e2e/` |
@@ -282,7 +282,7 @@ Esta lista junta los pendientes que fueron apareciendo al escribir los documento
 
 | Qué | Cuándo | Qué hacer |
 |---|---|---|
-| **Aplicar la respuesta de la UAESP a la tercera petición** (llegó el 1 de diciembre de 2026, oficio 20265000367901) | Issues #757 (recargar el inventario y quitar la organización) y #758 (avisos del directorio) | Cuando se fusionen, actualizar las cifras de ECA (799 → 798) en los documentos 1, 5, 6, 9, 11 y 12. Una vez al año, revisar si la UAESP publicó un inventario nuevo |
+| **Aplicar la respuesta de la UAESP a la tercera petición** (llegó el 1 de diciembre de 2026, oficio 20265000367901) | Issues #757 (recargar el inventario y quitar la organización, fusionado) y #758 (avisos del directorio, en revisión) | Las cifras de ECA (799 → 798) ya se actualizaron. Cuando se fusione #758, confirmar que sigue vigente lo que dice el documento 6, sección 5.5. Una vez al año, revisar si la UAESP publicó un inventario nuevo |
 | **Integración de la rama de la paleta nueva** (`feat/aplicar-paleta-colores`) | Cuando se fusione | Actualizar los documentos 7 y 9 (secciones de colores) y `restricciones.md` |
 | **Aprobación de las decisiones pendientes** | Cuando el grupo y el profesor las revisen | Plazo de 6 meses para las fotos de evidencia y decisión sobre la calificación del residente al reciclador |
 

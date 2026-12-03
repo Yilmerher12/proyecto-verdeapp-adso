@@ -54,7 +54,7 @@ Cinco tipos de datos alimentan el sistema. Los tres primeros vienen de entidades
 |---|---|---|---|
 | **Localidades** (zonas de Bogotá) | 20 | Esquema oficial de localidades de Bogotá (numeradas del 1 al 20) | `be/app/seed_data.sql` |
 | **Conjuntos residenciales** | 14.515 | Datos Abiertos Bogotá, servicio «Propiedad Horizontal», de la Secretaría Distrital de Gobierno | `be/app/data/conjuntos_residenciales_bogota.csv` |
-| **Puntos de acopio (ECA)** | 799 | Inventario oficial entregado por la UAESP (Resolución 698 de 2023) | `be/app/data/eca_inventario_uaesp.csv` |
+| **Puntos de acopio (ECA)** | 798 | Inventario oficial entregado por la UAESP (Resolución 698 de 2023), en la versión corregida del 1 de diciembre de 2026 | `be/app/data/eca_inventario_uaesp.csv` |
 | **Lecciones educativas** | 33 | Normas y guías oficiales, citadas en cada texto | `be/app/data/contenido_educativo.json` |
 | **Cuentas de prueba y datos de demostración** | 4 cuentas y 3 conjuntos de demostración | Creados por el equipo | `be/app/seed.py` y `be/app/seed_demo.py` |
 
@@ -156,7 +156,7 @@ El 28 de octubre se afinó: el inventario es de **diciembre de 2022** (según lo
 
 Con los hallazgos de la etapa 3 se hicieron **dos peticiones** a la UAESP por Bogotá Te Escucha (radicados 20267000840922 y 20267000856602), pidiendo el listado actualizado con dirección, contacto y operador. La UAESP respondió el **10 de noviembre** con el oficio **20265000341921**, firmado por la Subdirectora de Aprovechamiento, con un Excel anexo.
 
-**Qué entregó:** el inventario vigente de ECA enmarcado en la **Resolución 698 de 2023**: **799 ECA en 18 de las 20 localidades** (no hay ninguna en Chapinero ni en Sumapaz). Cada fila trae número de resolución, organización de recicladores, nombre de la ECA, coordenadas, dirección y localidad.
+**Qué entregó:** el inventario vigente de ECA enmarcado en la **Resolución 698 de 2023**: **799 ECA en 18 de las 20 localidades** (no hay ninguna en Chapinero ni en Sumapaz). Cada fila trae número de resolución, organización de recicladores, nombre de la ECA, coordenadas, dirección y localidad. *(Ese Excel era el primero: el corregido del 1 de diciembre tiene 798 filas y no trae la organización; sección 5.7.)*
 
 **Qué NO entregó:** teléfono, horario, estado de funcionamiento ni fecha de corte. El oficio aclara que el horario lo define cada organización y que «vigente» quiere decir *registrada en el acto administrativo*; la UAESP **no afirma que cada ECA esté abierta hoy**. Por eso, en la aplicación se escribe «inventario vigente de la UAESP» y nunca «abierta hoy».
 
@@ -190,11 +190,11 @@ La tabla dice «no aparece» y **nunca «cerró»**: una dirección escrita dist
 
 **Cómo se cargó (issues #664 y #665):**
 
-- Se creó un **CSV limpio** con las 799 filas. Los datos de la UAESP **no se cambiaron**: solo se quitaron espacios sobrantes, las 27 filas con dos direcciones quedaron con ambas separadas por « / », y «NO APLICA» y las organizaciones vacías quedaron sin organización. Los nombres genéricos se dejaron tal cual; la tabla muestra la organización debajo del nombre para distinguirlos.
+- Se creó un **CSV limpio** con las 799 filas *(hoy son 798, con el Excel corregido; sección 5.7)*. Los datos de la UAESP **no se cambiaron**: solo se quitaron espacios sobrantes, las 27 filas con dos direcciones quedaron con ambas separadas por « / », y «NO APLICA» y las organizaciones vacías quedaron sin organización. Los nombres genéricos se dejaron tal cual; la tabla muestra la organización debajo del nombre para distinguirlos.
 - El número de la Resolución 698 se repite en dos casos (el 105 y el 605: dos organizaciones en la misma bodega). Para que cada número sea único, la segunda fila lleva `-2`. *(Después la UAESP dijo que era un error de su Excel y mandó uno corregido; sección 5.7.)*
 - Los **correos van en un archivo aparte** (`eca_correos_uaesp.csv`) que **no se sube al repositorio**, porque el repositorio es público y algunos son direcciones personales (Gmail, Yahoo). Está en `.gitignore`, como el `.env`, y el equipo se lo pasa por otro medio. Sin ese archivo, el sistema funciona igual, solo sin correos.
 - Las 9 ECA de 2020 **ya no se siembran a mano**: tres vienen en el inventario nuevo y las otras seis, según la UAESP, no hacen parte del inventario vigente.
-- El aviso del directorio **cita a la UAESP** y aclara que estar en la lista no garantiza que la ECA esté abierta. No lleva enlace, porque ninguno era útil (la página de ECA de la UAESP daba error 403 y Datos Abiertos daba 404), y la licencia exige *nombrar* a la UAESP, no enlazarla.
+- El aviso del directorio **cita a la UAESP** y aclara que estar en la lista no garantiza que la ECA esté abierta. No lleva enlace, porque ninguno era útil (la página de ECA de la UAESP daba error 403 y Datos Abiertos daba 404), y la licencia exige *nombrar* a la UAESP, no enlazarla. *(Después, issue #758: el aviso también dice la fecha del inventario, que no garantiza que la ECA esté abierta, y enlaza al RUOR y al SUI, que se verificaron el 3 de diciembre de 2026.)*
 
 ### 5.6 Etapa 5 (16 de noviembre de 2026): una tercera petición
 
@@ -217,10 +217,10 @@ La UAESP respondió el **1 de diciembre** con el oficio **20265000367901** (15 d
 
 1. **Quitar la organización del directorio.** Razones: la UAESP dijo que no es oficial; separarla del nombre sería alterar un dato oficial, y la licencia lo prohíbe; en 278 de las 798 filas el nombre no trae una organización reconocible; y el nombre completo ya la trae cuando existe.
 2. **Recargar el inventario con el Excel corregido** (issue #757) y que cada integrante reinicie su base de datos de desarrollo.
-3. **Decir en la pantalla de qué fecha es el dato** y qué no garantiza (issue #758).
+3. **Decir en la pantalla de qué fecha es el dato** y qué no garantiza (issue #758): aviso con la fuente y la fecha, enlaces al RUOR y al SUI, nota de que el correo es informativo y advertencia de no registrar datos personales en el formulario del Administrador del Sistema.
 4. **Revisar una vez al año** si la UAESP ya publicó un inventario nuevo.
 5. **Descartado:** que las organizaciones o los recicladores carguen en la app los materiales de cada ECA. No hay rol de organización ni forma de verificar el dato.
-6. **Idea para más adelante:** una lista de organizaciones por localidad, con su correo, para el Administrador de Conjunto.
+6. **Idea para más adelante, sin issue:** una lista de organizaciones por localidad, con su correo, para el Administrador de Conjunto. Primero se habla con el equipo; la fuente de datos aún no está clara.
 
 Detalle completo en `docs/gestion-proyecto/fuente-datos-puntos-acopio-eca.md`.
 
@@ -304,7 +304,7 @@ El comando `uv run python -m app.seed` (desde la carpeta `be/`) carga los datos,
 
 1. **Roles y localidades**, desde `seed_data.sql`.
 2. **Los conjuntos residenciales reales**, desde el CSV de 14.515 filas.
-3. **Los puntos de acopio (ECA)**, desde el CSV de 799 filas (y los correos, si existe el archivo aparte).
+3. **Los puntos de acopio (ECA)**, desde el CSV de 798 filas (y los correos, si existe el archivo aparte).
 4. **Las cuentas de prueba** (solo si `ENVIRONMENT=development`).
 5. **Las lecciones educativas**, desde `contenido_educativo.json`.
 
@@ -316,7 +316,7 @@ Se puede correr varias veces sin duplicar nada: cada sección revisa si ya está
 
 - **Aplicar la respuesta a la tercera petición:** recargar el inventario con el Excel corregido y quitar la organización (issue #757), y cambiar los avisos del directorio (issue #758). Una vez al año, revisar si la UAESP ya publicó un inventario nuevo.
 - **Una lista de organizaciones por localidad** (con el correo del listado del RUOR) para el Administrador de Conjunto: idea sin tarjeta todavía.
-- **Mostrar las ECA en un mapa** (issue #666). Las 799 ya tienen coordenadas, pero la aplicación no las dibuja.
+- **Mostrar las ECA en un mapa** (issue #666). Las 798 ya tienen coordenadas, pero la aplicación no las dibuja.
 - **Teléfono y horario de cada ECA:** la UAESP dijo que solo puede darlos cada organización operadora. No es obligatorio para el mapa.
 - **Confirmar con recicladores de oficio** (una tarea humana que la investigación dejó sin hacer): qué materiales acepta cada tipo de punto y a quién.
 - **Los Centros de Cuidado al Reciclador (CCR)** como segunda etapa del directorio, cuando se consigan sus direcciones.
@@ -336,7 +336,7 @@ Después de leer este documento, deberías poder responder **sin mirar**:
 ### Preguntas que te pueden hacer
 
 **¿De dónde sacaron los conjuntos y puntos de acopio?**
-Los conjuntos, de Datos Abiertos Bogotá (Secretaría de Gobierno, noviembre de 2025): 14.515 conjuntos residenciales. Los puntos de acopio, del inventario oficial que nos entregó la UAESP: 799 ECA, de la Resolución 698 de 2023. Los dos tienen su fuente, fecha y licencia escritas en el repositorio.
+Los conjuntos, de Datos Abiertos Bogotá (Secretaría de Gobierno, noviembre de 2025): 14.515 conjuntos residenciales. Los puntos de acopio, del inventario oficial que nos entregó la UAESP: 798 ECA (versión corregida), de la Resolución 698 de 2023. Los dos tienen su fuente, fecha y licencia escritas en el repositorio.
 
 **¿Por qué no usaron datos inventados?**
 Porque no sirven para una demostración creíble ni se pueden comprobar. Antes teníamos 40 conjuntos y 40 puntos inventados, y un comentario decía «fuente: UAESP» cuando era falso. Eso se corrigió.
