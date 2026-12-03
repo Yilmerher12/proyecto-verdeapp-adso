@@ -70,6 +70,6 @@ Estas cifras salen del repositorio el día en que se escribió cada documento (2
 - Versiones de las dependencias (documento 2): manda `be/pyproject.toml` y `fe/package.json`.
 - Estado de la deuda técnica y de los issues abiertos (documento 5).
 - La paleta de colores, que está en revisión (documentos 7 y 9).
-- La respuesta de la UAESP a la tercera petición (documento 6).
+- Las cifras de ECA (799 → 798) y la columna de organización, cuando se fusionen los issues #757 y #758 (documentos 1, 5, 6, 9, 11 y 12). La respuesta de la UAESP a la tercera petición ya está anotada en el documento 6, sección 5.7.
 
 Cada documento indica dónde se comprueba cada cifra, y la parte 5 del anexo lista lo que falta actualizar.

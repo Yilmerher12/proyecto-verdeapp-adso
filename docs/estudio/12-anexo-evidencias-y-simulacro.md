@@ -161,10 +161,10 @@ Un reto semanal de pruebas del instructor. Cada integrante rota de capa (Front, 
 Los 14.515 conjuntos, del servicio «Propiedad Horizontal» de la Secretaría de Gobierno en Datos Abiertos Bogotá (noviembre de 2025). Las 799 ECA, del inventario que nos entregó la UAESP (Resolución 698 de 2023).
 
 **27. ¿Qué entregó la UAESP y qué no?** *(Doc. 6)*
-Entregó 799 ECA con organización, coordenadas, dirección y localidad. No entregó teléfono, horario, estado de funcionamiento ni fecha de corte; «vigente» significa registrada en el acto administrativo, no que esté abierta.
+Entregó 799 ECA con organización, coordenadas, dirección y localidad. No entregó teléfono, horario, estado de funcionamiento ni fecha de corte; «vigente» significa registrada en el acto administrativo, no que esté abierta. Después (1 de diciembre de 2026) mandó un Excel corregido de 798 filas, sin la columna de organización, y aclaró que la fecha de referencia del inventario es el 11 de septiembre de 2023.
 
 **28. ¿Qué hicieron cuando el dato tenía dudas?** *(Doc. 6)*
-Le preguntamos a la entidad que lo emite. Hicimos tres peticiones a la UAESP; las dos primeras fueron respondidas por un oficio y la tercera (radicado 20267000909842) está pendiente. Mientras tanto no se oculta ni se cambia nada.
+Le preguntamos a la entidad que lo emite. Hicimos tres peticiones a la UAESP; las dos primeras fueron respondidas por un oficio y la tercera (radicado 20267000909842) por otro, el 1 de diciembre de 2026. Mientras esperábamos no se ocultó ni se cambió nada; con la respuesta se decidió quitar la columna de organización (no es oficial) y aclarar en pantalla la fecha del inventario (issues #757 y #758).
 
 **29. ¿Qué hicieron con los datos personales?** *(Docs. 6 y 7)*
 No guardamos el nombre de contacto de los conjuntos, los correos de las organizaciones van en un archivo que no se sube al repositorio, los documentos de los administradores se eliminan al terminar la revisión y los oficios no se guardan. Se aplica la Ley 1581 de 2012.
@@ -282,7 +282,7 @@ Esta lista junta los pendientes que fueron apareciendo al escribir los documento
 
 | Qué | Cuándo | Qué hacer |
 |---|---|---|
-| **Respuesta de la UAESP a la tercera petición** (radicado 20267000909842) | Hacia finales de noviembre o principios de diciembre de 2026 | Anotarla en `fuente-datos-puntos-acopio-eca.md` y decidir qué hacer con las chatarrerías, depósitos y bodegas |
+| **Aplicar la respuesta de la UAESP a la tercera petición** (llegó el 1 de diciembre de 2026, oficio 20265000367901) | Issues #757 (recargar el inventario y quitar la organización) y #758 (avisos del directorio) | Cuando se fusionen, actualizar las cifras de ECA (799 → 798) en los documentos 1, 5, 6, 9, 11 y 12. Una vez al año, revisar si la UAESP publicó un inventario nuevo |
 | **Integración de la rama de la paleta nueva** (`feat/aplicar-paleta-colores`) | Cuando se fusione | Actualizar los documentos 7 y 9 (secciones de colores) y `restricciones.md` |
 | **Aprobación de las decisiones pendientes** | Cuando el grupo y el profesor las revisen | Plazo de 6 meses para las fotos de evidencia y decisión sobre la calificación del residente al reciclador |
 
