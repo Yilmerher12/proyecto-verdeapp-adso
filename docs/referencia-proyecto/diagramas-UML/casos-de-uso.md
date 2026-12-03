@@ -386,7 +386,7 @@ Permite administrar el contenido educativo de la plataforma.
 
 ### Descripción
 
-Permite administrar los puntos de acopio del directorio. Desde el issue #664 el directorio parte del inventario de ECA de la UAESP (799 puntos), así que la lista se pagina, se busca y se filtra en el servidor.
+Permite administrar los puntos de acopio del directorio. Desde el issue #664 el directorio parte del inventario de ECA de la UAESP (798 puntos), así que la lista se pagina, se busca y se filtra en el servidor.
 
 ### Funciones
 

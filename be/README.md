@@ -99,7 +99,7 @@ be/
     ├── limpiar_adjuntos.py # Comando manual: borra de uploads/adjuntos/ lo que ninguna fila usa (ver abajo)
     ├── limpiar_evidencias.py # Comando manual: borra las fotos de evidencia de auditorías con más de 6 meses (ver abajo)
     ├── purgar_tokens.py    # Comando manual: borra los tokens vencidos de 4 tablas (ver abajo)
-    ├── data/               # CSV de conjuntos residenciales reales de Bogotá y de las 799 ECA de la UAESP (fuente del seed)
+    ├── data/               # CSV de conjuntos residenciales reales de Bogotá y de las 798 ECA de la UAESP (fuente del seed)
     │                       #   eca_correos_uaesp.csv (correos de contacto) NO está en el repositorio: ver "Correos de las ECA" en el README de la raíz
     ├── models/             # Un archivo por tabla (usuario.py, residente.py, reciclador.py,
     │                       #   administrador_conjunto.py, conjunto_residencial.py, comunicado.py,

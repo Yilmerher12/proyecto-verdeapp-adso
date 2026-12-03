@@ -66,7 +66,7 @@ export function DirectorioPage({ soloAcopio = false }: DirectorioPageProps) {
   const [totalPuntos, setTotalPuntos] = useState(0);
   const paginacion = usePaginacion(TAMANO_PAGINA, totalPuntos);
   const { offset, reiniciar } = paginacion;
-  // ¿Qué? Búsqueda por nombre, dirección u organización y fila desplegada de la tabla de puntos.
+  // ¿Qué? Búsqueda por nombre o dirección, y fila desplegada de la tabla de puntos.
   // ¿Para qué? El filtro de localidad y la búsqueda se hacen en el servidor. "busquedaEscrita" es lo que hay
   //           en el cuadro; "busquedaPuntos" es lo que se pide, 350 ms después de la última tecla.
   // ¿Impacto? La fila abierta se cierra al cambiar de pestaña, de localidad, de búsqueda o de página.

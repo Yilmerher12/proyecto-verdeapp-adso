@@ -91,13 +91,6 @@ export function TablaPuntosAcopio<T extends PuntoFicha>({
                       {p.direccion}
                       <span className="sm:hidden"> · {p.nombre_localidad}</span>
                     </p>
-                    {/* ¿Qué? La organización que opera la ECA, debajo de la dirección.
-                        ¿Para qué? Los nombres del inventario se repiten ("ECA" ×80): sin ella dos filas se ven iguales. */}
-                    {p.organizacion && (
-                      <p className="mt-0.5 break-words text-xs text-gray-500 dark:text-gray-400">
-                        {p.organizacion}
-                      </p>
-                    )}
                   </td>
                   <td className="hidden px-5 py-3 text-sm text-gray-600 dark:text-gray-300 sm:table-cell">
                     {p.nombre_localidad}

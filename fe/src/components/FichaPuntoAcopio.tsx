@@ -168,14 +168,6 @@ export function FichaPuntoAcopio({ punto, variante }: FichaPuntoAcopioProps) {
                 </dd>
               </>
             )}
-            {punto.organizacion && (
-              <>
-                <dt className="text-gray-500 dark:text-gray-400">{t(`${k}.organization`)}</dt>
-                <dd className="break-words font-medium text-gray-900 dark:text-white">
-                  {punto.organizacion}
-                </dd>
-              </>
-            )}
             <dt className="text-gray-500 dark:text-gray-400">
               {t("adminPuntosAcopio.panel.manager")}
             </dt>
