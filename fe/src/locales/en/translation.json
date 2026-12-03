@@ -1194,7 +1194,9 @@
       "titulo": "What is an ECA?",
       "descripcionResidente": "An Estación de Clasificación y Aprovechamiento (ECA) is the formal site, regulated by UAESP (Bogotá’s public utilities authority), where organized professional recyclers weigh and sort what they collect. Here you can see the ECAs in your district. Anyone can take recyclable waste to an ECA, following the hours and conditions of its organization.",
       "descripcionReciclador": "An Estación de Clasificación y Aprovechamiento (ECA) is the formal site, regulated by UAESP (Bogotá’s public utilities authority), where organized professional recyclers weigh and sort what they collect on their routes. Here you can find the nearest one to your route.",
-      "nota": "Source: UAESP, current ECA inventory (Resolution 698 of 2023, delivered in November 2026). Being on the list does not guarantee an ECA is open today: each organization sets its own hours."
+      "nota": "Source: UAESP, ECA inventory under Resolution 698 of 2023 (September 11, 2023), delivered in November 2026. The list does not guarantee an ECA is open today: each organization sets its own hours and the materials it accepts, so check before you go.",
+      "enlaceRuor": "See the registered organizations (RUOR)",
+      "enlaceSui": "Check the operating status (SUI)"
     }
   },
   "catalogoEducativo": {
@@ -1503,7 +1505,9 @@
       "howToGetThereAria": "Get directions to {{nombre}} on Google Maps",
       "noPhonePublished": "No phone number published.",
       "uaespLine": "UAESP general line (not the point's own):",
-      "email": "Email"
+      "email": "Email",
+      "emailNote": "Informational email, not confirmed by UAESP.",
+      "managerOrganization": "The organization that runs the ECA"
     }
   },
   "adminPuntosAcopio": {
@@ -1551,6 +1555,7 @@
     },
     "form": {
       "managerChanged": "Changed: {{antes}} → {{despues}}",
+      "personalDataWarning": "Do not enter a person's personal data without their authorization.",
       "changeReason": "Reason for the change",
       "changeReasonHint": "(optional, saved in the comments)",
       "changeReasonPlaceholder": "E.g. the previous manager left the position."

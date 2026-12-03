@@ -759,6 +759,9 @@ describe("AdminPuntosAcopioPage", () => {
     expect(screen.getByLabelText("Nombre")).toHaveAttribute("maxLength", "200");
     expect(screen.getByLabelText("Dirección")).toHaveAttribute("maxLength", "255");
     expect(screen.getByLabelText("Nombre del encargado")).toHaveAttribute("maxLength", "100");
+    expect(
+      screen.getByText("No registres datos personales de una persona sin su autorización."),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText("Teléfono de contacto")).toHaveAttribute("maxLength", "15");
   });
 });

@@ -382,6 +382,16 @@ Comprobadas el 2026-12-03:
 - **Dataset abierto de la Superservicios** (datos.gov.co, código `y97c-tfd9`): trae estado y fecha de estado, pero es nacional, sus filas se actualizaron por última vez el 2024-10-17 y **no trae dirección ni coordenadas**, así que no se puede unir de forma confiable con nuestras 798 filas. No se usa.
 - **Listado de organizaciones (anexo):** 395 organizaciones, todas con al menos un correo (497 en total) y su localidad. Es una lista de **organizaciones**, no de ECA: no dice qué ECA opera cada una. Al unirlas por nombre exacto, solo 298 de las 798 ECA traen el nombre completo de una organización del listado, así que esa unión no es confiable.
 
+### Cómo se cargó el Excel corregido (issue #757)
+
+- **CSV nuevo** en `be/app/data/eca_inventario_uaesp.csv`: 798 filas con las columnas `numero_resolucion`, `nombre`, `latitud`, `longitud`, `direccion` e `id_localidad`. **Ya no tiene organización.** Los datos de la UAESP no se alteraron: solo se quitaron espacios sobrantes y un salto de línea dentro de una dirección pasó a " / ".
+- **Coordenadas:** el Excel las trae como enteros sin punto decimal (`45889927`, `-740978342`). Se repuso el punto después de 1 dígito en la latitud y de 2 en la longitud (`4.5889927`, `-74.0978342`) y se comprobó que las 798 caen dentro de Bogotá (latitud entre 4.3 y 4.9, longitud entre -74.4 y -73.9).
+- **Localidades:** el Excel trae el nombre en mayúsculas ("CANDELARIA", "LOS MÁRTIRES"); se tradujo a nuestro `id_localidad` (1 a 20, los de `seed_data.sql`). Las 798 filas quedaron con localidad.
+- **Área (m²):** el Excel la trae, pero no se guarda: ninguna pantalla la usa y agregarla es una columna más con migración. Se puede sumar cuando haya una pantalla que la necesite.
+- **Columna `organizacion`:** se borró de la tabla con una migración de Alembic (`d8b2d46438f6`), del modelo, de la API, del buscador y de las pantallas. Razones en la decisión de arriba.
+- **Correos (archivo aparte, fuera del repositorio):** `eca_correos_uaesp.csv` está ordenado por `numero_resolucion`. Se corrigió: el 105 pasó a `asoreway@gmail.com` y el 605 a `gerencia@arsarecicladores.com` (los correos que dio la UAESP en el oficio) y se quitaron las dos filas `-2`. La fila 622 es nueva y no tiene correo. El equipo debe recibir esa versión nueva.
+- **Bases ya sembradas:** el seed inserta con `ON CONFLICT (numero_resolucion) DO NOTHING`, así que no corrige una base con el inventario anterior. Quien la tenga reinicia su base de datos (README, "Reiniciar todo desde cero").
+
 ### Qué sigue
 
 - **#757:** recargar el inventario con el Excel corregido, quitar la organización y dejar los pasos para que cada integrante reinicie su base de datos.

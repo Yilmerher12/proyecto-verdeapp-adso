@@ -31,8 +31,7 @@ export interface PuntoFicha {
   url_foto?: string | null;
   /** ¿Qué? Solo lo trae la gestión del Admin; el Directorio solo lista puntos activos. */
   activo?: boolean;
-  /** ¿Qué? Datos del inventario de la UAESP: quién opera la ECA y su correo. Faltan en los puntos creados a mano. */
-  organizacion?: string | null;
+  /** ¿Qué? Dato del inventario de la UAESP: el correo de contacto de la organización. Falta en los puntos creados a mano. */
   correo_contacto?: string | null;
 }
 
@@ -165,6 +164,11 @@ export function FichaPuntoAcopio({ punto, variante }: FichaPuntoAcopioProps) {
                   <a href={`mailto:${punto.correo_contacto}`} className="link-text">
                     {punto.correo_contacto}
                   </a>
+                  {/* ¿Qué? Aviso de que el correo no lo confirma la UAESP.
+                      ¿Para qué? Salió de un cruce informativo de la UAESP, que dijo que no es concluyente (oficio 20265000367901). */}
+                  <span className="mt-0.5 block text-xs font-normal text-gray-500 dark:text-gray-400">
+                    {t(`${k}.emailNote`)}
+                  </span>
                 </dd>
               </>
             )}
@@ -172,7 +176,12 @@ export function FichaPuntoAcopio({ punto, variante }: FichaPuntoAcopioProps) {
               {t("adminPuntosAcopio.panel.manager")}
             </dt>
             <dd className="break-words font-medium text-gray-900 dark:text-white">
-              {punto.nombre_encargado || t("adminPuntosAcopio.noManager")}
+              {punto.nombre_encargado ||
+                t(
+                  variante === "lectura"
+                    ? `${k}.managerOrganization`
+                    : "adminPuntosAcopio.noManager",
+                )}
             </dd>
           </dl>
         </section>
