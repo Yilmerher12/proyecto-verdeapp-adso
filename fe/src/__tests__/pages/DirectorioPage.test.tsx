@@ -211,9 +211,10 @@ describe("DirectorioPage", () => {
     expect(screen.getByText("Tu localidad: Usaquén")).toBeInTheDocument();
   });
 
-  // ¿Qué? La nota de procedencia cita a la UAESP como fuente del inventario (lo que exige su licencia) y aclara
-  //       que estar en la lista no garantiza que la ECA esté abierta. No lleva enlace (issue #665).
-  it("la nota cita a la UAESP y la Resolución 698 como fuente, sin enlace ni la lista de 2020", async () => {
+  // ¿Qué? La nota de procedencia cita a la UAESP como fuente del inventario (lo que exige su licencia), dice
+  //       de qué fecha es y aclara que estar en la lista no garantiza que la ECA esté abierta ni qué recibe.
+  //       Debajo van los enlaces al RUOR y al SUI (issue #758).
+  it("la nota cita a la UAESP y la Resolución 698 como fuente, con su fecha y sin la lista de 2020", async () => {
     mockRespuestas({ nombreLocalidad: "Usaquén" });
     const user = userEvent.setup();
     renderPage();
@@ -221,13 +222,36 @@ describe("DirectorioPage", () => {
     await user.click(await screen.findByRole("button", { name: "Puntos de acopio" }));
 
     const nota = await screen.findByText(
-      /Fuente: UAESP, inventario vigente de ECA \(Resolución 698 de 2023/,
+      /Fuente: UAESP, inventario de ECA de la Resolución 698 de 2023 \(11 de septiembre de 2023\)/,
     );
-    expect(nota).toHaveTextContent("Estar en la lista no garantiza que una ECA esté abierta hoy");
-    expect(nota).toHaveTextContent("su horario lo define cada organización");
-    expect(nota.closest("p")?.querySelector("a")).toBeNull();
+    expect(nota).toHaveTextContent("La lista no garantiza que una ECA esté abierta hoy");
+    expect(nota).toHaveTextContent("los materiales que recibe");
+    expect(nota).toHaveTextContent("consulta antes de ir");
+    expect(nota).not.toHaveTextContent("vigente");
     expect(screen.queryByRole("link", { name: /Ver fuente/ })).not.toBeInTheDocument();
     expect(screen.queryByText(/2020/)).not.toBeInTheDocument();
+  });
+
+  it("debajo de la nota hay un enlace al RUOR y otro al SUI, que se abren en otra pestaña", async () => {
+    mockRespuestas({ nombreLocalidad: "Usaquén" });
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Puntos de acopio" }));
+
+    const ruor = await screen.findByRole("link", {
+      name: "Consulta las organizaciones registradas (RUOR)",
+    });
+    const sui = screen.getByRole("link", { name: "Consulta el estado de operación (SUI)" });
+    expect(ruor).toHaveAttribute(
+      "href",
+      expect.stringContaining("uaesp.gov.co/content/generalidades-del-registro-unico"),
+    );
+    expect(sui).toHaveAttribute("href", expect.stringContaining("sui.superservicios.gov.co"));
+    for (const enlace of [ruor, sui]) {
+      expect(enlace).toHaveAttribute("target", "_blank");
+      expect(enlace).toHaveAttribute("rel", "noopener noreferrer");
+    }
   });
 
   // ¿Qué? El aviso "¿Qué es una ECA?" se puede cerrar con la X y se vuelve a abrir con su enlace; la
@@ -271,7 +295,9 @@ describe("DirectorioPage", () => {
       expect(
         screen.queryByText(/Aquí puedes ubicar la más cercana a tu ruta\./),
       ).not.toBeInTheDocument();
-      expect(screen.getByText(/Fuente: UAESP, inventario vigente de ECA/)).toBeInTheDocument();
+      expect(
+        screen.getByText(/Fuente: UAESP, inventario de ECA de la Resolución 698/),
+      ).toBeInTheDocument();
 
       await user.click(screen.getByRole("button", { name: "¿Qué es una ECA?" }));
       expect(
@@ -388,7 +414,8 @@ describe("DirectorioPage", () => {
         "href",
         "tel:+576013580400",
       );
-      expect(ficha).toHaveTextContent("Sin encargado");
+      expect(ficha).toHaveTextContent("La organización que opera la ECA");
+      expect(ficha).not.toHaveTextContent("Sin encargado");
     });
 
     it("con teléfono y encargado los muestra, sin el texto de respaldo", async () => {
@@ -570,6 +597,17 @@ describe("DirectorioPage", () => {
           "href",
           "mailto:eca@example.com",
         );
+      });
+
+      it("avisa que el correo es informativo y no lo confirma la UAESP", async () => {
+        mockRespuestas({ nombreLocalidad: "Kennedy", puntos: [eca] });
+        const user = userEvent.setup();
+        renderPage(true);
+
+        await user.click(await screen.findByRole("button", { name: "Ver ficha de ECA Kennedy" }));
+
+        const ficha = await screen.findByRole("region", { name: "Ficha de ECA Kennedy" });
+        expect(ficha).toHaveTextContent("Correo informativo, no confirmado por la UAESP.");
       });
 
       it("ya no muestra la organización: la UAESP dijo que esa columna no es oficial", async () => {

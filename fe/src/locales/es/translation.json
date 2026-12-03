@@ -1194,7 +1194,9 @@
       "titulo": "¿Qué es una ECA?",
       "descripcionResidente": "Una Estación de Clasificación y Aprovechamiento (ECA) es el lugar formal, regulado por la UAESP, donde los recicladores de oficio organizados pesan y clasifican lo que recogen. Aquí puedes ver las ECA de tu localidad. Cualquier persona puede llevar residuos aprovechables a una ECA, según el horario y las condiciones de su organización.",
       "descripcionReciclador": "Una Estación de Clasificación y Aprovechamiento (ECA) es el lugar formal, regulado por la UAESP, donde los recicladores de oficio organizados pesan y clasifican lo que recogen en sus rutas. Aquí puedes ubicar la más cercana a tu ruta.",
-      "nota": "Fuente: UAESP, inventario vigente de ECA (Resolución 698 de 2023, entregado en noviembre de 2026). Estar en la lista no garantiza que una ECA esté abierta hoy: su horario lo define cada organización."
+      "nota": "Fuente: UAESP, inventario de ECA de la Resolución 698 de 2023 (11 de septiembre de 2023), entregado en noviembre de 2026. La lista no garantiza que una ECA esté abierta hoy: cada organización define su horario y los materiales que recibe, así que consulta antes de ir.",
+      "enlaceRuor": "Consulta las organizaciones registradas (RUOR)",
+      "enlaceSui": "Consulta el estado de operación (SUI)"
     }
   },
   "catalogoEducativo": {
@@ -1503,7 +1505,9 @@
       "howToGetThereAria": "Cómo llegar a {{nombre}} en Google Maps",
       "noPhonePublished": "Sin teléfono publicado.",
       "uaespLine": "Línea general de la UAESP (no es la del punto):",
-      "email": "Correo"
+      "email": "Correo",
+      "emailNote": "Correo informativo, no confirmado por la UAESP.",
+      "managerOrganization": "La organización que opera la ECA"
     }
   },
   "adminPuntosAcopio": {
@@ -1551,6 +1555,7 @@
     },
     "form": {
       "managerChanged": "Cambió: {{antes}} → {{despues}}",
+      "personalDataWarning": "No registres datos personales de una persona sin su autorización.",
       "changeReason": "Motivo del cambio",
       "changeReasonHint": "(opcional, queda en los comentarios)",
       "changeReasonPlaceholder": "Ej: el encargado anterior dejó el cargo."

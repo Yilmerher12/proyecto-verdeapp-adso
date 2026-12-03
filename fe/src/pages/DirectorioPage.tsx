@@ -396,12 +396,21 @@ export function DirectorioPage({ soloAcopio = false }: DirectorioPageProps) {
   );
 }
 
+// ¿Qué? Enlaces oficiales que indicó la UAESP en el oficio 20265000367901 (comprobados el 2026-12-03).
+// ¿Para qué? El RUOR lista las organizaciones de recicladores con su correo; el SUI de la Superservicios
+//           trae el estado de operación que el inventario de la UAESP no tiene.
+// ¿Impacto? Si la UAESP cambia la dirección, el enlace deja de abrir: revisar al consultar el inventario nuevo.
+const URL_RUOR =
+  "https://www.uaesp.gov.co/content/generalidades-del-registro-unico-organizaciones-registradores-segun-tipologia-ruor";
+const URL_SUI =
+  "https://sui.superservicios.gov.co/Reportes/Filtro?field_sspd_sui_reporte_categoria_value=3&field_sspd_sui_reporte_entidad_value=2";
+
 // ¿Qué? Franja que va arriba de la lista de puntos de acopio, dentro de su tarjeta: el aviso "¿Qué es una
 //       ECA?" (se puede cerrar y queda un enlace) y, siempre visible, la nota de procedencia.
 // ¿Para qué? La nota cita a la UAESP como fuente del inventario (la licencia que dio la UAESP exige nombrarla,
-//           no enlazarla) y aclara que estar en la lista no garantiza que la ECA esté abierta hoy: el inventario
-//           no trae estado de funcionamiento. No lleva enlace: la página de ECA de la UAESP responde 403, la
-//           resolución no está publicada y el Excel trae correos, así que no hay un enlace útil que ofrecer.
+//           no enlazarla), dice de qué fecha es el inventario (11 de septiembre de 2023) y aclara que estar en la
+//           lista no garantiza que la ECA esté abierta hoy ni qué materiales recibe: el inventario no trae
+//           estado de funcionamiento ni materiales. Debajo van los enlaces al RUOR y al SUI.
 // ¿Impacto? El texto del Residente dice que cualquier persona puede llevar residuos aprovechables a una ECA
 //           (la UAESP lo confirmó en el oficio 20265000341921, issue #500). La nota NO se puede cerrar.
 function FranjaEca({ soloAcopio }: { soloAcopio: boolean }) {
@@ -421,6 +430,14 @@ function FranjaEca({ soloAcopio }: { soloAcopio: boolean }) {
       <p className="flex items-start gap-2 border-t border-amber-200 bg-amber-50 px-5 py-2 text-xs text-amber-800 dark:border-amber-300/30 dark:bg-amber-400/10 dark:text-amber-200">
         <TriangleAlert className="icon-sm mt-0.5 shrink-0" aria-hidden="true" />
         <span>{t("directorio.infoPuntos.nota")}</span>
+      </p>
+      <p className="flex flex-wrap gap-x-4 gap-y-1 px-5 py-2 text-xs">
+        <a href={URL_RUOR} target="_blank" rel="noopener noreferrer" className="link-text">
+          {t("directorio.infoPuntos.enlaceRuor")}
+        </a>
+        <a href={URL_SUI} target="_blank" rel="noopener noreferrer" className="link-text">
+          {t("directorio.infoPuntos.enlaceSui")}
+        </a>
       </p>
     </div>
   );

@@ -201,6 +201,13 @@ export function PuntoAcopioForm({
         />
       </div>
 
+      {/* ¿Qué? Advertencia sobre datos personales bajo los campos de contacto.
+          ¿Para qué? La UAESP no entrega el nombre del representante legal (dato personal, Ley 1581 de 2012):
+                     no se debe escribir aquí sin autorización de la persona. */}
+      <p className="-mt-2 text-xs text-gray-500 dark:text-gray-400">
+        {t("adminPuntosAcopio.form.personalDataWarning")}
+      </p>
+
       <ImagenAdjuntaField
         label={t("adminPuntosAcopio.fields.photo")}
         value={form.url_foto ?? ""}
