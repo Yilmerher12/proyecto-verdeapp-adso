@@ -56,7 +56,7 @@ novedades_conjuntos(#_id_novedad_, #_id_conjunto_residencial_)
 novedades_enviadas(_id_, #autor_id, #id_conjunto_residencial, texto, url_imagen, motivo, prioridad, estado, respuesta, respondida_at, created_at, resuelta_at)
 password_reset_tokens(_id_, #id_usuario, token, expires_at, used, created_at)
 puntos_acopio_comentarios(_id_comentario_, #id_punto_acopio, #id_autor, texto, created_at)
-puntos_acopios(_id_punto_acopio_, #id_localidad, nombre, nombre_encargado, direccion, telefono_contacto, url_foto, activo, numero_resolucion, organizacion, correo_contacto, latitud, longitud)
+puntos_acopios(_id_punto_acopio_, #id_localidad, nombre, nombre_encargado, direccion, telefono_contacto, url_foto, activo, numero_resolucion, correo_contacto, latitud, longitud)
 recicladores(_id_reciclador_, #id_usuario, #localidad_id, nombre, apellidos, asociacion, numero_telefonico, mostrar_contacto_directorio)
 recicladores_conjuntos(_id_, #id_reciclador, #id_conjunto_residencial, fecha_autorizacion, fecha_revocacion, #revocado_por_id)
 residentes(_id_residente_, #id_usuario, #id_unidad, nombre, apellidos, numero_telefonico)
@@ -343,7 +343,6 @@ usuarios(_id_usuario_, #id_rol, correo_electronico, password, is_active, habilit
 | url_foto | VARCHAR(500) | Sí |  |  |
 | activo | BOOLEAN | No |  |  |
 | numero_resolucion | VARCHAR(10) | Sí |  | UNIQUE |
-| organizacion | VARCHAR(300) | Sí |  |  |
 | correo_contacto | VARCHAR(255) | Sí |  |  |
 | latitud | NUMERIC(10, 7) | Sí |  |  |
 | longitud | NUMERIC(10, 7) | Sí |  |  |

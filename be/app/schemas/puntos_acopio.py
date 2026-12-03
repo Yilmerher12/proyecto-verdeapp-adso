@@ -71,7 +71,6 @@ class PuntoAcopioAdminResponse(PuntoAcopioBase):
     activo: bool
     url_foto: Optional[str] = None
     # ¿Qué? Datos del inventario de la UAESP (issue #664); solo de lectura: editar no los toca.
-    organizacion: Optional[str] = None
     correo_contacto: Optional[str] = None
 
     model_config = {"from_attributes": True}

@@ -3159,8 +3159,6 @@ export interface components {
       activo: boolean;
       /** Url Foto */
       url_foto?: string | null;
-      /** Organizacion */
-      organizacion?: string | null;
       /** Correo Contacto */
       correo_contacto?: string | null;
     };
@@ -3208,8 +3206,6 @@ export interface components {
       nombre_localidad: string;
       /** Url Foto */
       url_foto?: string | null;
-      /** Organizacion */
-      organizacion?: string | null;
       /** Correo Contacto */
       correo_contacto?: string | null;
     };

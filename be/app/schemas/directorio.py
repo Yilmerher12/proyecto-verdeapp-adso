@@ -23,7 +23,6 @@ class PuntoAcopioDirectorioResponse(BaseModel):
     nombre_localidad: str
     url_foto: Optional[str] = None
     # ¿Qué? Datos del inventario de la UAESP (issue #664); None en los puntos creados a mano.
-    organizacion: Optional[str] = None
     correo_contacto: Optional[str] = None
 
     model_config = {"from_attributes": True}

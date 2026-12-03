@@ -52,9 +52,10 @@ def _sin_tildes(texto: str) -> str:
 
 def condicion_busqueda(q: str | None):
     """
-    ¿Qué? Condición SQL: el texto está en el nombre, la dirección o la organización, sin importar
-          mayúsculas ni tildes. Devuelve None si no hay texto que buscar.
-    ¿Para qué? CA-006.7 pide buscar sin tildes; con 799 puntos el filtro ya no puede vivir en el
+    ¿Qué? Condición SQL: el texto está en el nombre o en la dirección, sin importar mayúsculas ni
+          tildes. Devuelve None si no hay texto que buscar. (La organización ya no se busca: la
+          UAESP dijo que esa columna no era oficial; el nombre oficial ya la trae.)
+    ¿Para qué? CA-006.7 pide buscar sin tildes; con cientos de puntos el filtro ya no puede vivir en el
               navegador. Se usa translate() de Postgres (sin instalar la extensión unaccent).
     ¿Impacto? Las tildes se quitan ANTES de pasar a minúscula: lower() de Postgres depende de la
               configuración regional de la base y puede no bajar "Á". Compartida por el directorio
@@ -63,7 +64,7 @@ def condicion_busqueda(q: str | None):
     texto = _sin_tildes((q or "").strip())
     if not texto:
         return None
-    columnas = func.concat_ws(" ", PuntoAcopio.nombre, PuntoAcopio.direccion, PuntoAcopio.organizacion)
+    columnas = func.concat_ws(" ", PuntoAcopio.nombre, PuntoAcopio.direccion)
     sin_tildes = func.lower(func.translate(columnas, _CON_TILDE, _SIN_TILDE))
     return sin_tildes.contains(texto, autoescape=True)
 
@@ -108,7 +109,6 @@ def listar_todos(
             PuntoAcopio.id_localidad,
             PuntoAcopio.activo,
             PuntoAcopio.url_foto,
-            PuntoAcopio.organizacion,
             PuntoAcopio.correo_contacto,
             Localidad.nombre_localidad,
         )
@@ -131,7 +131,6 @@ def listar_todos(
             "nombre_localidad": r.nombre_localidad,
             "activo": r.activo,
             "url_foto": r.url_foto,
-            "organizacion": r.organizacion,
             "correo_contacto": r.correo_contacto,
         }
         for r in db.execute(stmt).all()
@@ -172,7 +171,6 @@ def _a_dict(punto: PuntoAcopio) -> dict:
         "nombre_localidad": punto.localidad.nombre_localidad,
         "activo": punto.activo,
         "url_foto": punto.url_foto,
-        "organizacion": punto.organizacion,
         "correo_contacto": punto.correo_contacto,
     }
 

@@ -170,6 +170,8 @@ def importar_eca_inventario(connection: Connection) -> None:
               numero_resolucion) no se toca, así que no duplica ni pisa lo que el Admin Sistema
               haya editado. A diferencia de los conjuntos, NO hace DELETE: borraría los
               comentarios internos de los puntos. Los correos solo rellenan los que están vacíos.
+              Por lo mismo, NO corrige una base ya sembrada con el inventario anterior (799 filas):
+              quien la tenga debe reiniciar su base de datos (ver README, "Reiniciar la base de datos").
     """
     filas: list[dict] = []
     with ECA_CSV.open(encoding="utf-8", newline="") as archivo:
@@ -178,7 +180,6 @@ def importar_eca_inventario(connection: Connection) -> None:
                 {
                     "id_punto_acopio": generar_uuid4(),
                     "numero_resolucion": fila["numero_resolucion"],
-                    "organizacion": fila["organizacion"] or None,
                     "nombre": fila["nombre"],
                     "latitud": fila["latitud"],
                     "longitud": fila["longitud"],
@@ -190,9 +191,9 @@ def importar_eca_inventario(connection: Connection) -> None:
     # ¿Qué? SQL crudo (text()): los default= del modelo no corren aquí, por eso el id y activo van a mano.
     connection.execute(
         text(
-            "INSERT INTO puntos_acopios (id_punto_acopio, numero_resolucion, organizacion, nombre, "
+            "INSERT INTO puntos_acopios (id_punto_acopio, numero_resolucion, nombre, "
             "latitud, longitud, direccion, id_localidad, activo) "
-            "VALUES (:id_punto_acopio, :numero_resolucion, :organizacion, :nombre, "
+            "VALUES (:id_punto_acopio, :numero_resolucion, :nombre, "
             ":latitud, :longitud, :direccion, :id_localidad, TRUE) "
             "ON CONFLICT (numero_resolucion) DO NOTHING"
         ),

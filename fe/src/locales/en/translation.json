@@ -1179,7 +1179,7 @@
     "ownLocalityUnknown": "We couldn't detect your district",
     "emptyRecyclers": "No recyclers registered in this district.",
     "emptyPoints": "No collection points registered in this district.",
-    "searchPoints": "Search by name, address or organization",
+    "searchPoints": "Search by name or address",
     "noPointsMatch": "No point matches your search.",
     "call": "Call",
     "noPhone": "Does not share their phone",
@@ -1503,8 +1503,7 @@
       "howToGetThereAria": "Get directions to {{nombre}} on Google Maps",
       "noPhonePublished": "No phone number published.",
       "uaespLine": "UAESP general line (not the point's own):",
-      "email": "Email",
-      "organization": "Organization"
+      "email": "Email"
     }
   },
   "adminPuntosAcopio": {
@@ -1516,7 +1515,7 @@
     "noPhone": "No phone",
     "noManager": "No manager",
     "search": {
-      "placeholder": "Search by name, address or organization",
+      "placeholder": "Search by name or address",
       "noResults": "No point matches your search.",
       "status": {
         "todos": "All",

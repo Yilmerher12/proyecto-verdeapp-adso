@@ -80,13 +80,13 @@
 
 ### CA-006.9 — Los puntos de acopio se ven por páginas (issue #664)
 
-- **Dado que** el directorio tiene cientos de puntos (el inventario de la UAESP trae 799 ECA),
+- **Dado que** el directorio tiene cientos de puntos (el inventario de la UAESP trae 798 ECA),
 - **cuando** veo la tabla de puntos de acopio,
 - **entonces** el servidor me entrega de a 20, con la barra "Mostrando X–Y de Z" y las flechas de página anterior y siguiente al pie de la tabla. La búsqueda y el filtro de localidad se aplican en el servidor sobre todos los puntos, no solo sobre los 20 que veo, y la búsqueda espera unos 350 ms después de la última tecla antes de pedirse.
 - Al cambiar de página, de búsqueda o de localidad se pliega la fila abierta y se vuelve a la primera página.
 - El orden es estable entre páginas: ningún punto se repite ni se salta, aunque varios se llamen igual.
 
-> **Cambio de formato (#664):** `GET /api/v1/directorio/puntos-acopio` ya no devuelve una lista, sino `{"items": [...], "total": N}`, y acepta `localidad_id`, `q` (texto), `limit` (1 a 100, por defecto 20) y `offset`. Cada punto trae `organizacion` y `correo_contacto`, que son `null` en los creados a mano.
+> **Cambio de formato (#664):** `GET /api/v1/directorio/puntos-acopio` ya no devuelve una lista, sino `{"items": [...], "total": N}`, y acepta `localidad_id`, `q` (texto), `limit` (1 a 100, por defecto 20) y `offset`. Cada punto trae `correo_contacto`, que es `null` en los creados a mano. *(El campo `organizacion` se quitó en el issue #757: la UAESP aclaró que no es un dato oficial y el nombre de la ECA ya la trae.)*
 
 ### CA-006.8 — El aviso "¿Qué es una ECA?" se puede cerrar y la nota de la fuente no
 

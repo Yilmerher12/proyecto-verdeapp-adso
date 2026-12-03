@@ -166,7 +166,7 @@ uv run uvicorn app.main:app --reload --port 8000
 
 > **Datos de demostración (opcional, para presentar el proyecto):** después del seed normal, `uv run python -m app.seed_demo` agrega 3 conjuntos con residentes, recicladores, 8 semanas de auditorías con fotos, comunicados, novedades, soporte y agenda, para que ningún panel se vea vacío. Los usuarios inventados terminan en `@demo.verdeapp.com` y comparten la contraseña de las cuentas de prueba. Las fechas son relativas al día en que se corre, así que conviene correrlo justo antes de presentar. Las fotos viven en `be/app/data/demo/fotos/`. Si ya hay usuarios `@demo.verdeapp.com`, no hace nada.
 
-> **Correos de las ECA (opcional):** el seed carga las 799 ECA del inventario vigente de la UAESP (Resolución 698 de 2023; fuente y licencia en `docs/gestion-proyecto/fuente-datos-puntos-acopio-eca.md`), con su organización y coordenadas, pero **sin correo de contacto**. Los correos están en `be/app/data/eca_correos_uaesp.csv`, un archivo que **no se sube al repositorio** (es público y algunos correos son personales; está en `.gitignore`, igual que el `.env`) y que el equipo se pasa por otro medio. Si lo tienes, ponlo en esa ruta y corre `uv run python -m app.seed` otra vez: rellena los correos vacíos sin duplicar nada. Sin ese archivo todo funciona igual, solo que las fichas no muestran correo.
+> **Correos de las ECA (opcional):** el seed carga las 798 ECA del inventario de la UAESP (Resolución 698 de 2023, versión corregida que la UAESP mandó el 1 de diciembre de 2026; fuente y licencia en `docs/gestion-proyecto/fuente-datos-puntos-acopio-eca.md`), con su nombre, dirección y coordenadas, pero **sin correo de contacto**. Los correos están en `be/app/data/eca_correos_uaesp.csv`, un archivo que **no se sube al repositorio** (es público y algunos correos son personales; está en `.gitignore`, igual que el `.env`) y que el equipo se pasa por otro medio. Si lo tienes, ponlo en esa ruta y corre `uv run python -m app.seed` otra vez: rellena los correos vacíos sin duplicar nada. Sin ese archivo todo funciona igual, solo que las fichas no muestran correo.
 
 > En ejecuciones siguientes normalmente solo hace falta encender uvicorn (uv usa el entorno correcto solo). Repetir `uv run python -m app.seed` no hace daño, pero solo es necesario si empezaste con una base de datos nueva (ej: borraste el volumen de Docker):
 > ```powershell
@@ -210,7 +210,9 @@ Una vez encendido, la aplicación está disponible en:
             auditorías, fotos, todo. No hay forma de recuperarlos.
 -->
 
-> ⚠️ **Esto borra todos los datos** (usuarios que creaste, comunicados, auditorías, fotos subidas). Al terminar solo quedan los datos del seed: las 4 [cuentas de prueba](#-usuarios-de-prueba-precargados), las localidades, los conjuntos reales de Bogotá y las 799 ECA del inventario de la UAESP.
+> ⚠️ **Esto borra todos los datos** (usuarios que creaste, comunicados, auditorías, fotos subidas). Al terminar solo quedan los datos del seed: las 4 [cuentas de prueba](#-usuarios-de-prueba-precargados), las localidades, los conjuntos reales de Bogotá y las 798 ECA del inventario de la UAESP.
+
+> 🆕 **Si tu base de datos se sembró antes del 3 de diciembre de 2026** (con las 799 ECA del inventario anterior), reiníciala con estos pasos: el seed no reemplaza filas que ya existen, así que sin reiniciar seguirías con las dos filas que la UAESP declaró erróneas (ARUMAM 2 y RECOREC CAMARGO) y con los números `105-2` y `605-2`. Después de reiniciar, vuelve a poner en `be/app/data/eca_correos_uaesp.csv` la versión actualizada del archivo de correos, que el equipo se pasa por otro medio (en ella los números 105 y 605 ya apuntan a las organizaciones correctas).
 
 Sigue solo el caso del método con el que corres el proyecto.
 
@@ -455,7 +457,7 @@ verde-app/
 ├── scripts/                 # Utilidades Bash (start.sh, stop.sh) para automatizar contenedores
 ├── be/                      # Backend (Python + FastAPI)
 │   ├── app/                 # Código fuente principal de la API
-│   │   ├── data/            # CSV de conjuntos residenciales reales y de las 799 ECA de la UAESP, y el JSON de los módulos educativos (lo usa seed.py)
+│   │   ├── data/            # CSV de conjuntos residenciales reales y de las 798 ECA de la UAESP, y el JSON de los módulos educativos (lo usa seed.py)
 │   │   ├── models/          # Entidades e imperativos relacionales de SQLAlchemy
 │   │   ├── routers/         # Controladores de endpoints divididos por recursos
 │   │   ├── schemas/         # Modelos de validación estricta de Pydantic (DTOs)

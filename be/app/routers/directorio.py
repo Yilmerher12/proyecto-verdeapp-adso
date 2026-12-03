@@ -121,7 +121,6 @@ def listar_puntos_acopio(
             PuntoAcopio.telefono_contacto,
             PuntoAcopio.nombre_encargado,
             PuntoAcopio.url_foto,
-            PuntoAcopio.organizacion,
             PuntoAcopio.correo_contacto,
             Localidad.nombre_localidad,
         )
@@ -145,7 +144,6 @@ def listar_puntos_acopio(
                 "nombre_encargado": r.nombre_encargado,
                 "nombre_localidad": r.nombre_localidad,
                 "url_foto": r.url_foto,
-                "organizacion": r.organizacion,
                 "correo_contacto": r.correo_contacto,
             }
             for r in rows

@@ -65,18 +65,17 @@ class TestDirectorioPaginado:
         assert [p["nombre"] for p in respuesta["items"]] == ["ECA ENGATIVÁ"]
         assert respuesta["total"] == 1
 
-    def test_busca_tambien_en_la_direccion_y_en_la_organizacion(
+    def test_busca_tambien_en_la_direccion(
         self, client: TestClient, db: Session, auth_headers, localidad_test
     ):
         _punto(db, localidad_test, nombre="A", direccion="CARRERA 69 K # 79 - 49")
-        _punto(db, localidad_test, nombre="B", organizacion="ASOCIACIÓN DE RECICLADORES ECOALIANZA")
+        _punto(db, localidad_test, nombre="B", direccion="CALLE 1")
 
         por_direccion = client.get(DIRECTORIO, params={"q": "69 k"}, headers=auth_headers).json()
-        por_organizacion = client.get(DIRECTORIO, params={"q": "asociacion ecoalianza"}, headers=auth_headers).json()
+        palabras_sueltas = client.get(DIRECTORIO, params={"q": "69 calle"}, headers=auth_headers).json()
 
         assert [p["nombre"] for p in por_direccion["items"]] == ["A"]
-        assert por_organizacion["items"] == []  # las palabras tienen que estar juntas, no sueltas
-        assert [p["nombre"] for p in client.get(DIRECTORIO, params={"q": "ecoalianza"}, headers=auth_headers).json()["items"]] == ["B"]
+        assert palabras_sueltas["items"] == []  # las palabras tienen que estar juntas, no sueltas
 
     def test_un_porcentaje_en_la_busqueda_no_es_un_comodin(
         self, client: TestClient, db: Session, auth_headers, localidad_test
@@ -107,13 +106,15 @@ class TestDirectorioPaginado:
         assert [p["nombre"] for p in respuesta["items"]] == ["ACTIVO"]
         assert respuesta["total"] == 1
 
-    def test_devuelve_organizacion_y_correo(self, client: TestClient, db: Session, auth_headers, localidad_test):
-        _punto(db, localidad_test, organizacion="ASORECICLADORES", correo_contacto="eca@example.com")
+    def test_devuelve_el_correo_y_ya_no_la_organizacion(
+        self, client: TestClient, db: Session, auth_headers, localidad_test
+    ):
+        _punto(db, localidad_test, correo_contacto="eca@example.com")
 
         punto = client.get(DIRECTORIO, headers=auth_headers).json()["items"][0]
 
-        assert punto["organizacion"] == "ASORECICLADORES"
         assert punto["correo_contacto"] == "eca@example.com"
+        assert "organizacion" not in punto  # la UAESP dijo que esa columna no es oficial (issue #757)
 
     @pytest.mark.parametrize("params", [{"limit": 0}, {"limit": 101}, {"offset": -1}])
     def test_rechaza_limit_y_offset_fuera_de_rango(self, client: TestClient, auth_headers, params):
@@ -185,7 +186,7 @@ class TestAdminPaginado:
         self, client: TestClient, db: Session, admin_sistema_auth_headers, localidad_test
     ):
         punto = _punto(
-            db, localidad_test, numero_resolucion="12", organizacion="ASORECICLADORES",
+            db, localidad_test, numero_resolucion="12",
             correo_contacto="eca@example.com", latitud=4.6, longitud=-74.1,
         )
 
@@ -197,9 +198,9 @@ class TestAdminPaginado:
 
         assert respuesta.status_code == 200
         db.refresh(punto)
-        assert (punto.numero_resolucion, punto.organizacion, punto.correo_contacto) == ("12", "ASORECICLADORES", "eca@example.com")
+        assert (punto.numero_resolucion, punto.correo_contacto) == ("12", "eca@example.com")
         assert float(punto.latitud) == 4.6
-        assert respuesta.json()["organizacion"] == "ASORECICLADORES"
+        assert respuesta.json()["correo_contacto"] == "eca@example.com"
 
 
 def _crear_localidades(db: Session) -> None:
@@ -214,18 +215,29 @@ class TestCsvDelInventario:
         with seed.ECA_CSV.open(encoding="utf-8", newline="") as archivo:
             return list(csv.DictReader(archivo, delimiter=";"))
 
-    def test_trae_las_799_eca_con_codigo_unico(self):
+    def test_trae_las_798_eca_con_codigo_unico(self):
         filas = self._filas()
 
-        assert len(filas) == 799
-        assert len({f["numero_resolucion"] for f in filas}) == 799
+        assert len(filas) == 798
+        assert len({f["numero_resolucion"] for f in filas}) == 798
+        assert not [f for f in filas if "-" in f["numero_resolucion"]]  # sin sufijos "-2": el Excel corregido no los necesita
+
+    def test_las_filas_105_y_605_son_las_que_corrigio_la_uaesp(self):
+        por_numero = {f["numero_resolucion"]: f for f in self._filas()}
+
+        assert "WAY" in por_numero["105"]["nombre"]  # ASOREWAY, Bosa
+        assert "ARSA" in por_numero["605"]["nombre"]  # ARSA ECA NG BELTRAN, Santa Fe
+
+    def test_no_trae_la_columna_de_organizacion(self):
+        """La UAESP dijo que esa columna no es oficial: la organización ya va dentro del nombre."""
+        assert "organizacion" not in self._filas()[0]
 
     def test_cada_fila_tiene_lo_que_el_modelo_exige(self):
         for f in self._filas():
             assert f["nombre"] and f["direccion"], f
             assert 1 <= int(f["id_localidad"]) <= 20, f
             assert 4.0 < float(f["latitud"]) < 5.0 and -75.0 < float(f["longitud"]) < -73.0, f
-            assert len(f["nombre"]) <= 200 and len(f["direccion"]) <= 255 and len(f["organizacion"]) <= 300, f
+            assert len(f["nombre"]) <= 200 and len(f["direccion"]) <= 255, f
 
     def test_no_lleva_correos(self):
         """Los correos van en otro archivo que no se sube al repositorio (repositorio público)."""
@@ -236,15 +248,14 @@ class TestImportarInventario:
     def _contar(self, db: Session) -> int:
         return db.scalar(select(func.count()).select_from(PuntoAcopio))
 
-    def test_carga_las_799_eca(self, db: Session):
+    def test_carga_las_798_eca(self, db: Session):
         _crear_localidades(db)
 
         seed.importar_eca_inventario(db.connection())
 
-        assert self._contar(db) == 799
+        assert self._contar(db) == 798
         eca = db.scalar(select(PuntoAcopio).where(PuntoAcopio.numero_resolucion == "1"))
         assert eca.activo is True
-        assert eca.organizacion
         assert eca.correo_contacto is None or "@" in eca.correo_contacto
 
     def test_correrla_dos_veces_no_duplica_ni_pisa_lo_editado(self, db: Session):
@@ -256,7 +267,7 @@ class TestImportarInventario:
 
         seed.importar_eca_inventario(db.connection())
 
-        assert self._contar(db) == 799
+        assert self._contar(db) == 798
         db.refresh(eca)
         assert eca.nombre == "EDITADO POR EL ADMIN"
 
@@ -283,5 +294,5 @@ class TestImportarInventario:
 
         seed.importar_eca_inventario(db.connection())
 
-        assert self._contar(db) == 799
+        assert self._contar(db) == 798
         assert db.scalar(select(func.count()).select_from(PuntoAcopio).where(PuntoAcopio.correo_contacto.is_not(None))) == 0

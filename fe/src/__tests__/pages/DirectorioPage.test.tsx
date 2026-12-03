@@ -438,7 +438,7 @@ describe("DirectorioPage", () => {
 
       await screen.findByText("ECA Kennedy");
       await user.type(
-        screen.getByRole("searchbox", { name: "Buscar por nombre, dirección u organización" }),
+        screen.getByRole("searchbox", { name: "Buscar por nombre o dirección" }),
         "engativa",
       );
 
@@ -552,30 +552,13 @@ describe("DirectorioPage", () => {
       });
     });
 
-    describe("inventario de la UAESP: organización y correo", () => {
+    describe("inventario de la UAESP: correo de contacto", () => {
       const eca = {
         ...puntoKennedy,
-        organizacion: "ASOCIACIÓN DE RECICLADORES ECOALIANZA",
         correo_contacto: "eca@example.com",
       };
 
-      it("la fila muestra la organización que opera la ECA, para distinguir las que se llaman igual", async () => {
-        mockRespuestas({
-          nombreLocalidad: "Kennedy",
-          puntos: [
-            eca,
-            { ...puntoEngativa, nombre: "ECA Kennedy", organizacion: "OTRA ASOCIACIÓN" },
-          ],
-        });
-        renderPage(true);
-
-        expect(
-          await screen.findByText("ASOCIACIÓN DE RECICLADORES ECOALIANZA"),
-        ).toBeInTheDocument();
-        expect(screen.getByText("OTRA ASOCIACIÓN")).toBeInTheDocument();
-      });
-
-      it("la ficha muestra la organización y el correo, con el correo como enlace", async () => {
+      it("la ficha muestra el correo como enlace", async () => {
         mockRespuestas({ nombreLocalidad: "Kennedy", puntos: [eca] });
         const user = userEvent.setup();
         renderPage(true);
@@ -583,15 +566,17 @@ describe("DirectorioPage", () => {
         await user.click(await screen.findByRole("button", { name: "Ver ficha de ECA Kennedy" }));
 
         const ficha = await screen.findByRole("region", { name: "Ficha de ECA Kennedy" });
-        expect(ficha).toHaveTextContent("ASOCIACIÓN DE RECICLADORES ECOALIANZA");
         expect(within(ficha).getByRole("link", { name: "eca@example.com" })).toHaveAttribute(
           "href",
           "mailto:eca@example.com",
         );
       });
 
-      it("un punto sin esos datos no muestra filas de organización ni de correo", async () => {
-        mockRespuestas({ nombreLocalidad: "Kennedy", puntos: [puntoKennedy] });
+      it("ya no muestra la organización: la UAESP dijo que esa columna no es oficial", async () => {
+        mockRespuestas({
+          nombreLocalidad: "Kennedy",
+          puntos: [{ ...eca, organizacion: "ASOCIACIÓN QUE NO DEBE VERSE" }],
+        });
         const user = userEvent.setup();
         renderPage(true);
 
@@ -599,6 +584,17 @@ describe("DirectorioPage", () => {
 
         const ficha = await screen.findByRole("region", { name: "Ficha de ECA Kennedy" });
         expect(ficha).not.toHaveTextContent("Organización");
+        expect(screen.queryByText("ASOCIACIÓN QUE NO DEBE VERSE")).not.toBeInTheDocument();
+      });
+
+      it("un punto sin correo no muestra la fila de correo", async () => {
+        mockRespuestas({ nombreLocalidad: "Kennedy", puntos: [puntoKennedy] });
+        const user = userEvent.setup();
+        renderPage(true);
+
+        await user.click(await screen.findByRole("button", { name: "Ver ficha de ECA Kennedy" }));
+
+        const ficha = await screen.findByRole("region", { name: "Ficha de ECA Kennedy" });
         expect(ficha).not.toHaveTextContent("Correo");
       });
     });

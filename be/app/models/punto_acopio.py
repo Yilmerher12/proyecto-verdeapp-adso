@@ -28,11 +28,11 @@ class PuntoAcopio(Base):
     # ¿Qué? Datos del inventario de ECA de la UAESP (Resolución 698 de 2023, issue #664). Todos
     #       opcionales: un punto que el Admin Sistema crea a mano no los tiene.
     # ¿Para qué? numero_resolucion identifica cada ECA del Excel (el nombre no sirve: "ECA" se repite
-    #           80 veces) y permite correr la importación varias veces sin duplicar. Ojo: la UAESP
-    #           repite el 105 y el 605, así que a la segunda fila se le agrega "-2" ("105-2").
+    #           80 veces) y permite correr la importación varias veces sin duplicar. En el Excel
+    #           corregido (diciembre de 2026) cada número es único. No hay columna de organización:
+    #           la UAESP dijo que no es un dato oficial y el nombre ya la trae.
     # ¿Impacto? La API de edición no toca estas columnas: editar un punto no borra su origen.
     numero_resolucion = Column(String(10), nullable=True, unique=True)
-    organizacion = Column(String(300), nullable=True)
     correo_contacto = Column(String(255), nullable=True)
     latitud = Column(Numeric(10, 7), nullable=True)
     longitud = Column(Numeric(10, 7), nullable=True)

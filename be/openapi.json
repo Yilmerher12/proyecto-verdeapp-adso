@@ -9216,17 +9216,6 @@
             ],
             "title": "Url Foto"
           },
-          "organizacion": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Organizacion"
-          },
           "correo_contacto": {
             "anyOf": [
               {
@@ -9385,17 +9374,6 @@
               }
             ],
             "title": "Url Foto"
-          },
-          "organizacion": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Organizacion"
           },
           "correo_contacto": {
             "anyOf": [
