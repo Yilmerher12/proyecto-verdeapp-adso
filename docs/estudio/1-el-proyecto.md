@@ -49,7 +49,7 @@ Estas son las palabras que más se repiten. Vuelve a esta sección cuando alguna
 - **Separación en la fuente:** separar los residuos **en cada hogar**, antes de entregarlos. En Bogotá se usan tres bolsas: **blanca** para el material aprovechable limpio y seco, **verde** para los residuos orgánicos (restos de comida) y **negra** para lo que ya no se puede aprovechar. Mejorar esto es el objetivo final de VerdeApp.
 - **Reciclador de oficio:** una persona cuyo trabajo es recoger, transportar y vender el material aprovechable. Su actividad está reconocida como un servicio público.
 - **Auditoría (o semáforo):** la calificación que el reciclador le da a un conjunto después de recoger. Tiene tres niveles (**Bueno, Regular o Malo**), un tema, una descripción y de 1 a 3 fotos como evidencia. Se llama «semáforo» porque tiene tres niveles que van de mejor a peor. **Califica al conjunto entero, no a cada residente**, porque nadie puede saber qué apartamento entregó cada bolsa.
-- **Punto de acopio o ECA:** un lugar donde se entrega material para su aprovechamiento. ECA significa *Estación de Clasificación y Aprovechamiento*. VerdeApp incluye un directorio con 799 ECA reales del inventario de la UAESP (la entidad del Distrito que gestiona el aseo), organizadas por localidad (zona de la ciudad).
+- **Punto de acopio o ECA:** un lugar donde se entrega material para su aprovechamiento. ECA significa *Estación de Clasificación y Aprovechamiento*. VerdeApp incluye un directorio con 798 ECA reales del inventario de la UAESP (la entidad del Distrito que gestiona el aseo), organizadas por localidad (zona de la ciudad).
 
 ### Palabras de la tecnología
 

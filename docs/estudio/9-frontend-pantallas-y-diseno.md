@@ -166,7 +166,7 @@ El encabezado tiene tres controles, iguales para todos los roles:
 - **Solicitudes:** la bandeja, con dos pestañas: *Soporte técnico* (con prioridad, estado y respuesta) y *Desvinculaciones* (aprobar o rechazar).
 - **Novedades:** publicar, editar y archivar avisos para toda la plataforma o para un rol.
 - **Contenido educativo:** crear, editar y eliminar lecciones, con vista previa al lado, portada e imágenes dentro de la lección; enviar una lección a conjuntos; y la tabla de calificaciones por conjunto.
-- **Puntos de acopio:** el directorio de las 799 ECA, con búsqueda, filtros y ficha de cada punto.
+- **Puntos de acopio:** el directorio de las 798 ECA, con búsqueda, filtros y ficha de cada punto.
 
 ### 4.5 Mi perfil y Seguridad
 

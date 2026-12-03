@@ -190,7 +190,7 @@ Crea las tablas de la base de datos aplicando las **migraciones** (documento 2, 
 uv run alembic upgrade head
 ```
 
-Carga los datos iniciales («sembrar»): roles, localidades, las 14.515 conjuntos, las 799 ECA, las cuentas de prueba y las lecciones educativas (documento 6). Es seguro correrlo varias veces:
+Carga los datos iniciales («sembrar»): roles, localidades, las 14.515 conjuntos, las 798 ECA, las cuentas de prueba y las lecciones educativas (documento 6). Es seguro correrlo varias veces:
 
 ```bash
 uv run python -m app.seed

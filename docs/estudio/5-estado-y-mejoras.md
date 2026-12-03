@@ -207,7 +207,8 @@ La deuda también se paga. De la lista original de seguridad de infraestructura 
 
 Estos issues siguen **abiertos** en el tablero (26 de noviembre de 2026). No son deuda técnica en sentido estricto:
 
-- **Mostrar las ECA en un mapa** dentro del directorio de puntos de acopio (#666). El directorio ya tiene las 799 ECA del inventario de la UAESP; falta dibujarlas en un mapa.
+- **Mostrar las ECA en un mapa** dentro del directorio de puntos de acopio (#666). El directorio ya tiene las 798 ECA del inventario de la UAESP; falta dibujarlas en un mapa.
+- **Idea sin issue, por hablar con el equipo (3 de diciembre de 2026):** una lista de organizaciones de recicladores por localidad, con su correo, para que el Administrador de Conjunto contacte a una (la UAESP recomienda ese contacto). Falta decidir la fuente: el RUOR solo existe como visor y no se puede descargar, y el nombre del representante legal es dato personal. Por ahora no se construye.
 - **Notificaciones por conjunto** en el panel del Administrador de Conjunto (#450).
 - **Mejorar el diseño visual de los 4 paneles** (#111). Se escribió **antes** de los rediseños de octubre y noviembre, así que antes de trabajarla hay que verificar en el código qué parte ya está resuelta.
 - **Las tarjetas del bootcamp de testing** de las semanas 4 a 6 (#657, #660, #661, #662, #698 a #701) y pruebas del módulo de residuos (#555).
