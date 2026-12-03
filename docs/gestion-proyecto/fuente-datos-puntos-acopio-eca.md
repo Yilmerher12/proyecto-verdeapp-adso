@@ -23,11 +23,17 @@ prueba) llevan el material que recogieron en sus rutas por conjuntos
 residenciales y negocios, para que se **pese y clasifique**. De ese peso
 sale el pago que reciben dentro del esquema público de aseo de la ciudad.
 
-No es lo mismo que una chatarrería (negocio privado e informal, enfocado
-sobre todo en metal, donde cualquiera vende) ni que los "Ecopuntos" de la
-UAESP (esos son para escombros de construcción y muebles viejos, un
-programa completamente distinto). Las ECA son el destino real de las
-rutas de un reciclador de oficio — el concepto que corresponde a VerdeApp.
+No es lo mismo que los "Ecopuntos" de la UAESP (esos son para escombros de
+construcción y muebles viejos, un programa completamente distinto). Las ECA
+son el destino real de las rutas de un reciclador de oficio — el concepto
+que corresponde a VerdeApp.
+
+> **Corrección del 2026-12-03 (issue #756):** este párrafo decía que una ECA
+> "no es lo mismo que una chatarrería". La UAESP aclaró que el nombre de un
+> lugar no decide si es ECA: el inventario de la Resolución 698 trae filas
+> llamadas "chatarrería" o "bodega" que la UAESP incluyó a propósito como ECA,
+> porque ahí se hacían actividades propias de una ECA. Ver la actualización
+> del 2026-12-03, al final de este documento.
 
 ## Fuente
 
@@ -163,7 +169,9 @@ petición, así que **no se guarda en el repositorio**: solo se cita su número.
   veces, "ECA PRINCIPAL" 44, "ECA 1" 20). El nombre solo no identifica una ECA: hay que
   usar la dirección.
 - **Material que reciben:** papel, cartón, plástico, vidrio, metales, envases multicapa,
-  textiles y demás materiales aprovechables.
+  textiles y demás materiales aprovechables. *Es una lista general, no un dato por ECA:
+  el 2026-12-01 la UAESP aclaró que no todas reciben todos los materiales y que no tiene
+  ese dato por ECA (ver la actualización del 2026-12-03).*
 
 ### Qué NO entregó
 
@@ -236,6 +244,11 @@ el texto de respaldo y no es el teléfono de ninguna ECA.
 
 ### Cómo se cargó (issue #664)
 
+> **Histórico:** esto describe la carga hecha con el Excel de noviembre de 2026 (799
+> filas). El 2026-12-01 la UAESP mandó un Excel corregido de 798 filas y dijo que la
+> columna de organización no es oficial; la recarga se hace en el issue #757. Ver la
+> actualización del 2026-12-03.
+
 - **CSV limpio** en `be/app/data/eca_inventario_uaesp.csv` (799 filas, sin correos). Los datos de la UAESP **no se cambiaron**: solo se quitaron espacios sobrantes, "NO APLICA" y las organizaciones vacías pasaron a "sin organización", y las 27 filas con dos direcciones quedaron con las dos separadas por " / ". Los nombres genéricos ("ECA", "ECA PRINCIPAL") se dejaron tal cual; la tabla muestra la organización debajo del nombre para distinguirlos.
 - **Número de la Resolución 698 repetido:** el 105 y el 605 aparecen cada uno en dos filas (dos organizaciones en la misma bodega, con las mismas coordenadas). Para que `numero_resolucion` sea único, la segunda fila lleva `-2` (`105-2` y `605-2`).
 - **Correos en un archivo aparte:** 540 de las 799 filas tienen correo. Van en `be/app/data/eca_correos_uaesp.csv`, que **no se sube al repositorio** porque es público y algunos son direcciones personales (Gmail, Yahoo); está en `.gitignore`, como el `.env`, y el equipo se lo pasa por otro medio. Sin ese archivo el seed funciona igual, sin correos.
@@ -250,7 +263,7 @@ el texto de respaldo y no es el teléfono de ninguna ECA.
 
 ---
 
-## Actualización 2026-11-16 (tercera petición a la UAESP, pendiente de respuesta)
+## Actualización 2026-11-16 (tercera petición a la UAESP; respondida el 2026-12-01)
 
 <!--
   ¿Qué? Registro de la tercera petición que el equipo le hizo a la UAESP (radicado
@@ -263,10 +276,10 @@ el texto de respaldo y no es el teléfono de ninguna ECA.
 -->
 
 **Radicado:** UAESP 20267000909842, enviado el 2026-11-16 por Bogotá Te Escucha, el mismo canal
-de las dos peticiones anteriores. **Estado: sin respuesta** al 2026-11-26. El número de
-verificación del radicado lo guarda quien hizo la petición y no se escribe aquí. Las respuestas
-anteriores tardaron unos 13 días, así que se espera hacia finales de noviembre o principios de
-diciembre de 2026.
+de las dos peticiones anteriores. **Estado: respondida el 2026-12-01** (oficio
+20265000367901; ver la actualización del 2026-12-03, al final). El número de verificación
+del radicado lo guarda quien hizo la petición y no se escribe aquí. La respuesta tardó 15
+días, un poco más que las anteriores (unos 13).
 
 ### Qué se preguntó
 
@@ -293,7 +306,85 @@ dice qué es cada fila ni su estado:
 
 ### Qué hacer cuando llegue la respuesta
 
+*Hecho el 2026-12-03 (issue #756): ver la actualización de abajo.*
+
 1. Anotar aquí el oficio de respuesta (solo su número; los oficios traen datos personales).
 2. Decidir qué hacer con las filas de chatarrerías, depósitos y bodegas: dejarlas, marcarlas
-   con un tipo distinto o quitarlas del directorio.
-3. Si la UAESP da estado y fecha de corte, mostrarlos en la ficha del punto.
+   con un tipo distinto o quitarlas del directorio. **Se dejan:** la UAESP confirmó que son ECA.
+3. Si la UAESP da estado y fecha de corte, mostrarlos en la ficha del punto. **No los dio.**
+
+---
+
+## Actualización 2026-12-03 (respuesta de la UAESP a la tercera petición, issue #756)
+
+<!--
+  ¿Qué? Registro de lo que respondió la UAESP a los 9 puntos del radicado 20267000909842
+        (oficio 20265000367901, del 2026-12-01), de las decisiones que el equipo tomó a
+        partir de eso y de lo que cambia en el proyecto.
+  ¿Para qué? Que cualquiera entienda qué es oficial, qué no, y por qué quitamos la organización
+             del directorio, sin tener que reconstruir la conversación.
+  ¿Impacto? No cambia código ni base de datos: eso va en los issues #757 (recargar el
+            inventario) y #758 (avisos del directorio).
+-->
+
+**Oficio:** radicado UAESP 20265000367901, del 2026-12-01, firmado por la Subdirectora de
+Aprovechamiento. Trae dos anexos: el Excel "Inventario ECA 698 de 2023" (corregido) y el
+"Listado de organizaciones" (CSV, 395 organizaciones con correo y localidad). Igual que los
+anteriores, el oficio trae datos personales de quien hizo la petición, así que **no se guarda
+en el repositorio**: solo se cita su número.
+
+### Las 9 respuestas
+
+| # | Pregunta | Qué respondió la UAESP | Qué significa para VerdeApp |
+| --- | --- | --- | --- |
+| 1 | ¿Las 799 filas son todas ECA? ¿Las "chatarrerías" y "bodegas" también? | Sí. Las incluyó a propósito (Decreto 203 de 2022): eran lugares usados por organizaciones de recicladores para actividades de ECA. **El nombre no es criterio para excluir una fila.** | Las chatarrerías, bodegas y depósitos del inventario **se quedan**. Se corrigió la frase de este documento que decía que una ECA no es una chatarrería. |
+| 2 | ¿Qué significa "NO APLICA" o vacío en organización? | Esa columna **no es oficial**: la UAESP la agregó "de manera involuntaria" al cruzar correos. Pide **ignorarla** y usar solo el Excel original. | Se quita la organización del directorio (ver la decisión de abajo). |
+| 3 | Los números 105 y 605 están repetidos | Error del Excel. Correctos: **105** = Asociación de Recicladores Way of Hope (ASOREWAY), Bosa; **605** = Asociación Juntos por la Sostenibilidad Ambiental (ARSA), "ARSA ECA NG BELTRAN", Santa Fe. El oficio escribe "604" una vez, pero es un error de tipeo: la lista dice 605. | Sobran las filas ARUMAM 2 y RECOREC CAMARGO y los sufijos `-2` ya no hacen falta (issue #757). |
+| 4 | ¿Hay tipos de ECA con funciones distintas? | No. Todas hacen lo mismo según el Decreto 1381 de 2024. Algunas tienen equipo extra (compactar, embalar), sin que eso sea otra categoría. | No hay un "tipo de ECA" dentro del inventario. Una columna `tipo` solo serviría para separar las ECA de otros lugares (CCR, Ecopunto, posconsumo). |
+| 5 | ¿Qué materiales recibe cada ECA? | La norma no obliga a recibir todos. **La UAESP no tiene ese dato por ECA**: lo decide cada organización. | La app no muestra materiales por ECA y avisa que los define cada organización (issue #758). |
+| 6 | ¿Quién responde por cada ECA? ¿Es público? | La organización de recicladores que la opera, representada por su representante legal. **Su nombre no se entrega** (dato personal, Ley 1581 de 2012). El correo institucional de la organización sí se puede dar (Ley 1712 de 2014). | No se guardan nombres de personas. El correo de la ficha es el de la organización (issue #758 ajusta los textos). |
+| 7 | ¿Hay un registro público de organizaciones? | Sí: el visor del RUOR, en la página de la UAESP (enlace abajo). | Se enlaza desde el aviso del directorio (issue #758). |
+| 8 | 259 filas sin correo: ¿otro medio de contacto? | No. El inventario no tiene campos de contacto. El cruce de correos fue informativo y **no es concluyente**. Recomienda el listado de organizaciones del RUOR. | Los correos que ya teníamos vienen de ese cruce: se muestran como informativos. |
+| 9 | ¿Están funcionando? ¿Hay estado y fecha de corte? | No hay estado por ECA. La referencia oficial es la **Resolución 698 del 11 de septiembre de 2023**. La UAESP arma una base nueva (reverificaciones de 2025 y 2026), sin fecha. Un cierre o traslado lo informa la organización por comunicación radicada. Fuente complementaria: el SUI de la Superservicios. | El aviso dice la fecha real del inventario (más de 3 años) y enlaza al SUI (issue #758). |
+
+### Qué cambió en el Excel
+
+Comparado con el Excel de noviembre (el CSV cargado en `be/app/data/eca_inventario_uaesp.csv`):
+
+- **798 filas** con número único (el 1 al 798). Las filas 105 y 605 ya están corregidas y aparece la 622, que el CSV no tenía.
+- **7 columnas:** número, nombre, área (m²), latitud, longitud, dirección parametrizada y localidad. **No trae organización ni correo.** El área es un dato nuevo que hoy no guardamos.
+- Las **coordenadas vienen como números enteros** sin punto decimal (`45889927` por `4.5889927`): al cargarlas hay que reponer el punto. 797 de las 798 coinciden con las del CSV.
+- Solo **749 direcciones y 118 nombres** coinciden con el CSV anterior: el nombre ahora suele traer la organización (por ejemplo "ECA SAN FERNANDO - ASOCIACIÓN DE RECICLAJE SIYC LECS", que antes era el nombre más la organización en otra columna).
+- Se midió así: 42 nombres con "CHATARRERIA", 13 con "BODEGA" y 5 con "DEPOSITO" (antes 39, 14 y 2).
+
+### Decisión: quitar la organización del directorio
+
+El equipo decidió (2026-12-03) **dejar de mostrar y de buscar por la organización**. Razones:
+
+1. **La UAESP dijo que esa columna no es oficial** y pidió usar solo el Excel original, que no la trae. Seguir mostrándola sería presentar como oficial un dato que la propia entidad desautorizó.
+2. **Separar la organización del nombre nosotros sería alterar un dato oficial.** La licencia de uso exige no alterar los datos. Además la columna que inventaríamos sería un dato derivado, justo lo que la UAESP desautorizó.
+3. **No funciona de forma confiable.** En 278 de las 798 filas el nombre no trae una organización reconocible ("TU VALES", "INCLUSIVO", "CHATARRERIA HAROL"), y en las demás el formato cambia ("ORG - ECA X", "ECA X - ORG", "ORG ECA X"). Un programa que adivine dónde termina la organización se equivocaría en muchas filas.
+4. **No se pierde información:** el nombre completo, tal como lo entregó la UAESP, ya trae la organización cuando existe.
+
+### Descartado: que organizaciones o recicladores carguen los materiales por ECA
+
+Se propuso (y se descartó el mismo día) una función para que las organizaciones o los recicladores
+declararan los materiales que recibe cada ECA. No se hace porque: no existe un rol "organización" en la app,
+un Reciclador es una persona sin vínculo con una ECA, no hay forma de verificar lo que declaren (el dato
+quedaría sin sustento) y mezclaría una fuente oficial con una sin respaldo, lo contrario de lo que pidió la UAESP.
+
+### Fuentes que indicó la UAESP
+
+Comprobadas el 2026-12-03:
+
+- **Visor del RUOR:** <https://www.uaesp.gov.co/content/generalidades-del-registro-unico-organizaciones-registradores-segun-tipologia-ruor>. Responde (200). La palabra "registradores" va así en la dirección: con "recicladores" da 404. La página incrusta un informe de Power BI con **395 organizaciones y 21.736 afiliados**, una tabla de NIT, nombre y correo, y un mapa. **No tiene opción de descargar la lista**; solo un PDF por NIT.
+- **SUI de la Superservicios:** <https://sui.superservicios.gov.co/Reportes/Filtro?field_sspd_sui_reporte_categoria_value=3&field_sspd_sui_reporte_entidad_value=2>. Responde (200). Allí las organizaciones reportan sus ECA, incluido el estado; el dato es responsabilidad de quien lo reporta.
+- **Dataset abierto de la Superservicios** (datos.gov.co, código `y97c-tfd9`): trae estado y fecha de estado, pero es nacional, sus filas se actualizaron por última vez el 2024-10-17 y **no trae dirección ni coordenadas**, así que no se puede unir de forma confiable con nuestras 798 filas. No se usa.
+- **Listado de organizaciones (anexo):** 395 organizaciones, todas con al menos un correo (497 en total) y su localidad. Es una lista de **organizaciones**, no de ECA: no dice qué ECA opera cada una. Al unirlas por nombre exacto, solo 298 de las 798 ECA traen el nombre completo de una organización del listado, así que esa unión no es confiable.
+
+### Qué sigue
+
+- **#757:** recargar el inventario con el Excel corregido, quitar la organización y dejar los pasos para que cada integrante reinicie su base de datos.
+- **#758:** cambiar los avisos del directorio (fecha, materiales, contacto, enlaces al RUOR y al SUI).
+- **Idea para más adelante, con el equipo:** una lista de organizaciones por localidad, con el correo del listado del RUOR, para que el Administrador de Conjunto contacte a una organización de su zona (la UAESP lo recomienda para los conjuntos). Es una función nueva y necesita su propio alcance.
+- **Revisión anual:** la UAESP está armando una base nueva y no dice cuándo la publicará. Una vez al año alguien del equipo escribe a `uaesp@uaesp.gov.co` (o revisa su visor y el SUI) para saber si ya existe un inventario más reciente. Si lo hay, se recarga el seed con él. **Última revisión: 2026-12-03** (el inventario vigente sigue siendo el de la Resolución 698 del 11 de septiembre de 2023).

@@ -23,10 +23,16 @@
 ## Resumen en cinco líneas
 
 1. Una **ECA** es una instalación formal con requisitos de área y de operación fijados por el POT (Decreto 555 de 2021, art. 199); la UAESP lleva un **inventario oficial** de ECA y de bodegas privadas de reciclaje.
-2. Una **chatarrería** no es una ECA: en ese inventario aparece clasificada como **"BODEGA"** (privada), y el Decreto 203 de 2022 ordena trasladar progresivamente su actividad.
+2. Una **chatarrería** no es una ECA: en ese inventario aparece clasificada como **"BODEGA"** (privada), y el Decreto 203 de 2022 ordena trasladar progresivamente su actividad. *(Corregido el 2026-12-03: esto vale para el inventario inicial de 2022. En el inventario de la Resolución 698 de 2023 la UAESP confirmó que las filas llamadas "chatarrería" o "bodega" **sí son ECA** oficiales; ver la nota de abajo.)*
 3. Un **Ecopunto** es otra cosa: caja gratuita de la UAESP, rotativa por localidad, para **escombros y voluminosos** (muebles, colchones, tejas), no para material reciclable de rutina.
 4. **No encontré teléfono propio de ninguna de las 9 ECA** en ninguna fuente oficial. Lo único institucional y vigente de la UAESP es su línea general (ver pregunta 6).
 5. **Las "9 ECA" no son todas las de Bogotá**: son las de un dataset de 2020. El inventario oficial lista cientos (ver el primer hallazgo).
+
+> **Actualización 2026-12-03 (issue #756):** la UAESP respondió con el oficio 20265000367901 y cambió dos cosas de esta investigación.
+> 1. **Las chatarrerías y bodegas del inventario de la Resolución 698 de 2023 sí son ECA.** La UAESP las incluyó a propósito porque en esos lugares los recicladores hacían actividades de ECA, y dijo que **el nombre no es criterio para excluir una fila**. La clasificación "BODEGA privada" de abajo sale del inventario inicial de 2022 y no aplica a las filas del inventario 698. Por eso la recomendación de "no incluir chatarrerías" ya no se sostiene para esas filas: el directorio las muestra tal como las entregó la UAESP.
+> 2. **Dentro del inventario 698 no hay tipos de ECA.** Según el Decreto 1381 de 2024 todas hacen las mismas actividades; algunas tienen equipo extra (compactar, embalar) sin que eso sea otra categoría. Una columna `tipo` solo serviría para separar las ECA de lugares que vienen de otras fuentes (CCR, Ecopunto, posconsumo), no para clasificar el inventario. La tarjeta 2 de abajo (agregar `tipo`) queda **sin respaldo oficial dentro del inventario**: hay que decidir si sigue siendo útil.
+>
+> El resto del documento se conserva como se escribió, porque documenta lo que se sabía en octubre. Detalle de la respuesta en [`fuente-datos-puntos-acopio-eca.md`](fuente-datos-puntos-acopio-eca.md).
 
 ---
 
@@ -90,7 +96,7 @@ Cruce por coordenadas (aproximado, a unos 100 m) entre las 9 ECA de [`fuente-dat
 | Tipo | Qué es | Qué recibe | Qué NO recibe | Quién entrega | Quién opera / regula | Fuente |
 | --- | --- | --- | --- | --- | --- | --- |
 | **ECA** (Estación de Clasificación y Aprovechamiento) | Instalación "técnicamente diseñada" para recibir, clasificar, pesar, compactar y almacenar temporalmente residuos aprovechables. Tres tipos por área del predio: 1 (500–999 m²), 2 (1.000–2.999 m²), 3 (3.000 m² o más). | Residuos aprovechables (papel, cartón, plástico, vidrio, metal) | No confirmado en las fuentes | Recicladores de oficio inscritos reciben pago por kilos pesados en los centros de pesaje (esquema 2013–2015). **Si un ciudadano común puede entregar: no confirmado.** | Inventario y vigilancia: UAESP. Norma de ubicación y área: POT (Decreto 555 de 2021, art. 199) y Decreto 203 de 2022. | [Res. 137/2023](https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=153864&dt=S) (cita el art. 199) |
-| **Bodega privada de reciclaje** (incluye lo que se llama chatarrería o depósito de reciclaje) | Establecimiento privado que la UAESP clasifica como "BODEGA" en su inventario, aparte de las ECA. Sus nombres incluyen "CHATARRERIA", "RECICLADORA", "DEPOSITO". | No confirmado con fuente oficial | No confirmado | No confirmado | Privados. El Decreto 203 de 2022 fija el "traslado progresivo de la actividad económica" de estas bodegas. | [Inventario UAESP](https://www.uaesp.gov.co/sites/default/files/archivos-adjuntos/Listado_Inventario_inicial_ECA_y_Bodegas_PR.pdf); [Decreto 203, nota oficial](https://bogota.gov.co/mi-ciudad/gestion-juridica/decreto-203-cumplimiento-de-acuerdos-en-cabildo-abierto-sobre-el-pot) |
+| **Bodega privada de reciclaje** (incluye lo que se llama chatarrería o depósito de reciclaje) | *(Según el inventario inicial de 2022; las filas con estos nombres del inventario 698 son ECA, ver la nota del inicio.)* Establecimiento privado que la UAESP clasifica como "BODEGA" en su inventario, aparte de las ECA. Sus nombres incluyen "CHATARRERIA", "RECICLADORA", "DEPOSITO". | No confirmado con fuente oficial | No confirmado | No confirmado | Privados. El Decreto 203 de 2022 fija el "traslado progresivo de la actividad económica" de estas bodegas. | [Inventario UAESP](https://www.uaesp.gov.co/sites/default/files/archivos-adjuntos/Listado_Inventario_inicial_ECA_y_Bodegas_PR.pdf); [Decreto 203, nota oficial](https://bogota.gov.co/mi-ciudad/gestion-juridica/decreto-203-cumplimiento-de-acuerdos-en-cabildo-abierto-sobre-el-pot) |
 | **Ecopunto** | Caja o punto de la UAESP que cambia de localidad cada semana; cada punto vuelve a la misma zona cada 4 semanas. | Escombros, residuos de construcción y demolición, y voluminosos: colchones, madera, muebles, tejas | Residuos especiales de posconsumo, como electrodomésticos | La nota no restringe quién puede llevar | UAESP. Gratuito. Horario: 8:00 a.m. a 12:00 m. o hasta que se llene | [bogota.gov.co, 12-oct-2024](https://bogota.gov.co/en/node/225693); [19-jun-2026](https://bogota.gov.co/mi-ciudad/habitat/ecopuntos-en-bogota-del-22-al-26-de-junio-del-2026-ubicaciones-y-mas) |
 | **Centro de Cuidado al Reciclador (CCR)** | Espacio para que el reciclador separe y organice el material recogido antes de seguir su ruta o ir a una ECA. | Material aprovechable: plástico, papel, cartón, metal, vidrio (de recicladores) | No aplica | **Solo recicladores de oficio**; acceso gratuito | UAESP y entidades distritales (que no participan en la venta del material). Hay en Kennedy, Barrios Unidos, Usaquén, Suba y dos sedes de Los Mártires. | [bogota.gov.co, 14-jul-2026](https://bogota.gov.co/mi-ciudad/habitat/conoce-los-centros-de-cuidado-al-reciclador-en-bogota) |
 | **Punto de recolección de residuos especiales o posconsumo** | Puntos de la Secretaría Distrital de Ambiente (SDA) para residuos peligrosos o de manejo diferenciado. | Pilas, bombillos, electrodomésticos y aparatos eléctricos, llantas, aceite vegetal, medicamentos de uso humano y animal | Material aprovechable de rutina | Ciudadanos (la nota no restringe) | SDA lista **1.046 puntos** (nota de 2021); se consultan en el Visor Geográfico Ambiental | [bogota.gov.co, 21-abr-2021](https://bogota.gov.co/mi-ciudad/ambiente/donde-puedo-reciclar-los-residuos-peligrosos-en-bogota) |
@@ -162,7 +168,7 @@ Propuesta para una columna `tipo` del punto, con estos valores y su texto corto 
 
 | Valor | Etiqueta | Texto de aclaración |
 | --- | --- | --- |
-| `ECA` | Estación de Clasificación y Aprovechamiento | Lugar formal donde se pesa y clasifica el material aprovechable que recogen los recicladores de oficio. **No es** un Ecopunto ni una chatarrería. |
+| `ECA` | Estación de Clasificación y Aprovechamiento | Lugar formal donde se pesa y clasifica el material aprovechable que recogen los recicladores de oficio. **No es** un Ecopunto. *(Se quitó "ni una chatarrería" el 2026-12-03: la UAESP confirmó que hay filas llamadas así que son ECA.)* |
 | `CCR` | Centro de Cuidado al Reciclador | Espacio gratuito, solo para recicladores de oficio, donde separan y organizan su material antes de llevarlo a una ECA. **No es** un lugar de venta al público. |
 | `ECOPUNTO` | Ecopunto | Caja gratuita de la UAESP para escombros y objetos voluminosos (muebles, colchones, tejas). Cambia de localidad cada semana. **No recibe** material reciclable de rutina ni electrodomésticos. |
 | `POSCONSUMO` | Punto de residuos especiales | Punto de la Secretaría de Ambiente para pilas, bombillos, llantas, aceite, medicamentos y aparatos eléctricos. **No recibe** papel, cartón, plástico ni vidrio. |
@@ -170,7 +176,7 @@ Propuesta para una columna `tipo` del punto, con estos valores y su texto corto 
 
 ### 8. ¿Qué puntos entran al directorio?
 
-**Recomendación: entran ECA y, más adelante, CCR. Ecopuntos y puntos posconsumo se muestran como información, no como puntos fijos. Las bodegas privadas (chatarrerías) no entran.**
+**Recomendación: entran ECA y, más adelante, CCR. Ecopuntos y puntos posconsumo se muestran como información, no como puntos fijos. Las bodegas privadas (chatarrerías) no entran.** *(Actualización 2026-12-03: esto era sobre el inventario inicial. Las filas del inventario 698 llamadas "chatarrería" o "bodega" son ECA según la UAESP y se muestran en el directorio; "no entran" vale solo para bodegas privadas que no estén en ese inventario.)*
 
 Razones, cada una con su fuente:
 
@@ -190,7 +196,7 @@ Razones, cada una con su fuente:
 | # | Título propuesto | Depende de |
 | --- | --- | --- |
 | 1 | **Corregir el texto "solo 6 de 20 localidades" y el panel "¿Qué es una ECA?"** para que no afirme algo que el inventario oficial desmiente (frontend y textos es/en). Es urgente: se ve en la feria. | Ninguna |
-| 2 | **Agregar la categoría (`tipo`) a los puntos de acopio**: migración, seed, filtro y textos de aclaración, con la lista de la pregunta 7 | Decisión de las categorías |
+| 2 | **Agregar la categoría (`tipo`) a los puntos de acopio**: migración, seed, filtro y textos de aclaración, con la lista de la pregunta 7 *(2026-12-03: dentro del inventario 698 no hay tipos y la UAESP confirmó que las chatarrerías son ECA; solo tendría sentido para sumar CCR, Ecopunto o posconsumo. Pendiente de decidir si sigue)* | Decisión de las categorías |
 | 3 | **Confirmar con la UAESP cuáles de las 9 ECA siguen operando y obtener sus contactos** (tarea humana, canales oficiales) | Ninguna |
 | 4 | **Ajustar el campo teléfono** (texto de respaldo con la línea de la UAESP ya verificada; obligatorio solo cuando exista dato real) | Tarjeta 3 |
 | 5 | **Guía "¿Dónde llevo cada cosa?"** (ECA, Ecopunto, posconsumo, CCR) con enlaces al cronograma de Ecopuntos y al visor de la SDA | Tarjeta 2 |

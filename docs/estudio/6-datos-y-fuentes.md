@@ -120,7 +120,7 @@ Existen otros lugares que se confunden con una ECA. La investigación del issue 
 | Tipo | Qué es | Qué recibe | Quién lo opera |
 |---|---|---|---|
 | **ECA** | Instalación formal para pesar y clasificar material aprovechable | Papel, cartón, plástico, vidrio, metales y otros aprovechables | Organizaciones de recicladores; la UAESP lleva el inventario |
-| **Bodega privada** (incluye lo que se llama «chatarrería») | Negocio privado, clasificado aparte en el inventario de la UAESP | Sin fuente oficial que lo confirme | Privados |
+| **Bodega privada** (incluye lo que se llama «chatarrería») | Negocio privado, clasificado aparte en el inventario inicial de 2022. **Pero** las filas llamadas «chatarrería» o «bodega» del inventario de la Resolución 698 de 2023 sí son ECA, según la UAESP (sección 5.7) | Sin fuente oficial que lo confirme | Privados |
 | **Ecopunto** | Caja gratuita de la UAESP que cambia de localidad cada semana | Escombros y objetos voluminosos (muebles, colchones, tejas); no material reciclable de rutina | UAESP |
 | **Centro de Cuidado al Reciclador (CCR)** | Espacio solo para recicladores de oficio, donde separan y organizan su material | Material aprovechable de los recicladores | UAESP y entidades del Distrito |
 | **Punto de residuos especiales (posconsumo)** | Puntos de la Secretaría de Ambiente para residuos peligrosos | Pilas, bombillos, llantas, aceite, medicamentos, aparatos eléctricos | Secretaría Distrital de Ambiente |
@@ -163,7 +163,7 @@ Con los hallazgos de la etapa 3 se hicieron **dos peticiones** a la UAESP por Bo
 **Calidad de los datos entregados:**
 
 - 259 filas no traen correo (540 sí).
-- La organización dice «NO APLICA» en 76 filas y está vacía en 26.
+- La organización dice «NO APLICA» en 76 filas y está vacía en 26. *(Después la UAESP aclaró que esa columna no es oficial; sección 5.7.)*
 - 27 direcciones traen dos direcciones separadas por un salto de línea.
 - 2 pares de coordenadas se repiten.
 - Los nombres son muy genéricos: «ECA» aparece 80 veces, «ECA PRINCIPAL» 44 y «ECA 1» 20. **El nombre solo no identifica una ECA: hay que usar la dirección.**
@@ -191,14 +191,38 @@ La tabla dice «no aparece» y **nunca «cerró»**: una dirección escrita dist
 **Cómo se cargó (issues #664 y #665):**
 
 - Se creó un **CSV limpio** con las 799 filas. Los datos de la UAESP **no se cambiaron**: solo se quitaron espacios sobrantes, las 27 filas con dos direcciones quedaron con ambas separadas por « / », y «NO APLICA» y las organizaciones vacías quedaron sin organización. Los nombres genéricos se dejaron tal cual; la tabla muestra la organización debajo del nombre para distinguirlos.
-- El número de la Resolución 698 se repite en dos casos (el 105 y el 605: dos organizaciones en la misma bodega). Para que cada número sea único, la segunda fila lleva `-2`.
+- El número de la Resolución 698 se repite en dos casos (el 105 y el 605: dos organizaciones en la misma bodega). Para que cada número sea único, la segunda fila lleva `-2`. *(Después la UAESP dijo que era un error de su Excel y mandó uno corregido; sección 5.7.)*
 - Los **correos van en un archivo aparte** (`eca_correos_uaesp.csv`) que **no se sube al repositorio**, porque el repositorio es público y algunos son direcciones personales (Gmail, Yahoo). Está en `.gitignore`, como el `.env`, y el equipo se lo pasa por otro medio. Sin ese archivo, el sistema funciona igual, solo sin correos.
 - Las 9 ECA de 2020 **ya no se siembran a mano**: tres vienen en el inventario nuevo y las otras seis, según la UAESP, no hacen parte del inventario vigente.
 - El aviso del directorio **cita a la UAESP** y aclara que estar en la lista no garantiza que la ECA esté abierta. No lleva enlace, porque ninguno era útil (la página de ECA de la UAESP daba error 403 y Datos Abiertos daba 404), y la licencia exige *nombrar* a la UAESP, no enlazarla.
 
-### 5.6 Etapa 5 (16 de noviembre de 2026): una tercera petición, todavía sin respuesta
+### 5.6 Etapa 5 (16 de noviembre de 2026): una tercera petición
 
 Al revisar el Excel apareció la necesidad de aclarar qué es cada fila. Esto se cuenta en la sección 6.
+
+### 5.7 Etapa 6 (1 de diciembre de 2026): la UAESP responde la tercera petición
+
+La UAESP respondió el **1 de diciembre** con el oficio **20265000367901** (15 días después). Trae un **Excel corregido** del inventario y un **listado de organizaciones** del RUOR. Las respuestas, en corto:
+
+- **Las «chatarrerías» y «bodegas» del inventario sí son ECA.** La UAESP las incluyó a propósito: ahí se hacían actividades de ECA. **El nombre no sirve para excluir una fila.**
+- **La columna «organización» no es oficial.** La UAESP la agregó por error al cruzar correos y pidió ignorarla. El Excel corregido ya no la trae: la organización va dentro del nombre.
+- **Los números 105 y 605 repetidos eran un error del Excel.** El corregido tiene **798 filas** de números únicos.
+- **No hay tipos de ECA.** Todas hacen lo mismo según el Decreto 1381 de 2024; algunas tienen equipo extra.
+- **No hay un dato de materiales por ECA**: cada organización decide qué recibe.
+- **El responsable es el representante legal de la organización, pero su nombre no se entrega** (dato personal). El correo de la organización sí.
+- **No hay estado por ECA.** La referencia oficial es la **Resolución 698 del 11 de septiembre de 2023**, así que el inventario tiene **más de tres años**. La UAESP arma una base nueva (sin fecha de publicación) y sugiere consultar el SUI de la Superservicios para el estado de operación.
+- **Fuentes que indicó:** el visor del RUOR (395 organizaciones, 21.736 afiliados, sin opción de descargar la lista) y el SUI.
+
+**Lo que decidió el equipo:**
+
+1. **Quitar la organización del directorio.** Razones: la UAESP dijo que no es oficial; separarla del nombre sería alterar un dato oficial, y la licencia lo prohíbe; en 278 de las 798 filas el nombre no trae una organización reconocible; y el nombre completo ya la trae cuando existe.
+2. **Recargar el inventario con el Excel corregido** (issue #757) y que cada integrante reinicie su base de datos de desarrollo.
+3. **Decir en la pantalla de qué fecha es el dato** y qué no garantiza (issue #758).
+4. **Revisar una vez al año** si la UAESP ya publicó un inventario nuevo.
+5. **Descartado:** que las organizaciones o los recicladores carguen en la app los materiales de cada ECA. No hay rol de organización ni forma de verificar el dato.
+6. **Idea para más adelante:** una lista de organizaciones por localidad, con su correo, para el Administrador de Conjunto.
+
+Detalle completo en `docs/gestion-proyecto/fuente-datos-puntos-acopio-eca.md`.
 
 ## 6. Las peticiones a la UAESP
 
@@ -211,7 +235,7 @@ Una regla del equipo, definida el 16 de noviembre, es que **si un dato oficial t
 | Petición | Radicado | Qué pedía | Estado |
 |---|---|---|---|
 | Primera y segunda | 20267000840922 y 20267000856602 | El listado actualizado de ECA, con dirección, contacto y operador | Respondidas por el oficio 20265000341921 del 10 de noviembre de 2026 |
-| Tercera | **20267000909842** (enviada el 16 de noviembre de 2026) | Aclarar el inventario de 799 ECA | **Pendiente de respuesta** |
+| Tercera | **20267000909842** (enviada el 16 de noviembre de 2026) | Aclarar el inventario de 799 ECA | Respondida por el oficio **20265000367901** del 1 de diciembre de 2026 (sección 5.7) |
 
 **La tercera petición** tiene 9 preguntas. Los temas principales:
 
@@ -221,9 +245,9 @@ Una regla del equipo, definida el 16 de noviembre, es que **si un dato oficial t
 - **Responsable y contacto** de cada ECA.
 - **Estado de funcionamiento y fecha de corte** del inventario.
 
-**Qué se decidió mientras responden:** no se oculta ni se cambia nada en la aplicación. El inventario se muestra tal como se entregó, con el aviso de que estar en la lista no garantiza que esté abierta.
+**Qué se decidió mientras respondían:** no se ocultó ni se cambió nada en la aplicación. El inventario se mostró tal como se entregó, con el aviso de que estar en la lista no garantiza que esté abierta.
 
-**Cuándo se espera la respuesta:** las anteriores tardaron unos 13 días, así que se espera hacia **finales de noviembre o principios de diciembre de 2026**. Cuando llegue, se anota en `docs/gestion-proyecto/fuente-datos-puntos-acopio-eca.md` y se decide qué hacer con las chatarrerías, depósitos y bodegas: dejarlas, marcarlas con un tipo distinto o quitarlas.
+**Cuándo llegó la respuesta:** el 1 de diciembre de 2026 (15 días después). Se anotó en `docs/gestion-proyecto/fuente-datos-puntos-acopio-eca.md`. Sobre las chatarrerías, depósitos y bodegas: **se dejan**, porque la UAESP confirmó que son ECA. Lo que respondió y lo que se decidió está en la sección 5.7.
 
 ### 6.3 Cómo se cuidan estas peticiones
 
@@ -290,7 +314,8 @@ Se puede correr varias veces sin duplicar nada: cada sección revisa si ya está
 
 ## 10. Lo que sigue pendiente
 
-- **La respuesta a la tercera petición** (radicado 20267000909842) y lo que se decida con las chatarrerías, depósitos y bodegas.
+- **Aplicar la respuesta a la tercera petición:** recargar el inventario con el Excel corregido y quitar la organización (issue #757), y cambiar los avisos del directorio (issue #758). Una vez al año, revisar si la UAESP ya publicó un inventario nuevo.
+- **Una lista de organizaciones por localidad** (con el correo del listado del RUOR) para el Administrador de Conjunto: idea sin tarjeta todavía.
 - **Mostrar las ECA en un mapa** (issue #666). Las 799 ya tienen coordenadas, pero la aplicación no las dibuja.
 - **Teléfono y horario de cada ECA:** la UAESP dijo que solo puede darlos cada organización operadora. No es obligatorio para el mapa.
 - **Confirmar con recicladores de oficio** (una tarea humana que la investigación dejó sin hacer): qué materiales acepta cada tipo de punto y a quién.
@@ -320,7 +345,7 @@ Porque no sirven para una demostración creíble ni se pueden comprobar. Antes t
 No lo sabemos, y la aplicación no lo afirma. La UAESP dice que «vigente» significa registrada en el acto administrativo, no que esté abierta. Por eso la pantalla escribe «inventario vigente de la UAESP».
 
 **¿Qué le preguntaron a la UAESP?**
-Primero pedimos el listado actualizado con dirección, contacto y operador, y respondieron con 799 ECA. Luego, al revisar el archivo, preguntamos qué son las filas llamadas chatarrería, bodega o depósito, qué significa la organización vacía, qué materiales recibe cada ECA, quién es el responsable y cuál es el estado y la fecha de corte. Esa tercera petición está pendiente.
+Primero pedimos el listado actualizado con dirección, contacto y operador, y respondieron con 799 ECA. Luego, al revisar el archivo, preguntamos qué son las filas llamadas chatarrería, bodega o depósito, qué significa la organización vacía, qué materiales recibe cada ECA, quién es el responsable y cuál es el estado y la fecha de corte. La UAESP respondió el 1 de diciembre: las chatarrerías y bodegas del inventario sí son ECA, la columna de organización no es oficial (decidimos quitarla), no hay tipos ni materiales por ECA, y el inventario es de septiembre de 2023, así que la pantalla lo va a decir (issues #757 y #758).
 
 **¿Pueden usar los datos de la UAESP?**
 Sí, con sus condiciones: citar a la UAESP como fuente, no alterar los datos, respetar la Ley 1712 de 2014 y la protección de datos personales, y usarlos sin fines comerciales.

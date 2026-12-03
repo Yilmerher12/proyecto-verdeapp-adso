@@ -222,7 +222,7 @@ Se quitaron el acta, el contrato y el certificado de la Cámara de Comercio. Tam
 
 ### 2.7 ¿Qué tipos de punto de acopio existen? (issue #460)
 
-Esta investigación se explicó completa en el documento 6, sección 5. En resumen: distinguió ECA, bodega privada, Ecopunto, Centro de Cuidado al Reciclador y punto de residuos especiales; encontró que la afirmación de la pantalla («solo 6 de 20 localidades tienen ECA») era falsa para la ciudad; y recomendó que en el directorio entren las ECA, mientras los Ecopuntos y los puntos de posconsumo se muestran como información con enlace.
+Esta investigación se explicó completa en el documento 6, sección 5. En resumen: distinguió ECA, bodega privada, Ecopunto, Centro de Cuidado al Reciclador y punto de residuos especiales; encontró que la afirmación de la pantalla («solo 6 de 20 localidades tienen ECA») era falsa para la ciudad; y recomendó que en el directorio entren las ECA, mientras los Ecopuntos y los puntos de posconsumo se muestran como información con enlace. *(Actualización del 1 de diciembre de 2026: la UAESP confirmó que las filas llamadas «chatarrería» o «bodega» del inventario de la Resolución 698 de 2023 sí son ECA, así que el directorio las muestra; ver el documento 6, sección 5.7.)*
 
 ## 3. Las ocho decisiones
 
