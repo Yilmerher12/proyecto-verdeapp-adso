@@ -29,7 +29,7 @@ El frontend debe ejecutarse sin errores de renderizado o funcionalidad en las ve
 La interfaz (construida en React) debe utilizar un contraste de colores adecuado, tamaños de letra legibles en móviles y botones de acción con áreas táctiles suficientemente grandes para evitar toques accidentales.
 
 ### RNF-003.4 — Aplicación móvil nativa
-El sistema debe poder usarse desde la web y también desde una aplicación móvil nativa (Android e iPhone), con la misma cuenta, el mismo backend y los mismos datos. La aplicación atiende primero a los roles **Residente** y **Reciclador**; los roles Administrador de Conjunto y Administrador del Sistema llegan después. Se construye con React Native sobre Expo, vive en la carpeta `mobile/` de este repositorio y no copia el backend.
+El sistema debe poder usarse desde la web y también desde una aplicación móvil nativa (Android e iPhone), con la misma cuenta, el mismo backend y los mismos datos. La aplicación tendrá pantallas para los **cuatro roles**; se construyen primero las de **Residente** y **Reciclador**, y después las de Administrador de Conjunto y Administrador del Sistema (el orden es de construcción, no de exclusión). La navegación común está en `docs/gestion-proyecto/prototipo-navegacion-base-movil.md`. Se construye con React Native sobre Expo, vive en la carpeta `mobile/` de este repositorio y no copia el backend.
 
 > **Estado de 003.4 (2026-12-01): Pendiente.** Es un requisito, no una funcionalidad ya disponible. Hecho hasta ahora: el proyecto de Expo (SDK 58) en la carpeta `mobile/`, con una sola pantalla provisional, y la entrega de tokens en el cuerpo de `login` y `refresh` para la app (ver RNF-001.9). Falta el proyecto de la app, sus pantallas y las notificaciones push.
 
