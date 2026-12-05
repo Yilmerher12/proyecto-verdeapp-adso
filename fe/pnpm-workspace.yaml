@@ -37,13 +37,13 @@ allowBuilds:
 #       - minimatch (dos alertas moderadas, GHSA-c859-jr93-m5j4 y GHSA-hqmv-qgp3-jx75):
 #         `escape()` devuelve un texto distinto al original y el caché global de
 #         patrones puede agotar la memoria. Afectan hasta 11.0.7.
-#       Todas se corrigen desde 11.0.8. La regla anterior (`<11.0.1: 11.0.3`)
+#       Todas se corrigen desde 11.0.8; una alerta baja posterior (11.0.6 a 11.0.9) exige 11.0.10 (2026-12-04). La regla anterior (`<11.0.1: 11.0.3`)
 #       dejaba el lockfile justo en una versión afectada.
 # ¿Para qué? Dejar `pnpm audit` en 0. Ahora la regla sube todo lo que sea menor
-#           a 11.0.8, que sigue siendo la forma "paquete@<corregida: corregida".
-# ¿Impacto? Si eslint deja de funcionar con minimatch 11.0.8, quitar esta regla y
+#           a 11.0.10, que sigue siendo la forma "paquete@<corregida: corregida".
+# ¿Impacto? Si eslint deja de funcionar con minimatch 11.0.10, quitar esta regla y
 #           revisar si ya existe una versión de eslint que la traiga corregida.
 overrides:
   follow-redirects@<1.16.2: 1.16.2
-  minimatch@<11.0.8: 11.0.8
+  minimatch@<11.0.10: 11.0.10
   cross-spawn@<7.1.0: 7.1.2
