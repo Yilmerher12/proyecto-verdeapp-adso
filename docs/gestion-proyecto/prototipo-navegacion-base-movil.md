@@ -156,6 +156,25 @@ Tocar una notificación lleva a la pantalla que le corresponde (como hace `rutaD
 
 **Reglas de textos:** en español e inglés (`es.json` y `en.json`, mismas claves). Sin «Error:» ni «por favor». Los mensajes que escribe el backend en `detail` llegan en español: solo se muestran cuando no hay un texto propio del cliente.
 
+### Listas largas y paginación
+
+La web pagina con páginas numeradas («Mostrando 1–20 de 240»). En el celular las páginas numeradas no se usan: son incómodas con el pulgar. La regla depende del tipo de lista:
+
+| Tipo de lista | Cómo se maneja |
+| --- | --- |
+| Feeds e historiales (comunicados, notificaciones, auditorías, soporte, mis novedades) | **Scroll infinito**: al acercarse al final se pide el siguiente bloque y se agrega abajo |
+| Directorios grandes (usuarios, puntos de acopio, conjuntos) | **Buscador y filtros fijos arriba** (el servidor filtra), scroll infinito de apoyo, contador y botón para volver arriba; los puntos de acopio pueden agruparse por localidad |
+| Listas cortas (conjuntos de un administrador, pestañas) | Sin paginar |
+
+Detalles comunes:
+
+- **Bloques de 20**, pidiendo el siguiente un poco antes de llegar al final (con `FlatList` de React Native y los parámetros `limit` y `offset` que ya traen los endpoints). Mientras carga, una rueda pequeña al final.
+- **Al terminar:** «Mostrando 240 de 240». En directorios grandes el contador va visible y hay un botón para volver al inicio de la lista.
+- **Si falla** al cargar más, la lista ya vista **se conserva** y abajo aparece «No se pudo cargar más. Reintentar» (con la franja roja si es por falta de conexión).
+- **Deslizar hacia abajo desde arriba** recarga la lista desde cero.
+- **Al cambiar un filtro o buscar**, la lista se reinicia desde el principio con la silueta de carga.
+- **Provisional:** si una lista grande no se maneja bien en la práctica, la alternativa es mostrar «Anterior» y «Siguiente» al final de cada bloque. Se cambia sin tocar el resto.
+
 ---
 
 ## 6. Estructura de carpetas de rutas
@@ -225,4 +244,5 @@ Las pantallas propias de cada rol (comunicados, novedades, directorio, etc.) nac
 3. «Cuenta»: tarjeta de perfil que abre el perfil, cambiar contraseña, idioma, tema y cerrar sesión en rojo con confirmación.
 4. Errores: franja roja bajo el encabezado, «Reintentar», vacío amable, sesión vencida en el login.
 5. Carpetas: una por rol y una común; Comunicados y Novedades en la común.
-6. Prototipos en texto; los issues de implementación se escriben a partir de estos documentos.
+6. Listas largas: scroll infinito en feeds e historiales; buscador y filtros primero en directorios grandes (sección 5, «Listas largas y paginación»).
+7. Prototipos en texto; los issues de implementación se escriben a partir de estos documentos.
