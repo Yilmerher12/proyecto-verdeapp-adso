@@ -18,7 +18,7 @@ allowBuilds:
 
 # ¿Qué? Regla que obliga a usar una versión corregida de una librería indirecta.
 #       - minimatch (alertas moderada y alta, entre ellas GHSA-g3hv-75wg-m249): la trae Expo por
-#         dentro (@expo/fingerprint) con una versión vieja. Ninguna anterior a la 11.0.8 está corregida.
+#         dentro (@expo/fingerprint) con una versión vieja. Ninguna anterior a la 11.0.10 está corregida (2026-12-04: subió de 11.0.8 por la alerta de minimatch 11.0.6 a 11.0.9).
 # ¿Para qué? Dejar `pnpm audit` en 0 sin esperar a que Expo suba su dependencia. Es la misma
 #           regla (y la misma versión) que ya usa fe/pnpm-workspace.yaml.
 # ¿Impacto? Si Expo deja de funcionar con minimatch 11 (por ejemplo `expo export` o `pnpm lint`
@@ -28,11 +28,11 @@ allowBuilds:
 # ¿Qué? Segunda regla (2026-12-02), porque `pnpm audit` falló al agregar Jest.
 #       - glob (dos alertas moderadas, GHSA-3g3m-2fjr-6pw4 y GHSA-qxr8-q827-836c): la traen por dentro
 #         las herramientas de Jest (test-exclude, jest-config, @jest/reporters) con versiones 10 a 13.
-#         La alerta se corrige desde la 14.0.6.
+#         La alerta se corrige desde la 14.0.6 y alcanza también a glob 7 (lo trae test-exclude 6 vía babel-plugin-istanbul), por eso la regla cubre todo lo anterior a 14.0.6 (2026-12-04).
 # ¿Para qué? Dejar `pnpm audit` en 0 sin esperar a que Jest suba su dependencia.
 # ¿Impacto? Sube glob de versión mayor solo para esas herramientas. Si `pnpm test` o `pnpm test --coverage`
 #           fallan por glob, quitar esta regla y sacar `pnpm audit` del job mobile de ci.yml hasta que
 #           Jest traiga una versión corregida.
 overrides:
-  minimatch@<11.0.8: 11.0.8
-  "glob@>=9.0.0 <14.0.6": 14.0.6
+  minimatch@<11.0.10: 11.0.10
+  "glob@<14.0.6": 14.0.6
