@@ -102,6 +102,7 @@ Tocar una notificación lleva a la pantalla que le corresponde (como hace `rutaD
 |  Cambiar contraseña                  >   |
 |  Idioma                      Español >   |
 |  Tema                     Automático >   |
+|  Soporte técnico                     >   |   <- agregado por #764 (ver su documento)
 +------------------------------------------+
 |  Cerrar sesión                (en rojo)  |
 +------------------------------------------+
@@ -112,6 +113,7 @@ Tocar una notificación lleva a la pantalla que le corresponde (como hace `rutaD
 - **Cerrar sesión pide confirmación**, igual que la web («¿Seguro que quieres salir?»). Hoy la app cierra sin preguntar: se corrige.
 - **Perfil completo** (pantalla que abre la tarjeta): foto editable, nombre, apellido y teléfono editables; asociación solo para el Reciclador; aceptar o quitar la visibilidad en el directorio; correo, conjunto, unidad y localidad base solo de lectura (como `ProfilePage.tsx` en la web).
 - Cambiar contraseña reutiliza lo que ya existe en el cliente.
+- **Soporte técnico** (fila agregada al preparar #764): abre el canal para escribirle al equipo de VerdeApp y ver las consultas ya enviadas. Es lo que la web llama «Soporte técnico» o «Novedades enviadas»; es una acción, no una lectura, y por eso va en Cuenta y no en Avisos. Detalle en `docs/gestion-proyecto/prototipo-pantallas-residente-movil.md`.
 
 ---
 
