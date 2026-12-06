@@ -4,7 +4,7 @@ Aplicación para celulares de VerdeApp, hecha con React Native y Expo (SDK 58). 
 
 ## Estado
 
-Proyecto de Expo creado, con una sola pantalla provisional que ya usa el tema de colores (claro y oscuro, en `src/constants/theme.ts` y `src/hooks/use-theme.ts`) con idiomas (español e inglés según el teléfono, en `src/i18n/`) y con Jest configurado. Faltan el resto del esqueleto de la app (almacenamiento seguro del token y login) y las pantallas reales. El CI ya revisa esta carpeta (job `Mobile (tsc + eslint + prettier)` en `.github/workflows/ci.yml`) y Dependabot propone sus actualizaciones. La decisión de cómo crearlo está en `docs/gestion-proyecto/investigacion-expo-con-pnpm.md`.
+Proyecto de Expo creado, con una sola pantalla provisional que ya usa el tema de colores (claro y oscuro, en `src/constants/theme.ts` y `src/hooks/use-theme.ts`) con idiomas (español e inglés según el teléfono, en `src/i18n/`) y con Jest configurado. Faltan el resto del esqueleto de la app (almacenamiento seguro del token y login) y las pantallas reales. Ya existe el componente `src/components/SelectorConjunto.tsx` (fila que abre una hoja desde abajo para elegir entre «mis conjuntos», con buscador desde 6; issue #775); ninguna pantalla lo usa todavía. El CI ya revisa esta carpeta (job `Mobile (tsc + eslint + prettier)` en `.github/workflows/ci.yml`) y Dependabot propone sus actualizaciones. La decisión de cómo crearlo está en `docs/gestion-proyecto/investigacion-expo-con-pnpm.md`.
 
 ## Alcance inicial
 
