@@ -111,6 +111,30 @@ describe("AdminConjuntoAgendaPage", () => {
   });
 
   describe("Por tratar", () => {
+    // ¿Qué? La página cargaba en dos saltos: bloque gris mientras llegaban los conjuntos y otro esqueleto después, al llegar los temas.
+    it("muestra un solo esqueleto hasta que llegan los conjuntos Y sus temas", async () => {
+      mockAgenda([conjuntoUno], { "c-1": [temaPendiente] });
+      const respuesta = mockGet.getMockImplementation()!;
+      let soltar: () => void = () => {};
+      const retenida = new Promise<void>((resolver) => (soltar = resolver));
+      // ¿Qué? Los temas del conjunto (de a 10) se retienen; los conjuntos y los contadores (de a 1) responden ya.
+      mockGet.mockImplementation(async (url: string, config?: { params?: { limit: number } }) => {
+        if (url.includes("/agenda") && config?.params?.limit === 10) await retenida;
+        return respuesta(url, config);
+      });
+      renderPage();
+
+      await waitFor(() =>
+        expect(mockGet).toHaveBeenCalledWith(expect.stringContaining("/agenda"), expect.anything()),
+      );
+      expect(screen.getByRole("status")).toBeInTheDocument();
+      expect(screen.queryByRole("tablist", { name: "Vista" })).not.toBeInTheDocument();
+
+      soltar();
+      expect(await screen.findByText("Arreglar la puerta del sótano.")).toBeInTheDocument();
+      expect(screen.getByRole("tablist", { name: "Vista" })).toBeInTheDocument();
+    });
+
     it("muestra los temas pendientes como notas, con la foto en miniatura y el contador", async () => {
       mockAgenda([conjuntoUno], { "c-1": [temaPendiente] });
       renderPage();

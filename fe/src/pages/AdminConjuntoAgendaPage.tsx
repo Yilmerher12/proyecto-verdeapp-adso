@@ -100,6 +100,12 @@ export function AdminConjuntoAgendaPage() {
   const [vista, setVista] = useState<Vista>("porTratar");
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState(false);
+  // ¿Qué? Si ya llegó la primera página de «Por tratar» y la de «Archivadas» (queda en verdadero para siempre, aunque falle).
+  // ¿Para qué? Sin esto, primero salía un bloque gris mientras llegaban los conjuntos y, al llegar, otro esqueleto distinto
+  //           mientras llegaban los temas: la página cargaba en dos saltos. Ahora hay un solo esqueleto hasta tener todo.
+  // ¿Impacto? Al cambiar de conjunto o recargar después de un cambio no vuelve el esqueleto grande: la lista se queda como está.
+  const [pendientesListas, setPendientesListas] = useState(false);
+  const [archivadasListas, setArchivadasListas] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [archivadas, setArchivadas] = useState<ItemAgenda[]>([]);
@@ -187,7 +193,8 @@ export function AdminConjuntoAgendaPage() {
         setPorTratar(p.items);
         setTotalPorTratar(p.total);
       })
-      .catch(() => vigente && setErrorCarga(true));
+      .catch(() => vigente && setErrorCarga(true))
+      .finally(() => vigente && setPendientesListas(true));
     return () => {
       vigente = false;
     };
@@ -203,7 +210,8 @@ export function AdminConjuntoAgendaPage() {
         setArchivadas(p.items);
         setTotalArchivadas(p.total);
       })
-      .catch(() => vigente && setErrorCarga(true));
+      .catch(() => vigente && setErrorCarga(true))
+      .finally(() => vigente && setArchivadasListas(true));
     return () => {
       vigente = false;
     };
@@ -608,7 +616,8 @@ export function AdminConjuntoAgendaPage() {
 
       {avisoSinTemas && <Alert type="info" message={t("agenda.download.noTopics")} />}
 
-      {cargando ? (
+      {cargando ||
+      (conjuntos.length > 0 && !errorCarga && !(pendientesListas && archivadasListas)) ? (
         <Esqueleto mensaje={t("common.loading")} variante="bloque" />
       ) : errorCarga ? (
         <Alert type="error" message={t("common.loadError")} />
@@ -620,7 +629,7 @@ export function AdminConjuntoAgendaPage() {
         //       visible, como en las demás vistas).
         <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-night-line dark:bg-night-card">
           {conjuntos.length > 1 && (
-            // ¿Qué? El selector de conjunto compartido (pestañas con 4 conjuntos o menos, lista con buscador desde 5), con el mismo
+            // ¿Qué? El selector de conjunto compartido (pestañas si caben en el ancho, botón con lista si no), con el mismo
             //       espacio alrededor que en Desempeño (20 px arriba y a los lados). Con un solo conjunto no se muestra.
             // ¿Para qué? Issue #632 — antes era un selector de conjunto dentro del contenedor, que se veía feo y cortaba el nombre;
             //           issue #775 — con 8 conjuntos las pestañas repartidas cortaban los nombres.
