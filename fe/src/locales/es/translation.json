@@ -80,6 +80,12 @@
     "close": "Cerrar",
     "viewMore": "Ver más",
     "viewLess": "Ver menos",
+    "selectorConjunto": {
+      "buscar": "Buscar conjunto",
+      "sinResultados": "Ningún conjunto coincide con tu búsqueda.",
+      "cantidad_one": "{{count}} conjunto",
+      "cantidad_other": "{{count}} conjuntos"
+    },
     "showPassword": "Mostrar contraseña",
     "hidePassword": "Ocultar contraseña",
     "edit": "Editar",

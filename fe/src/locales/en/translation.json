@@ -80,6 +80,12 @@
     "close": "Close",
     "viewMore": "Show more",
     "viewLess": "Show less",
+    "selectorConjunto": {
+      "buscar": "Search building",
+      "sinResultados": "No building matches your search.",
+      "cantidad_one": "{{count}} building",
+      "cantidad_other": "{{count}} buildings"
+    },
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "edit": "Edit",
