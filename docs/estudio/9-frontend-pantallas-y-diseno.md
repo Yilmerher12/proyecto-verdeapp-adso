@@ -148,16 +148,16 @@ El encabezado tiene tres controles, iguales para todos los roles:
 
 ### 4.2 El Reciclador
 
-- **Panel principal:** su panel está organizado alrededor del trabajo de una visita: los botones **«Llegué al conjunto»**, **«SHUT ya está libre»**, **«SHUT está lleno»** y **«Finalicé separación»**; el aviso **«Auditoría semanal pendiente»** con el botón **«Auditar ahora»**; las notificaciones recibidas; y el historial de las auditorías que él mismo envió.
+- **Panel principal:** si trabaja en más de un conjunto, arriba elige cuál atiende con el **selector de conjunto** (pestañas o botón con lista; un punto ámbar marca el que necesita auditoría) y todo el panel muestra solo ese conjunto. Está organizado alrededor del trabajo de una visita: los botones **«Llegué al conjunto»**, **«SHUT ya está libre»**, **«SHUT está lleno»** y **«Finalicé separación»**; el aviso **«Auditoría semanal pendiente»** con el botón **«Auditar ahora»**; las notificaciones recibidas; y el historial de las auditorías que él mismo envió.
 - **El formulario de auditoría:** elegir el nivel (con tres opciones que llevan carita, color y texto), el tema, una descripción opcional y de 1 a 3 fotos, con vista previa de cada una. Antes de enviar pide **confirmar**, porque la auditoría no se puede editar.
 - **Comunicados**, **Soporte técnico** y **Puntos de acopio** (la tabla de ECA con su ficha, su organización y su dirección).
 
 ### 4.3 El Administrador de Conjunto
 
-- **Panel principal:** cada conjunto que administra aparece como una **tarjeta con pestañas**: *Resumen* (NIT, apartamentos, cobertura de registro y **código de acceso**), *Avisos* (los avisos de ese conjunto) y *Recicladores* (los autorizados, con invitar y revocar). Arriba pueden aparecer avisos (el resultado de una auditoría, o la aprobación de una desvinculación).
+- **Panel principal:** arriba hay un **selector de conjunto** (pestañas si los nombres caben en una línea, y si no, un botón con lista y buscador) y debajo una **sola tarjeta**, la del conjunto elegido, con pestañas: *Resumen* (NIT, apartamentos, cobertura de registro y **código de acceso**), *Avisos* (los avisos de ese conjunto) y *Recicladores* (los autorizados, con invitar y revocar). Arriba pueden aparecer avisos (el resultado de una auditoría, o la aprobación de una desvinculación).
 - **Comunicados:** crear, editar y eliminar comunicados, con tipo, destinatarios, fecha de expiración y adjunto; una lista de vigentes y vencidos.
 - **Agenda:** un tablero de notas del comité con dos vistas, *Por tratar* y *Archivadas*, y descarga del historial.
-- **Desempeño:** la gráfica de barras apiladas por semana, el ranking de temas, una tabla equivalente para quien no puede leer la gráfica, y la descarga en PDF. Si el administrador tiene más de un conjunto, unas pestañas permiten elegir cuál mirar.
+- **Desempeño:** la gráfica de barras apiladas por semana, el ranking de temas, una tabla equivalente para quien no puede leer la gráfica, y la descarga en PDF. Si el administrador tiene más de un conjunto, el mismo selector de conjunto permite elegir cuál mirar.
 - **Soporte técnico.**
 
 ### 4.4 El Administrador del Sistema
@@ -183,7 +183,8 @@ Todas las pantallas se arman con las mismas piezas. Esto es lo que hace que Verd
 | **`InputField`** | Los campos de texto, con su etiqueta, su ayuda y su mensaje de error pegados al campo |
 | **`Modal` y `ConfirmModal`** | Las ventanas. El `ConfirmModal` es la pregunta de sí o no antes de una acción destructiva |
 | **`Alert`** | Avisos de éxito, error o información, con ícono y texto |
-| **`Pestanas` y `PanelPestana`** | Cambiar entre vistas de un mismo contenido. Tres formas: subrayadas (una línea bajo la activa), subrayadas repartidas (para elegir un conjunto) y burbujas (para filtros) |
+| **`Pestanas` y `PanelPestana`** | Cambiar entre vistas de un mismo contenido. Tres formas: subrayadas (una línea bajo la activa), subrayadas repartidas (las usa `SelectorConjunto`) y burbujas (para filtros) |
+| **`SelectorConjunto`** | Elegir entre «mis conjuntos»: pestañas si los nombres caben en una línea, y si no, un botón con lista (con buscador desde 6). Con un solo conjunto no se dibuja |
 | **`Paginacion`** | Los listados largos se piden de 10 en 10, con «Mostrando 1–10 de N» y flechas, siempre visible |
 | **`MenuAcciones`** | El menú de tres puntos de una fila, cuando hay tres o más acciones |
 | **`EmptyState`** | Lo que se muestra cuando una lista está vacía |
