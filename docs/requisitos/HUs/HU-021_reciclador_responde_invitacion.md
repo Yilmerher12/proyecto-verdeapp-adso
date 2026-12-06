@@ -56,3 +56,5 @@
 - **entonces** debo ver la lista completa de conjuntos donde puedo operar.
 
 > **Actualización (2026-10-28):** la lista son pastillas en la parte de arriba del panel. Al elegir un conjunto, el resto del panel (estado, botones de aviso, auditoría pendiente, notificaciones e historial) muestra solo ese conjunto. Ver RQF-006.
+>
+> **Actualización (2026-12-06, issue #775):** la lista ya no son siempre pastillas: es el selector de conjunto compartido de la web. Si los nombres de todos los conjuntos caben en una línea del panel, se ven como pestañas; si no caben (muchos conjuntos, nombres largos o una ventana angosta), pasa a un botón con el conjunto actual que abre una lista (con buscador desde 6 conjuntos). Un conjunto que necesita auditoría sigue marcado con el punto ámbar. Con un solo conjunto no se muestra el selector, solo su nombre.

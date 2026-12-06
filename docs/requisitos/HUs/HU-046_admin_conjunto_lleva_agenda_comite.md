@@ -36,7 +36,7 @@
 ### CA-046.1 — Agregar un tema
 
 - **Dado que** administro un conjunto,
-- **cuando** abro la opción "Agenda" del menú, elijo el conjunto (si administro más de uno), escribo un tema (máximo 1000 caracteres) y lo guardo,
+- **cuando** abro la opción "Agenda" del menú, elijo el conjunto con el selector de conjunto compartido (si administro más de uno; pestañas si sus nombres caben, un botón con lista si no; issue #775), escribo un tema (máximo 1000 caracteres) y lo guardo,
 - **entonces** el tema aparece como una nota en "Por tratar", en estado **Pendiente**. La foto de soporte es opcional.
 
 ### CA-046.2 — La agenda es privada
