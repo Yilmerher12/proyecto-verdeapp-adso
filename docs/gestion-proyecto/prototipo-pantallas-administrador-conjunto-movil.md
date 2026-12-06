@@ -148,7 +148,7 @@ Lista                                  Detalle del tema                 Hoja «D
 
 La agenda es una lista de **temas para llevar a la reunión del comité**; **solo la ve el administrador**, no llega al Administrador del Sistema.
 
-- **Selector de conjunto** arriba (pastillas, provisional); con un solo conjunto no se muestra. La agenda es **por conjunto**.
+- **Selector de conjunto** arriba (fila que abre una hoja desde abajo, con buscador desde 6; regla en `prototipo-navegacion-base-movil.md`); con un solo conjunto no se muestra. La agenda es **por conjunto**.
 - **Pestañas «Por tratar» y «Archivadas».** Cuando un tema se resuelve se **archiva**: sale de la lista pero queda como historial. Un tema archivado puede **volver a «Por tratar»**.
 - **Fila de dos botones** arriba de la lista: **«+ Agregar tema»** (más ancho, acción principal) y **«Descargar»** (secundario, con ícono y texto).
 - **Agregar tema:** formulario en pantalla completa con el tema (texto, obligatorio) y una foto de soporte opcional.
@@ -172,7 +172,7 @@ La agenda es una lista de **temas para llevar a la reunión del comité**; **sol
 
 Es **el mismo panel que ve el Residente** (`prototipo-pantallas-residente-movil.md`, sección 4: 4 números, gráfica o tabla y las pestañas «Semana», «Todas» y «Por tema»), con tres diferencias propias de este rol:
 
-1. **Selector de conjunto** arriba (pastillas, provisional; con un solo conjunto no se muestra). En el Residente no existe porque tiene un único conjunto.
+1. **Selector de conjunto** arriba (el mismo de la Agenda; con un solo conjunto no se muestra). En el Residente no existe porque tiene un único conjunto.
 2. **Selector de período:** **4, 8 o 12 semanas** (pastillas), con 8 por defecto. En el Residente el período es fijo.
 3. **«Descargar PDF»** como botón secundario arriba de los 4 números, con la misma descarga y el mismo menú de compartir de la agenda.
 
@@ -232,7 +232,7 @@ No se crean todavía: se crean cuando terminen todos los issues de documentació
 | Avisos del sistema junto al soporte | Botón «Novedades» de la barra (soporte en Cuenta) | Una cosa se lee, la otra se hace |
 | Barra lateral con 7 destinos | Barra de 5 botones | Máximo recomendado |
 
-**Provisional (puede cambiar, primero en la web):** el selector de conjunto con pastillas, la división en lista y detalle del Inicio y la pantalla de «Solicitar otro conjunto» como texto. No bloquea esta versión.
+**Provisional (puede cambiar, primero en la web):** la división en lista y detalle del Inicio y la pantalla de «Solicitar otro conjunto» como texto. El selector de conjunto ya no es provisional: está decidido y construido como componente (issue #775). No bloquea esta versión.
 
 **No incluye (anotado para el futuro):** notificaciones push, funcionamiento sin conexión y paginación de comunicados.
 

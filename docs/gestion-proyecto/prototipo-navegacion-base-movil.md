@@ -156,6 +156,19 @@ Tocar una notificación lleva a la pantalla que le corresponde (como hace `rutaD
 
 **Reglas de textos:** en español e inglés (`es.json` y `en.json`, mismas claves). Sin «Error:» ni «por favor». Los mensajes que escribe el backend en `detail` llegan en español: solo se muestran cuando no hay un texto propio del cliente.
 
+### Elegir un conjunto (selector de conjunto)
+
+Cuando una persona tiene más de un conjunto y una pantalla muestra **un conjunto a la vez** (Inicio del Reciclador, Agenda y Desempeño del Administrador de Conjunto), elige cuál mira con **una sola regla en toda la app** (issue #775):
+
+- **Una fila** con el nombre del conjunto actual (y una flecha) que, al tocarla, **abre desde abajo una hoja** con la lista de sus conjuntos. Al tocar uno, la hoja se cierra y la pantalla cambia a ese conjunto.
+- **Buscador** arriba de la lista **desde 6 conjuntos** (ignora mayúsculas y tildes). Con menos, la hoja es solo la lista.
+- **Con un solo conjunto no se muestra nada**: la pantalla escribe el nombre si hace falta.
+- Cada opción puede llevar una **marca** pequeña, como el punto de «necesita auditoría» del Reciclador.
+- **Siempre una hoja, nunca pestañas ni pastillas:** en el celular los nombres no caben en una línea y el dedo falla en objetivos pequeños. La web decide por el ancho disponible; la app no necesita decidir.
+- Ya está construido el componente: `mobile/src/components/SelectorConjunto.tsx` (con sus textos en `es.json` y `en.json` y pruebas de Jest). Todavía ninguna pantalla lo usa; las pantallas indicadas arriba lo ponen cuando se construyan. El Inicio del Administrador de Conjunto no lo usa: muestra la lista de todos sus conjuntos y abre el detalle de uno.
+- Las **pastillas de período** del Desempeño (4, 8 o 12 semanas) son otra cosa y no cambian.
+- Para el resto de los controles de elección (listas de pocas opciones, buscadores de catálogo) la regla de la web está en `docs/requisitos/restricciones.md` y su razonamiento en `docs/gestion-proyecto/investigacion-selectores-de-la-app.md`.
+
 ### Listas largas y paginación
 
 La web pagina con páginas numeradas («Mostrando 1–20 de 240»). En el celular las páginas numeradas no se usan: son incómodas con el pulgar. La regla depende del tipo de lista:

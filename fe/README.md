@@ -887,12 +887,13 @@ Antes de escribir algo a mano en una página, revisa si ya existe aquí. La regl
 | Un panel deslizable a un lado | `PanelLateral` | Detalle de un registro sin salir de la página |
 | Avisar éxito o error | `Alert` | Solo para fallos reales de guardado o de red, no para "falta un campo" |
 | Un campo de texto | `InputField` | `error` anclado al campo; `disablePaste` para campos de confirmación |
-| Elegir un conjunto | `ConjuntoCombobox` / `ConjuntoComboboxMultiple` | Buscan en el backend con `fetchOptions`, nunca cargan el catálogo completo |
+| Elegir un conjunto del catálogo | `ConjuntoCombobox` / `ConjuntoComboboxMultiple` | Buscan en el backend con `fetchOptions`, nunca cargan el catálogo completo |
+| Elegir entre «mis conjuntos» (los ya cargados en la pantalla) | `SelectorConjunto` | Decide por el ancho disponible: pestañas si los nombres caben en una línea del contenedor, y si no, un botón con el conjunto actual que abre una lista (con buscador desde 6 conjuntos, que filtra en el navegador sin tildes ni mayúsculas). Con un solo conjunto no dibuja nada. Cada opción puede llevar una `marca` (contador de avisos, punto de «necesita auditoría»). Lo usan el panel del Admin de Conjunto, Agenda, Desempeño y el panel del Reciclador (issue #775) |
 | Contar caracteres | `ContadorCaracteres` | Debajo de un `<textarea>` con `maxLength` |
 | Adjuntar una imagen | `ImagenAdjuntaField` | Revisa tipo (jpg/png/webp) y tamaño (5 MB) antes de subir, igual que el backend |
 | Agregar una guía de apoyo | `GuiaApoyoField` | Deja subir un archivo (imagen o PDF) o pegar un enlace; usado en contenido educativo y novedades |
 | Un estado de carga de datos | `Esqueleto` | Silueta gris con la forma del contenido (`filas`, `tarjetas`, `campos`, `bloque`), con `role="status"` para lectores de pantalla; aparece a los 100 ms; acepta `cantidad`, `alto` y `enTarjeta` para parecerse al contenido real. `Spinner` es solo el ícono del círculo (lo usa el botón) |
-| Pestañas que cambian de vista | `Pestanas` | En un espacio angosto se reparten en una cuadrícula ordenada (`dosColumnas` deja la última a todo el ancho); desde `@xl` van en una fila. Lo usan Soporte técnico y "Mi conjunto". Mide su contenedor (consulta de contenedor), no la ventana |
+| Pestañas que cambian de vista | `Pestanas` | (Para elegir un conjunto no se usa suelto: lo hace `SelectorConjunto`.) En un espacio angosto se reparten en una cuadrícula ordenada (`dosColumnas` deja la última a todo el ancho); desde `@xl` van en una fila. Lo usan Soporte técnico y "Mi conjunto". Mide su contenedor (consulta de contenedor), no la ventana |
 | El desempeño semanal de un conjunto | `PanelDesempeno` | Tarjeta única con resumen, gráfica y pestañas (semana elegida, todas las auditorías con `cargarHistorial`, por tema). La usan el Residente ("Mi conjunto") y el Admin de Conjunto ("Desempeño") |
 | Cerrar un aviso solo durante la sesión | `useAvisoCerradoEnSesion` | Guarda en `sessionStorage` qué avisos cerró la persona (ej. "¿Qué es una ECA?"); se borra al cerrar sesión |
 
@@ -1001,7 +1002,7 @@ Cada página en `pages/` sigue el mismo patrón:
 | ----- | ------------------- |
 | `ResidenteDashboard` | Reportar el SHUT lleno (con ventana de confirmación), ver el resultado de la última auditoría, sus notificaciones recibidas y "Mi conjunto": el desempeño semanal con su historial de auditorías y los temas |
 | `RecicladorDashboard` | Sus conjuntos (de uno en uno), enviar avisos de recolección a residentes y administrador (con ventana de confirmación), registrar auditorías de separación, ver sus notificaciones y sus auditorías, responder invitaciones |
-| `AdminConjuntoDashboard` | Gestionar sus conjuntos, cada uno con tres pestañas (Resumen: datos, cobertura, código de acceso y "Dejar de administrar"; Avisos, de 10 en 10 desde el servidor; Recicladores). Editar datos, invitar reciclador y pedir la desvinculación se hacen en ventanas. Las piezas viven en `components/adminConjunto/` (issue #595) |
+| `AdminConjuntoDashboard` | Gestionar sus conjuntos: un `SelectorConjunto` arriba (se recuerda el elegido mientras la pestaña del navegador siga abierta) y debajo una sola tarjeta, la del conjunto elegido, con tres pestañas (Resumen: datos, cobertura, código de acceso y "Dejar de administrar"; Avisos, de 10 en 10 desde el servidor; Recicladores). Editar datos, invitar reciclador y pedir la desvinculación se hacen en ventanas. Las piezas viven en `components/adminConjunto/` (issue #595) |
 | `AdminDashboard` | Totales, tablas de usuarios por rol, invitar Administradores de Conjunto y resolver solicitudes pendientes |
 
 ### Otras páginas
