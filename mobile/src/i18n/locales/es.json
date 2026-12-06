@@ -55,5 +55,10 @@
   },
   "appShell": {
     "cerrarSesion": "Cerrar sesión"
+  },
+  "selectorConjunto": {
+    "elegir": "Elige un conjunto",
+    "buscar": "Buscar conjunto",
+    "sinResultados": "Ningún conjunto coincide con tu búsqueda."
   }
 }
