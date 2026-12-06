@@ -67,11 +67,11 @@ Cada invitación dice «Invitado por [nombre]» y tiene «Aceptar» y «Rechazar
 
 ### 3.2 Mis conjuntos y estado
 
-- Las **pastillas** con los conjuntos que atiende; la elegida decide el estado, los botones y la auditoría de todo el Inicio. Un conjunto que necesita auditoría esta semana lo marca. Con un solo conjunto, no se muestran pastillas.
+- El **selector de conjunto** (fila que abre una hoja desde abajo, con buscador desde 6; regla en `prototipo-navegacion-base-movil.md`) con los conjuntos que atiende; el elegido decide el estado, los botones y la auditoría de todo el Inicio. Un conjunto que necesita auditoría esta semana lo marca. Con un solo conjunto, no se muestra el selector.
 - Debajo: dirección y localidad, y el **estado** de ese conjunto: «Estás en el conjunto» o «No has llegado», y «SHUT lleno» o «SHUT libre».
 - Sin conjuntos: «Todavía no tienes ningún conjunto autorizado. Cuando un administrador te invite y aceptes, aparecerá aquí.»
 - Datos: `GET /api/v1/reciclador-conjunto/mis-conjuntos-autorizados` y `GET /api/v1/notificaciones/mi-estado-reciclador`.
-- **Provisional:** las pastillas funcionan con pocos conjuntos. Los profesores pidieron otra forma de elegir el conjunto; se cambia primero en la web y después aquí. No bloquea esta versión.
+- El componente ya existe (`mobile/src/components/SelectorConjunto.tsx`); esta pantalla solo lo usa.
 
 ### 3.3 Los 4 botones de aviso
 
@@ -201,7 +201,7 @@ El issue 3 (envío de archivos) también lo usan Soporte técnico (#764) y, más
 ## 10. Decisiones tomadas (resumen)
 
 1. Barra: Inicio, Auditorías, Avisos, Puntos.
-2. Inicio: invitaciones y auditoría pendiente en tarjetas compactas, conjuntos con pastillas (provisional) y estado, y 4 botones de ancho completo con razón cuando están apagados y confirmación.
+2. Inicio: invitaciones y auditoría pendiente en tarjetas compactas, selector de conjunto y estado, y 4 botones de ancho completo con razón cuando están apagados y confirmación.
 3. Auditorías: pendientes e historial paginado con detalle aparte; formulario en pantalla completa con fotos de cámara o galería, confirmación irreversible y conservación de lo escrito si falla el envío.
 4. Avisos y Puntos de acopio reutilizan lo del Residente; el filtro de localidad empieza en «Todas».
 5. El envío de archivos de la app se construye una vez y lo usan Auditorías y Soporte.
