@@ -8,7 +8,7 @@ import { descargarDesempenoPdf, nombreArchivoDesempeno } from "@/lib/auditoriaCo
 import { descargarArchivo } from "@/lib/descargarArchivo";
 import { PanelDesempeno } from "@/components/desempeno/PanelDesempeno";
 import { Alert } from "@/components/ui/Alert";
-import { Pestanas } from "@/components/ui/Pestanas";
+import { SelectorConjunto } from "@/components/ui/SelectorConjunto";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Esqueleto } from "@/components/ui/Esqueleto";
 import { Button } from "@/components/ui/Button";
@@ -127,15 +127,13 @@ export function AdminConjuntoDesempenoPage() {
           semanas={semanas}
           cabecera={
             conjuntos.length > 1 ? (
-              <Pestanas
-                variante="subrayadas"
-                repartidas
+              <SelectorConjunto
                 ariaLabel={t("desempeno.conjuntoTabs")}
-                activa={idConjunto}
+                activo={idConjunto}
                 onCambiar={setIdConjunto}
-                pestanas={conjuntos.map((c) => ({
+                conjuntos={conjuntos.map((c) => ({
                   id: c.id_conjunto_residencial,
-                  etiqueta: c.nombre_conjunto,
+                  nombre: c.nombre_conjunto,
                 }))}
               />
             ) : undefined

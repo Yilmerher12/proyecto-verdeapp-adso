@@ -55,5 +55,10 @@
   },
   "appShell": {
     "cerrarSesion": "Sign out"
+  },
+  "selectorConjunto": {
+    "elegir": "Choose a building",
+    "buscar": "Search building",
+    "sinResultados": "No building matches your search."
   }
 }

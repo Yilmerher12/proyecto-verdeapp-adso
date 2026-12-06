@@ -9,7 +9,7 @@ import userEvent from "@testing-library/user-event";
 import { vi, beforeEach } from "vitest";
 import { Route, Routes } from "react-router-dom";
 import { RecicladorDashboard } from "@/pages/dashboards/RecicladorDashboard";
-import { renderWithProviders, mockUser } from "../helpers";
+import { renderWithProviders, mockUser, simularAnchoSelectorConjunto } from "../helpers";
 
 const mockGet = vi.fn();
 const mockPost = vi.fn();
@@ -56,6 +56,9 @@ function renderPage() {
 }
 
 describe("RecicladorDashboard", () => {
+  // ¿Qué? Quita el ancho simulado del selector de conjunto para que no pase a la prueba siguiente.
+  afterEach(() => vi.restoreAllMocks());
+
   beforeEach(() => {
     vi.clearAllMocks();
     mockRespuestasVacias();
@@ -619,8 +622,9 @@ describe("RecicladorDashboard", () => {
       });
     }
 
+    // ¿Qué? Con 4 conjuntos o menos el selector compartido (issue #775) son pestañas; desde 5 es una lista con buscador.
     const pastilla = (nombre: string) =>
-      screen.getByRole("button", { name: new RegExp(`^${nombre}`) });
+      screen.getByRole("tab", { name: new RegExp(`^${nombre}`) });
     const apagado = (nombre: string) =>
       screen.getByRole("button", { name: nombre }).getAttribute("aria-disabled") === "true";
 
@@ -629,8 +633,8 @@ describe("RecicladorDashboard", () => {
       renderPage();
 
       await screen.findByText("Estás en el conjunto");
-      expect(pastilla("Conjunto Las Flores")).toHaveAttribute("aria-pressed", "true");
-      expect(pastilla("Conjunto Los Alpes")).toHaveAttribute("aria-pressed", "false");
+      expect(pastilla("Conjunto Las Flores")).toHaveAttribute("aria-selected", "true");
+      expect(pastilla("Conjunto Los Alpes")).toHaveAttribute("aria-selected", "false");
 
       // Ya llegó a Las Flores: no puede volver a llegar, puede avisar SHUT lleno y que finalizó.
       expect(apagado("Llegué al conjunto")).toBe(true);
@@ -819,9 +823,41 @@ describe("RecicladorDashboard", () => {
 
       // Los Alpes nunca se auditó; Las Flores se auditó ayer.
       expect(
-        await screen.findByRole("button", { name: "Conjunto Los Alpes, Necesita auditoría" }),
+        await screen.findByRole("tab", { name: /^Conjunto Los Alpes\s*, Necesita auditoría$/ }),
       ).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Conjunto Las Flores" })).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "Conjunto Las Flores" })).toBeInTheDocument();
+    });
+
+    // ¿Qué? Issue #775: si las pestañas no caben, el selector es un botón con buscador (se simula el ancho).
+    it("si las pestañas no caben usa el botón con buscador y se puede elegir uno", async () => {
+      simularAnchoSelectorConjunto(false);
+      const otros = ["Uno", "Dos", "Tres"].map((n) => ({
+        id_conjunto_residencial: `c-${n}`,
+        nombre_conjunto: `Conjunto ${n}`,
+        direccion: "Calle 1",
+        nombre_localidad: "Suba",
+      }));
+      mockGet.mockImplementation((url: string) => {
+        if (url.includes("mis-conjuntos-autorizados"))
+          return Promise.resolve({ data: [alpes, flores, ...otros] });
+        return Promise.resolve(respuestaPorDefecto(url));
+      });
+      const user = userEvent.setup();
+      renderPage();
+
+      const boton = await screen.findByRole("button", {
+        name: /^Elige el conjunto que estás atendiendo:/,
+      });
+      expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
+
+      await user.click(boton);
+      await user.click(await screen.findByRole("option", { name: /Conjunto Dos/ }));
+
+      expect(
+        screen.getByRole("button", {
+          name: "Elige el conjunto que estás atendiendo: Conjunto Dos",
+        }),
+      ).toBeInTheDocument();
     });
   });
 

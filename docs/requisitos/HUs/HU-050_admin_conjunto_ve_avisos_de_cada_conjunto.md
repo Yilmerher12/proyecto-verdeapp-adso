@@ -39,14 +39,16 @@
 
 ### CA-050.1 — Campana con contador en cada conjunto
 
+> **Actualización (2026-12-06, issue #775):** "Conjuntos que administras" ya no es una pila de tarjetas desplegables (acordeón). Arriba va el selector de conjunto compartido (pestañas si los nombres caben en una línea; si no, un botón con la lista y, desde 6 conjuntos, un buscador) y debajo se ve **una sola tarjeta**, la del conjunto elegido, siempre abierta. El contador de avisos sin leer de cada conjunto se ve junto a su nombre en el selector. El conjunto elegido se recuerda mientras la pestaña del navegador siga abierta. Con un solo conjunto no hay selector.
+
 - **Dado que** administro varios conjuntos y uno tiene avisos sin leer,
-- **cuando** miro la lista "Mis conjuntos",
-- **entonces** la cabecera de ese conjunto muestra una campana **ámbar** con el número de avisos sin leer de ese conjunto (issue #595: ámbar y no rojo, porque 5 avisos sin leer no son un error; el rojo queda para peligro y error); si no tiene ninguno sin leer, no muestra contador. El mismo número aparece en su pestaña "Avisos".
+- **cuando** miro "Conjuntos que administras",
+- **entonces** su opción en el selector de conjunto y la cabecera de su tarjeta muestran una campana **ámbar** con el número de avisos sin leer de ese conjunto (issue #595: ámbar y no rojo, porque 5 avisos sin leer no son un error; el rojo queda para peligro y error); si no tiene ninguno sin leer, no muestra contador. El mismo número aparece en su pestaña "Avisos".
 
 ### CA-050.2 — Cada conjunto muestra solo sus avisos
 
 - **Dado que** un aviso pertenece a un conjunto,
-- **cuando** despliego otro conjunto,
+- **cuando** elijo otro conjunto,
 - **entonces** no veo ese aviso en el otro, ni siquiera si los dos conjuntos tienen exactamente el mismo nombre (los avisos se relacionan con su conjunto por identificador, no por nombre).
 
 ### CA-050.3 — Acciones solo sobre ese conjunto

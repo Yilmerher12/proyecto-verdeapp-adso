@@ -80,6 +80,13 @@
     "close": "Cerrar",
     "viewMore": "Ver más",
     "viewLess": "Ver menos",
+    "selectorConjunto": {
+      "lista": "Lista de conjuntos",
+      "buscar": "Buscar conjunto",
+      "sinResultados": "Ningún conjunto coincide con tu búsqueda.",
+      "cantidad_one": "{{count}} conjunto",
+      "cantidad_other": "{{count}} conjuntos"
+    },
     "showPassword": "Mostrar contraseña",
     "hidePassword": "Ocultar contraseña",
     "edit": "Editar",
@@ -801,6 +808,7 @@
       },
       "myConjuntos": {
         "title": "Conjuntos que administras",
+        "selectorLabel": "Elige el conjunto que quieres ver",
         "loading": "Cargando tus conjuntos...",
         "empty": "Todavía no tienes ningún conjunto asignado. Contacta al equipo de VerdeApp."
       },

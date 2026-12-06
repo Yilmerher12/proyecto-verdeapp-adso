@@ -39,6 +39,8 @@
 ## Criterios de aceptación
 
 > **Actualización (2026-11-03, issue #593):** la página muestra una sola tarjeta con el resumen y la gráfica y, debajo, dos pestañas: "Semana elegida" (las auditorías de la semana, CA-052.3) y "Por tema" (CA-052.4). Antes eran bloques apilados. Las pestañas son el componente compartido `Pestanas`, que en una ventana angosta las reparte en una cuadrícula ordenada. El Residente ve el mismo panel con una pestaña más (HU-053).
+>
+> **Actualización (2026-12-06, issue #775):** para elegir el conjunto se usa el selector de conjunto compartido: pestañas si los nombres de todos los conjuntos caben en una línea y, si no caben, un botón con el conjunto actual que abre una lista (con buscador desde 6 conjuntos). Con un solo conjunto no se muestra.
 
 ### CA-052.1 — La página "Desempeño"
 

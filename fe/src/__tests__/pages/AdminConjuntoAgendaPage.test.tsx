@@ -11,7 +11,7 @@ import { vi, beforeEach, describe, it, expect } from "vitest";
 import { AdminConjuntoAgendaPage } from "@/pages/AdminConjuntoAgendaPage";
 import { RoleId } from "@/types/auth";
 import { rangoDelPeriodo } from "@/lib/periodosDescarga";
-import { renderWithProviders, mockUser } from "../helpers";
+import { renderWithProviders, mockUser, simularAnchoSelectorConjunto } from "../helpers";
 
 const mockGet = vi.fn();
 const mockPost = vi.fn();
@@ -100,6 +100,9 @@ function renderPage() {
 }
 
 describe("AdminConjuntoAgendaPage", () => {
+  // ¿Qué? Quita el ancho simulado del selector de conjunto para que no pase a la prueba siguiente.
+  afterEach(() => vi.restoreAllMocks());
+
   beforeEach(() => {
     vi.clearAllMocks();
     mockPost.mockResolvedValue({ data: {} });
@@ -108,6 +111,30 @@ describe("AdminConjuntoAgendaPage", () => {
   });
 
   describe("Por tratar", () => {
+    // ¿Qué? La página cargaba en dos saltos: bloque gris mientras llegaban los conjuntos y otro esqueleto después, al llegar los temas.
+    it("muestra un solo esqueleto hasta que llegan los conjuntos Y sus temas", async () => {
+      mockAgenda([conjuntoUno], { "c-1": [temaPendiente] });
+      const respuesta = mockGet.getMockImplementation()!;
+      let soltar: () => void = () => {};
+      const retenida = new Promise<void>((resolver) => (soltar = resolver));
+      // ¿Qué? Los temas del conjunto (de a 10) se retienen; los conjuntos y los contadores (de a 1) responden ya.
+      mockGet.mockImplementation(async (url: string, config?: { params?: { limit: number } }) => {
+        if (url.includes("/agenda") && config?.params?.limit === 10) await retenida;
+        return respuesta(url, config);
+      });
+      renderPage();
+
+      await waitFor(() =>
+        expect(mockGet).toHaveBeenCalledWith(expect.stringContaining("/agenda"), expect.anything()),
+      );
+      expect(screen.getByRole("status")).toBeInTheDocument();
+      expect(screen.queryByRole("tablist", { name: "Vista" })).not.toBeInTheDocument();
+
+      soltar();
+      expect(await screen.findByText("Arreglar la puerta del sótano.")).toBeInTheDocument();
+      expect(screen.getByRole("tablist", { name: "Vista" })).toBeInTheDocument();
+    });
+
     it("muestra los temas pendientes como notas, con la foto en miniatura y el contador", async () => {
       mockAgenda([conjuntoUno], { "c-1": [temaPendiente] });
       renderPage();
@@ -320,6 +347,33 @@ describe("AdminConjuntoAgendaPage", () => {
       await user.click(screen.getByRole("tab", { name: "Portal de Capellanía" }));
 
       expect(await screen.findAllByText("Revisar la luz del parqueadero.")).toHaveLength(2);
+      expect(screen.queryByText("Arreglar la puerta del sótano.")).not.toBeInTheDocument();
+    });
+
+    // ¿Qué? Issue #775 — si las pestañas no caben, el selector compartido es un botón con buscador (se simula el ancho).
+    it("si las pestañas no caben usa el botón con buscador y cambia de agenda al elegir uno", async () => {
+      simularAnchoSelectorConjunto(false);
+      const otros = ["Alamos", "Bosques", "Cedros"].map((nombre, i) => ({
+        ...conjuntoUno,
+        id_conjunto_residencial: `c-${i + 3}`,
+        nombre_conjunto: nombre,
+      }));
+      const temaOtro = { ...temaPendiente, id: "t-9", texto: "Revisar la luz del parqueadero." };
+      mockAgenda([conjuntoUno, conjuntoDos, ...otros], {
+        "c-1": [temaPendiente],
+        "c-4": [temaOtro],
+      });
+      const user = userEvent.setup();
+      renderPage();
+
+      const boton = await screen.findByRole("button", { name: /^Conjunto:/ });
+      expect(screen.queryByRole("tablist", { name: "Conjunto" })).not.toBeInTheDocument();
+      expect(await screen.findByText("Arreglar la puerta del sótano.")).toBeInTheDocument();
+
+      await user.click(boton);
+      await user.click(await screen.findByRole("option", { name: "Bosques" }));
+
+      expect(await screen.findByText("Revisar la luz del parqueadero.")).toBeInTheDocument();
       expect(screen.queryByText("Arreglar la puerta del sótano.")).not.toBeInTheDocument();
     });
 
@@ -936,7 +990,8 @@ describe("AdminConjuntoAgendaPage", () => {
       expect(
         conjuntos.compareDocumentPosition(vista) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
-      expect(conjuntos.parentElement).toHaveClass("px-5", "pt-5");
+      // ¿Qué? El envoltorio del selector (un nivel) va dentro del contenedor con el espacio.
+      expect(conjuntos.parentElement?.parentElement).toHaveClass("px-5", "pt-5");
       for (const pestana of within(conjuntos).getAllByRole("tab")) {
         expect(pestana).toHaveClass("flex-1");
         expect(pestana).not.toHaveClass("sm:flex-initial");

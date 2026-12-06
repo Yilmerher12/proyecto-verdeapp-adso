@@ -7,6 +7,7 @@
  */
 
 import { render, type RenderOptions } from "@testing-library/react";
+import { vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { AuthContext } from "@/context/authContextDef";
 import type { AuthContextType, PerfilResponse } from "@/types/auth";
@@ -79,4 +80,20 @@ export function renderWithProviders(
     ...render(ui, { wrapper: Wrapper, ...options }),
     authContext: value,
   };
+}
+
+// ¿Qué? Simula cuánto ocupan las pestañas del SelectorConjunto y cuánto espacio tiene: con `caben` verdadero hay de sobra; con
+//       falso las pestañas necesitan 900 px y el contenedor solo tiene 500.
+// ¿Para qué? jsdom no calcula anchos (todo mide 0, y 0 cabe en 0, así que siempre salen pestañas). El componente decide entre
+//           pestañas y selector comparando esas dos medidas.
+// ¿Impacto? Usa `vi.spyOn`: quien lo llame debe restaurarlo con `vi.restoreAllMocks()` en un `afterEach`.
+export function simularAnchoSelectorConjunto(caben: boolean) {
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return this.dataset.selectorConjunto === "medida" ? (caben ? 100 : 900) : 0;
+  });
+  vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (this: Element) {
+    return (this as HTMLElement).dataset?.selectorConjunto === "raiz" ? 500 : 0;
+  });
 }

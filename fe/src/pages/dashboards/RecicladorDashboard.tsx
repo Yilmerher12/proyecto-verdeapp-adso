@@ -37,6 +37,7 @@ import { AuditoriaConjuntoForm } from "@/components/AuditoriaConjuntoForm";
 import { listarMisAuditorias, listarUltimasAuditorias } from "@/lib/auditoriaConjuntoApi";
 import { formatearFechaCreacion } from "@/lib/dateFormat";
 import { Button } from "@/components/ui/Button";
+import { SelectorConjunto } from "@/components/ui/SelectorConjunto";
 import type { components } from "@/types/esquemaApi";
 
 // ¿Qué? Cada cuántos días se le vuelve a sugerir al reciclador auditar el
@@ -527,45 +528,40 @@ export function RecicladorDashboard() {
               <EmptyState icon={Building} message={t("dashboards.reciclador.myConjuntos.empty")} />
             ) : (
               <>
-                <div
-                  role="group"
-                  aria-label={t("dashboards.reciclador.myConjuntos.selectorLabel")}
-                  className="flex flex-wrap gap-2"
-                >
-                  {conjuntosAutorizados.map((c) => {
-                    const activo = c.id_conjunto_residencial === idConjuntoActivo;
-                    return (
-                      <button
-                        key={c.id_conjunto_residencial}
-                        type="button"
-                        aria-pressed={activo}
-                        onClick={() => setConjuntoElegido(c.id_conjunto_residencial)}
-                        className={`flex max-w-full cursor-pointer items-center gap-2 rounded-2xl border px-4 py-2 text-left text-sm font-semibold leading-snug transition-colors ${
-                          activo
-                            ? "border-accent-700 bg-accent-700 text-white dark:border-accent-300 dark:bg-accent-300 dark:text-accent-950"
-                            : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-night-line dark:bg-night-panel dark:text-gray-300 dark:hover:bg-night-hover"
-                        }`}
-                      >
-                        {c.nombre_conjunto}
-                        {necesitaAuditoria(c.id_conjunto_residencial) && (
-                          <>
-                            <span
-                              aria-hidden="true"
-                              className="h-2 w-2 shrink-0 rounded-full bg-amber-500"
-                            />
-                            <span className="sr-only">{`, ${t("dashboards.reciclador.myConjuntos.necesitaAuditoria")}`}</span>
-                          </>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+                {/* ¿Qué? El selector de conjunto compartido (issue #775): pestañas con 4 conjuntos o menos y lista con buscador
+                          desde 5. El punto ámbar de «necesita auditoría» viaja como la marca de cada conjunto.
+                    ¿Para qué? Con 8 conjuntos las pastillas ocupaban varias filas. */}
+                <SelectorConjunto
+                  ariaLabel={t("dashboards.reciclador.myConjuntos.selectorLabel")}
+                  activo={idConjuntoActivo ?? ""}
+                  onCambiar={setConjuntoElegido}
+                  conjuntos={conjuntosAutorizados.map((c) => ({
+                    id: c.id_conjunto_residencial,
+                    nombre: c.nombre_conjunto,
+                    marca: necesitaAuditoria(c.id_conjunto_residencial) ? (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className="inline-block h-2 w-2 shrink-0 rounded-full bg-amber-500"
+                        />
+                        <span className="sr-only">{`, ${t("dashboards.reciclador.myConjuntos.necesitaAuditoria")}`}</span>
+                      </>
+                    ) : undefined,
+                  }))}
+                />
 
                 {conjuntoActivo && (
                   // ¿Qué? Dirección y estado apilados, sin caja ni repetir el nombre.
                   // ¿Para qué? Con el nombre a un lado y las etiquetas de estado al otro, en una ventana
                   //           angosta el nombre quedaba aplastado; apilado, las etiquetas pasan de línea.
                   <div className="mt-4 space-y-2">
+                    {/* ¿Qué? Con un solo conjunto el selector no se dibuja (issue #775), así que el nombre va como texto.
+                        ¿Para qué? Antes la pastilla única lo mostraba; sin esto el Reciclador no vería en qué conjunto está. */}
+                    {conjuntosAutorizados.length === 1 && (
+                      <p className="break-words font-semibold text-gray-800 dark:text-white">
+                        {conjuntoActivo.nombre_conjunto}
+                      </p>
+                    )}
                     <p className="break-words text-xs text-gray-500 dark:text-gray-400">
                       {conjuntoActivo.direccion} · {conjuntoActivo.nombre_localidad}
                     </p>
