@@ -48,6 +48,7 @@ import { Esqueleto } from "@/components/ui/Esqueleto";
 import { Modal } from "@/components/ui/Modal";
 import { Paginacion } from "@/components/ui/Paginacion";
 import { Pestanas } from "@/components/ui/Pestanas";
+import { SelectorConjunto } from "@/components/ui/SelectorConjunto";
 import { Spinner } from "@/components/ui/Spinner";
 import { Button } from "@/components/ui/Button";
 import { PanelPestana } from "@/components/ui/PanelPestana";
@@ -619,19 +620,18 @@ export function AdminConjuntoAgendaPage() {
         //       visible, como en las demás vistas).
         <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-night-line dark:bg-night-card">
           {conjuntos.length > 1 && (
-            // ¿Qué? Una pestaña por conjunto, repartidas en partes iguales y con el mismo espacio alrededor que en Desempeño
-            //       (20 px arriba y a los lados). Con un solo conjunto no se muestran.
-            // ¿Para qué? Issue #632 — antes era un selector de conjunto dentro del contenedor, que se veía feo y cortaba el nombre.
+            // ¿Qué? El selector de conjunto compartido (pestañas con 4 conjuntos o menos, lista con buscador desde 5), con el mismo
+            //       espacio alrededor que en Desempeño (20 px arriba y a los lados). Con un solo conjunto no se muestra.
+            // ¿Para qué? Issue #632 — antes era un selector de conjunto dentro del contenedor, que se veía feo y cortaba el nombre;
+            //           issue #775 — con 8 conjuntos las pestañas repartidas cortaban los nombres.
             <div className="px-5 pt-5">
-              <Pestanas
-                variante="subrayadas"
-                repartidas
+              <SelectorConjunto
                 ariaLabel={t("agenda.conjuntoTabs")}
-                activa={idConjunto}
+                activo={idConjunto}
                 onCambiar={elegirConjunto}
-                pestanas={conjuntos.map((c) => ({
+                conjuntos={conjuntos.map((c) => ({
                   id: c.id_conjunto_residencial,
-                  etiqueta: c.nombre_conjunto,
+                  nombre: c.nombre_conjunto,
                 }))}
               />
             </div>

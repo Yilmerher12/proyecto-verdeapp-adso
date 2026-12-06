@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AdminConjuntoDesempenoPage } from "@/pages/AdminConjuntoDesempenoPage";
-import { renderWithProviders } from "../helpers";
+import { renderWithProviders, simularAnchoSelectorConjunto } from "../helpers";
 
 const mockObtenerMisConjuntos = vi.fn();
 const mockDescargarPdf = vi.fn();
@@ -55,6 +55,9 @@ const conjunto = (id: string, nombre: string) => ({
 });
 
 describe("AdminConjuntoDesempenoPage", () => {
+  // ¿Qué? Quita el ancho simulado del selector de conjunto para que no pase a la prueba siguiente.
+  afterEach(() => vi.restoreAllMocks());
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -208,6 +211,27 @@ describe("AdminConjuntoDesempenoPage", () => {
       const tarjeta = await screen.findByTestId("tarjeta-panel");
       expect(tarjeta).not.toContainElement(screen.getByLabelText("Período"));
       expect(tarjeta).not.toContainElement(screen.getByRole("button", { name: "Descargar PDF" }));
+    });
+
+    // ¿Qué? Issue #775 — si las pestañas no caben, el selector compartido es un botón con buscador (se simula el ancho).
+    it("si las pestañas no caben usa el botón con buscador y el panel sigue al conjunto elegido", async () => {
+      simularAnchoSelectorConjunto(false);
+      mockObtenerMisConjuntos.mockResolvedValue(
+        ["Alamos", "Bosques", "Cedros", "Dalias", "Encenillos"].map((n, i) =>
+          conjunto(`c${i + 1}`, n),
+        ),
+      );
+      const user = userEvent.setup();
+      renderWithProviders(<AdminConjuntoDesempenoPage />);
+
+      const boton = await screen.findByRole("button", { name: /^Conjunto:/ });
+      expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
+      expect(await screen.findByText("panel:c1:8")).toBeInTheDocument();
+
+      await user.click(boton);
+      await user.click(await screen.findByRole("option", { name: "Dalias" }));
+
+      expect(await screen.findByText("panel:c4:8")).toBeInTheDocument();
     });
 
     it("con un solo conjunto la tarjeta no lleva pestañas", async () => {

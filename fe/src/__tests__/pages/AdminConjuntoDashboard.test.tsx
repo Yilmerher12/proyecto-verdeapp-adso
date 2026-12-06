@@ -14,7 +14,7 @@ import userEvent from "@testing-library/user-event";
 import { vi, beforeEach } from "vitest";
 import { AdminConjuntoDashboard } from "@/pages/dashboards/AdminConjuntoDashboard";
 import { RoleId } from "@/types/auth";
-import { renderWithProviders, mockUser } from "../helpers";
+import { renderWithProviders, mockUser, simularAnchoSelectorConjunto } from "../helpers";
 
 const mockGet = vi.fn();
 const mockPost = vi.fn();
@@ -126,6 +126,9 @@ async function abrirPestana(user: ReturnType<typeof userEvent.setup>, nombre: Re
 }
 
 describe("AdminConjuntoDashboard", () => {
+  // ¿Qué? Quita el ancho simulado del selector de conjunto para que no pase a la prueba siguiente.
+  afterEach(() => vi.restoreAllMocks());
+
   beforeEach(() => {
     vi.clearAllMocks();
     mockPanel({ conjuntos: [] });
@@ -481,71 +484,137 @@ describe("AdminConjuntoDashboard", () => {
     });
   });
 
-  describe("acordeón de conjuntos (issue #166)", () => {
-    it("solo el primer conjunto viene abierto; los demás se abren con un clic", async () => {
+  // ¿Qué? Issue #775 — antes (issues #166 y #595) había una tarjeta desplegable por conjunto, todas apiladas. Ahora el panel
+  //       muestra el selector de conjunto compartido y UNA sola tarjeta: la del conjunto elegido.
+  describe("selector de conjunto y una sola tarjeta (issue #775)", () => {
+    const cinco = ["Alamos", "Bosques", "Cedros", "Dalias", "Encenillos"].map((n, i) => ({
+      ...conjunto,
+      id_conjunto_residencial: `c${i}`,
+      nombre_conjunto: `Conjunto ${n}`,
+    }));
+
+    it("con 2 conjuntos muestra pestañas y solo la tarjeta del primero", async () => {
       mockPanel({ conjuntos: [conjunto, conjunto2] });
-      const user = userEvent.setup();
       renderPage();
 
-      await screen.findByText("Conjunto Los Alpes");
-      expect(screen.getByText("Conjunto Los Robles")).toBeInTheDocument();
-      // ¿Qué? Issue #513 — "Editar datos del conjunto" y el código de acceso solo se ven en
-      //       el conjunto desplegado (solo Los Alpes, al inicio): con el conjunto cerrado la
-      //       cabecera es solo para abrir y cerrar, sin botones.
+      const selector = await screen.findByRole("tablist", {
+        name: "Elige el conjunto que quieres ver",
+      });
+      expect(within(selector).getByRole("tab", { name: "Conjunto Los Alpes" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      expect(within(selector).getByRole("tab", { name: "Conjunto Los Robles" })).toHaveAttribute(
+        "aria-selected",
+        "false",
+      );
+      // ¿Qué? Una sola tarjeta: un título de conjunto, un botón de editar y un código de acceso.
+      expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+        "Conjunto Los Alpes",
+      ]);
       expect(screen.getAllByRole("button", { name: "Editar datos del conjunto" })).toHaveLength(1);
       expect(screen.getAllByText("AB3K9Q")).toHaveLength(1);
-
-      const cabeceraRobles = screen.getByRole("button", { name: /Conjunto Los Robles/ });
-      expect(cabeceraRobles).toHaveAttribute("aria-expanded", "false");
-      await user.click(cabeceraRobles);
-      expect(cabeceraRobles).toHaveAttribute("aria-expanded", "true");
-      expect(screen.getAllByRole("button", { name: "Editar datos del conjunto" })).toHaveLength(2);
-      expect(screen.getAllByText("AB3K9Q")).toHaveLength(2);
     });
 
-    // ¿Qué? Issue #595 — acordeón independiente: abrir uno no cierra el otro.
-    it("se pueden tener dos conjuntos abiertos a la vez", async () => {
+    it("con un solo conjunto no hay selector y se ve su tarjeta", async () => {
+      mockPanel({ conjuntos: [conjunto] });
+      renderPage();
+
+      expect(
+        await screen.findByRole("heading", { level: 3, name: "Conjunto Los Alpes" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("tablist", { name: "Elige el conjunto que quieres ver" }),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    });
+
+    it("al elegir otro conjunto muestra su tarjeta y quita la anterior", async () => {
       mockPanel({ conjuntos: [conjunto, conjunto2] });
       const user = userEvent.setup();
       renderPage();
 
-      await screen.findByText("Conjunto Los Alpes");
-      await user.click(screen.getByRole("button", { name: /Conjunto Los Robles/ }));
+      await user.click(await screen.findByRole("tab", { name: "Conjunto Los Robles" }));
 
-      expect(screen.getByRole("button", { name: /Conjunto Los Alpes/ })).toHaveAttribute(
-        "aria-expanded",
-        "true",
-      );
-      expect(screen.getByRole("button", { name: /Conjunto Los Robles/ })).toHaveAttribute(
-        "aria-expanded",
-        "true",
-      );
+      expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+        "Conjunto Los Robles",
+      ]);
+      expect(screen.getAllByRole("button", { name: "Editar datos del conjunto" })).toHaveLength(1);
     });
 
     it("respeta el orden en que el servidor entrega los conjuntos (alfabético)", async () => {
       mockPanel({ conjuntos: [conjunto, conjunto2] });
       renderPage();
 
-      const nombres = (await screen.findAllByRole("heading", { level: 3 })).map(
-        (h) => h.textContent,
+      const nombres = (await screen.findAllByRole("tab", { name: /^Conjunto Los/ })).map(
+        (p) => p.textContent,
       );
       expect(nombres).toEqual(["Conjunto Los Alpes", "Conjunto Los Robles"]);
     });
 
-    it("la pestaña de cada conjunto es independiente de la del otro", async () => {
+    it("al cambiar de conjunto la tarjeta vuelve a empezar en la pestaña Resumen", async () => {
       mockPanel({ conjuntos: [conjunto, conjunto2] });
       const user = userEvent.setup();
       renderPage();
 
-      await screen.findByText("Conjunto Los Alpes");
-      await user.click(screen.getByRole("button", { name: /Conjunto Los Robles/ }));
-      await abrirPestana(user, /^Recicladores/, 1);
+      await abrirPestana(user, /^Recicladores/);
+      expect(screen.getByRole("tab", { name: /^Recicladores/ })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
 
-      const [alpes, robles] = screen
-        .getAllByRole("tab", { name: /^Resumen|^Recicladores/ })
-        .filter((p) => p.getAttribute("aria-selected") === "true");
-      expect(alpes).toHaveTextContent("Resumen");
-      expect(robles).toHaveTextContent("Recicladores");
+      await user.click(screen.getByRole("tab", { name: "Conjunto Los Robles" }));
+
+      expect(screen.getByRole("tab", { name: /^Resumen/ })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
+
+    // ¿Qué? Cuando las pestañas no caben en el ancho del panel, el selector pasa a botón con buscador (se simula el ancho).
+    it("si las pestañas no caben usa el botón con buscador y se puede elegir uno", async () => {
+      simularAnchoSelectorConjunto(false);
+      mockPanel({ conjuntos: cinco });
+      const user = userEvent.setup();
+      renderPage();
+
+      const boton = await screen.findByRole("button", {
+        name: "Elige el conjunto que quieres ver: Conjunto Alamos",
+      });
+      expect(
+        screen.queryByRole("tablist", { name: "Elige el conjunto que quieres ver" }),
+      ).not.toBeInTheDocument();
+
+      await user.click(boton);
+      await user.click(await screen.findByRole("option", { name: /Conjunto Dalias/ }));
+
+      expect(
+        await screen.findByRole("heading", { level: 3, name: "Conjunto Dalias" }),
+      ).toBeInTheDocument();
+    });
+
+    it("recuerda el conjunto elegido al volver al panel", async () => {
+      mockPanel({ conjuntos: cinco.slice(0, 2) });
+      const user = userEvent.setup();
+      const { unmount } = renderPage();
+      await user.click(await screen.findByRole("tab", { name: "Conjunto Bosques" }));
+      unmount();
+
+      renderPage();
+
+      expect(
+        await screen.findByRole("heading", { level: 3, name: "Conjunto Bosques" }),
+      ).toBeInTheDocument();
+    });
+
+    it("si el conjunto recordado ya no es suyo, muestra el primero", async () => {
+      sessionStorage.setItem("verdeapp:admin-conjunto:conjunto-elegido", "c-ya-no-es-mio");
+      mockPanel({ conjuntos: cinco.slice(0, 2) });
+      renderPage();
+
+      expect(
+        await screen.findByRole("heading", { level: 3, name: "Conjunto Alamos" }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -562,17 +631,19 @@ describe("AdminConjuntoDashboard", () => {
       );
     });
 
-    it("cada botón se describe con el nombre de su conjunto, para distinguirlos con lector de pantalla", async () => {
+    it("el botón se describe con el nombre del conjunto que se está viendo, para lector de pantalla", async () => {
       mockPanel({ conjuntos: [conjunto, conjunto2] });
       const user = userEvent.setup();
       renderPage();
 
-      await user.click(await screen.findByRole("button", { name: /Conjunto Los Robles/ }));
-      const [botonAlpes, botonRobles] = screen.getAllByRole("button", {
-        name: "Editar datos del conjunto",
-      });
-      expect(botonAlpes).toHaveAccessibleDescription("Conjunto Los Alpes");
-      expect(botonRobles).toHaveAccessibleDescription("Conjunto Los Robles");
+      expect(
+        await screen.findByRole("button", { name: "Editar datos del conjunto" }),
+      ).toHaveAccessibleDescription("Conjunto Los Alpes");
+
+      await user.click(screen.getByRole("tab", { name: "Conjunto Los Robles" }));
+      expect(
+        screen.getByRole("button", { name: "Editar datos del conjunto" }),
+      ).toHaveAccessibleDescription("Conjunto Los Robles");
     });
 
     it("abre una ventana con el NIT y la cantidad de apartamentos, y el panel sigue detrás", async () => {
@@ -652,13 +723,14 @@ describe("AdminConjuntoDashboard", () => {
       mockPanel({ conjuntos: [gemeloA, gemeloB], sinLeer: { 1: 2, 2: 1 } });
       renderPage();
 
-      const [cabeceraA, cabeceraB] = await screen.findAllByRole("button", {
-        name: /Conjunto Los Alpes/,
+      // ¿Qué? Issue #775 — el número de cada conjunto va en su opción del selector (pestaña), con texto para lector de pantalla.
+      await waitFor(() => {
+        const [pestanaA, pestanaB] = screen.getAllByRole("tab", { name: /^Conjunto Los Alpes/ });
+        expect(pestanaA).toHaveAccessibleName(/2 avisos nuevos/);
+        expect(pestanaB).toHaveAccessibleName(/1 aviso nuevo/);
       });
-      expect(
-        await within(cabeceraA).findByRole("img", { name: "2 avisos nuevos" }),
-      ).toBeInTheDocument();
-      expect(within(cabeceraB).getByRole("img", { name: "1 aviso nuevo" })).toBeInTheDocument();
+      // ¿Qué? Y la cabecera de la tarjeta del conjunto elegido (el primero) muestra el suyo.
+      expect(await screen.findByRole("img", { name: "2 avisos nuevos" })).toBeInTheDocument();
     });
 
     // ¿Qué? Issue #595 — ámbar, no rojo: 5 avisos sin leer no son un error; el rojo queda para peligro.
@@ -714,8 +786,8 @@ describe("AdminConjuntoDashboard", () => {
       expect(screen.getByText("Mensaje a2")).toBeInTheDocument();
       expect(screen.queryByText("Mensaje b1")).not.toBeInTheDocument();
 
-      await user.click(screen.getAllByRole("button", { name: /Conjunto Los Alpes/ })[1]);
-      await abrirPestana(user, /^Avisos/, 1);
+      await user.click(screen.getAllByRole("tab", { name: /^Conjunto Los Alpes/ })[1]);
+      await abrirPestana(user, /^Avisos/);
       expect(await screen.findByText("Mensaje b1")).toBeInTheDocument();
     });
 

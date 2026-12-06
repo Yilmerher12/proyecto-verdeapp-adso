@@ -24,6 +24,10 @@ import { Modal } from "@/components/ui/Modal";
 import { SolicitudAdminConjuntoInfo } from "@/components/SolicitudAdminConjuntoInfo";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
+import { SelectorConjunto } from "@/components/ui/SelectorConjunto";
+
+// ¿Qué? Clave de sessionStorage con el conjunto elegido en el panel (mismo estilo "verdeapp:..." que las demás).
+const CLAVE_CONJUNTO_ELEGIDO = "verdeapp:admin-conjunto:conjunto-elegido";
 
 /**
  * ¿Qué? Dashboard del rol Administrador de Conjunto (id_rol = 4).
@@ -44,12 +48,19 @@ export function AdminConjuntoDashboard() {
   // ¿Qué? Antes "mensaje" era un simple string, y el aviso siempre se pintaba de verde (éxito) aunque el texto fuera el
   //       de error. Ahora guarda también el tipo ("success"/"error"), así el color que se ve corresponde a lo que pasó.
   const [mensaje, setMensaje] = useState<{ tipo: "success" | "error"; texto: string } | null>(null);
-  // ¿Qué? Qué conjunto está desplegado — acordeón independiente (cada uno se abre y se cierra por su cuenta), igual
-  //       que AdminPuntosAcopioPage (Record<id, boolean>): sin decisión manual, solo el primero viene abierto.
-  // ¿Para qué? Con un Admin que administra varios conjuntos, tenerlos todos abiertos a la vez empujaba el resto del panel
-  //           fuera de la vista inicial (issue #166). El servidor los entrega ordenados por nombre (issue #595), así que
-  //           "el primero" es siempre el mismo.
-  const [abiertos, setAbiertos] = useState<Record<string, boolean>>({});
+  // ¿Qué? Id del conjunto que la persona eligió en el selector; se guarda en sessionStorage (dura mientras la pestaña del
+  //       navegador siga abierta). Sin elección (o si ese conjunto ya no es suyo) se muestra el primero.
+  // ¿Para qué? Issue #775: antes había una tarjeta desplegable por conjunto, todas apiladas; con varios conjuntos había que
+  //           bajar hasta la que se buscaba. Ahora se muestra UNA tarjeta, y al volver al panel desde otra página se conserva
+  //           el conjunto en el que se estaba. El servidor los entrega ordenados por nombre (issue #595), así que "el
+  //           primero" es siempre el mismo.
+  const [idElegido, setIdElegido] = useState<string | null>(() =>
+    sessionStorage.getItem(CLAVE_CONJUNTO_ELEGIDO),
+  );
+  const elegirConjunto = (id: string) => {
+    setIdElegido(id);
+    sessionStorage.setItem(CLAVE_CONJUNTO_ELEGIDO, id);
+  };
   const [solicitandoConjunto, setSolicitandoConjunto] = useState(false);
 
   // ¿Qué? La lista general de notificaciones: ya NO reparte avisos entre conjuntos (eso lo hace cada pestaña "Avisos"
@@ -128,6 +139,11 @@ export function AdminConjuntoDashboard() {
             !n.leida &&
             !conjuntos.some((c) => c.id_conjunto_residencial === n.id_conjunto_residencial),
         );
+
+  // ¿Qué? El conjunto que se muestra: el elegido si todavía es de esta persona; si no, el primero. Se calcula en cada render
+  //       (no es un estado aparte) para no quedar apuntando a un conjunto que ya no administra.
+  const conjuntoActivo =
+    conjuntos.find((c) => c.id_conjunto_residencial === idElegido) ?? conjuntos[0];
 
   return (
     <div className={`${ANCHO_PAGINA.normal} space-y-6 pt-6 animate-fade-in`}>
@@ -214,32 +230,54 @@ export function AdminConjuntoDashboard() {
           />
         ) : errorConjuntos ? (
           <Alert type="error" message={t("common.loadError")} />
-        ) : conjuntos.length === 0 ? (
+        ) : !conjuntoActivo ? (
           <EmptyState icon={Building} message={t("dashboards.adminConjunto.myConjuntos.empty")} />
         ) : (
           <div className="space-y-4">
-            {conjuntos.map((c, i) => {
-              const id = c.id_conjunto_residencial;
-              const abierto = abiertos[id] ?? i === 0;
-              return (
-                <TarjetaConjunto
-                  key={id}
-                  conjunto={c}
-                  abierto={abierto}
-                  onAlternar={() => setAbiertos((prev) => ({ ...prev, [id]: !abierto }))}
-                  avisosSinLeer={sinLeerPorConjunto[id] ?? 0}
-                  onCambioAvisos={cargarNotificaciones}
-                  onActualizado={cargarConjuntos}
-                  onEditado={() => {
-                    setMensaje({
-                      tipo: "success",
-                      texto: t("dashboards.adminConjunto.editForm.successMessage"),
-                    });
-                    cargarConjuntos();
-                  }}
-                />
-              );
-            })}
+            <SelectorConjunto
+              ariaLabel={t("dashboards.adminConjunto.myConjuntos.selectorLabel")}
+              activo={conjuntoActivo.id_conjunto_residencial}
+              onCambiar={elegirConjunto}
+              conjuntos={conjuntos.map((c) => {
+                const sinLeer = sinLeerPorConjunto[c.id_conjunto_residencial] ?? 0;
+                return {
+                  id: c.id_conjunto_residencial,
+                  nombre: c.nombre_conjunto,
+                  // ¿Qué? Los avisos sin leer de ese conjunto, en ámbar como en la cabecera de su tarjeta; el lector de pantalla
+                  //       oye "5 avisos nuevos" y no solo "5".
+                  marca:
+                    sinLeer > 0 ? (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[0.6875rem] font-bold text-amber-800 dark:bg-amber-400/15 dark:text-amber-200"
+                        >
+                          {sinLeer}
+                        </span>
+                        <span className="sr-only">
+                          {`, ${t("dashboards.adminConjunto.avisosSection.unreadBadge", { count: sinLeer })}`}
+                        </span>
+                      </>
+                    ) : undefined,
+                };
+              })}
+            />
+            {/* ¿Qué? `key` con el id: al cambiar de conjunto la tarjeta se crea de nuevo (vuelve a "Resumen" y pide sus avisos y
+                      recicladores), porque es otro conjunto y no debe heredar lo del anterior. */}
+            <TarjetaConjunto
+              key={conjuntoActivo.id_conjunto_residencial}
+              conjunto={conjuntoActivo}
+              avisosSinLeer={sinLeerPorConjunto[conjuntoActivo.id_conjunto_residencial] ?? 0}
+              onCambioAvisos={cargarNotificaciones}
+              onActualizado={cargarConjuntos}
+              onEditado={() => {
+                setMensaje({
+                  tipo: "success",
+                  texto: t("dashboards.adminConjunto.editForm.successMessage"),
+                });
+                cargarConjuntos();
+              }}
+            />
           </div>
         )}
       </div>

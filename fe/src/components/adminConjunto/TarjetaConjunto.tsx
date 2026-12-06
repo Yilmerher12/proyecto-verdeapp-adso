@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Bell, Building, ChevronDown, MapPin, Pencil } from "lucide-react";
+import { Bell, Building, MapPin, Pencil } from "lucide-react";
 import type { ConjuntoAdministrado } from "@/lib/conjuntoPanelApi";
 import { Pestanas } from "@/components/ui/Pestanas";
 import { AvisosConjunto } from "@/components/adminConjunto/AvisosConjunto";
@@ -35,11 +35,12 @@ function Contador({ cantidad, tono }: { cantidad: number; tono: "ambar" | "verde
 }
 
 /**
- * ¿Qué? La tarjeta de UN conjunto que administra la persona: una cabecera que abre y cierra el conjunto (nombre,
- *       dirección, porcentaje registrado y avisos sin leer) y, abierto, sus datos con "Editar datos del conjunto" y tres
- *       pestañas: Resumen, Avisos y Recicladores.
+ * ¿Qué? La tarjeta de UN conjunto que administra la persona: una cabecera fija (nombre, dirección, porcentaje registrado y
+ *       avisos sin leer) y debajo sus datos con "Editar datos del conjunto" y tres pestañas: Resumen, Avisos y Recicladores.
  * ¿Para qué? Issue #595: cada conjunto muestra UN bloque a la vez en vez de cinco apilados; editar datos, invitar a un
- *           reciclador y pedir la desvinculación se hacen en ventanas cortas, con el panel quieto detrás.
+ *           reciclador y pedir la desvinculación se hacen en ventanas cortas, con el panel quieto detrás. Issue #775: el panel
+ *           ya no apila una tarjeta por conjunto (abierta o cerrada): muestra solo la del conjunto elegido en el selector,
+ *           así que la cabecera ya no se abre ni se cierra.
  * ¿Impacto? La cabecera se acomoda según el ancho de la propia tarjeta (contenedor): en un espacio angosto el nombre y
  *           la dirección ocupan todo el ancho y las pastillas bajan a su propia línea (a 375 px el nombre quedaba con
  *           34 px y chocaba con ellas); desde 36 rem van en la misma fila. Las pestañas Avisos y Recicladores siguen
@@ -48,16 +49,12 @@ function Contador({ cantidad, tono }: { cantidad: number; tono: "ambar" | "verde
  */
 export function TarjetaConjunto({
   conjunto,
-  abierto,
-  onAlternar,
   avisosSinLeer,
   onCambioAvisos,
   onActualizado,
   onEditado,
 }: {
   conjunto: ConjuntoAdministrado;
-  abierto: boolean;
-  onAlternar: () => void;
   avisosSinLeer: number;
   /** Los avisos de este conjunto cambiaron (se leyó o limpió alguno): el panel vuelve a pedir los contadores. */
   onCambioAvisos: () => void;
@@ -83,16 +80,9 @@ export function TarjetaConjunto({
 
   return (
     <div className="@container overflow-hidden rounded-xl border border-gray-200 dark:border-night-line">
-      {/* ¿Qué? La cabecera es solo para abrir y cerrar el conjunto, a todo el ancho (issue #513). Rejilla: ícono,
-                nombre y flecha en la primera fila; las pastillas, debajo del nombre en un espacio angosto y a la derecha
-                desde 36 rem. */}
-      <button
-        type="button"
-        onClick={onAlternar}
-        aria-expanded={abierto}
-        aria-controls={`conjunto-cuerpo-${id}`}
-        className="grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 p-4 text-left transition-colors hover:bg-gray-50 @xl:grid-cols-[auto_minmax(0,1fr)_auto_auto] @xl:items-center dark:hover:bg-night-inset/60"
-      >
+      {/* ¿Qué? Cabecera fija del conjunto elegido (issue #775: ya no se abre ni se cierra). Rejilla: ícono y nombre en la
+                primera fila; las pastillas, debajo del nombre en un espacio angosto y a la derecha desde 36 rem. */}
+      <div className="grid w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 p-4 text-left @xl:grid-cols-[auto_minmax(0,1fr)_auto] @xl:items-center">
         <Building className="icon-md mt-0.5 shrink-0 text-accent-600 @xl:mt-0" aria-hidden="true" />
         <div className="min-w-0">
           <h3
@@ -109,7 +99,7 @@ export function TarjetaConjunto({
           </p>
         </div>
         {tienePastillas && (
-          <div className="col-span-2 col-start-2 row-start-2 flex flex-wrap items-center gap-2 @xl:col-span-1 @xl:col-start-3 @xl:row-start-1">
+          <div className="col-start-2 row-start-2 flex flex-wrap items-center gap-2 @xl:col-start-3 @xl:row-start-1">
             {tieneTotal && (
               <span className="shrink-0 rounded-full bg-accent-100 px-2.5 py-0.5 text-[0.6875rem] font-bold text-accent-700 dark:bg-accent-300/10 dark:text-accent-400">
                 {t("dashboards.adminConjunto.coverage.badge", { pct: porcentaje })}
@@ -130,85 +120,78 @@ export function TarjetaConjunto({
             )}
           </div>
         )}
-        <ChevronDown
-          className={`icon-sm col-start-3 row-start-1 mt-1 shrink-0 text-gray-500 transition-transform @xl:col-start-4 @xl:mt-0 dark:text-gray-400 ${abierto ? "rotate-180" : ""}`}
-          aria-hidden="true"
-        />
-      </button>
+      </div>
 
-      {abierto && (
-        <div id={`conjunto-cuerpo-${id}`} className="space-y-4 px-4 pb-4">
-          {/* ¿Qué? Los dos datos que se editan (NIT y cantidad de apartamentos) y el único botón para editarlos, juntos y
+      <div className="space-y-4 px-4 pb-4">
+        {/* ¿Qué? Los dos datos que se editan (NIT y cantidad de apartamentos) y el único botón para editarlos, juntos y
                     justo debajo del nombre del conjunto (issue #513). Nombre, dirección y localidad ya se ven en la cabecera. */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              {t("dashboards.adminConjunto.datos.nit", {
-                valor: conjunto.nit || t("dashboards.adminConjunto.datos.sinDefinir"),
-              })}
-              <span aria-hidden="true"> · </span>
-              {t("dashboards.adminConjunto.datos.apartamentos", {
-                valor:
-                  conjunto.total_apartamentos || t("dashboards.adminConjunto.datos.sinDefinir"),
-              })}
-            </p>
-            <Button
-              variant="secondary"
-              type="button"
-              onClick={() => setEditando(true)}
-              aria-describedby={`conjunto-nombre-${id}`}
-            >
-              <Pencil className="icon-sm" aria-hidden="true" />
-              {t("dashboards.adminConjunto.editButton")}
-            </Button>
-          </div>
-
-          <Pestanas
-            variante="subrayadas"
-            ariaLabel={t("dashboards.adminConjunto.tabs.label")}
-            idBase={`conjunto-tab-${id}`}
-            idPanel={`conjunto-panel-${id}`}
-            activa={pestana}
-            onCambiar={setPestana}
-            pestanas={[
-              { id: "resumen", etiqueta: t("dashboards.adminConjunto.tabs.resumen") },
-              {
-                id: "avisos",
-                etiqueta: (
-                  <>
-                    {t("dashboards.adminConjunto.tabs.avisos")}
-                    <Contador cantidad={avisosSinLeer} tono="ambar" />
-                  </>
-                ),
-              },
-              {
-                id: "recicladores",
-                etiqueta: (
-                  <>
-                    {t("dashboards.adminConjunto.tabs.recicladores")}
-                    <Contador cantidad={recicladores} tono="verde" />
-                  </>
-                ),
-              },
-            ]}
-          />
-
-          <PanelPestana id={`conjunto-panel-${id}`} labelledBy={`conjunto-tab-${id}-${pestana}`}>
-            <div hidden={pestana !== "resumen"} className="animate-fade-in">
-              <ResumenConjunto conjunto={conjunto} onActualizado={onActualizado} />
-            </div>
-            <div hidden={pestana !== "avisos"} className="animate-fade-in">
-              <AvisosConjunto
-                idConjunto={id}
-                activa={pestana === "avisos"}
-                onCambio={onCambioAvisos}
-              />
-            </div>
-            <div hidden={pestana !== "recicladores"} className="animate-fade-in">
-              <RecicladoresConjunto idConjunto={id} onCantidad={setRecicladores} />
-            </div>
-          </PanelPestana>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            {t("dashboards.adminConjunto.datos.nit", {
+              valor: conjunto.nit || t("dashboards.adminConjunto.datos.sinDefinir"),
+            })}
+            <span aria-hidden="true"> · </span>
+            {t("dashboards.adminConjunto.datos.apartamentos", {
+              valor: conjunto.total_apartamentos || t("dashboards.adminConjunto.datos.sinDefinir"),
+            })}
+          </p>
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => setEditando(true)}
+            aria-describedby={`conjunto-nombre-${id}`}
+          >
+            <Pencil className="icon-sm" aria-hidden="true" />
+            {t("dashboards.adminConjunto.editButton")}
+          </Button>
         </div>
-      )}
+
+        <Pestanas
+          variante="subrayadas"
+          ariaLabel={t("dashboards.adminConjunto.tabs.label")}
+          idBase={`conjunto-tab-${id}`}
+          idPanel={`conjunto-panel-${id}`}
+          activa={pestana}
+          onCambiar={setPestana}
+          pestanas={[
+            { id: "resumen", etiqueta: t("dashboards.adminConjunto.tabs.resumen") },
+            {
+              id: "avisos",
+              etiqueta: (
+                <>
+                  {t("dashboards.adminConjunto.tabs.avisos")}
+                  <Contador cantidad={avisosSinLeer} tono="ambar" />
+                </>
+              ),
+            },
+            {
+              id: "recicladores",
+              etiqueta: (
+                <>
+                  {t("dashboards.adminConjunto.tabs.recicladores")}
+                  <Contador cantidad={recicladores} tono="verde" />
+                </>
+              ),
+            },
+          ]}
+        />
+
+        <PanelPestana id={`conjunto-panel-${id}`} labelledBy={`conjunto-tab-${id}-${pestana}`}>
+          <div hidden={pestana !== "resumen"} className="animate-fade-in">
+            <ResumenConjunto conjunto={conjunto} onActualizado={onActualizado} />
+          </div>
+          <div hidden={pestana !== "avisos"} className="animate-fade-in">
+            <AvisosConjunto
+              idConjunto={id}
+              activa={pestana === "avisos"}
+              onCambio={onCambioAvisos}
+            />
+          </div>
+          <div hidden={pestana !== "recicladores"} className="animate-fade-in">
+            <RecicladoresConjunto idConjunto={id} onCantidad={setRecicladores} />
+          </div>
+        </PanelPestana>
+      </div>
 
       {editando && (
         <EditarConjuntoModal

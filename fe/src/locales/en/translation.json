@@ -81,6 +81,7 @@
     "viewMore": "Show more",
     "viewLess": "Show less",
     "selectorConjunto": {
+      "lista": "List of buildings",
       "buscar": "Search building",
       "sinResultados": "No building matches your search.",
       "cantidad_one": "{{count}} building",
@@ -807,6 +808,7 @@
       },
       "myConjuntos": {
         "title": "Buildings you administer",
+        "selectorLabel": "Choose the building you want to see",
         "loading": "Loading your buildings...",
         "empty": "You don't have any building assigned yet. Contact the VerdeApp team."
       },
