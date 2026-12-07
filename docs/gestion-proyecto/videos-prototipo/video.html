@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Prototipo — Bolsa blanca: ¿qué se recicla de verdad?</title>
+<style>
+  :root { --fondo:#0a2018; --texto:#e9f0ef; --acento:#86d6a6; --suave:#99a1af; --rojo:#ff8a8a; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { width:1920px; height:1080px; overflow:hidden; background:var(--fondo); font-family:"Segoe UI",system-ui,sans-serif; color:var(--texto); }
+  #raiz { position:relative; width:1920px; height:1080px; }
+  .abs { position:absolute; left:0; top:0; will-change:transform,opacity; transform-origin:50% 50%; }
+  .grande { font-size:112px; font-weight:800; letter-spacing:-2px; line-height:1.05; white-space:nowrap; }
+  .medio { font-size:60px; font-weight:800; white-space:nowrap; }
+  .lista { font-size:54px; font-weight:600; white-space:nowrap; }
+  .suave { color:var(--suave); font-weight:400; }
+  .pildora { font-size:40px; font-weight:700; color:#0a2018; background:var(--acento); border-radius:999px; padding:14px 34px; white-space:nowrap; }
+  .tarjeta { width:760px; height:420px; border-radius:36px; background:#12332a; border:3px solid #24594a; text-align:center; padding-top:70px; }
+  .tarjeta b { display:block; font-size:170px; font-weight:800; color:var(--acento); line-height:1; }
+  .tarjeta span { display:block; font-size:46px; font-weight:600; margin-top:24px; padding:0 40px; line-height:1.25; }
+  .cen { width:1920px; text-align:center; padding:0 160px; white-space:normal; left:0; }
+  .blob { border-radius:50%; background:#12332a; opacity:.55; }
+  #barra { position:absolute; left:0; bottom:0; height:8px; background:var(--acento); }
+  #pie { left:0; width:1920px; text-align:center; top:1030px; font-size:24px; color:var(--suave); }
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<script>
+// ¿Qué? TIMELINE llega de afuera (render.cjs): { inicios:[...], duraciones:[...], total }. Cada escena dura lo que dura su audio más una pausa.
+const TL = window.TIMELINE || { inicios: [0,8,14,22,29,38,46,57,65], duraciones: [8,6,8,7,9,9,11,8,9], total: 75, antes: 0.3, palabras: [] };
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const easeInOut = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeBack = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+
+const raiz = document.getElementById("raiz");
+// ¿Qué? Crea un elemento absoluto (div) con un contenido y lo guarda en la escena a la que pertenece.
+const mk = (escena, html, cls) => { const d = document.createElement("div"); d.className = "abs " + (cls || ""); d.innerHTML = html; d.style.opacity = 0; raiz.appendChild(d); escena.push(d); return d; };
+const pos = (el, x, y, s = 1, o = 1, rot = 0) => { el.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg) scale(${s})`; el.style.opacity = o; };
+
+// ---------- Dibujos ----------
+const svg = (w, h, vb, inner) => `<svg width="${w}" height="${h}" viewBox="${vb}">${inner}</svg>`;
+const BOLSA = (relleno, borde, nudo, w = 360) => svg(w, w * 1.22, "0 0 360 440", `
+  <path d="M70 120 C40 190 30 330 62 410 Q180 438 298 410 C330 330 320 190 290 120 Z" fill="${relleno}" stroke="${borde}" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M70 120 Q180 70 290 120 Q235 148 180 142 Q125 148 70 120 Z" fill="${nudo}" stroke="${borde}" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M150 96 Q160 40 118 22 M210 96 Q200 40 242 22" stroke="${borde}" stroke-width="9" stroke-linecap="round" fill="none"/>`);
+const BLANCA = (w) => BOLSA("#f2f2ec", "#c9ccc5", "#dfe1da", w);
+const NEGRA = (w) => BOLSA("#262b28", "#454c47", "#1b1f1c", w);
+
+const ICONO = {
+  caja: `<rect x="22" y="48" width="96" height="72" fill="#c8975a"/><polygon points="22,48 70,28 118,48 70,66" fill="#dcae72"/><rect x="62" y="48" width="16" height="72" fill="#e5c28f"/>`,
+  periodico: `<rect x="20" y="24" width="100" height="92" rx="6" fill="#f0efe8"/><rect x="32" y="36" width="76" height="14" fill="#2b3a34"/><g fill="#9aa39d"><rect x="32" y="60" width="34" height="6"/><rect x="32" y="72" width="34" height="6"/><rect x="32" y="84" width="34" height="6"/><rect x="74" y="60" width="34" height="30"/><rect x="32" y="96" width="76" height="6"/></g>`,
+  botella: `<rect x="50" y="42" width="40" height="88" rx="12" fill="#7cc4e8"/><rect x="60" y="20" width="20" height="26" fill="#7cc4e8"/><rect x="57" y="8" width="26" height="14" rx="3" fill="#1d6fa5"/><rect x="50" y="76" width="40" height="26" fill="#fff" opacity=".75"/>`,
+  balde: `<path d="M26 44 H114 L104 124 H36 Z" fill="#e5873c"/><rect x="22" y="36" width="96" height="12" rx="5" fill="#f2a45e"/><path d="M34 44 Q70 4 106 44" stroke="#9aa39d" stroke-width="5" fill="none"/>`,
+  frasco: `<rect x="40" y="44" width="60" height="84" rx="14" fill="#9fd9c6" opacity=".9"/><rect x="48" y="26" width="44" height="22" rx="4" fill="#9fd9c6"/><rect x="44" y="14" width="52" height="14" rx="4" fill="#5a8f72"/><rect x="50" y="66" width="40" height="30" fill="#fff" opacity=".6"/>`,
+  lata: `<rect x="44" y="34" width="52" height="92" rx="9" fill="#c9ced3"/><rect x="44" y="62" width="52" height="30" fill="#d94a3d"/><ellipse cx="70" cy="34" rx="26" ry="7" fill="#e5e8eb"/>`,
+  olla: `<rect x="26" y="54" width="88" height="62" rx="12" fill="#9aa3ab"/><rect x="18" y="58" width="12" height="10" rx="3" fill="#6f7880"/><rect x="110" y="58" width="12" height="10" rx="3" fill="#6f7880"/><rect x="30" y="44" width="80" height="14" rx="5" fill="#b8c0c7"/><circle cx="70" cy="38" r="8" fill="#6f7880"/>`,
+  higienico: `<rect x="34" y="40" width="72" height="76" rx="10" fill="#f6f5ef"/><ellipse cx="70" cy="40" rx="36" ry="10" fill="#dedcd0"/><ellipse cx="70" cy="40" rx="14" ry="4" fill="#9aa39d"/>`,
+  servilleta: `<g transform="rotate(-8 70 75)"><rect x="30" y="35" width="80" height="80" rx="6" fill="#f0efe8"/><path d="M30 75 H110" stroke="#d9d7cb" stroke-width="3"/><circle cx="58" cy="58" r="11" fill="#b58a5a" opacity=".85"/><circle cx="88" cy="96" r="8" fill="#b58a5a" opacity=".8"/></g>`,
+  grasa: `<rect x="22" y="52" width="96" height="62" rx="6" fill="#f0efe8"/><ellipse cx="52" cy="80" rx="18" ry="12" fill="#d9a441" opacity=".85"/><ellipse cx="92" cy="92" rx="14" ry="9" fill="#d9a441" opacity=".8"/>`,
+  etiqueta: `<path d="M30 40 H100 L116 70 L100 100 H30 Z" fill="#f6d36b"/><circle cx="46" cy="70" r="7" fill="#0a2018"/>`,
+  espejo: `<rect x="34" y="20" width="72" height="100" rx="14" fill="#cfe8f1"/><rect x="44" y="30" width="52" height="80" rx="8" fill="#eaf6fb"/><path d="M52 90 L84 44" stroke="#fff" stroke-width="6" opacity=".8"/>`,
+};
+const ico = (nombre, px = 140) => svg(px, px, "0 0 140 140", ICONO[nombre]);
+
+// ---------- Escenas ----------
+const escenas = TL.inicios.map(() => []);
+const S = (i) => escenas[i];
+
+// 1. Portada
+const e0 = {
+  bolsa: mk(S(0), BLANCA(420)),
+  titulo: mk(S(0), "Bolsa blanca", "grande"),
+  sub: mk(S(0), "¿Qué se recicla de verdad?", "medio suave"),
+};
+// 2. Limpio y seco
+const e1 = {
+  a: mk(S(1), "✓ Limpio", "grande"),
+  b: mk(S(1), "✓ Seco", "grande"),
+  c: mk(S(1), "Si no, va a la bolsa negra", "medio suave"),
+  neg: mk(S(1), NEGRA(260)),
+};
+// 3-6. Materiales
+const MATERIALES = [
+  { titulo: "Papel y cartón", iconos: ["caja", "periodico"], items: ["Cuadernos", "Periódicos", "Revistas", "Cajas"], nota: "Aplana las cajas" },
+  { titulo: "Plástico", iconos: ["botella", "balde"], items: ["Botellas de bebidas, aceite y detergente", "Baldes, tarros y vasos"], nota: "Con sus tapas" },
+  { titulo: "Vidrio", iconos: ["frasco", "botella"], items: ["Botellas y frascos", "Vacía el líquido"], nota: "En una caja de cartón sellada y marcada" },
+  { titulo: "Metal", iconos: ["lata", "olla"], items: ["Latas de gaseosa, cerveza y atún", "Ollas"], nota: "Limpias y secas, sin grasa" },
+];
+const eM = MATERIALES.map((m, k) => ({
+  m,
+  titulo: mk(S(2 + k), m.titulo, "grande"),
+  iconos: m.iconos.map((n) => mk(S(2 + k), ico(n, 230))),
+  items: m.items.map((t) => mk(S(2 + k), "• " + t, "lista")),
+  nota: mk(S(2 + k), m.nota, "pildora"),
+  bolsa: mk(S(2 + k), BLANCA(300)),
+}));
+// 7. No entra
+const NO_ENTRA = [
+  ["higienico", "Papel higiénico"], ["servilleta", "Servilletas usadas"], ["grasa", "Papel con grasa"],
+  ["etiqueta", "Etiquetas adhesivas"], ["espejo", "Espejos y cristales de ventana"],
+];
+const e6 = {
+  titulo: mk(S(6), "Parece reciclable… pero no entra", "medio"),
+  filas: NO_ENTRA.map(([n, t]) => ({
+    ico: mk(S(6), ico(n, 110)),
+    txt: mk(S(6), t, "lista"),
+    x: mk(S(6), svg(110, 110, "0 0 110 110", `<path d="M16 16 L94 94 M94 16 L16 94" stroke="#ff8a8a" stroke-width="14" stroke-linecap="round"/>`)),
+  })),
+};
+// 8. Datos
+const e7 = {
+  a: mk(S(7), `<div class="tarjeta"><b>100 %</b><span>El vidrio se recicla al cien por ciento</span></div>`),
+  b: mk(S(7), `<div class="tarjeta"><b>3 h</b><span>de televisor encendido: lo que ahorra reciclar una lata de aluminio</span></div>`),
+};
+// 9. Cierre
+const e8 = {
+  logo: mk(S(8), `<span style="font-size:170px;font-weight:800;color:#86d6a6;letter-spacing:-4px">VerdeApp</span>`, "cen"),
+  sub: mk(S(8), "Aprende más sobre cómo separar bien", "medio cen"),
+  fuente: mk(S(8), "Fuente: Guía Nacional de separación de residuos sólidos (2022) y Resolución 2184 de 2019", "suave cen"),
+};
+
+// fondo con vida: tres círculos suaves que se mueven despacio
+const blobs = [0, 1, 2].map((k) => { const b = document.createElement("div"); b.className = "abs blob"; b.style.width = b.style.height = (420 + k * 140) + "px"; raiz.insertBefore(b, raiz.firstChild); return b; });
+const barra = document.createElement("div"); barra.id = "barra"; raiz.appendChild(barra);
+
+const A = TL.antes;                                   // silencio antes de la voz de cada escena
+const norm = (x) => x.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
+// ¿Qué? Instante local (en la escena i) en que la voz dice la palabra que empieza con `clave` (la n-ésima vez). Si no existe, devuelve `def`.
+const W = (i, clave, n = 0, def = 1) => {
+  let c = 0;
+  for (const p of (TL.palabras[i] || [])) if (norm(p.w).startsWith(clave)) { if (c === n) return A + p.s - 0.05; c++; }
+  return def;
+};
+
+// ¿Qué? Todos los momentos clave de cada escena, en un solo lugar. Los usan la animación y los sonidos, así no se desfasan.
+const CUE = [
+  { bolsa: 0.1, titulo: W(0, "bolsa", 0, 0.5), sub: W(0, "pero", 0, 2) },
+  { a: W(1, "limpio", 0, 1), b: W(1, "seco", 0, 2), c: W(1, "si", 1, 3), neg: W(1, "negra", 0, 3.5) },
+  { titulo: 0.1, bolsa: 0.2, items: [W(2, "cuadernos"), W(2, "periodicos"), W(2, "revistas"), W(2, "cajas")], iconos: [W(2, "periodicos"), W(2, "cajas")], nota: W(2, "aplana") },
+  { titulo: 0.1, bolsa: 0.2, items: [W(3, "botellas"), W(3, "baldes")], iconos: [W(3, "botellas"), W(3, "baldes")], nota: W(3, "con") },
+  { titulo: 0.1, bolsa: 0.2, items: [W(4, "botellas"), W(4, "vacia")], iconos: [W(4, "botellas"), W(4, "frascos")], nota: W(4, "separalo") },
+  { titulo: 0.1, bolsa: 0.2, items: [W(5, "latas"), W(5, "ollas")], iconos: [W(5, "latas"), W(5, "ollas")], nota: W(5, "limpialas") },
+  { titulo: 0.1, filas: [W(6, "higienico"), W(6, "servilletas"), W(6, "grasa"), W(6, "etiquetas"), W(6, "espejos")] },
+  { a: W(7, "cien"), b: W(7, "televisor") },
+  { logo: 0.1, fuente: W(8, "fuente"), sub: W(8, "aprende") },
+];
+const SALIDA = 0.3, VUELO_FIN = 0.4;                  // la escena sale en sus últimos 0,3 s; los íconos vuelan a la bolsa antes del final
+
+// ¿Qué? Lista de sonidos {t, tipo} en segundos del video. Los lee el script que arma el audio.
+window.SONIDOS = () => {
+  const out = [];
+  TL.inicios.forEach((ini, i) => {
+    const d = TL.duraciones[i], c = CUE[i];
+    out.push({ t: ini, tipo: "whoosh" });
+    const add = (lt, tipo) => out.push({ t: ini + lt, tipo });
+    if (i === 0) { add(c.bolsa, "pop"); add(c.titulo, "pop"); add(c.sub, "pop"); }
+    if (i === 1) { add(c.a, "ding"); add(c.b, "ding"); add(c.c, "pop"); add(c.neg, "pop"); }
+    if (i >= 2 && i <= 5) { add(c.titulo, "pop"); c.items.forEach((x) => add(x, "pop")); c.iconos.forEach((x) => add(x + 0.05, "pop")); add(c.nota, "ding"); add(d - SALIDA - VUELO_FIN - 0.5, "whoosh"); add(d - SALIDA - VUELO_FIN, "pop"); }
+    if (i === 6) { add(c.titulo, "pop"); c.filas.forEach((x) => { add(x, "pop"); add(x + 0.3, "error"); }); }
+    if (i === 7) { add(c.a, "pop"); add(c.a + 0.1, "ding"); add(c.b, "pop"); add(c.b + 0.1, "ding"); }
+    if (i === 8) { add(c.logo, "chime"); add(c.sub, "pop"); add(c.fuente, "pop"); }
+  });
+  return out;
+};
+
+let dx = 0;                                           // desplazamiento horizontal de salida de la escena
+const P = (el, x, y, s, o, rot) => pos(el, x + dx, y, s, o, rot);
+const rapido = (lt, t0, dur = 0.35) => easeOut(seg(lt, t0, t0 + dur));
+const rebote = (lt, t0, dur = 0.5) => easeBack(seg(lt, t0, t0 + dur));
+
+function render(t) {
+  barra.style.width = (clamp(t / TL.total) * 1920) + "px";
+  blobs.forEach((b, k) => { const x = 300 + k * 600 + Math.sin(t * 0.35 + k * 2) * 160, y = 200 + k * 260 + Math.cos(t * 0.3 + k) * 120; b.style.transform = `translate(${x}px, ${y}px)`; });
+  escenas.forEach((lista) => lista.forEach((el) => { el.style.opacity = 0; }));
+
+  TL.inicios.forEach((ini, i) => {
+    const d = TL.duraciones[i], lt = t - ini, c = CUE[i];
+    if (lt < -0.05 || lt > d + 0.05) return;
+    const ultima = i === TL.inicios.length - 1;
+    const sale = ultima ? 1 : 1 - seg(lt, d - SALIDA, d);
+    dx = -140 * easeInOut(1 - sale);                  // al salir, todo se desliza a la izquierda
+
+    if (i === 0) {
+      const a = rebote(lt, c.bolsa, 0.7);
+      e0.bolsa.style.transformOrigin = "50% 100%";
+      P(e0.bolsa, 230, 300 + (1 - a) * 120, a, clamp(a) * sale);
+      const t1 = rapido(lt, c.titulo, 0.45), t2 = rapido(lt, c.sub, 0.45);
+      P(e0.titulo, 760 - (1 - t1) * 80, 400, 1, t1 * sale);
+      P(e0.sub, 760 - (1 - t2) * 80, 560, 1, t2 * sale);
+    }
+    if (i === 1) {
+      const p1 = rebote(lt, c.a), p2 = rebote(lt, c.b), p3 = rapido(lt, c.c), p4 = rebote(lt, c.neg, 0.6);
+      P(e1.a, 520, 300, 0.6 + 0.4 * p1, clamp(p1) * sale);
+      P(e1.b, 520, 450, 0.6 + 0.4 * p2, clamp(p2) * sale);
+      P(e1.c, 520 - (1 - p3) * 60, 640, 1, p3 * sale);
+      P(e1.neg, 1380, 330 + (1 - p4) * 60, 0.6 + 0.4 * p4, clamp(p4) * sale);
+    }
+    if (i >= 2 && i <= 5) {
+      const o = eM[i - 2];
+      const ent = rapido(lt, c.titulo, 0.4);
+      P(o.titulo, 140 - (1 - ent) * 80, 150, 1, ent * sale);
+      const vuelo = easeInOut(seg(lt, d - SALIDA - VUELO_FIN - 0.6, d - SALIDA - VUELO_FIN));
+      o.iconos.forEach((el, k) => {
+        const a = rebote(lt, c.iconos[k], 0.5);
+        const x0 = 140 + k * 270, y0 = 690, xb = 1480, yb = 560;
+        const x = x0 + (xb - x0) * vuelo, y = y0 + (yb - y0) * vuelo - Math.sin(vuelo * Math.PI) * 160;
+        P(el, x, y, (0.3 + 0.7 * a) * (1 - 0.5 * vuelo), clamp(a) * (1 - seg(lt, d - SALIDA - VUELO_FIN, d - SALIDA - VUELO_FIN + 0.15)) * sale);
+      });
+      o.items.forEach((el, k) => { const a = rapido(lt, c.items[k], 0.35); P(el, 140 - (1 - a) * 70, 300 + k * 90, 1, a * sale); });
+      const an = rebote(lt, c.nota, 0.5);
+      P(o.nota, 140, 300 + o.items.length * 90 + 40, 0.7 + 0.3 * an, clamp(an) * sale);
+      const ab = rebote(lt, c.bolsa, 0.6);
+      let sq = 0; const dd = lt - (d - SALIDA - VUELO_FIN); if (dd > 0 && dd < 0.5) sq = Math.sin((dd / 0.5) * Math.PI) * 0.12;
+      o.bolsa.style.transformOrigin = "50% 100%";
+      o.bolsa.style.transform = `translate(${1380 + dx}px, 520px) scale(${ab * (1 + sq)}, ${ab * (1 - sq)})`;
+      o.bolsa.style.opacity = clamp(ab) * sale;
+    }
+    if (i === 6) {
+      P(e6.titulo, 140, 100, 1, rapido(lt, c.titulo, 0.4) * sale);
+      e6.filas.forEach((f, k) => {
+        const a = rapido(lt, c.filas[k], 0.3), x = rebote(lt, c.filas[k] + 0.3, 0.4);
+        const y = 250 + k * 150;
+        P(f.ico, 160 - (1 - a) * 70, y, 1, a * sale);
+        P(f.txt, 320 - (1 - a) * 70, y + 20, 1, a * sale);
+        P(f.x, 1560, y, 0.4 + 0.6 * x, clamp(x) * sale);
+      });
+    }
+    if (i === 7) {
+      const a = rebote(lt, c.a, 0.6), b = rebote(lt, c.b, 0.6);
+      P(e7.a, 120, 300, 0.6 + 0.4 * a, clamp(a) * sale);
+      P(e7.b, 1040, 300, 0.6 + 0.4 * b, clamp(b) * sale);
+    }
+    if (i === 8) {
+      const a = rebote(lt, c.logo, 0.7), s2 = rapido(lt, c.sub, 0.4), f = rapido(lt, c.fuente, 0.4);
+      P(e8.logo, 0, 300, 0.6 + 0.4 * a, clamp(a) * sale);
+      P(e8.sub, 0, 560 + (1 - s2) * 30, 1, s2 * sale);
+      P(e8.fuente, 0, 700 + (1 - f) * 20, 1, f * sale);
+    }
+  });
+}
+window.render = render;
+render(0);
+</script>
+</body>
+</html>
