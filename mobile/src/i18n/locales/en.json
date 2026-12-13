@@ -121,7 +121,8 @@
     "puntoAcopio": "Collection point",
     "auditar": "Audit building",
     "auditoria": "Audit",
-    "conjunto": "Building"
+    "conjunto": "Building",
+    "editarConjunto": "Edit building details"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -648,6 +649,22 @@
       "copy": "Copy",
       "copied": "Copied",
       "codigoAria": "Access code: {{codigo}}"
+    },
+    "datos": {
+      "title": "Building details",
+      "nit": "Tax ID: {{valor}}",
+      "apartamentos": "Apartments in the building: {{valor}}",
+      "sinDefinir": "not set",
+      "editButton": "Edit building details"
+    },
+    "editForm": {
+      "nit": "Tax ID (optional)",
+      "totalApartments": "Number of apartments (optional)",
+      "optionalHint": "Both details are optional.",
+      "totalHelp": "Apartments in the building, not residents. Used to work out how many are still missing.",
+      "totalInvalid": "Enter a whole number between 1 and {{max}}.",
+      "successMessage": "Building updated successfully.",
+      "errorMessage": "The change could not be saved. Please try again."
     }
   }
 }

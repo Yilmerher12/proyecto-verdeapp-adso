@@ -1,5 +1,6 @@
+import { useCallback, useRef } from "react";
 import { ScrollView, StyleSheet } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { DetalleConjunto } from "@/components/DetalleConjunto";
@@ -16,6 +17,20 @@ export default function Conjunto() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const datos = useConjuntosAdministrados();
   const conjunto = datos.conjuntos.find((c) => c.id_conjunto_residencial === id);
+  const primera = useRef(true);
+  const { recargar } = datos;
+
+  // ¿Qué? Al volver a esta pantalla (por ejemplo después de «Editar datos del conjunto») se piden los conjuntos de nuevo; la primera
+  //       vez no, porque ya se están cargando.
+  useFocusEffect(
+    useCallback(() => {
+      if (primera.current) {
+        primera.current = false;
+        return;
+      }
+      void recargar();
+    }, [recargar]),
+  );
 
   return (
     <Pantalla>

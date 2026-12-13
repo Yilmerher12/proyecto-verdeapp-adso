@@ -121,7 +121,8 @@
     "puntoAcopio": "Punto de acopio",
     "auditar": "Auditar conjunto",
     "auditoria": "Auditoría",
-    "conjunto": "Conjunto"
+    "conjunto": "Conjunto",
+    "editarConjunto": "Editar datos del conjunto"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -648,6 +649,22 @@
       "copy": "Copiar",
       "copied": "Copiado",
       "codigoAria": "Código de acceso: {{codigo}}"
+    },
+    "datos": {
+      "title": "Datos del conjunto",
+      "nit": "NIT: {{valor}}",
+      "apartamentos": "Apartamentos del conjunto: {{valor}}",
+      "sinDefinir": "sin definir",
+      "editButton": "Editar datos del conjunto"
+    },
+    "editForm": {
+      "nit": "NIT (opcional)",
+      "totalApartments": "Cantidad de apartamentos (opcional)",
+      "optionalHint": "Los dos datos son opcionales.",
+      "totalHelp": "Apartamentos del conjunto, no residentes. Sirve para calcular cuántos faltan por registrarse.",
+      "totalInvalid": "Escribe un número entero entre 1 y {{max}}.",
+      "successMessage": "Conjunto actualizado correctamente.",
+      "errorMessage": "No se pudo guardar el cambio. Intenta de nuevo."
     }
   }
 }
