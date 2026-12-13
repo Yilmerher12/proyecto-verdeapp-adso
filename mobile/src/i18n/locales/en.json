@@ -108,5 +108,11 @@
     "mostrando": "Showing {{cargados}} of {{total}}",
     "noSePudoCargarMas": "Could not load more.",
     "volverArriba": "Back to top"
+  },
+  "subida": {
+    "tipoNoPermitido": "The photo must be JPG, PNG or WEBP.",
+    "muyPesada": "The photo cannot exceed 5 MB.",
+    "tardando": "The upload is taking too long — check your connection and try again.",
+    "enviando": "Sending… {{porcentaje}}%"
   }
 }

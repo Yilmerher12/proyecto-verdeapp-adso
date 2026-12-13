@@ -108,5 +108,11 @@
     "mostrando": "Mostrando {{cargados}} de {{total}}",
     "noSePudoCargarMas": "No se pudo cargar más.",
     "volverArriba": "Volver arriba"
+  },
+  "subida": {
+    "tipoNoPermitido": "La foto debe ser JPG, PNG o WEBP.",
+    "muyPesada": "La foto no puede superar 5 MB.",
+    "tardando": "La subida está tardando demasiado — revisa tu conexión e intenta de nuevo.",
+    "enviando": "Enviando… {{porcentaje}}%"
   }
 }
