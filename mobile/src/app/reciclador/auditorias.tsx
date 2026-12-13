@@ -54,7 +54,15 @@ export default function Auditorias() {
         pedir={pedirMias}
         clave={`mias|${version}`}
         keyExtractor={(a) => a.id_auditoria}
-        renderItem={({ item }) => <FilaAuditoria auditoria={item} mostrarConjunto />}
+        renderItem={({ item }) => (
+          <FilaAuditoria
+            auditoria={item}
+            mostrarConjunto
+            alAbrir={() =>
+              router.push({ pathname: "/auditoria", params: { id: item.id_auditoria } })
+            }
+          />
+        )}
         vacio={{ titulo: t("auditorias.vacioTitulo"), mensaje: t("auditorias.vacio") }}
         cabecera={
           <View style={styles.cabecera}>

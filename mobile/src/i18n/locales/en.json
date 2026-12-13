@@ -119,7 +119,8 @@
     "soporte": "Technical support",
     "comunicado": "Announcement",
     "puntoAcopio": "Collection point",
-    "auditar": "Audit building"
+    "auditar": "Audit building",
+    "auditoria": "Audit"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -563,6 +564,15 @@
     "auditarAria": "Audit {{conjunto}} now",
     "vacioTitulo": "No audits",
     "vacio": "You haven't sent any audits yet.",
-    "misAuditorias": "My audits"
+    "misAuditorias": "My audits",
+    "detalle": {
+      "descripcionTitulo": "Description",
+      "sinDescripcion": "You didn't write a description.",
+      "fotosTitulo": "Evidence photos",
+      "sinFotos": "This audit has no photos available.",
+      "fotoAria": "Evidence photo {{n}}. Tap to open it",
+      "noDisponibleTitulo": "This audit isn't available",
+      "noDisponibleMensaje": "It may no longer exist or it may not be yours."
+    }
   }
 }

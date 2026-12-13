@@ -119,7 +119,8 @@
     "soporte": "Soporte técnico",
     "comunicado": "Comunicado",
     "puntoAcopio": "Punto de acopio",
-    "auditar": "Auditar conjunto"
+    "auditar": "Auditar conjunto",
+    "auditoria": "Auditoría"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -563,6 +564,15 @@
     "auditarAria": "Auditar ahora {{conjunto}}",
     "vacioTitulo": "Sin auditorías",
     "vacio": "Todavía no has enviado ninguna auditoría.",
-    "misAuditorias": "Mis auditorías"
+    "misAuditorias": "Mis auditorías",
+    "detalle": {
+      "descripcionTitulo": "Descripción",
+      "sinDescripcion": "No escribiste descripción.",
+      "fotosTitulo": "Fotos de evidencia",
+      "sinFotos": "Esta auditoría no tiene fotos disponibles.",
+      "fotoAria": "Foto de evidencia {{n}}. Toca para abrirla",
+      "noDisponibleTitulo": "Esta auditoría no está disponible",
+      "noDisponibleMensaje": "Puede que ya no exista o que no sea tuya."
+    }
   }
 }
