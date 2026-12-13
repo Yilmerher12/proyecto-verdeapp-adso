@@ -116,7 +116,8 @@
     "notificaciones": "Notificaciones",
     "perfil": "Mi perfil",
     "cambiarContrasena": "Cambiar contraseña",
-    "soporte": "Soporte técnico"
+    "soporte": "Soporte técnico",
+    "comunicado": "Comunicado"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -419,6 +420,10 @@
       "filtroTodos": "Todos",
       "estaSemana": "Esta semana",
       "anteriores": "Anteriores"
+    },
+    "detalle": {
+      "noDisponibleTitulo": "Este comunicado ya no está disponible",
+      "noDisponibleMensaje": "Puede que haya vencido o que lo hayan quitado. Mira los avisos activos en «Avisos»."
     }
   }
 }

@@ -116,7 +116,8 @@
     "notificaciones": "Notifications",
     "perfil": "My profile",
     "cambiarContrasena": "Change password",
-    "soporte": "Technical support"
+    "soporte": "Technical support",
+    "comunicado": "Announcement"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -419,6 +420,10 @@
       "filtroTodos": "All",
       "estaSemana": "This week",
       "anteriores": "Earlier"
+    },
+    "detalle": {
+      "noDisponibleTitulo": "This announcement is no longer available",
+      "noDisponibleMensaje": "It may have expired or been removed. See the active ones in «Notices»."
     }
   }
 }

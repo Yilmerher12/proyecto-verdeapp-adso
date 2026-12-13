@@ -5,7 +5,7 @@
 //           obliga a agregarlo también a `dark`. Los valores salen de fe/src/index.css (la escala
 //           green, las superficies night-* y edge) y de los grises de Tailwind 4, pasados de oklch a
 //           hexadecimal. Los colores de estado se agregan con la primera pantalla que los necesite:
-//           `error` (el login), los de aviso `warning*` (la tarjeta del SHUT) y los de nivel `nivel*` (la gráfica de desempeño); el de éxito llega cuando alguna pantalla lo pida.
+//           `error` y `errorSoft` (el login y los comunicados urgentes), los de aviso `warning*` (la tarjeta del SHUT) y los de nivel `nivel*` (la gráfica de desempeño); el de éxito llega cuando alguna pantalla lo pida.
 
 // ¿Qué? Modo claro ("Páramo Fresco" en la web).
 const light = {
@@ -22,6 +22,7 @@ const light = {
   onAccent: "#ffffff", // texto sobre el botón principal
   link: "#126749", // enlaces (accent-700)
   error: "#9f0712", // texto de error (red-800, como el Alert de la web; 7,8:1 sobre el fondo)
+  errorSoft: "#fee2e2", // fondo de un aviso urgente (red-100); el texto va en `error`
   warning: "#b45309", // botón de aviso, como «Reportar SHUT lleno» (amber-700)
   onWarning: "#ffffff", // texto sobre el botón de aviso
   warningSoft: "#fef3c7", // fondo de una tarjeta de aviso (amber-100)
@@ -51,6 +52,7 @@ const dark: ThemeColors = {
   onAccent: "#0a2018", // accent-950
   link: "#5fbf86", // accent-400
   error: "#ffa2a2", // red-300 (10,4:1 sobre el fondo)
+  errorSoft: "#3a1a1a", // red-400 al 15 % sobre la tarjeta oscura
   warning: "#fcd34d", // amber-300
   onWarning: "#451a03", // amber-950
   warningSoft: "#3a3012", // amber-300 al 15 % sobre la tarjeta oscura
