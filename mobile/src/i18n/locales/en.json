@@ -617,5 +617,37 @@
     "entendido": "Got it",
     "errorAccion": "The action couldn't be completed. Please try again.",
     "errorAvisos": "We couldn't load this information. Please try again later."
+  },
+  "adminConjunto": {
+    "tabs": {
+      "resumen": "Summary",
+      "avisos": "Notices",
+      "recicladores": "Recyclers"
+    },
+    "cobertura": {
+      "title": "Apartments registered on VerdeApp",
+      "ofTotal": "of {{total}} apartments",
+      "alreadyHaveResidents": "apartments already have residents",
+      "barAria": "{{registrados}} of {{total}} apartments registered",
+      "missing": "apartments still to register",
+      "residents": "residents with an account",
+      "explain": "An apartment counts as registered if it has at least one resident with an account.",
+      "noTotal": "Set the building's apartments with «Edit building details» to see how many are missing."
+    },
+    "codigo": {
+      "title": "Access code",
+      "description": "Share it with your residents so they can register.",
+      "copyAria": "Copy access code",
+      "copiedAria": "Code copied",
+      "regenerateButton": "Regenerate",
+      "regenerating": "Regenerating...",
+      "confirmTitle": "Regenerate the access code?",
+      "confirmWarning": "The current code will stop working immediately. Any resident who hasn't registered yet will need the new code.",
+      "confirmButton": "Yes, regenerate",
+      "errorDefault": "Could not regenerate the code. Please try again.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "codigoAria": "Access code: {{codigo}}"
+    }
   }
 }

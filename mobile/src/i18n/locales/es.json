@@ -617,5 +617,37 @@
     "entendido": "Entendido",
     "errorAccion": "No se pudo completar la acción. Inténtalo de nuevo.",
     "errorAvisos": "No se pudo cargar la información. Intenta de nuevo más tarde."
+  },
+  "adminConjunto": {
+    "tabs": {
+      "resumen": "Resumen",
+      "avisos": "Avisos",
+      "recicladores": "Recicladores"
+    },
+    "cobertura": {
+      "title": "Apartamentos registrados en VerdeApp",
+      "ofTotal": "de {{total}} apartamentos",
+      "alreadyHaveResidents": "apartamentos ya tienen residentes",
+      "barAria": "{{registrados}} de {{total}} apartamentos registrados",
+      "missing": "apartamentos por registrar",
+      "residents": "residentes con cuenta",
+      "explain": "Un apartamento cuenta como registrado si tiene al menos un residente con cuenta.",
+      "noTotal": "Define los apartamentos del conjunto con «Editar datos del conjunto» para ver cuántos faltan."
+    },
+    "codigo": {
+      "title": "Código de acceso",
+      "description": "Compártelo con tus residentes para que se registren.",
+      "copyAria": "Copiar código de acceso",
+      "copiedAria": "Código copiado",
+      "regenerateButton": "Regenerar",
+      "regenerating": "Regenerando...",
+      "confirmTitle": "¿Regenerar el código de acceso?",
+      "confirmWarning": "El código actual dejará de funcionar de inmediato. Cualquier residente que todavía no se haya registrado necesitará el código nuevo.",
+      "confirmButton": "Sí, regenerar",
+      "errorDefault": "No se pudo regenerar el código. Intenta de nuevo.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "codigoAria": "Código de acceso: {{codigo}}"
+    }
   }
 }

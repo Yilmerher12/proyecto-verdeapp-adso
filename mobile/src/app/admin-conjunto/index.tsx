@@ -65,7 +65,16 @@ export default function InicioAdminConjunto() {
         />
       );
     }
-    if (datos.conjuntos.length === 1) return <DetalleConjunto conjunto={datos.conjuntos[0]} />;
+    if (datos.conjuntos.length === 1) {
+      const unico = datos.conjuntos[0];
+      return (
+        <DetalleConjunto
+          conjunto={unico}
+          avisosSinLeer={datos.sinLeer[unico.id_conjunto_residencial] ?? 0}
+          alActualizado={recargar}
+        />
+      );
+    }
     return (
       <>
         <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>

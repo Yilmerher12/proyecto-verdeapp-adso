@@ -30,7 +30,11 @@ export default function Conjunto() {
             mensaje={t("inicioAdminConjunto.noDisponible")}
           />
         ) : (
-          <DetalleConjunto conjunto={conjunto} />
+          <DetalleConjunto
+            conjunto={conjunto}
+            avisosSinLeer={datos.sinLeer[conjunto.id_conjunto_residencial] ?? 0}
+            alActualizado={datos.recargar}
+          />
         )}
       </ScrollView>
     </Pantalla>
