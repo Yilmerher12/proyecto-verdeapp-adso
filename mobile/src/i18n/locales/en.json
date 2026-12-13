@@ -120,7 +120,8 @@
     "comunicado": "Announcement",
     "puntoAcopio": "Collection point",
     "auditar": "Audit building",
-    "auditoria": "Audit"
+    "auditoria": "Audit",
+    "conjunto": "Building"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -600,5 +601,15 @@
       "subiendoFotos": "Uploading the photos…"
     },
     "enviada": "Audit submitted."
+  },
+  "inicioAdminConjunto": {
+    "titulo": "Buildings you administer",
+    "vacio": "You don't have any building assigned yet. Contact the VerdeApp team.",
+    "registrado": "{{pct}}% registered",
+    "avisosNuevos_one": "{{count}} new notice",
+    "avisosNuevos_other": "{{count}} new notices",
+    "vacioTitulo": "No buildings",
+    "noDisponibleTitulo": "This building isn't available",
+    "noDisponible": "You may no longer administer it."
   }
 }
