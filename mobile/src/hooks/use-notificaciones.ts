@@ -75,6 +75,34 @@ export function useNotificaciones() {
     }
   }
 
+  // ¿Qué? Marca todas como leídas (POST /marcar-todas-leidas). Devuelve false si el servidor la rechazó.
+  async function marcarTodasLeidas(): Promise<boolean> {
+    const antes = items;
+    setItems((actuales) => actuales.map((n) => ({ ...n, leida: true })));
+    try {
+      await api.post("/api/v1/notificaciones/marcar-todas-leidas", {});
+      avisarCambioDeNotificaciones();
+      return true;
+    } catch {
+      setItems(antes);
+      return false;
+    }
+  }
+
+  // ¿Qué? Quita de la lista las ya leídas (DELETE /limpiar-leidas). Devuelve false si el servidor la rechazó.
+  // ¿Impacto? Solo las quita del feed de esta persona; no cambia el número de la campana, que cuenta las no leídas.
+  async function limpiarLeidas(): Promise<boolean> {
+    const antes = items;
+    setItems((actuales) => actuales.filter((n) => !n.leida));
+    try {
+      await api.delete("/api/v1/notificaciones/limpiar-leidas");
+      return true;
+    } catch {
+      setItems(antes);
+      return false;
+    }
+  }
+
   return {
     items,
     estado,
@@ -83,5 +111,7 @@ export function useNotificaciones() {
     reintentar,
     recargar,
     marcarLeida,
+    marcarTodasLeidas,
+    limpiarLeidas,
   };
 }

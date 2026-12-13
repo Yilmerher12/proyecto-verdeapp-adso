@@ -207,6 +207,11 @@
     "vaciaTitulo": "Todavía no tienes notificaciones.",
     "vaciaMensaje": "Aquí aparecerán los avisos que lleguen a tu cuenta.",
     "errorAlMarcar": "No se pudo marcar como leída. Intenta de nuevo.",
-    "pistaAbrir": "Presiona para abrir"
+    "pistaAbrir": "Presiona para abrir",
+    "marcarTodas": "Marcar leídas",
+    "limpiarLeidas": "Limpiar leídas",
+    "limpiarTitulo": "¿Limpiar las notificaciones leídas?",
+    "limpiarMensaje": "Se quitan de tu lista y no se pueden recuperar.",
+    "limpiarConfirmar": "Sí, limpiar"
   }
 }

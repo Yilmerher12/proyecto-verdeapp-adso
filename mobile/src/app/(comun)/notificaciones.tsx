@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
@@ -18,17 +18,17 @@ import { tiempoRelativo } from "@/notificaciones/tiempo";
 //           común a los cuatro roles. Tocar una la marca como leída.
 // ¿Impacto? El backend no pagina esta lista (devuelve las últimas 30). Si no se puede marcar como leída, se avisa y la
 //           fila vuelve a «Nueva». Si el aviso tiene una pantalla propia (ver notificaciones/ruta.ts), tocarlo lleva
-//           ahí sin esperar a la respuesta del servidor. «Marcar todas leídas» llega en el siguiente paso del issue.
+//           ahí sin esperar a la respuesta del servidor. «Marcar todas leídas» y «Limpiar leídas» van arriba de la lista.
 export default function Notificaciones() {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const { perfil } = useSesion();
   const lista = useNotificaciones();
-  const [falloAlMarcar, setFalloAlMarcar] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
 
   async function tocar(n: Notificacion) {
-    setFalloAlMarcar(false);
+    setAviso(null);
     const ruta = perfil ? rutaDeNotificacion(n.tipo, perfil.role_id) : null;
     // ¿Qué? Con destino se navega de una vez y el marcado queda en segundo plano; sin destino se espera para poder
     //       avisar si falló, porque la persona se queda en esta pantalla.
@@ -37,8 +37,32 @@ export default function Notificaciones() {
       router.push(ruta);
       return;
     }
-    if (!(await marcado)) setFalloAlMarcar(true);
+    if (!(await marcado)) setAviso(t("notificaciones.errorAlMarcar"));
   }
+
+  async function marcarTodas() {
+    setAviso(null);
+    if (!(await lista.marcarTodasLeidas())) setAviso(t("common.actionError"));
+  }
+
+  // ¿Qué? Limpiar quita las leídas de la lista y no se puede deshacer: siempre pide confirmación.
+  const confirmarLimpieza = () =>
+    Alert.alert(t("notificaciones.limpiarTitulo"), t("notificaciones.limpiarMensaje"), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("notificaciones.limpiarConfirmar"),
+        style: "destructive",
+        onPress: () => {
+          setAviso(null);
+          void lista.limpiarLeidas().then((ok) => {
+            if (!ok) setAviso(t("common.actionError"));
+          });
+        },
+      },
+    ]);
+
+  const hayNuevas = lista.items.some((n) => !n.leida);
+  const hayLeidas = lista.items.some((n) => n.leida);
 
   if (lista.estado === "cargando") {
     return (
@@ -57,9 +81,23 @@ export default function Notificaciones() {
 
   return (
     <Pantalla>
-      {falloAlMarcar && (
+      {lista.items.length > 0 && (
+        <View style={[styles.acciones, { backgroundColor: theme.background }]}>
+          <BotonDeAccion
+            activo={hayNuevas}
+            alTocar={() => void marcarTodas()}
+            texto={t("notificaciones.marcarTodas")}
+          />
+          <BotonDeAccion
+            activo={hayLeidas}
+            alTocar={confirmarLimpieza}
+            texto={t("notificaciones.limpiarLeidas")}
+          />
+        </View>
+      )}
+      {!!aviso && (
         <Text accessibilityRole="alert" style={[styles.aviso, { color: theme.error }]}>
-          {t("notificaciones.errorAlMarcar")}
+          {aviso}
         </Text>
       )}
       <FlatList
@@ -83,6 +121,36 @@ export default function Notificaciones() {
         style={{ backgroundColor: theme.background }}
       />
     </Pantalla>
+  );
+}
+
+function BotonDeAccion({
+  texto,
+  activo,
+  alTocar,
+}: {
+  texto: string;
+  activo: boolean;
+  alTocar: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !activo }}
+      disabled={!activo}
+      onPress={alTocar}
+      style={[
+        styles.botonAccion,
+        {
+          backgroundColor: theme.inset,
+          borderColor: theme.borderControl,
+          opacity: activo ? 1 : 0.5,
+        },
+      ]}
+    >
+      <Text style={{ color: theme.text, fontWeight: "600" }}>{texto}</Text>
+    </Pressable>
   );
 }
 
@@ -147,6 +215,16 @@ function Fila({
 
 const styles = StyleSheet.create({
   contenido: { padding: 16, gap: 10, flexGrow: 1 },
+  acciones: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingTop: 12 },
+  botonAccion: {
+    flex: 1,
+    minHeight: 44,
+    borderWidth: 1,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 8,
+  },
   aviso: { paddingHorizontal: 16, paddingTop: 12 },
   fila: { borderRadius: 12, padding: 14, gap: 6, minHeight: 64 },
   cabecera: { flexDirection: "row", justifyContent: "space-between", gap: 8 },

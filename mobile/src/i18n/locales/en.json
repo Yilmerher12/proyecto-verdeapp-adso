@@ -207,6 +207,11 @@
     "vaciaTitulo": "You have no notifications yet.",
     "vaciaMensaje": "The notices that reach your account will show up here.",
     "errorAlMarcar": "Could not mark it as read. Try again.",
-    "pistaAbrir": "Press to open"
+    "pistaAbrir": "Press to open",
+    "marcarTodas": "Mark all read",
+    "limpiarLeidas": "Clear read",
+    "limpiarTitulo": "Clear read notifications?",
+    "limpiarMensaje": "They are removed from your list and cannot be recovered.",
+    "limpiarConfirmar": "Yes, clear"
   }
 }

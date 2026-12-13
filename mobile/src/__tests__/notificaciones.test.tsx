@@ -2,6 +2,7 @@ import "@testing-library/react-native/matchers";
 
 import { act, renderHook, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
+import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
@@ -34,10 +35,18 @@ function notificacion(cambios: Partial<Notificacion> = {}): Notificacion {
   };
 }
 
-async function abrir(lista: Notificacion[] | "error", respuestaLeer = 200, rol = 2) {
+async function abrir(
+  lista: Notificacion[] | "error",
+  respuestaLeer = 200,
+  rol = 2,
+  respuestaMasiva = 200,
+) {
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
   simular((config) => {
     if (esRuta(config, "/leer")) return { status: respuestaLeer, data: { ok: true } };
+    if (esRuta(config, "marcar-todas-leidas") || esRuta(config, "limpiar-leidas")) {
+      return { status: respuestaMasiva, data: { ok: true } };
+    }
     if (esRuta(config, "mis-notificaciones")) {
       return lista === "error" ? { status: 500 } : { status: 200, data: lista };
     }
@@ -121,6 +130,91 @@ describe("pantalla Notificaciones", () => {
       await screen.findByText("No se pudo marcar como leída. Intenta de nuevo."),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Nueva\. El SHUT está lleno/)).toBeOnTheScreen();
+  });
+});
+
+describe("acciones sobre toda la lista", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("es");
+    reiniciarLlamadas();
+    registrarAlExpirarSesion(null);
+    await borrarTokens();
+    jest.restoreAllMocks();
+  });
+
+  const dos = [
+    notificacion({ id: "n-1", mensaje: "Primera." }),
+    notificacion({ id: "n-2", mensaje: "Segunda.", leida: true }),
+  ];
+
+  it("«Marcar leídas» deja todas leídas y se apaga cuando ya no hay nuevas", async () => {
+    await abrir(dos);
+    const usuario = userEvent.setup();
+    await screen.findByText("Primera.");
+
+    await usuario.press(screen.getByRole("button", { name: "Marcar leídas" }));
+
+    await waitFor(() => expect(screen.getByLabelText(/^Leída\. Primera/)).toBeOnTheScreen());
+    expect(llamadas.some((c) => c.method === "post" && esRuta(c, "marcar-todas-leidas"))).toBe(
+      true,
+    );
+    expect(screen.getByRole("button", { name: "Marcar leídas" })).toBeDisabled();
+  });
+
+  it("«Limpiar leídas» pide confirmación y, al confirmar, quita solo las leídas", async () => {
+    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+    await abrir(dos);
+    const usuario = userEvent.setup();
+    await screen.findByText("Primera.");
+
+    await usuario.press(screen.getByRole("button", { name: "Limpiar leídas" }));
+
+    expect(alerta).toHaveBeenCalledWith(
+      "¿Limpiar las notificaciones leídas?",
+      "Se quitan de tu lista y no se pueden recuperar.",
+      expect.any(Array),
+    );
+    expect(llamadas.some((c) => c.method === "delete")).toBe(false);
+
+    await act(async () => {
+      alerta.mock.calls[0][2]?.find((b) => b.text === "Sí, limpiar")?.onPress?.();
+    });
+
+    await waitFor(() => expect(screen.queryByText("Segunda.")).toBeNull());
+    expect(screen.getByText("Primera.")).toBeOnTheScreen();
+  });
+
+  it("si cancela la confirmación no se borra nada", async () => {
+    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+    await abrir(dos);
+    await screen.findByText("Primera.");
+
+    await userEvent.setup().press(screen.getByRole("button", { name: "Limpiar leídas" }));
+    await act(async () => {
+      alerta.mock.calls[0][2]?.find((b) => b.text === "Cancelar")?.onPress?.();
+    });
+
+    expect(screen.getByText("Segunda.")).toBeOnTheScreen();
+    expect(llamadas.some((c) => c.method === "delete")).toBe(false);
+  });
+
+  it("si el servidor rechaza «Marcar leídas» las deja como estaban y avisa", async () => {
+    await abrir(dos, 200, 2, 500);
+    await screen.findByText("Primera.");
+
+    await userEvent.setup().press(screen.getByRole("button", { name: "Marcar leídas" }));
+
+    expect(
+      await screen.findByText("No se pudo completar la acción. Inténtalo de nuevo."),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Nueva\. Primera/)).toBeOnTheScreen();
+  });
+
+  it("sin leídas, «Limpiar leídas» está apagado", async () => {
+    await abrir([notificacion()]);
+    await screen.findByText("El SHUT está lleno.");
+
+    expect(screen.getByRole("button", { name: "Limpiar leídas" })).toBeDisabled();
   });
 });
 
