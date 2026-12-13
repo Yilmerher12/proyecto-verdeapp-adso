@@ -22,6 +22,8 @@ async function abrirApp(cantidad: number | "sin-conexion", foto: string | null =
         ? "sin-conexion"
         : { status: 200, data: { count: cantidad } };
     }
+    // La pantalla de Notificaciones pide su lista: se responde una lista vacía, no el perfil.
+    if (esRuta(config, "mis-notificaciones")) return { status: 200, data: [] };
     return { status: 200, data: perfilDePrueba({ role_id: 2, foto_perfil_url: foto }) };
   });
   await renderRouter("./src/app", { initialUrl: "/" });

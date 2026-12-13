@@ -1,6 +1,6 @@
 # Prototipo — Navegación base y errores comunes de la app móvil
 
-**Issue:** #763 · **Fecha:** 2026-12-04 · **Estado:** decidido con el equipo. La base de la sección 8 se construyó en el issue #786 (navegación por rol, encabezado, «Cuenta», estados comunes, lista con scroll infinito y subida de archivos); el perfil (ver, editar y cambiar la foto) y «Cambiar contraseña» se construyeron en el issue #804; queda pendiente la pantalla real de notificaciones.
+**Issue:** #763 · **Fecha:** 2026-12-04 · **Estado:** decidido con el equipo. La base de la sección 8 se construyó en el issue #786 (navegación por rol, encabezado, «Cuenta», estados comunes, lista con scroll infinito y subida de archivos); el perfil (ver, editar y cambiar la foto) y «Cambiar contraseña» se construyeron en el issue #804; las notificaciones de la campana (lista, marcar como leída, ir a la pantalla de cada tipo, marcar todas y limpiar leídas) se construyeron en el issue #805. El backend devuelve solo las últimas 30, sin paginar.
 
 Este documento define la estructura que comparten los cuatro roles de la app móvil (Administrador del Sistema, Administrador de Conjunto, Reciclador y Residente): cómo se navega, dónde vive la cuenta de la persona, qué se ve cuando algo falla y cómo se organizan las carpetas. Los prototipos de las pantallas de cada rol (#764 a #767) se apoyan en lo que aquí se decide. De este documento salen los issues de implementación de la sección 8.
 
