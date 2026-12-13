@@ -249,6 +249,100 @@ describe("formulario «Escribir»", () => {
   });
 });
 
+describe("asistente «Prueba esto primero»", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("es");
+    reiniciarLlamadas();
+    registrarAlExpirarSesion(null);
+    await borrarTokens();
+  });
+
+  it("un motivo con pasos los muestra y pregunta si resolvió la duda", async () => {
+    await abrir("/soporte", 2);
+
+    await userEvent.setup().press(
+      await screen.findByRole("radio", {
+        name: "Algo no carga o la aplicación muestra un error",
+      }),
+    );
+
+    expect(screen.getByText("Prueba esto primero")).toBeOnTheScreen();
+    expect(
+      screen.getByText("1. Desliza hacia abajo en la pantalla para recargarla."),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("2. Revisa tu conexión a internet.")).toBeOnTheScreen();
+    expect(screen.getByText("¿Esto resolvió tu duda?")).toBeOnTheScreen();
+  });
+
+  it("«Sí, ya la resolví» borra el motivo, agradece y no envía nada", async () => {
+    await abrir("/soporte", 2);
+    const usuario = userEvent.setup();
+
+    await usuario.press(
+      await screen.findByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
+    );
+    await usuario.press(screen.getByRole("button", { name: "Sí, ya la resolví" }));
+
+    expect(
+      screen.getByText("Nos alegra que lo pudieras resolver. Si algo más falla, aquí estamos."),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText("Prueba esto primero")).toBeNull();
+    expect(screen.getByRole("button", { name: "Enviar consulta" })).toBeDisabled();
+    expect(envios()).toHaveLength(0);
+  });
+
+  it("«No, quiero enviar mi consulta» deja el motivo y permite enviar", async () => {
+    await abrir("/soporte", 2);
+    const usuario = userEvent.setup();
+
+    await usuario.press(
+      await screen.findByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
+    );
+    await usuario.press(screen.getByRole("button", { name: "No, quiero enviar mi consulta" }));
+
+    expect(
+      screen.getByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
+    ).toBeChecked();
+    expect(screen.getByRole("button", { name: "Enviar consulta" })).toBeEnabled();
+  });
+
+  it("un motivo sin pasos avisa que lo revisa una persona", async () => {
+    await abrir("/soporte", 2);
+
+    await userEvent
+      .setup()
+      .press(
+        await screen.findByRole("radio", { name: "Tengo una sugerencia para mejorar VerdeApp" }),
+      );
+
+    expect(screen.getByText("Esta consulta la revisa una persona")).toBeOnTheScreen();
+    expect(screen.queryByText("¿Esto resolvió tu duda?")).toBeNull();
+  });
+
+  it("«Otros» no muestra ayuda", async () => {
+    await abrir("/soporte", 2);
+
+    await userEvent.setup().press(await screen.findByRole("radio", { name: "Otros" }));
+
+    expect(screen.queryByText("Prueba esto primero")).toBeNull();
+    expect(screen.queryByText("Esta consulta la revisa una persona")).toBeNull();
+  });
+
+  it("el Reciclador tiene pasos propios para las fotos de la auditoría", async () => {
+    await abrir("/soporte", 3);
+
+    await userEvent.setup().press(
+      await screen.findByRole("radio", {
+        name: "No puedo enviar una auditoría o mis fotos no se suben",
+      }),
+    );
+
+    expect(
+      screen.getByText("1. Las fotos deben ser JPG, PNG o WEBP y pesar máximo 5 MB."),
+    ).toBeOnTheScreen();
+  });
+});
+
 describe("formatearFecha", () => {
   it("usa día/mes/año en español y mes/día/año en inglés", () => {
     expect(formatearFecha("2026-12-13T15:00:00Z", "es")).toBe("13/12/2026");

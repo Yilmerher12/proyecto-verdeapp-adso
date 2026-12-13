@@ -1,12 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type ScrollViewInstance,
+} from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
 import { useSesion } from "@/auth/SesionProvider";
+import { AyudaMotivo } from "@/components/AyudaMotivo";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { useTheme } from "@/hooks/use-theme";
@@ -41,6 +49,9 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [exito, setExito] = useState(false);
+  // ¿Qué? La persona dijo «Sí, ya la resolví» en la ayuda: se agradece y no se envía nada.
+  const [resuelto, setResuelto] = useState(false);
+  const scroll = useRef<ScrollViewInstance>(null);
 
   const esOtros = motivo === MOTIVO_OTROS;
   const prefijoOtros = `${t("soporte.motivos.otros")}: `;
@@ -60,6 +71,7 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
   function elegirMotivo(clave: string) {
     setMotivo(clave);
     setExito(false);
+    setResuelto(false);
     setError(null);
   }
 
@@ -87,6 +99,7 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
 
   return (
     <ScrollView
+      ref={scroll}
       contentContainerStyle={styles.contenido}
       keyboardShouldPersistTaps="handled"
       style={{ backgroundColor: theme.background }}
@@ -165,6 +178,23 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
           );
         })}
       </View>
+
+      <AyudaMotivo
+        alNoResolver={() => scroll.current?.scrollToEnd({ animated: true })}
+        alResolver={() => {
+          setMotivo("");
+          setResuelto(true);
+        }}
+        motivo={motivo}
+      />
+      {resuelto && !motivo && (
+        <Text
+          accessibilityRole="alert"
+          style={[styles.aviso, { color: theme.link, borderColor: theme.link }]}
+        >
+          {t("soporte.ayuda.gracias")}
+        </Text>
+      )}
 
       <CampoDeTexto
         alCambiar={setTexto}
