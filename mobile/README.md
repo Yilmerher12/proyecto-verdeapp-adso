@@ -4,7 +4,7 @@ Aplicación para celulares de VerdeApp, hecha con React Native y Expo (SDK 58). 
 
 ## Estado
 
-Proyecto de Expo creado, con una sola pantalla provisional que ya usa el tema de colores (claro y oscuro, en `src/constants/theme.ts` y `src/hooks/use-theme.ts`) con idiomas (español e inglés según el teléfono, en `src/i18n/`) y con Jest configurado. Faltan el resto del esqueleto de la app (almacenamiento seguro del token y login) y las pantallas reales. Ya existe el componente `src/components/SelectorConjunto.tsx` (fila que abre una hoja desde abajo para elegir entre «mis conjuntos», con buscador desde 6; issue #775); ninguna pantalla lo usa todavía. El CI ya revisa esta carpeta (job `Mobile (tsc + eslint + prettier)` en `.github/workflows/ci.yml`) y Dependabot propone sus actualizaciones. La decisión de cómo crearlo está en `docs/gestion-proyecto/investigacion-expo-con-pnpm.md`.
+Proyecto de Expo con la **base de la app construida** (issue #786): la navegación por rol, el encabezado con campana y foto, la pantalla «Cuenta», los estados comunes, la lista con scroll infinito y la subida de archivos (secciones de abajo). Las pantallas de cada barra son todavía de relleno («Esta pantalla está en construcción»); se construyen con los issues de cada rol (Residente, Reciclador, Administrador de Conjunto y Administrador del Sistema), a partir de los prototipos en `docs/gestion-proyecto/prototipo-*-movil.md`. Ya existen también el tema claro y oscuro (`src/constants/theme.ts` y `src/hooks/use-theme.ts`), los idiomas (español e inglés, en `src/i18n/`), Jest, y el componente `src/components/SelectorConjunto.tsx` (fila que abre una hoja desde abajo para elegir entre «mis conjuntos», con buscador desde 6; issue #775), que ninguna pantalla usa todavía. El CI revisa esta carpeta (job `Mobile (tsc + eslint + prettier)` en `.github/workflows/ci.yml`) y Dependabot propone sus actualizaciones. La decisión de cómo crearlo está en `docs/gestion-proyecto/investigacion-expo-con-pnpm.md`.
 
 ## Alcance inicial
 
@@ -39,7 +39,7 @@ La app usa español (por defecto) e inglés, según el idioma del teléfono (`ex
 
 ## Sesión y conexión con el backend
 
-- **Login:** `src/app/login.tsx`. Sirve para los 4 roles. Después de entrar, la app pide `GET /users/me` y muestra la pantalla inicial; si el rol aún no tiene pantallas (Administrador de Conjunto y del Sistema), ve un aviso.
+- **Login:** `src/app/login.tsx`. Sirve para los 4 roles. Después de entrar, la app pide `GET /users/me` y lleva a la persona a la carpeta de su rol (ver «Navegación por rol»).
 - **Tokens:** `src/auth/tokens.ts` los guarda en `expo-secure-store`. La sesión **solo funciona en Android e iPhone**: en la web ese almacén no existe y se muestra siempre el login.
 - **Cliente de peticiones:** `src/api/cliente.ts`. Manda `X-Client: mobile` siempre y `Authorization: Bearer <token de acceso>` cuando hay sesión. Si el backend responde 401, renueva la sesión una sola vez (aunque fallen varias peticiones juntas) y repite la petición; si no puede renovar, borra los tokens y vuelve al login.
 - **Estado de la sesión:** `src/auth/SesionProvider.tsx`, usado con `useSesion()`. La navegación (`src/app/_layout.tsx`) cambia sola entre login y pantalla inicial con `Stack.Protected`.
@@ -54,6 +54,27 @@ Los tipos de **lo que responde el backend** no se escriben a mano: se generan de
 - Si el backend cambia o quita un campo, `pnpm typecheck` falla en el código que lo usa, en vez de romper una pantalla en silencio.
 - **Cuando cambie un endpoint o un schema del backend:** en `be/` correr `uv run python -m app.generar_openapi`, luego `pnpm generate:api` aquí (y en `fe/`) y subir los archivos que cambien. El CI regenera los tipos y deja el PR en rojo si el archivo subido no coincide.
 - Los campos que el backend declara con valor por defecto aparecen como opcionales (`campo?: ...`) aunque la respuesta siempre los trae: se leen con `?.` o `?? valor`.
+
+## Navegación por rol
+
+- Cada rol tiene su carpeta de rutas en `src/app/`: `residente/` (rol 2), `reciclador/` (3), `admin-conjunto/` (4) y `admin-sistema/` (1), cada una con su `_layout.tsx` (la barra de pestañas de abajo) y una pantalla por botón. Las carpetas **no llevan paréntesis**: así cada rol tiene direcciones propias (`/residente/avisos`) y no chocan entre sí. `src/app/index.tsx` lleva a cada persona a la carpeta de su rol.
+- `src/app/(comun)/` tiene las pantallas de los cuatro roles (`cuenta`, `perfil`, `cambiar-contrasena`, `notificaciones`); se abren por encima de la barra, con flecha de volver.
+- `src/navegacion/barras.ts` es la **única tabla** que dice qué carpeta le toca a cada `role_id` y qué botones lleva cada barra. Para agregar un botón: crear su archivo en la carpeta del rol y anotarlo ahí, con su texto en `es.json` y `en.json`.
+- La guarda está en `src/app/_layout.tsx` (`Stack.Protected` por `role_id`): una persona no puede abrir las rutas de otro rol. El encabezado de la barra lleva la campana (con el número de sin leer) y la foto, que abre «Cuenta» (`src/components/EncabezadoAcciones.tsx`).
+- «Cuenta» guarda el idioma y el tema elegidos en el teléfono (`src/preferencias/preferencias.ts`, en `expo-secure-store`). Sin elección, la app sigue al teléfono.
+
+## Estados comunes y listas
+
+- **Toda pantalla envuelve su contenido en `<Pantalla>`** (`src/components/Pantalla.tsx`): pone la franja roja «Sin conexión con el servidor» justo debajo del encabezado. La franja se prende cuando una petición no recibe respuesta y se quita cuando una recibe cualquiera (`src/api/conexion.ts`, enganchado en `cliente.ts`); no usa ninguna librería de red.
+- `src/components/EstadosComunes.tsx` trae `EstadoVacio` (lo que irá ahí, con el texto de cada pantalla), `EstadoErrorServidor` (5xx, con «Reintentar»), `EstadoSinPermiso` (403), `EstadoDeError` (elige entre ellos según el error, con `tipoDeError`) y `EsqueletoLista` (cargando).
+- **Listas largas:** `<ListaPaginada pedir={(limit, offset) => ...} clave="filtros" ... />` (`src/components/ListaPaginada.tsx`, lógica en `src/hooks/use-paginado.ts`). Pide bloques de 20 a un endpoint que responda `{ items, total }`, pide el siguiente al llegar al final, conserva lo visto si falla («No se pudo cargar más. Reintentar»), se recarga al deslizar hacia abajo y se reinicia cuando cambia `clave` (filtros o búsqueda). Con `directorio` muestra el contador arriba y «Volver arriba». El `encabezado` (buscador, filtros) queda fijo arriba.
+
+## Subir archivos
+
+- `subirMultipart(ruta, { campos, archivos, alProgreso })` (`src/api/subida.ts`) envía un formulario con fotos en `multipart/form-data`, con el progreso de 0 a 100 y 60 segundos de plazo. Cada pantalla elige la foto (cámara o galería, con `expo-image-picker`) y la pasa como `{ uri, name, type, size }`.
+- Antes de enviar revisa las reglas de la web: **JPG, PNG o WEBP, máximo 5 MB cada una** (`problemaDeImagen`). Una imagen que no cumple lanza `ErrorDeImagen` sin gastar datos.
+- `mensajeDeSubida(error, t)` da el texto para cada fallo (muy pesada, tardando demasiado, sin conexión, mensaje del backend).
+- `useSubida()` (`src/hooks/use-subida.ts`) lleva el estado (`subiendo`, `progreso`, `error`, `listo`); `reintentar()` repite el mismo envío sin volver a elegir las fotos. Si falla, la pantalla **no debe borrar lo escrito**.
 
 ## Archivos subidos (fotos)
 
