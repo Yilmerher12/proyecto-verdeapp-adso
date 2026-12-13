@@ -503,5 +503,16 @@
     },
     "callAria": "Call {{nombre}}",
     "vacioRecicladoresTitulo": "No recyclers"
+  },
+  "inicioReciclador": {
+    "misConjuntos": "My authorized buildings",
+    "selectorLabel": "Choose the building you are working at",
+    "necesitaAuditoria": "Needs an audit",
+    "sinConjuntosTitulo": "No authorized buildings",
+    "sinConjuntos": "You don't have any authorized building yet. Once an administrator invites you and you accept, it will appear here.",
+    "presente": "You are at the building",
+    "ausente": "You have not arrived",
+    "shutLleno": "Waste room full",
+    "shutLibre": "Waste room free"
   }
 }

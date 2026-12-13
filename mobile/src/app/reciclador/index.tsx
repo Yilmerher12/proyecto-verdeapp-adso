@@ -1,1 +1,84 @@
-export { default } from "@/components/PantallaEnConstruccion";
+import { useState } from "react";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+
+import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import { Pantalla } from "@/components/Pantalla";
+import { TarjetaConjuntoReciclador } from "@/components/TarjetaConjuntoReciclador";
+import { useInicioReciclador } from "@/hooks/use-inicio-reciclador";
+import { useTheme } from "@/hooks/use-theme";
+import { conjuntoActivo } from "@/reciclador/reglas";
+
+// ¿Qué? Inicio del Reciclador: el conjunto que está atendiendo con su estado. Las invitaciones, la auditoría pendiente y los 4
+//       botones de aviso se suman en los siguientes pasos del issue #793.
+// ¿Para qué? Es `RecicladorDashboard` de la web adaptado al celular (prototipo-pantallas-reciclador-movil.md, sección 3). Un
+//           conjunto a la vez: lo que elige en el selector decide el estado, los botones y la auditoría de todo el Inicio.
+// ¿Impacto? Es un ScrollView para que con letra grande o en un teléfono pequeño nada quede fuera de alcance. Deslizar hacia abajo
+//           vuelve a pedir todo. Si una de las cuatro cargas falla pero hay datos, se ve lo que llegó y un aviso con «Reintentar».
+export default function InicioReciclador() {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const datos = useInicioReciclador();
+  const [elegido, setElegido] = useState<string | null>(null);
+  const [refrescando, setRefrescando] = useState(false);
+
+  async function refrescar() {
+    setRefrescando(true);
+    await datos.recargar();
+    setRefrescando(false);
+  }
+
+  const activo = conjuntoActivo(datos.conjuntos, datos.estados, elegido);
+  const hayDatos = datos.conjuntos.length > 0 || datos.invitaciones.length > 0;
+
+  function contenido() {
+    if (datos.cargando) return <EsqueletoLista filas={3} />;
+    if (datos.error && !hayDatos) {
+      return <EstadoDeError error={datos.error} alReintentar={() => void datos.recargar()} />;
+    }
+    return (
+      <>
+        {datos.error ? (
+          <View style={[styles.aviso, { backgroundColor: theme.errorSoft }]}>
+            <Text style={{ color: theme.error }}>{t("estados.noSePudoCargar")}</Text>
+          </View>
+        ) : null}
+        {activo ? (
+          <TarjetaConjuntoReciclador
+            conjuntos={datos.conjuntos}
+            activo={activo}
+            estado={datos.estados.find(
+              (e) => e.id_conjunto_residencial === activo.id_conjunto_residencial,
+            )}
+            ultimas={datos.ultimas}
+            alElegir={setElegido}
+          />
+        ) : (
+          <EstadoVacio
+            titulo={t("inicioReciclador.sinConjuntosTitulo")}
+            mensaje={t("inicioReciclador.sinConjuntos")}
+          />
+        )}
+      </>
+    );
+  }
+
+  return (
+    <Pantalla>
+      <ScrollView
+        contentContainerStyle={styles.contenido}
+        refreshControl={
+          <RefreshControl refreshing={refrescando} onRefresh={() => void refrescar()} />
+        }
+        style={{ backgroundColor: theme.background }}
+      >
+        {contenido()}
+      </ScrollView>
+    </Pantalla>
+  );
+}
+
+const styles = StyleSheet.create({
+  contenido: { padding: 16, gap: 14 },
+  aviso: { borderRadius: 8, padding: 12 },
+});

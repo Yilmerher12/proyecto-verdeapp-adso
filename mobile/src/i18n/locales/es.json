@@ -503,5 +503,16 @@
     },
     "callAria": "Llamar a {{nombre}}",
     "vacioRecicladoresTitulo": "Sin recicladores"
+  },
+  "inicioReciclador": {
+    "misConjuntos": "Mis conjuntos autorizados",
+    "selectorLabel": "Elige el conjunto que estás atendiendo",
+    "necesitaAuditoria": "Necesita auditoría",
+    "sinConjuntosTitulo": "Sin conjuntos autorizados",
+    "sinConjuntos": "Todavía no tienes ningún conjunto autorizado. Cuando un administrador te invite y aceptes, aparecerá aquí.",
+    "presente": "Estás en el conjunto",
+    "ausente": "No has llegado",
+    "shutLleno": "SHUT lleno",
+    "shutLibre": "SHUT libre"
   }
 }
