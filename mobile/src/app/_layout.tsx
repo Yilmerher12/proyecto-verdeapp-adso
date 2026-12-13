@@ -66,6 +66,7 @@ function Navegacion() {
         />
         <Stack.Screen name="(comun)/soporte" options={{ title: t("navegacion.soporte") }} />
         <Stack.Screen name="(comun)/comunicado" options={{ title: t("navegacion.comunicado") }} />
+        <Stack.Screen name="(comun)/auditoria" options={{ title: t("navegacion.auditoria") }} />
         <Stack.Screen
           name="(comun)/punto-acopio"
           options={{ title: t("navegacion.puntoAcopio") }}

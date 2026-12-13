@@ -127,7 +127,7 @@ Una tarjeta por conjunto: «Pendiente esta semana» con «Auditar ahora», o «Y
 8. **Validaciones:** conjunto, nivel, tema y al menos una foto son obligatorios; mientras falte algo el botón dice «Completa el formulario».
 9. **Si el envío falla** (sin conexión, servidor, tiempo agotado) el formulario **conserva lo escrito y las fotos** y deja reintentar, sin volver a llenarlo todo.
 
-Datos: `POST /api/v1/auditorias-conjunto` en `multipart/form-data` (campos `id_conjunto_residencial`, `nivel_desempeno`, `tema_educativo`, `descripcion` y `evidencias`). **La subida de archivos con progreso no existe en la app** y se construye en el issue de esta pantalla.
+Datos: `POST /api/v1/auditorias-conjunto` en `multipart/form-data` (campos `id_conjunto_residencial`, `nivel_desempeno`, `tema_educativo`, `descripcion` y `evidencias`). La subida de archivos con progreso ya existe en la base de la app (#786): `subirMultipart` y `useSubida`. Las fotos viven en la pantalla hasta enviar; el envío es una sola petición.
 
 ### 4.3 Mis auditorías (historial)
 

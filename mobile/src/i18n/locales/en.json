@@ -118,7 +118,9 @@
     "cambiarContrasena": "Change password",
     "soporte": "Technical support",
     "comunicado": "Announcement",
-    "puntoAcopio": "Collection point"
+    "puntoAcopio": "Collection point",
+    "auditar": "Audit building",
+    "auditoria": "Audit"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -553,5 +555,50 @@
     "auditoriaPendienteTitulo": "Weekly audit pending",
     "auditoriaPendienteSubtitulo": "Rate how the material is being sorted at {{conjunto}} this week.",
     "auditarAhora": "Audit now"
+  },
+  "auditorias": {
+    "pendienteTitulo": "Pending this week",
+    "pendiente": "Pending",
+    "alDiaEtiqueta": "Up to date",
+    "alDia": "You already sent this week's ({{fecha}})",
+    "auditarAria": "Audit {{conjunto}} now",
+    "vacioTitulo": "No audits",
+    "vacio": "You haven't sent any audits yet.",
+    "misAuditorias": "My audits",
+    "detalle": {
+      "descripcionTitulo": "Description",
+      "sinDescripcion": "You didn't write a description.",
+      "fotosTitulo": "Evidence photos",
+      "sinFotos": "This audit has no photos available.",
+      "fotoAria": "Evidence photo {{n}}. Tap to open it",
+      "noDisponibleTitulo": "This audit isn't available",
+      "noDisponibleMensaje": "It may no longer exist or it may not be yours."
+    },
+    "form": {
+      "conjuntoLabel": "Building",
+      "nivelLabel": "Performance level",
+      "nivelElegido": "You chose: {{nivel}}",
+      "temaLabel": "Related topic",
+      "temaPlaceholder": "Select a topic...",
+      "descripcionLabel": "Description (optional)",
+      "descripcionPlaceholder": "Tell us what you found...",
+      "submit": "Submit audit",
+      "submitIncomplete": "Complete the form",
+      "temaElegir": "Choose a topic",
+      "temaBuscar": "Search topic",
+      "temaSinResultados": "No topic matches your search.",
+      "fotosLabel": "Evidence photos (1 to 3)",
+      "agregarFoto": "Add photo",
+      "quitarFoto": "Remove photo {{n}}",
+      "fotoAria": "Evidence photo {{n}}",
+      "fotosHint": "JPG, PNG, or WEBP — 5 MB max each.",
+      "agregarOtra": "Add another photo",
+      "maximoAlcanzado": "You've already attached the maximum of 3 photos.",
+      "confirmTitulo": "Send this audit?",
+      "confirmDescripcion": "You're about to rate {{tema}} as {{nivel}} in {{conjunto}}.",
+      "irreversible": "Once sent, you won't be able to edit it.",
+      "subiendoFotos": "Uploading the photos…"
+    },
+    "enviada": "Audit submitted."
   }
 }

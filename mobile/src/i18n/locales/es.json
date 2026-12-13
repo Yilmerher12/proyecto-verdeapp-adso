@@ -118,7 +118,9 @@
     "cambiarContrasena": "Cambiar contraseña",
     "soporte": "Soporte técnico",
     "comunicado": "Comunicado",
-    "puntoAcopio": "Punto de acopio"
+    "puntoAcopio": "Punto de acopio",
+    "auditar": "Auditar conjunto",
+    "auditoria": "Auditoría"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -553,5 +555,50 @@
     "auditoriaPendienteTitulo": "Auditoría semanal pendiente",
     "auditoriaPendienteSubtitulo": "Califica cómo separan el material en {{conjunto}} esta semana.",
     "auditarAhora": "Auditar ahora"
+  },
+  "auditorias": {
+    "pendienteTitulo": "Pendiente esta semana",
+    "pendiente": "Pendiente",
+    "alDiaEtiqueta": "Al día",
+    "alDia": "Ya enviaste la de esta semana ({{fecha}})",
+    "auditarAria": "Auditar ahora {{conjunto}}",
+    "vacioTitulo": "Sin auditorías",
+    "vacio": "Todavía no has enviado ninguna auditoría.",
+    "misAuditorias": "Mis auditorías",
+    "detalle": {
+      "descripcionTitulo": "Descripción",
+      "sinDescripcion": "No escribiste descripción.",
+      "fotosTitulo": "Fotos de evidencia",
+      "sinFotos": "Esta auditoría no tiene fotos disponibles.",
+      "fotoAria": "Foto de evidencia {{n}}. Toca para abrirla",
+      "noDisponibleTitulo": "Esta auditoría no está disponible",
+      "noDisponibleMensaje": "Puede que ya no exista o que no sea tuya."
+    },
+    "form": {
+      "conjuntoLabel": "Conjunto",
+      "nivelLabel": "Nivel de desempeño",
+      "nivelElegido": "Elegiste: {{nivel}}",
+      "temaLabel": "Tema relacionado",
+      "temaPlaceholder": "Selecciona un tema...",
+      "descripcionLabel": "Descripción (opcional)",
+      "descripcionPlaceholder": "Cuéntanos qué encontraste...",
+      "submit": "Enviar auditoría",
+      "submitIncomplete": "Completa el formulario",
+      "temaElegir": "Elige un tema",
+      "temaBuscar": "Buscar tema",
+      "temaSinResultados": "Ningún tema coincide con tu búsqueda.",
+      "fotosLabel": "Fotos de evidencia (1 a 3)",
+      "agregarFoto": "Agregar foto",
+      "quitarFoto": "Quitar la foto {{n}}",
+      "fotoAria": "Foto {{n}} de evidencia",
+      "fotosHint": "JPG, PNG o WEBP — máximo 5 MB cada una.",
+      "agregarOtra": "Agregar otra foto",
+      "maximoAlcanzado": "Ya adjuntaste el máximo de 3 fotos.",
+      "confirmTitulo": "¿Enviar esta auditoría?",
+      "confirmDescripcion": "Vas a calificar {{tema}} como {{nivel}} en {{conjunto}}.",
+      "irreversible": "Después de enviarla no podrás editarla.",
+      "subiendoFotos": "Subiendo las fotos…"
+    },
+    "enviada": "Auditoría enviada."
   }
 }

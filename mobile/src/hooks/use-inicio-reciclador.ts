@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 
 import { api } from "@/api/cliente";
@@ -58,6 +58,10 @@ export function useInicioReciclador() {
     };
   }, []);
 
+  // ¿Qué? La misma función en cada dibujo de la pantalla.
+  // ¿Para qué? Una pantalla la puede usar como dependencia (`useFocusEffect`): si cambiara cada vez, volvería a ejecutarse sin parar.
+  const recargar = useCallback(() => pedirRef.current(), []);
+
   return {
     invitaciones,
     conjuntos,
@@ -65,6 +69,6 @@ export function useInicioReciclador() {
     ultimas,
     error,
     cargando,
-    recargar: () => pedirRef.current(),
+    recargar,
   };
 }
