@@ -306,5 +306,32 @@
       "vistaPrevia": "Vista previa de la imagen adjunta",
       "esperar": "Espera a que termine de subir la imagen."
     }
+  },
+  "inicioResidente": {
+    "saludo": "Hola, {{nombre}}",
+    "shut": {
+      "titulo": "Reportar SHUT lleno",
+      "descripcion": "Avisa al reciclador y al administrador que el cuarto de basuras está lleno. El reporte es anónimo.",
+      "boton": "Reportar SHUT lleno",
+      "yaReportado": "Ya reportado",
+      "tituloLleno": "El SHUT está lleno",
+      "reportadoHace": "Reportado {{tiempo}}",
+      "advertencia": "No bajes más material reciclable hasta que el reciclador indique que está libre.",
+      "confirmTitulo": "¿Reportar que el SHUT está lleno?",
+      "confirmDescripcion": "Se notificará al reciclador y al administrador de {{conjunto}}.",
+      "confirmDescripcionSinNombre": "Se notificará al reciclador y al administrador de tu conjunto.",
+      "anonimo": "Tu reporte es anónimo.",
+      "confirmar": "Reportar",
+      "errorDeCarga": "No se pudo cargar el estado del SHUT."
+    },
+    "conjunto": {
+      "titulo": "Mi conjunto · últimas {{semanas}} semanas",
+      "buenas": "{{buenas}} de {{total}} Bueno",
+      "ultima": "Última: {{fecha}}",
+      "sinAuditorias": "Aún no hay auditorías en tu conjunto",
+      "ver": "Ver desempeño completo",
+      "pistaAbrir": "Presiona para ver el desempeño completo",
+      "errorDeCarga": "No se pudo cargar el resumen de tu conjunto."
+    }
   }
 }

@@ -306,5 +306,32 @@
       "vistaPrevia": "Preview of the attached image",
       "esperar": "Wait until the image finishes uploading."
     }
+  },
+  "inicioResidente": {
+    "saludo": "Hi, {{nombre}}",
+    "shut": {
+      "titulo": "Report waste room full",
+      "descripcion": "Notify the recycler and the administrator that the waste room is full. The report is anonymous.",
+      "boton": "Report waste room full",
+      "yaReportado": "Already reported",
+      "tituloLleno": "The waste room is full",
+      "reportadoHace": "Reported {{tiempo}}",
+      "advertencia": "Don't bring down more recyclable material until the recycler indicates it's free.",
+      "confirmTitulo": "Report that the waste room is full?",
+      "confirmDescripcion": "The recycler and the administrator of {{conjunto}} will be notified.",
+      "confirmDescripcionSinNombre": "The recycler and the administrator of your complex will be notified.",
+      "anonimo": "Your report is anonymous.",
+      "confirmar": "Report",
+      "errorDeCarga": "Couldn't load the SHUT status."
+    },
+    "conjunto": {
+      "titulo": "My property · last {{semanas}} weeks",
+      "buenas": "{{buenas}} of {{total}} Good",
+      "ultima": "Latest: {{fecha}}",
+      "sinAuditorias": "There are no audits in your property yet",
+      "ver": "See full performance",
+      "pistaAbrir": "Press to see the full performance",
+      "errorDeCarga": "Couldn't load your property summary."
+    }
   }
 }
