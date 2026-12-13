@@ -1,12 +1,11 @@
-import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { urlDeArchivo } from "@/api/archivos";
 import { useSesion } from "@/auth/SesionProvider";
+import { Avatar } from "@/components/Avatar";
 import { Pantalla } from "@/components/Pantalla";
 import { useTheme } from "@/hooks/use-theme";
 import { IDIOMAS, type Idioma } from "@/i18n/idioma";
@@ -39,8 +38,6 @@ export default function Cuenta() {
     void leerPreferencias().then((guardadas) => setTema(guardadas.tema ?? "automatico"));
   }, []);
 
-  const urlFoto = urlDeArchivo(perfil?.foto_perfil_url);
-  const iniciales = `${perfil?.first_name?.[0] ?? ""}${perfil?.last_name?.[0] ?? ""}`.toUpperCase();
   const nombre = `${perfil?.first_name ?? ""} ${perfil?.last_name ?? ""}`.trim();
 
   const confirmarCierre = () =>
@@ -65,16 +62,9 @@ export default function Cuenta() {
           onPress={() => router.push("/perfil")}
           style={[styles.tarjeta, styles.tarjetaPerfil, { backgroundColor: theme.card }]}
         >
-          {urlFoto ? (
-            <Image
-              source={{ uri: urlFoto }}
-              style={[styles.foto, { backgroundColor: theme.inset }]}
-            />
-          ) : (
-            <View style={[styles.foto, styles.iniciales, { backgroundColor: theme.accent }]}>
-              <Text style={[styles.textoIniciales, { color: theme.onAccent }]}>{iniciales}</Text>
-            </View>
-          )}
+          <View style={styles.avatar}>
+            <Avatar perfil={perfil} tamano={88} />
+          </View>
           <Text style={[styles.nombre, { color: theme.text }]}>{nombre}</Text>
           {perfil && (
             <Text style={{ color: theme.textMuted }}>{t(TEXTO_DEL_ROL[perfil.role_id])}</Text>
@@ -181,9 +171,7 @@ const styles = StyleSheet.create({
   contenido: { padding: 16, gap: 12 },
   tarjeta: { borderRadius: 12, paddingHorizontal: 16 },
   tarjetaPerfil: { alignItems: "center", paddingVertical: 24, gap: 4 },
-  foto: { width: 88, height: 88, borderRadius: 44, marginBottom: 8 },
-  iniciales: { alignItems: "center", justifyContent: "center" },
-  textoIniciales: { fontSize: 30, fontWeight: "600" },
+  avatar: { marginBottom: 8 },
   nombre: { fontSize: 20, fontWeight: "600", textAlign: "center" },
   flecha: { position: "absolute", right: 16, top: 16 },
   fila: {

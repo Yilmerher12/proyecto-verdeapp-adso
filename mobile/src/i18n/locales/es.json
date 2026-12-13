@@ -145,5 +145,28 @@
     "muyPesada": "La foto no puede superar 5 MB.",
     "tardando": "La subida está tardando demasiado — revisa tu conexión e intenta de nuevo.",
     "enviando": "Enviando… {{porcentaje}}%"
+  },
+  "profile": {
+    "fields": {
+      "conjunto": "Conjunto",
+      "unit": "Unidad",
+      "unitFormat": "{{torre}} · Apto {{apto}}",
+      "baseLocality": "Localidad base",
+      "association": "Asociación",
+      "fullName": "Nombre completo",
+      "directoryVisibility": "Visibilidad del teléfono",
+      "directoryVisibilityOn": "Visible",
+      "directoryVisibilityOff": "No visible"
+    },
+    "managedConjuntoSingular": "Conjunto que administras",
+    "managedConjuntoPlural": "Conjuntos que administras",
+    "personalInfoSection": {
+      "title": "Información personal"
+    },
+    "roleSection": {
+      "residente": "Mi conjunto",
+      "reciclador": "Mi zona de trabajo"
+    },
+    "notRegistered": "No registrado"
   }
 }
