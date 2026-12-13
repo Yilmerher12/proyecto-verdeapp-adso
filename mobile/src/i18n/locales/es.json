@@ -485,6 +485,23 @@
       "elegir": "Elige una localidad",
       "buscar": "Buscar localidad",
       "sinResultados": "Ninguna localidad coincide con tu búsqueda."
-    }
+    },
+    "call": "Llamar",
+    "noPhone": "No comparte su teléfono",
+    "ownLocality": "Tu localidad: {{localidad}}",
+    "ownLocalityUnknown": "No se pudo detectar tu localidad",
+    "emptyRecyclers": "No hay recicladores registrados en esta localidad.",
+    "tabs": {
+      "recyclers": "Recicladores",
+      "points": "Puntos de acopio"
+    },
+    "infoRecicladores": {
+      "titulo": "¿Qué es este directorio?",
+      "descripcion": "Recicladores de oficio registrados en VerdeApp, organizados por localidad.",
+      "paraQueSirve": "Si tu conjunto todavía no tiene un reciclador asignado, aquí puedes conocer quién opera en tu zona — compártelo con tu administrador para invitarlo, o contáctalo directamente para coordinar una recolección puntual.",
+      "fuenteTexto": "Directorio propio de VerdeApp — no es un dato externo."
+    },
+    "callAria": "Llamar a {{nombre}}",
+    "vacioRecicladoresTitulo": "Sin recicladores"
   }
 }
