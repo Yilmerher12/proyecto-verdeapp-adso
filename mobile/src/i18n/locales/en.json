@@ -50,7 +50,6 @@
   },
   "inicio": {
     "bienvenida": "Hi, {{nombre}}",
-    "sinPantallas": "There are no screens for your role in the mobile app yet.",
     "fotoPerfil": "Your profile picture"
   },
   "appShell": {
@@ -60,5 +59,20 @@
     "elegir": "Choose a building",
     "buscar": "Search building",
     "sinResultados": "No building matches your search."
+  },
+  "navegacion": {
+    "inicio": "Home",
+    "avisos": "Notices",
+    "directorio": "Directory",
+    "aprender": "Learn",
+    "auditorias": "Audits",
+    "puntos": "Points",
+    "comunicados": "Announcements",
+    "agenda": "Agenda",
+    "desempeno": "Performance",
+    "novedades": "News",
+    "solicitudes": "Requests",
+    "contenido": "Content",
+    "enConstruccion": "This screen is under construction."
   }
 }

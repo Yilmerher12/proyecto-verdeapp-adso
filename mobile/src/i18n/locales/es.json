@@ -50,7 +50,6 @@
   },
   "inicio": {
     "bienvenida": "Hola, {{nombre}}",
-    "sinPantallas": "Todavía no hay pantallas para tu rol en la app móvil.",
     "fotoPerfil": "Tu foto de perfil"
   },
   "appShell": {
@@ -60,5 +59,20 @@
     "elegir": "Elige un conjunto",
     "buscar": "Buscar conjunto",
     "sinResultados": "Ningún conjunto coincide con tu búsqueda."
+  },
+  "navegacion": {
+    "inicio": "Inicio",
+    "avisos": "Avisos",
+    "directorio": "Directorio",
+    "aprender": "Aprender",
+    "auditorias": "Auditorías",
+    "puntos": "Puntos",
+    "comunicados": "Comunicados",
+    "agenda": "Agenda",
+    "desempeno": "Desempeño",
+    "novedades": "Novedades",
+    "solicitudes": "Solicitudes",
+    "contenido": "Contenido",
+    "enConstruccion": "Esta pantalla está en construcción."
   }
 }

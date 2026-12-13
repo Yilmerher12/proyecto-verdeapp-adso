@@ -3,16 +3,15 @@ import "@testing-library/react-native/matchers";
 import { render, screen, userEvent, waitFor } from "@testing-library/react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
-import Index from "@/app/index";
 import { SesionProvider } from "@/auth/SesionProvider";
 import { borrarTokens, guardarTokens, leerTokens } from "@/auth/tokens";
+import InicioProvisional from "@/components/InicioProvisional";
 import i18n from "@/i18n";
 import { reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { perfilDePrueba } from "@/test-utils/perfil";
 
-// ¿Qué? Pruebas de la pantalla inicial: el saludo, el rol y el aviso de los roles sin pantallas.
-// ¿Para qué? El login funciona para los 4 roles, pero solo Residente y Reciclador tendrán pantallas al
-//           principio: los otros dos deben ver un aviso claro y no una pantalla vacía.
+// ¿Qué? Pruebas del inicio provisional: el saludo, el rol, la foto y el botón de cerrar sesión.
+// ¿Para qué? Es lo único que comprueba a mano el login y el cierre de sesión mientras no exista «Cuenta».
 // ¿Impacto? Se entra con una sesión ya guardada; el perfil sale del backend simulado.
 const TOKENS = { access_token: "acceso-1", refresh_token: "renovacion-1" };
 
@@ -24,7 +23,7 @@ async function abrirInicio(roleId: number, fotoPerfilUrl: string | null = null) 
   }));
   await render(
     <SesionProvider>
-      <Index />
+      <InicioProvisional />
     </SesionProvider>,
   );
 }
@@ -40,12 +39,11 @@ describe("pantalla inicial", () => {
     await borrarTokens();
   });
 
-  it("saluda por el nombre y muestra el rol, sin aviso para un Residente", async () => {
+  it("saluda por el nombre y muestra el rol", async () => {
     await abrirInicio(2);
 
     expect(await screen.findByText("Hola, Ana")).toBeOnTheScreen();
     expect(screen.getByText("Residente")).toBeOnTheScreen();
-    expect(screen.queryByText("Todavía no hay pantallas para tu rol en la app móvil.")).toBeNull();
   });
 
   it("muestra la foto de perfil con la dirección completa del backend", async () => {
@@ -80,14 +78,5 @@ describe("pantalla inicial", () => {
     await userEvent.setup().press(screen.getByRole("button", { name: "Cerrar sesión" }));
 
     await waitFor(async () => expect(await leerTokens()).toBeNull());
-  });
-
-  it("un rol sin pantallas todavía ve el aviso", async () => {
-    await abrirInicio(1);
-
-    expect(await screen.findByText("Administrador")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Todavía no hay pantallas para tu rol en la app móvil."),
-    ).toBeOnTheScreen();
   });
 });
