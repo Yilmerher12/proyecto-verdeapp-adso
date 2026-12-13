@@ -23,7 +23,9 @@
     "edit": "Editar",
     "phone": "Teléfono",
     "saving": "Guardando...",
-    "saveError": "No se pudo guardar. Intenta de nuevo."
+    "saveError": "No se pudo guardar. Intenta de nuevo.",
+    "hide": "Ocultar",
+    "show": "Mostrar"
   },
   "language": {
     "selector": "Idioma",
@@ -37,6 +39,35 @@
       "submit": "Iniciar Sesión",
       "errorDefault": "Credenciales incorrectas. Verifica tu correo y contraseña.",
       "sessionExpired": "Tu sesión expiró. Vuelve a iniciar sesión."
+    },
+    "changePassword": {
+      "title": "Cambiar contraseña",
+      "subtitle": "Actualiza la contraseña de tu cuenta",
+      "currentPassword": "Contraseña actual",
+      "newPassword": "Nueva contraseña",
+      "confirmPassword": "Confirmar nueva contraseña",
+      "submit": "Cambiar contraseña",
+      "successMessage": "Contraseña actualizada exitosamente",
+      "requirements": {
+        "title": "Requisitos de la contraseña",
+        "minLength": "8 caracteres o más",
+        "uppercase": "Una mayúscula",
+        "lowercase": "Una minúscula",
+        "number": "Un número"
+      },
+      "passwordsMatch": "Las contraseñas coinciden",
+      "validation": {
+        "currentRequired": "La contraseña actual es obligatoria"
+      }
+    },
+    "register": {
+      "validation": {
+        "passwordMin": "Mínimo 8 caracteres",
+        "passwordUppercase": "Debe incluir al menos una mayúscula",
+        "passwordLowercase": "Debe incluir al menos una minúscula",
+        "passwordNumber": "Debe incluir al menos un número",
+        "passwordsMismatch": "Las contraseñas no coinciden"
+      }
     }
   },
   "serverError": {

@@ -23,7 +23,9 @@
     "edit": "Edit",
     "phone": "Phone",
     "saving": "Saving...",
-    "saveError": "Could not save. Please try again."
+    "saveError": "Could not save. Please try again.",
+    "hide": "Hide",
+    "show": "Show"
   },
   "language": {
     "selector": "Language",
@@ -37,6 +39,35 @@
       "submit": "Log In",
       "errorDefault": "Incorrect credentials. Check your email and password.",
       "sessionExpired": "Your session expired. Please log in again."
+    },
+    "changePassword": {
+      "title": "Change password",
+      "subtitle": "Update your account password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "submit": "Change password",
+      "successMessage": "Password updated successfully",
+      "requirements": {
+        "title": "Password requirements",
+        "minLength": "8 characters or more",
+        "uppercase": "One uppercase letter",
+        "lowercase": "One lowercase letter",
+        "number": "One number"
+      },
+      "passwordsMatch": "Passwords match",
+      "validation": {
+        "currentRequired": "Current password is required"
+      }
+    },
+    "register": {
+      "validation": {
+        "passwordMin": "Minimum 8 characters",
+        "passwordUppercase": "Must include at least one uppercase letter",
+        "passwordLowercase": "Must include at least one lowercase letter",
+        "passwordNumber": "Must include at least one number",
+        "passwordsMismatch": "Passwords do not match"
+      }
     }
   },
   "serverError": {
