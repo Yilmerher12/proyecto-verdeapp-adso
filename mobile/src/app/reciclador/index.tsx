@@ -1,5 +1,5 @@
-import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useRef, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -27,6 +27,21 @@ export default function InicioReciclador() {
   const datos = useInicioReciclador();
   const [elegido, setElegido] = useState<string | null>(null);
   const [refrescando, setRefrescando] = useState(false);
+  const primera = useRef(true);
+  const { recargar } = datos;
+
+  // ¿Qué? Vuelve a pedir los datos cuando se regresa a esta pestaña (por ejemplo después de enviar una auditoría).
+  // ¿Para qué? La barra de pestañas deja las pantallas montadas: sin esto, «Auditoría pendiente» seguiría saliendo después de
+  //           auditar. La primera vez no se pide, porque ya se está cargando.
+  useFocusEffect(
+    useCallback(() => {
+      if (primera.current) {
+        primera.current = false;
+        return;
+      }
+      void recargar();
+    }, [recargar]),
+  );
 
   async function refrescar() {
     setRefrescando(true);

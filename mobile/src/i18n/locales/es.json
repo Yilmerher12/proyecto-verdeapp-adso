@@ -593,7 +593,12 @@
       "fotoAria": "Foto {{n}} de evidencia",
       "fotosHint": "JPG, PNG o WEBP — máximo 5 MB cada una.",
       "agregarOtra": "Agregar otra foto",
-      "maximoAlcanzado": "Ya adjuntaste el máximo de 3 fotos."
-    }
+      "maximoAlcanzado": "Ya adjuntaste el máximo de 3 fotos.",
+      "confirmTitulo": "¿Enviar esta auditoría?",
+      "confirmDescripcion": "Vas a calificar {{tema}} como {{nivel}} en {{conjunto}}.",
+      "irreversible": "Después de enviarla no podrás editarla.",
+      "subiendoFotos": "Subiendo las fotos…"
+    },
+    "enviada": "Auditoría enviada."
   }
 }

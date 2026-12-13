@@ -593,7 +593,12 @@
       "fotoAria": "Evidence photo {{n}}",
       "fotosHint": "JPG, PNG, or WEBP — 5 MB max each.",
       "agregarOtra": "Add another photo",
-      "maximoAlcanzado": "You've already attached the maximum of 3 photos."
-    }
+      "maximoAlcanzado": "You've already attached the maximum of 3 photos.",
+      "confirmTitulo": "Send this audit?",
+      "confirmDescripcion": "You're about to rate {{tema}} as {{nivel}} in {{conjunto}}.",
+      "irreversible": "Once sent, you won't be able to edit it.",
+      "subiendoFotos": "Uploading the photos…"
+    },
+    "enviada": "Audit submitted."
   }
 }

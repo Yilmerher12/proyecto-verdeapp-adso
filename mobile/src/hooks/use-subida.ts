@@ -47,5 +47,12 @@ export function useSubida<T>() {
       return ejecutar();
     },
     reintentar: ejecutar,
+    // ¿Qué? Vuelve a «no ha empezado» (borra el error y el progreso). Lo usa una pantalla cuando se cierra una ventana de envío
+    //       que falló, para que al abrirla otra vez no salga el error de antes.
+    reiniciar: () => {
+      setEstado("inactivo");
+      setProgreso(0);
+      setError(null);
+    },
   };
 }

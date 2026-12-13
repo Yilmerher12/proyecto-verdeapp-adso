@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
@@ -32,6 +32,7 @@ export default function Auditorias() {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
+  const { enviada } = useLocalSearchParams<{ enviada?: string }>();
   const pendientes = usePendientesAuditoria();
   const [version, setVersion] = useState(0);
   const primera = useRef(true);
@@ -66,6 +67,14 @@ export default function Auditorias() {
         vacio={{ titulo: t("auditorias.vacioTitulo"), mensaje: t("auditorias.vacio") }}
         cabecera={
           <View style={styles.cabecera}>
+            {enviada ? (
+              <Text
+                accessibilityLiveRegion="polite"
+                style={{ color: theme.accent, fontWeight: "700" }}
+              >
+                {t("auditorias.enviada")}
+              </Text>
+            ) : null}
             <PendientesAuditoria
               conjuntos={pendientes.cargando ? null : pendientes.conjuntos}
               ultimas={pendientes.ultimas}

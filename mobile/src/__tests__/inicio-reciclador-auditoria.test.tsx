@@ -1,12 +1,13 @@
 import "@testing-library/react-native/matchers";
 
-import { screen, userEvent } from "@testing-library/react-native";
+import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
 import i18n from "@/i18n";
-import { esRuta, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
+import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { perfilDePrueba } from "@/test-utils/perfil";
 
 // ¿Qué? Pruebas de la tarjeta «Auditoría semanal pendiente» del Inicio del Reciclador: aparece solo cuando el conjunto elegido
@@ -49,6 +50,9 @@ async function abrir(
       };
     }
     if (esRuta(config, "contenido-educativo")) return { status: 200, data: [] };
+    if (esRuta(config, "auditorias-conjunto/mias")) {
+      return { status: 200, data: { items: [], total: 0 } };
+    }
     return { status: 200, data: perfilDePrueba({ role_id: 3 }) };
   });
   await renderRouter("./src/app", { initialUrl: "/reciclador" });
@@ -124,5 +128,17 @@ describe("Inicio del Reciclador · auditoría pendiente", () => {
     await abrir([]);
 
     expect(await screen.findByRole("button", { name: "Audit now" })).toBeOnTheScreen();
+  });
+
+  it("al volver a la pestaña del Inicio vuelve a pedir los datos (por ejemplo después de auditar)", async () => {
+    await abrir([]);
+    await screen.findByRole("button", { name: "Auditar ahora" });
+    const pedidas = () => llamadas.filter((c) => esRuta(c, "mis-invitaciones")).length;
+    expect(pedidas()).toBe(1);
+
+    await act(async () => router.navigate("/reciclador/auditorias"));
+    await act(async () => router.navigate("/reciclador"));
+
+    await waitFor(() => expect(pedidas()).toBe(2));
   });
 });
