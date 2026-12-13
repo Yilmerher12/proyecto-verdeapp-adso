@@ -186,6 +186,12 @@
       "firstNameRequired": "First name is required.",
       "lastNameRequired": "Last name is required.",
       "phoneInvalid": "The phone number format is invalid."
+    },
+    "photo": {
+      "change": "Change profile photo",
+      "takePhoto": "Take a photo",
+      "chooseFromGallery": "Choose from gallery",
+      "noCameraPermission": "VerdeApp needs camera permission. Allow it in your phone settings."
     }
   }
 }

@@ -186,6 +186,12 @@
       "firstNameRequired": "El nombre es obligatorio.",
       "lastNameRequired": "Los apellidos son obligatorios.",
       "phoneInvalid": "El número telefónico tiene un formato inválido."
+    },
+    "photo": {
+      "change": "Cambiar foto de perfil",
+      "takePhoto": "Tomar foto",
+      "chooseFromGallery": "Elegir de la galería",
+      "noCameraPermission": "VerdeApp necesita permiso para usar la cámara. Actívalo en los ajustes del teléfono."
     }
   }
 }

@@ -32,6 +32,13 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "VerdeApp necesita tus fotos para que elijas la foto de perfil y las evidencias de tus reportes.",
+          "cameraPermission": "VerdeApp necesita la cámara para que tomes tu foto de perfil y las evidencias de tus reportes."
+        }
       ]
     ],
     "experiments": {

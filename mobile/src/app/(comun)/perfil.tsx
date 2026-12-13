@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useSesion } from "@/auth/SesionProvider";
 import { Avatar } from "@/components/Avatar";
+import { CambiarFoto } from "@/components/CambiarFoto";
 import { DatoDeLectura } from "@/components/DatoDeLectura";
 import { FormularioDePerfil } from "@/components/FormularioDePerfil";
 import { Pantalla } from "@/components/Pantalla";
@@ -16,8 +17,8 @@ import { TEXTO_DEL_ROL } from "@/navegacion/barras";
 // ¿Para qué? Es el perfil de la web (ProfilePage) para los 4 roles. En la web los dos bloques van lado a
 //           lado; en el celular van uno debajo del otro.
 // ¿Impacto? «Editar» cambia «Información personal» por el formulario (nombre, apellidos, teléfono y, en el Reciclador,
-//           asociación y visibilidad). El Administrador del Sistema no edita, igual que en la web. La foto llega en
-//           el siguiente paso del issue.
+//           asociación y visibilidad). El Administrador del Sistema no edita esos datos, igual que en la web, pero los 4
+//           roles pueden cambiar su foto (CambiarFoto).
 export default function Perfil() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -61,6 +62,7 @@ export default function Perfil() {
       >
         <View style={styles.cabecera}>
           <Avatar perfil={perfil} tamano={96} />
+          <CambiarFoto />
           <Text accessibilityRole="header" style={[styles.nombre, { color: theme.text }]}>
             {nombre}
           </Text>
