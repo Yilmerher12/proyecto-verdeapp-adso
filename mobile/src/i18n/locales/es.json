@@ -48,17 +48,71 @@
     "reciclador": "Reciclador",
     "adminConjunto": "Admin. de Conjunto"
   },
-  "inicio": {
-    "bienvenida": "Hola, {{nombre}}",
-    "sinPantallas": "Todavía no hay pantallas para tu rol en la app móvil.",
-    "fotoPerfil": "Tu foto de perfil"
-  },
   "appShell": {
-    "cerrarSesion": "Cerrar sesión"
+    "cerrarSesion": "Cerrar sesión",
+    "confirmarLogout": {
+      "titulo": "¿Cerrar sesión?",
+      "mensaje": "Tu sesión se cerrará y volverás al inicio de sesión.",
+      "confirmar": "Sí, cerrar sesión"
+    }
   },
   "selectorConjunto": {
     "elegir": "Elige un conjunto",
     "buscar": "Buscar conjunto",
     "sinResultados": "Ningún conjunto coincide con tu búsqueda."
+  },
+  "navegacion": {
+    "inicio": "Inicio",
+    "avisos": "Avisos",
+    "directorio": "Directorio",
+    "aprender": "Aprender",
+    "auditorias": "Auditorías",
+    "puntos": "Puntos",
+    "comunicados": "Comunicados",
+    "agenda": "Agenda",
+    "desempeno": "Desempeño",
+    "novedades": "Novedades",
+    "solicitudes": "Solicitudes",
+    "contenido": "Contenido",
+    "enConstruccion": "Esta pantalla está en construcción.",
+    "cuenta": "Cuenta",
+    "notificaciones": "Notificaciones",
+    "perfil": "Mi perfil",
+    "cambiarContrasena": "Cambiar contraseña"
+  },
+  "encabezado": {
+    "notificaciones": "Notificaciones",
+    "cuenta": "Mi cuenta",
+    "notificacionesSinLeer": "Notificaciones, {{count}} sin leer"
+  },
+  "cuenta": {
+    "verPerfil": "Ver mi perfil",
+    "cambiarContrasena": "Cambiar contraseña",
+    "tema": "Tema",
+    "temas": {
+      "automatico": "Automático",
+      "claro": "Claro",
+      "oscuro": "Oscuro"
+    }
+  },
+  "estados": {
+    "sinConexion": "Sin conexión con el servidor",
+    "errorServidorTitulo": "El servidor falló",
+    "errorServidorMensaje": "Intenta de nuevo en un momento.",
+    "reintentar": "Reintentar",
+    "noSePudoCargar": "No se pudo cargar",
+    "sinPermisoTitulo": "No tienes acceso a esta pantalla",
+    "sinPermisoMensaje": "Si crees que es un error, escribe al equipo de soporte."
+  },
+  "lista": {
+    "mostrando": "Mostrando {{cargados}} de {{total}}",
+    "noSePudoCargarMas": "No se pudo cargar más.",
+    "volverArriba": "Volver arriba"
+  },
+  "subida": {
+    "tipoNoPermitido": "La foto debe ser JPG, PNG o WEBP.",
+    "muyPesada": "La foto no puede superar 5 MB.",
+    "tardando": "La subida está tardando demasiado — revisa tu conexión e intenta de nuevo.",
+    "enviando": "Enviando… {{porcentaje}}%"
   }
 }

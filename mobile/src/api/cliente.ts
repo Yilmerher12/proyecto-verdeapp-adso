@@ -1,8 +1,9 @@
 // ¿Qué? `create` de axios se importa como `crearCliente`.
 // ¿Para qué? Escribir axios.create(...) da la advertencia import/no-named-as-default-member de eslint, igual
 //           que i18n.use en src/i18n/index.ts. Con otro nombre no hace falta desactivar ninguna regla.
-import { create as crearCliente, type InternalAxiosRequestConfig } from "axios";
+import { create as crearCliente, isAxiosError, type InternalAxiosRequestConfig } from "axios";
 
+import { marcarConexion } from "@/api/conexion";
 import { borrarTokens, guardarTokens, leerTokens, type Tokens } from "@/auth/tokens";
 
 // ¿Qué? Dirección del backend. Sale de la variable EXPO_PUBLIC_API_URL (Expo solo publica a la app las
@@ -33,6 +34,21 @@ api.interceptors.request.use(async (config) => {
   if (tokens) config.headers.Authorization = `Bearer ${tokens.access_token}`;
   return config;
 });
+
+// ¿Qué? Anota si el servidor contestó: una petición sin respuesta (sin red, servidor apagado o tiempo agotado)
+//       prende la franja de «sin conexión»; cualquier respuesta, incluso un error, la apaga.
+// ¿Impacto? Va ANTES del interceptor de renovación: así el resultado de la petición repetida tras renovar la
+//           sesión también cuenta. Una petición cancelada a propósito no cuenta.
+api.interceptors.response.use(
+  (respuesta) => {
+    marcarConexion(true);
+    return respuesta;
+  },
+  (error) => {
+    if (isAxiosError(error) && error.code !== "ERR_CANCELED") marcarConexion(!!error.response);
+    throw error;
+  },
+);
 
 // ¿Qué? Rutas donde un 401 NO significa "venció el token de acceso", así que no se intenta renovar.
 // ¿Para qué? En /auth/login un 401 es "contraseña incorrecta"; renovar desde /auth/refresh o
