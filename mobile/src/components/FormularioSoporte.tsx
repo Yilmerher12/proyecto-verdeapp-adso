@@ -16,7 +16,9 @@ import type { components } from "@/api/esquema-api";
 import { useSesion } from "@/auth/SesionProvider";
 import { AyudaMotivo } from "@/components/AyudaMotivo";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
+import { ImagenAdjunta } from "@/components/ImagenAdjunta";
 import { SelectorConjunto } from "@/components/SelectorConjunto";
+import { useImagenAdjunta } from "@/hooks/use-imagen-adjunta";
 import { useTheme } from "@/hooks/use-theme";
 import { MOTIVO_OTROS, TEXTO_SOPORTE_MAX, motivosDelRol } from "@/soporte/motivos";
 
@@ -52,11 +54,12 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
   // ¿Qué? La persona dijo «Sí, ya la resolví» en la ayuda: se agradece y no se envía nada.
   const [resuelto, setResuelto] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
+  const imagen = useImagenAdjunta();
 
   const esOtros = motivo === MOTIVO_OTROS;
   const prefijoOtros = `${t("soporte.motivos.otros")}: `;
   const maxTexto = TEXTO_SOPORTE_MAX - prefijoOtros.length;
-  const faltaAlgo = !motivo || (esOtros && !texto.trim());
+  const faltaAlgo = !motivo || (esOtros && !texto.trim()) || imagen.subiendo;
 
   // ¿Qué? El Administrador de Conjunto pide sus conjuntos para poder decir de cuál habla.
   // ¿Impacto? Si falla, la lista queda vacía y el selector no aparece: la consulta se puede enviar igual.
@@ -83,11 +86,12 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
       await api.post("/api/v1/novedades-enviadas", {
         texto: esOtros ? `${prefijoOtros}${texto.trim()}` : t(`soporte.motivos.${motivo}`),
         motivo,
-        url_imagen: null,
+        url_imagen: imagen.url || null,
         id_conjunto_residencial: idConjunto || null,
       });
       setMotivo("");
       setTexto("");
+      imagen.limpiar();
       setExito(true);
       alEnviar();
     } catch (e) {
@@ -215,6 +219,8 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
         </Text>
       )}
 
+      <ImagenAdjunta etiqueta={t("soporte.imagen.etiqueta")} imagen={imagen} />
+
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ disabled: enviando || faltaAlgo }}
@@ -231,7 +237,11 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
       </Pressable>
       {faltaAlgo && (
         <Text style={{ color: theme.textMuted, fontSize: 13 }}>
-          {motivo ? t("soporte.faltaComentario") : t("soporte.faltaMotivo")}
+          {imagen.subiendo
+            ? t("soporte.imagen.esperar")
+            : motivo
+              ? t("soporte.faltaComentario")
+              : t("soporte.faltaMotivo")}
         </Text>
       )}
     </ScrollView>

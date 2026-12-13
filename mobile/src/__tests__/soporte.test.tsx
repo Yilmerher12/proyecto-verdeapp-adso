@@ -1,7 +1,9 @@
 import "@testing-library/react-native/matchers";
 
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
+import * as ImagePicker from "expo-image-picker";
 import { renderRouter } from "expo-router/testing-library";
+import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
@@ -16,6 +18,25 @@ import { perfilDePrueba } from "@/test-utils/perfil";
 //           respuesta de cada consulta se lean con texto, no solo con color.
 // ¿Impacto? Se entra con una sesión guardada y el backend simulado, y se usa el router real.
 type Novedad = components["schemas"]["NovedadEnviadaResponse"];
+
+// ¿Qué? El selector de imágenes y la ventana de opciones se simulan: en Jest no hay cámara ni galería.
+jest.mock("expo-image-picker", () => ({
+  requestCameraPermissionsAsync: jest.fn(),
+  launchCameraAsync: jest.fn(),
+  launchImageLibraryAsync: jest.fn(),
+}));
+const picker = jest.mocked(ImagePicker);
+const FOTO = {
+  uri: "file:///cache/foto.jpg",
+  fileName: "foto.jpg",
+  mimeType: "image/jpeg",
+  fileSize: 200_000,
+  width: 400,
+  height: 400,
+};
+
+// ¿Qué? Respuestas que da el backend simulado a la subida de la imagen adjunta (una por intento).
+let respuestasDeSubida: number[] = [];
 
 function novedad(cambios: Partial<Novedad> = {}): Novedad {
   return {
@@ -41,6 +62,12 @@ async function abrir(
       return mias === "error"
         ? { status: 500 }
         : { status: 200, data: { items: mias, total: mias.length } };
+    }
+    if (config.method === "post" && esRuta(config, "uploads/adjunto")) {
+      const estado = respuestasDeSubida.shift() ?? 201;
+      return estado === 201
+        ? { status: 201, data: { url: "/uploads/adjuntos/a1.jpg" } }
+        : { status: estado, data: { detail: "El archivo no es una imagen válida." } };
     }
     if (esRuta(config, "mis-conjuntos")) return { status: 200, data: conjuntos };
     if (config.method === "post" && esRuta(config, "novedades-enviadas")) {
@@ -340,6 +367,118 @@ describe("asistente «Prueba esto primero»", () => {
     expect(
       screen.getByText("1. Las fotos deben ser JPG, PNG o WEBP y pesar máximo 5 MB."),
     ).toBeOnTheScreen();
+  });
+});
+
+const subidas = () => llamadas.filter((c) => c.method === "post" && esRuta(c, "uploads/adjunto"));
+
+// ¿Qué? Toca «Adjuntar imagen» y elige la opción de la ventana (la ventana nativa se simula).
+async function adjuntar(usuario: ReturnType<typeof userEvent.setup>, opcion: string) {
+  const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+  await usuario.press(await screen.findByRole("button", { name: "Adjuntar imagen" }));
+  await act(async () => {
+    (alerta.mock.calls[0][2] ?? []).find((b) => b.text === opcion)?.onPress?.();
+  });
+}
+
+describe("imagen adjunta", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("es");
+    reiniciarLlamadas();
+    registrarAlExpirarSesion(null);
+    await borrarTokens();
+    jest.restoreAllMocks();
+    respuestasDeSubida = [];
+    jest.clearAllMocks();
+    picker.requestCameraPermissionsAsync.mockResolvedValue({ granted: true } as never);
+    picker.launchImageLibraryAsync.mockResolvedValue({ canceled: false, assets: [FOTO] } as never);
+  });
+
+  it("sube la imagen al elegirla, muestra la miniatura y la envía con la consulta", async () => {
+    await abrir("/soporte", 2);
+    const usuario = userEvent.setup();
+
+    await adjuntar(usuario, "Elegir de la galería");
+
+    expect(await screen.findByLabelText("Vista previa de la imagen adjunta")).toBeOnTheScreen();
+    expect(subidas()).toHaveLength(1);
+    await usuario.press(
+      screen.getByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
+    );
+    await usuario.press(screen.getByRole("button", { name: "Enviar consulta" }));
+
+    await waitFor(() => expect(envios()).toHaveLength(1));
+    expect(cuerpoDelEnvio().url_imagen).toBe("/uploads/adjuntos/a1.jpg");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Adjuntar imagen" })).toBeOnTheScreen(),
+    );
+  });
+
+  it("«Quitar imagen» la borra y la consulta se envía sin ella", async () => {
+    await abrir("/soporte", 2);
+    const usuario = userEvent.setup();
+    await adjuntar(usuario, "Elegir de la galería");
+
+    await usuario.press(await screen.findByRole("button", { name: "Quitar imagen" }));
+    await usuario.press(
+      screen.getByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
+    );
+    await usuario.press(screen.getByRole("button", { name: "Enviar consulta" }));
+
+    await waitFor(() => expect(envios()).toHaveLength(1));
+    expect(cuerpoDelEnvio().url_imagen).toBeNull();
+  });
+
+  it("una imagen que no cumple las reglas no se envía al servidor", async () => {
+    picker.launchImageLibraryAsync.mockResolvedValue({
+      canceled: false,
+      assets: [{ ...FOTO, mimeType: "image/gif", uri: "file:///cache/a.gif", fileName: "a.gif" }],
+    } as never);
+    await abrir("/soporte", 2);
+
+    await adjuntar(userEvent.setup(), "Elegir de la galería");
+
+    expect(await screen.findByText("La foto debe ser JPG, PNG o WEBP.")).toBeOnTheScreen();
+    expect(subidas()).toHaveLength(0);
+  });
+
+  it("si la subida falla muestra el motivo y «Reintentar» sube la misma imagen", async () => {
+    respuestasDeSubida = [400];
+    await abrir("/soporte", 2);
+    const usuario = userEvent.setup();
+
+    await adjuntar(usuario, "Elegir de la galería");
+    expect(await screen.findByText("El archivo no es una imagen válida.")).toBeOnTheScreen();
+
+    await usuario.press(screen.getByRole("button", { name: "Reintentar" }));
+
+    expect(await screen.findByLabelText("Vista previa de la imagen adjunta")).toBeOnTheScreen();
+    expect(subidas()).toHaveLength(2);
+    expect(picker.launchImageLibraryAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it("si niegan el permiso de la cámara explica cómo darlo", async () => {
+    picker.requestCameraPermissionsAsync.mockResolvedValue({ granted: false } as never);
+    await abrir("/soporte", 3);
+
+    await adjuntar(userEvent.setup(), "Tomar foto");
+
+    expect(
+      await screen.findByText(
+        "VerdeApp necesita permiso para usar la cámara. Actívalo en los ajustes del teléfono.",
+      ),
+    ).toBeOnTheScreen();
+    expect(picker.launchCameraAsync).not.toHaveBeenCalled();
+  });
+
+  it("si cancelan el selector no pasa nada", async () => {
+    picker.launchImageLibraryAsync.mockResolvedValue({ canceled: true, assets: null } as never);
+    await abrir("/soporte", 2);
+
+    await adjuntar(userEvent.setup(), "Elegir de la galería");
+
+    expect(subidas()).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Adjuntar imagen" })).toBeOnTheScreen();
   });
 });
 

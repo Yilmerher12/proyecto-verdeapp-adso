@@ -1,4 +1,3 @@
-import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -7,27 +6,7 @@ import { mensajeDeSubida, subirMultipart, type ArchivoParaSubir } from "@/api/su
 import { useSesion } from "@/auth/SesionProvider";
 import { useSubida } from "@/hooks/use-subida";
 import { useTheme } from "@/hooks/use-theme";
-
-// ¿Qué? Convierte lo que entrega el selector de imágenes en el archivo que espera `subirMultipart`.
-// ¿Impacto? Si el selector no informa el tipo, se deduce de la extensión; si tampoco, queda vacío y la regla de
-//           imágenes lo rechaza antes de enviar.
-function aArchivo(asset: ImagePicker.ImagePickerAsset): ArchivoParaSubir {
-  const extension = asset.uri.split(".").pop()?.toLowerCase() ?? "";
-  const deLaExtension =
-    extension === "jpg" || extension === "jpeg"
-      ? "image/jpeg"
-      : extension === "png"
-        ? "image/png"
-        : extension === "webp"
-          ? "image/webp"
-          : "";
-  return {
-    uri: asset.uri,
-    name: asset.fileName ?? `foto.${extension || "jpg"}`,
-    type: asset.mimeType ?? deLaExtension,
-    size: asset.fileSize,
-  };
-}
+import { elegirImagen } from "@/imagenes/selector";
 
 // ¿Qué? Botón «Cambiar foto de perfil»: pregunta si tomar la foto con la cámara o elegirla de la galería, la
 //       recorta en un cuadrado, la envía con su progreso y, si sale bien, recarga el perfil.
@@ -58,28 +37,11 @@ export function CambiarFoto() {
     if (resultado !== undefined) await recargarPerfil();
   }
 
-  const opcionesDelSelector: ImagePicker.ImagePickerOptions = {
-    mediaTypes: ["images"],
-    allowsEditing: true,
-    aspect: [1, 1],
-    quality: 0.8,
-  };
-
   async function elegir(origen: "camara" | "galeria") {
     setAviso(null);
-    if (origen === "camara") {
-      const permiso = await ImagePicker.requestCameraPermissionsAsync();
-      if (!permiso.granted) {
-        setAviso(t("profile.photo.noCameraPermission"));
-        return;
-      }
-    }
-    const resultado =
-      origen === "camara"
-        ? await ImagePicker.launchCameraAsync(opcionesDelSelector)
-        : await ImagePicker.launchImageLibraryAsync(opcionesDelSelector);
-    if (resultado.canceled || !resultado.assets[0]) return;
-    await enviar(aArchivo(resultado.assets[0]));
+    const elegida = await elegirImagen(origen, true);
+    if (elegida.estado === "sinPermiso") setAviso(t("profile.photo.noCameraPermission"));
+    if (elegida.estado === "ok") await enviar(elegida.archivo);
   }
 
   const preguntar = () =>

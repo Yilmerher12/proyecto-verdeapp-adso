@@ -298,6 +298,13 @@
         "paso2": "Si la foto es muy pesada, prueba con una más liviana.",
         "paso3": "Revisa tu conexión a internet e intenta de nuevo."
       }
+    },
+    "imagen": {
+      "etiqueta": "Imagen adjunta (opcional)",
+      "adjuntar": "Adjuntar imagen",
+      "quitar": "Quitar imagen",
+      "vistaPrevia": "Vista previa de la imagen adjunta",
+      "esperar": "Espera a que termine de subir la imagen."
     }
   }
 }

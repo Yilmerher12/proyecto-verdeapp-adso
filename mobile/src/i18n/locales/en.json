@@ -298,6 +298,13 @@
         "paso2": "If the photo is too heavy, try a lighter one.",
         "paso3": "Check your internet connection and try again."
       }
+    },
+    "imagen": {
+      "etiqueta": "Attached image (optional)",
+      "adjuntar": "Attach image",
+      "quitar": "Remove image",
+      "vistaPrevia": "Preview of the attached image",
+      "esperar": "Wait until the image finishes uploading."
     }
   }
 }
