@@ -68,7 +68,7 @@ export default function InicioReciclador() {
             nombreConjunto={activo.nombre_conjunto}
             alAbrir={() =>
               router.push({
-                pathname: "/reciclador/auditorias",
+                pathname: "/reciclador/auditar",
                 params: { conjunto: activo.id_conjunto_residencial },
               })
             }

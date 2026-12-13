@@ -573,6 +573,20 @@
       "fotoAria": "Foto de evidencia {{n}}. Toca para abrirla",
       "noDisponibleTitulo": "Esta auditoría no está disponible",
       "noDisponibleMensaje": "Puede que ya no exista o que no sea tuya."
+    },
+    "form": {
+      "conjuntoLabel": "Conjunto",
+      "nivelLabel": "Nivel de desempeño",
+      "nivelElegido": "Elegiste: {{nivel}}",
+      "temaLabel": "Tema relacionado",
+      "temaPlaceholder": "Selecciona un tema...",
+      "descripcionLabel": "Descripción (opcional)",
+      "descripcionPlaceholder": "Cuéntanos qué encontraste...",
+      "submit": "Enviar auditoría",
+      "submitIncomplete": "Completa el formulario",
+      "temaElegir": "Elige un tema",
+      "temaBuscar": "Buscar tema",
+      "temaSinResultados": "Ningún tema coincide con tu búsqueda."
     }
   }
 }

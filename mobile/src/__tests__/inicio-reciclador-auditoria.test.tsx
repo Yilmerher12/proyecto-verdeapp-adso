@@ -10,7 +10,7 @@ import { esRuta, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso
 import { perfilDePrueba } from "@/test-utils/perfil";
 
 // ¿Qué? Pruebas de la tarjeta «Auditoría semanal pendiente» del Inicio del Reciclador: aparece solo cuando el conjunto elegido
-//       necesita auditoría (nunca auditado o 7 días o más), cambia con el conjunto y lleva a la pantalla de Auditorías.
+//       necesita auditoría (nunca auditado o 7 días o más), cambia con el conjunto y lleva al formulario de auditoría.
 // ¿Para qué? Es el recordatorio de la tarea semanal del Reciclador; no debe salir si ya audito esta semana.
 // ¿Impacto? Se entra con una sesión guardada y el backend simulado, y se usa el router real.
 const hoy = Date.now();
@@ -48,9 +48,7 @@ async function abrir(
         })),
       };
     }
-    if (esRuta(config, "auditorias-conjunto/mias")) {
-      return { status: 200, data: { items: [], total: 0 } };
-    }
+    if (esRuta(config, "contenido-educativo")) return { status: 200, data: [] };
     return { status: 200, data: perfilDePrueba({ role_id: 3 }) };
   });
   await renderRouter("./src/app", { initialUrl: "/reciclador" });
@@ -111,13 +109,13 @@ describe("Inicio del Reciclador · auditoría pendiente", () => {
     ).toBeOnTheScreen();
   });
 
-  it("«Auditar ahora» abre la pantalla de Auditorías con el conjunto elegido", async () => {
+  it("«Auditar ahora» abre el formulario con el conjunto elegido", async () => {
     await abrir([]);
 
     await userEvent.press(await screen.findByRole("button", { name: "Auditar ahora" }));
 
-    expect(await screen.findByText("Mis auditorías")).toBeOnTheScreen();
-    expect(screen).toHavePathname("/reciclador/auditorias");
+    expect(await screen.findByText("Nivel de desempeño")).toBeOnTheScreen();
+    expect(screen).toHavePathname("/reciclador/auditar");
     expect(screen).toHaveSearchParams({ conjunto: "c-a" });
   });
 

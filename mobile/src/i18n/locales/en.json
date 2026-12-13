@@ -573,6 +573,20 @@
       "fotoAria": "Evidence photo {{n}}. Tap to open it",
       "noDisponibleTitulo": "This audit isn't available",
       "noDisponibleMensaje": "It may no longer exist or it may not be yours."
+    },
+    "form": {
+      "conjuntoLabel": "Building",
+      "nivelLabel": "Performance level",
+      "nivelElegido": "You chose: {{nivel}}",
+      "temaLabel": "Related topic",
+      "temaPlaceholder": "Select a topic...",
+      "descripcionLabel": "Description (optional)",
+      "descripcionPlaceholder": "Tell us what you found...",
+      "submit": "Submit audit",
+      "submitIncomplete": "Complete the form",
+      "temaElegir": "Choose a topic",
+      "temaBuscar": "Search topic",
+      "temaSinResultados": "No topic matches your search."
     }
   }
 }
