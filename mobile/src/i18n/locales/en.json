@@ -402,5 +402,23 @@
       "vaciaHistorial": "There are no audits in your complex yet."
     },
     "sinGrafica": "No chart yet"
+  },
+  "comunicados": {
+    "tipos": {
+      "INFORMATIVO": "Informative",
+      "URGENTE": "Urgent",
+      "CONVOCATORIA": "Meeting/Event",
+      "MANTENIMIENTO": "Maintenance",
+      "RECICLAJE": "Recycling"
+    },
+    "editedBadge": "Edited",
+    "viewAttachment": "View attachment",
+    "feed": {
+      "empty": "No active announcements right now.",
+      "filtroLabel": "Filter by type",
+      "filtroTodos": "All",
+      "estaSemana": "This week",
+      "anteriores": "Earlier"
+    }
   }
 }

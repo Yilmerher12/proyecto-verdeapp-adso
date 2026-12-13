@@ -402,5 +402,23 @@
       "vaciaHistorial": "Todavía no hay auditorías en tu conjunto."
     },
     "sinGrafica": "Aún no hay gráfica"
+  },
+  "comunicados": {
+    "tipos": {
+      "INFORMATIVO": "Informativo",
+      "URGENTE": "Urgente",
+      "CONVOCATORIA": "Convocatoria",
+      "MANTENIMIENTO": "Mantenimiento",
+      "RECICLAJE": "Reciclaje"
+    },
+    "editedBadge": "Editado",
+    "viewAttachment": "Ver adjunto",
+    "feed": {
+      "empty": "No hay comunicados activos por ahora.",
+      "filtroLabel": "Filtrar por tipo",
+      "filtroTodos": "Todos",
+      "estaSemana": "Esta semana",
+      "anteriores": "Anteriores"
+    }
   }
 }
