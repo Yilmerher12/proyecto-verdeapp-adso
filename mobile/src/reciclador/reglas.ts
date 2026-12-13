@@ -41,3 +41,33 @@ export function conjuntoActivo(
     null
   );
 }
+
+export type TipoAviso =
+  "LLEGADA_RECICLADOR" | "SHUT_LLENO" | "SHUT_LIBRE" | "FINALIZACION_RECICLADOR";
+
+export type ClaveBloqueo =
+  "yaPresente" | "avisoLlegadaReciente" | "debesLlegarPrimero" | "yaEstaLleno" | "yaEstaLibre";
+
+// ¿Qué? Dado un aviso y el estado real de ESE conjunto, ¿por qué no se podría enviar ahora mismo? `null` = sí se puede.
+// ¿Para qué? La app explica el rechazo ANTES de intentar: el botón se apaga con una razón corta y la ventana de confirmación da el
+//           motivo largo. Es `claveBloqueo` del panel de la web.
+// ¿Impacto? Espeja EXACTAMENTE las reglas que ya aplica `be/app/routers/notificaciones.py`: si el backend las cambia, hay que
+//           cambiar esta función y la de `fe/src/pages/dashboards/RecicladorDashboard.tsx`. Sin el estado del conjunto (porque la
+//           carga falló) no bloquea nada: el backend decide.
+export function claveBloqueo(
+  tipo: TipoAviso | null,
+  estado: EstadoRecicladorConjunto | undefined,
+): ClaveBloqueo | null {
+  if (!tipo || !estado) return null;
+
+  if (tipo === "LLEGADA_RECICLADOR") {
+    if (estado.presente) return "yaPresente";
+    if (!estado.puede_avisar_llegada) return "avisoLlegadaReciente";
+    return null;
+  }
+
+  if (!estado.presente) return "debesLlegarPrimero";
+  if (tipo === "SHUT_LLENO" && estado.shut_lleno) return "yaEstaLleno";
+  if (tipo === "SHUT_LIBRE" && !estado.shut_lleno) return "yaEstaLibre";
+  return null;
+}

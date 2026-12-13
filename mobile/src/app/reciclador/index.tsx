@@ -3,6 +3,7 @@ import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native
 import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
+import { BotonesDeAviso } from "@/components/BotonesDeAviso";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { Pantalla } from "@/components/Pantalla";
 import { TarjetaConjuntoReciclador } from "@/components/TarjetaConjuntoReciclador";
@@ -11,8 +12,8 @@ import { useInicioReciclador } from "@/hooks/use-inicio-reciclador";
 import { useTheme } from "@/hooks/use-theme";
 import { conjuntoActivo } from "@/reciclador/reglas";
 
-// ¿Qué? Inicio del Reciclador: sus invitaciones pendientes y el conjunto que está atendiendo con su estado. La auditoría pendiente
-//       y los 4 botones de aviso se suman en los siguientes pasos del issue #793.
+// ¿Qué? Inicio del Reciclador: sus invitaciones pendientes, el conjunto que está atendiendo con su estado y los 4 botones de aviso.
+//       La tarjeta de auditoría pendiente se suma en el último paso del issue #793.
 // ¿Para qué? Es `RecicladorDashboard` de la web adaptado al celular (prototipo-pantallas-reciclador-movil.md, sección 3). Un
 //           conjunto a la vez: lo que elige en el selector decide el estado, los botones y la auditoría de todo el Inicio.
 // ¿Impacto? Es un ScrollView para que con letra grande o en un teléfono pequeño nada quede fuera de alcance. Deslizar hacia abajo
@@ -60,15 +61,18 @@ export default function InicioReciclador() {
           />
         ))}
         {activo ? (
-          <TarjetaConjuntoReciclador
-            conjuntos={datos.conjuntos}
-            activo={activo}
-            estado={datos.estados.find(
-              (e) => e.id_conjunto_residencial === activo.id_conjunto_residencial,
-            )}
-            ultimas={datos.ultimas}
-            alElegir={setElegido}
-          />
+          <>
+            <TarjetaConjuntoReciclador
+              conjuntos={datos.conjuntos}
+              activo={activo}
+              estado={datos.estados.find(
+                (e) => e.id_conjunto_residencial === activo.id_conjunto_residencial,
+              )}
+              ultimas={datos.ultimas}
+              alElegir={setElegido}
+            />
+            <BotonesDeAviso conjunto={activo} estados={datos.estados} alCambiar={datos.recargar} />
+          </>
         ) : (
           <EstadoVacio
             titulo={t("inicioReciclador.sinConjuntosTitulo")}
