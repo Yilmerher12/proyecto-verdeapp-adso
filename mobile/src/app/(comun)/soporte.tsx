@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -15,7 +16,9 @@ type Vista = "escribir" | "mias";
 // ¿Impacto? `version` sube cuando se envía una consulta y hace que «Mis novedades» se pida de nuevo.
 export default function Soporte() {
   const { t } = useTranslation();
-  const [vista, setVista] = useState<Vista>("escribir");
+  // ¿Qué? Tocar el aviso de una respuesta abre directo «Mis novedades» (`/soporte?vista=mias`); sin parámetro abre «Escribir».
+  const { vista: inicial } = useLocalSearchParams<{ vista?: string }>();
+  const [vista, setVista] = useState<Vista>(inicial === "mias" ? "mias" : "escribir");
   const [version, setVersion] = useState(0);
 
   return (
