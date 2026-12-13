@@ -37,10 +37,40 @@ const CONJUNTO_B = {
   apartamentos_registrados: 0,
 };
 
-type Datos = { conjuntos?: unknown[] | "error" | "sin-conexion"; sinLeer?: unknown[] | "error" };
+const AUDITORIA = {
+  id_auditoria: "a-1",
+  id_conjunto_residencial: "c-a",
+  nombre_conjunto: "Torres del Sol",
+  nivel_desempeno: "BUENA",
+  tema_educativo: "Tipos de residuos y su preparación",
+  descripcion: null,
+  ruta_evidencia: null,
+  ruta_evidencia_2: null,
+  ruta_evidencia_3: null,
+  created_at: "2026-12-10T15:00:00Z",
+  nombre_reciclador: "Pedro Gómez",
+};
+const aviso = (id: string, extra: Record<string, unknown> = {}) => ({
+  id,
+  tipo: "AUDITORIA_PUBLICADA",
+  mensaje: "Auditaron Torres del Sol: Bueno.",
+  id_referencia: "a-1",
+  nombre_conjunto: "Torres del Sol",
+  id_conjunto_residencial: "c-a",
+  leida: false,
+  created_at: "2026-12-10T15:00:00Z",
+  ...extra,
+});
+
+type Datos = {
+  conjuntos?: unknown[] | "error" | "sin-conexion";
+  sinLeer?: unknown[] | "error";
+  avisos?: unknown[] | "error";
+  leer?: number;
+};
 
 async function abrir(datos: Datos, url = "/admin-conjunto") {
-  const d = { conjuntos: [], sinLeer: [], ...datos };
+  const d = { conjuntos: [], sinLeer: [], avisos: [], leer: 204, ...datos };
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
   simular((config) => {
     if (esRuta(config, "conjunto-panel/mis-conjuntos")) {
@@ -50,6 +80,11 @@ async function abrir(datos: Datos, url = "/admin-conjunto") {
     if (esRuta(config, "no-leidas-por-conjunto")) {
       return d.sinLeer === "error" ? { status: 500 } : { status: 200, data: d.sinLeer };
     }
+    if (config.method === "post" && esRuta(config, "/leer")) return { status: d.leer };
+    if (esRuta(config, "mis-notificaciones")) {
+      return d.avisos === "error" ? { status: 500 } : { status: 200, data: d.avisos };
+    }
+    if (esRuta(config, "auditorias-conjunto/")) return { status: 200, data: AUDITORIA };
     return { status: 200, data: perfilDePrueba({ role_id: 4 }) };
   });
   await renderRouter("./src/app", { initialUrl: url });
@@ -169,6 +204,138 @@ describe("Inicio del Administrador de Conjunto · lista", () => {
     await act(async () => router.navigate("/admin-conjunto"));
 
     await waitFor(() => expect(pedidas()).toBe(2));
+  });
+});
+
+describe("Inicio del Administrador de Conjunto · banners", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("es");
+    reiniciarLlamadas();
+    registrarAlExpirarSesion(null);
+    await borrarTokens();
+  });
+
+  const lecturas = () => llamadas.filter((c) => c.method === "post" && esRuta(c, "/leer"));
+
+  it("muestra «Nueva auditoría de tu conjunto» y «Ver» abre el resultado y lo marca leído", async () => {
+    await abrir({ conjuntos: [CONJUNTO_A, CONJUNTO_B], avisos: [aviso("n-1")] });
+    const usuario = userEvent.setup();
+
+    expect(await screen.findByText("Nueva auditoría de tu conjunto")).toBeOnTheScreen();
+    expect(screen.getByText("Auditaron Torres del Sol: Bueno.")).toBeOnTheScreen();
+
+    await usuario.press(screen.getByRole("button", { name: "Ver" }));
+
+    expect(screen).toHavePathname("/auditoria");
+    expect(screen).toHaveSearchParams({ id: "a-1" });
+    await waitFor(() => expect(lecturas()).toHaveLength(1));
+    expect(lecturas()[0].url).toContain("/n-1/leer");
+  });
+
+  it("con «Desvinculación aprobada» de un conjunto que ya no administra, «Entendido» lo quita", async () => {
+    await abrir({
+      conjuntos: [CONJUNTO_A],
+      avisos: [
+        aviso("n-2", {
+          tipo: "DESVINCULACION_APROBADA",
+          mensaje: "Ya no administras Villa Verde.",
+          id_referencia: null,
+          id_conjunto_residencial: "c-b",
+        }),
+      ],
+    });
+    const usuario = userEvent.setup();
+
+    expect(await screen.findByText("Desvinculación aprobada")).toBeOnTheScreen();
+    expect(screen.getByText("Ya no administras Villa Verde.")).toBeOnTheScreen();
+
+    await usuario.press(screen.getByRole("button", { name: "Entendido" }));
+
+    await waitFor(() => expect(screen.queryByText("Desvinculación aprobada")).toBeNull());
+    expect(lecturas()).toHaveLength(1);
+  });
+
+  it("el aviso de desvinculación sale aunque ya no tenga ningún conjunto", async () => {
+    await abrir({
+      conjuntos: [],
+      avisos: [aviso("n-2", { tipo: "DESVINCULACION_APROBADA", id_referencia: null })],
+    });
+
+    expect(await screen.findByText("Desvinculación aprobada")).toBeOnTheScreen();
+    expect(screen.getByText("Sin conjuntos")).toBeOnTheScreen();
+  });
+
+  it("no muestra la desvinculación de un conjunto que todavía administra", async () => {
+    await abrir({
+      conjuntos: [CONJUNTO_A, CONJUNTO_B],
+      avisos: [aviso("n-2", { tipo: "DESVINCULACION_APROBADA", id_referencia: null })],
+    });
+    await screen.findByText("Torres del Sol");
+
+    expect(screen.queryByText("Desvinculación aprobada")).toBeNull();
+  });
+
+  it("no muestra las ya leídas, las sin referencia ni los otros tipos", async () => {
+    await abrir({
+      conjuntos: [CONJUNTO_A, CONJUNTO_B],
+      avisos: [
+        aviso("n-3", { leida: true }),
+        aviso("n-4", { id_referencia: null }),
+        aviso("n-5", { tipo: "COMUNICADO_NUEVO" }),
+      ],
+    });
+    await screen.findByText("Torres del Sol");
+
+    expect(screen.queryByText("Nueva auditoría de tu conjunto")).toBeNull();
+  });
+
+  it("si marcar como leído falla, lo avisa y el banner se queda", async () => {
+    await abrir({
+      conjuntos: [CONJUNTO_A],
+      leer: 500,
+      avisos: [
+        aviso("n-2", {
+          tipo: "DESVINCULACION_APROBADA",
+          id_referencia: null,
+          id_conjunto_residencial: "c-b",
+        }),
+      ],
+    });
+    const usuario = userEvent.setup();
+
+    await usuario.press(await screen.findByRole("button", { name: "Entendido" }));
+
+    expect(
+      await screen.findByText("No se pudo completar la acción. Inténtalo de nuevo."),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Desvinculación aprobada")).toBeOnTheScreen();
+  });
+
+  it("mientras no se sabe qué conjuntos administra, no muestra la desvinculación", async () => {
+    await abrir({
+      conjuntos: "error",
+      avisos: [aviso("n-2", { tipo: "DESVINCULACION_APROBADA", id_referencia: null })],
+    });
+    await screen.findByRole("button", { name: "Reintentar" });
+
+    expect(screen.queryByText("Desvinculación aprobada")).toBeNull();
+  });
+
+  it("si fallan las notificaciones lo dice, y los conjuntos se ven igual", async () => {
+    await abrir({ conjuntos: [CONJUNTO_A, CONJUNTO_B], avisos: "error" });
+
+    expect(
+      await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde."),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Torres del Sol")).toBeOnTheScreen();
+  });
+
+  it("en inglés usa los textos en inglés", async () => {
+    await i18n.changeLanguage("en");
+    await abrir({ conjuntos: [CONJUNTO_A, CONJUNTO_B], avisos: [aviso("n-1")] });
+
+    expect(await screen.findByText("New audit of your building")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "View" })).toBeOnTheScreen();
   });
 });
 

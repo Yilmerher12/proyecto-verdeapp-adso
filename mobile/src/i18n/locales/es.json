@@ -568,12 +568,12 @@
     "misAuditorias": "Mis auditorías",
     "detalle": {
       "descripcionTitulo": "Descripción",
-      "sinDescripcion": "No escribiste descripción.",
+      "sinDescripcion": "Sin descripción.",
       "fotosTitulo": "Fotos de evidencia",
       "sinFotos": "Esta auditoría no tiene fotos disponibles.",
       "fotoAria": "Foto de evidencia {{n}}. Toca para abrirla",
       "noDisponibleTitulo": "Esta auditoría no está disponible",
-      "noDisponibleMensaje": "Puede que ya no exista o que no sea tuya."
+      "noDisponibleMensaje": "Puede que ya no exista o que no tengas acceso a ella."
     },
     "form": {
       "conjuntoLabel": "Conjunto",
@@ -610,6 +610,12 @@
     "avisosNuevos_other": "{{count}} avisos nuevos",
     "vacioTitulo": "Sin conjuntos",
     "noDisponibleTitulo": "Este conjunto no está disponible",
-    "noDisponible": "Puede que ya no lo administres."
+    "noDisponible": "Puede que ya no lo administres.",
+    "auditoriaTitulo": "Nueva auditoría de tu conjunto",
+    "verAuditoria": "Ver",
+    "desvinculacionTitulo": "Desvinculación aprobada",
+    "entendido": "Entendido",
+    "errorAccion": "No se pudo completar la acción. Inténtalo de nuevo.",
+    "errorAvisos": "No se pudo cargar la información. Intenta de nuevo más tarde."
   }
 }

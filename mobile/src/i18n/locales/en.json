@@ -568,12 +568,12 @@
     "misAuditorias": "My audits",
     "detalle": {
       "descripcionTitulo": "Description",
-      "sinDescripcion": "You didn't write a description.",
+      "sinDescripcion": "No description.",
       "fotosTitulo": "Evidence photos",
       "sinFotos": "This audit has no photos available.",
       "fotoAria": "Evidence photo {{n}}. Tap to open it",
       "noDisponibleTitulo": "This audit isn't available",
-      "noDisponibleMensaje": "It may no longer exist or it may not be yours."
+      "noDisponibleMensaje": "It may no longer exist or you may not have access to it."
     },
     "form": {
       "conjuntoLabel": "Building",
@@ -610,6 +610,12 @@
     "avisosNuevos_other": "{{count}} new notices",
     "vacioTitulo": "No buildings",
     "noDisponibleTitulo": "This building isn't available",
-    "noDisponible": "You may no longer administer it."
+    "noDisponible": "You may no longer administer it.",
+    "auditoriaTitulo": "New audit of your building",
+    "verAuditoria": "View",
+    "desvinculacionTitulo": "Unlink request approved",
+    "entendido": "Got it",
+    "errorAccion": "The action couldn't be completed. Please try again.",
+    "errorAvisos": "We couldn't load this information. Please try again later."
   }
 }

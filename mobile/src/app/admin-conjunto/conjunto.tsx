@@ -1,3 +1,4 @@
+import { ScrollView, StyleSheet } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -18,18 +19,22 @@ export default function Conjunto() {
 
   return (
     <Pantalla>
-      {datos.cargando ? (
-        <EsqueletoLista filas={3} />
-      ) : datos.error && !conjunto ? (
-        <EstadoDeError error={datos.error} alReintentar={() => void datos.recargar()} />
-      ) : !conjunto ? (
-        <EstadoVacio
-          titulo={t("inicioAdminConjunto.noDisponibleTitulo")}
-          mensaje={t("inicioAdminConjunto.noDisponible")}
-        />
-      ) : (
-        <DetalleConjunto conjunto={conjunto} />
-      )}
+      <ScrollView contentContainerStyle={styles.contenido}>
+        {datos.cargando ? (
+          <EsqueletoLista filas={3} />
+        ) : datos.error && !conjunto ? (
+          <EstadoDeError error={datos.error} alReintentar={() => void datos.recargar()} />
+        ) : !conjunto ? (
+          <EstadoVacio
+            titulo={t("inicioAdminConjunto.noDisponibleTitulo")}
+            mensaje={t("inicioAdminConjunto.noDisponible")}
+          />
+        ) : (
+          <DetalleConjunto conjunto={conjunto} />
+        )}
+      </ScrollView>
     </Pantalla>
   );
 }
+
+const styles = StyleSheet.create({ contenido: { padding: 16 } });

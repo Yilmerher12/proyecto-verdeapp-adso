@@ -3,11 +3,13 @@ import { RefreshControl, ScrollView, StyleSheet, Text } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { BannersInicioAdmin } from "@/components/BannersInicioAdmin";
 import { DetalleConjunto } from "@/components/DetalleConjunto";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { Pantalla } from "@/components/Pantalla";
 import { TarjetaConjuntoAdmin } from "@/components/TarjetaConjuntoAdmin";
 import { useConjuntosAdministrados } from "@/hooks/use-conjuntos-administrados";
+import { useNotificaciones } from "@/hooks/use-notificaciones";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Inicio del Administrador de Conjunto: la lista de los conjuntos que administra, cada uno como tarjeta que abre su detalle.
@@ -22,9 +24,11 @@ export default function InicioAdminConjunto() {
   const { t } = useTranslation();
   const router = useRouter();
   const datos = useConjuntosAdministrados();
+  const avisos = useNotificaciones();
   const [refrescando, setRefrescando] = useState(false);
   const primera = useRef(true);
   const { recargar } = datos;
+  const { recargar: recargarAvisos } = avisos;
 
   useFocusEffect(
     useCallback(() => {
@@ -33,14 +37,20 @@ export default function InicioAdminConjunto() {
         return;
       }
       void recargar();
-    }, [recargar]),
+      void recargarAvisos();
+    }, [recargar, recargarAvisos]),
   );
 
   async function refrescar() {
     setRefrescando(true);
-    await recargar();
+    await Promise.all([recargar(), recargarAvisos()]);
     setRefrescando(false);
   }
+
+  // ¿Qué? Los conjuntos que administra hoy, o `null` mientras no se sepa (cargando o con error): el banner de «Desvinculación
+  //       aprobada» espera a saberlo para no salir de más.
+  const idsConjuntos =
+    datos.cargando || datos.error ? null : datos.conjuntos.map((c) => c.id_conjunto_residencial);
 
   function contenido() {
     if (datos.cargando) return <EsqueletoLista filas={3} />;
@@ -84,6 +94,19 @@ export default function InicioAdminConjunto() {
         contentContainerStyle={styles.contenido}
         refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} />}
       >
+        {avisos.estado === "listo" ? (
+          <BannersInicioAdmin
+            notificaciones={avisos.items}
+            idsConjuntos={idsConjuntos}
+            alVerAuditoria={(id) => router.push({ pathname: "/auditoria", params: { id } })}
+            alMarcarLeida={avisos.marcarLeida}
+          />
+        ) : null}
+        {avisos.estado === "error" ? (
+          <Text accessibilityRole="alert" style={{ color: theme.error }}>
+            {t("inicioAdminConjunto.errorAvisos")}
+          </Text>
+        ) : null}
         {contenido()}
       </ScrollView>
     </Pantalla>

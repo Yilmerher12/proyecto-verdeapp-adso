@@ -50,6 +50,7 @@ async function abrirApp(roleId: number | null) {
         "mias/ultimas",
         "conjunto-panel/mis-conjuntos",
         "no-leidas-por-conjunto",
+        "mis-notificaciones",
       ].some((r) => esRuta(config, r))
         ? { status: 200, data: [] }
         : { status: 200, data: perfilDePrueba({ role_id: roleId }) },

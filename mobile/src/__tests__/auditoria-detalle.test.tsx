@@ -66,7 +66,7 @@ describe("Detalle de una auditoría", () => {
   it("sin descripción lo dice", async () => {
     await abrir({ status: 200, data: auditoria({ descripcion: null }) });
 
-    expect(await screen.findByText("No escribiste descripción.")).toBeOnTheScreen();
+    expect(await screen.findByText("Sin descripción.")).toBeOnTheScreen();
   });
 
   it("cada foto se abre completa al tocarla", async () => {
