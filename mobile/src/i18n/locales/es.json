@@ -549,6 +549,9 @@
     },
     "confirmDescripcion": "Se lo diremos a los residentes y al administrador de {{conjunto}}.",
     "enviarAviso": "Enviar aviso",
-    "avisoEnviado": "Notificación enviada: \"{{label}}\""
+    "avisoEnviado": "Notificación enviada: \"{{label}}\"",
+    "auditoriaPendienteTitulo": "Auditoría semanal pendiente",
+    "auditoriaPendienteSubtitulo": "Califica cómo separan el material en {{conjunto}} esta semana.",
+    "auditarAhora": "Auditar ahora"
   }
 }

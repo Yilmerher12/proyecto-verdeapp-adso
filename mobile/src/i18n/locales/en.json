@@ -549,6 +549,9 @@
     },
     "confirmDescripcion": "We'll let the residents and the administrator of {{conjunto}} know.",
     "enviarAviso": "Send notice",
-    "avisoEnviado": "Notification sent: \"{{label}}\""
+    "avisoEnviado": "Notification sent: \"{{label}}\"",
+    "auditoriaPendienteTitulo": "Weekly audit pending",
+    "auditoriaPendienteSubtitulo": "Rate how the material is being sorted at {{conjunto}} this week.",
+    "auditarAhora": "Audit now"
   }
 }

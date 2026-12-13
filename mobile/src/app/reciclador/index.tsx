@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -7,13 +8,14 @@ import { BotonesDeAviso } from "@/components/BotonesDeAviso";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { Pantalla } from "@/components/Pantalla";
 import { TarjetaConjuntoReciclador } from "@/components/TarjetaConjuntoReciclador";
+import { TarjetaAuditoriaPendiente } from "@/components/TarjetaAuditoriaPendiente";
 import { TarjetaInvitacion } from "@/components/TarjetaInvitacion";
 import { useInicioReciclador } from "@/hooks/use-inicio-reciclador";
 import { useTheme } from "@/hooks/use-theme";
-import { conjuntoActivo } from "@/reciclador/reglas";
+import { conjuntoActivo, necesitaAuditoria } from "@/reciclador/reglas";
 
-// ¿Qué? Inicio del Reciclador: sus invitaciones pendientes, el conjunto que está atendiendo con su estado y los 4 botones de aviso.
-//       La tarjeta de auditoría pendiente se suma en el último paso del issue #793.
+// ¿Qué? Inicio del Reciclador: sus invitaciones pendientes, la auditoría pendiente, el conjunto que está atendiendo con su estado y
+//       los 4 botones de aviso.
 // ¿Para qué? Es `RecicladorDashboard` de la web adaptado al celular (prototipo-pantallas-reciclador-movil.md, sección 3). Un
 //           conjunto a la vez: lo que elige en el selector decide el estado, los botones y la auditoría de todo el Inicio.
 // ¿Impacto? Es un ScrollView para que con letra grande o en un teléfono pequeño nada quede fuera de alcance. Deslizar hacia abajo
@@ -21,6 +23,7 @@ import { conjuntoActivo } from "@/reciclador/reglas";
 export default function InicioReciclador() {
   const theme = useTheme();
   const { t } = useTranslation();
+  const router = useRouter();
   const datos = useInicioReciclador();
   const [elegido, setElegido] = useState<string | null>(null);
   const [refrescando, setRefrescando] = useState(false);
@@ -60,6 +63,17 @@ export default function InicioReciclador() {
             alResponder={(aceptar) => responderInvitacion(invitacion.id, aceptar)}
           />
         ))}
+        {activo && necesitaAuditoria(datos.ultimas, activo.id_conjunto_residencial) ? (
+          <TarjetaAuditoriaPendiente
+            nombreConjunto={activo.nombre_conjunto}
+            alAbrir={() =>
+              router.push({
+                pathname: "/reciclador/auditorias",
+                params: { conjunto: activo.id_conjunto_residencial },
+              })
+            }
+          />
+        ) : null}
         {activo ? (
           <>
             <TarjetaConjuntoReciclador
