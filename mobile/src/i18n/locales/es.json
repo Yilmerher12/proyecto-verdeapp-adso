@@ -429,6 +429,21 @@
   },
   "avisos": {
     "comunicados": "Comunicados",
-    "delSistema": "Del sistema"
+    "delSistema": "Del sistema",
+    "verVideo": "Ver video",
+    "tocarParaVerTodo": "Toca para ver el texto completo",
+    "tocarParaRecoger": "Toca para recoger el texto"
+  },
+  "novedades": {
+    "alcances": {
+      "TODOS": "Todos",
+      "RESIDENTES": "Residentes",
+      "RECICLADORES": "Recicladores",
+      "ADMIN_CONJUNTO": "Administradores de Conjunto"
+    },
+    "feed": {
+      "empty": "No hay novedades activas por ahora.",
+      "vacioTitulo": "Aún no hay novedades"
+    }
   }
 }

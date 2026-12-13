@@ -1,9 +1,10 @@
+import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ListaComunicados } from "@/components/ListaComunicados";
+import { ListaNovedades } from "@/components/ListaNovedades";
 import { Pantalla } from "@/components/Pantalla";
-import PantallaEnConstruccion from "@/components/PantallaEnConstruccion";
 import { Pestanas } from "@/components/Pestanas";
 
 type Vista = "comunicados" | "sistema";
@@ -14,7 +15,9 @@ type Vista = "comunicados" | "sistema";
 //           distinto son los datos, y el nombre del conjunto va en cada tarjeta.
 export function PantallaAvisos() {
   const { t } = useTranslation();
-  const [vista, setVista] = useState<Vista>("comunicados");
+  // ¿Qué? Tocar el aviso de una novedad abre directo «Del sistema» (`/…/avisos?vista=sistema`); sin parámetro abre «Comunicados».
+  const { vista: inicial } = useLocalSearchParams<{ vista?: string }>();
+  const [vista, setVista] = useState<Vista>(inicial === "sistema" ? "sistema" : "comunicados");
   return (
     <Pantalla>
       <Pestanas
@@ -25,7 +28,7 @@ export function PantallaAvisos() {
           { id: "sistema", texto: t("avisos.delSistema") },
         ]}
       />
-      {vista === "comunicados" ? <ListaComunicados /> : <PantallaEnConstruccion />}
+      {vista === "comunicados" ? <ListaComunicados /> : <ListaNovedades />}
     </Pantalla>
   );
 }

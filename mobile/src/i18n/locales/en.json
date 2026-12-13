@@ -429,6 +429,21 @@
   },
   "avisos": {
     "comunicados": "Announcements",
-    "delSistema": "From the system"
+    "delSistema": "From the system",
+    "verVideo": "Watch video",
+    "tocarParaVerTodo": "Tap to see the full text",
+    "tocarParaRecoger": "Tap to collapse the text"
+  },
+  "novedades": {
+    "alcances": {
+      "TODOS": "Everyone",
+      "RESIDENTES": "Residents",
+      "RECICLADORES": "Recyclers",
+      "ADMIN_CONJUNTO": "Building Administrators"
+    },
+    "feed": {
+      "empty": "No active news right now.",
+      "vacioTitulo": "No updates yet"
+    }
   }
 }
