@@ -513,6 +513,11 @@
     "presente": "You are at the building",
     "ausente": "You have not arrived",
     "shutLleno": "Waste room full",
-    "shutLibre": "Waste room free"
+    "shutLibre": "Waste room free",
+    "invitadoPor": "Invited by {{nombre}}",
+    "aceptar": "Accept",
+    "rechazar": "Reject",
+    "aceptarAria": "Accept the invitation to {{conjunto}}",
+    "rechazarAria": "Decline the invitation to {{conjunto}}"
   }
 }

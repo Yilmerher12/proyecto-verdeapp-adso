@@ -513,6 +513,11 @@
     "presente": "Estás en el conjunto",
     "ausente": "No has llegado",
     "shutLleno": "SHUT lleno",
-    "shutLibre": "SHUT libre"
+    "shutLibre": "SHUT libre",
+    "invitadoPor": "Invitado por {{nombre}}",
+    "aceptar": "Aceptar",
+    "rechazar": "Rechazar",
+    "aceptarAria": "Aceptar la invitación a {{conjunto}}",
+    "rechazarAria": "Rechazar la invitación a {{conjunto}}"
   }
 }

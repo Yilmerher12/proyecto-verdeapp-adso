@@ -2,15 +2,17 @@ import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { api } from "@/api/cliente";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { Pantalla } from "@/components/Pantalla";
 import { TarjetaConjuntoReciclador } from "@/components/TarjetaConjuntoReciclador";
+import { TarjetaInvitacion } from "@/components/TarjetaInvitacion";
 import { useInicioReciclador } from "@/hooks/use-inicio-reciclador";
 import { useTheme } from "@/hooks/use-theme";
 import { conjuntoActivo } from "@/reciclador/reglas";
 
-// ¿Qué? Inicio del Reciclador: el conjunto que está atendiendo con su estado. Las invitaciones, la auditoría pendiente y los 4
-//       botones de aviso se suman en los siguientes pasos del issue #793.
+// ¿Qué? Inicio del Reciclador: sus invitaciones pendientes y el conjunto que está atendiendo con su estado. La auditoría pendiente
+//       y los 4 botones de aviso se suman en los siguientes pasos del issue #793.
 // ¿Para qué? Es `RecicladorDashboard` de la web adaptado al celular (prototipo-pantallas-reciclador-movil.md, sección 3). Un
 //           conjunto a la vez: lo que elige en el selector decide el estado, los botones y la auditoría de todo el Inicio.
 // ¿Impacto? Es un ScrollView para que con letra grande o en un teléfono pequeño nada quede fuera de alcance. Deslizar hacia abajo
@@ -28,6 +30,13 @@ export default function InicioReciclador() {
     setRefrescando(false);
   }
 
+  // ¿Qué? Acepta o rechaza una invitación y vuelve a cargar el Inicio: si se aceptó, el conjunto aparece en «Mis conjuntos».
+  // ¿Impacto? Si el servidor falla, el error sube a la tarjeta, que lo muestra y deja reintentar.
+  async function responderInvitacion(id: string, aceptar: boolean) {
+    await api.post(`/api/v1/reciclador-conjunto/invitaciones/${id}/responder`, { aceptar });
+    await datos.recargar();
+  }
+
   const activo = conjuntoActivo(datos.conjuntos, datos.estados, elegido);
   const hayDatos = datos.conjuntos.length > 0 || datos.invitaciones.length > 0;
 
@@ -43,6 +52,13 @@ export default function InicioReciclador() {
             <Text style={{ color: theme.error }}>{t("estados.noSePudoCargar")}</Text>
           </View>
         ) : null}
+        {datos.invitaciones.map((invitacion) => (
+          <TarjetaInvitacion
+            key={invitacion.id}
+            invitacion={invitacion}
+            alResponder={(aceptar) => responderInvitacion(invitacion.id, aceptar)}
+          />
+        ))}
         {activo ? (
           <TarjetaConjuntoReciclador
             conjuntos={datos.conjuntos}
