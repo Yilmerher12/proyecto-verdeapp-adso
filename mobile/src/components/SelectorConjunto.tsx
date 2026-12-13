@@ -29,6 +29,9 @@ interface SelectorConjuntoProps {
   onCambiar: (id: string) => void;
   // ¿Qué? Nombre del selector para el lector de pantalla (por ejemplo «Conjunto»).
   etiqueta: string;
+  // ¿Qué? Textos de la hoja cuando lo que se elige NO es un conjunto (por ejemplo una localidad en el Directorio).
+  // ¿Para qué? El selector sirve para cualquier lista corta de opciones; sin esto la hoja diría siempre «Elige un conjunto».
+  textos?: { elegir: string; buscar: string; sinResultados: string };
 }
 
 // ¿Qué? Desde cuántos conjuntos la hoja lleva buscador.
@@ -51,6 +54,7 @@ export function SelectorConjunto({
   activo,
   onCambiar,
   etiqueta,
+  textos,
 }: SelectorConjuntoProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -108,13 +112,13 @@ export function SelectorConjunto({
           <View style={[styles.hoja, { backgroundColor: theme.panel }]}>
             <View style={[styles.asa, { backgroundColor: theme.border }]} />
             <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
-              {t("selectorConjunto.elegir")}
+              {textos?.elegir ?? t("selectorConjunto.elegir")}
             </Text>
 
             {conBuscador && (
               <TextInput
-                accessibilityLabel={t("selectorConjunto.buscar")}
-                placeholder={t("selectorConjunto.buscar")}
+                accessibilityLabel={textos?.buscar ?? t("selectorConjunto.buscar")}
+                placeholder={textos?.buscar ?? t("selectorConjunto.buscar")}
                 placeholderTextColor={theme.textMuted}
                 value={consulta}
                 onChangeText={setConsulta}
@@ -132,7 +136,7 @@ export function SelectorConjunto({
 
             {visibles.length === 0 ? (
               <Text style={[styles.vacio, { color: theme.textMuted }]}>
-                {t("selectorConjunto.sinResultados")}
+                {textos?.sinResultados ?? t("selectorConjunto.sinResultados")}
               </Text>
             ) : (
               <FlatList
