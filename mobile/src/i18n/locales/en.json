@@ -398,7 +398,8 @@
       "verDetalle": "View details",
       "verDetalleDe": "View details of the audit on {{tema}}",
       "errorCarga": "Couldn't load the audits.",
-      "sinAuditorias": "No audits"
+      "sinAuditorias": "No audits",
+      "vaciaHistorial": "There are no audits in your complex yet."
     },
     "sinGrafica": "No chart yet"
   }

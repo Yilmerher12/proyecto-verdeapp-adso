@@ -398,7 +398,8 @@
       "verDetalle": "Ver detalle",
       "verDetalleDe": "Ver detalle de la auditoría de {{tema}}",
       "errorCarga": "No se pudieron cargar las auditorías.",
-      "sinAuditorias": "Sin auditorías"
+      "sinAuditorias": "Sin auditorías",
+      "vaciaHistorial": "Todavía no hay auditorías en tu conjunto."
     },
     "sinGrafica": "Aún no hay gráfica"
   }

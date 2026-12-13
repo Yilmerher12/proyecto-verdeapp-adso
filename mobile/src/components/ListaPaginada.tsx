@@ -4,6 +4,7 @@ import {
   FlatList,
   Pressable,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -24,6 +25,9 @@ import { usePaginado, type Bloque } from "@/hooks/use-paginado";
 //           resultados. Con `directorio` (listas grandes con buscador) se ve el contador «Mostrando N de T» arriba
 //           y un botón «Volver arriba»; sin él, el contador solo sale al terminar la lista. Deslizar hacia abajo
 //           desde arriba recarga. Una pantalla de la lista debe ir dentro de <Pantalla>.
+//           `cabecera` es otro caso: un bloque largo (resumen, gráfica, pestañas) que va ARRIBA de la lista y se desplaza
+//           con ella, porque una lista (FlatList) no puede ir dentro de otra pantalla con scroll. Se ve también cuando
+//           la lista está cargando, vacía o con error (entonces todo se desplaza junto en un ScrollView).
 type Props<T> = {
   pedir: (limit: number, offset: number) => Promise<Bloque<T>>;
   clave: string;
@@ -31,6 +35,7 @@ type Props<T> = {
   keyExtractor: (item: T) => string;
   vacio: { titulo: string; mensaje: string };
   encabezado?: ReactNode;
+  cabecera?: ReactNode;
   directorio?: boolean;
 };
 
@@ -41,6 +46,7 @@ export function ListaPaginada<T>({
   keyExtractor,
   vacio,
   encabezado,
+  cabecera,
   directorio = false,
 }: Props<T>): ReactElement {
   const theme = useTheme();
@@ -51,18 +57,32 @@ export function ListaPaginada<T>({
 
   const mostrando = t("lista.mostrando", { cargados: lista.items.length, total: lista.total });
 
+  function sinLista(estado: ReactElement): ReactElement {
+    return cabecera === undefined ? (
+      estado
+    ) : (
+      <ScrollView>
+        {cabecera}
+        {estado}
+      </ScrollView>
+    );
+  }
+
   function contenido(): ReactElement {
-    if (lista.cargandoInicial) return <EsqueletoLista />;
+    if (lista.cargandoInicial) return sinLista(<EsqueletoLista />);
     if (lista.items.length === 0 && lista.errorInicial) {
-      return <EstadoDeError error={lista.errorInicial} alReintentar={() => lista.recargar()} />;
+      return sinLista(
+        <EstadoDeError error={lista.errorInicial} alReintentar={() => lista.recargar()} />,
+      );
     }
-    if (lista.items.length === 0) return <EstadoVacio {...vacio} />;
+    if (lista.items.length === 0) return sinLista(<EstadoVacio {...vacio} />);
 
     return (
       <FlatList
         ref={referencia}
         testID="lista-paginada"
         data={lista.items}
+        ListHeaderComponent={cabecera === undefined ? undefined : <>{cabecera}</>}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         onEndReached={() => void lista.cargarMas()}

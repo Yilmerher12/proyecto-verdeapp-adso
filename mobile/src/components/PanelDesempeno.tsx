@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { GraficaDesempenoSemanal } from "@/components/GraficaDesempenoSemanal";
 import { LeyendaNiveles } from "@/components/LeyendaNiveles";
-import { ListaAuditoriasSemana } from "@/components/ListaAuditoriasSemana";
+import { FilaAuditoria, ListaAuditoriasSemana } from "@/components/ListaAuditoriasSemana";
+import { ListaPaginada } from "@/components/ListaPaginada";
 import { Pestanas } from "@/components/Pestanas";
 import { RankingTemas } from "@/components/RankingTemas";
 import { ResumenDesempeno } from "@/components/ResumenDesempeno";
@@ -16,8 +17,9 @@ import {
   rangoSemana,
   totalSemana,
 } from "@/desempeno/calculos";
-import { useAuditoriasPorSemana } from "@/hooks/use-auditorias-semana";
+import { useAuditoriasPorSemana, type AuditoriaConjunto } from "@/hooks/use-auditorias-semana";
 import { useDesempeno } from "@/hooks/use-desempeno";
+import type { Bloque } from "@/hooks/use-paginado";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? El panel de Desempeño de un conjunto: los cuatro números, la gráfica de barras por semana (o su tabla) y, debajo,
@@ -28,9 +30,21 @@ import { useTheme } from "@/hooks/use-theme";
 // ¿Impacto? Con menos de 4 auditorías en el período no se dibuja la gráfica (no dice nada): se avisa y se muestra la lista
 //           de auditorías del período. La semana que se abre sola es la más reciente con auditorías. Toda la pantalla se
 //           desplaza junta; el color nunca es la única señal.
-type Vista = "semana" | "temas";
+//           `cargarHistorial` (el Residente la pasa) agrega la pestaña «Todas las auditorías», con el historial completo y
+//           paginado con scroll infinito. Esa lista no puede ir dentro de un ScrollView, así que en esa pestaña TODO el panel
+//           (números, gráfica y pestañas) pasa a ser la cabecera de la lista (`ListaPaginada` con `cabecera`). Con pocas
+//           auditorías y `cargarHistorial`, abajo va el historial completo en vez de solo el período.
+type Vista = "semana" | "todas" | "temas";
 
-export function PanelDesempeno({ idConjunto, semanas }: { idConjunto?: string; semanas: number }) {
+export function PanelDesempeno({
+  idConjunto,
+  semanas,
+  cargarHistorial,
+}: {
+  idConjunto?: string;
+  semanas: number;
+  cargarHistorial?: (limit: number, offset: number) => Promise<Bloque<AuditoriaConjunto>>;
+}) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const { cargando, datos, error, recargar } = useDesempeno(idConjunto, semanas);
@@ -66,13 +80,22 @@ export function PanelDesempeno({ idConjunto, semanas }: { idConjunto?: string; s
       : cargadas.some((l) => l === undefined)
         ? undefined
         : cargadas.flatMap((l) => l ?? []).sort((a, b) => b.created_at.localeCompare(a.created_at));
-    return (
-      <ScrollView contentContainerStyle={styles.contenido}>
+    const avisoPocosDatos = (
+      <>
         <ResumenDesempeno desempeno={datos} fechaUltima={fechaUltima} />
         <EstadoVacio
           titulo={t("desempeno.sinGrafica")}
           mensaje={t("desempeno.pocosDatos", { minimo: MINIMO_AUDITORIAS_GRAFICA, semanas })}
         />
+      </>
+    );
+    if (cargarHistorial)
+      return (
+        <HistorialCompleto cabecera={avisoPocosDatos} cargar={cargarHistorial} clave={clave} />
+      );
+    return (
+      <ScrollView contentContainerStyle={styles.contenido}>
+        {avisoPocosDatos}
         <ListaAuditoriasSemana
           titulo={t("desempeno.semana.tituloPeriodo")}
           auditorias={listaDelPeriodo}
@@ -90,8 +113,8 @@ export function PanelDesempeno({ idConjunto, semanas }: { idConjunto?: string; s
     { desde, hasta },
   );
 
-  return (
-    <ScrollView contentContainerStyle={styles.contenido}>
+  const superior = (
+    <>
       <ResumenDesempeno desempeno={datos} fechaUltima={fechaUltima} />
 
       <View style={styles.seccion}>
@@ -131,12 +154,24 @@ export function PanelDesempeno({ idConjunto, semanas }: { idConjunto?: string; s
       <Pestanas
         pestanas={[
           { id: "semana" as const, texto: t("desempeno.pestanas.semana") },
+          ...(cargarHistorial
+            ? [{ id: "todas" as const, texto: t("desempeno.pestanas.todas") }]
+            : []),
           { id: "temas" as const, texto: t("desempeno.pestanas.temas") },
         ]}
         activa={vista}
         alElegir={setVista}
       />
+    </>
+  );
 
+  if (vista === "todas" && cargarHistorial) {
+    return <HistorialCompleto cabecera={superior} cargar={cargarHistorial} clave={clave} />;
+  }
+
+  return (
+    <ScrollView contentContainerStyle={styles.contenido}>
+      {superior}
       {vista === "semana" ? (
         <ListaAuditoriasSemana
           titulo={tituloSemana}
@@ -150,8 +185,40 @@ export function PanelDesempeno({ idConjunto, semanas }: { idConjunto?: string; s
   );
 }
 
+// ¿Qué? El historial completo de auditorías del conjunto, con scroll infinito, con el resto del panel como cabecera.
+// ¿Para qué? La pestaña «Todas las auditorías» (y la lista del Residente con pocas auditorías).
+function HistorialCompleto({
+  cabecera,
+  cargar,
+  clave,
+}: {
+  cabecera: ReactNode;
+  cargar: (limit: number, offset: number) => Promise<Bloque<AuditoriaConjunto>>;
+  clave: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <ListaPaginada
+      pedir={cargar}
+      clave={`historial|${clave}`}
+      keyExtractor={(a) => a.id_auditoria}
+      renderItem={({ item }) => (
+        <View style={styles.filaHistorial}>
+          <FilaAuditoria auditoria={item} />
+        </View>
+      )}
+      vacio={{
+        titulo: t("desempeno.semana.sinAuditorias"),
+        mensaje: t("desempeno.semana.vaciaHistorial"),
+      }}
+      cabecera={<View style={styles.contenido}>{cabecera}</View>}
+    />
+  );
+}
+
 const styles = StyleSheet.create({
   contenido: { padding: 16, gap: 20 },
+  filaHistorial: { paddingHorizontal: 16 },
   seccion: { gap: 8 },
   titulo: { fontSize: 18, fontWeight: "700" },
   ayuda: { fontSize: 12 },

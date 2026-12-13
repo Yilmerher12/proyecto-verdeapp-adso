@@ -184,3 +184,50 @@ describe("lista con scroll infinito", () => {
     expect(pedir).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("lista con cabecera", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("es");
+  });
+
+  // ¿Qué? Cada caso usa su propia `clave`: cambiarla es lo que reinicia la lista con otro servidor.
+  function conCabecera(
+    pedir: (limit: number, offset: number) => Promise<Bloque<Elemento>>,
+    clave = "a",
+  ) {
+    return (
+      <ListaPaginada<Elemento>
+        pedir={pedir}
+        clave={clave}
+        renderItem={({ item }) => <Text>{`Elemento ${item.id}`}</Text>}
+        keyExtractor={(item) => String(item.id)}
+        vacio={VACIO}
+        cabecera={<Text>Resumen y gráfica</Text>}
+      />
+    );
+  }
+
+  it("con elementos la cabecera va arriba de la lista", async () => {
+    await render(conCabecera(servidor(3)));
+
+    expect(await screen.findByText("Elemento 0")).toBeOnTheScreen();
+    expect(screen.getByText("Resumen y gráfica")).toBeOnTheScreen();
+  });
+
+  it("mientras carga, sin elementos y con error la cabecera sigue a la vista", async () => {
+    const { rerender } = await render(conCabecera(() => new Promise(() => undefined)));
+    expect(screen.getByText("Resumen y gráfica")).toBeOnTheScreen();
+
+    await rerender(conCabecera(servidor(0), "b"));
+    expect(await screen.findByText(VACIO.titulo)).toBeOnTheScreen();
+    expect(screen.getByText("Resumen y gráfica")).toBeOnTheScreen();
+
+    await rerender(
+      conCabecera(async () => {
+        throw new AxiosError("falló", "500");
+      }, "c"),
+    );
+    expect(await screen.findByText("Reintentar")).toBeOnTheScreen();
+    expect(screen.getByText("Resumen y gráfica")).toBeOnTheScreen();
+  });
+});

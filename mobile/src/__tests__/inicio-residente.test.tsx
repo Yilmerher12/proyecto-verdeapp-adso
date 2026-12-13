@@ -34,6 +34,8 @@ async function abrir(
     if (esRuta(config, "estado-shut")) {
       return errorAlCargar ? { status: 500 } : { status: 200, data: estado };
     }
+    // ¿Qué? La pantalla de Desempeño, al abrirse, pide las auditorías de la semana: una lista (vacía aquí).
+    if (esRuta(config, "desempeno/semana")) return { status: 200, data: [] };
     if (esRuta(config, "auditorias-conjunto/desempeno")) {
       if (conjunto.ultima === "error") return { status: 500 };
       // ¿Qué? Las buenas se reparten en dos semanas para comprobar que la tarjeta las suma.

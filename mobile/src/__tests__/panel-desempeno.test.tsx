@@ -7,6 +7,7 @@ import { PanelDesempeno } from "@/components/PanelDesempeno";
 import type { DesempenoConjunto } from "@/desempeno/calculos";
 import i18n from "@/i18n";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
+import type { Bloque } from "@/hooks/use-paginado";
 
 // ¿Qué? Pruebas del panel de Desempeño: los cuatro números, la gráfica, la semana elegida, «Por tema», la tabla alterna,
 //       el caso de pocas auditorías y los errores.
@@ -167,5 +168,60 @@ describe("PanelDesempeno", () => {
 
     const primera = llamadas.find((c) => esRuta(c, "auditorias-conjunto/desempeno"));
     expect(primera?.params).toEqual({ semanas: 12, id_conjunto: "c-9" });
+  });
+
+  describe("con historial completo (el Residente)", () => {
+    const historial = (total: number) =>
+      jest.fn(async (limit: number, offset: number): Promise<Bloque<AuditoriaConjunto>> => ({
+        items: Array.from({ length: Math.max(0, Math.min(limit, total - offset)) }, (_, i) =>
+          auditoria(`h-${offset + i}`, `Tema ${offset + i}`, "BUENA"),
+        ),
+        total,
+      }));
+
+    it("agrega la pestaña «Todas las auditorías» y la lista pide el primer bloque al abrirla", async () => {
+      simularPanel();
+      const cargar = historial(3);
+      await render(<PanelDesempeno semanas={8} cargarHistorial={cargar} />);
+      await screen.findByText("Papel");
+      expect(cargar).not.toHaveBeenCalled();
+
+      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+
+      expect(await screen.findByText("Tema 0")).toBeOnTheScreen();
+      expect(cargar).toHaveBeenCalledWith(20, 0);
+      // ¿Qué? Con la pestaña «Todas» abierta, los números y la gráfica siguen arriba como cabecera de la lista.
+      expect(screen.getByText("Auditorías del período")).toBeOnTheScreen();
+      expect(screen.getAllByRole("button", { name: /^Semana/ })).toHaveLength(3);
+    });
+
+    it("se puede volver a «Semana elegida» desde «Todas»", async () => {
+      simularPanel();
+      await render(<PanelDesempeno semanas={8} cargarHistorial={historial(2)} />);
+      await screen.findByText("Papel");
+      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+      await screen.findByText("Tema 0");
+
+      await userEvent.press(screen.getByRole("tab", { name: "Semana elegida" }));
+
+      expect(await screen.findByText("Papel")).toBeOnTheScreen();
+    });
+
+    it("con pocas auditorías muestra el aviso y debajo el historial completo", async () => {
+      simularPanel({ ...DESEMPENO, total: 2, semanas: [SEMANAS[1]] });
+      await render(<PanelDesempeno semanas={8} cargarHistorial={historial(2)} />);
+
+      expect(await screen.findByText(/Todavía no hay suficientes auditorías/)).toBeOnTheScreen();
+      expect(await screen.findByText("Tema 1")).toBeOnTheScreen();
+      expect(screen.queryByRole("tab")).toBeNull();
+    });
+
+    it("sin historial no hay pestaña «Todas las auditorías»", async () => {
+      simularPanel();
+      await render(<PanelDesempeno semanas={8} />);
+      await screen.findByText("Papel");
+
+      expect(screen.queryByRole("tab", { name: "Todas las auditorías" })).toBeNull();
+    });
   });
 });
