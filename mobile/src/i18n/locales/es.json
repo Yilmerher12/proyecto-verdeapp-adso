@@ -23,7 +23,9 @@
     "edit": "Editar",
     "phone": "Teléfono",
     "saving": "Guardando...",
-    "saveError": "No se pudo guardar. Intenta de nuevo."
+    "saveError": "No se pudo guardar. Intenta de nuevo.",
+    "hide": "Ocultar",
+    "show": "Mostrar"
   },
   "language": {
     "selector": "Idioma",
@@ -37,6 +39,40 @@
       "submit": "Iniciar Sesión",
       "errorDefault": "Credenciales incorrectas. Verifica tu correo y contraseña.",
       "sessionExpired": "Tu sesión expiró. Vuelve a iniciar sesión."
+    },
+    "changePassword": {
+      "title": "Cambiar contraseña",
+      "subtitle": "Actualiza la contraseña de tu cuenta",
+      "currentPassword": "Contraseña actual",
+      "newPassword": "Nueva contraseña",
+      "confirmPassword": "Confirmar nueva contraseña",
+      "submit": "Cambiar contraseña",
+      "successMessage": "Contraseña actualizada exitosamente",
+      "requirements": {
+        "title": "Requisitos de la contraseña",
+        "minLength": "8 caracteres o más",
+        "uppercase": "Una mayúscula",
+        "lowercase": "Una minúscula",
+        "number": "Un número"
+      },
+      "passwordsMatch": "Las contraseñas coinciden",
+      "validation": {
+        "currentRequired": "La contraseña actual es obligatoria"
+      }
+    },
+    "register": {
+      "validation": {
+        "passwordMin": "Mínimo 8 caracteres",
+        "passwordUppercase": "Debe incluir al menos una mayúscula",
+        "passwordLowercase": "Debe incluir al menos una minúscula",
+        "passwordNumber": "Debe incluir al menos un número",
+        "passwordsMismatch": "Las contraseñas no coinciden",
+        "firstNameMin": "El nombre debe tener al menos 2 caracteres",
+        "lastNameMin": "El apellido debe tener al menos 2 caracteres",
+        "firstNameMax": "El nombre no puede superar {{max}} caracteres",
+        "lastNameMax": "Los apellidos no pueden superar {{max}} caracteres",
+        "nameFormat": "Solo se permiten letras, espacios, apóstrofe, punto o guion"
+      }
     }
   },
   "serverError": {
@@ -114,5 +150,48 @@
     "muyPesada": "La foto no puede superar 5 MB.",
     "tardando": "La subida está tardando demasiado — revisa tu conexión e intenta de nuevo.",
     "enviando": "Enviando… {{porcentaje}}%"
+  },
+  "profile": {
+    "fields": {
+      "conjunto": "Conjunto",
+      "unit": "Unidad",
+      "unitFormat": "{{torre}} · Apto {{apto}}",
+      "baseLocality": "Localidad base",
+      "association": "Asociación",
+      "fullName": "Nombre completo",
+      "directoryVisibility": "Visibilidad del teléfono",
+      "directoryVisibilityOn": "Visible",
+      "directoryVisibilityOff": "No visible",
+      "firstName": "Nombre",
+      "lastName": "Apellidos",
+      "directoryConsent": "Permitir que otros usuarios vean mi número",
+      "directoryConsentHint": "Residentes de toda la ciudad podrán llamarte o escribirte por WhatsApp directamente, no solo los de tu conjunto."
+    },
+    "managedConjuntoSingular": "Conjunto que administras",
+    "managedConjuntoPlural": "Conjuntos que administras",
+    "personalInfoSection": {
+      "title": "Información personal"
+    },
+    "roleSection": {
+      "residente": "Mi conjunto",
+      "reciclador": "Mi zona de trabajo"
+    },
+    "notRegistered": "No registrado",
+    "updateSuccess": "Perfil actualizado correctamente.",
+    "emailNote": "El correo no se puede cambiar desde aquí.",
+    "phonePlaceholder": "Ej: 3001234567",
+    "associationPlaceholder": "Ej: INDEPENDIENTE",
+    "saveChanges": "Guardar cambios",
+    "validation": {
+      "firstNameRequired": "El nombre es obligatorio.",
+      "lastNameRequired": "Los apellidos son obligatorios.",
+      "phoneInvalid": "El número telefónico tiene un formato inválido."
+    },
+    "photo": {
+      "change": "Cambiar foto de perfil",
+      "takePhoto": "Tomar foto",
+      "chooseFromGallery": "Elegir de la galería",
+      "noCameraPermission": "VerdeApp necesita permiso para usar la cámara. Actívalo en los ajustes del teléfono."
+    }
   }
 }

@@ -40,7 +40,7 @@ describe("pantalla Cuenta", () => {
     await abrirCuenta();
 
     expect(screen.getByText("Reciclador")).toBeOnTheScreen();
-    expect(screen.getByText("AP")).toBeOnTheScreen();
+    expect(screen.getByText("AP", { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
   it("la foto usa la dirección completa del backend", async () => {
@@ -48,7 +48,7 @@ describe("pantalla Cuenta", () => {
 
     const tarjeta = screen.getByLabelText("Ver mi perfil");
     expect(tarjeta).toBeOnTheScreen();
-    expect(screen.queryByText("AP")).toBeNull();
+    expect(screen.queryByText("AP", { includeHiddenElements: true })).toBeNull();
   });
 
   it("la tarjeta abre el perfil y la fila abre cambiar contraseña", async () => {

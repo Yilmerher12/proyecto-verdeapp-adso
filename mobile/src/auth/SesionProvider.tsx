@@ -21,6 +21,10 @@ type ValorSesion = {
   sesionExpirada: boolean;
   iniciarSesion: (correo: string, password: string) => Promise<void>;
   cerrarSesion: () => Promise<void>;
+  // ¿Qué? Vuelve a pedir el perfil al backend y actualiza el que ven todas las pantallas.
+  // ¿Para qué? Después de editar el perfil (nombre, teléfono, foto), «Cuenta» y el encabezado deben mostrar
+  //           lo nuevo sin cerrar sesión.
+  recargarPerfil: () => Promise<void>;
 };
 
 const SesionContext = createContext<ValorSesion | null>(null);
@@ -104,6 +108,9 @@ export function SesionProvider({ children }: { children: ReactNode }) {
         setPerfil(null);
         setSesionExpirada(false);
         setEstado("sin-sesion");
+      },
+      recargarPerfil: async () => {
+        setPerfil(await pedirPerfil());
       },
     }),
     [estado, perfil, sesionExpirada],

@@ -23,7 +23,9 @@
     "edit": "Edit",
     "phone": "Phone",
     "saving": "Saving...",
-    "saveError": "Could not save. Please try again."
+    "saveError": "Could not save. Please try again.",
+    "hide": "Hide",
+    "show": "Show"
   },
   "language": {
     "selector": "Language",
@@ -37,6 +39,40 @@
       "submit": "Log In",
       "errorDefault": "Incorrect credentials. Check your email and password.",
       "sessionExpired": "Your session expired. Please log in again."
+    },
+    "changePassword": {
+      "title": "Change password",
+      "subtitle": "Update your account password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "submit": "Change password",
+      "successMessage": "Password updated successfully",
+      "requirements": {
+        "title": "Password requirements",
+        "minLength": "8 characters or more",
+        "uppercase": "One uppercase letter",
+        "lowercase": "One lowercase letter",
+        "number": "One number"
+      },
+      "passwordsMatch": "Passwords match",
+      "validation": {
+        "currentRequired": "Current password is required"
+      }
+    },
+    "register": {
+      "validation": {
+        "passwordMin": "Minimum 8 characters",
+        "passwordUppercase": "Must include at least one uppercase letter",
+        "passwordLowercase": "Must include at least one lowercase letter",
+        "passwordNumber": "Must include at least one number",
+        "passwordsMismatch": "Passwords do not match",
+        "firstNameMin": "First name must be at least 2 characters",
+        "lastNameMin": "Last name must be at least 2 characters",
+        "firstNameMax": "First name cannot exceed {{max}} characters",
+        "lastNameMax": "Last name cannot exceed {{max}} characters",
+        "nameFormat": "Only letters, spaces, apostrophes, periods or hyphens are allowed"
+      }
     }
   },
   "serverError": {
@@ -114,5 +150,48 @@
     "muyPesada": "The photo cannot exceed 5 MB.",
     "tardando": "The upload is taking too long — check your connection and try again.",
     "enviando": "Sending… {{porcentaje}}%"
+  },
+  "profile": {
+    "fields": {
+      "conjunto": "Building",
+      "unit": "Unit",
+      "unitFormat": "{{torre}} · Apt {{apto}}",
+      "baseLocality": "Base district",
+      "association": "Association",
+      "fullName": "Full name",
+      "directoryVisibility": "Phone visibility",
+      "directoryVisibilityOn": "Visible",
+      "directoryVisibilityOff": "Not visible",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "directoryConsent": "Allow other users to see my number",
+      "directoryConsentHint": "Residents across the city will be able to call or WhatsApp you directly, not just the ones in your building."
+    },
+    "managedConjuntoSingular": "Building you administer",
+    "managedConjuntoPlural": "Buildings you administer",
+    "personalInfoSection": {
+      "title": "Personal information"
+    },
+    "roleSection": {
+      "residente": "My building",
+      "reciclador": "My work area"
+    },
+    "notRegistered": "Not registered",
+    "updateSuccess": "Profile updated successfully.",
+    "emailNote": "Your email can't be changed from here.",
+    "phonePlaceholder": "E.g.: 3001234567",
+    "associationPlaceholder": "E.g.: INDEPENDENT",
+    "saveChanges": "Save changes",
+    "validation": {
+      "firstNameRequired": "First name is required.",
+      "lastNameRequired": "Last name is required.",
+      "phoneInvalid": "The phone number format is invalid."
+    },
+    "photo": {
+      "change": "Change profile photo",
+      "takePhoto": "Take a photo",
+      "chooseFromGallery": "Choose from gallery",
+      "noCameraPermission": "VerdeApp needs camera permission. Allow it in your phone settings."
+    }
   }
 }
