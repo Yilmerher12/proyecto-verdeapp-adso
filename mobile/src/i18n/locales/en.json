@@ -355,6 +355,51 @@
       "BUENA": "Good",
       "REGULAR": "Fair",
       "DEFICIENTE": "Poor"
-    }
+    },
+    "errorCarga": "Couldn't load the performance.",
+    "resumen": {
+      "auditorias": "Audits in the period",
+      "bueno": "Rated Good",
+      "buenoDetalle": "{{buenas}} of {{total}}",
+      "temaReforzar": "Topic to reinforce",
+      "temaReforzarDetalle": "Fair or Poor: {{cantidad}} of {{total}}",
+      "sinTemaReforzar": "None for now",
+      "ultimaAuditoria": "Latest audit",
+      "sinDato": "—"
+    },
+    "pestanas": {
+      "semana": "Chosen week",
+      "todas": "All audits",
+      "temas": "By topic"
+    },
+    "pocosDatos": "There aren't enough audits yet to show the chart. It will appear with at least {{minimo}} audits in the last {{semanas}} weeks. Meanwhile, see the list below.",
+    "temas": {
+      "titulo": "Topics in the period",
+      "pista": "Sorted by how many audits were Fair or Poor. With little data this is a hint, not a conclusion.",
+      "regularOMalo": "Fair or Poor: {{cantidad}} of {{total}}",
+      "sinRegularNiMalo": "No Fair or Poor ({{total}})",
+      "columnaTema": "Topic",
+      "columnaRegularOMalo": "Fair or Poor",
+      "tablaCaption": "Audits per topic and level",
+      "verComoTabla": "View as table",
+      "verComoLista": "View as list",
+      "vacio": "There are no rated topics in this period yet.",
+      "sinTemas": "No topics",
+      "descripcionTema": "{{tema}}: Fair or Poor {{cantidad}} of {{total}}. Good {{bueno}}, Fair {{regular}}, Poor {{malo}}"
+    },
+    "semana": {
+      "titulo": "Week of {{desde}} to {{hasta}}",
+      "tituloEnCurso": "Week of {{desde}} to {{hasta}} (current)",
+      "tituloPeriodo": "Audits in the period",
+      "cantidad_one": "{{count}} audit",
+      "cantidad_other": "{{count}} audits",
+      "vacia": "There are no audits this week yet.",
+      "vaciaPeriodo": "There are no audits in this period yet.",
+      "verDetalle": "View details",
+      "verDetalleDe": "View details of the audit on {{tema}}",
+      "errorCarga": "Couldn't load the audits.",
+      "sinAuditorias": "No audits"
+    },
+    "sinGrafica": "No chart yet"
   }
 }
