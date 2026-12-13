@@ -114,7 +114,8 @@
     "cuenta": "Cuenta",
     "notificaciones": "Notificaciones",
     "perfil": "Mi perfil",
-    "cambiarContrasena": "Cambiar contraseña"
+    "cambiarContrasena": "Cambiar contraseña",
+    "soporte": "Soporte técnico"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -129,7 +130,8 @@
       "automatico": "Automático",
       "claro": "Claro",
       "oscuro": "Oscuro"
-    }
+    },
+    "soporte": "Soporte técnico"
   },
   "estados": {
     "sinConexion": "Sin conexión con el servidor",
@@ -213,5 +215,22 @@
     "limpiarTitulo": "¿Limpiar las notificaciones leídas?",
     "limpiarMensaje": "Se quitan de tu lista y no se pueden recuperar.",
     "limpiarConfirmar": "Sí, limpiar"
+  },
+  "soporte": {
+    "tabEscribir": "Escribir",
+    "tabMias": "Mis novedades",
+    "vaciaTitulo": "Todavía no has enviado ninguna novedad.",
+    "vaciaMensaje": "Cuando le envíes una consulta al equipo de VerdeApp, la verás aquí con su estado.",
+    "estado": {
+      "NUEVA": "Enviada",
+      "EN_REVISION": "En revisión",
+      "RESUELTA": "Resuelta"
+    },
+    "prioridad": {
+      "ALTA": "Prioridad alta",
+      "MEDIA": "Prioridad media",
+      "BAJA": "Prioridad baja"
+    },
+    "respuestaTitulo": "Respuesta del Administrador del Sistema ({{fecha}})"
   }
 }

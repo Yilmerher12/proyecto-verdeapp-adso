@@ -114,7 +114,8 @@
     "cuenta": "Account",
     "notificaciones": "Notifications",
     "perfil": "My profile",
-    "cambiarContrasena": "Change password"
+    "cambiarContrasena": "Change password",
+    "soporte": "Technical support"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -129,7 +130,8 @@
       "automatico": "Automatic",
       "claro": "Light",
       "oscuro": "Dark"
-    }
+    },
+    "soporte": "Technical support"
   },
   "estados": {
     "sinConexion": "No connection to the server",
@@ -213,5 +215,22 @@
     "limpiarTitulo": "Clear read notifications?",
     "limpiarMensaje": "They are removed from your list and cannot be recovered.",
     "limpiarConfirmar": "Yes, clear"
+  },
+  "soporte": {
+    "tabEscribir": "Write",
+    "tabMias": "My reports",
+    "vaciaTitulo": "You haven't sent any news items yet.",
+    "vaciaMensaje": "When you send a request to the VerdeApp team, you will see it here with its status.",
+    "estado": {
+      "NUEVA": "Sent",
+      "EN_REVISION": "Under review",
+      "RESUELTA": "Resolved"
+    },
+    "prioridad": {
+      "ALTA": "High priority",
+      "MEDIA": "Medium priority",
+      "BAJA": "Low priority"
+    },
+    "respuestaTitulo": "System Administrator's reply ({{fecha}})"
   }
 }
