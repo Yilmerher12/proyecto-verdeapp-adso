@@ -306,5 +306,8 @@
       "vistaPrevia": "Preview of the attached image",
       "esperar": "Wait until the image finishes uploading."
     }
+  },
+  "inicioResidente": {
+    "saludo": "Hi, {{nombre}}"
   }
 }
