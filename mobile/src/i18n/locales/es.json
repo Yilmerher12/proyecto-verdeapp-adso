@@ -665,6 +665,18 @@
       "totalInvalid": "Escribe un número entero entre 1 y {{max}}.",
       "successMessage": "Conjunto actualizado correctamente.",
       "errorMessage": "No se pudo guardar el cambio. Intenta de nuevo."
+    },
+    "desvinculacion": {
+      "sectionTitle": "Tu rol como administrador",
+      "solicitarButton": "Dejar de administrar este conjunto",
+      "clarification": "Esto envía una solicitud al equipo de VerdeApp. Ellos la revisan y te avisamos la respuesta; mientras tanto sigues administrando el conjunto.",
+      "pendingBadge": "Solicitud de desvinculación pendiente",
+      "motivoLabel": "Motivo (opcional)",
+      "motivoPlaceholder": "Ej: Fin de contrato",
+      "submit": "Enviar solicitud",
+      "sending": "Enviando...",
+      "successMessage": "Solicitud de desvinculación enviada. Un Administrador del Sistema la revisará.",
+      "errorDefault": "No se pudo enviar la solicitud. Intenta de nuevo."
     }
   }
 }

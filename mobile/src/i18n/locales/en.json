@@ -665,6 +665,18 @@
       "totalInvalid": "Enter a whole number between 1 and {{max}}.",
       "successMessage": "Building updated successfully.",
       "errorMessage": "The change could not be saved. Please try again."
+    },
+    "desvinculacion": {
+      "sectionTitle": "Your role as administrator",
+      "solicitarButton": "Stop administering this building",
+      "clarification": "This sends a request to the VerdeApp team. They review it and we'll let you know the answer; until then you keep administering the building.",
+      "pendingBadge": "Unlink request pending",
+      "motivoLabel": "Reason (optional)",
+      "motivoPlaceholder": "E.g.: Contract ended",
+      "submit": "Send request",
+      "sending": "Sending...",
+      "successMessage": "Unlink request sent. A System Administrator will review it.",
+      "errorDefault": "The request could not be sent. Please try again."
     }
   }
 }

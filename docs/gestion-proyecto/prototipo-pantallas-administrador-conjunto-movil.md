@@ -62,7 +62,7 @@ Lista                                    Detalle del conjunto
 - **Cobertura:** «Apartamentos registrados en VerdeApp», con «X de Y apartamentos», una barra, cuántos faltan y cuántos residentes tienen cuenta. Un apartamento cuenta como registrado si tiene al menos un residente con cuenta. Sin total definido: «Define los apartamentos del conjunto con "Editar datos del conjunto" para ver cuántos faltan».
 - **Código de acceso:** se muestra y se **copia** con un toque (se comparte con los residentes para que se registren). «Regenerar» abre una confirmación: el código actual **deja de funcionar de inmediato**, y quien aún no se haya registrado necesita el nuevo.
 - **Datos del conjunto:** NIT y cantidad de apartamentos, con «Editar datos del conjunto» (formulario en pantalla completa con los dos campos opcionales; apartamentos es un entero entre 1 y el máximo permitido).
-- Al final, apartado y poco visible, **«Pedir dejar de administrar este conjunto»**, con un motivo escrito y confirmación (RQF-016, HU-022).
+- Al final, apartado y poco visible, **«Dejar de administrar este conjunto»** (el texto de la web: el botón envía una solicitud, y la aclaración de abajo lo explica), con un motivo opcional y confirmación (RQF-016, HU-022). Con una solicitud ya pendiente sale el aviso «Solicitud de desvinculación pendiente» en lugar del botón.
 
 **Avisos** (del conjunto)
 Reportes que llegaron de residentes y recicladores, y respuestas de VerdeApp a sus solicitudes. Sin avisos: «Todavía no hay avisos de este conjunto.» El contador de la pestaña dice cuántos hay sin leer.
