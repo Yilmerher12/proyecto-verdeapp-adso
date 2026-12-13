@@ -193,5 +193,19 @@
       "chooseFromGallery": "Elegir de la galería",
       "noCameraPermission": "VerdeApp necesita permiso para usar la cámara. Actívalo en los ajustes del teléfono."
     }
+  },
+  "notificaciones": {
+    "nueva": "Nueva",
+    "leida": "Leída",
+    "pistaMarcarLeida": "Presiona para marcar como leída",
+    "tiempo": {
+      "ahora": "hace un momento",
+      "minutos": "hace {{count}} min",
+      "horas": "hace {{count}}h",
+      "dias": "hace {{count}}d"
+    },
+    "vaciaTitulo": "Todavía no tienes notificaciones.",
+    "vaciaMensaje": "Aquí aparecerán los avisos que lleguen a tu cuenta.",
+    "errorAlMarcar": "No se pudo marcar como leída. Intenta de nuevo."
   }
 }

@@ -193,5 +193,19 @@
       "chooseFromGallery": "Choose from gallery",
       "noCameraPermission": "VerdeApp needs camera permission. Allow it in your phone settings."
     }
+  },
+  "notificaciones": {
+    "nueva": "New",
+    "leida": "Read",
+    "pistaMarcarLeida": "Press to mark as read",
+    "tiempo": {
+      "ahora": "just now",
+      "minutos": "{{count}} min ago",
+      "horas": "{{count}}h ago",
+      "dias": "{{count}}d ago"
+    },
+    "vaciaTitulo": "You have no notifications yet.",
+    "vaciaMensaje": "The notices that reach your account will show up here.",
+    "errorAlMarcar": "Could not mark it as read. Try again."
   }
 }

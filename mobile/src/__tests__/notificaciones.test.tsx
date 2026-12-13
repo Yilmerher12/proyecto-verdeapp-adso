@@ -1,0 +1,155 @@
+import "@testing-library/react-native/matchers";
+
+import { act, renderHook, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { renderRouter } from "expo-router/testing-library";
+
+import { registrarAlExpirarSesion } from "@/api/cliente";
+import type { components } from "@/api/esquema-api";
+import { borrarTokens, guardarTokens } from "@/auth/tokens";
+import { avisarCambioDeNotificaciones } from "@/hooks/cambios-de-notificaciones";
+import { useNoLeidas } from "@/hooks/use-no-leidas";
+import i18n from "@/i18n";
+import { tiempoRelativo } from "@/notificaciones/tiempo";
+import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
+import { perfilDePrueba } from "@/test-utils/perfil";
+
+// ¿Qué? Pruebas de la pantalla «Notificaciones»: la lista, marcar como leída, los errores y el aviso a la campana.
+// ¿Para qué? Que las nuevas se distingan de las leídas, que tocar una la marque (y la deje como estaba si el servidor
+//           falla) y que el número de la campana se entere del cambio.
+// ¿Impacto? Se entra con una sesión guardada y el backend simulado, y se abre /notificaciones con el router real.
+type Notificacion = components["schemas"]["NotificacionResponse"];
+
+const haceMinutos = (m: number) => new Date(Date.now() - m * 60000).toISOString();
+
+function notificacion(cambios: Partial<Notificacion> = {}): Notificacion {
+  return {
+    id: "n-1",
+    tipo: "SHUT_LLENO",
+    mensaje: "El SHUT está lleno.",
+    nombre_conjunto: "Torres del Sol",
+    leida: false,
+    created_at: haceMinutos(5),
+    ...cambios,
+  };
+}
+
+async function abrir(lista: Notificacion[] | "error", respuestaLeer = 200) {
+  await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
+  simular((config) => {
+    if (esRuta(config, "/leer")) return { status: respuestaLeer, data: { ok: true } };
+    if (esRuta(config, "mis-notificaciones")) {
+      return lista === "error" ? { status: 500 } : { status: 200, data: lista };
+    }
+    return { status: 200, data: perfilDePrueba() };
+  });
+  await renderRouter("./src/app", { initialUrl: "/notificaciones" });
+}
+
+describe("pantalla Notificaciones", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("es");
+    reiniciarLlamadas();
+    registrarAlExpirarSesion(null);
+    await borrarTokens();
+  });
+
+  it("muestra cada notificación con su conjunto, cuánto hace y si es nueva", async () => {
+    await abrir([
+      notificacion(),
+      notificacion({
+        id: "n-2",
+        mensaje: "Llegó el reciclador.",
+        leida: true,
+        created_at: haceMinutos(180),
+      }),
+    ]);
+
+    expect(await screen.findByText("El SHUT está lleno.")).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText("Nueva. El SHUT está lleno.. Torres del Sol · hace 5 min"),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText("Leída. Llegó el reciclador.. Torres del Sol · hace 3h"),
+    ).toBeOnTheScreen();
+  });
+
+  it("sin notificaciones muestra el mensaje amable", async () => {
+    await abrir([]);
+
+    expect(await screen.findByText("Todavía no tienes notificaciones.")).toBeOnTheScreen();
+  });
+
+  it("si el servidor falla ofrece «Reintentar» y recupera la lista", async () => {
+    await abrir("error");
+    expect(await screen.findByText("El servidor falló")).toBeOnTheScreen();
+
+    simular((config) =>
+      esRuta(config, "mis-notificaciones")
+        ? { status: 200, data: [notificacion()] }
+        : { status: 200, data: perfilDePrueba() },
+    );
+    await userEvent.setup().press(screen.getByRole("button", { name: "Reintentar" }));
+
+    expect(await screen.findByText("El SHUT está lleno.")).toBeOnTheScreen();
+  });
+
+  it("tocar una nueva la marca como leída", async () => {
+    await abrir([notificacion()]);
+    const usuario = userEvent.setup();
+
+    await usuario.press(await screen.findByText("El SHUT está lleno."));
+
+    expect(await screen.findByLabelText(/^Leída\. El SHUT está lleno/)).toBeOnTheScreen();
+    expect(llamadas.some((c) => c.method === "post" && esRuta(c, "/n-1/leer"))).toBe(true);
+  });
+
+  it("tocar una ya leída no vuelve a pedirle nada al servidor", async () => {
+    await abrir([notificacion({ leida: true })]);
+
+    await userEvent.setup().press(await screen.findByText("El SHUT está lleno."));
+
+    expect(llamadas.some((c) => esRuta(c, "/leer"))).toBe(false);
+  });
+
+  it("si el servidor rechaza marcarla, vuelve a «Nueva» y avisa", async () => {
+    await abrir([notificacion()], 500);
+
+    await userEvent.setup().press(await screen.findByText("El SHUT está lleno."));
+
+    expect(
+      await screen.findByText("No se pudo marcar como leída. Intenta de nuevo."),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Nueva\. El SHUT está lleno/)).toBeOnTheScreen();
+  });
+});
+
+describe("el número de la campana", () => {
+  it("se vuelve a pedir cuando la lista avisa de un cambio", async () => {
+    let cantidad = 3;
+    simular(() => ({ status: 200, data: { count: cantidad } }));
+    const { result } = await renderHook(() => useNoLeidas());
+    await waitFor(() => expect(result.current).toBe(3));
+
+    cantidad = 2;
+    await act(async () => {
+      avisarCambioDeNotificaciones();
+    });
+
+    await waitFor(() => expect(result.current).toBe(2));
+  });
+});
+
+describe("tiempoRelativo", () => {
+  const ahora = Date.parse("2026-12-12T12:00:00Z");
+  const hace = (minutos: number) => new Date(ahora - minutos * 60000).toISOString();
+
+  it.each([
+    [0, "hace un momento"],
+    [5, "hace 5 min"],
+    [120, "hace 2h"],
+    [3 * 24 * 60, "hace 3d"],
+  ])("hace %i minutos -> %s", async (minutos, esperado) => {
+    await i18n.changeLanguage("es");
+    expect(tiempoRelativo(hace(minutos), i18n.t, ahora)).toBe(esperado);
+  });
+});
