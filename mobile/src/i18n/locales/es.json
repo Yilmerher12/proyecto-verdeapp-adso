@@ -333,5 +333,74 @@
       "pistaAbrir": "Presiona para ver el desempeño completo",
       "errorDeCarga": "No se pudo cargar el resumen de tu conjunto."
     }
+  },
+  "desempeno": {
+    "grafica": {
+      "titulo": "Auditorías por semana",
+      "ayuda": "Cada barra es una semana (lunes a domingo). El número dentro de cada color es la cantidad de auditorías. Toca una semana para ver sus auditorías.",
+      "leyenda": "Niveles de desempeño",
+      "verComoTabla": "Ver como tabla",
+      "verComoGrafica": "Ver como gráfica",
+      "enCurso": "en curso",
+      "rango": "{{desde}} al {{hasta}}",
+      "hastaLinea": "al {{hasta}}",
+      "descripcionBarra": "Semana del {{desde}} al {{hasta}}: Bueno {{bueno}}, Regular {{regular}}, Malo {{malo}}",
+      "descripcionBarraEnCurso": "Semana en curso, del {{desde}} al {{hasta}}: Bueno {{bueno}}, Regular {{regular}}, Malo {{malo}}",
+      "tablaSemana": "Semana",
+      "tablaTotal": "Total",
+      "tablaCaption": "Auditorías por semana y nivel",
+      "descripcionFila": "Semana del {{desde}} al {{hasta}}: Bueno {{bueno}}, Regular {{regular}}, Malo {{malo}}, Total {{total}}"
+    },
+    "niveles": {
+      "BUENA": "Bueno",
+      "REGULAR": "Regular",
+      "DEFICIENTE": "Malo"
+    },
+    "errorCarga": "No se pudo cargar el desempeño.",
+    "resumen": {
+      "auditorias": "Auditorías del período",
+      "bueno": "Calificadas Bueno",
+      "buenoDetalle": "{{buenas}} de {{total}}",
+      "temaReforzar": "Tema a reforzar",
+      "temaReforzarDetalle": "Regular o Malo: {{cantidad}} de {{total}}",
+      "sinTemaReforzar": "Ninguno por ahora",
+      "ultimaAuditoria": "Última auditoría",
+      "sinDato": "—"
+    },
+    "pestanas": {
+      "semana": "Semana elegida",
+      "todas": "Todas las auditorías",
+      "temas": "Por tema"
+    },
+    "pocosDatos": "Todavía no hay suficientes auditorías para mostrar la gráfica. Aparecerá con al menos {{minimo}} auditorías en las últimas {{semanas}} semanas. Mientras tanto, mira la lista de abajo.",
+    "temas": {
+      "titulo": "Temas del período",
+      "pista": "Ordenados por cuántas auditorías salieron Regular o Malo. Con pocos datos es una pista, no una conclusión.",
+      "regularOMalo": "Regular o Malo: {{cantidad}} de {{total}}",
+      "sinRegularNiMalo": "Sin Regular ni Malo ({{total}})",
+      "columnaTema": "Tema",
+      "columnaRegularOMalo": "Regular o Malo",
+      "tablaCaption": "Auditorías por tema y nivel",
+      "verComoTabla": "Ver como tabla",
+      "verComoLista": "Ver como lista",
+      "vacio": "Todavía no hay temas calificados en este período.",
+      "sinTemas": "Sin temas",
+      "descripcionTema": "{{tema}}: Regular o Malo {{cantidad}} de {{total}}. Bueno {{bueno}}, Regular {{regular}}, Malo {{malo}}"
+    },
+    "semana": {
+      "titulo": "Semana del {{desde}} al {{hasta}}",
+      "tituloEnCurso": "Semana del {{desde}} al {{hasta}} (en curso)",
+      "tituloPeriodo": "Auditorías del período",
+      "cantidad_one": "{{count}} auditoría",
+      "cantidad_other": "{{count}} auditorías",
+      "vacia": "Todavía no hay auditorías en esta semana.",
+      "vaciaPeriodo": "Todavía no hay auditorías en este período.",
+      "verDetalle": "Ver detalle",
+      "verDetalleDe": "Ver detalle de la auditoría de {{tema}}",
+      "errorCarga": "No se pudieron cargar las auditorías.",
+      "sinAuditorias": "Sin auditorías",
+      "vaciaHistorial": "Todavía no hay auditorías en tu conjunto."
+    },
+    "sinGrafica": "Aún no hay gráfica"
   }
 }

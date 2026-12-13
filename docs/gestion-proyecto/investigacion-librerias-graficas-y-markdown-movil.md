@@ -89,7 +89,7 @@ Estilo de los elementos: títulos `#` y `##` con el mismo estilo de subtítulo, 
 
 | Dependencia | Versión | Resultado de la prueba (2026-12-04) |
 | --- | --- | --- |
-| `react-native-svg` | 15.16.0 (la que valida Expo 58) | Instala sin peers extra. |
+| `react-native-svg` | 15.16.0 (la que valida Expo 58) | Instala sin peers extra. **Actualización 2026-12-13 (issue #789):** al instalarla dentro de `mobile/`, `pnpm audit` reportó 3 alertas moderadas de `css-what` 6.2.2 (la trae `css-select`, que usa `react-native-svg` solo para leer estilos CSS de un SVG). Se resolvió con una tercera regla `overrides` en `mobile/pnpm-workspace.yaml` (`css-what@<8.1.0: 8.1.0`); con ella `pnpm audit` da 0, Jest y `expo export` siguen pasando. |
 | `@ronradtke/react-native-markdown-display` | 9.0.3 | Instala en un proyecto descartable con `react 19.3.0` y `react-native 0.88.1`; **`pnpm audit`: «No known vulnerabilities found»**. |
 
 La prueba fue solo de instalación y auditoría, en un proyecto temporal fuera del repositorio. **Falta** probar que la librería de Markdown se dibuje bien con Expo y con el compilador de React activado; es el primer paso de su issue de implementación, junto con `pnpm audit` dentro de `mobile/`.

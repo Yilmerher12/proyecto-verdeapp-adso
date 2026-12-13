@@ -9,3 +9,23 @@ export function formatearFecha(iso: string, idioma: string = i18n.language): str
   const locale = idioma.toLowerCase().startsWith("en") ? "en-US" : "es-CO";
   return new Date(iso).toLocaleDateString(locale);
 }
+
+// ¿Qué? El domingo que le corresponde a un lunes dado («2026-12-07» → 13 de diciembre), en UTC.
+// ¿Para qué? Rotular las semanas del desempeño («7 dic al 13 dic»). El lunes viene como fecha de calendario (la semana de
+//           Bogotá que contó el backend), no como un instante: no se convierte de zona horaria.
+export function domingoDeLunesUTC(lunesIso: string): Date {
+  const [y, m, d] = lunesIso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 6));
+}
+
+// ¿Qué? «7 dic» o «Dec 7»: día y mes corto de una fecha de calendario (YYYY-MM-DD), en el idioma de la app.
+// ¿Impacto? Se calcula en UTC a propósito (ver domingoDeLunesUTC). `idioma` solo se pasa en las pruebas.
+export function formatearDiaMes(fechaIso: string, idioma: string = i18n.language): string {
+  const locale = idioma.toLowerCase().startsWith("en") ? "en-US" : "es-CO";
+  const [y, m, d] = fechaIso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+}

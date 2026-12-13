@@ -5,7 +5,7 @@
 //           obliga a agregarlo también a `dark`. Los valores salen de fe/src/index.css (la escala
 //           green, las superficies night-* y edge) y de los grises de Tailwind 4, pasados de oklch a
 //           hexadecimal. Los colores de estado se agregan con la primera pantalla que los necesite:
-//           `error` (el login) y los de aviso `warning*` (la tarjeta del SHUT); el de éxito llega cuando alguna pantalla lo pida.
+//           `error` (el login), los de aviso `warning*` (la tarjeta del SHUT) y los de nivel `nivel*` (la gráfica de desempeño); el de éxito llega cuando alguna pantalla lo pida.
 
 // ¿Qué? Modo claro ("Páramo Fresco" en la web).
 const light = {
@@ -26,6 +26,12 @@ const light = {
   onWarning: "#ffffff", // texto sobre el botón de aviso
   warningSoft: "#fef3c7", // fondo de una tarjeta de aviso (amber-100)
   onWarningSoft: "#78350f", // texto sobre la tarjeta de aviso (amber-900)
+  nivelBueno: "#0f766e", // tramo Bueno de la gráfica de desempeño (teal-700)
+  onNivelBueno: "#ffffff", // número dentro del tramo Bueno
+  nivelRegular: "#fbbf24", // tramo Regular (amber-400)
+  onNivelRegular: "#101828", // número dentro del tramo Regular (gray-900)
+  nivelMalo: "#dc2626", // tramo Malo (red-600)
+  onNivelMalo: "#ffffff", // número dentro del tramo Malo
 };
 
 export type ThemeColors = Record<keyof typeof light, string>;
@@ -49,6 +55,12 @@ const dark: ThemeColors = {
   onWarning: "#451a03", // amber-950
   warningSoft: "#3a3012", // amber-300 al 15 % sobre la tarjeta oscura
   onWarningSoft: "#fde68a", // amber-200
+  nivelBueno: "#2dd4bf", // teal-400: más claro para que se separe del fondo oscuro
+  onNivelBueno: "#042f2e", // teal-950
+  nivelRegular: "#fbbf24", // amber-400
+  onNivelRegular: "#451a03", // amber-950
+  nivelMalo: "#f87171", // red-400
+  onNivelMalo: "#450a0a", // red-950
 };
 
 export const Colors = { light, dark };

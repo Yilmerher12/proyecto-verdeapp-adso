@@ -1,4 +1,5 @@
 import { Tabs } from "expo-router";
+import { Pressable } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
@@ -13,7 +14,8 @@ import type { Boton } from "@/navegacion/barras";
 //           pantallas de la misma carpeta que no llevan botón en la barra (por ejemplo Desempeño, que se abre desde la
 //           tarjeta «Mi conjunto»): se pueden abrir, pero no se ven abajo.
 //           Se esconden con `tabBarButton: () => null` y no con `href: null`: en Expo Router 58 una pestaña con `href: null`
-//           queda «oculta» y no se puede navegar a ella (redirige).
+//           queda «oculta» y no se puede navegar a ella (redirige). Llevan una flecha de volver en el encabezado (44 px)
+//           que regresa a donde estaba la persona, igual que el botón atrás de Android.
 export function BarraDePestanas({
   botones,
   internas = [],
@@ -52,7 +54,24 @@ export function BarraDePestanas({
         <Tabs.Screen
           key={interna.ruta}
           name={interna.ruta}
-          options={{ tabBarButton: () => null, title: t(interna.texto) }}
+          options={({ navigation }) => ({
+            tabBarButton: () => null,
+            title: t(interna.texto),
+            headerLeft: () => (
+              <Pressable
+                accessibilityLabel={t("common.back")}
+                accessibilityRole="button"
+                onPress={() => navigation.goBack()}
+                style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+              >
+                <SymbolView
+                  name={{ ios: "chevron.left", android: "arrow_back" }}
+                  tintColor={theme.text}
+                  size={22}
+                />
+              </Pressable>
+            ),
+          })}
         />
       ))}
     </Tabs>

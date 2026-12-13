@@ -33,6 +33,16 @@ allowBuilds:
 # ¿Impacto? Sube glob de versión mayor solo para esas herramientas. Si `pnpm test` o `pnpm test --coverage`
 #           fallan por glob, quitar esta regla y sacar `pnpm audit` del job mobile de ci.yml hasta que
 #           Jest traiga una versión corregida.
+#
+# ¿Qué? Tercera regla (2026-12-13), porque `pnpm audit` falló al agregar react-native-svg.
+#       - css-what (tres alertas moderadas: GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942 y una de pila de llamadas): la trae
+#         react-native-svg por dentro (css-select) con la versión 6.2.2. La alerta se corrige desde la 8.1.0.
+# ¿Para qué? Dejar `pnpm audit` en 0 sin esperar a que react-native-svg cambie esa dependencia. Solo se usa para leer
+#           estilos CSS dentro de un SVG (SvgCss, SvgXml, SvgUri): la gráfica de desempeño dibuja con <Rect> y <Text> y
+#           no pasa por ahí.
+# ¿Impacto? Sube css-what de versión mayor (la 8 es solo ESM). Si `pnpm test` o `expo export` fallan por css-what,
+#           quitar esta regla y sacar `pnpm audit` del job mobile de ci.yml hasta que react-native-svg la corrija.
 overrides:
   minimatch@<11.0.10: 11.0.10
   "glob@<14.0.6": 14.0.6
+  "css-what@<8.1.0": 8.1.0
