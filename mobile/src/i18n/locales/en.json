@@ -94,5 +94,14 @@
       "claro": "Light",
       "oscuro": "Dark"
     }
+  },
+  "estados": {
+    "sinConexion": "No connection to the server",
+    "errorServidorTitulo": "The server failed",
+    "errorServidorMensaje": "Try again in a moment.",
+    "reintentar": "Retry",
+    "noSePudoCargar": "Could not load",
+    "sinPermisoTitulo": "You do not have access to this screen",
+    "sinPermisoMensaje": "If you think this is a mistake, write to the support team."
   }
 }

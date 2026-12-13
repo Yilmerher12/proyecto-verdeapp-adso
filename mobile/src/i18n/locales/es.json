@@ -94,5 +94,14 @@
       "claro": "Claro",
       "oscuro": "Oscuro"
     }
+  },
+  "estados": {
+    "sinConexion": "Sin conexión con el servidor",
+    "errorServidorTitulo": "El servidor falló",
+    "errorServidorMensaje": "Intenta de nuevo en un momento.",
+    "reintentar": "Reintentar",
+    "noSePudoCargar": "No se pudo cargar",
+    "sinPermisoTitulo": "No tienes acceso a esta pantalla",
+    "sinPermisoMensaje": "Si crees que es un error, escribe al equipo de soporte."
   }
 }

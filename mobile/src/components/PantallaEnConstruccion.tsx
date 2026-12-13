@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { Pantalla } from "@/components/Pantalla";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Pantalla de relleno de los botones de la barra que todavía no tienen su contenido.
@@ -13,9 +14,11 @@ export default function PantallaEnConstruccion() {
   const { t } = useTranslation();
 
   return (
-    <View style={styles.container}>
-      <Text style={{ color: theme.textMuted }}>{t("navegacion.enConstruccion")}</Text>
-    </View>
+    <Pantalla>
+      <View style={styles.container}>
+        <Text style={{ color: theme.textMuted }}>{t("navegacion.enConstruccion")}</Text>
+      </View>
+    </Pantalla>
   );
 }
 

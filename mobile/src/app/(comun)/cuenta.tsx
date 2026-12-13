@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { urlDeArchivo } from "@/api/archivos";
 import { useSesion } from "@/auth/SesionProvider";
+import { Pantalla } from "@/components/Pantalla";
 import { useTheme } from "@/hooks/use-theme";
 import { IDIOMAS, type Idioma } from "@/i18n/idioma";
 import { TEXTO_DEL_ROL } from "@/navegacion/barras";
@@ -53,79 +54,83 @@ export default function Cuenta() {
     ]);
 
   return (
-    <ScrollView
-      style={{ backgroundColor: theme.background }}
-      contentContainerStyle={styles.contenido}
-    >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t("cuenta.verPerfil")}
-        onPress={() => router.push("/perfil")}
-        style={[styles.tarjeta, styles.tarjetaPerfil, { backgroundColor: theme.card }]}
+    <Pantalla>
+      <ScrollView
+        style={{ backgroundColor: theme.background }}
+        contentContainerStyle={styles.contenido}
       >
-        {urlFoto ? (
-          <Image
-            source={{ uri: urlFoto }}
-            style={[styles.foto, { backgroundColor: theme.inset }]}
-          />
-        ) : (
-          <View style={[styles.foto, styles.iniciales, { backgroundColor: theme.accent }]}>
-            <Text style={[styles.textoIniciales, { color: theme.onAccent }]}>{iniciales}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("cuenta.verPerfil")}
+          onPress={() => router.push("/perfil")}
+          style={[styles.tarjeta, styles.tarjetaPerfil, { backgroundColor: theme.card }]}
+        >
+          {urlFoto ? (
+            <Image
+              source={{ uri: urlFoto }}
+              style={[styles.foto, { backgroundColor: theme.inset }]}
+            />
+          ) : (
+            <View style={[styles.foto, styles.iniciales, { backgroundColor: theme.accent }]}>
+              <Text style={[styles.textoIniciales, { color: theme.onAccent }]}>{iniciales}</Text>
+            </View>
+          )}
+          <Text style={[styles.nombre, { color: theme.text }]}>{nombre}</Text>
+          {perfil && (
+            <Text style={{ color: theme.textMuted }}>{t(TEXTO_DEL_ROL[perfil.role_id])}</Text>
+          )}
+          <View style={styles.flecha}>
+            <SymbolView
+              name={{ ios: "chevron.right", android: "chevron_right" }}
+              tintColor={theme.textMuted}
+              size={18}
+            />
           </View>
-        )}
-        <Text style={[styles.nombre, { color: theme.text }]}>{nombre}</Text>
-        {perfil && (
-          <Text style={{ color: theme.textMuted }}>{t(TEXTO_DEL_ROL[perfil.role_id])}</Text>
-        )}
-        <View style={styles.flecha}>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push("/cambiar-contrasena")}
+          style={[styles.tarjeta, styles.fila, { backgroundColor: theme.card }]}
+        >
+          <Text style={[styles.etiqueta, { color: theme.text }]}>
+            {t("cuenta.cambiarContrasena")}
+          </Text>
           <SymbolView
             name={{ ios: "chevron.right", android: "chevron_right" }}
             tintColor={theme.textMuted}
             size={18}
           />
-        </View>
-      </Pressable>
+        </Pressable>
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push("/cambiar-contrasena")}
-        style={[styles.tarjeta, styles.fila, { backgroundColor: theme.card }]}
-      >
-        <Text style={[styles.etiqueta, { color: theme.text }]}>
-          {t("cuenta.cambiarContrasena")}
-        </Text>
-        <SymbolView
-          name={{ ios: "chevron.right", android: "chevron_right" }}
-          tintColor={theme.textMuted}
-          size={18}
+        <Opciones
+          titulo={t("language.selector")}
+          opciones={IDIOMAS.map((idioma) => ({ valor: idioma, texto: t(`language.${idioma}`) }))}
+          elegida={i18n.language}
+          alElegir={(idioma) => void elegirIdioma(idioma as Idioma)}
         />
-      </Pressable>
 
-      <Opciones
-        titulo={t("language.selector")}
-        opciones={IDIOMAS.map((idioma) => ({ valor: idioma, texto: t(`language.${idioma}`) }))}
-        elegida={i18n.language}
-        alElegir={(idioma) => void elegirIdioma(idioma as Idioma)}
-      />
+        <Opciones
+          titulo={t("cuenta.tema")}
+          opciones={TEMAS.map((valor) => ({ valor, texto: t(`cuenta.temas.${valor}`) }))}
+          elegida={tema}
+          alElegir={(valor) => {
+            setTema(valor as Tema);
+            void elegirTema(valor as Tema);
+          }}
+        />
 
-      <Opciones
-        titulo={t("cuenta.tema")}
-        opciones={TEMAS.map((valor) => ({ valor, texto: t(`cuenta.temas.${valor}`) }))}
-        elegida={tema}
-        alElegir={(valor) => {
-          setTema(valor as Tema);
-          void elegirTema(valor as Tema);
-        }}
-      />
-
-      <Pressable
-        accessibilityRole="button"
-        onPress={confirmarCierre}
-        style={[styles.tarjeta, styles.cerrar, { borderColor: theme.error }]}
-      >
-        <Text style={[styles.etiqueta, { color: theme.error }]}>{t("appShell.cerrarSesion")}</Text>
-      </Pressable>
-    </ScrollView>
+        <Pressable
+          accessibilityRole="button"
+          onPress={confirmarCierre}
+          style={[styles.tarjeta, styles.cerrar, { borderColor: theme.error }]}
+        >
+          <Text style={[styles.etiqueta, { color: theme.error }]}>
+            {t("appShell.cerrarSesion")}
+          </Text>
+        </Pressable>
+      </ScrollView>
+    </Pantalla>
   );
 }
 
