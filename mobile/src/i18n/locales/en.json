@@ -116,7 +116,8 @@
     "notificaciones": "Notifications",
     "perfil": "My profile",
     "cambiarContrasena": "Change password",
-    "soporte": "Technical support"
+    "soporte": "Technical support",
+    "comunicado": "Announcement"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -402,5 +403,47 @@
       "vaciaHistorial": "There are no audits in your complex yet."
     },
     "sinGrafica": "No chart yet"
+  },
+  "comunicados": {
+    "tipos": {
+      "INFORMATIVO": "Informative",
+      "URGENTE": "Urgent",
+      "CONVOCATORIA": "Meeting/Event",
+      "MANTENIMIENTO": "Maintenance",
+      "RECICLAJE": "Recycling"
+    },
+    "editedBadge": "Edited",
+    "viewAttachment": "View attachment",
+    "feed": {
+      "empty": "No active announcements right now.",
+      "filtroLabel": "Filter by type",
+      "filtroTodos": "All",
+      "estaSemana": "This week",
+      "anteriores": "Earlier",
+      "vacioTitulo": "No announcements yet"
+    },
+    "detalle": {
+      "noDisponibleTitulo": "This announcement is no longer available",
+      "noDisponibleMensaje": "It may have expired or been removed. See the active ones in «Notices»."
+    }
+  },
+  "avisos": {
+    "comunicados": "Announcements",
+    "delSistema": "From the system",
+    "verVideo": "Watch video",
+    "tocarParaVerTodo": "Tap to see the full text",
+    "tocarParaRecoger": "Tap to collapse the text"
+  },
+  "novedades": {
+    "alcances": {
+      "TODOS": "Everyone",
+      "RESIDENTES": "Residents",
+      "RECICLADORES": "Recyclers",
+      "ADMIN_CONJUNTO": "Building Administrators"
+    },
+    "feed": {
+      "empty": "No active news right now.",
+      "vacioTitulo": "No updates yet"
+    }
   }
 }

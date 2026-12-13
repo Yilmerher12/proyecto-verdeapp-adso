@@ -47,6 +47,9 @@ async function abrir(
     if (esRuta(config, "marcar-todas-leidas") || esRuta(config, "limpiar-leidas")) {
       return { status: respuestaMasiva, data: { ok: true } };
     }
+    // ¿Qué? Las pantallas de destino (Avisos) piden listas al abrirse: aquí vienen vacías.
+    if (esRuta(config, "comunicados/feed")) return { status: 200, data: [] };
+    if (esRuta(config, "novedades/feed")) return { status: 200, data: { items: [], total: 0 } };
     if (esRuta(config, "novedades-enviadas/mias"))
       return { status: 200, data: { items: [], total: 0 } };
     if (esRuta(config, "mis-notificaciones")) {
@@ -280,7 +283,8 @@ describe("rutaDeNotificacion", () => {
     ["COMUNICADO_NUEVO", 3, "/reciclador/avisos"],
     ["NOVEDAD_NUEVA", 1, "/admin-sistema/novedades"],
     ["NOVEDAD_ACTUALIZADA", 4, "/admin-conjunto/novedades"],
-    ["NOVEDAD_NUEVA", 3, "/reciclador/avisos"],
+    ["NOVEDAD_NUEVA", 3, "/reciclador/avisos?vista=sistema"],
+    ["NOVEDAD_ACTUALIZADA", 2, "/residente/avisos?vista=sistema"],
     ["DESVINCULACION_SOLICITADA", 1, "/admin-sistema/solicitudes"],
     ["DESVINCULACION_SOLICITADA", 4, null],
     ["CONTENIDO_RECOMENDADO", 2, "/residente/aprender"],

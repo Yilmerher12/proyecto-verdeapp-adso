@@ -116,7 +116,8 @@
     "notificaciones": "Notificaciones",
     "perfil": "Mi perfil",
     "cambiarContrasena": "Cambiar contraseña",
-    "soporte": "Soporte técnico"
+    "soporte": "Soporte técnico",
+    "comunicado": "Comunicado"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -402,5 +403,47 @@
       "vaciaHistorial": "Todavía no hay auditorías en tu conjunto."
     },
     "sinGrafica": "Aún no hay gráfica"
+  },
+  "comunicados": {
+    "tipos": {
+      "INFORMATIVO": "Informativo",
+      "URGENTE": "Urgente",
+      "CONVOCATORIA": "Convocatoria",
+      "MANTENIMIENTO": "Mantenimiento",
+      "RECICLAJE": "Reciclaje"
+    },
+    "editedBadge": "Editado",
+    "viewAttachment": "Ver adjunto",
+    "feed": {
+      "empty": "No hay comunicados activos por ahora.",
+      "filtroLabel": "Filtrar por tipo",
+      "filtroTodos": "Todos",
+      "estaSemana": "Esta semana",
+      "anteriores": "Anteriores",
+      "vacioTitulo": "Aún no hay comunicados"
+    },
+    "detalle": {
+      "noDisponibleTitulo": "Este comunicado ya no está disponible",
+      "noDisponibleMensaje": "Puede que haya vencido o que lo hayan quitado. Mira los avisos activos en «Avisos»."
+    }
+  },
+  "avisos": {
+    "comunicados": "Comunicados",
+    "delSistema": "Del sistema",
+    "verVideo": "Ver video",
+    "tocarParaVerTodo": "Toca para ver el texto completo",
+    "tocarParaRecoger": "Toca para recoger el texto"
+  },
+  "novedades": {
+    "alcances": {
+      "TODOS": "Todos",
+      "RESIDENTES": "Residentes",
+      "RECICLADORES": "Recicladores",
+      "ADMIN_CONJUNTO": "Administradores de Conjunto"
+    },
+    "feed": {
+      "empty": "No hay novedades activas por ahora.",
+      "vacioTitulo": "Aún no hay novedades"
+    }
   }
 }
