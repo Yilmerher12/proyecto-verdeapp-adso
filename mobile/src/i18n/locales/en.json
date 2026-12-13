@@ -586,7 +586,14 @@
       "submitIncomplete": "Complete the form",
       "temaElegir": "Choose a topic",
       "temaBuscar": "Search topic",
-      "temaSinResultados": "No topic matches your search."
+      "temaSinResultados": "No topic matches your search.",
+      "fotosLabel": "Evidence photos (1 to 3)",
+      "agregarFoto": "Add photo",
+      "quitarFoto": "Remove photo {{n}}",
+      "fotoAria": "Evidence photo {{n}}",
+      "fotosHint": "JPG, PNG, or WEBP — 5 MB max each.",
+      "agregarOtra": "Add another photo",
+      "maximoAlcanzado": "You've already attached the maximum of 3 photos."
     }
   }
 }

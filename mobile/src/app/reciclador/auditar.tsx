@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import type { ArchivoParaSubir } from "@/api/subida";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { FormularioAuditoria } from "@/components/FormularioAuditoria";
+import { FotosEvidencia } from "@/components/FotosEvidencia";
 import { Pantalla } from "@/components/Pantalla";
 import { usePendientesAuditoria } from "@/hooks/use-pendientes-auditoria";
 import { useTemasAuditoria } from "@/hooks/use-temas-auditoria";
@@ -18,6 +21,7 @@ export default function Auditar() {
   const { conjunto } = useLocalSearchParams<{ conjunto?: string }>();
   const pendientes = usePendientesAuditoria();
   const temas = useTemasAuditoria();
+  const [fotos, setFotos] = useState<ArchivoParaSubir[]>([]);
 
   return (
     <Pantalla>
@@ -38,7 +42,8 @@ export default function Auditar() {
             conjuntos={pendientes.conjuntos}
             temas={temas.temas ?? []}
             conjuntoInicial={conjunto}
-            fotos={0}
+            fotos={fotos.length}
+            fotosSlot={<FotosEvidencia fotos={fotos} alCambiar={setFotos} />}
             alEnviar={() => {}}
           />
         )}

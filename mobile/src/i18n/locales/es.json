@@ -586,7 +586,14 @@
       "submitIncomplete": "Completa el formulario",
       "temaElegir": "Elige un tema",
       "temaBuscar": "Buscar tema",
-      "temaSinResultados": "Ningún tema coincide con tu búsqueda."
+      "temaSinResultados": "Ningún tema coincide con tu búsqueda.",
+      "fotosLabel": "Fotos de evidencia (1 a 3)",
+      "agregarFoto": "Agregar foto",
+      "quitarFoto": "Quitar la foto {{n}}",
+      "fotoAria": "Foto {{n}} de evidencia",
+      "fotosHint": "JPG, PNG o WEBP — máximo 5 MB cada una.",
+      "agregarOtra": "Agregar otra foto",
+      "maximoAlcanzado": "Ya adjuntaste el máximo de 3 fotos."
     }
   }
 }
