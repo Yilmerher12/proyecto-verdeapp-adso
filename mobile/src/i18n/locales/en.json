@@ -503,5 +503,55 @@
     },
     "callAria": "Call {{nombre}}",
     "vacioRecicladoresTitulo": "No recyclers"
+  },
+  "inicioReciclador": {
+    "misConjuntos": "My authorized buildings",
+    "selectorLabel": "Choose the building you are working at",
+    "necesitaAuditoria": "Needs an audit",
+    "sinConjuntosTitulo": "No authorized buildings",
+    "sinConjuntos": "You don't have any authorized building yet. Once an administrator invites you and you accept, it will appear here.",
+    "presente": "You are at the building",
+    "ausente": "You have not arrived",
+    "shutLleno": "Waste room full",
+    "shutLibre": "Waste room free",
+    "invitadoPor": "Invited by {{nombre}}",
+    "aceptar": "Accept",
+    "rechazar": "Reject",
+    "aceptarAria": "Accept the invitation to {{conjunto}}",
+    "rechazarAria": "Decline the invitation to {{conjunto}}",
+    "enviarTitulo": "Send notification",
+    "enviarSubtitulo": "Notify the residents and the administrator of {{conjunto}}.",
+    "acciones": {
+      "llegada": "I arrived at the building",
+      "shutLleno": "Waste room is full",
+      "shutLibre": "Waste room is now free",
+      "finalizacion": "Finished sorting"
+    },
+    "razon": {
+      "yaPresente": "You've already arrived",
+      "avisoLlegadaReciente": "You notified less than 2 h ago",
+      "debesLlegarPrimero": "Notify your arrival first",
+      "yaEstaLleno": "Already reported as full",
+      "yaEstaLibre": "Already reported as free"
+    },
+    "motivo": {
+      "yaPresente": "You already checked in at this building — check out before checking in again.",
+      "avisoLlegadaReciente": "You already checked in at this building less than 2 hours ago.",
+      "debesLlegarPrimero": "You must check in at this building before using this notification.",
+      "yaEstaLleno": "This building's SHUT is already reported as full.",
+      "yaEstaLibre": "This building's SHUT is already reported as free."
+    },
+    "confirmTitulos": {
+      "llegada": "Notify that you've arrived?",
+      "shutLleno": "Notify that the waste room is full?",
+      "shutLibre": "Notify that the waste room is free?",
+      "finalizacion": "Notify that you've finished?"
+    },
+    "confirmDescripcion": "We'll let the residents and the administrator of {{conjunto}} know.",
+    "enviarAviso": "Send notice",
+    "avisoEnviado": "Notification sent: \"{{label}}\"",
+    "auditoriaPendienteTitulo": "Weekly audit pending",
+    "auditoriaPendienteSubtitulo": "Rate how the material is being sorted at {{conjunto}} this week.",
+    "auditarAhora": "Audit now"
   }
 }

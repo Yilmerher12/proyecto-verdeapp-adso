@@ -7,7 +7,7 @@ import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
 import i18n from "@/i18n";
 import { BARRAS, GRUPO_POR_ROL } from "@/navegacion/barras";
-import { reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
+import { esRuta, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { perfilDePrueba } from "@/test-utils/perfil";
 
 // ¿Qué? Pruebas de la navegación por rol: cada rol ve solo la barra de su carpeta, y sin sesión solo el login.
@@ -41,7 +41,12 @@ function botonesDeLaBarra(): string[] {
 async function abrirApp(roleId: number | null) {
   if (roleId !== null) {
     await guardarTokens(TOKENS);
-    simular(() => ({ status: 200, data: perfilDePrueba({ role_id: roleId }) }));
+    // ¿Qué? El Inicio del Reciclador pide listas (invitaciones, conjuntos, estado, auditorías): se responden vacías.
+    simular((config) =>
+      ["reciclador-conjunto", "mi-estado-reciclador", "mias/ultimas"].some((r) => esRuta(config, r))
+        ? { status: 200, data: [] }
+        : { status: 200, data: perfilDePrueba({ role_id: roleId }) },
+    );
   }
   await renderRouter("./src/app", { initialUrl: "/" });
 }

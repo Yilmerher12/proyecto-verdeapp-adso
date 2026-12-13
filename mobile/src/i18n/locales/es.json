@@ -503,5 +503,55 @@
     },
     "callAria": "Llamar a {{nombre}}",
     "vacioRecicladoresTitulo": "Sin recicladores"
+  },
+  "inicioReciclador": {
+    "misConjuntos": "Mis conjuntos autorizados",
+    "selectorLabel": "Elige el conjunto que estás atendiendo",
+    "necesitaAuditoria": "Necesita auditoría",
+    "sinConjuntosTitulo": "Sin conjuntos autorizados",
+    "sinConjuntos": "Todavía no tienes ningún conjunto autorizado. Cuando un administrador te invite y aceptes, aparecerá aquí.",
+    "presente": "Estás en el conjunto",
+    "ausente": "No has llegado",
+    "shutLleno": "SHUT lleno",
+    "shutLibre": "SHUT libre",
+    "invitadoPor": "Invitado por {{nombre}}",
+    "aceptar": "Aceptar",
+    "rechazar": "Rechazar",
+    "aceptarAria": "Aceptar la invitación a {{conjunto}}",
+    "rechazarAria": "Rechazar la invitación a {{conjunto}}",
+    "enviarTitulo": "Enviar notificación",
+    "enviarSubtitulo": "Avisa a los residentes y al administrador de {{conjunto}}.",
+    "acciones": {
+      "llegada": "Llegué al conjunto",
+      "shutLleno": "SHUT está lleno",
+      "shutLibre": "SHUT ya está libre",
+      "finalizacion": "Finalicé separación"
+    },
+    "razon": {
+      "yaPresente": "Ya llegaste",
+      "avisoLlegadaReciente": "Avisaste hace menos de 2 h",
+      "debesLlegarPrimero": "Avisa tu llegada primero",
+      "yaEstaLleno": "Ya está reportado lleno",
+      "yaEstaLibre": "Ya está reportado libre"
+    },
+    "motivo": {
+      "yaPresente": "Ya avisaste tu llegada a este conjunto — avisa que ya te vas antes de volver a llegar.",
+      "avisoLlegadaReciente": "Ya reportaste tu llegada a este conjunto hace menos de 2 horas.",
+      "debesLlegarPrimero": "Debes avisar tu llegada a este conjunto antes de usar esta notificación.",
+      "yaEstaLleno": "El SHUT de este conjunto ya está reportado como lleno.",
+      "yaEstaLibre": "El SHUT de este conjunto ya está reportado como libre."
+    },
+    "confirmTitulos": {
+      "llegada": "¿Avisar que llegaste?",
+      "shutLleno": "¿Avisar que el SHUT está lleno?",
+      "shutLibre": "¿Avisar que el SHUT está libre?",
+      "finalizacion": "¿Avisar que terminaste?"
+    },
+    "confirmDescripcion": "Se lo diremos a los residentes y al administrador de {{conjunto}}.",
+    "enviarAviso": "Enviar aviso",
+    "avisoEnviado": "Notificación enviada: \"{{label}}\"",
+    "auditoriaPendienteTitulo": "Auditoría semanal pendiente",
+    "auditoriaPendienteSubtitulo": "Califica cómo separan el material en {{conjunto}} esta semana.",
+    "auditarAhora": "Auditar ahora"
   }
 }
