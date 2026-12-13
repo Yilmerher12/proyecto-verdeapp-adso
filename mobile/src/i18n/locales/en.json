@@ -117,7 +117,8 @@
     "perfil": "My profile",
     "cambiarContrasena": "Change password",
     "soporte": "Technical support",
-    "comunicado": "Announcement"
+    "comunicado": "Announcement",
+    "puntoAcopio": "Collection point"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -444,6 +445,27 @@
     "feed": {
       "empty": "No active news right now.",
       "vacioTitulo": "No updates yet"
+    }
+  },
+  "directorio": {
+    "copyAddress": "Copy address",
+    "ficha": {
+      "ariaLabel": "Details of {{nombre}}",
+      "photoAlt": "Photo of {{nombre}}",
+      "location": "Location",
+      "contact": "Contact",
+      "howToGetThere": "Get directions",
+      "howToGetThereAria": "Get directions to {{nombre}} on Google Maps",
+      "noPhonePublished": "No phone number published.",
+      "uaespLine": "UAESP general line (not the point's own):",
+      "email": "Email",
+      "emailNote": "Informational email, not confirmed by UAESP.",
+      "managerOrganization": "The organization that runs the ECA",
+      "addressCopied": "Address copied",
+      "phone": "Phone",
+      "manager": "Manager",
+      "noDisponibleTitulo": "This point is no longer available",
+      "noDisponibleMensaje": "Go back to the list and choose the point again."
     }
   }
 }

@@ -117,7 +117,8 @@
     "perfil": "Mi perfil",
     "cambiarContrasena": "Cambiar contraseña",
     "soporte": "Soporte técnico",
-    "comunicado": "Comunicado"
+    "comunicado": "Comunicado",
+    "puntoAcopio": "Punto de acopio"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -444,6 +445,27 @@
     "feed": {
       "empty": "No hay novedades activas por ahora.",
       "vacioTitulo": "Aún no hay novedades"
+    }
+  },
+  "directorio": {
+    "copyAddress": "Copiar dirección",
+    "ficha": {
+      "ariaLabel": "Ficha de {{nombre}}",
+      "photoAlt": "Foto de {{nombre}}",
+      "location": "Ubicación",
+      "contact": "Contacto",
+      "howToGetThere": "Cómo llegar",
+      "howToGetThereAria": "Cómo llegar a {{nombre}} en Google Maps",
+      "noPhonePublished": "Sin teléfono publicado.",
+      "uaespLine": "Línea general de la UAESP (no es la del punto):",
+      "email": "Correo",
+      "emailNote": "Correo informativo, no confirmado por la UAESP.",
+      "managerOrganization": "La organización que opera la ECA",
+      "addressCopied": "Dirección copiada",
+      "phone": "Teléfono",
+      "manager": "Encargado",
+      "noDisponibleTitulo": "Este punto ya no está disponible",
+      "noDisponibleMensaje": "Vuelve a la lista y elige el punto otra vez."
     }
   }
 }
