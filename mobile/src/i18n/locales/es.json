@@ -333,5 +333,28 @@
       "pistaAbrir": "Presiona para ver el desempeño completo",
       "errorDeCarga": "No se pudo cargar el resumen de tu conjunto."
     }
+  },
+  "desempeno": {
+    "grafica": {
+      "titulo": "Auditorías por semana",
+      "ayuda": "Cada barra es una semana (lunes a domingo). El número dentro de cada color es la cantidad de auditorías. Toca una semana para ver sus auditorías.",
+      "leyenda": "Niveles de desempeño",
+      "verComoTabla": "Ver como tabla",
+      "verComoGrafica": "Ver como gráfica",
+      "enCurso": "en curso",
+      "rango": "{{desde}} al {{hasta}}",
+      "hastaLinea": "al {{hasta}}",
+      "descripcionBarra": "Semana del {{desde}} al {{hasta}}: Bueno {{bueno}}, Regular {{regular}}, Malo {{malo}}",
+      "descripcionBarraEnCurso": "Semana en curso, del {{desde}} al {{hasta}}: Bueno {{bueno}}, Regular {{regular}}, Malo {{malo}}",
+      "tablaSemana": "Semana",
+      "tablaTotal": "Total",
+      "tablaCaption": "Auditorías por semana y nivel",
+      "descripcionFila": "Semana del {{desde}} al {{hasta}}: Bueno {{bueno}}, Regular {{regular}}, Malo {{malo}}, Total {{total}}"
+    },
+    "niveles": {
+      "BUENA": "Bueno",
+      "REGULAR": "Regular",
+      "DEFICIENTE": "Malo"
+    }
   }
 }
