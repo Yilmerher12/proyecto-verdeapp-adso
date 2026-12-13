@@ -66,7 +66,7 @@ describe("navegación por rol", () => {
     async (rol) => {
       await abrirApp(rol);
 
-      await screen.findByText("Hola, Ana");
+      await screen.findByLabelText("Mi cuenta");
       expect(botonesDeLaBarra()).toEqual(BOTONES_ESPERADOS[rol]);
       for (const texto of BOTONES_AJENOS[rol]) {
         expect(botonesDeLaBarra()).not.toContain(texto);

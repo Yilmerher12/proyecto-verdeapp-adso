@@ -48,12 +48,13 @@
     "reciclador": "Reciclador",
     "adminConjunto": "Admin. de Conjunto"
   },
-  "inicio": {
-    "bienvenida": "Hola, {{nombre}}",
-    "fotoPerfil": "Tu foto de perfil"
-  },
   "appShell": {
-    "cerrarSesion": "Cerrar sesión"
+    "cerrarSesion": "Cerrar sesión",
+    "confirmarLogout": {
+      "titulo": "¿Cerrar sesión?",
+      "mensaje": "Tu sesión se cerrará y volverás al inicio de sesión.",
+      "confirmar": "Sí, cerrar sesión"
+    }
   },
   "selectorConjunto": {
     "elegir": "Elige un conjunto",
@@ -75,11 +76,23 @@
     "contenido": "Contenido",
     "enConstruccion": "Esta pantalla está en construcción.",
     "cuenta": "Cuenta",
-    "notificaciones": "Notificaciones"
+    "notificaciones": "Notificaciones",
+    "perfil": "Mi perfil",
+    "cambiarContrasena": "Cambiar contraseña"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
     "cuenta": "Mi cuenta",
     "notificacionesSinLeer": "Notificaciones, {{count}} sin leer"
+  },
+  "cuenta": {
+    "verPerfil": "Ver mi perfil",
+    "cambiarContrasena": "Cambiar contraseña",
+    "tema": "Tema",
+    "temas": {
+      "automatico": "Automático",
+      "claro": "Claro",
+      "oscuro": "Oscuro"
+    }
   }
 }

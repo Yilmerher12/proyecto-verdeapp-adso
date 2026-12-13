@@ -113,3 +113,11 @@ export const BARRAS: Record<Grupo, Boton[]> = {
     },
   ],
 };
+
+// ¿Qué? Clave de es.json y en.json con el nombre de cada rol (roles.*).
+export const TEXTO_DEL_ROL: Record<number, string> = {
+  1: "roles.adminSistema",
+  2: "roles.residente",
+  3: "roles.reciclador",
+  4: "roles.adminConjunto",
+};

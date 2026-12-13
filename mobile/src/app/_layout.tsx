@@ -2,11 +2,13 @@ import "@/i18n";
 
 import { Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { SesionProvider, useSesion } from "@/auth/SesionProvider";
 import { useTheme } from "@/hooks/use-theme";
 import { GRUPO_POR_ROL } from "@/navegacion/barras";
+import { aplicarPreferenciasGuardadas } from "@/preferencias/preferencias";
 
 // ¿Qué? Navegación de la app: decide qué pantallas se pueden ver según haya sesión y según el rol.
 // ¿Para qué? Sin sesión solo se ve el login; con sesión, solo la carpeta de rutas del rol de la persona
@@ -57,6 +59,11 @@ function Navegacion() {
       <Stack.Protected guard={haySesion}>
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="(comun)/cuenta" options={{ title: t("navegacion.cuenta") }} />
+        <Stack.Screen name="(comun)/perfil" options={{ title: t("navegacion.perfil") }} />
+        <Stack.Screen
+          name="(comun)/cambiar-contrasena"
+          options={{ title: t("navegacion.cambiarContrasena") }}
+        />
         <Stack.Screen
           name="(comun)/notificaciones"
           options={{ title: t("navegacion.notificaciones") }}
@@ -72,6 +79,11 @@ function Navegacion() {
 // ¿Qué? Raíz de la app: carga i18n (el import de arriba), abre el proveedor de la sesión y dibuja la navegación.
 // ¿Impacto? SesionProvider tiene que envolver a Navegacion y a todas las pantallas: ahí vive el estado de la sesión.
 export default function RootLayout() {
+  // ¿Qué? Aplica el idioma y el tema que la persona eligió en «Cuenta» (si eligió alguno).
+  useEffect(() => {
+    void aplicarPreferenciasGuardadas();
+  }, []);
+
   return (
     <SesionProvider>
       <Navegacion />

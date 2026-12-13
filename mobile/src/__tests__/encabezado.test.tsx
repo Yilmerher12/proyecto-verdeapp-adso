@@ -25,7 +25,7 @@ async function abrirApp(cantidad: number | "sin-conexion", foto: string | null =
     return { status: 200, data: perfilDePrueba({ role_id: 2, foto_perfil_url: foto }) };
   });
   await renderRouter("./src/app", { initialUrl: "/" });
-  await screen.findByText("Hola, Ana");
+  await screen.findByLabelText("Mi cuenta");
 }
 
 describe("encabezado", () => {

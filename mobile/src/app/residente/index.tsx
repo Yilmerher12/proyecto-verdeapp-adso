@@ -1,1 +1,1 @@
-export { default } from "@/components/InicioProvisional";
+export { default } from "@/components/PantallaEnConstruccion";

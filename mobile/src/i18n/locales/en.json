@@ -48,12 +48,13 @@
     "reciclador": "Recycler",
     "adminConjunto": "Building Admin"
   },
-  "inicio": {
-    "bienvenida": "Hi, {{nombre}}",
-    "fotoPerfil": "Your profile picture"
-  },
   "appShell": {
-    "cerrarSesion": "Sign out"
+    "cerrarSesion": "Sign out",
+    "confirmarLogout": {
+      "titulo": "Sign out?",
+      "mensaje": "Your session will end and you will return to the sign-in screen.",
+      "confirmar": "Yes, sign out"
+    }
   },
   "selectorConjunto": {
     "elegir": "Choose a building",
@@ -75,11 +76,23 @@
     "contenido": "Content",
     "enConstruccion": "This screen is under construction.",
     "cuenta": "Account",
-    "notificaciones": "Notifications"
+    "notificaciones": "Notifications",
+    "perfil": "My profile",
+    "cambiarContrasena": "Change password"
   },
   "encabezado": {
     "notificaciones": "Notifications",
     "cuenta": "My account",
     "notificacionesSinLeer": "Notifications, {{count}} unread"
+  },
+  "cuenta": {
+    "verPerfil": "View my profile",
+    "cambiarContrasena": "Change password",
+    "tema": "Theme",
+    "temas": {
+      "automatico": "Automatic",
+      "claro": "Light",
+      "oscuro": "Dark"
+    }
   }
 }
