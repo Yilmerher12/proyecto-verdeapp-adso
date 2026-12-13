@@ -13,7 +13,9 @@ import { GRUPO_POR_ROL } from "@/navegacion/barras";
 //           (residente, reciclador, admin-conjunto o admin-sistema). Stack.Protected hace esa redirección sola
 //           cuando el estado de la sesión cambia (al entrar, al cerrar sesión o al vencer): no hay ningún
 //           router.replace escrito a mano.
-// ¿Impacto? Una carpeta de otro rol no existe para la persona: no puede abrir sus rutas. Mientras se leen los
+// ¿Impacto? Las pantallas de (comun) (cuenta, notificaciones) las ven los cuatro roles, siempre con sesión,
+//           y se abren por encima de la barra con flecha de volver. La dirección «/» (index.tsx) manda a la carpeta
+//           del rol. Una carpeta de otro rol no existe para la persona: no puede abrir sus rutas. Mientras se leen los
 //           tokens guardados (estado "cargando") se muestra una rueda de carga, para no parpadear el login ante
 //           alguien que sí tiene sesión. Cada carpeta dibuja su propio encabezado y barra (BarraDePestanas).
 function Navegacion() {
@@ -52,6 +54,14 @@ function Navegacion() {
           <Stack.Screen name={grupo} options={{ headerShown: false }} />
         </Stack.Protected>
       ))}
+      <Stack.Protected guard={haySesion}>
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="(comun)/cuenta" options={{ title: t("navegacion.cuenta") }} />
+        <Stack.Screen
+          name="(comun)/notificaciones"
+          options={{ title: t("navegacion.notificaciones") }}
+        />
+      </Stack.Protected>
       <Stack.Protected guard={!haySesion}>
         <Stack.Screen name="login" options={{ title: t("auth.login.submit") }} />
       </Stack.Protected>

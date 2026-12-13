@@ -197,18 +197,20 @@ Cada archivo de `mobile/src/app/` es una pantalla. Una carpeta entre paréntesis
 ```text
 src/app/
   _layout.tsx                  raíz: SesionProvider, franja sin conexión y qué carpeta se activa
+  index.tsx                    la dirección «/»: manda a la carpeta del rol
   login.tsx                    solo sin sesión
-  (residente)/                 solo rol 2
+  residente/                   solo rol 2
     _layout.tsx                barra del Residente
-    inicio.tsx  avisos.tsx  directorio.tsx  aprender.tsx
-  (reciclador)/                solo rol 3, con su barra
-  (admin-conjunto)/            solo rol 4, con su barra
-  (admin-sistema)/             solo rol 1, con su barra
-  (comun)/                     los cuatro roles
+    index.tsx  avisos.tsx  directorio.tsx  aprender.tsx
+  reciclador/                  solo rol 3, con su barra
+  admin-conjunto/              solo rol 4, con su barra
+  admin-sistema/               solo rol 1, con su barra
+  (comun)/                     los cuatro roles (el grupo no aparece en la dirección)
     cuenta.tsx  perfil.tsx  cambiar-contrasena.tsx  notificaciones.tsx
     comunicados.tsx  novedades.tsx
 ```
 
+- **Carpetas de rol sin paréntesis** (`residente/`, no `(residente)/`): con paréntesis las pantallas de dos roles tendrían la misma dirección (por ejemplo `/avisos`) y la app no sabría a cuál abrir. Así cada rol tiene su propia dirección (`/residente/avisos`) y `index.tsx` lleva a cada persona a la suya (issue #786).
 - El `_layout.tsx` de la raíz activa solo la carpeta del rol de la persona, con `Stack.Protected` según `role_id` (hoy decide solo entre «con sesión» y «sin sesión»). Un rol no puede abrir las pantallas de otro, porque esas rutas no existen para él.
 - **Pantallas comunes:** Cuenta, perfil, cambiar contraseña, notificaciones, comunicados y novedades se escriben una vez. Cada barra de rol apunta a ellas cuando le corresponde. Si una pantalla común necesita variar por rol (por ejemplo, Novedades también la ve el Admin de Conjunto), se resuelve dentro de la pantalla con una condición pequeña.
 - **Descartada:** una sola barra con condiciones «si es residente… si es reciclador…» en cada pantalla. Con cuatro roles tan distintos se vuelve difícil de leer y de probar.

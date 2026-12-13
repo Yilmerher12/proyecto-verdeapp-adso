@@ -73,6 +73,13 @@
     "novedades": "Novedades",
     "solicitudes": "Solicitudes",
     "contenido": "Contenido",
-    "enConstruccion": "Esta pantalla está en construcción."
+    "enConstruccion": "Esta pantalla está en construcción.",
+    "cuenta": "Cuenta",
+    "notificaciones": "Notificaciones"
+  },
+  "encabezado": {
+    "notificaciones": "Notificaciones",
+    "cuenta": "Mi cuenta",
+    "notificacionesSinLeer": "Notificaciones, {{count}} sin leer"
   }
 }

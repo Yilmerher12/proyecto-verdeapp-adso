@@ -73,6 +73,13 @@
     "novedades": "News",
     "solicitudes": "Requests",
     "contenido": "Content",
-    "enConstruccion": "This screen is under construction."
+    "enConstruccion": "This screen is under construction.",
+    "cuenta": "Account",
+    "notificaciones": "Notifications"
+  },
+  "encabezado": {
+    "notificaciones": "Notifications",
+    "cuenta": "My account",
+    "notificacionesSinLeer": "Notifications, {{count}} unread"
   }
 }

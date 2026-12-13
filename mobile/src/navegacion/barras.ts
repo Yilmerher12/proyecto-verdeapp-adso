@@ -1,19 +1,19 @@
 import type { SymbolViewProps } from "expo-symbols";
 
-// ¿Qué? Qué carpeta de rutas (grupo de Expo Router) le corresponde a cada rol, y los botones de la barra
-//       de pestañas de cada carpeta.
+// ¿Qué? Qué carpeta de rutas (src/app/residente, reciclador, admin-conjunto o admin-sistema) le corresponde a
+//       cada rol, y los botones de la barra de pestañas de cada carpeta.
 // ¿Para qué? Es el único lugar donde se decide qué ve cada rol: la guarda de _layout.tsx y las cuatro barras
 //           salen de esta tabla. Los botones son los de los prototipos (docs/gestion-proyecto/prototipo-*-movil.md).
 // ¿Impacto? `ruta` es el nombre del archivo dentro de la carpeta ("index" es el Inicio). Para agregar un botón
 //           hay que crear su archivo en la carpeta del rol y anotarlo aquí. `texto` es una clave de es.json y
 //           en.json. role_id: 1 Administrador del Sistema, 2 Residente, 3 Reciclador, 4 Administrador de Conjunto.
-export type Grupo = "(admin-sistema)" | "(residente)" | "(reciclador)" | "(admin-conjunto)";
+export type Grupo = "admin-sistema" | "residente" | "reciclador" | "admin-conjunto";
 
 export const GRUPO_POR_ROL: Record<number, Grupo> = {
-  1: "(admin-sistema)",
-  2: "(residente)",
-  3: "(reciclador)",
-  4: "(admin-conjunto)",
+  1: "admin-sistema",
+  2: "residente",
+  3: "reciclador",
+  4: "admin-conjunto",
 };
 
 export type Boton = {
@@ -30,7 +30,7 @@ const INICIO: Boton = {
 };
 
 export const BARRAS: Record<Grupo, Boton[]> = {
-  "(residente)": [
+  residente: [
     INICIO,
     {
       ruta: "avisos",
@@ -48,7 +48,7 @@ export const BARRAS: Record<Grupo, Boton[]> = {
       icono: { ios: "book", android: "menu_book" },
     },
   ],
-  "(reciclador)": [
+  reciclador: [
     INICIO,
     {
       ruta: "auditorias",
@@ -66,7 +66,7 @@ export const BARRAS: Record<Grupo, Boton[]> = {
       icono: { ios: "mappin.and.ellipse", android: "location_on" },
     },
   ],
-  "(admin-conjunto)": [
+  "admin-conjunto": [
     INICIO,
     {
       ruta: "comunicados",
@@ -89,7 +89,7 @@ export const BARRAS: Record<Grupo, Boton[]> = {
       icono: { ios: "newspaper", android: "newsmode" },
     },
   ],
-  "(admin-sistema)": [
+  "admin-sistema": [
     INICIO,
     {
       ruta: "solicitudes",
