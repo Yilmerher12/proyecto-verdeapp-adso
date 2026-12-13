@@ -419,11 +419,16 @@
       "filtroLabel": "Filtrar por tipo",
       "filtroTodos": "Todos",
       "estaSemana": "Esta semana",
-      "anteriores": "Anteriores"
+      "anteriores": "Anteriores",
+      "vacioTitulo": "Aún no hay comunicados"
     },
     "detalle": {
       "noDisponibleTitulo": "Este comunicado ya no está disponible",
       "noDisponibleMensaje": "Puede que haya vencido o que lo hayan quitado. Mira los avisos activos en «Avisos»."
     }
+  },
+  "avisos": {
+    "comunicados": "Comunicados",
+    "delSistema": "Del sistema"
   }
 }

@@ -47,6 +47,9 @@ async function abrir(
     if (esRuta(config, "marcar-todas-leidas") || esRuta(config, "limpiar-leidas")) {
       return { status: respuestaMasiva, data: { ok: true } };
     }
+    // ¿Qué? Las pantallas de destino (Avisos) piden listas al abrirse: aquí vienen vacías.
+    if (esRuta(config, "comunicados/feed")) return { status: 200, data: [] };
+    if (esRuta(config, "novedades/feed")) return { status: 200, data: { items: [], total: 0 } };
     if (esRuta(config, "novedades-enviadas/mias"))
       return { status: 200, data: { items: [], total: 0 } };
     if (esRuta(config, "mis-notificaciones")) {
