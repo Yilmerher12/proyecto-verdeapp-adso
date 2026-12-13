@@ -8,7 +8,7 @@ import type { components } from "@/api/esquema-api";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
 import { formatearFecha } from "@/fechas/formato";
 import i18n from "@/i18n";
-import { esRuta, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
+import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { perfilDePrueba } from "@/test-utils/perfil";
 
 // ¿Qué? Pruebas de «Soporte técnico»: la fila en «Cuenta», las pestañas y «Mis novedades».
@@ -28,13 +28,25 @@ function novedad(cambios: Partial<Novedad> = {}): Novedad {
   };
 }
 
-async function abrir(url: string, rol: number, mias: Novedad[] | "error" = []) {
+async function abrir(
+  url: string,
+  rol: number,
+  mias: Novedad[] | "error" = [],
+  respuestaEnvio: number = 201,
+  conjuntos: { id_conjunto_residencial: string; nombre_conjunto: string }[] = [],
+) {
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
   simular((config) => {
     if (esRuta(config, "novedades-enviadas/mias")) {
       return mias === "error"
         ? { status: 500 }
         : { status: 200, data: { items: mias, total: mias.length } };
+    }
+    if (esRuta(config, "mis-conjuntos")) return { status: 200, data: conjuntos };
+    if (config.method === "post" && esRuta(config, "novedades-enviadas")) {
+      return respuestaEnvio === 201
+        ? { status: 201, data: novedad() }
+        : { status: respuestaEnvio, data: { detail: "No se pudo guardar." } };
     }
     return { status: 200, data: perfilDePrueba({ role_id: rol }) };
   });
@@ -114,6 +126,126 @@ describe("Soporte técnico", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen(),
     );
+  });
+});
+
+const envios = () => llamadas.filter((c) => c.method === "post" && esRuta(c, "novedades-enviadas"));
+const cuerpoDelEnvio = () => JSON.parse(String(envios()[0].data));
+
+describe("formulario «Escribir»", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("es");
+    reiniciarLlamadas();
+    registrarAlExpirarSesion(null);
+    await borrarTokens();
+  });
+
+  it.each([
+    [2, "Mi conjunto, torre o apartamento no es el correcto"],
+    [3, "No veo un conjunto en el que me autorizaron o no me llegó la invitación"],
+    [4, "Los datos de mi conjunto están mal (NIT, dirección o total de apartamentos)"],
+  ])("el rol %i ve primero sus motivos propios, los comunes y «Otros»", async (rol, propio) => {
+    await abrir("/soporte", rol);
+
+    expect(await screen.findByRole("radio", { name: propio })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("radio", { name: "No puedo iniciar sesión o recuperar mi contraseña" }),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("radio", { name: "Otros" })).toBeOnTheScreen();
+  });
+
+  it("«Enviar consulta» está apagado hasta elegir un motivo", async () => {
+    await abrir("/soporte", 2);
+    const enviar = await screen.findByRole("button", { name: "Enviar consulta" });
+
+    expect(enviar).toBeDisabled();
+    expect(screen.getByText("Elige un motivo para poder enviar.")).toBeOnTheScreen();
+  });
+
+  it("con un motivo de la lista envía el texto del motivo y avisa que se envió", async () => {
+    await abrir("/soporte", 2);
+    const usuario = userEvent.setup();
+
+    await usuario.press(
+      await screen.findByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
+    );
+    await usuario.press(screen.getByRole("button", { name: "Enviar consulta" }));
+
+    expect(
+      await screen.findByText("Consulta enviada. El Administrador del Sistema la revisará."),
+    ).toBeOnTheScreen();
+    expect(cuerpoDelEnvio()).toEqual({
+      texto: "Algo no carga o la aplicación muestra un error",
+      motivo: "falla",
+      url_imagen: null,
+      id_conjunto_residencial: null,
+    });
+    expect(screen.getByRole("button", { name: "Enviar consulta" })).toBeDisabled();
+  });
+
+  it("con «Otros» el comentario es obligatorio y se envía con el prefijo", async () => {
+    await abrir("/soporte", 3);
+    const usuario = userEvent.setup();
+
+    await usuario.press(await screen.findByRole("radio", { name: "Otros" }));
+    expect(screen.getByRole("button", { name: "Enviar consulta" })).toBeDisabled();
+    expect(screen.getByText("Con Otros, el comentario es obligatorio.")).toBeOnTheScreen();
+
+    await usuario.type(
+      screen.getByLabelText("Comentario (obligatorio con Otros)"),
+      "  No sé a quién escribirle  ",
+    );
+    await usuario.press(screen.getByRole("button", { name: "Enviar consulta" }));
+
+    await waitFor(() => expect(envios()).toHaveLength(1));
+    expect(cuerpoDelEnvio()).toMatchObject({
+      texto: "Otros: No sé a quién escribirle",
+      motivo: "otros",
+    });
+  });
+
+  it("si el servidor rechaza el envío muestra el motivo y conserva lo elegido", async () => {
+    await abrir("/soporte", 2, [], 500);
+    const usuario = userEvent.setup();
+
+    await usuario.press(
+      await screen.findByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
+    );
+    await usuario.press(screen.getByRole("button", { name: "Enviar consulta" }));
+
+    expect(await screen.findByText("No se pudo guardar.")).toBeOnTheScreen();
+    expect(
+      screen.getByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
+    ).toBeChecked();
+  });
+
+  it("el Administrador de Conjunto con dos conjuntos elige de cuál habla", async () => {
+    await abrir("/soporte", 4, [], 201, [
+      { id_conjunto_residencial: "c-1", nombre_conjunto: "Altos de Usaquén" },
+      { id_conjunto_residencial: "c-2", nombre_conjunto: "Torres del Parque" },
+    ]);
+    const usuario = userEvent.setup();
+
+    await usuario.press(
+      await screen.findByRole("button", { name: "¿De qué conjunto hablas?: Altos de Usaquén" }),
+    );
+    await usuario.press(await screen.findByText("Torres del Parque"));
+    await usuario.press(
+      screen.getByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
+    );
+    await usuario.press(screen.getByRole("button", { name: "Enviar consulta" }));
+
+    await waitFor(() => expect(envios()).toHaveLength(1));
+    expect(cuerpoDelEnvio().id_conjunto_residencial).toBe("c-2");
+  });
+
+  it("con un solo conjunto no muestra el selector", async () => {
+    await abrir("/soporte", 4, [], 201, [
+      { id_conjunto_residencial: "c-1", nombre_conjunto: "Altos de Usaquén" },
+    ]);
+    await screen.findByRole("radio", { name: "Otros" });
+
+    expect(screen.queryByText("¿De qué conjunto hablas?")).toBeNull();
   });
 });
 

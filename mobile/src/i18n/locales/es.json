@@ -25,7 +25,8 @@
     "saving": "Guardando...",
     "saveError": "No se pudo guardar. Intenta de nuevo.",
     "hide": "Ocultar",
-    "show": "Mostrar"
+    "show": "Mostrar",
+    "charCount": "{{actual}}/{{max}} caracteres"
   },
   "language": {
     "selector": "Idioma",
@@ -231,6 +232,39 @@
       "MEDIA": "Prioridad media",
       "BAJA": "Prioridad baja"
     },
-    "respuestaTitulo": "Respuesta del Administrador del Sistema ({{fecha}})"
+    "respuestaTitulo": "Respuesta del Administrador del Sistema ({{fecha}})",
+    "formTitulo": "Cuéntale al equipo de VerdeApp",
+    "formAyuda": "Elige el motivo de tu consulta. Le llega al Administrador del Sistema con tus datos (nombre, conjunto y unidad): no tienes que escribirlos.",
+    "motivoTitulo": "¿Sobre qué es tu consulta?",
+    "motivos": {
+      "residenteUnidad": "Mi conjunto, torre o apartamento no es el correcto",
+      "residenteShut": "Mi reporte de SHUT lleno o libre no se registró bien",
+      "recicladorConjunto": "No veo un conjunto en el que me autorizaron o no me llegó la invitación",
+      "recicladorAuditoria": "No puedo enviar una auditoría o mis fotos no se suben",
+      "adminDatos": "Los datos de mi conjunto están mal (NIT, dirección o total de apartamentos)",
+      "adminCodigo": "Necesito ayuda con el código de acceso o con las invitaciones a recicladores",
+      "adminApartamentos": "Los apartamentos registrados o el avance de mi conjunto no coinciden",
+      "login": "No puedo iniciar sesión o recuperar mi contraseña",
+      "notificaciones": "No me llegan los correos o las notificaciones",
+      "cuenta": "Un dato de mi cuenta está mal (nombre, correo o foto)",
+      "falla": "Algo no carga o la aplicación muestra un error",
+      "informacion": "La información de un punto de acopio o del contenido educativo es incorrecta",
+      "sugerencia": "Tengo una sugerencia para mejorar VerdeApp",
+      "otros": "Otros"
+    },
+    "comentario": "Comentario",
+    "comentarioObligatorio": "Comentario (obligatorio con Otros)",
+    "comentarioPlaceholder": "Cuéntanos qué pasó...",
+    "comentarioPlaceholderApagado": "Elige Otros para escribir un comentario",
+    "comentarioAyudaOtros": "Explica tu consulta con tus palabras.",
+    "comentarioAyudaApagado": "Se activa solo cuando eliges Otros.",
+    "conjuntoEtiqueta": "¿De qué conjunto hablas?",
+    "conjuntoAyuda": "Si no eliges uno, la consulta se envía sin conjunto.",
+    "enviar": "Enviar consulta",
+    "enviando": "Enviando...",
+    "faltaMotivo": "Elige un motivo para poder enviar.",
+    "faltaComentario": "Con Otros, el comentario es obligatorio.",
+    "enviada": "Consulta enviada. El Administrador del Sistema la revisará.",
+    "errorAlEnviar": "No se pudo enviar la consulta. Intenta de nuevo."
   }
 }

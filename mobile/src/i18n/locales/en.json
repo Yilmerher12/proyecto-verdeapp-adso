@@ -25,7 +25,8 @@
     "saving": "Saving...",
     "saveError": "Could not save. Please try again.",
     "hide": "Hide",
-    "show": "Show"
+    "show": "Show",
+    "charCount": "{{actual}}/{{max}} characters"
   },
   "language": {
     "selector": "Language",
@@ -231,6 +232,39 @@
       "MEDIA": "Medium priority",
       "BAJA": "Low priority"
     },
-    "respuestaTitulo": "System Administrator's reply ({{fecha}})"
+    "respuestaTitulo": "System Administrator's reply ({{fecha}})",
+    "formTitulo": "Tell the VerdeApp team",
+    "formAyuda": "Choose the reason for your request. It reaches the System Administrator with your details (name, building and unit): you don't have to type them.",
+    "motivoTitulo": "What is your request about?",
+    "motivos": {
+      "residenteUnidad": "My building, tower or apartment is not the right one",
+      "residenteShut": "My full or empty SHUT report was not registered correctly",
+      "recicladorConjunto": "I can't see a building I was authorized for, or the invitation didn't arrive",
+      "recicladorAuditoria": "I can't submit an audit or my photos won't upload",
+      "adminDatos": "My building's details are wrong (tax ID, address or total apartments)",
+      "adminCodigo": "I need help with the access code or the invitations to recyclers",
+      "adminApartamentos": "The registered apartments or my building's progress don't match",
+      "login": "I can't log in or recover my password",
+      "notificaciones": "I'm not receiving emails or notifications",
+      "cuenta": "Some detail of my account is wrong (name, email or photo)",
+      "falla": "Something doesn't load or the app shows an error",
+      "informacion": "The information of a collection point or of the educational content is wrong",
+      "sugerencia": "I have a suggestion to improve VerdeApp",
+      "otros": "Other"
+    },
+    "comentario": "Comment",
+    "comentarioObligatorio": "Comment (required with Other)",
+    "comentarioPlaceholder": "Tell us what happened...",
+    "comentarioPlaceholderApagado": "Choose Other to write a comment",
+    "comentarioAyudaOtros": "Explain your request in your own words.",
+    "comentarioAyudaApagado": "It is only enabled when you choose Other.",
+    "conjuntoEtiqueta": "Which building are you talking about?",
+    "conjuntoAyuda": "If you do not pick one, the request is sent without a property.",
+    "enviar": "Send request",
+    "enviando": "Sending...",
+    "faltaMotivo": "Choose a reason to be able to send.",
+    "faltaComentario": "With Other, the comment is required.",
+    "enviada": "Request sent. The System Administrator will review it.",
+    "errorAlEnviar": "The request could not be sent. Please try again."
   }
 }
