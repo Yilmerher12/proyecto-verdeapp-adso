@@ -103,5 +103,10 @@
     "noSePudoCargar": "No se pudo cargar",
     "sinPermisoTitulo": "No tienes acceso a esta pantalla",
     "sinPermisoMensaje": "Si crees que es un error, escribe al equipo de soporte."
+  },
+  "lista": {
+    "mostrando": "Mostrando {{cargados}} de {{total}}",
+    "noSePudoCargarMas": "No se pudo cargar más.",
+    "volverArriba": "Volver arriba"
   }
 }

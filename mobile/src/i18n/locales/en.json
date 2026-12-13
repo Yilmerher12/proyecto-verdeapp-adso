@@ -103,5 +103,10 @@
     "noSePudoCargar": "Could not load",
     "sinPermisoTitulo": "You do not have access to this screen",
     "sinPermisoMensaje": "If you think this is a mistake, write to the support team."
+  },
+  "lista": {
+    "mostrando": "Showing {{cargados}} of {{total}}",
+    "noSePudoCargarMas": "Could not load more.",
+    "volverArriba": "Back to top"
   }
 }
