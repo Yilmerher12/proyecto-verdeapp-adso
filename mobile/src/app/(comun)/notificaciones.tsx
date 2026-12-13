@@ -1,11 +1,15 @@
+import { useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import { useSesion } from "@/auth/SesionProvider";
 import { Pantalla } from "@/components/Pantalla";
 import { useNotificaciones, type Notificacion } from "@/hooks/use-notificaciones";
 import { useTheme } from "@/hooks/use-theme";
+import { rutaDeNotificacion } from "@/notificaciones/ruta";
 import { tiempoRelativo } from "@/notificaciones/tiempo";
 
 // ¿Qué? Pantalla «Notificaciones» (la abre la campana del encabezado): las últimas 30 notificaciones de la persona,
@@ -13,17 +17,27 @@ import { tiempoRelativo } from "@/notificaciones/tiempo";
 // ¿Para qué? Es la lista de notificaciones de la web (NotificationBell y NotificationFeed) en una pantalla propia,
 //           común a los cuatro roles. Tocar una la marca como leída.
 // ¿Impacto? El backend no pagina esta lista (devuelve las últimas 30). Si no se puede marcar como leída, se avisa y la
-//           fila vuelve a «Nueva». Llevar a la pantalla de cada tipo y «Marcar todas leídas» llegan en los siguientes
-//           pasos del issue.
+//           fila vuelve a «Nueva». Si el aviso tiene una pantalla propia (ver notificaciones/ruta.ts), tocarlo lleva
+//           ahí sin esperar a la respuesta del servidor. «Marcar todas leídas» llega en el siguiente paso del issue.
 export default function Notificaciones() {
   const theme = useTheme();
   const { t } = useTranslation();
+  const router = useRouter();
+  const { perfil } = useSesion();
   const lista = useNotificaciones();
   const [falloAlMarcar, setFalloAlMarcar] = useState(false);
 
   async function tocar(n: Notificacion) {
     setFalloAlMarcar(false);
-    if (!n.leida && !(await lista.marcarLeida(n.id))) setFalloAlMarcar(true);
+    const ruta = perfil ? rutaDeNotificacion(n.tipo, perfil.role_id) : null;
+    // ¿Qué? Con destino se navega de una vez y el marcado queda en segundo plano; sin destino se espera para poder
+    //       avisar si falló, porque la persona se queda en esta pantalla.
+    const marcado = n.leida ? Promise.resolve(true) : lista.marcarLeida(n.id);
+    if (ruta) {
+      router.push(ruta);
+      return;
+    }
+    if (!(await marcado)) setFalloAlMarcar(true);
   }
 
   if (lista.estado === "cargando") {
@@ -59,14 +73,28 @@ export default function Notificaciones() {
           />
         }
         refreshControl={<RefreshControl onRefresh={lista.recargar} refreshing={lista.recargando} />}
-        renderItem={({ item }) => <Fila notificacion={item} alTocar={() => void tocar(item)} />}
+        renderItem={({ item }) => (
+          <Fila
+            alTocar={() => void tocar(item)}
+            notificacion={item}
+            tieneDestino={!!perfil && rutaDeNotificacion(item.tipo, perfil.role_id) !== null}
+          />
+        )}
         style={{ backgroundColor: theme.background }}
       />
     </Pantalla>
   );
 }
 
-function Fila({ notificacion: n, alTocar }: { notificacion: Notificacion; alTocar: () => void }) {
+function Fila({
+  notificacion: n,
+  alTocar,
+  tieneDestino,
+}: {
+  notificacion: Notificacion;
+  alTocar: () => void;
+  tieneDestino: boolean;
+}) {
   const theme = useTheme();
   const { t } = useTranslation();
   const tiempo = tiempoRelativo(n.created_at, t);
@@ -74,7 +102,13 @@ function Fila({ notificacion: n, alTocar }: { notificacion: Notificacion; alToca
 
   return (
     <Pressable
-      accessibilityHint={n.leida ? undefined : t("notificaciones.pistaMarcarLeida")}
+      accessibilityHint={
+        tieneDestino
+          ? t("notificaciones.pistaAbrir")
+          : n.leida
+            ? undefined
+            : t("notificaciones.pistaMarcarLeida")
+      }
       accessibilityLabel={`${n.leida ? t("notificaciones.leida") : t("notificaciones.nueva")}. ${n.mensaje}. ${detalle}`}
       accessibilityRole="button"
       onPress={alTocar}
@@ -95,9 +129,18 @@ function Fila({ notificacion: n, alTocar }: { notificacion: Notificacion; alToca
         </Text>
         <Text style={{ color: theme.textMuted, fontSize: 12 }}>{detalle}</Text>
       </View>
-      <Text style={{ color: n.leida ? theme.textMuted : theme.text, fontSize: 15 }}>
-        {n.mensaje}
-      </Text>
+      <View style={styles.cuerpo}>
+        <Text style={[styles.mensaje, { color: n.leida ? theme.textMuted : theme.text }]}>
+          {n.mensaje}
+        </Text>
+        {tieneDestino && (
+          <SymbolView
+            name={{ ios: "chevron.right", android: "chevron_right" }}
+            size={18}
+            tintColor={theme.textMuted}
+          />
+        )}
+      </View>
     </Pressable>
   );
 }
@@ -107,4 +150,6 @@ const styles = StyleSheet.create({
   aviso: { paddingHorizontal: 16, paddingTop: 12 },
   fila: { borderRadius: 12, padding: 14, gap: 6, minHeight: 64 },
   cabecera: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+  cuerpo: { flexDirection: "row", alignItems: "center", gap: 8 },
+  mensaje: { flex: 1, fontSize: 15 },
 });

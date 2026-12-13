@@ -206,6 +206,7 @@
     },
     "vaciaTitulo": "Todavía no tienes notificaciones.",
     "vaciaMensaje": "Aquí aparecerán los avisos que lleguen a tu cuenta.",
-    "errorAlMarcar": "No se pudo marcar como leída. Intenta de nuevo."
+    "errorAlMarcar": "No se pudo marcar como leída. Intenta de nuevo.",
+    "pistaAbrir": "Presiona para abrir"
   }
 }

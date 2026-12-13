@@ -206,6 +206,7 @@
     },
     "vaciaTitulo": "You have no notifications yet.",
     "vaciaMensaje": "The notices that reach your account will show up here.",
-    "errorAlMarcar": "Could not mark it as read. Try again."
+    "errorAlMarcar": "Could not mark it as read. Try again.",
+    "pistaAbrir": "Press to open"
   }
 }

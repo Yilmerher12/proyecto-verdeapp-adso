@@ -9,6 +9,7 @@ import { borrarTokens, guardarTokens } from "@/auth/tokens";
 import { avisarCambioDeNotificaciones } from "@/hooks/cambios-de-notificaciones";
 import { useNoLeidas } from "@/hooks/use-no-leidas";
 import i18n from "@/i18n";
+import { rutaDeNotificacion } from "@/notificaciones/ruta";
 import { tiempoRelativo } from "@/notificaciones/tiempo";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { perfilDePrueba } from "@/test-utils/perfil";
@@ -33,14 +34,14 @@ function notificacion(cambios: Partial<Notificacion> = {}): Notificacion {
   };
 }
 
-async function abrir(lista: Notificacion[] | "error", respuestaLeer = 200) {
+async function abrir(lista: Notificacion[] | "error", respuestaLeer = 200, rol = 2) {
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
   simular((config) => {
     if (esRuta(config, "/leer")) return { status: respuestaLeer, data: { ok: true } };
     if (esRuta(config, "mis-notificaciones")) {
       return lista === "error" ? { status: 500 } : { status: 200, data: lista };
     }
-    return { status: 200, data: perfilDePrueba() };
+    return { status: 200, data: perfilDePrueba({ role_id: rol }) };
   });
   await renderRouter("./src/app", { initialUrl: "/notificaciones" });
 }
@@ -120,6 +121,73 @@ describe("pantalla Notificaciones", () => {
       await screen.findByText("No se pudo marcar como leída. Intenta de nuevo."),
     ).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Nueva\. El SHUT está lleno/)).toBeOnTheScreen();
+  });
+});
+
+describe("tocar una notificación lleva a su pantalla", () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage("es");
+    reiniciarLlamadas();
+    registrarAlExpirarSesion(null);
+    await borrarTokens();
+  });
+
+  async function tocarTipo(tipo: string, rol: number) {
+    await abrir([notificacion({ tipo, mensaje: "Aviso de prueba." })], 200, rol);
+    await userEvent.setup().press(await screen.findByText("Aviso de prueba."));
+  }
+
+  it("un comunicado lleva al Residente a Avisos y lo marca leído", async () => {
+    await tocarTipo("COMUNICADO_NUEVO", 2);
+
+    await waitFor(() => expect(screen).toHavePathname("/residente/avisos"));
+    expect(llamadas.some((c) => c.method === "post" && esRuta(c, "/n-1/leer"))).toBe(true);
+  });
+
+  it("un comunicado lleva al Administrador de Conjunto a Comunicados", async () => {
+    await tocarTipo("COMUNICADO_ACTUALIZADO", 4);
+
+    await waitFor(() => expect(screen).toHavePathname("/admin-conjunto/comunicados"));
+  });
+
+  it("una solicitud de soporte lleva al Administrador del Sistema a Solicitudes", async () => {
+    await tocarTipo("SOPORTE_NUEVO", 1);
+
+    await waitFor(() => expect(screen).toHavePathname("/admin-sistema/solicitudes"));
+  });
+
+  it("el resultado de una auditoría lleva al Inicio del rol y se marca leído", async () => {
+    await tocarTipo("AUDITORIA_PUBLICADA", 2);
+
+    await waitFor(() => expect(screen).toHavePathname("/residente"));
+    expect(llamadas.some((c) => c.method === "post" && esRuta(c, "/n-1/leer"))).toBe(true);
+  });
+
+  it("un aviso sin pantalla propia solo se marca leído y no se sale de la lista", async () => {
+    await tocarTipo("SHUT_LLENO", 2);
+
+    expect(await screen.findByLabelText(/^Leída\. Aviso de prueba/)).toBeOnTheScreen();
+    expect(screen).toHavePathname("/notificaciones");
+  });
+});
+
+describe("rutaDeNotificacion", () => {
+  it.each([
+    ["COMUNICADO_NUEVO", 1, null],
+    ["COMUNICADO_NUEVO", 3, "/reciclador/avisos"],
+    ["NOVEDAD_NUEVA", 1, "/admin-sistema/novedades"],
+    ["NOVEDAD_ACTUALIZADA", 4, "/admin-conjunto/novedades"],
+    ["NOVEDAD_NUEVA", 3, "/reciclador/avisos"],
+    ["DESVINCULACION_SOLICITADA", 1, "/admin-sistema/solicitudes"],
+    ["DESVINCULACION_SOLICITADA", 4, null],
+    ["CONTENIDO_RECOMENDADO", 2, "/residente/aprender"],
+    ["CONTENIDO_RECOMENDADO_MANUAL", 3, null],
+    ["RESPUESTA_SOPORTE", 2, null],
+    ["LLEGADA_RECICLADOR", 2, null],
+    ["TIPO_QUE_NO_EXISTE", 2, null],
+    ["COMUNICADO_NUEVO", 99, null],
+  ])("%s para el rol %i -> %s", (tipo, rol, esperado) => {
+    expect(rutaDeNotificacion(tipo, rol)).toBe(esperado);
   });
 });
 
