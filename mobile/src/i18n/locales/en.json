@@ -66,7 +66,12 @@
         "passwordUppercase": "Must include at least one uppercase letter",
         "passwordLowercase": "Must include at least one lowercase letter",
         "passwordNumber": "Must include at least one number",
-        "passwordsMismatch": "Passwords do not match"
+        "passwordsMismatch": "Passwords do not match",
+        "firstNameMin": "First name must be at least 2 characters",
+        "lastNameMin": "Last name must be at least 2 characters",
+        "firstNameMax": "First name cannot exceed {{max}} characters",
+        "lastNameMax": "Last name cannot exceed {{max}} characters",
+        "nameFormat": "Only letters, spaces, apostrophes, periods or hyphens are allowed"
       }
     }
   },
@@ -156,7 +161,11 @@
       "fullName": "Full name",
       "directoryVisibility": "Phone visibility",
       "directoryVisibilityOn": "Visible",
-      "directoryVisibilityOff": "Not visible"
+      "directoryVisibilityOff": "Not visible",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "directoryConsent": "Allow other users to see my number",
+      "directoryConsentHint": "Residents across the city will be able to call or WhatsApp you directly, not just the ones in your building."
     },
     "managedConjuntoSingular": "Building you administer",
     "managedConjuntoPlural": "Buildings you administer",
@@ -167,6 +176,16 @@
       "residente": "My building",
       "reciclador": "My work area"
     },
-    "notRegistered": "Not registered"
+    "notRegistered": "Not registered",
+    "updateSuccess": "Profile updated successfully.",
+    "emailNote": "Your email can't be changed from here.",
+    "phonePlaceholder": "E.g.: 3001234567",
+    "associationPlaceholder": "E.g.: INDEPENDENT",
+    "saveChanges": "Save changes",
+    "validation": {
+      "firstNameRequired": "First name is required.",
+      "lastNameRequired": "Last name is required.",
+      "phoneInvalid": "The phone number format is invalid."
+    }
   }
 }

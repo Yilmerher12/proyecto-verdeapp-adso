@@ -66,7 +66,12 @@
         "passwordUppercase": "Debe incluir al menos una mayúscula",
         "passwordLowercase": "Debe incluir al menos una minúscula",
         "passwordNumber": "Debe incluir al menos un número",
-        "passwordsMismatch": "Las contraseñas no coinciden"
+        "passwordsMismatch": "Las contraseñas no coinciden",
+        "firstNameMin": "El nombre debe tener al menos 2 caracteres",
+        "lastNameMin": "El apellido debe tener al menos 2 caracteres",
+        "firstNameMax": "El nombre no puede superar {{max}} caracteres",
+        "lastNameMax": "Los apellidos no pueden superar {{max}} caracteres",
+        "nameFormat": "Solo se permiten letras, espacios, apóstrofe, punto o guion"
       }
     }
   },
@@ -156,7 +161,11 @@
       "fullName": "Nombre completo",
       "directoryVisibility": "Visibilidad del teléfono",
       "directoryVisibilityOn": "Visible",
-      "directoryVisibilityOff": "No visible"
+      "directoryVisibilityOff": "No visible",
+      "firstName": "Nombre",
+      "lastName": "Apellidos",
+      "directoryConsent": "Permitir que otros usuarios vean mi número",
+      "directoryConsentHint": "Residentes de toda la ciudad podrán llamarte o escribirte por WhatsApp directamente, no solo los de tu conjunto."
     },
     "managedConjuntoSingular": "Conjunto que administras",
     "managedConjuntoPlural": "Conjuntos que administras",
@@ -167,6 +176,16 @@
       "residente": "Mi conjunto",
       "reciclador": "Mi zona de trabajo"
     },
-    "notRegistered": "No registrado"
+    "notRegistered": "No registrado",
+    "updateSuccess": "Perfil actualizado correctamente.",
+    "emailNote": "El correo no se puede cambiar desde aquí.",
+    "phonePlaceholder": "Ej: 3001234567",
+    "associationPlaceholder": "Ej: INDEPENDIENTE",
+    "saveChanges": "Guardar cambios",
+    "validation": {
+      "firstNameRequired": "El nombre es obligatorio.",
+      "lastNameRequired": "Los apellidos son obligatorios.",
+      "phoneInvalid": "El número telefónico tiene un formato inválido."
+    }
   }
 }
