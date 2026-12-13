@@ -1,8 +1,11 @@
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { useState } from "react";
+import { RefreshControl, ScrollView, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useSesion } from "@/auth/SesionProvider";
 import { Pantalla } from "@/components/Pantalla";
+import { TarjetaShut } from "@/components/TarjetaShut";
+import { useEstadoShut } from "@/hooks/use-estado-shut";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Inicio del Residente: un saludo de una línea y, debajo, las tarjetas «Reportar SHUT lleno» y «Mi conjunto».
@@ -14,16 +17,36 @@ export default function InicioResidente() {
   const theme = useTheme();
   const { t } = useTranslation();
   const { perfil } = useSesion();
+  const shut = useEstadoShut();
+  const [refrescando, setRefrescando] = useState(false);
+
+  // ¿Qué? Deslizar hacia abajo vuelve a pedir lo que muestra el Inicio.
+  async function refrescar() {
+    setRefrescando(true);
+    await shut.recargar();
+    setRefrescando(false);
+  }
 
   return (
     <Pantalla>
       <ScrollView
         contentContainerStyle={styles.contenido}
+        refreshControl={
+          <RefreshControl refreshing={refrescando} onRefresh={() => void refrescar()} />
+        }
         style={{ backgroundColor: theme.background }}
       >
         <Text accessibilityRole="header" style={[styles.saludo, { color: theme.text }]}>
           {t("inicioResidente.saludo", { nombre: perfil?.first_name ?? "" })}
         </Text>
+        <TarjetaShut
+          alReintentar={() => void shut.recargar()}
+          alReportar={shut.recargar}
+          cargando={shut.cargando}
+          errorDeCarga={shut.error}
+          estado={shut.estado}
+          nombreConjunto={perfil?.nombre_conjunto ?? null}
+        />
       </ScrollView>
     </Pantalla>
   );

@@ -308,6 +308,21 @@
     }
   },
   "inicioResidente": {
-    "saludo": "Hola, {{nombre}}"
+    "saludo": "Hola, {{nombre}}",
+    "shut": {
+      "titulo": "Reportar SHUT lleno",
+      "descripcion": "Avisa al reciclador y al administrador que el cuarto de basuras está lleno. El reporte es anónimo.",
+      "boton": "Reportar SHUT lleno",
+      "yaReportado": "Ya reportado",
+      "tituloLleno": "El SHUT está lleno",
+      "reportadoHace": "Reportado {{tiempo}}",
+      "advertencia": "No bajes más material reciclable hasta que el reciclador indique que está libre.",
+      "confirmTitulo": "¿Reportar que el SHUT está lleno?",
+      "confirmDescripcion": "Se notificará al reciclador y al administrador de {{conjunto}}.",
+      "confirmDescripcionSinNombre": "Se notificará al reciclador y al administrador de tu conjunto.",
+      "anonimo": "Tu reporte es anónimo.",
+      "confirmar": "Reportar",
+      "errorDeCarga": "No se pudo cargar el estado del SHUT."
+    }
   }
 }
