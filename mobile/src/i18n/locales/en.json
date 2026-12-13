@@ -118,7 +118,8 @@
     "cambiarContrasena": "Change password",
     "soporte": "Technical support",
     "comunicado": "Announcement",
-    "puntoAcopio": "Collection point"
+    "puntoAcopio": "Collection point",
+    "auditar": "Audit building"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -553,5 +554,15 @@
     "auditoriaPendienteTitulo": "Weekly audit pending",
     "auditoriaPendienteSubtitulo": "Rate how the material is being sorted at {{conjunto}} this week.",
     "auditarAhora": "Audit now"
+  },
+  "auditorias": {
+    "pendienteTitulo": "Pending this week",
+    "pendiente": "Pending",
+    "alDiaEtiqueta": "Up to date",
+    "alDia": "You already sent this week's ({{fecha}})",
+    "auditarAria": "Audit {{conjunto}} now",
+    "vacioTitulo": "No audits",
+    "vacio": "You haven't sent any audits yet.",
+    "misAuditorias": "My audits"
   }
 }

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
@@ -10,31 +10,52 @@ import type { AuditoriaConjunto } from "@/hooks/use-auditorias-semana";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Una fila de auditoría: el tema, la fecha y su calificación (ícono + nombre + color suave).
-// ¿Para qué? La usan la pestaña «Semana elegida» y la lista del período con pocos datos. El historial completo (pestaña
-//           «Todas») usa la misma fila.
+// ¿Para qué? La usan la pestaña «Semana elegida», la lista del período con pocos datos, el historial completo (pestaña
+//           «Todas») y «Mis auditorías» del Reciclador.
 // ¿Impacto? El color nunca es la única señal: la calificación lleva su ícono y su nombre. La fila se lee entera.
-export function FilaAuditoria({ auditoria }: { auditoria: AuditoriaConjunto }) {
+//           `mostrarConjunto` agrega el nombre del conjunto (el Reciclador atiende varios). Con `alAbrir` la fila es un botón
+//           con una flecha y abre el detalle; sin él es solo lectura.
+export function FilaAuditoria({
+  auditoria,
+  mostrarConjunto = false,
+  alAbrir,
+}: {
+  auditoria: AuditoriaConjunto;
+  mostrarConjunto?: boolean;
+  alAbrir?: () => void;
+}) {
   const theme = useTheme();
   const { t } = useTranslation();
   const nivel: NivelDesempeno = auditoria.nivel_desempeno;
   const nombre = t(`desempeno.niveles.${nivel}`);
   const fecha = formatearFecha(auditoria.created_at);
+  const detalle = mostrarConjunto ? `${auditoria.nombre_conjunto} · ${fecha}` : fecha;
   return (
-    <View
+    <Pressable
       accessible
-      accessibilityLabel={`${auditoria.tema_educativo}, ${fecha}, ${nombre}`}
+      accessibilityRole={alAbrir ? "button" : undefined}
+      accessibilityLabel={`${auditoria.tema_educativo}, ${detalle}, ${nombre}`}
+      disabled={!alAbrir}
+      onPress={alAbrir}
       style={[styles.fila, { borderBottomColor: theme.border }]}
     >
       <View style={styles.texto}>
         <Text style={{ color: theme.text }}>{auditoria.tema_educativo}</Text>
-        <Text style={[styles.fecha, { color: theme.textMuted }]}>{fecha}</Text>
+        <Text style={[styles.fecha, { color: theme.textMuted }]}>{detalle}</Text>
       </View>
       <View style={styles.nivel}>
         <View style={[styles.punto, { backgroundColor: theme[NIVELES[nivel].relleno] }]} />
         <SymbolView name={NIVELES[nivel].icono} size={18} tintColor={theme.text} />
         <Text style={{ color: theme.text, fontWeight: "600" }}>{nombre}</Text>
+        {alAbrir ? (
+          <SymbolView
+            name={{ ios: "chevron.right", android: "chevron_right" }}
+            size={14}
+            tintColor={theme.textMuted}
+          />
+        ) : null}
       </View>
-    </View>
+    </Pressable>
   );
 }
 

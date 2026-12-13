@@ -48,6 +48,9 @@ async function abrir(
         })),
       };
     }
+    if (esRuta(config, "auditorias-conjunto/mias")) {
+      return { status: 200, data: { items: [], total: 0 } };
+    }
     return { status: 200, data: perfilDePrueba({ role_id: 3 }) };
   });
   await renderRouter("./src/app", { initialUrl: "/reciclador" });
@@ -113,7 +116,7 @@ describe("Inicio del Reciclador · auditoría pendiente", () => {
 
     await userEvent.press(await screen.findByRole("button", { name: "Auditar ahora" }));
 
-    expect(await screen.findByText("Esta pantalla está en construcción.")).toBeOnTheScreen();
+    expect(await screen.findByText("Mis auditorías")).toBeOnTheScreen();
     expect(screen).toHavePathname("/reciclador/auditorias");
     expect(screen).toHaveSearchParams({ conjunto: "c-a" });
   });

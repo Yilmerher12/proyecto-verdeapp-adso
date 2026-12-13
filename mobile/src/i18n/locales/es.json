@@ -118,7 +118,8 @@
     "cambiarContrasena": "Cambiar contraseña",
     "soporte": "Soporte técnico",
     "comunicado": "Comunicado",
-    "puntoAcopio": "Punto de acopio"
+    "puntoAcopio": "Punto de acopio",
+    "auditar": "Auditar conjunto"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -553,5 +554,15 @@
     "auditoriaPendienteTitulo": "Auditoría semanal pendiente",
     "auditoriaPendienteSubtitulo": "Califica cómo separan el material en {{conjunto}} esta semana.",
     "auditarAhora": "Auditar ahora"
+  },
+  "auditorias": {
+    "pendienteTitulo": "Pendiente esta semana",
+    "pendiente": "Pendiente",
+    "alDiaEtiqueta": "Al día",
+    "alDia": "Ya enviaste la de esta semana ({{fecha}})",
+    "auditarAria": "Auditar ahora {{conjunto}}",
+    "vacioTitulo": "Sin auditorías",
+    "vacio": "Todavía no has enviado ninguna auditoría.",
+    "misAuditorias": "Mis auditorías"
   }
 }
