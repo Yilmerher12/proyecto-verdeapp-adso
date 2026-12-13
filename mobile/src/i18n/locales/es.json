@@ -117,7 +117,8 @@
     "perfil": "Mi perfil",
     "cambiarContrasena": "Cambiar contraseña",
     "soporte": "Soporte técnico",
-    "comunicado": "Comunicado"
+    "comunicado": "Comunicado",
+    "puntoAcopio": "Punto de acopio"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -445,5 +446,62 @@
       "empty": "No hay novedades activas por ahora.",
       "vacioTitulo": "Aún no hay novedades"
     }
+  },
+  "directorio": {
+    "copyAddress": "Copiar dirección",
+    "ficha": {
+      "ariaLabel": "Ficha de {{nombre}}",
+      "photoAlt": "Foto de {{nombre}}",
+      "location": "Ubicación",
+      "contact": "Contacto",
+      "howToGetThere": "Cómo llegar",
+      "howToGetThereAria": "Cómo llegar a {{nombre}} en Google Maps",
+      "noPhonePublished": "Sin teléfono publicado.",
+      "uaespLine": "Línea general de la UAESP (no es la del punto):",
+      "email": "Correo",
+      "emailNote": "Correo informativo, no confirmado por la UAESP.",
+      "managerOrganization": "La organización que opera la ECA",
+      "addressCopied": "Dirección copiada",
+      "phone": "Teléfono",
+      "manager": "Encargado",
+      "noDisponibleTitulo": "Este punto ya no está disponible",
+      "noDisponibleMensaje": "Vuelve a la lista y elige el punto otra vez."
+    },
+    "allLocalities": "Todas las localidades",
+    "searchPoints": "Buscar por nombre o dirección",
+    "emptyPoints": "No hay puntos de acopio registrados en esta localidad.",
+    "noPointsMatch": "Ningún punto coincide con tu búsqueda.",
+    "infoPuntos": {
+      "titulo": "¿Qué es una ECA?",
+      "descripcionResidente": "Una Estación de Clasificación y Aprovechamiento (ECA) es el lugar formal, regulado por la UAESP, donde los recicladores de oficio organizados pesan y clasifican lo que recogen. Aquí puedes ver las ECA de tu localidad. Cualquier persona puede llevar residuos aprovechables a una ECA, según el horario y las condiciones de su organización.",
+      "descripcionReciclador": "Una Estación de Clasificación y Aprovechamiento (ECA) es el lugar formal, regulado por la UAESP, donde los recicladores de oficio organizados pesan y clasifican lo que recogen en sus rutas. Aquí puedes ubicar la más cercana a tu ruta.",
+      "nota": "Fuente: UAESP, inventario de ECA de la Resolución 698 de 2023 (11 de septiembre de 2023), entregado en noviembre de 2026. La lista no garantiza que una ECA esté abierta hoy: cada organización define su horario y los materiales que recibe, así que consulta antes de ir.",
+      "enlaceRuor": "Consulta las organizaciones registradas (RUOR)",
+      "enlaceSui": "Consulta el estado de operación (SUI)"
+    },
+    "locality": "Localidad",
+    "vacioTitulo": "Sin puntos de acopio",
+    "selector": {
+      "elegir": "Elige una localidad",
+      "buscar": "Buscar localidad",
+      "sinResultados": "Ninguna localidad coincide con tu búsqueda."
+    },
+    "call": "Llamar",
+    "noPhone": "No comparte su teléfono",
+    "ownLocality": "Tu localidad: {{localidad}}",
+    "ownLocalityUnknown": "No se pudo detectar tu localidad",
+    "emptyRecyclers": "No hay recicladores registrados en esta localidad.",
+    "tabs": {
+      "recyclers": "Recicladores",
+      "points": "Puntos de acopio"
+    },
+    "infoRecicladores": {
+      "titulo": "¿Qué es este directorio?",
+      "descripcion": "Recicladores de oficio registrados en VerdeApp, organizados por localidad.",
+      "paraQueSirve": "Si tu conjunto todavía no tiene un reciclador asignado, aquí puedes conocer quién opera en tu zona — compártelo con tu administrador para invitarlo, o contáctalo directamente para coordinar una recolección puntual.",
+      "fuenteTexto": "Directorio propio de VerdeApp — no es un dato externo."
+    },
+    "callAria": "Llamar a {{nombre}}",
+    "vacioRecicladoresTitulo": "Sin recicladores"
   }
 }

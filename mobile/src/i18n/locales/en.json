@@ -117,7 +117,8 @@
     "perfil": "My profile",
     "cambiarContrasena": "Change password",
     "soporte": "Technical support",
-    "comunicado": "Announcement"
+    "comunicado": "Announcement",
+    "puntoAcopio": "Collection point"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -445,5 +446,62 @@
       "empty": "No active news right now.",
       "vacioTitulo": "No updates yet"
     }
+  },
+  "directorio": {
+    "copyAddress": "Copy address",
+    "ficha": {
+      "ariaLabel": "Details of {{nombre}}",
+      "photoAlt": "Photo of {{nombre}}",
+      "location": "Location",
+      "contact": "Contact",
+      "howToGetThere": "Get directions",
+      "howToGetThereAria": "Get directions to {{nombre}} on Google Maps",
+      "noPhonePublished": "No phone number published.",
+      "uaespLine": "UAESP general line (not the point's own):",
+      "email": "Email",
+      "emailNote": "Informational email, not confirmed by UAESP.",
+      "managerOrganization": "The organization that runs the ECA",
+      "addressCopied": "Address copied",
+      "phone": "Phone",
+      "manager": "Manager",
+      "noDisponibleTitulo": "This point is no longer available",
+      "noDisponibleMensaje": "Go back to the list and choose the point again."
+    },
+    "allLocalities": "All districts",
+    "searchPoints": "Search by name or address",
+    "emptyPoints": "No collection points registered in this district.",
+    "noPointsMatch": "No point matches your search.",
+    "infoPuntos": {
+      "titulo": "What is an ECA?",
+      "descripcionResidente": "An Estación de Clasificación y Aprovechamiento (ECA) is the formal site, regulated by UAESP (Bogotá’s public utilities authority), where organized professional recyclers weigh and sort what they collect. Here you can see the ECAs in your district. Anyone can take recyclable waste to an ECA, following the hours and conditions of its organization.",
+      "descripcionReciclador": "An Estación de Clasificación y Aprovechamiento (ECA) is the formal site, regulated by UAESP (Bogotá’s public utilities authority), where organized professional recyclers weigh and sort what they collect on their routes. Here you can find the nearest one to your route.",
+      "nota": "Source: UAESP, ECA inventory under Resolution 698 of 2023 (September 11, 2023), delivered in November 2026. The list does not guarantee an ECA is open today: each organization sets its own hours and the materials it accepts, so check before you go.",
+      "enlaceRuor": "See the registered organizations (RUOR)",
+      "enlaceSui": "Check the operating status (SUI)"
+    },
+    "locality": "Locality",
+    "vacioTitulo": "No collection points",
+    "selector": {
+      "elegir": "Choose a locality",
+      "buscar": "Search locality",
+      "sinResultados": "No locality matches your search."
+    },
+    "call": "Call",
+    "noPhone": "Does not share their phone",
+    "ownLocality": "Your district: {{localidad}}",
+    "ownLocalityUnknown": "We couldn't detect your district",
+    "emptyRecyclers": "No recyclers registered in this district.",
+    "tabs": {
+      "recyclers": "Recyclers",
+      "points": "Collection points"
+    },
+    "infoRecicladores": {
+      "titulo": "What is this directory?",
+      "descripcion": "Professional recyclers registered in VerdeApp, organized by district.",
+      "paraQueSirve": "If your building doesn't have an assigned recycler yet, you can see who operates in your area here — share it with your admin to invite them, or reach out directly to arrange a one-off pickup.",
+      "fuenteTexto": "VerdeApp's own directory — not external data."
+    },
+    "callAria": "Call {{nombre}}",
+    "vacioRecicladoresTitulo": "No recyclers"
   }
 }
