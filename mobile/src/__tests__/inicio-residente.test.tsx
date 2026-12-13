@@ -4,6 +4,7 @@ import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { AppState } from "react-native";
 import { renderRouter } from "expo-router/testing-library";
 
+import { formatearFecha } from "@/fechas/formato";
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
 import i18n from "@/i18n";
@@ -21,12 +22,41 @@ async function abrir(
   shut: EstadoShut = { lleno: false },
   respuestaEnvio: { status: number; detail?: string } = { status: 201 },
   errorAlCargar = false,
+  conjunto: { total: number; buenas: number; ultima: string | "error" } = {
+    total: 12,
+    buenas: 9,
+    ultima: "2026-12-10T15:00:00Z",
+  },
 ) {
   let estado = shut;
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
   simular((config) => {
     if (esRuta(config, "estado-shut")) {
       return errorAlCargar ? { status: 500 } : { status: 200, data: estado };
+    }
+    if (esRuta(config, "auditorias-conjunto/desempeno")) {
+      if (conjunto.ultima === "error") return { status: 500 };
+      // ¿Qué? Las buenas se reparten en dos semanas para comprobar que la tarjeta las suma.
+      const primera = Math.floor(conjunto.buenas / 2);
+      return {
+        status: 200,
+        data: {
+          id_conjunto_residencial: "c-1",
+          total: conjunto.total,
+          semanas: [
+            { lunes: "2026-12-01", bueno: primera, regular: 0, malo: 0 },
+            { lunes: "2026-12-08", bueno: conjunto.buenas - primera, regular: 0, malo: 0 },
+          ],
+          temas: [],
+        },
+      };
+    }
+    if (esRuta(config, "auditorias-conjunto/historial")) {
+      const items =
+        conjunto.total > 0 && conjunto.ultima !== "error"
+          ? [{ id: "a-1", created_at: conjunto.ultima }]
+          : [];
+      return { status: 200, data: { items, total: conjunto.total } };
     }
     if (config.method === "post" && esRuta(config, "notificaciones/enviar")) {
       if (respuestaEnvio.status === 201) {
@@ -155,25 +185,105 @@ describe("Inicio del Residente", () => {
       expect(screen.getByRole("button", { name: "Reportar SHUT lleno" })).toBeEnabled();
     });
 
-    it("al volver a primer plano vuelve a pedir el estado", async () => {
-      let alCambiar: ((estado: string) => void) | undefined;
+    it("al volver a primer plano vuelve a pedir el estado del SHUT y el resumen", async () => {
+      // ¿Qué? Cada tarjeta se suscribe por su cuenta a los cambios de AppState: se guardan todas para avisarles.
+      const oyentes: ((estado: string) => void)[] = [];
       jest.spyOn(AppState, "addEventListener").mockImplementation(((
         _: string,
         fn: (e: string) => void,
       ) => {
-        alCambiar = fn;
+        oyentes.push(fn);
         return { remove: jest.fn() };
       }) as never);
       await abrir();
-      await screen.findByRole("button", { name: "Reportar SHUT lleno" });
-      const antes = llamadas.filter((c) => esRuta(c, "estado-shut")).length;
+      await screen.findByText("9 de 12 Bueno");
+      const cuantas = (ruta: string) => llamadas.filter((c) => esRuta(c, ruta)).length;
+      const antesShut = cuantas("estado-shut");
+      const antesResumen = cuantas("auditorias-conjunto/desempeno");
 
       await act(async () => {
-        alCambiar?.("active");
+        oyentes.forEach((avisar) => avisar("active"));
       });
 
+      await waitFor(() => expect(cuantas("estado-shut")).toBeGreaterThan(antesShut));
       await waitFor(() =>
-        expect(llamadas.filter((c) => esRuta(c, "estado-shut")).length).toBeGreaterThan(antes),
+        expect(cuantas("auditorias-conjunto/desempeno")).toBeGreaterThan(antesResumen),
+      );
+    });
+  });
+
+  describe("tarjeta «Mi conjunto»", () => {
+    it("muestra cuántas auditorías salieron Bueno, el total y la fecha de la última", async () => {
+      await abrir();
+
+      expect(await screen.findByText("9 de 12 Bueno")).toBeOnTheScreen();
+      expect(
+        screen.getByText(`Última: ${formatearFecha("2026-12-10T15:00:00Z")}`),
+      ).toBeOnTheScreen();
+      expect(screen.getByText("Ver desempeño completo")).toBeOnTheScreen();
+    });
+
+    it("pide las últimas 8 semanas y la auditoría más reciente", async () => {
+      await abrir();
+      await screen.findByText("9 de 12 Bueno");
+
+      const desempeno = llamadas.find((c) => esRuta(c, "auditorias-conjunto/desempeno"));
+      expect(desempeno?.params).toEqual({ semanas: 8 });
+      const historial = llamadas.find((c) => esRuta(c, "auditorias-conjunto/historial"));
+      expect(historial?.params).toEqual({ limit: 1, offset: 0 });
+    });
+
+    it("sin auditorías dice «Aún no hay auditorías en tu conjunto»", async () => {
+      await abrir({ lleno: false }, { status: 201 }, false, {
+        total: 0,
+        buenas: 0,
+        ultima: "2026-12-10T15:00:00Z",
+      });
+
+      expect(await screen.findByText("Aún no hay auditorías en tu conjunto")).toBeOnTheScreen();
+      expect(screen.queryByText(/Última:/)).toBeNull();
+    });
+
+    it("al tocarla abre Desempeño", async () => {
+      await abrir();
+      const usuario = userEvent.setup();
+
+      await usuario.press(
+        await screen.findByRole("button", { name: /^Mi conjunto · últimas 8 semanas/ }),
+      );
+
+      await waitFor(() => expect(screen).toHavePathname("/residente/desempeno"));
+    });
+
+    it("la tarjeta se lee entera con el lector de pantalla", async () => {
+      await abrir();
+
+      expect(
+        await screen.findByRole("button", {
+          name: `Mi conjunto · últimas 8 semanas. 9 de 12 Bueno. Última: ${formatearFecha("2026-12-10T15:00:00Z")}`,
+        }),
+      ).toBeOnTheScreen();
+    });
+
+    it("si falla cargar el resumen avisa y «Reintentar» lo vuelve a pedir", async () => {
+      await abrir({ lleno: false }, { status: 201 }, false, {
+        total: 12,
+        buenas: 9,
+        ultima: "error",
+      });
+      const usuario = userEvent.setup();
+
+      expect(
+        await screen.findByText("No se pudo cargar el resumen de tu conjunto."),
+      ).toBeOnTheScreen();
+      const antes = llamadas.filter((c) => esRuta(c, "auditorias-conjunto/desempeno")).length;
+
+      await usuario.press(screen.getByRole("button", { name: "Reintentar" }));
+
+      await waitFor(() =>
+        expect(
+          llamadas.filter((c) => esRuta(c, "auditorias-conjunto/desempeno")).length,
+        ).toBeGreaterThan(antes),
       );
     });
   });

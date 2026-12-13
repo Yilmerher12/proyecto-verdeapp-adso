@@ -323,6 +323,15 @@
       "anonimo": "Your report is anonymous.",
       "confirmar": "Report",
       "errorDeCarga": "Couldn't load the SHUT status."
+    },
+    "conjunto": {
+      "titulo": "My property · last {{semanas}} weeks",
+      "buenas": "{{buenas}} of {{total}} Good",
+      "ultima": "Latest: {{fecha}}",
+      "sinAuditorias": "There are no audits in your property yet",
+      "ver": "See full performance",
+      "pistaAbrir": "Press to see the full performance",
+      "errorDeCarga": "Couldn't load your property summary."
     }
   }
 }

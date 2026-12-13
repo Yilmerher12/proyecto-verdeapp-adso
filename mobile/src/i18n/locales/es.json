@@ -323,6 +323,15 @@
       "anonimo": "Tu reporte es anónimo.",
       "confirmar": "Reportar",
       "errorDeCarga": "No se pudo cargar el estado del SHUT."
+    },
+    "conjunto": {
+      "titulo": "Mi conjunto · últimas {{semanas}} semanas",
+      "buenas": "{{buenas}} de {{total}} Bueno",
+      "ultima": "Última: {{fecha}}",
+      "sinAuditorias": "Aún no hay auditorías en tu conjunto",
+      "ver": "Ver desempeño completo",
+      "pistaAbrir": "Presiona para ver el desempeño completo",
+      "errorDeCarga": "No se pudo cargar el resumen de tu conjunto."
     }
   }
 }
