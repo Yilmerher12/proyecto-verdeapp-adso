@@ -8,8 +8,9 @@ import { GRUPO_POR_ROL } from "@/navegacion/barras";
 //           novedad o una solicitud debe llevar a esa pantalla, no solo marcarlo como leído.
 // ¿Impacto? Depende del rol porque cada uno tiene su propia pantalla: el Administrador de Conjunto escribe los
 //           comunicados (no los lee) y el del Sistema escribe las novedades. Muchos destinos son todavía pantallas de
-//           relleno: quedan conectados y se llenan cuando se construya cada pantalla. Las respuestas de soporte no
-//           tienen destino hasta que exista «Soporte técnico» (se agrega con su issue).
+//           relleno: quedan conectados y se llenan cuando se construya cada pantalla.
+//           La respuesta o el cambio de estado de una consulta de soporte lleva a «Soporte técnico», directo en la
+//           pestaña «Mis novedades» (donde está la respuesta); en la web va al historial de novedades.
 //           El aviso de una auditoría lleva al Inicio del rol y, a diferencia de la web (donde su banner sigue visible
 //           mientras no se lea), aquí sí se marca como leído: la app no tiene ese banner.
 export function rutaDeNotificacion(tipo: string, rolId: number): Href | null {
@@ -29,6 +30,9 @@ export function rutaDeNotificacion(tipo: string, rolId: number): Href | null {
       if (grupo === "admin-conjunto") return "/admin-conjunto/novedades";
       if (grupo === "residente") return "/residente/avisos";
       return "/reciclador/avisos";
+    case "RESPUESTA_SOPORTE":
+    case "ESTADO_SOPORTE":
+      return grupo === "admin-sistema" ? null : "/soporte?vista=mias";
     case "SOPORTE_NUEVO":
     case "DESVINCULACION_SOLICITADA":
       return grupo === "admin-sistema" ? "/admin-sistema/solicitudes" : null;

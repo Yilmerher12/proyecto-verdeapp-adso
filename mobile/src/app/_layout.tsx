@@ -64,6 +64,7 @@ function Navegacion() {
           name="(comun)/cambiar-contrasena"
           options={{ title: t("navegacion.cambiarContrasena") }}
         />
+        <Stack.Screen name="(comun)/soporte" options={{ title: t("navegacion.soporte") }} />
         <Stack.Screen
           name="(comun)/notificaciones"
           options={{ title: t("navegacion.notificaciones") }}

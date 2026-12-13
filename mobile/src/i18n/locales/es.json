@@ -25,7 +25,8 @@
     "saving": "Guardando...",
     "saveError": "No se pudo guardar. Intenta de nuevo.",
     "hide": "Ocultar",
-    "show": "Mostrar"
+    "show": "Mostrar",
+    "charCount": "{{actual}}/{{max}} caracteres"
   },
   "language": {
     "selector": "Idioma",
@@ -114,7 +115,8 @@
     "cuenta": "Cuenta",
     "notificaciones": "Notificaciones",
     "perfil": "Mi perfil",
-    "cambiarContrasena": "Cambiar contraseña"
+    "cambiarContrasena": "Cambiar contraseña",
+    "soporte": "Soporte técnico"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -129,7 +131,8 @@
       "automatico": "Automático",
       "claro": "Claro",
       "oscuro": "Oscuro"
-    }
+    },
+    "soporte": "Soporte técnico"
   },
   "estados": {
     "sinConexion": "Sin conexión con el servidor",
@@ -213,5 +216,95 @@
     "limpiarTitulo": "¿Limpiar las notificaciones leídas?",
     "limpiarMensaje": "Se quitan de tu lista y no se pueden recuperar.",
     "limpiarConfirmar": "Sí, limpiar"
+  },
+  "soporte": {
+    "tabEscribir": "Escribir",
+    "tabMias": "Mis novedades",
+    "vaciaTitulo": "Todavía no has enviado ninguna novedad.",
+    "vaciaMensaje": "Cuando le envíes una consulta al equipo de VerdeApp, la verás aquí con su estado.",
+    "estado": {
+      "NUEVA": "Enviada",
+      "EN_REVISION": "En revisión",
+      "RESUELTA": "Resuelta"
+    },
+    "prioridad": {
+      "ALTA": "Prioridad alta",
+      "MEDIA": "Prioridad media",
+      "BAJA": "Prioridad baja"
+    },
+    "respuestaTitulo": "Respuesta del Administrador del Sistema ({{fecha}})",
+    "formTitulo": "Cuéntale al equipo de VerdeApp",
+    "formAyuda": "Elige el motivo de tu consulta. Le llega al Administrador del Sistema con tus datos (nombre, conjunto y unidad): no tienes que escribirlos.",
+    "motivoTitulo": "¿Sobre qué es tu consulta?",
+    "motivos": {
+      "residenteUnidad": "Mi conjunto, torre o apartamento no es el correcto",
+      "residenteShut": "Mi reporte de SHUT lleno o libre no se registró bien",
+      "recicladorConjunto": "No veo un conjunto en el que me autorizaron o no me llegó la invitación",
+      "recicladorAuditoria": "No puedo enviar una auditoría o mis fotos no se suben",
+      "adminDatos": "Los datos de mi conjunto están mal (NIT, dirección o total de apartamentos)",
+      "adminCodigo": "Necesito ayuda con el código de acceso o con las invitaciones a recicladores",
+      "adminApartamentos": "Los apartamentos registrados o el avance de mi conjunto no coinciden",
+      "login": "No puedo iniciar sesión o recuperar mi contraseña",
+      "notificaciones": "No me llegan los correos o las notificaciones",
+      "cuenta": "Un dato de mi cuenta está mal (nombre, correo o foto)",
+      "falla": "Algo no carga o la aplicación muestra un error",
+      "informacion": "La información de un punto de acopio o del contenido educativo es incorrecta",
+      "sugerencia": "Tengo una sugerencia para mejorar VerdeApp",
+      "otros": "Otros"
+    },
+    "comentario": "Comentario",
+    "comentarioObligatorio": "Comentario (obligatorio con Otros)",
+    "comentarioPlaceholder": "Cuéntanos qué pasó...",
+    "comentarioPlaceholderApagado": "Elige Otros para escribir un comentario",
+    "comentarioAyudaOtros": "Explica tu consulta con tus palabras.",
+    "comentarioAyudaApagado": "Se activa solo cuando eliges Otros.",
+    "conjuntoEtiqueta": "¿De qué conjunto hablas?",
+    "conjuntoAyuda": "Si no eliges uno, la consulta se envía sin conjunto.",
+    "enviar": "Enviar consulta",
+    "enviando": "Enviando...",
+    "faltaMotivo": "Elige un motivo para poder enviar.",
+    "faltaComentario": "Con Otros, el comentario es obligatorio.",
+    "enviada": "Consulta enviada. El Administrador del Sistema la revisará.",
+    "errorAlEnviar": "No se pudo enviar la consulta. Intenta de nuevo.",
+    "ayuda": {
+      "titulo": "Prueba esto primero",
+      "pregunta": "¿Esto resolvió tu duda?",
+      "si": "Sí, ya la resolví",
+      "no": "No, quiero enviar mi consulta",
+      "gracias": "Nos alegra que lo pudieras resolver. Si algo más falla, aquí estamos.",
+      "personaTitulo": "Esta consulta la revisa una persona",
+      "persona": "No hay pasos para resolverla por tu cuenta. Pulsa «Enviar consulta» y el equipo de VerdeApp la revisa.",
+      "login": {
+        "paso1": "Ya tienes la sesión abierta, así que esto te sirve si el problema es en otro dispositivo o la próxima vez que entres.",
+        "paso2": "Si olvidaste tu contraseña, entra a VerdeApp desde un computador y usa «¿Olvidaste tu contraseña?»: te llega un correo para crear una nueva.",
+        "paso3": "Después de 5 intentos fallidos la cuenta se bloquea 15 minutos. Espera ese tiempo antes de intentar de nuevo."
+      },
+      "notificaciones": {
+        "paso1": "La campana se actualiza al abrir la app y cada vez que vuelves a ella. Si acabas de hacer algo, espera un momento y vuelve a abrirla.",
+        "paso2": "Toca la campana para ver tus notificaciones.",
+        "paso3": "Si esperas un correo, revisa también la carpeta de spam."
+      },
+      "cuenta": {
+        "paso1": "Tu nombre, tu teléfono y tu foto los cambias tú mismo en tu perfil: toca tu foto arriba y luego «Mi perfil».",
+        "paso2": "El correo no se puede cambiar desde tu perfil. Si ese es el dato que está mal, pulsa «Enviar consulta»."
+      },
+      "falla": {
+        "paso1": "Desliza hacia abajo en la pantalla para recargarla.",
+        "paso2": "Revisa tu conexión a internet.",
+        "paso3": "Si el error sigue, pulsa «Enviar consulta» para que el equipo lo revise."
+      },
+      "recicladorAuditoria": {
+        "paso1": "Las fotos deben ser JPG, PNG o WEBP y pesar máximo 5 MB.",
+        "paso2": "Si la foto es muy pesada, prueba con una más liviana.",
+        "paso3": "Revisa tu conexión a internet e intenta de nuevo."
+      }
+    },
+    "imagen": {
+      "etiqueta": "Imagen adjunta (opcional)",
+      "adjuntar": "Adjuntar imagen",
+      "quitar": "Quitar imagen",
+      "vistaPrevia": "Vista previa de la imagen adjunta",
+      "esperar": "Espera a que termine de subir la imagen."
+    }
   }
 }

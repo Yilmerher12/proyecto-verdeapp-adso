@@ -47,6 +47,8 @@ async function abrir(
     if (esRuta(config, "marcar-todas-leidas") || esRuta(config, "limpiar-leidas")) {
       return { status: respuestaMasiva, data: { ok: true } };
     }
+    if (esRuta(config, "novedades-enviadas/mias"))
+      return { status: 200, data: { items: [], total: 0 } };
     if (esRuta(config, "mis-notificaciones")) {
       return lista === "error" ? { status: 500 } : { status: 200, data: lista };
     }
@@ -250,6 +252,13 @@ describe("tocar una notificación lleva a su pantalla", () => {
     await waitFor(() => expect(screen).toHavePathname("/admin-sistema/solicitudes"));
   });
 
+  it("la respuesta a una consulta de soporte abre «Mis novedades»", async () => {
+    await tocarTipo("RESPUESTA_SOPORTE", 3);
+
+    await waitFor(() => expect(screen).toHavePathname("/soporte"));
+    expect(await screen.findByRole("tab", { name: "Mis novedades" })).toBeSelected();
+  });
+
   it("el resultado de una auditoría lleva al Inicio del rol y se marca leído", async () => {
     await tocarTipo("AUDITORIA_PUBLICADA", 2);
 
@@ -276,7 +285,9 @@ describe("rutaDeNotificacion", () => {
     ["DESVINCULACION_SOLICITADA", 4, null],
     ["CONTENIDO_RECOMENDADO", 2, "/residente/aprender"],
     ["CONTENIDO_RECOMENDADO_MANUAL", 3, null],
-    ["RESPUESTA_SOPORTE", 2, null],
+    ["RESPUESTA_SOPORTE", 2, "/soporte?vista=mias"],
+    ["ESTADO_SOPORTE", 4, "/soporte?vista=mias"],
+    ["RESPUESTA_SOPORTE", 1, null],
     ["LLEGADA_RECICLADOR", 2, null],
     ["TIPO_QUE_NO_EXISTE", 2, null],
     ["COMUNICADO_NUEVO", 99, null],

@@ -26,7 +26,7 @@ import {
 // ¿Impacto? El perfil completo y cambiar contraseña son pantallas de relleno hasta su propio issue. Idioma y tema
 //           se aplican al instante y se guardan en el teléfono (src/preferencias/preferencias.ts). Las opciones
 //           se ven todas a la vez (son 2 y 3) en vez de abrir una lista: tocar una la elige. «Soporte técnico»
-//           se suma con el issue de Soporte.
+//           abre la pantalla de soporte (issue #792); el Administrador del Sistema no la ve porque él atiende las consultas en «Solicitudes».
 export default function Cuenta() {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -92,6 +92,21 @@ export default function Cuenta() {
             size={18}
           />
         </Pressable>
+
+        {perfil && perfil.role_id !== 1 && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/soporte")}
+            style={[styles.tarjeta, styles.fila, { backgroundColor: theme.card }]}
+          >
+            <Text style={[styles.etiqueta, { color: theme.text }]}>{t("cuenta.soporte")}</Text>
+            <SymbolView
+              name={{ ios: "chevron.right", android: "chevron_right" }}
+              tintColor={theme.textMuted}
+              size={18}
+            />
+          </Pressable>
+        )}
 
         <Opciones
           titulo={t("language.selector")}
