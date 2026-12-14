@@ -145,12 +145,13 @@ describe("Comunicados del administrador · detalle", () => {
     await responderAlerta(alerta, "Sí, eliminar");
 
     await waitFor(() => expect(screen).toHavePathname("/admin-conjunto/comunicados"));
-    // ¿Qué? El detalle sigue montado debajo mientras termina la animación, por eso se buscan también los elementos ocultos.
+    // ¿Qué? Se buscan también los elementos ocultos por si queda algo montado debajo.
+    // ¿Impacto? Desde #824 el detalle se desmonta al perder el foco: ya no queda ninguna copia del comunicado.
     const oculto = { includeHiddenElements: true };
     expect(await screen.findByText("Comunicado eliminado.", oculto)).toBeOnTheScreen();
     await waitFor(() =>
-      expect(screen.getAllByText("Reunión del viernes en el salón comunal", oculto)).toHaveLength(
-        1,
+      expect(screen.queryAllByText("Reunión del viernes en el salón comunal", oculto)).toHaveLength(
+        0,
       ),
     );
     expect(
