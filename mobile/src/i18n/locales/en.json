@@ -133,7 +133,8 @@
     "usuario": "User",
     "invitarAdministrador": "Invite administrator",
     "asignarConjunto": "Assign building",
-    "solicitudSoporte": "Support request"
+    "solicitudSoporte": "Support request",
+    "novedad": "News item"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -555,7 +556,18 @@
       "expiraPronto_other": "Expires in {{count}} days",
       "archivada": "Archived",
       "creadoEl": "Created on {{fecha}}",
-      "expiraEl": "Expires on {{fecha}}"
+      "expiraEl": "Expires on {{fecha}}",
+      "noDisponibleTitulo": "This news item is no longer available.",
+      "noDisponibleMensaje": "Go back to the list of news and open it again.",
+      "llegaA": "Goes to",
+      "conjuntos": "Buildings",
+      "archivar": "Archive news item",
+      "archivarTitulo": "Archive this news item?",
+      "archivarCuerpo": "It will stop showing in the active news. This action cannot be undone.",
+      "archivarSi": "Yes, archive",
+      "archivarError": "Could not archive. Please try again.",
+      "archivadaAviso": "News item archived.",
+      "estaArchivada": "This news item is archived and can no longer be edited."
     }
   },
   "directorio": {

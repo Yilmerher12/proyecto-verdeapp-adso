@@ -133,7 +133,8 @@
     "usuario": "Usuario",
     "invitarAdministrador": "Invitar administrador",
     "asignarConjunto": "Asignar conjunto",
-    "solicitudSoporte": "Solicitud de soporte"
+    "solicitudSoporte": "Solicitud de soporte",
+    "novedad": "Novedad"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -555,7 +556,18 @@
       "expiraPronto_other": "Expira en {{count}} días",
       "archivada": "Archivada",
       "creadoEl": "Creada el {{fecha}}",
-      "expiraEl": "Expira el {{fecha}}"
+      "expiraEl": "Expira el {{fecha}}",
+      "noDisponibleTitulo": "Esta novedad ya no está disponible.",
+      "noDisponibleMensaje": "Vuelve a la lista de novedades y ábrela de nuevo.",
+      "llegaA": "Llega a",
+      "conjuntos": "Conjuntos",
+      "archivar": "Archivar novedad",
+      "archivarTitulo": "¿Archivar esta novedad?",
+      "archivarCuerpo": "Dejará de verse en las novedades activas. Esta acción no se puede deshacer.",
+      "archivarSi": "Sí, archivar",
+      "archivarError": "No se pudo archivar. Inténtalo de nuevo.",
+      "archivadaAviso": "Novedad archivada.",
+      "estaArchivada": "Esta novedad está archivada y ya no se puede editar."
     }
   },
   "directorio": {

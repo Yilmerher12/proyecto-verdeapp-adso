@@ -13,6 +13,7 @@ export default function Layout() {
       internas={[
         { ruta: "usuario", texto: "navegacion.usuario" },
         { ruta: "solicitud-soporte", texto: "navegacion.solicitudSoporte" },
+        { ruta: "novedad", texto: "navegacion.novedad" },
         { ruta: "invitar-administrador", texto: "navegacion.invitarAdministrador" },
         { ruta: "asignar-conjunto", texto: "navegacion.asignarConjunto" },
       ]}

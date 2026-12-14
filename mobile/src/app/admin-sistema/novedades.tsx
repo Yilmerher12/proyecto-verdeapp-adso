@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -7,7 +8,7 @@ import { ListaPaginada } from "@/components/ListaPaginada";
 import { Pantalla } from "@/components/Pantalla";
 import { TarjetaNovedadAdmin } from "@/components/TarjetaNovedadAdmin";
 import { useTheme } from "@/hooks/use-theme";
-import { alCambiarNovedades, pedirNovedadesAdmin } from "@/novedades/admin";
+import { alCambiarNovedades, elegirNovedad, pedirNovedadesAdmin } from "@/novedades/admin";
 import type { FiltroAlcance, NovedadAdmin } from "@/novedades/reglas";
 
 // ¿Qué? Pantalla «Novedades» del Administrador del Sistema: los avisos que publica para toda la plataforma y que leen todos los roles
@@ -18,6 +19,7 @@ import type { FiltroAlcance, NovedadAdmin } from "@/novedades/reglas";
 export default function Novedades() {
   const theme = useTheme();
   const { t } = useTranslation();
+  const router = useRouter();
   const [alcance, setAlcance] = useState<FiltroAlcance>("TODAS");
   const [verArchivadas, setVerArchivadas] = useState(false);
   const [busqueda, setBusqueda] = useState("");
@@ -65,7 +67,15 @@ export default function Novedades() {
         }
         keyExtractor={(n) => n.id_novedad}
         pedir={pedirNovedadesAdmin(alcance, verArchivadas, busqueda)}
-        renderItem={({ item }) => <TarjetaNovedadAdmin novedad={item} />}
+        renderItem={({ item }) => (
+          <TarjetaNovedadAdmin
+            alAbrir={() => {
+              elegirNovedad(item);
+              router.push({ pathname: "/admin-sistema/novedad", params: { id: item.id_novedad } });
+            }}
+            novedad={item}
+          />
+        )}
         vacio={
           conFiltros
             ? {
