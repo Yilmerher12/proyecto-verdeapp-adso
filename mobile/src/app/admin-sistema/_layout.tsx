@@ -1,12 +1,15 @@
 import { BarraDePestanas } from "@/components/BarraDePestanas";
+import { usePendientesSolicitudes } from "@/hooks/use-pendientes-solicitudes";
 import { BARRAS } from "@/navegacion/barras";
 
 // ¿Qué? Barra de pestañas de este rol. Los botones se definen en un solo lugar (src/navegacion/barras.ts). `internas` son pantallas de
 //       la carpeta que no tienen botón abajo (se abren desde otra pantalla y llevan flecha de volver).
 export default function Layout() {
+  const pendientes = usePendientesSolicitudes();
   return (
     <BarraDePestanas
       botones={BARRAS["admin-sistema"]}
+      insignias={{ solicitudes: pendientes }}
       internas={[
         { ruta: "usuario", texto: "navegacion.usuario" },
         { ruta: "invitar-administrador", texto: "navegacion.invitarAdministrador" },
