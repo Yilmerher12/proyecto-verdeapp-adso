@@ -116,6 +116,20 @@ export default function Agenda() {
                 setElegido(id);
               }}
             />
+            <Pressable
+              accessibilityRole="button"
+              onPress={() =>
+                router.push({
+                  pathname: "/admin-conjunto/nuevo-tema-agenda",
+                  params: { conjunto: idConjunto },
+                })
+              }
+              style={[styles.agregar, { backgroundColor: theme.accent }]}
+            >
+              <Text style={{ color: theme.onAccent, fontSize: 16, fontWeight: "600" }}>
+                + {t("agenda.add")}
+              </Text>
+            </Pressable>
             {aviso ? (
               <View style={styles.aviso}>
                 <Text
@@ -178,6 +192,7 @@ export default function Agenda() {
 
 const styles = StyleSheet.create({
   encabezado: { padding: 16, paddingBottom: 0, gap: 8 },
+  agregar: { minHeight: 48, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   aviso: { flexDirection: "row", alignItems: "center", gap: 12 },
   deshacer: {
     minHeight: 44,

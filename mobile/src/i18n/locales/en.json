@@ -128,7 +128,8 @@
     "solicitarOtroConjunto": "Request another complex",
     "nuevoComunicado": "New announcement",
     "editarComunicado": "Edit notice",
-    "temaAgenda": "Topic"
+    "temaAgenda": "Topic",
+    "nuevoTemaAgenda": "Add topic"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -839,6 +840,14 @@
     "restoredToast": "Topic moved back to To discuss.",
     "deletedToast": "Topic deleted.",
     "noDisponibleTitulo": "Topic not available",
-    "noDisponibleMensaje": "This topic is no longer available. Go back to the agenda and open it again."
+    "noDisponibleMensaje": "This topic is no longer available. Go back to the agenda and open it again.",
+    "add": "Add topic",
+    "textLabel": "Topic",
+    "textPlaceholder": "E.g. Fix the basement door, paint the hallway...",
+    "evidenceLabel": "Supporting photo (optional)",
+    "save": "Save topic",
+    "errorDefault": "The topic could not be saved. Please try again.",
+    "textRequired": "The topic is required.",
+    "createdToast": "Topic added."
   }
 }

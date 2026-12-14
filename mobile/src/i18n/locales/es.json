@@ -128,7 +128,8 @@
     "solicitarOtroConjunto": "Solicitar otro conjunto",
     "nuevoComunicado": "Nuevo comunicado",
     "editarComunicado": "Editar comunicado",
-    "temaAgenda": "Tema"
+    "temaAgenda": "Tema",
+    "nuevoTemaAgenda": "Agregar tema"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -839,6 +840,14 @@
     "restoredToast": "Tema devuelto a Por tratar.",
     "deletedToast": "Tema eliminado.",
     "noDisponibleTitulo": "Tema no disponible",
-    "noDisponibleMensaje": "Este tema ya no está disponible. Vuelve a la agenda y ábrelo de nuevo."
+    "noDisponibleMensaje": "Este tema ya no está disponible. Vuelve a la agenda y ábrelo de nuevo.",
+    "add": "Agregar tema",
+    "textLabel": "Tema",
+    "textPlaceholder": "Ej. Arreglar la puerta del sótano, pintar el pasillo...",
+    "evidenceLabel": "Foto de soporte (opcional)",
+    "save": "Guardar tema",
+    "errorDefault": "No se pudo guardar el tema. Intenta de nuevo.",
+    "textRequired": "El tema es obligatorio.",
+    "createdToast": "Tema agregado."
   }
 }
