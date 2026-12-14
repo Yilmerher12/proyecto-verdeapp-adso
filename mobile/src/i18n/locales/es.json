@@ -125,7 +125,9 @@
     "conjunto": "Conjunto",
     "editarConjunto": "Editar datos del conjunto",
     "invitarReciclador": "Invitar reciclador",
-    "solicitarOtroConjunto": "Solicitar otro conjunto"
+    "solicitarOtroConjunto": "Solicitar otro conjunto",
+    "nuevoComunicado": "Nuevo comunicado",
+    "editarComunicado": "Editar comunicado"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -433,6 +435,74 @@
     "detalle": {
       "noDisponibleTitulo": "Este comunicado ya no está disponible",
       "noDisponibleMensaje": "Puede que haya vencido o que lo hayan quitado. Mira los avisos activos en «Avisos»."
+    },
+    "destinatarios": {
+      "RESIDENTES": "Residentes",
+      "RECICLADORES": "Recicladores",
+      "AMBOS": "Ambos"
+    },
+    "admin": {
+      "tabs": {
+        "vigentes": "Vigentes",
+        "vencidos": "Vencidos"
+      },
+      "emptyVigentes": "No tienes comunicados vigentes. Los que ya vencieron están en la pestaña «Vencidos».",
+      "emptyVencidos": "Todavía no tienes comunicados vencidos.",
+      "vacioTitulo": "Sin comunicados",
+      "creadoEl": "Creado el {{fecha}}",
+      "expiraEl": "Expira el {{fecha}}",
+      "eventoEl": "Evento el {{fecha}}",
+      "vencioEl": "Venció el {{fecha}}",
+      "deleteError": "No se pudo eliminar. Intenta de nuevo.",
+      "deleteConfirm": {
+        "title": "¿Eliminar este comunicado?",
+        "warning": "Esta acción no se puede deshacer.",
+        "confirm": "Sí, eliminar",
+        "dejaranDeVerlo": {
+          "RESIDENTES": "Los residentes dejarán de verlo.",
+          "RECICLADORES": "Los recicladores dejarán de verlo.",
+          "AMBOS": "Los residentes y recicladores dejarán de verlo."
+        }
+      },
+      "eliminar": "Eliminar comunicado",
+      "eliminado": "Comunicado eliminado.",
+      "noDisponibleTitulo": "Este comunicado ya no está disponible",
+      "noDisponibleMensaje": "Vuelve a la lista de comunicados y elígelo de nuevo.",
+      "newButton": "Nuevo comunicado",
+      "noConjuntos": "No administras ningún conjunto todavía.",
+      "fields": {
+        "conjunto": "Conjunto",
+        "destinatarios": "Destinatarios",
+        "tipo": "Tipo de comunicado",
+        "fechaEvento": "Fecha del evento",
+        "texto": "Mensaje",
+        "urlAdjunto": "Imagen adjunta (opcional)",
+        "fechaExpiracion": "Fecha de expiración (opcional)",
+        "fechaExpiracionHint": "Si la dejas vacía, se usa la sugerida según el tipo de comunicado."
+      },
+      "validation": {
+        "textoRequerido": "El texto del comunicado es obligatorio.",
+        "conjuntoRequerido": "Selecciona a cuál de tus conjuntos va dirigido.",
+        "fechaEventoRequerida": "Los comunicados de tipo Convocatoria necesitan la fecha del evento.",
+        "datePast": "La fecha debe ser hoy o una fecha futura.",
+        "dateTooFar": "La fecha no puede superar {{dias}} días desde hoy."
+      },
+      "publicar": "Publicar",
+      "publicado": "Comunicado publicado.",
+      "publishError": "No se pudo publicar el comunicado. Inténtalo de nuevo.",
+      "expiraSugerida": "Expira: sugerida {{fecha}}. Puedes elegir otra.",
+      "fecha": {
+        "elegir": "Elegir fecha",
+        "listo": "Listo",
+        "quitar": "Quitar fecha"
+      },
+      "editar": "Editar comunicado",
+      "guardar": "Guardar cambios",
+      "actualizado": "Comunicado actualizado.",
+      "updateError": "No se pudo guardar el comunicado. Inténtalo de nuevo.",
+      "noEditable": "El conjunto y los destinatarios no se pueden cambiar después de publicar. Si te equivocaste, elimina este comunicado y crea uno nuevo.",
+      "imagenActual": "Este comunicado ya tiene una imagen adjunta.",
+      "venciHint": "Este comunicado ya venció. Elige una fecha de expiración nueva para publicarlo otra vez."
     }
   },
   "avisos": {

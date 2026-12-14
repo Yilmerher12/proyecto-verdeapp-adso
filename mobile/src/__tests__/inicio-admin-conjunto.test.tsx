@@ -77,6 +77,9 @@ async function abrir(datos: Datos, url = "/admin-conjunto") {
       if (d.conjuntos === "sin-conexion") return "sin-conexion";
       return d.conjuntos === "error" ? { status: 500 } : { status: 200, data: d.conjuntos };
     }
+    if (esRuta(config, "comunicados/mis-comunicados")) {
+      return { status: 200, data: { items: [], total: 0 } };
+    }
     if (esRuta(config, "no-leidas-por-conjunto")) {
       return d.sinLeer === "error" ? { status: 500 } : { status: 200, data: d.sinLeer };
     }

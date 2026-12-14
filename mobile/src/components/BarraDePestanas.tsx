@@ -28,6 +28,11 @@ export function BarraDePestanas({
 
   return (
     <Tabs
+      // ¿Qué? «Atrás» vuelve a la pantalla de donde se vino. Por defecto una barra de pestañas vuelve a la primera (el Inicio).
+      // ¿Para qué? Las pantallas internas (detalle de un comunicado, editar, invitar...) se abren desde otra pantalla de la misma
+      //           barra: con el valor por defecto, cerrar el detalle de un comunicado llevaba al Inicio y no a la lista.
+      // ¿Impacto? Aplica a los cuatro roles. Una pestaña elegida desde la barra de abajo sigue abriendo esa pestaña.
+      backBehavior="history"
       screenOptions={{
         headerStyle: { backgroundColor: theme.card },
         headerTintColor: theme.text,
