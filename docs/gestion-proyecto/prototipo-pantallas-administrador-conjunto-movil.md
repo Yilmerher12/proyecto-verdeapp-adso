@@ -193,6 +193,12 @@ Es **el mismo panel que ve el Residente** (`prototipo-pantallas-residente-movil.
 
 **Dependencia:** la gráfica necesita la librería que decida #768; si no hubiera a tiempo, la pantalla sale con «Ver como tabla».
 
+**En la versión construida (issue #799), con estas diferencias respecto al texto de arriba:**
+
+- **No tiene la pestaña «Todas».** El endpoint del historial (`GET /auditorias-conjunto/historial`) no recibe el conjunto y mezclaría los de todos los que administra; la web tampoco la muestra para este rol. Las pestañas son «Semana elegida» y «Por tema».
+- «Descargar PDF» va **debajo** del selector de período (no arriba de los 4 números), porque el PDF es del período elegido. En el teléfono no hay carpeta de descargas: el archivo se guarda en la carpeta temporal y se abre el menú de compartir.
+- El PDF y la Agenda comparten la misma descarga (`descargarYCompartir` y `BotonDescargar`, con `expo-file-system` y `expo-sharing`).
+
 ---
 
 ## 7. Lo que se comparte con otros roles
