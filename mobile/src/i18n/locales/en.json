@@ -72,7 +72,8 @@
         "lastNameMin": "Last name must be at least 2 characters",
         "firstNameMax": "First name cannot exceed {{max}} characters",
         "lastNameMax": "Last name cannot exceed {{max}} characters",
-        "nameFormat": "Only letters, spaces, apostrophes, periods or hyphens are allowed"
+        "nameFormat": "Only letters, spaces, apostrophes, periods or hyphens are allowed",
+        "emailInvalid": "The email format is not valid."
       }
     }
   },
@@ -122,7 +123,8 @@
     "auditar": "Audit building",
     "auditoria": "Audit",
     "conjunto": "Building",
-    "editarConjunto": "Edit building details"
+    "editarConjunto": "Edit building details",
+    "invitarReciclador": "Invite recycler"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -698,7 +700,16 @@
         "pendiente": "Pending",
         "aceptada": "Accepted",
         "rechazada": "Rejected"
-      }
+      },
+      "invitar": "+ Invite recycler"
+    },
+    "invitar": {
+      "pista": "Enter the recycler's email address. It stays as a pending invitation until they accept it.",
+      "ejemplo": "recycler.email@example.com",
+      "boton": "Invite",
+      "correoRequerido": "Enter the recycler's email.",
+      "exito": "Invitation sent.",
+      "errorPorDefecto": "The invitation could not be sent. Check the email address."
     }
   }
 }

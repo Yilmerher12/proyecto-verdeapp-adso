@@ -1,4 +1,4 @@
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
@@ -17,12 +17,13 @@ import { useTheme } from "@/hooks/use-theme";
 // ¿Qué? Pestaña «Recicladores» del detalle de un conjunto: los recicladores autorizados (con el botón de revocar su acceso) y las
 //       invitaciones enviadas con su estado (Pendiente, Aceptada o Rechazada).
 // ¿Para qué? Es la pestaña «Recicladores» de la web (RecicladoresConjunto.tsx), sección 3.1 del prototipo.
-// ¿Impacto? Revocar siempre pide confirmación (`Alert.alert`) y avisa al reciclador desde el backend. El estado de cada invitación se
+// ¿Impacto? «+ Invitar reciclador» abre la pantalla `invitar-reciclador`. Revocar siempre pide confirmación (`Alert.alert`) y avisa al reciclador desde el backend. El estado de cada invitación se
 //           dice con texto e ícono además del color. Al volver a esta pantalla (por ejemplo desde «Invitar reciclador») se piden
 //           las listas de nuevo; la primera vez no, porque ya se están cargando.
 export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const router = useRouter();
   const datos = useRecicladoresConjunto(idConjunto);
   const [errorRevocar, setErrorRevocar] = useState<string | null>(null);
   const [revocando, setRevocando] = useState<string | null>(null);
@@ -79,6 +80,21 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
           {errorRevocar}
         </Text>
       ) : null}
+
+      <Pressable
+        accessibilityRole="button"
+        onPress={() =>
+          router.push({
+            pathname: "/admin-conjunto/invitar-reciclador",
+            params: { id: idConjunto },
+          })
+        }
+        style={[styles.invitar, { backgroundColor: theme.accent }]}
+      >
+        <Text style={{ color: theme.onAccent, fontSize: 16, fontWeight: "600" }}>
+          {t("adminConjunto.recicladores.invitar")}
+        </Text>
+      </Pressable>
 
       <Text accessibilityRole="header" style={[styles.subtitulo, { color: theme.textMuted }]}>
         {t("adminConjunto.recicladores.autorizados")}
@@ -218,6 +234,7 @@ const styles = StyleSheet.create({
     padding: 12,
     minHeight: 64,
   },
+  invitar: { minHeight: 48, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   datos: { flex: 1, gap: 2 },
   revocar: {
     minWidth: 44,

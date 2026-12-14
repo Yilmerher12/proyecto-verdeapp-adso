@@ -72,7 +72,8 @@
         "lastNameMin": "El apellido debe tener al menos 2 caracteres",
         "firstNameMax": "El nombre no puede superar {{max}} caracteres",
         "lastNameMax": "Los apellidos no pueden superar {{max}} caracteres",
-        "nameFormat": "Solo se permiten letras, espacios, apóstrofe, punto o guion"
+        "nameFormat": "Solo se permiten letras, espacios, apóstrofe, punto o guion",
+        "emailInvalid": "El formato del correo no es válido."
       }
     }
   },
@@ -122,7 +123,8 @@
     "auditar": "Auditar conjunto",
     "auditoria": "Auditoría",
     "conjunto": "Conjunto",
-    "editarConjunto": "Editar datos del conjunto"
+    "editarConjunto": "Editar datos del conjunto",
+    "invitarReciclador": "Invitar reciclador"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -698,7 +700,16 @@
         "pendiente": "Pendiente",
         "aceptada": "Aceptada",
         "rechazada": "Rechazada"
-      }
+      },
+      "invitar": "+ Invitar reciclador"
+    },
+    "invitar": {
+      "pista": "Escribe el correo del reciclador. Quedará como invitación pendiente hasta que la acepte.",
+      "ejemplo": "correo.del.reciclador@ejemplo.com",
+      "boton": "Invitar",
+      "correoRequerido": "Escribe el correo del reciclador.",
+      "exito": "Invitación enviada.",
+      "errorPorDefecto": "No se pudo enviar la invitación. Verifica el correo."
     }
   }
 }
