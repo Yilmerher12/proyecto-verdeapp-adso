@@ -1184,5 +1184,37 @@
         "rechazarSi": "Reject request"
       }
     }
+  },
+  "puntosAdmin": {
+    "titulo": "Collection points",
+    "buscar": "Search by name or address",
+    "estado": "Status",
+    "estados": {
+      "todos": "All",
+      "activos": "Active",
+      "baja": "Deactivated"
+    },
+    "todasLocalidades": "All localities",
+    "localidad": "Locality",
+    "selector": {
+      "elegir": "Choose a locality",
+      "buscar": "Search locality",
+      "sinResultados": "No locality matches your search."
+    },
+    "resumen": {
+      "puntos_one": "{{count}} point",
+      "puntos_other": "{{count}} points",
+      "localidades_one": "{{count}} locality",
+      "localidades_other": "{{count}} localities",
+      "en": "{{puntos}} in {{localidades}}"
+    },
+    "activo": "Active",
+    "deBaja": "Deactivated",
+    "sinTelefono": "No phone",
+    "sinEncargado": "No manager",
+    "vacioTitulo": "No collection points registered yet.",
+    "vacioMensaje": "When you register a point, it will show up here.",
+    "vacioFiltroTitulo": "No point matches your search.",
+    "vacioFiltroMensaje": "Try another name, another status or another locality."
   }
 }

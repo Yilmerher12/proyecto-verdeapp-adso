@@ -1,1 +1,99 @@
-export { default } from "@/components/PantallaEnConstruccion";
+import { useCallback, useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+
+import { FiltrosPuntos } from "@/components/FiltrosPuntos";
+import { ListaPaginada } from "@/components/ListaPaginada";
+import { Pantalla } from "@/components/Pantalla";
+import { TarjetaPuntoAdmin } from "@/components/TarjetaPuntoAdmin";
+import { useResumenPuntos } from "@/hooks/use-resumen-puntos";
+import { useTheme } from "@/hooks/use-theme";
+import { alCambiarPuntos, pedirPuntos } from "@/puntos/admin";
+import type { FiltroEstadoPunto, PuntoAdmin } from "@/puntos/reglas";
+
+// ¿Qué? Pantalla «Puntos» del Administrador del Sistema: los puntos de acopio (ECA) que ven los demás roles. Resumen arriba, buscador,
+//       pastillas de estado, filtro de localidad y la lista, de a 20.
+// ¿Para qué? Es `AdminPuntosAcopioPage.tsx` de la web (sección 8 del prototipo), con tarjetas en lugar de tabla.
+// ¿Impacto? Los filtros viajan al servidor. Cambiar cualquiera reinicia la lista. Los números del resumen y de las pastillas no dependen
+//           de los filtros. Al crear, editar, dar de baja, reactivar o eliminar (ver `puntos/admin.ts`) la lista y el resumen vuelven a
+//           pedirse y se muestra arriba el aviso de lo que pasó.
+export default function Puntos() {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const resumen = useResumenPuntos();
+  const [estado, setEstado] = useState<FiltroEstadoPunto>("todos");
+  const [idLocalidad, setIdLocalidad] = useState<number | null>(null);
+  const [busqueda, setBusqueda] = useState("");
+  const [version, setVersion] = useState(0);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const cambiarBusqueda = useCallback((texto: string) => setBusqueda(texto), []);
+
+  useEffect(
+    () =>
+      alCambiarPuntos((mensaje) => {
+        setVersion((n) => n + 1);
+        setAviso(mensaje);
+      }),
+    [],
+  );
+
+  const conFiltros = estado !== "todos" || idLocalidad !== null || busqueda !== "";
+  const total = resumen?.total ?? 0;
+  const localidades = resumen?.localidades.length ?? 0;
+
+  return (
+    <Pantalla>
+      <ListaPaginada<PuntoAdmin>
+        clave={JSON.stringify({ estado, idLocalidad, busqueda, version })}
+        encabezado={
+          <View>
+            {resumen ? (
+              <Text style={[styles.resumen, { color: theme.textMuted }]}>
+                {t("puntosAdmin.resumen.en", {
+                  puntos: t("puntosAdmin.resumen.puntos", { count: total }),
+                  localidades: t("puntosAdmin.resumen.localidades", { count: localidades }),
+                })}
+              </Text>
+            ) : null}
+            {aviso ? (
+              <Text accessibilityLiveRegion="polite" style={[styles.aviso, { color: theme.link }]}>
+                {aviso}
+              </Text>
+            ) : null}
+            <FiltrosPuntos
+              alCambiarBusqueda={cambiarBusqueda}
+              alCambiarEstado={(id) => {
+                setAviso(null);
+                setEstado(id);
+              }}
+              alCambiarLocalidad={(id) => {
+                setAviso(null);
+                setIdLocalidad(id);
+              }}
+              busqueda={busqueda}
+              estado={estado}
+              idLocalidad={idLocalidad}
+              resumen={resumen}
+            />
+          </View>
+        }
+        keyExtractor={(p) => p.id_punto_acopio}
+        pedir={pedirPuntos(estado, idLocalidad, busqueda)}
+        renderItem={({ item }) => <TarjetaPuntoAdmin punto={item} />}
+        vacio={
+          conFiltros
+            ? {
+                titulo: t("puntosAdmin.vacioFiltroTitulo"),
+                mensaje: t("puntosAdmin.vacioFiltroMensaje"),
+              }
+            : { titulo: t("puntosAdmin.vacioTitulo"), mensaje: t("puntosAdmin.vacioMensaje") }
+        }
+      />
+    </Pantalla>
+  );
+}
+
+const styles = StyleSheet.create({
+  resumen: { paddingHorizontal: 16, paddingTop: 12 },
+  aviso: { paddingHorizontal: 16, paddingTop: 12, fontWeight: "600" },
+});

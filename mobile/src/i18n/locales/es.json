@@ -1184,5 +1184,37 @@
         "rechazarSi": "Rechazar solicitud"
       }
     }
+  },
+  "puntosAdmin": {
+    "titulo": "Puntos de acopio",
+    "buscar": "Buscar por nombre o dirección",
+    "estado": "Estado",
+    "estados": {
+      "todos": "Todos",
+      "activos": "Activos",
+      "baja": "De baja"
+    },
+    "todasLocalidades": "Todas las localidades",
+    "localidad": "Localidad",
+    "selector": {
+      "elegir": "Elige una localidad",
+      "buscar": "Buscar localidad",
+      "sinResultados": "Ninguna localidad coincide con tu búsqueda."
+    },
+    "resumen": {
+      "puntos_one": "{{count}} punto",
+      "puntos_other": "{{count}} puntos",
+      "localidades_one": "{{count}} localidad",
+      "localidades_other": "{{count}} localidades",
+      "en": "{{puntos}} en {{localidades}}"
+    },
+    "activo": "Activo",
+    "deBaja": "De baja",
+    "sinTelefono": "Sin teléfono",
+    "sinEncargado": "Sin encargado",
+    "vacioTitulo": "Todavía no hay puntos de acopio registrados.",
+    "vacioMensaje": "Cuando registres un punto, aparecerá aquí.",
+    "vacioFiltroTitulo": "Ningún punto coincide con tu búsqueda.",
+    "vacioFiltroMensaje": "Prueba con otro nombre, otro estado u otra localidad."
   }
 }
