@@ -33,8 +33,15 @@ export type PuntoFicha = Pick<
 //           sección 6.2). El Residente y el Reciclador la ven igual; el Administrador del Sistema la reutiliza en #803.
 // ¿Impacto? Sin teléfono dice «Sin teléfono publicado» y ofrece la línea general de la UAESP, aclarando que no es la del punto.
 //           La foto solo se dibuja si la ruta pasa `urlDeArchivo`. Los botones miden 44 px. Esta versión es la de lectura: la
-//           variante de gestión (textos «Sin teléfono», «Sin encargado») la agrega el issue #803.
-export function FichaPuntoAcopio({ punto }: { punto: PuntoFicha }) {
+//           variante de gestión (`gestion`, issue #803) la usa el Administrador del Sistema: si falta el teléfono dice «Sin teléfono»
+//           (sin ofrecer la línea de la UAESP, que es para quien busca un punto) y si falta el encargado dice «Sin encargado».
+export function FichaPuntoAcopio({
+  punto,
+  gestion = false,
+}: {
+  punto: PuntoFicha;
+  gestion?: boolean;
+}) {
   const theme = useTheme();
   const { t } = useTranslation();
   const k = "directorio.ficha";
@@ -136,6 +143,8 @@ export function FichaPuntoAcopio({ punto }: { punto: PuntoFicha }) {
           >
             <Text style={[styles.valor, { color: theme.link }]}>{punto.telefono_contacto}</Text>
           </Pressable>
+        ) : gestion ? (
+          <Text style={[styles.valor, { color: theme.text }]}>{t("puntosAdmin.sinTelefono")}</Text>
         ) : (
           <View>
             <Text style={[styles.valor, { color: theme.text }]}>{t(`${k}.noPhonePublished`)}</Text>
@@ -166,7 +175,8 @@ export function FichaPuntoAcopio({ punto }: { punto: PuntoFicha }) {
 
         <Text style={{ color: theme.textMuted }}>{t(`${k}.manager`)}</Text>
         <Text selectable style={[styles.valor, { color: theme.text }]}>
-          {punto.nombre_encargado || t(`${k}.managerOrganization`)}
+          {punto.nombre_encargado ||
+            t(gestion ? "puntosAdmin.sinEncargado" : `${k}.managerOrganization`)}
         </Text>
       </View>
     </View>

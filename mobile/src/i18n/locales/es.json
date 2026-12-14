@@ -136,7 +136,11 @@
     "solicitudSoporte": "Solicitud de soporte",
     "novedad": "Novedad",
     "nuevaNovedad": "Nueva novedad",
-    "editarNovedad": "Editar novedad"
+    "editarNovedad": "Editar novedad",
+    "punto": "Punto de acopio",
+    "nuevoPunto": "Nuevo punto de acopio",
+    "editarPunto": "Editar punto de acopio",
+    "comentariosPunto": "Comentarios del administrador"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -1183,6 +1187,108 @@
         "motivoEjemplo": "Explica por qué se rechaza",
         "rechazarSi": "Rechazar solicitud"
       }
+    }
+  },
+  "puntosAdmin": {
+    "titulo": "Puntos de acopio",
+    "buscar": "Buscar por nombre o dirección",
+    "estado": "Estado",
+    "estados": {
+      "todos": "Todos",
+      "activos": "Activos",
+      "baja": "De baja"
+    },
+    "todasLocalidades": "Todas las localidades",
+    "localidad": "Localidad",
+    "selector": {
+      "elegir": "Elige una localidad",
+      "buscar": "Buscar localidad",
+      "sinResultados": "Ninguna localidad coincide con tu búsqueda."
+    },
+    "resumen": {
+      "puntos_one": "{{count}} punto",
+      "puntos_other": "{{count}} puntos",
+      "localidades_one": "{{count}} localidad",
+      "localidades_other": "{{count}} localidades",
+      "en": "{{puntos}} en {{localidades}}"
+    },
+    "activo": "Activo",
+    "deBaja": "De baja",
+    "sinTelefono": "Sin teléfono",
+    "sinEncargado": "Sin encargado",
+    "vacioTitulo": "Todavía no hay puntos de acopio registrados.",
+    "vacioMensaje": "Cuando registres un punto, aparecerá aquí.",
+    "vacioFiltroTitulo": "Ningún punto coincide con tu búsqueda.",
+    "vacioFiltroMensaje": "Prueba con otro nombre, otro estado u otra localidad.",
+    "acciones": {
+      "darDeBaja": "Dar de baja",
+      "reactivar": "Reactivar",
+      "eliminar": "Eliminar definitivamente",
+      "editar": "Editar"
+    },
+    "confirmar": {
+      "bajaTitulo": "¿Dar de baja «{{nombre}}»?",
+      "bajaCuerpo": "Dejará de aparecer en el directorio de residentes y recicladores. El registro no se borra y lo puedes reactivar.",
+      "bajaSi": "Sí, dar de baja",
+      "reactivarTitulo": "¿Reactivar «{{nombre}}»?",
+      "reactivarCuerpo": "Volverá a aparecer en el directorio de residentes y recicladores.",
+      "reactivarSi": "Sí, reactivar",
+      "eliminarTitulo": "¿Eliminar «{{nombre}}» definitivamente?",
+      "eliminarCuerpo": "Esta acción no se puede deshacer: el registro se borra por completo y ya no lo verás ni aquí. Si solo quieres que deje de verse, mejor dalo de baja.",
+      "eliminarSi": "Sí, eliminar"
+    },
+    "avisos": {
+      "baja": "Punto dado de baja.",
+      "reactivado": "Punto reactivado.",
+      "eliminado": "Punto eliminado definitivamente."
+    },
+    "errores": {
+      "baja": "No se pudo dar de baja. Inténtalo de nuevo.",
+      "reactivar": "No se pudo reactivar. Inténtalo de nuevo.",
+      "eliminar": "No se pudo eliminar. Inténtalo de nuevo."
+    },
+    "noDisponibleTitulo": "Este punto ya no está disponible.",
+    "noDisponibleMensaje": "Vuelve a la lista de puntos y ábrelo de nuevo.",
+    "form": {
+      "nuevo": "Nuevo punto de acopio",
+      "nuevoBoton": "Nuevo punto",
+      "editar": "Editar punto de acopio",
+      "nombre": "Nombre",
+      "nombrePlaceholder": "Ej: ECA Kennedy",
+      "direccion": "Dirección",
+      "direccionPlaceholder": "Ej: Carrera 84 # 11A-34",
+      "localidad": "Localidad",
+      "localidadElegir": "Selecciona una localidad",
+      "encargado": "Nombre del encargado (opcional)",
+      "telefono": "Teléfono de contacto (opcional)",
+      "foto": "Foto del punto (opcional)",
+      "fotoActual": "Foto actual del punto",
+      "motivo": "Motivo del cambio (opcional, queda en los comentarios)",
+      "motivoPlaceholder": "Ej: el encargado anterior dejó el cargo.",
+      "datosPersonales": "No registres datos personales de una persona sin su autorización.",
+      "guardar": "Guardar punto",
+      "guardarCambios": "Guardar cambios",
+      "creado": "Punto de acopio creado.",
+      "actualizado": "Punto de acopio actualizado.",
+      "errorCrear": "No se pudo crear el punto. Inténtalo de nuevo.",
+      "errorEditar": "No se pudo guardar el punto. Inténtalo de nuevo.",
+      "validacion": {
+        "nombreRequerido": "El nombre es obligatorio.",
+        "direccionRequerida": "La dirección es obligatoria.",
+        "localidadRequerida": "Selecciona una localidad."
+      }
+    },
+    "comentarios": {
+      "ver": "Ver comentarios",
+      "titulo": "Comentarios del administrador",
+      "nota": "Solo los ve el Administrador del Sistema y no se pueden editar ni borrar.",
+      "vacio": "Todavía no hay comentarios sobre este punto.",
+      "placeholder": "Escribe un comentario sobre este punto…",
+      "etiqueta": "Nuevo comentario",
+      "agregar": "Agregar comentario",
+      "errorAgregar": "No se pudo guardar el comentario. Inténtalo de nuevo.",
+      "autorEliminado": "Cuenta eliminada",
+      "de": "{{autor}} · {{fecha}}"
     }
   }
 }
