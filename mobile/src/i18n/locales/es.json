@@ -125,7 +125,8 @@
     "conjunto": "Conjunto",
     "editarConjunto": "Editar datos del conjunto",
     "invitarReciclador": "Invitar reciclador",
-    "solicitarOtroConjunto": "Solicitar otro conjunto"
+    "solicitarOtroConjunto": "Solicitar otro conjunto",
+    "nuevoComunicado": "Nuevo comunicado"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -465,7 +466,35 @@
       "eliminar": "Eliminar comunicado",
       "eliminado": "Comunicado eliminado.",
       "noDisponibleTitulo": "Este comunicado ya no está disponible",
-      "noDisponibleMensaje": "Vuelve a la lista de comunicados y elígelo de nuevo."
+      "noDisponibleMensaje": "Vuelve a la lista de comunicados y elígelo de nuevo.",
+      "newButton": "Nuevo comunicado",
+      "noConjuntos": "No administras ningún conjunto todavía.",
+      "fields": {
+        "conjunto": "Conjunto",
+        "destinatarios": "Destinatarios",
+        "tipo": "Tipo de comunicado",
+        "fechaEvento": "Fecha del evento",
+        "texto": "Mensaje",
+        "urlAdjunto": "Imagen adjunta (opcional)",
+        "fechaExpiracion": "Fecha de expiración (opcional)",
+        "fechaExpiracionHint": "Si la dejas vacía, se usa la sugerida según el tipo de comunicado."
+      },
+      "validation": {
+        "textoRequerido": "El texto del comunicado es obligatorio.",
+        "conjuntoRequerido": "Selecciona a cuál de tus conjuntos va dirigido.",
+        "fechaEventoRequerida": "Los comunicados de tipo Convocatoria necesitan la fecha del evento.",
+        "datePast": "La fecha debe ser hoy o una fecha futura.",
+        "dateTooFar": "La fecha no puede superar {{dias}} días desde hoy."
+      },
+      "publicar": "Publicar",
+      "publicado": "Comunicado publicado.",
+      "publishError": "No se pudo publicar el comunicado. Inténtalo de nuevo.",
+      "expiraSugerida": "Expira: sugerida {{fecha}}. Puedes elegir otra.",
+      "fecha": {
+        "elegir": "Elegir fecha",
+        "listo": "Listo",
+        "quitar": "Quitar fecha"
+      }
     }
   },
   "avisos": {

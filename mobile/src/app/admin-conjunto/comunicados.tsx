@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -55,6 +55,15 @@ export default function Comunicados() {
         clave={`${vigencia}-${version}`}
         encabezado={
           <View style={styles.encabezado}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push("/admin-conjunto/nuevo-comunicado")}
+              style={[styles.nuevo, { backgroundColor: theme.accent }]}
+            >
+              <Text style={{ color: theme.onAccent, fontSize: 16, fontWeight: "600" }}>
+                {`+ ${t("comunicados.admin.newButton")}`}
+              </Text>
+            </Pressable>
             {aviso ? (
               <Text
                 accessibilityLiveRegion="polite"
@@ -96,4 +105,7 @@ export default function Comunicados() {
   );
 }
 
-const styles = StyleSheet.create({ encabezado: { padding: 16, paddingBottom: 0, gap: 8 } });
+const styles = StyleSheet.create({
+  encabezado: { padding: 16, paddingBottom: 0, gap: 8 },
+  nuevo: { minHeight: 48, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+});
