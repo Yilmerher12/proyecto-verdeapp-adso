@@ -433,6 +433,24 @@
     "detalle": {
       "noDisponibleTitulo": "Este comunicado ya no está disponible",
       "noDisponibleMensaje": "Puede que haya vencido o que lo hayan quitado. Mira los avisos activos en «Avisos»."
+    },
+    "destinatarios": {
+      "RESIDENTES": "Residentes",
+      "RECICLADORES": "Recicladores",
+      "AMBOS": "Ambos"
+    },
+    "admin": {
+      "tabs": {
+        "vigentes": "Vigentes",
+        "vencidos": "Vencidos"
+      },
+      "emptyVigentes": "No tienes comunicados vigentes. Los que ya vencieron están en la pestaña «Vencidos».",
+      "emptyVencidos": "Todavía no tienes comunicados vencidos.",
+      "vacioTitulo": "Sin comunicados",
+      "creadoEl": "Creado el {{fecha}}",
+      "expiraEl": "Expira el {{fecha}}",
+      "eventoEl": "Evento el {{fecha}}",
+      "vencioEl": "Venció el {{fecha}}"
     }
   },
   "avisos": {

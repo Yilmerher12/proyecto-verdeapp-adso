@@ -433,6 +433,24 @@
     "detalle": {
       "noDisponibleTitulo": "This announcement is no longer available",
       "noDisponibleMensaje": "It may have expired or been removed. See the active ones in «Notices»."
+    },
+    "destinatarios": {
+      "RESIDENTES": "Residents",
+      "RECICLADORES": "Recyclers",
+      "AMBOS": "Both"
+    },
+    "admin": {
+      "tabs": {
+        "vigentes": "Active",
+        "vencidos": "Expired"
+      },
+      "emptyVigentes": "You have no active announcements. The ones that already expired are in the “Expired” tab.",
+      "emptyVencidos": "You don't have any expired announcements yet.",
+      "vacioTitulo": "No notices",
+      "creadoEl": "Created on {{fecha}}",
+      "expiraEl": "Expires on {{fecha}}",
+      "eventoEl": "Event on {{fecha}}",
+      "vencioEl": "Expired on {{fecha}}"
     }
   },
   "avisos": {

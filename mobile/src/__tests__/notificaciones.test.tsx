@@ -49,6 +49,9 @@ async function abrir(
     }
     // ¿Qué? Las pantallas de destino (Avisos) piden listas al abrirse: aquí vienen vacías.
     if (esRuta(config, "comunicados/feed")) return { status: 200, data: [] };
+    if (esRuta(config, "comunicados/mis-comunicados")) {
+      return { status: 200, data: { items: [], total: 0 } };
+    }
     if (esRuta(config, "novedades/feed")) return { status: 200, data: { items: [], total: 0 } };
     if (esRuta(config, "novedades-enviadas/mias"))
       return { status: 200, data: { items: [], total: 0 } };
