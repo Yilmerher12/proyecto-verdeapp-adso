@@ -41,19 +41,24 @@ function botonesDeLaBarra(): string[] {
 async function abrirApp(roleId: number | null) {
   if (roleId !== null) {
     await guardarTokens(TOKENS);
-    // ¿Qué? Los Inicios del Reciclador y del Administrador de Conjunto piden listas (invitaciones, conjuntos, estado, auditorías,
-    //       avisos sin leer): se responden vacías.
+    // ¿Qué? Los Inicios del Reciclador, del Administrador de Conjunto y del Administrador del Sistema piden listas (invitaciones,
+    //       conjuntos, estado, auditorías, avisos sin leer, usuarios y solicitudes): se responden vacías.
     simular((config) =>
-      [
-        "reciclador-conjunto",
-        "mi-estado-reciclador",
-        "mias/ultimas",
-        "conjunto-panel/mis-conjuntos",
-        "no-leidas-por-conjunto",
-        "mis-notificaciones",
-      ].some((r) => esRuta(config, r))
+      esRuta(config, "geography/localidades")
         ? { status: 200, data: [] }
-        : { status: 200, data: perfilDePrueba({ role_id: roleId }) },
+        : esRuta(config, "admin/") || esRuta(config, "novedades-enviadas/soporte")
+          ? { status: 200, data: { items: [], total: 0 } }
+          : [
+                "reciclador-conjunto",
+                "mi-estado-reciclador",
+                "mias/ultimas",
+                "conjunto-panel/mis-conjuntos",
+                "no-leidas-por-conjunto",
+                "mis-notificaciones",
+                "solicitudes-desvinculacion",
+              ].some((r) => esRuta(config, r))
+            ? { status: 200, data: [] }
+            : { status: 200, data: perfilDePrueba({ role_id: roleId }) },
     );
   }
   await renderRouter("./src/app", { initialUrl: "/" });

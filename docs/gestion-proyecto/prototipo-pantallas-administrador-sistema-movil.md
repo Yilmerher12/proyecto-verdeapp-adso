@@ -88,6 +88,16 @@ Solo en la pestaña Administradores, en una **fila de dos botones** arriba de la
 - **Asignar conjunto** (`POST /api/v1/admin-conjunto/asignar-conjunto-adicional`): pantalla completa con la elección del administrador y los conjuntos adicionales.
 - Ambas piden confirmación; al terminar vuelven a la pestaña Administradores con un aviso de éxito. Si fallan, conservan lo escrito.
 
+**En la versión construida (issue #800), con estas diferencias respecto al texto de arriba:**
+
+- **Los totales son las pestañas.** En vez de una fila de tres números aparte, cada pestaña lleva su total («Residentes 128»): tocarla abre su lista. Es el diseño que el prototipo dejó como provisional.
+- **La franja de pendientes** suma las consultas de soporte nuevas o en revisión y las solicitudes de desvinculación; «Ver solicitudes» abre la pantalla Solicitudes.
+- **Filtros:** buscador, localidad, conjunto (solo en Residentes, buscado en el servidor con una hoja que acota por la localidad) e «Inactivos N». No hay orden por columna.
+- **Ficha:** pantalla aparte con los datos del usuario según su rol y el botón «Desactivar» o «Activar» con confirmación y motivo opcional (hasta 200 caracteres). La ficha repite el nombre completo solo en el encabezado, no otra vez en «Datos personales».
+- **Invitar administrador y asignar conjunto:** la fila de dos botones existe (el primero principal, el segundo secundario). **Asignar conjunto da un conjunto por vez**, no varios: es lo que permite el backend. La búsqueda de conjuntos de «Asignar» usa solo los que no tienen administrador.
+- **Confirmación:** invitar y asignar usan la ventana nativa de confirmación; activar y desactivar usan una ventana propia porque llevan el motivo.
+- No agrega dependencias.
+
 ---
 
 ## 5. Solicitudes

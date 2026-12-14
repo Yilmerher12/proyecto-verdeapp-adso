@@ -129,7 +129,10 @@
     "nuevoComunicado": "Nuevo comunicado",
     "editarComunicado": "Editar comunicado",
     "temaAgenda": "Tema",
-    "nuevoTemaAgenda": "Agregar tema"
+    "nuevoTemaAgenda": "Agregar tema",
+    "usuario": "Usuario",
+    "invitarAdministrador": "Invitar administrador",
+    "asignarConjunto": "Asignar conjunto"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -882,5 +885,131 @@
       "countError": "No se pudo contar los temas. Cambia un filtro para intentar de nuevo.",
       "button": "Descargar agenda"
     }
+  },
+  "adminSistema": {
+    "pendientes_one": "{{count}} solicitud pendiente por resolver.",
+    "pendientes_other": "{{count}} solicitudes pendientes por resolver.",
+    "verSolicitudes": "Ver solicitudes",
+    "estado": {
+      "activo": "Activo",
+      "inactivo": "Inactivo"
+    },
+    "pestanas": {
+      "residentes": "Residentes",
+      "recicladores": "Recicladores",
+      "administradores": "Administradores"
+    },
+    "vacioTitulo": "Sin usuarios",
+    "vacioMensaje": "Todavía no hay usuarios en esta pestaña.",
+    "filtros": {
+      "elegirLocalidad": "Elige una localidad",
+      "buscarLocalidad": "Buscar localidad",
+      "sinLocalidades": "Ninguna localidad coincide con tu búsqueda.",
+      "conjunto": "Conjunto",
+      "todosConjuntos": "Todos los conjuntos",
+      "quitarConjunto": "Quitar el filtro de conjunto",
+      "buscar": "Buscar por nombre o correo...",
+      "localidad": "Filtrar por localidad",
+      "todasLocalidades": "Todas las localidades",
+      "inactivos": "Inactivos {{count}}",
+      "sinInactivos": "No hay cuentas inactivas en esta pestaña."
+    },
+    "ficha": {
+      "secciones": {
+        "personal": "Datos personales",
+        "cuenta": "Cuenta",
+        "desactivada": "Cuenta desactivada"
+      },
+      "campos": {
+        "correo": "Correo electrónico",
+        "telefono": "Teléfono",
+        "conjunto": "Conjunto",
+        "unidad": "Torre y apartamento",
+        "localidad": "Localidad",
+        "asociacion": "Asociación",
+        "conjuntos": "Conjuntos",
+        "directorio": "Contacto en el Directorio",
+        "correoVerificado": "Correo verificado",
+        "idioma": "Idioma",
+        "bloqueo": "Bloqueo por intentos",
+        "desde": "Desde",
+        "motivo": "Motivo"
+      },
+      "si": "Sí",
+      "no": "No",
+      "visible": "Visible",
+      "oculto": "Oculto",
+      "sinBloqueo": "Sin bloqueo",
+      "bloqueadaHasta": "Bloqueada hasta las {{hora}}",
+      "sinMotivo": "Sin motivo registrado",
+      "desactivar": "Desactivar",
+      "activar": "Activar",
+      "activada": "Cuenta activada.",
+      "desactivada": "Cuenta desactivada.",
+      "errorCambio": "No se pudo actualizar el estado de la cuenta.",
+      "confirmar": {
+        "tituloDesactivar": "¿Desactivar esta cuenta?",
+        "tituloActivar": "¿Activar esta cuenta?",
+        "cuerpoDesactivar": "{{correo}} no podrá iniciar sesión hasta que la vuelvas a activar.",
+        "cuerpoActivar": "{{correo}} podrá volver a iniciar sesión con normalidad.",
+        "si": "Sí, continuar",
+        "motivo": "Motivo (opcional)",
+        "motivoEjemplo": "Por ejemplo: se mudó de conjunto, cuenta duplicada..."
+      }
+    },
+    "invitarBoton": "+ Invitar administrador",
+    "invitar": {
+      "descripcion": "Solo necesitas su correo. La persona invitada definirá su propia contraseña y completará sus datos al aceptar la invitación.",
+      "correo": "Correo del administrador a invitar",
+      "correoRequerido": "Escribe el correo de la persona a invitar.",
+      "localidad": "Localidad",
+      "elegirLocalidad": "Selecciona una localidad...",
+      "primeroLocalidad": "Selecciona una localidad para poder buscar el conjunto.",
+      "conjuntos": "Conjuntos a asignar",
+      "buscarConjuntos": "Buscar conjuntos",
+      "quitar": "Quitar {{nombre}}",
+      "seleccionados_one": "1 conjunto seleccionado",
+      "seleccionados_other": "{{count}} conjuntos seleccionados",
+      "sinConjuntos": "Selecciona al menos un conjunto residencial para asignar.",
+      "enviar": "Enviar invitación",
+      "confirmarTitulo": "¿Enviar esta invitación?",
+      "confirmarCuerpo_one": "Se enviará una invitación a {{correo}} para administrar 1 conjunto.",
+      "confirmarCuerpo_other": "Se enviará una invitación a {{correo}} para administrar {{count}} conjuntos.",
+      "confirmarSi": "Sí, enviar",
+      "exito": "Invitación enviada a {{correo}}. Cuando la acepte, quedará asignado a los conjuntos seleccionados.",
+      "errorPorDefecto": "No se pudo enviar la invitación. Verifica los datos e intenta de nuevo."
+    },
+    "asignarBoton": "+ Asignar conjunto",
+    "asignar": {
+      "descripcion": "Vincula un conjunto sin administrador a alguien que ya es Administrador de Conjunto.",
+      "paso1": "1. Busca al administrador",
+      "paso2": "2. Elige la localidad y el conjunto",
+      "buscar": "Buscar administrador",
+      "placeholder": "Nombre, apellidos o correo",
+      "pista": "Escribe para buscar. Los resultados salen mientras escribes.",
+      "sinResultados": "No se encontraron administradores.",
+      "administra": "Administra:",
+      "ningunConjunto": "Ningún conjunto todavía",
+      "localidad": "Localidad",
+      "elegirLocalidad": "Selecciona una localidad...",
+      "primeroLocalidad": "Selecciona una localidad para poder buscar el conjunto.",
+      "buscarConjunto": "Buscar conjunto sin administrador",
+      "tituloBuscador": "Conjuntos sin administrador",
+      "asignar": "Asignar conjunto",
+      "confirmarTitulo": "¿Asignar este conjunto?",
+      "confirmarCuerpo": "{{conjunto}} quedará a cargo de {{nombre}}.",
+      "confirmarSi": "Sí, asignar",
+      "exito": "Conjunto asignado correctamente.",
+      "errorPorDefecto": "No se pudo asignar el conjunto.",
+      "errorBusqueda": "No se pudo buscar a los administradores."
+    }
+  },
+  "buscadorConjuntos": {
+    "titulo": "Elige un conjunto",
+    "buscar": "Buscar conjunto por nombre",
+    "sinResultados": "Ningún conjunto coincide con tu búsqueda.",
+    "error": "No se pudo buscar. Escribe de nuevo para reintentar.",
+    "listo_one": "Listo, 1 conjunto",
+    "listo_other": "Listo, {{count}} conjuntos"
   }
 }
