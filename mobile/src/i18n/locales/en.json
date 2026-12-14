@@ -677,6 +677,12 @@
       "sending": "Sending...",
       "successMessage": "Unlink request sent. A System Administrator will review it.",
       "errorDefault": "The request could not be sent. Please try again."
+    },
+    "avisos": {
+      "vacioTitulo": "No notices",
+      "vacioMensaje": "There are no notices for this building yet.",
+      "descripcion": "Reports from residents and recyclers, and VerdeApp's replies to your requests.",
+      "verMas": "Show more notices"
     }
   }
 }

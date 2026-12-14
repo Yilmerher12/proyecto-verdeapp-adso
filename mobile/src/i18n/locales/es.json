@@ -677,6 +677,12 @@
       "sending": "Enviando...",
       "successMessage": "Solicitud de desvinculación enviada. Un Administrador del Sistema la revisará.",
       "errorDefault": "No se pudo enviar la solicitud. Intenta de nuevo."
+    },
+    "avisos": {
+      "vacioTitulo": "Sin avisos",
+      "vacioMensaje": "Todavía no hay avisos de este conjunto.",
+      "descripcion": "Reportes de residentes y recicladores, y respuestas de VerdeApp a tus solicitudes.",
+      "verMas": "Ver más avisos"
     }
   }
 }
