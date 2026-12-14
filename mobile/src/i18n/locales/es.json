@@ -132,7 +132,8 @@
     "nuevoTemaAgenda": "Agregar tema",
     "usuario": "Usuario",
     "invitarAdministrador": "Invitar administrador",
-    "asignarConjunto": "Asignar conjunto"
+    "asignarConjunto": "Asignar conjunto",
+    "solicitudSoporte": "Solicitud de soporte"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -1050,6 +1051,47 @@
     "vacioFiltroMensaje": "Prueba con otro estado u otra prioridad.",
     "deAutor": "De {{nombre}}",
     "sinConjunto": "Sin conjunto",
-    "tarjeta": "{{autor}}. {{conjunto}}. {{estado}}. {{prioridad}}. {{fecha}}. {{texto}}"
+    "tarjeta": "{{autor}}. {{conjunto}}. {{estado}}. {{prioridad}}. {{fecha}}. {{texto}}",
+    "detalle": {
+      "noDisponibleTitulo": "Esta consulta ya no está disponible.",
+      "noDisponibleMensaje": "Vuelve a la lista de solicitudes y ábrela de nuevo.",
+      "verFoto": "Ver foto",
+      "respuestaTitulo": "Respuesta enviada ({{fecha}})",
+      "responder": "Responder",
+      "cambiarRespuesta": "Cambiar respuesta",
+      "marcarEnRevision": "Marcar en revisión",
+      "marcarResuelta": "Marcar como resuelta",
+      "reabrir": "Reabrir",
+      "cambiarPrioridad": "Cambiar la prioridad",
+      "errorDefault": "No se pudo actualizar la consulta.",
+      "avisos": {
+        "respuesta": "Respuesta enviada. La consulta quedó Resuelta.",
+        "revision": "La consulta pasó a «En revisión».",
+        "resolver": "La consulta quedó Resuelta.",
+        "reabrir": "La consulta se reabrió y está «En revisión».",
+        "prioridad": "Prioridad actualizada."
+      },
+      "confirmar": {
+        "responderTitulo": "Responder la consulta",
+        "cambiarRespuestaTitulo": "Cambiar la respuesta",
+        "responderAviso": "Al enviar, la novedad queda Resuelta y se avisa al autor.",
+        "respuestaEtiqueta": "Respuesta para quien envió la consulta",
+        "respuestaEjemplo": "Escribe la respuesta",
+        "enviarRespuesta": "Enviar respuesta",
+        "revisionTitulo": "¿Marcar en revisión?",
+        "revisionCuerpo": "La consulta de {{autor}} pasa a «En revisión».",
+        "revisionSi": "Sí, marcar en revisión",
+        "resolverTitulo": "¿Marcar como resuelta?",
+        "resolverCuerpo": "La consulta de {{autor}} pasa a «Resuelta».",
+        "resolverSi": "Sí, marcar como resuelta",
+        "reabrirTitulo": "¿Reabrir la consulta?",
+        "reabrirCuerpo": "La consulta de {{autor}} vuelve a «En revisión».",
+        "reabrirSi": "Sí, reabrir",
+        "prioridadTitulo": "Cambiar la prioridad",
+        "prioridadCuerpo": "Elige la prioridad de la consulta de {{autor}}.",
+        "prioridadEtiqueta": "Prioridad",
+        "prioridadSi": "Guardar prioridad"
+      }
+    }
   }
 }

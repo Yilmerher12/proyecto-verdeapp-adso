@@ -12,6 +12,7 @@ export default function Layout() {
       insignias={{ solicitudes: pendientes }}
       internas={[
         { ruta: "usuario", texto: "navegacion.usuario" },
+        { ruta: "solicitud-soporte", texto: "navegacion.solicitudSoporte" },
         { ruta: "invitar-administrador", texto: "navegacion.invitarAdministrador" },
         { ruta: "asignar-conjunto", texto: "navegacion.asignarConjunto" },
       ]}
