@@ -74,7 +74,7 @@ Reportes que llegaron de residentes y recicladores, y respuestas de VerdeApp a s
 
 ### 3.2 Solicitar otro conjunto
 
-Pantalla de texto, no un formulario: explica que el equipo de VerdeApp verifica primero el cargo, los pasos (enviar un correo con el asunto «Otro conjunto», con los datos y dos documentos; recibir la confirmación) y trae un botón que abre el correo del teléfono con el asunto ya escrito.
+Pantalla de texto, no un formulario. Se abre con **«+ Solicitar otro conjunto»** al final del Inicio, y ese botón se muestra también cuando hay un solo conjunto (en la versión construida, issue #796; el dibujo de arriba lo ponía solo en la lista, donde con un solo conjunto no hay lista). Explica que el equipo de VerdeApp verifica primero el cargo, los pasos (enviar un correo con el asunto «Otro conjunto», con los datos y dos documentos; recibir la confirmación) y trae un botón que abre el correo del teléfono con el asunto ya escrito.
 
 ### 3.3 Datos y endpoints
 

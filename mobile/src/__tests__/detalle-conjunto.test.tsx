@@ -46,6 +46,9 @@ async function abrir() {
       return respuestaRegenerar;
     }
     if (esRuta(config, "conjunto-panel/mis-conjuntos")) return { status: 200, data: [conjunto] };
+    if (esRuta(config, "/autorizados") || esRuta(config, "/invitaciones")) {
+      return { status: 200, data: [] };
+    }
     if (esRuta(config, "no-leidas-por-conjunto")) return { status: 200, data: sinLeer };
     if (esRuta(config, "mis-notificaciones")) return { status: 200, data: [] };
     return { status: 200, data: perfilDePrueba({ role_id: 4 }) };
@@ -178,7 +181,7 @@ describe("Detalle del conjunto · Resumen", () => {
     alerta.mockRestore();
   });
 
-  it("las pestañas muestran los avisos nuevos y las otras dos están en construcción", async () => {
+  it("las pestañas muestran los avisos nuevos y cambian el contenido", async () => {
     sinLeer = [{ id_conjunto_residencial: "c-a", count: 3 }];
     await abrir();
     const usuario = userEvent.setup();
@@ -188,7 +191,7 @@ describe("Detalle del conjunto · Resumen", () => {
 
     await usuario.press(screen.getByRole("tab", { name: "Recicladores" }));
 
-    expect(await screen.findByText("Esta pantalla está en construcción.")).toBeOnTheScreen();
+    expect(await screen.findByText("Autorizados")).toBeOnTheScreen();
     expect(screen.queryByText("K7M2QX")).toBeNull();
     await usuario.press(screen.getByRole("tab", { name: "Resumen" }));
     await waitFor(() => expect(screen.getByText("K7M2QX")).toBeOnTheScreen());

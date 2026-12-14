@@ -1,16 +1,15 @@
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { FilaNotificacion } from "@/components/FilaNotificacion";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { useSesion } from "@/auth/SesionProvider";
 import { Pantalla } from "@/components/Pantalla";
 import { useNotificaciones, type Notificacion } from "@/hooks/use-notificaciones";
 import { useTheme } from "@/hooks/use-theme";
 import { rutaDeNotificacion } from "@/notificaciones/ruta";
-import { tiempoRelativo } from "@/notificaciones/tiempo";
 
 // ¿Qué? Pantalla «Notificaciones» (la abre la campana del encabezado): las últimas 30 notificaciones de la persona,
 //       las nuevas marcadas con «Nueva».
@@ -112,7 +111,7 @@ export default function Notificaciones() {
         }
         refreshControl={<RefreshControl onRefresh={lista.recargar} refreshing={lista.recargando} />}
         renderItem={({ item }) => (
-          <Fila
+          <FilaNotificacion
             alTocar={() => void tocar(item)}
             notificacion={item}
             tieneDestino={!!perfil && rutaDeNotificacion(item.tipo, perfil.role_id) !== null}
@@ -154,65 +153,6 @@ function BotonDeAccion({
   );
 }
 
-function Fila({
-  notificacion: n,
-  alTocar,
-  tieneDestino,
-}: {
-  notificacion: Notificacion;
-  alTocar: () => void;
-  tieneDestino: boolean;
-}) {
-  const theme = useTheme();
-  const { t } = useTranslation();
-  const tiempo = tiempoRelativo(n.created_at, t);
-  const detalle = [n.nombre_conjunto, tiempo].filter(Boolean).join(" · ");
-
-  return (
-    <Pressable
-      accessibilityHint={
-        tieneDestino
-          ? t("notificaciones.pistaAbrir")
-          : n.leida
-            ? undefined
-            : t("notificaciones.pistaMarcarLeida")
-      }
-      accessibilityLabel={`${n.leida ? t("notificaciones.leida") : t("notificaciones.nueva")}. ${n.mensaje}. ${detalle}`}
-      accessibilityRole="button"
-      onPress={alTocar}
-      style={[
-        styles.fila,
-        {
-          backgroundColor: theme.card,
-          borderColor: n.leida ? theme.border : theme.accent,
-          borderWidth: n.leida ? 1 : 2,
-        },
-      ]}
-    >
-      <View style={styles.cabecera}>
-        <Text
-          style={{ color: n.leida ? theme.textMuted : theme.link, fontWeight: "700", fontSize: 12 }}
-        >
-          {n.leida ? t("notificaciones.leida") : t("notificaciones.nueva")}
-        </Text>
-        <Text style={{ color: theme.textMuted, fontSize: 12 }}>{detalle}</Text>
-      </View>
-      <View style={styles.cuerpo}>
-        <Text style={[styles.mensaje, { color: n.leida ? theme.textMuted : theme.text }]}>
-          {n.mensaje}
-        </Text>
-        {tieneDestino && (
-          <SymbolView
-            name={{ ios: "chevron.right", android: "chevron_right" }}
-            size={18}
-            tintColor={theme.textMuted}
-          />
-        )}
-      </View>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   contenido: { padding: 16, gap: 10, flexGrow: 1 },
   acciones: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingTop: 12 },
@@ -226,8 +166,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   aviso: { paddingHorizontal: 16, paddingTop: 12 },
-  fila: { borderRadius: 12, padding: 14, gap: 6, minHeight: 64 },
-  cabecera: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
-  cuerpo: { flexDirection: "row", alignItems: "center", gap: 8 },
-  mensaje: { flex: 1, fontSize: 15 },
 });

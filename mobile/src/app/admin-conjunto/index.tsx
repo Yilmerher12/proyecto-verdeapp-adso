@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { RefreshControl, ScrollView, StyleSheet, Text } from "react-native";
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -117,6 +117,20 @@ export default function InicioAdminConjunto() {
           </Text>
         ) : null}
         {contenido()}
+        {!datos.cargando && datos.conjuntos.length > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/admin-conjunto/solicitar-otro-conjunto")}
+            style={[
+              styles.otroConjunto,
+              { backgroundColor: theme.inset, borderColor: theme.borderControl },
+            ]}
+          >
+            <Text style={{ color: theme.text, fontSize: 16, fontWeight: "600" }}>
+              {t("inicioAdminConjunto.solicitarOtro")}
+            </Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
     </Pantalla>
   );
@@ -125,4 +139,11 @@ export default function InicioAdminConjunto() {
 const styles = StyleSheet.create({
   contenido: { padding: 16, gap: 12 },
   titulo: { fontSize: 17, fontWeight: "700" },
+  otroConjunto: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });

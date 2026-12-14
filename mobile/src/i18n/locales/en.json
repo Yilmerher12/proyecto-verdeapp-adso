@@ -72,7 +72,8 @@
         "lastNameMin": "Last name must be at least 2 characters",
         "firstNameMax": "First name cannot exceed {{max}} characters",
         "lastNameMax": "Last name cannot exceed {{max}} characters",
-        "nameFormat": "Only letters, spaces, apostrophes, periods or hyphens are allowed"
+        "nameFormat": "Only letters, spaces, apostrophes, periods or hyphens are allowed",
+        "emailInvalid": "The email format is not valid."
       }
     }
   },
@@ -122,7 +123,9 @@
     "auditar": "Audit building",
     "auditoria": "Audit",
     "conjunto": "Building",
-    "editarConjunto": "Edit building details"
+    "editarConjunto": "Edit building details",
+    "invitarReciclador": "Invite recycler",
+    "solicitarOtroConjunto": "Request another complex"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -617,7 +620,8 @@
     "desvinculacionTitulo": "Unlink request approved",
     "entendido": "Got it",
     "errorAccion": "The action couldn't be completed. Please try again.",
-    "errorAvisos": "We couldn't load this information. Please try again later."
+    "errorAvisos": "We couldn't load this information. Please try again later.",
+    "solicitarOtro": "+ Request another complex"
   },
   "adminConjunto": {
     "tabs": {
@@ -677,6 +681,54 @@
       "sending": "Sending...",
       "successMessage": "Unlink request sent. A System Administrator will review it.",
       "errorDefault": "The request could not be sent. Please try again."
+    },
+    "avisos": {
+      "vacioTitulo": "No notices",
+      "vacioMensaje": "There are no notices for this building yet.",
+      "descripcion": "Reports from residents and recyclers, and VerdeApp's replies to your requests.",
+      "verMas": "Show more notices"
+    },
+    "recicladores": {
+      "autorizados": "Authorized",
+      "sinAutorizados": "You don't have any authorized recycler in this building yet.",
+      "invitaciones": "Invitations sent",
+      "sinInvitaciones": "You haven't sent any invitation yet.",
+      "revocarAria": "Revoke access for {{nombre}}",
+      "revocarTitulo": "Revoke access for {{nombre}}?",
+      "revocarAviso": "They will no longer be able to collect material or audit this building. They will be notified. You can invite them again later if needed.",
+      "revocarConfirmar": "Yes, revoke",
+      "revocarError": "Could not revoke access. Please try again.",
+      "estado": {
+        "pendiente": "Pending",
+        "aceptada": "Accepted",
+        "rechazada": "Rejected"
+      },
+      "invitar": "+ Invite recycler"
+    },
+    "invitar": {
+      "pista": "Enter the recycler's email address. It stays as a pending invitation until they accept it.",
+      "ejemplo": "recycler.email@example.com",
+      "boton": "Invite",
+      "correoRequerido": "Enter the recycler's email.",
+      "exito": "Invitation sent.",
+      "errorPorDefecto": "The invitation could not be sent. Check the email address."
+    },
+    "otroConjunto": {
+      "titulo": "Request another complex",
+      "intro": "To manage another complex, the VerdeApp team first verifies your position in it. Here is how:",
+      "paso1Titulo": "Send your documents by email",
+      "paso1Enviar": "Send us an email with the subject “Otro conjunto” to this address:",
+      "paso1Campos": "In the body, write your email in VerdeApp, your first and last name, your contact number, and the name and address of the complex you want to manage. Attach only two documents, as a PDF or a clear photo:",
+      "doc1": "Certificate of Legal Representation of the Horizontal Property, issued by the Local Mayor's Office and current.",
+      "doc2": "Copy of your national ID card (cédula de ciudadanía), enlarged to 150 %.",
+      "paso2Titulo": "Receive the confirmation",
+      "paso2Cuerpo": "Our team will check that your details match the official registry of the Mayor's Office. If everything is in order, the complex is assigned to your account and appears in this panel. You don't need to create another account.",
+      "copiarCorreo": "Copy email",
+      "correoCopiado": "Email copied",
+      "mailSubject": "Otro conjunto",
+      "mailBody": "My email in VerdeApp:\nFirst and last name:\nContact number:\nName of the complex I want to manage:\nAddress of the complex:",
+      "escribir": "Write to the VerdeApp team",
+      "sinAppDeCorreo": "No email app was found on this phone. Copy the address and write from another app."
     }
   }
 }
