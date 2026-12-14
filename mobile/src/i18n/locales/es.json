@@ -683,6 +683,22 @@
       "vacioMensaje": "Todavía no hay avisos de este conjunto.",
       "descripcion": "Reportes de residentes y recicladores, y respuestas de VerdeApp a tus solicitudes.",
       "verMas": "Ver más avisos"
+    },
+    "recicladores": {
+      "autorizados": "Autorizados",
+      "sinAutorizados": "Todavía no tienes ningún reciclador autorizado en este conjunto.",
+      "invitaciones": "Invitaciones enviadas",
+      "sinInvitaciones": "Todavía no has enviado ninguna invitación.",
+      "revocarAria": "Revocar acceso de {{nombre}}",
+      "revocarTitulo": "¿Revocar el acceso de {{nombre}}?",
+      "revocarAviso": "Ya no podrá recoger material ni auditar este conjunto. Se le notificará. Puedes volver a invitarlo más adelante si es necesario.",
+      "revocarConfirmar": "Sí, revocar",
+      "revocarError": "No se pudo revocar el acceso. Intenta de nuevo.",
+      "estado": {
+        "pendiente": "Pendiente",
+        "aceptada": "Aceptada",
+        "rechazada": "Rechazada"
+      }
     }
   }
 }

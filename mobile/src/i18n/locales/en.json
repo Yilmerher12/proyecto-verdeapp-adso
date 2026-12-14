@@ -683,6 +683,22 @@
       "vacioMensaje": "There are no notices for this building yet.",
       "descripcion": "Reports from residents and recyclers, and VerdeApp's replies to your requests.",
       "verMas": "Show more notices"
+    },
+    "recicladores": {
+      "autorizados": "Authorized",
+      "sinAutorizados": "You don't have any authorized recycler in this building yet.",
+      "invitaciones": "Invitations sent",
+      "sinInvitaciones": "You haven't sent any invitation yet.",
+      "revocarAria": "Revoke access for {{nombre}}",
+      "revocarTitulo": "Revoke access for {{nombre}}?",
+      "revocarAviso": "They will no longer be able to collect material or audit this building. They will be notified. You can invite them again later if needed.",
+      "revocarConfirmar": "Yes, revoke",
+      "revocarError": "Could not revoke access. Please try again.",
+      "estado": {
+        "pendiente": "Pending",
+        "aceptada": "Accepted",
+        "rechazada": "Rejected"
+      }
     }
   }
 }

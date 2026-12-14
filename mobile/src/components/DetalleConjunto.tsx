@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { ConjuntoAdministrado } from "@/admin-conjunto/cobertura";
 import { AvisosConjuntoAdmin } from "@/components/AvisosConjuntoAdmin";
 import { Pestanas } from "@/components/Pestanas";
+import { RecicladoresConjuntoAdmin } from "@/components/RecicladoresConjuntoAdmin";
 import { ResumenConjuntoAdmin } from "@/components/ResumenConjuntoAdmin";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -14,8 +15,8 @@ type PestanaConjunto = "resumen" | "avisos" | "recicladores";
 //       «Recicladores».
 // ¿Para qué? Se muestra directo en el Inicio cuando administra un solo conjunto, y en su propia pantalla cuando elige uno de la
 //           lista (sección 3.1 del prototipo del Administrador de Conjunto). Es la tarjeta de un conjunto de la web.
-// ¿Impacto? «Avisos» muestra cuántos avisos sin leer tiene el conjunto y trae la lista (issue #796). «Recicladores» es de
-//           relleno hasta su commit.
+// ¿Impacto? «Avisos» muestra cuántos avisos sin leer tiene el conjunto y trae la lista; «Recicladores» trae los autorizados y las
+//           invitaciones (issue #796).
 //           No trae su propio ScrollView ni margen: la pantalla que lo muestra ya los tiene (el Inicio y `conjunto.tsx`).
 //           `alActualizado` vuelve a pedir los conjuntos cuando algo cambia (código regenerado, datos editados).
 export function DetalleConjunto({
@@ -59,7 +60,7 @@ export function DetalleConjunto({
           alCambio={alActualizado}
         />
       ) : (
-        <Text style={{ color: theme.textMuted }}>{t("navegacion.enConstruccion")}</Text>
+        <RecicladoresConjuntoAdmin idConjunto={conjunto.id_conjunto_residencial} />
       )}
     </View>
   );
