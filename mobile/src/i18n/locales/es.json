@@ -1092,6 +1092,31 @@
         "prioridadEtiqueta": "Prioridad",
         "prioridadSi": "Guardar prioridad"
       }
+    },
+    "desvinculaciones": {
+      "solicitadoPor": "Solicitado por {{nombre}}",
+      "motivo": "Motivo:",
+      "sinMotivo": "Sin motivo indicado",
+      "aprobar": "Aprobar",
+      "rechazar": "Rechazar",
+      "aprobarDe": "Aprobar la solicitud de {{nombre}}",
+      "rechazarDe": "Rechazar la solicitud de {{nombre}}",
+      "vacioTitulo": "No hay solicitudes pendientes.",
+      "vacioMensaje": "Cuando un administrador pida dejar de administrar un conjunto, la solicitud aparecerá aquí.",
+      "aprobada": "Solicitud aprobada.",
+      "rechazada": "Solicitud rechazada.",
+      "errorDefault": "No se pudo procesar la solicitud.",
+      "tarjeta": "{{conjunto}}. Solicitado por {{nombre}}. {{fecha}}. {{motivo}}",
+      "confirmar": {
+        "aprobarTitulo": "¿Aprobar la solicitud?",
+        "aprobarCuerpo": "{{nombre}} dejará de administrar {{conjunto}}.",
+        "aprobarSi": "Sí, aprobar",
+        "rechazarTitulo": "Rechazar solicitud",
+        "rechazarCuerpo": "{{nombre}} seguirá administrando {{conjunto}}.",
+        "motivoEtiqueta": "Motivo del rechazo *",
+        "motivoEjemplo": "Explica por qué se rechaza",
+        "rechazarSi": "Rechazar solicitud"
+      }
     }
   }
 }

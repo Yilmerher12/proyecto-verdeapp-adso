@@ -1,12 +1,11 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { ListaDesvinculaciones } from "@/components/ListaDesvinculaciones";
 import { ListaSoporte } from "@/components/ListaSoporte";
 import { Pantalla } from "@/components/Pantalla";
 import { Pestanas } from "@/components/Pestanas";
-import { useTheme } from "@/hooks/use-theme";
 import { alCambiarSolicitudes, elegirSoporte } from "@/solicitudes/estado";
 import type { SoporteItem } from "@/solicitudes/reglas";
 
@@ -16,9 +15,8 @@ type Pestana = "soporte" | "desvinculaciones";
 //       «Desvinculaciones» (los administradores que piden dejar un conjunto).
 // ¿Para qué? Es `AdminSolicitudesPage.tsx` de la web (sección 5 del prototipo). Es el destino del aviso «Tienes N solicitudes
 //           pendientes» del Inicio y del número sobre el botón de la barra.
-// ¿Impacto? Las pestañas van dentro de la lista para desplazarse con ella. La pestaña «Desvinculaciones» se llena en su propio commit.
+// ¿Impacto? Las pestañas van dentro de la lista para desplazarse con ella. Cada pestaña muestra el aviso de lo último que se resolvió (por ejemplo «Solicitud aprobada.»).
 export default function Solicitudes() {
-  const theme = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
   const [pestana, setPestana] = useState<Pestana>("soporte");
@@ -58,17 +56,8 @@ export default function Solicitudes() {
       {pestana === "soporte" ? (
         <ListaSoporte alAbrir={abrirSoporte} arriba={pestanas} aviso={aviso} version={version} />
       ) : (
-        <View>
-          {pestanas}
-          <Text style={[styles.relleno, { color: theme.textMuted }]}>
-            {t("navegacion.enConstruccion")}
-          </Text>
-        </View>
+        <ListaDesvinculaciones arriba={pestanas} aviso={aviso} version={version} />
       )}
     </Pantalla>
   );
 }
-
-const styles = StyleSheet.create({
-  relleno: { padding: 24, textAlign: "center" },
-});

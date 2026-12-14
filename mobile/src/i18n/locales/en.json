@@ -1092,6 +1092,31 @@
         "prioridadEtiqueta": "Priority",
         "prioridadSi": "Save priority"
       }
+    },
+    "desvinculaciones": {
+      "solicitadoPor": "Requested by {{nombre}}",
+      "motivo": "Reason:",
+      "sinMotivo": "No reason given",
+      "aprobar": "Approve",
+      "rechazar": "Reject",
+      "aprobarDe": "Approve {{nombre}}'s request",
+      "rechazarDe": "Reject {{nombre}}'s request",
+      "vacioTitulo": "No pending requests.",
+      "vacioMensaje": "When an administrator asks to stop managing a housing complex, the request will show up here.",
+      "aprobada": "Request approved.",
+      "rechazada": "Request rejected.",
+      "errorDefault": "The request could not be processed.",
+      "tarjeta": "{{conjunto}}. Requested by {{nombre}}. {{fecha}}. {{motivo}}",
+      "confirmar": {
+        "aprobarTitulo": "Approve the request?",
+        "aprobarCuerpo": "{{nombre}} will stop managing {{conjunto}}.",
+        "aprobarSi": "Yes, approve",
+        "rechazarTitulo": "Reject request",
+        "rechazarCuerpo": "{{nombre}} will keep managing {{conjunto}}.",
+        "motivoEtiqueta": "Rejection reason *",
+        "motivoEjemplo": "Explain why it's being rejected",
+        "rechazarSi": "Reject request"
+      }
     }
   }
 }
