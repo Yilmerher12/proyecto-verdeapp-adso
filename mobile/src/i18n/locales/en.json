@@ -537,6 +537,25 @@
     "feed": {
       "empty": "No active news right now.",
       "vacioTitulo": "No updates yet"
+    },
+    "admin": {
+      "buscar": "Search the news text…",
+      "filtroRol": "Aimed at",
+      "todas": "All",
+      "verArchivadas": "Show archived",
+      "vacioTitulo": "You haven't posted any news item yet.",
+      "vacioMensaje": "When you post a notice for the platform, it will show up here.",
+      "vacioFiltroTitulo": "No news match those filters.",
+      "vacioFiltroMensaje": "Try another search or another role.",
+      "destino": {
+        "todos": "All buildings",
+        "varios": "{{count}} buildings"
+      },
+      "expiraPronto_one": "Expires in {{count}} day",
+      "expiraPronto_other": "Expires in {{count}} days",
+      "archivada": "Archived",
+      "creadoEl": "Created on {{fecha}}",
+      "expiraEl": "Expires on {{fecha}}"
     }
   },
   "directorio": {

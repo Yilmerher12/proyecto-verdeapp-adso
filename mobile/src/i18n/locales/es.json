@@ -537,6 +537,25 @@
     "feed": {
       "empty": "No hay novedades activas por ahora.",
       "vacioTitulo": "Aún no hay novedades"
+    },
+    "admin": {
+      "buscar": "Buscar en el texto de la novedad…",
+      "filtroRol": "Dirigidas a",
+      "todas": "Todas",
+      "verArchivadas": "Ver archivadas",
+      "vacioTitulo": "Todavía no has publicado ninguna novedad.",
+      "vacioMensaje": "Cuando publiques un aviso para la plataforma, aparecerá aquí.",
+      "vacioFiltroTitulo": "No hay novedades con esos filtros.",
+      "vacioFiltroMensaje": "Prueba con otra búsqueda u otro rol.",
+      "destino": {
+        "todos": "Todos los conjuntos",
+        "varios": "{{count}} conjuntos"
+      },
+      "expiraPronto_one": "Expira en {{count}} día",
+      "expiraPronto_other": "Expira en {{count}} días",
+      "archivada": "Archivada",
+      "creadoEl": "Creada el {{fecha}}",
+      "expiraEl": "Expira el {{fecha}}"
     }
   },
   "directorio": {
