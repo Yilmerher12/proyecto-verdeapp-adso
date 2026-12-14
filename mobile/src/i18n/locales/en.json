@@ -129,7 +129,8 @@
     "nuevoComunicado": "New announcement",
     "editarComunicado": "Edit notice",
     "temaAgenda": "Topic",
-    "nuevoTemaAgenda": "Add topic"
+    "nuevoTemaAgenda": "Add topic",
+    "usuario": "User"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -910,6 +911,49 @@
       "todasLocalidades": "All districts",
       "inactivos": "Inactive {{count}}",
       "sinInactivos": "There are no inactive accounts in this tab."
+    },
+    "ficha": {
+      "secciones": {
+        "personal": "Personal details",
+        "cuenta": "Account",
+        "desactivada": "Deactivated account"
+      },
+      "campos": {
+        "correo": "Email",
+        "telefono": "Phone",
+        "conjunto": "Building",
+        "unidad": "Tower and apartment",
+        "localidad": "District",
+        "asociacion": "Association",
+        "conjuntos": "Buildings",
+        "directorio": "Directory contact",
+        "correoVerificado": "Email verified",
+        "idioma": "Language",
+        "bloqueo": "Login lockout",
+        "desde": "Since",
+        "motivo": "Reason"
+      },
+      "si": "Yes",
+      "no": "No",
+      "visible": "Visible",
+      "oculto": "Hidden",
+      "sinBloqueo": "Not locked",
+      "bloqueadaHasta": "Locked until {{hora}}",
+      "sinMotivo": "No reason recorded",
+      "desactivar": "Disable",
+      "activar": "Enable",
+      "activada": "Account enabled.",
+      "desactivada": "Account disabled.",
+      "errorCambio": "Could not update the account's status.",
+      "confirmar": {
+        "tituloDesactivar": "Disable this account?",
+        "tituloActivar": "Enable this account?",
+        "cuerpoDesactivar": "{{correo}} won't be able to log in until you enable it again.",
+        "cuerpoActivar": "{{correo}} will be able to log in normally again.",
+        "si": "Yes, continue",
+        "motivo": "Reason (optional)",
+        "motivoEjemplo": "For example: moved to another building, duplicate account..."
+      }
     }
   },
   "buscadorConjuntos": {

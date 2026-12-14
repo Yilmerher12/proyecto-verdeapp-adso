@@ -1,10 +1,11 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { pedirUsuarios } from "@/admin-sistema/api";
+import { alCambiarUsuario } from "@/admin-sistema/estado";
 import {
   PESTANAS_USUARIOS,
   SIN_FILTROS,
@@ -40,6 +41,17 @@ export default function InicioAdminSistema() {
     [],
   );
 
+  // ¿Qué? Si una cuenta cambió de estado en su ficha, la lista se pide de nuevo desde el principio (`version` entra en la `clave`).
+  const [version, setVersion] = useState(0);
+  useEffect(
+    () =>
+      alCambiarUsuario(() => {
+        setVersion((v) => v + 1);
+        void recargar();
+      }),
+    [recargar],
+  );
+
   useFocusEffect(
     useCallback(() => {
       void recargar();
@@ -54,7 +66,7 @@ export default function InicioAdminSistema() {
   return (
     <Pantalla>
       <ListaPaginada<Usuario>
-        clave={JSON.stringify({ pestana, filtro: parametrosDeUsuarios(pestana, filtro) })}
+        clave={JSON.stringify({ pestana, version, filtro: parametrosDeUsuarios(pestana, filtro) })}
         encabezado={
           <View style={styles.encabezado}>
             {pendientes ? (
@@ -96,7 +108,20 @@ export default function InicioAdminSistema() {
         }
         keyExtractor={(usuario) => usuario.Correo}
         pedir={pedirUsuarios(pestana, filtro)}
-        renderItem={({ item }) => <TarjetaUsuario usuario={resumenDeUsuario(pestana, item)} />}
+        renderItem={({ item }) => {
+          const resumen = resumenDeUsuario(pestana, item);
+          return (
+            <TarjetaUsuario
+              alAbrir={() =>
+                router.push({
+                  pathname: "/admin-sistema/usuario",
+                  params: { correo: resumen.correo },
+                })
+              }
+              usuario={resumen}
+            />
+          );
+        }}
         vacio={{
           titulo: t("adminSistema.vacioTitulo"),
           mensaje: filtro.soloInactivos

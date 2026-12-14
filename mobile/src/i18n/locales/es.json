@@ -129,7 +129,8 @@
     "nuevoComunicado": "Nuevo comunicado",
     "editarComunicado": "Editar comunicado",
     "temaAgenda": "Tema",
-    "nuevoTemaAgenda": "Agregar tema"
+    "nuevoTemaAgenda": "Agregar tema",
+    "usuario": "Usuario"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -910,6 +911,49 @@
       "todasLocalidades": "Todas las localidades",
       "inactivos": "Inactivos {{count}}",
       "sinInactivos": "No hay cuentas inactivas en esta pestaña."
+    },
+    "ficha": {
+      "secciones": {
+        "personal": "Datos personales",
+        "cuenta": "Cuenta",
+        "desactivada": "Cuenta desactivada"
+      },
+      "campos": {
+        "correo": "Correo electrónico",
+        "telefono": "Teléfono",
+        "conjunto": "Conjunto",
+        "unidad": "Torre y apartamento",
+        "localidad": "Localidad",
+        "asociacion": "Asociación",
+        "conjuntos": "Conjuntos",
+        "directorio": "Contacto en el Directorio",
+        "correoVerificado": "Correo verificado",
+        "idioma": "Idioma",
+        "bloqueo": "Bloqueo por intentos",
+        "desde": "Desde",
+        "motivo": "Motivo"
+      },
+      "si": "Sí",
+      "no": "No",
+      "visible": "Visible",
+      "oculto": "Oculto",
+      "sinBloqueo": "Sin bloqueo",
+      "bloqueadaHasta": "Bloqueada hasta las {{hora}}",
+      "sinMotivo": "Sin motivo registrado",
+      "desactivar": "Desactivar",
+      "activar": "Activar",
+      "activada": "Cuenta activada.",
+      "desactivada": "Cuenta desactivada.",
+      "errorCambio": "No se pudo actualizar el estado de la cuenta.",
+      "confirmar": {
+        "tituloDesactivar": "¿Desactivar esta cuenta?",
+        "tituloActivar": "¿Activar esta cuenta?",
+        "cuerpoDesactivar": "{{correo}} no podrá iniciar sesión hasta que la vuelvas a activar.",
+        "cuerpoActivar": "{{correo}} podrá volver a iniciar sesión con normalidad.",
+        "si": "Sí, continuar",
+        "motivo": "Motivo (opcional)",
+        "motivoEjemplo": "Por ejemplo: se mudó de conjunto, cuenta duplicada..."
+      }
     }
   },
   "buscadorConjuntos": {

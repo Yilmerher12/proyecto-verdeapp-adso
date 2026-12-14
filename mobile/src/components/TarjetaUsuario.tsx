@@ -68,6 +68,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
     minHeight: 64,
+    marginHorizontal: 16,
+    marginVertical: 4,
   },
   texto: { flex: 1, gap: 2 },
   menor: { fontSize: 12 },
