@@ -139,7 +139,8 @@
     "editarNovedad": "Edit news item",
     "punto": "Collection point",
     "nuevoPunto": "New collection point",
-    "editarPunto": "Edit collection point"
+    "editarPunto": "Edit collection point",
+    "comentariosPunto": "Administrator comments"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -1276,6 +1277,18 @@
         "direccionRequerida": "Address is required.",
         "localidadRequerida": "Select a locality."
       }
+    },
+    "comentarios": {
+      "ver": "View comments",
+      "titulo": "Administrator comments",
+      "nota": "Only the System Administrator sees them, and they cannot be edited or deleted.",
+      "vacio": "There are no comments about this point yet.",
+      "placeholder": "Write a comment about this point…",
+      "etiqueta": "New comment",
+      "agregar": "Add comment",
+      "errorAgregar": "Could not save the comment. Please try again.",
+      "autorEliminado": "Deleted account",
+      "de": "{{autor}} · {{fecha}}"
     }
   }
 }

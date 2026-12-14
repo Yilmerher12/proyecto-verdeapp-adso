@@ -139,7 +139,8 @@
     "editarNovedad": "Editar novedad",
     "punto": "Punto de acopio",
     "nuevoPunto": "Nuevo punto de acopio",
-    "editarPunto": "Editar punto de acopio"
+    "editarPunto": "Editar punto de acopio",
+    "comentariosPunto": "Comentarios del administrador"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -1276,6 +1277,18 @@
         "direccionRequerida": "La dirección es obligatoria.",
         "localidadRequerida": "Selecciona una localidad."
       }
+    },
+    "comentarios": {
+      "ver": "Ver comentarios",
+      "titulo": "Comentarios del administrador",
+      "nota": "Solo los ve el Administrador del Sistema y no se pueden editar ni borrar.",
+      "vacio": "Todavía no hay comentarios sobre este punto.",
+      "placeholder": "Escribe un comentario sobre este punto…",
+      "etiqueta": "Nuevo comentario",
+      "agregar": "Agregar comentario",
+      "errorAgregar": "No se pudo guardar el comentario. Inténtalo de nuevo.",
+      "autorEliminado": "Cuenta eliminada",
+      "de": "{{autor}} · {{fecha}}"
     }
   }
 }

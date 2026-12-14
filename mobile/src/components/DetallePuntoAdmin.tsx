@@ -95,6 +95,26 @@ export function DetallePuntoAdmin({ punto: p }: { punto: PuntoAdmin }) {
 
       <FichaPuntoAcopio gestion punto={p} />
 
+      <Pressable
+        accessibilityRole="button"
+        onPress={() =>
+          router.push({
+            pathname: "/admin-sistema/comentarios-punto",
+            params: { id: p.id_punto_acopio },
+          })
+        }
+        style={[styles.comentarios, { borderColor: theme.borderControl }]}
+      >
+        <Text style={{ color: theme.link, fontSize: 16, fontWeight: "600" }}>
+          {t(`${k}.comentarios.ver`)}
+        </Text>
+        <SymbolView
+          name={{ ios: "chevron.right", android: "chevron_right" }}
+          size={16}
+          tintColor={theme.link}
+        />
+      </Pressable>
+
       <View style={styles.acciones}>
         <Pressable
           accessibilityRole="button"
@@ -165,6 +185,15 @@ const styles = StyleSheet.create({
   contenido: { padding: 16, gap: 16 },
   chip: { alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   conIcono: { flexDirection: "row", alignItems: "center", gap: 6 },
+  comentarios: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 16,
+  },
   acciones: { gap: 10, marginTop: 4 },
   separador: { borderTopWidth: 1, marginVertical: 6 },
   boton: {

@@ -213,6 +213,17 @@ Pantalla completa con **nombre, dirección, localidad, encargado (opcional), tel
 
 Desde el detalle («Comentarios (3)») se abre una pantalla aparte con la lista, del más reciente al más antiguo, con autor y fecha, y un campo para **agregar** uno. **Solo los ve el Administrador del Sistema** y **no se editan ni se borran**. Dato: `GET/POST /api/v1/admin/puntos-acopio/{id}/comentarios`.
 
+**En la versión construida (issue #803), con estas diferencias respecto al texto de arriba:**
+
+- **La tabla de la web pasa a tarjetas** (nombre, dirección, localidad y estado con ícono y palabra).
+- **Cada pastilla lleva su número** (Todos 9, Activos 7, De baja 2) y el filtro de localidad ofrece solo las localidades que tienen puntos. Ambos salen de `GET .../resumen`.
+- **«+ Nuevo punto» y la lista usan scroll infinito de a 20**, sin contador aparte: el resumen de la cabecera ya dice cuántos hay.
+- **«Editar» es la acción principal del detalle**, arriba de «Dar de baja» o «Reactivar». «Eliminar definitivamente» va en rojo y separado, y la confirmación sugiere dar de baja.
+- **El detalle reutiliza la ficha del Directorio** con la variante de gestión: dice «Sin teléfono» y «Sin encargado» y no ofrece la línea de la UAESP.
+- **El botón de comentarios dice «Ver comentarios»**, sin el «(3)»: el backend no entrega la cantidad junto con el punto.
+- **Guardar una edición vuelve a la lista**, no al detalle, que mostraría los datos viejos.
+- **El formulario valida al intentar guardar**: nombre, dirección y localidad son obligatorios; encargado, teléfono y foto son opcionales.
+
 ---
 
 ## 9. Issues de implementación que nacen de este documento
