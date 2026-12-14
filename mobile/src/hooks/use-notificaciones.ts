@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
@@ -49,7 +49,9 @@ export function useNotificaciones() {
   }
 
   // ¿Qué? Recarga con el dedo. Si falla se queda lo que ya se veía, sin mostrar el error de pantalla completa.
-  async function recargar() {
+  // ¿Impacto? Es la misma función en cada dibujo (solo usa `setState` y `api`), para poder usarla como dependencia de
+  //           `useFocusEffect` sin que se ejecute sin parar (la usa el Inicio del Administrador de Conjunto).
+  const recargar = useCallback(async () => {
     setRecargando(true);
     try {
       const { data } = await api.get<Notificacion[]>("/api/v1/notificaciones/mis-notificaciones");
@@ -59,7 +61,7 @@ export function useNotificaciones() {
     } finally {
       setRecargando(false);
     }
-  }
+  }, []);
 
   // ¿Qué? Marca una notificación como leída. Devuelve false si el servidor la rechazó.
   async function marcarLeida(id: string): Promise<boolean> {

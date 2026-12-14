@@ -120,7 +120,9 @@
     "comunicado": "Announcement",
     "puntoAcopio": "Collection point",
     "auditar": "Audit building",
-    "auditoria": "Audit"
+    "auditoria": "Audit",
+    "conjunto": "Building",
+    "editarConjunto": "Edit building details"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -567,12 +569,12 @@
     "misAuditorias": "My audits",
     "detalle": {
       "descripcionTitulo": "Description",
-      "sinDescripcion": "You didn't write a description.",
+      "sinDescripcion": "No description.",
       "fotosTitulo": "Evidence photos",
       "sinFotos": "This audit has no photos available.",
       "fotoAria": "Evidence photo {{n}}. Tap to open it",
       "noDisponibleTitulo": "This audit isn't available",
-      "noDisponibleMensaje": "It may no longer exist or it may not be yours."
+      "noDisponibleMensaje": "It may no longer exist or you may not have access to it."
     },
     "form": {
       "conjuntoLabel": "Building",
@@ -600,5 +602,81 @@
       "subiendoFotos": "Uploading the photos…"
     },
     "enviada": "Audit submitted."
+  },
+  "inicioAdminConjunto": {
+    "titulo": "Buildings you administer",
+    "vacio": "You don't have any building assigned yet. Contact the VerdeApp team.",
+    "registrado": "{{pct}}% registered",
+    "avisosNuevos_one": "{{count}} new notice",
+    "avisosNuevos_other": "{{count}} new notices",
+    "vacioTitulo": "No buildings",
+    "noDisponibleTitulo": "This building isn't available",
+    "noDisponible": "You may no longer administer it.",
+    "auditoriaTitulo": "New audit of your building",
+    "verAuditoria": "View",
+    "desvinculacionTitulo": "Unlink request approved",
+    "entendido": "Got it",
+    "errorAccion": "The action couldn't be completed. Please try again.",
+    "errorAvisos": "We couldn't load this information. Please try again later."
+  },
+  "adminConjunto": {
+    "tabs": {
+      "resumen": "Summary",
+      "avisos": "Notices",
+      "recicladores": "Recyclers"
+    },
+    "cobertura": {
+      "title": "Apartments registered on VerdeApp",
+      "ofTotal": "of {{total}} apartments",
+      "alreadyHaveResidents": "apartments already have residents",
+      "barAria": "{{registrados}} of {{total}} apartments registered",
+      "missing": "apartments still to register",
+      "residents": "residents with an account",
+      "explain": "An apartment counts as registered if it has at least one resident with an account.",
+      "noTotal": "Set the building's apartments with «Edit building details» to see how many are missing."
+    },
+    "codigo": {
+      "title": "Access code",
+      "description": "Share it with your residents so they can register.",
+      "copyAria": "Copy access code",
+      "copiedAria": "Code copied",
+      "regenerateButton": "Regenerate",
+      "regenerating": "Regenerating...",
+      "confirmTitle": "Regenerate the access code?",
+      "confirmWarning": "The current code will stop working immediately. Any resident who hasn't registered yet will need the new code.",
+      "confirmButton": "Yes, regenerate",
+      "errorDefault": "Could not regenerate the code. Please try again.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "codigoAria": "Access code: {{codigo}}"
+    },
+    "datos": {
+      "title": "Building details",
+      "nit": "Tax ID: {{valor}}",
+      "apartamentos": "Apartments in the building: {{valor}}",
+      "sinDefinir": "not set",
+      "editButton": "Edit building details"
+    },
+    "editForm": {
+      "nit": "Tax ID (optional)",
+      "totalApartments": "Number of apartments (optional)",
+      "optionalHint": "Both details are optional.",
+      "totalHelp": "Apartments in the building, not residents. Used to work out how many are still missing.",
+      "totalInvalid": "Enter a whole number between 1 and {{max}}.",
+      "successMessage": "Building updated successfully.",
+      "errorMessage": "The change could not be saved. Please try again."
+    },
+    "desvinculacion": {
+      "sectionTitle": "Your role as administrator",
+      "solicitarButton": "Stop administering this building",
+      "clarification": "This sends a request to the VerdeApp team. They review it and we'll let you know the answer; until then you keep administering the building.",
+      "pendingBadge": "Unlink request pending",
+      "motivoLabel": "Reason (optional)",
+      "motivoPlaceholder": "E.g.: Contract ended",
+      "submit": "Send request",
+      "sending": "Sending...",
+      "successMessage": "Unlink request sent. A System Administrator will review it.",
+      "errorDefault": "The request could not be sent. Please try again."
+    }
   }
 }

@@ -120,7 +120,9 @@
     "comunicado": "Comunicado",
     "puntoAcopio": "Punto de acopio",
     "auditar": "Auditar conjunto",
-    "auditoria": "Auditoría"
+    "auditoria": "Auditoría",
+    "conjunto": "Conjunto",
+    "editarConjunto": "Editar datos del conjunto"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -567,12 +569,12 @@
     "misAuditorias": "Mis auditorías",
     "detalle": {
       "descripcionTitulo": "Descripción",
-      "sinDescripcion": "No escribiste descripción.",
+      "sinDescripcion": "Sin descripción.",
       "fotosTitulo": "Fotos de evidencia",
       "sinFotos": "Esta auditoría no tiene fotos disponibles.",
       "fotoAria": "Foto de evidencia {{n}}. Toca para abrirla",
       "noDisponibleTitulo": "Esta auditoría no está disponible",
-      "noDisponibleMensaje": "Puede que ya no exista o que no sea tuya."
+      "noDisponibleMensaje": "Puede que ya no exista o que no tengas acceso a ella."
     },
     "form": {
       "conjuntoLabel": "Conjunto",
@@ -600,5 +602,81 @@
       "subiendoFotos": "Subiendo las fotos…"
     },
     "enviada": "Auditoría enviada."
+  },
+  "inicioAdminConjunto": {
+    "titulo": "Conjuntos que administras",
+    "vacio": "Todavía no tienes ningún conjunto asignado. Contacta al equipo de VerdeApp.",
+    "registrado": "{{pct}}% registrado",
+    "avisosNuevos_one": "{{count}} aviso nuevo",
+    "avisosNuevos_other": "{{count}} avisos nuevos",
+    "vacioTitulo": "Sin conjuntos",
+    "noDisponibleTitulo": "Este conjunto no está disponible",
+    "noDisponible": "Puede que ya no lo administres.",
+    "auditoriaTitulo": "Nueva auditoría de tu conjunto",
+    "verAuditoria": "Ver",
+    "desvinculacionTitulo": "Desvinculación aprobada",
+    "entendido": "Entendido",
+    "errorAccion": "No se pudo completar la acción. Inténtalo de nuevo.",
+    "errorAvisos": "No se pudo cargar la información. Intenta de nuevo más tarde."
+  },
+  "adminConjunto": {
+    "tabs": {
+      "resumen": "Resumen",
+      "avisos": "Avisos",
+      "recicladores": "Recicladores"
+    },
+    "cobertura": {
+      "title": "Apartamentos registrados en VerdeApp",
+      "ofTotal": "de {{total}} apartamentos",
+      "alreadyHaveResidents": "apartamentos ya tienen residentes",
+      "barAria": "{{registrados}} de {{total}} apartamentos registrados",
+      "missing": "apartamentos por registrar",
+      "residents": "residentes con cuenta",
+      "explain": "Un apartamento cuenta como registrado si tiene al menos un residente con cuenta.",
+      "noTotal": "Define los apartamentos del conjunto con «Editar datos del conjunto» para ver cuántos faltan."
+    },
+    "codigo": {
+      "title": "Código de acceso",
+      "description": "Compártelo con tus residentes para que se registren.",
+      "copyAria": "Copiar código de acceso",
+      "copiedAria": "Código copiado",
+      "regenerateButton": "Regenerar",
+      "regenerating": "Regenerando...",
+      "confirmTitle": "¿Regenerar el código de acceso?",
+      "confirmWarning": "El código actual dejará de funcionar de inmediato. Cualquier residente que todavía no se haya registrado necesitará el código nuevo.",
+      "confirmButton": "Sí, regenerar",
+      "errorDefault": "No se pudo regenerar el código. Intenta de nuevo.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "codigoAria": "Código de acceso: {{codigo}}"
+    },
+    "datos": {
+      "title": "Datos del conjunto",
+      "nit": "NIT: {{valor}}",
+      "apartamentos": "Apartamentos del conjunto: {{valor}}",
+      "sinDefinir": "sin definir",
+      "editButton": "Editar datos del conjunto"
+    },
+    "editForm": {
+      "nit": "NIT (opcional)",
+      "totalApartments": "Cantidad de apartamentos (opcional)",
+      "optionalHint": "Los dos datos son opcionales.",
+      "totalHelp": "Apartamentos del conjunto, no residentes. Sirve para calcular cuántos faltan por registrarse.",
+      "totalInvalid": "Escribe un número entero entre 1 y {{max}}.",
+      "successMessage": "Conjunto actualizado correctamente.",
+      "errorMessage": "No se pudo guardar el cambio. Intenta de nuevo."
+    },
+    "desvinculacion": {
+      "sectionTitle": "Tu rol como administrador",
+      "solicitarButton": "Dejar de administrar este conjunto",
+      "clarification": "Esto envía una solicitud al equipo de VerdeApp. Ellos la revisan y te avisamos la respuesta; mientras tanto sigues administrando el conjunto.",
+      "pendingBadge": "Solicitud de desvinculación pendiente",
+      "motivoLabel": "Motivo (opcional)",
+      "motivoPlaceholder": "Ej: Fin de contrato",
+      "submit": "Enviar solicitud",
+      "sending": "Enviando...",
+      "successMessage": "Solicitud de desvinculación enviada. Un Administrador del Sistema la revisará.",
+      "errorDefault": "No se pudo enviar la solicitud. Intenta de nuevo."
+    }
   }
 }

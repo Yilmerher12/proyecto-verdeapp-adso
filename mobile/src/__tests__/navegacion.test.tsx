@@ -41,9 +41,17 @@ function botonesDeLaBarra(): string[] {
 async function abrirApp(roleId: number | null) {
   if (roleId !== null) {
     await guardarTokens(TOKENS);
-    // ¿Qué? El Inicio del Reciclador pide listas (invitaciones, conjuntos, estado, auditorías): se responden vacías.
+    // ¿Qué? Los Inicios del Reciclador y del Administrador de Conjunto piden listas (invitaciones, conjuntos, estado, auditorías,
+    //       avisos sin leer): se responden vacías.
     simular((config) =>
-      ["reciclador-conjunto", "mi-estado-reciclador", "mias/ultimas"].some((r) => esRuta(config, r))
+      [
+        "reciclador-conjunto",
+        "mi-estado-reciclador",
+        "mias/ultimas",
+        "conjunto-panel/mis-conjuntos",
+        "no-leidas-por-conjunto",
+        "mis-notificaciones",
+      ].some((r) => esRuta(config, r))
         ? { status: 200, data: [] }
         : { status: 200, data: perfilDePrueba({ role_id: roleId }) },
     );
