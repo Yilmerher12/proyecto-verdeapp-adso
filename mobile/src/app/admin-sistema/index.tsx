@@ -8,10 +8,13 @@ import { pedirUsuarios } from "@/admin-sistema/api";
 import {
   PESTANAS_USUARIOS,
   SIN_FILTROS,
+  parametrosDeUsuarios,
   resumenDeUsuario,
+  type FiltroUsuarios,
   type PestanaUsuarios,
   type Usuario,
 } from "@/admin-sistema/reglas";
+import { FiltrosUsuarios } from "@/components/FiltrosUsuarios";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { Pantalla } from "@/components/Pantalla";
 import { Pestanas } from "@/components/Pestanas";
@@ -29,8 +32,13 @@ export default function InicioAdminSistema() {
   const theme = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
-  const { totales, pendientes, recargar } = useTotalesAdmin();
+  const { totales, inactivos, pendientes, recargar } = useTotalesAdmin();
   const [pestana, setPestana] = useState<PestanaUsuarios>("residentes");
+  const [filtro, setFiltro] = useState<FiltroUsuarios>(SIN_FILTROS);
+  const cambiarFiltro = useCallback(
+    (cambio: Partial<FiltroUsuarios>) => setFiltro((actual) => ({ ...actual, ...cambio })),
+    [],
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -46,7 +54,7 @@ export default function InicioAdminSistema() {
   return (
     <Pantalla>
       <ListaPaginada<Usuario>
-        clave={pestana}
+        clave={JSON.stringify({ pestana, filtro: parametrosDeUsuarios(pestana, filtro) })}
         encabezado={
           <View style={styles.encabezado}>
             {pendientes ? (
@@ -78,14 +86,22 @@ export default function InicioAdminSistema() {
               alElegir={setPestana}
               pestanas={PESTANAS_USUARIOS.map((id) => ({ id, texto: texto(id) }))}
             />
+            <FiltrosUsuarios
+              alCambiar={cambiarFiltro}
+              filtro={filtro}
+              inactivos={inactivos[pestana]}
+              pestana={pestana}
+            />
           </View>
         }
         keyExtractor={(usuario) => usuario.Correo}
-        pedir={pedirUsuarios(pestana, SIN_FILTROS)}
+        pedir={pedirUsuarios(pestana, filtro)}
         renderItem={({ item }) => <TarjetaUsuario usuario={resumenDeUsuario(pestana, item)} />}
         vacio={{
           titulo: t("adminSistema.vacioTitulo"),
-          mensaje: t("adminSistema.vacioMensaje"),
+          mensaje: filtro.soloInactivos
+            ? t("adminSistema.filtros.sinInactivos")
+            : t("adminSistema.vacioMensaje"),
         }}
       />
     </Pantalla>

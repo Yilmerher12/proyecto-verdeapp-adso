@@ -897,6 +897,27 @@
       "administradores": "Administradores"
     },
     "vacioTitulo": "Sin usuarios",
-    "vacioMensaje": "Todavía no hay usuarios en esta pestaña."
+    "vacioMensaje": "Todavía no hay usuarios en esta pestaña.",
+    "filtros": {
+      "elegirLocalidad": "Elige una localidad",
+      "buscarLocalidad": "Buscar localidad",
+      "sinLocalidades": "Ninguna localidad coincide con tu búsqueda.",
+      "conjunto": "Conjunto",
+      "todosConjuntos": "Todos los conjuntos",
+      "quitarConjunto": "Quitar el filtro de conjunto",
+      "buscar": "Buscar por nombre o correo...",
+      "localidad": "Filtrar por localidad",
+      "todasLocalidades": "Todas las localidades",
+      "inactivos": "Inactivos {{count}}",
+      "sinInactivos": "No hay cuentas inactivas en esta pestaña."
+    }
+  },
+  "buscadorConjuntos": {
+    "titulo": "Elige un conjunto",
+    "buscar": "Buscar conjunto por nombre",
+    "sinResultados": "Ningún conjunto coincide con tu búsqueda.",
+    "error": "No se pudo buscar. Escribe de nuevo para reintentar.",
+    "listo_one": "Listo, 1 conjunto",
+    "listo_other": "Listo, {{count}} conjuntos"
   }
 }

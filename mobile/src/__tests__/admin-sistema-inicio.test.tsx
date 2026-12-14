@@ -56,6 +56,7 @@ let falla: { status: number } | null = null;
 async function abrir() {
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
   simular((config) => {
+    if (esRuta(config, "geography/localidades")) return { status: 200, data: [] };
     const inactivos = config.params?.habilitado === false;
     if (esRuta(config, "admin/vista-residentes")) {
       if (falla && config.params?.limit !== 1) return falla;
@@ -176,6 +177,7 @@ describe("Inicio del Administrador del Sistema", () => {
   it("si un total falla, esa pestaña queda sin número", async () => {
     await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
     simular((config) => {
+      if (esRuta(config, "geography/localidades")) return { status: 200, data: [] };
       if (esRuta(config, "admin/sp-recicladores")) return { status: 500 };
       if (esRuta(config, "admin/")) return { status: 200, data: { items: [], total: 5 } };
       if (esRuta(config, "no-leidas-count")) return { status: 200, data: { count: 0 } };
@@ -190,6 +192,7 @@ describe("Inicio del Administrador del Sistema", () => {
   it("una pestaña sin usuarios lo dice", async () => {
     await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
     simular((config) => {
+      if (esRuta(config, "geography/localidades")) return { status: 200, data: [] };
       if (esRuta(config, "admin/")) return { status: 200, data: { items: [], total: 0 } };
       if (esRuta(config, "no-leidas-count")) return { status: 200, data: { count: 0 } };
       return { status: 200, data: perfilDePrueba({ role_id: 1 }) };
