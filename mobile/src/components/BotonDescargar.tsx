@@ -24,6 +24,7 @@ export function BotonDescargar({
   archivo,
   deshabilitado = false,
   secundario = false,
+  alTerminar,
 }: {
   etiqueta: string;
   generando: string;
@@ -31,6 +32,8 @@ export function BotonDescargar({
   archivo: () => ArchivoADescargar;
   deshabilitado?: boolean;
   secundario?: boolean;
+  // Se llama cuando el menú de compartir ya se abrió; la hoja «Descargar» de la Agenda lo usa para avisar «Archivo descargado.».
+  alTerminar?: () => void;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -42,6 +45,7 @@ export function BotonDescargar({
     setError(null);
     try {
       await descargarYCompartir(archivo());
+      alTerminar?.();
     } catch (fallo) {
       setError(
         fallo instanceof SinMenuDeCompartir

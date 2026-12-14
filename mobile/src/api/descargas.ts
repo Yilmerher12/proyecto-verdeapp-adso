@@ -61,6 +61,20 @@ export async function descargarYCompartir({
   await Sharing.shareAsync(archivo.uri, { mimeType, dialogTitle: tituloDelMenu });
 }
 
+// ¿Qué? Vuelve un nombre («Altos de Usaquén #2») apto para un archivo: sin tildes, en minúsculas y con guiones («altos-de-usaquen-2»).
+// ¿Para qué? Los nombres de archivo del PDF de desempeño y del historial de la Agenda llevan el del conjunto; un espacio o una tilde se
+//           ven mal en WhatsApp y en Archivos. Sin letras ni números devuelve «conjunto».
+export function slugDeNombre(nombre: string): string {
+  return (
+    nombre
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "conjunto"
+  );
+}
+
 // ¿Qué? El nombre del PDF de desempeño: `desempeno-torres-del-sol-8semanas-2026-12-13.pdf`.
 // ¿Para qué? Es `nombreArchivoDesempeno` de la web: sin tildes ni espacios, con el período y la fecha, para reconocerlo en Archivos.
 export function nombreArchivoDesempeno(
@@ -68,12 +82,5 @@ export function nombreArchivoDesempeno(
   semanas: number,
   hoy: Date = new Date(),
 ): string {
-  const slug =
-    nombreConjunto
-      .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "") || "conjunto";
-  return `desempeno-${slug}-${semanas}semanas-${hoy.toISOString().slice(0, 10)}.pdf`;
+  return `desempeno-${slugDeNombre(nombreConjunto)}-${semanas}semanas-${hoy.toISOString().slice(0, 10)}.pdf`;
 }

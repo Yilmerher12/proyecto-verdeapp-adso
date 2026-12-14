@@ -15,6 +15,8 @@ export default function Layout() {
         { ruta: "comunicado", texto: "navegacion.comunicado" },
         { ruta: "nuevo-comunicado", texto: "navegacion.nuevoComunicado" },
         { ruta: "editar-comunicado", texto: "navegacion.editarComunicado" },
+        { ruta: "tema-agenda", texto: "navegacion.temaAgenda" },
+        { ruta: "nuevo-tema-agenda", texto: "navegacion.nuevoTemaAgenda" },
       ]}
     />
   );
