@@ -127,7 +127,8 @@
     "invitarReciclador": "Invite recycler",
     "solicitarOtroConjunto": "Request another complex",
     "nuevoComunicado": "New announcement",
-    "editarComunicado": "Edit notice"
+    "editarComunicado": "Edit notice",
+    "temaAgenda": "Topic"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -824,6 +825,20 @@
     "archivedOn": "Archived {{fecha}}",
     "conjuntoTabs": "Building",
     "vacioTitulo": "No topics",
-    "sinConjuntosTitulo": "No buildings"
+    "sinConjuntosTitulo": "No buildings",
+    "archive": "Archive",
+    "restore": "Back to discuss",
+    "undo": "Undo",
+    "archivedToast": "Topic archived. You'll find it in Archived.",
+    "delete": "Delete topic",
+    "deleteTitle": "Delete this topic?",
+    "deleteWarning": "It is deleted permanently and does not stay in the history. If it was simply resolved, archive it instead.",
+    "deleteConfirm": "Yes, delete",
+    "viewPhoto": "View photo",
+    "actionError": "The action could not be completed. Please try again.",
+    "restoredToast": "Topic moved back to To discuss.",
+    "deletedToast": "Topic deleted.",
+    "noDisponibleTitulo": "Topic not available",
+    "noDisponibleMensaje": "This topic is no longer available. Go back to the agenda and open it again."
   }
 }

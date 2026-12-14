@@ -1,10 +1,12 @@
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { pedirAgenda } from "@/agenda/api";
-import { alCambiarAgenda } from "@/agenda/estado";
+import { cambiarEstadoTema, pedirAgenda } from "@/agenda/api";
+import { alCambiarAgenda, avisarCambioDeAgenda, elegirTema } from "@/agenda/estado";
 import type { ItemAgenda } from "@/agenda/reglas";
+import { mensajeDeError } from "@/api/mensaje-de-error";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { Pantalla } from "@/components/Pantalla";
@@ -15,34 +17,59 @@ import { useConjuntosAdministrados } from "@/hooks/use-conjuntos-administrados";
 import { useTheme } from "@/hooks/use-theme";
 
 type Vista = "pendientes" | "archivadas";
+const TIEMPO_DESHACER_MS = 6000;
 
 // ¿Qué? Pantalla «Agenda» del Administrador de Conjunto: los temas que el comité lleva a su reunión, de a 20, en las pestañas «Por
 //       tratar» y «Archivadas», del conjunto que se elija.
 // ¿Para qué? Es la lista de `AdminConjuntoAgendaPage.tsx` de la web (sección 5 del prototipo). La agenda es por conjunto y solo la ve
 //           su administrador.
-// ¿Impacto? Con un solo conjunto no hay selector. Cambiar de conjunto o de pestaña reinicia la lista desde el principio. Al agregar,
+// ¿Impacto? Al archivar un tema el aviso trae «Deshacer» durante 6 segundos (la web lo deja fijo; en el teléfono estorbaría); pasado ese
+//           tiempo el tema se recupera desde «Archivadas». Con un solo conjunto no hay selector. Cambiar de conjunto o de pestaña reinicia la lista desde el principio. Al agregar,
 //           archivar, restaurar o eliminar un tema (ver `agenda/estado.ts`) la lista vuelve a pedir y muestra arriba qué pasó.
 export default function Agenda() {
   const theme = useTheme();
+  const router = useRouter();
   const { t } = useTranslation();
   const datos = useConjuntosAdministrados();
   const [elegido, setElegido] = useState("");
   const [vista, setVista] = useState<Vista>("pendientes");
   const [version, setVersion] = useState(0);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [recienArchivado, setRecienArchivado] = useState<ItemAgenda | null>(null);
   const idConjunto = datos.conjuntos.find((c) => c.id_conjunto_residencial === elegido)
     ? elegido
     : (datos.conjuntos[0]?.id_conjunto_residencial ?? "");
 
   useEffect(
     () =>
-      alCambiarAgenda(({ mensaje, vista: nueva }) => {
+      alCambiarAgenda(({ mensaje, vista: nueva, archivado }) => {
         setVersion((n) => n + 1);
         setAviso(mensaje);
+        setRecienArchivado(archivado ?? null);
         if (nueva) setVista(nueva);
       }),
     [],
   );
+
+  // ¿Qué? «Deshacer» dura 6 segundos y desaparece solo; el aviso de texto se queda hasta el próximo cambio.
+  useEffect(() => {
+    if (!recienArchivado) return;
+    const temporizador = setTimeout(() => setRecienArchivado(null), TIEMPO_DESHACER_MS);
+    return () => clearTimeout(temporizador);
+  }, [recienArchivado]);
+
+  // ¿Qué? Devuelve a «Por tratar» el tema recién archivado. Es el mismo `PATCH` de «Volver a por tratar», a un toque.
+  async function deshacer() {
+    if (!recienArchivado) return;
+    const tema = recienArchivado;
+    setRecienArchivado(null);
+    try {
+      await cambiarEstadoTema(idConjunto, tema.id, "PENDIENTE");
+      avisarCambioDeAgenda(null);
+    } catch (fallo) {
+      setAviso(mensajeDeError(fallo, t("agenda.actionError"), t));
+    }
+  }
 
   if (datos.cargando) {
     return (
@@ -90,12 +117,23 @@ export default function Agenda() {
               }}
             />
             {aviso ? (
-              <Text
-                accessibilityLiveRegion="polite"
-                style={{ color: theme.link, fontWeight: "600" }}
-              >
-                {aviso}
-              </Text>
+              <View style={styles.aviso}>
+                <Text
+                  accessibilityLiveRegion="polite"
+                  style={{ color: theme.link, fontWeight: "600", flexShrink: 1 }}
+                >
+                  {aviso}
+                </Text>
+                {recienArchivado ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => void deshacer()}
+                    style={[styles.deshacer, { borderColor: theme.borderControl }]}
+                  >
+                    <Text style={{ color: theme.link, fontWeight: "600" }}>{t("agenda.undo")}</Text>
+                  </Pressable>
+                ) : null}
+              </View>
             ) : null}
             <Pestanas
               activa={vista}
@@ -117,11 +155,37 @@ export default function Agenda() {
         }
         keyExtractor={(tema) => tema.id}
         pedir={pedirAgenda(idConjunto, vista)}
-        renderItem={({ item }) => <TarjetaTemaAgenda tema={item} />}
+        renderItem={({ item }) => (
+          <TarjetaTemaAgenda
+            alAbrir={() => {
+              elegirTema({
+                tema: item,
+                idConjunto,
+                nombreConjunto:
+                  datos.conjuntos.find((c) => c.id_conjunto_residencial === idConjunto)
+                    ?.nombre_conjunto ?? "",
+              });
+              router.push({ pathname: "/admin-conjunto/tema-agenda", params: { id: item.id } });
+            }}
+            tema={item}
+          />
+        )}
         vacio={vacio}
       />
     </Pantalla>
   );
 }
 
-const styles = StyleSheet.create({ encabezado: { padding: 16, paddingBottom: 0, gap: 8 } });
+const styles = StyleSheet.create({
+  encabezado: { padding: 16, paddingBottom: 0, gap: 8 },
+  aviso: { flexDirection: "row", alignItems: "center", gap: 12 },
+  deshacer: {
+    minHeight: 44,
+    minWidth: 44,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});
