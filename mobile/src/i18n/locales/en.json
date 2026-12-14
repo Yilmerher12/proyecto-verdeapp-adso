@@ -136,7 +136,8 @@
     "solicitudSoporte": "Support request",
     "novedad": "News item",
     "nuevaNovedad": "New news item",
-    "editarNovedad": "Edit news item"
+    "editarNovedad": "Edit news item",
+    "punto": "Collection point"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -1215,6 +1216,34 @@
     "vacioTitulo": "No collection points registered yet.",
     "vacioMensaje": "When you register a point, it will show up here.",
     "vacioFiltroTitulo": "No point matches your search.",
-    "vacioFiltroMensaje": "Try another name, another status or another locality."
+    "vacioFiltroMensaje": "Try another name, another status or another locality.",
+    "acciones": {
+      "darDeBaja": "Deactivate",
+      "reactivar": "Reactivate",
+      "eliminar": "Delete permanently"
+    },
+    "confirmar": {
+      "bajaTitulo": "Deactivate «{{nombre}}»?",
+      "bajaCuerpo": "It will stop appearing in the residents' and recyclers' directory. The record is not deleted and you can reactivate it.",
+      "bajaSi": "Yes, deactivate",
+      "reactivarTitulo": "Reactivate «{{nombre}}»?",
+      "reactivarCuerpo": "It will appear again in the residents' and recyclers' directory.",
+      "reactivarSi": "Yes, reactivate",
+      "eliminarTitulo": "Permanently delete «{{nombre}}»?",
+      "eliminarCuerpo": "This action cannot be undone: the record is fully erased and you won't see it even here. If you only want it hidden, deactivate it instead.",
+      "eliminarSi": "Yes, delete"
+    },
+    "avisos": {
+      "baja": "Point deactivated.",
+      "reactivado": "Point reactivated.",
+      "eliminado": "Point permanently deleted."
+    },
+    "errores": {
+      "baja": "Could not deactivate. Please try again.",
+      "reactivar": "Could not reactivate. Please try again.",
+      "eliminar": "Could not delete. Please try again."
+    },
+    "noDisponibleTitulo": "This point is no longer available.",
+    "noDisponibleMensaje": "Go back to the list of points and open it again."
   }
 }

@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -8,7 +9,7 @@ import { Pantalla } from "@/components/Pantalla";
 import { TarjetaPuntoAdmin } from "@/components/TarjetaPuntoAdmin";
 import { useResumenPuntos } from "@/hooks/use-resumen-puntos";
 import { useTheme } from "@/hooks/use-theme";
-import { alCambiarPuntos, pedirPuntos } from "@/puntos/admin";
+import { alCambiarPuntos, elegirPunto, pedirPuntos } from "@/puntos/admin";
 import type { FiltroEstadoPunto, PuntoAdmin } from "@/puntos/reglas";
 
 // ¿Qué? Pantalla «Puntos» del Administrador del Sistema: los puntos de acopio (ECA) que ven los demás roles. Resumen arriba, buscador,
@@ -20,6 +21,7 @@ import type { FiltroEstadoPunto, PuntoAdmin } from "@/puntos/reglas";
 export default function Puntos() {
   const theme = useTheme();
   const { t } = useTranslation();
+  const router = useRouter();
   const resumen = useResumenPuntos();
   const [estado, setEstado] = useState<FiltroEstadoPunto>("todos");
   const [idLocalidad, setIdLocalidad] = useState<number | null>(null);
@@ -79,7 +81,18 @@ export default function Puntos() {
         }
         keyExtractor={(p) => p.id_punto_acopio}
         pedir={pedirPuntos(estado, idLocalidad, busqueda)}
-        renderItem={({ item }) => <TarjetaPuntoAdmin punto={item} />}
+        renderItem={({ item }) => (
+          <TarjetaPuntoAdmin
+            alAbrir={() => {
+              elegirPunto(item);
+              router.push({
+                pathname: "/admin-sistema/punto",
+                params: { id: item.id_punto_acopio },
+              });
+            }}
+            punto={item}
+          />
+        )}
         vacio={
           conFiltros
             ? {
