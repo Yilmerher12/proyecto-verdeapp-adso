@@ -1,4 +1,5 @@
 import { useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -7,6 +8,7 @@ import { cambiarEstadoTema, pedirAgenda } from "@/agenda/api";
 import { alCambiarAgenda, avisarCambioDeAgenda, elegirTema } from "@/agenda/estado";
 import type { ItemAgenda } from "@/agenda/reglas";
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { HojaDescargarAgenda } from "@/components/HojaDescargarAgenda";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { Pantalla } from "@/components/Pantalla";
@@ -35,6 +37,7 @@ export default function Agenda() {
   const [vista, setVista] = useState<Vista>("pendientes");
   const [version, setVersion] = useState(0);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [descargando, setDescargando] = useState(false);
   const [recienArchivado, setRecienArchivado] = useState<ItemAgenda | null>(null);
   const idConjunto = datos.conjuntos.find((c) => c.id_conjunto_residencial === elegido)
     ? elegido
@@ -116,20 +119,40 @@ export default function Agenda() {
                 setElegido(id);
               }}
             />
-            <Pressable
-              accessibilityRole="button"
-              onPress={() =>
-                router.push({
-                  pathname: "/admin-conjunto/nuevo-tema-agenda",
-                  params: { conjunto: idConjunto },
-                })
-              }
-              style={[styles.agregar, { backgroundColor: theme.accent }]}
-            >
-              <Text style={{ color: theme.onAccent, fontSize: 16, fontWeight: "600" }}>
-                + {t("agenda.add")}
-              </Text>
-            </Pressable>
+            <View style={styles.acciones}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() =>
+                  router.push({
+                    pathname: "/admin-conjunto/nuevo-tema-agenda",
+                    params: { conjunto: idConjunto },
+                  })
+                }
+                style={[styles.agregar, { backgroundColor: theme.accent }]}
+              >
+                <Text style={{ color: theme.onAccent, fontSize: 16, fontWeight: "600" }}>
+                  + {t("agenda.add")}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityLabel={t("agenda.download.button")}
+                accessibilityRole="button"
+                onPress={() => setDescargando(true)}
+                style={[
+                  styles.descargar,
+                  { backgroundColor: theme.inset, borderColor: theme.borderControl },
+                ]}
+              >
+                <SymbolView
+                  name={{ ios: "square.and.arrow.down", android: "download" }}
+                  size={18}
+                  tintColor={theme.text}
+                />
+                <Text style={{ color: theme.text, fontSize: 16, fontWeight: "600" }}>
+                  {t("agenda.download.short")}
+                </Text>
+              </Pressable>
+            </View>
             {aviso ? (
               <View style={styles.aviso}>
                 <Text
@@ -186,13 +209,40 @@ export default function Agenda() {
         )}
         vacio={vacio}
       />
+      <HojaDescargarAgenda
+        abierta={descargando}
+        alCerrar={() => setDescargando(false)}
+        estadoInicial={vista === "archivadas" ? "ARCHIVADA" : "PENDIENTE"}
+        idConjunto={idConjunto}
+        nombreConjunto={
+          datos.conjuntos.find((c) => c.id_conjunto_residencial === idConjunto)?.nombre_conjunto ??
+          ""
+        }
+      />
     </Pantalla>
   );
 }
 
 const styles = StyleSheet.create({
   encabezado: { padding: 16, paddingBottom: 0, gap: 8 },
-  agregar: { minHeight: 48, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  acciones: { flexDirection: "row", gap: 8 },
+  agregar: {
+    flex: 2,
+    minHeight: 48,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  descargar: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: 8,
+    borderWidth: 1,
+    flexDirection: "row",
+    gap: 6,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   aviso: { flexDirection: "row", alignItems: "center", gap: 12 },
   deshacer: {
     minHeight: 44,

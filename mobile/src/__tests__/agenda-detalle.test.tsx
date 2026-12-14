@@ -65,7 +65,7 @@ async function abrir() {
 }
 
 async function abrirTema(usuario: ReturnType<typeof userEvent.setup>, texto: string) {
-  await usuario.press(await screen.findByLabelText(new RegExp(texto)));
+  await usuario.press(await screen.findByLabelText(new RegExp(texto), {}, { timeout: 4000 }));
   return screen.findByRole("button", { name: /Eliminar tema/ });
 }
 

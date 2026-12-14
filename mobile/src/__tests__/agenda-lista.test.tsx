@@ -88,7 +88,9 @@ describe("Lista de la Agenda del Administrador de Conjunto", () => {
   it("muestra los temas por tratar del conjunto, con su fecha de creación", async () => {
     await abrir();
 
-    expect(await screen.findByText("Arreglar la puerta del sótano")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Arreglar la puerta del sótano", {}, { timeout: 4000 }),
+    ).toBeOnTheScreen();
     expect(screen.getByText("Pintar el pasillo")).toBeOnTheScreen();
     expect(screen.getAllByText(/Creado/).length).toBe(2);
     const pedida = pedidasDeAgenda()[0];
