@@ -115,6 +115,15 @@ Dos pestañas: **Soporte | Desvinculaciones**. El contador de la barra suma las 
 
 Los administradores de conjunto piden dejar de administrar un conjunto. Cada tarjeta muestra quién lo pide y de qué conjunto, con dos botones **lado a lado**: **Aprobar** y **Rechazar**. Ambos piden confirmación; **rechazar exige un motivo**. Dato: `GET /api/v1/admin-conjunto/solicitudes-desvinculacion` y `POST .../{id}/resolver`.
 
+**En la versión construida (issue #801), con estas diferencias respecto al texto de arriba:**
+
+- **Número en la barra:** el botón «Solicitudes» muestra la suma de pendientes (soporte más desvinculaciones). Baja al resolver una solicitud, sin esperar a que la app vuelva a primer plano.
+- **Soporte:** dos filas de pastillas, estado (Pendientes, Nuevas, En revisión, Resueltas) y prioridad (Todas, Alta, Media, Baja). La prioridad se ve con palabra, no solo con color. El detalle toma lo que trajo la lista, porque el backend no tiene un endpoint para pedir una sola consulta.
+- **Acciones del detalle:** además de las tres del prototipo, trae **«Cambiar respuesta»** (cuando ya hay una, reemplaza a «Responder»), **«Marcar como resuelta»** y **«Reabrir»**, que son las que la web ya tiene. Todas con confirmación. «Marcar en revisión» solo aparece en una consulta nueva.
+- **Responder:** la ventana avisa «Al enviar, la novedad queda Resuelta y se avisa al autor.» antes de enviar, y no deja enviar una respuesta vacía.
+- **Desvinculaciones:** lista simple (el backend las manda todas juntas) con deslizar para actualizar. «Aprobar» y «Rechazar» lado a lado; rechazar exige el motivo antes de poder enviar.
+- No agrega dependencias.
+
 ---
 
 ## 6. Novedades (avisos del sistema)

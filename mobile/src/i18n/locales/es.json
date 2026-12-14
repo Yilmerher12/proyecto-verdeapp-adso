@@ -132,7 +132,8 @@
     "nuevoTemaAgenda": "Agregar tema",
     "usuario": "Usuario",
     "invitarAdministrador": "Invitar administrador",
-    "asignarConjunto": "Asignar conjunto"
+    "asignarConjunto": "Asignar conjunto",
+    "solicitudSoporte": "Solicitud de soporte"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -1011,5 +1012,111 @@
     "error": "No se pudo buscar. Escribe de nuevo para reintentar.",
     "listo_one": "Listo, 1 conjunto",
     "listo_other": "Listo, {{count}} conjuntos"
+  },
+  "solicitudes": {
+    "pestanas": {
+      "soporte": "Soporte técnico",
+      "desvinculaciones": "Desvinculaciones"
+    },
+    "etiquetaPestanas": "Tipo de solicitud",
+    "filtros": {
+      "estado": "Estado",
+      "prioridad": "Prioridad",
+      "estados": {
+        "PENDIENTES": "Pendientes",
+        "NUEVA": "Nuevas",
+        "EN_REVISION": "En revisión",
+        "RESUELTA": "Resueltas"
+      },
+      "prioridades": {
+        "TODAS": "Todas",
+        "ALTA": "Alta",
+        "MEDIA": "Media",
+        "BAJA": "Baja"
+      }
+    },
+    "estado": {
+      "NUEVA": "Nueva",
+      "EN_REVISION": "En revisión",
+      "RESUELTA": "Resuelta"
+    },
+    "prioridad": {
+      "ALTA": "Prioridad alta",
+      "MEDIA": "Prioridad media",
+      "BAJA": "Prioridad baja"
+    },
+    "vacio": "Todavía no hay consultas de soporte pendientes.",
+    "vacioMensaje": "Cuando alguien le escriba al equipo de VerdeApp, la consulta aparecerá aquí.",
+    "vacioFiltro": "Ninguna consulta coincide con estos filtros por ahora.",
+    "vacioFiltroMensaje": "Prueba con otro estado u otra prioridad.",
+    "deAutor": "De {{nombre}}",
+    "sinConjunto": "Sin conjunto",
+    "tarjeta": "{{autor}}. {{conjunto}}. {{estado}}. {{prioridad}}. {{fecha}}. {{texto}}",
+    "detalle": {
+      "noDisponibleTitulo": "Esta consulta ya no está disponible.",
+      "noDisponibleMensaje": "Vuelve a la lista de solicitudes y ábrela de nuevo.",
+      "verFoto": "Ver foto",
+      "respuestaTitulo": "Respuesta enviada ({{fecha}})",
+      "responder": "Responder",
+      "cambiarRespuesta": "Cambiar respuesta",
+      "marcarEnRevision": "Marcar en revisión",
+      "marcarResuelta": "Marcar como resuelta",
+      "reabrir": "Reabrir",
+      "cambiarPrioridad": "Cambiar la prioridad",
+      "errorDefault": "No se pudo actualizar la consulta.",
+      "avisos": {
+        "respuesta": "Respuesta enviada. La consulta quedó Resuelta.",
+        "revision": "La consulta pasó a «En revisión».",
+        "resolver": "La consulta quedó Resuelta.",
+        "reabrir": "La consulta se reabrió y está «En revisión».",
+        "prioridad": "Prioridad actualizada."
+      },
+      "confirmar": {
+        "responderTitulo": "Responder la consulta",
+        "cambiarRespuestaTitulo": "Cambiar la respuesta",
+        "responderAviso": "Al enviar, la novedad queda Resuelta y se avisa al autor.",
+        "respuestaEtiqueta": "Respuesta para quien envió la consulta",
+        "respuestaEjemplo": "Escribe la respuesta",
+        "enviarRespuesta": "Enviar respuesta",
+        "revisionTitulo": "¿Marcar en revisión?",
+        "revisionCuerpo": "La consulta de {{autor}} pasa a «En revisión».",
+        "revisionSi": "Sí, marcar en revisión",
+        "resolverTitulo": "¿Marcar como resuelta?",
+        "resolverCuerpo": "La consulta de {{autor}} pasa a «Resuelta».",
+        "resolverSi": "Sí, marcar como resuelta",
+        "reabrirTitulo": "¿Reabrir la consulta?",
+        "reabrirCuerpo": "La consulta de {{autor}} vuelve a «En revisión».",
+        "reabrirSi": "Sí, reabrir",
+        "prioridadTitulo": "Cambiar la prioridad",
+        "prioridadCuerpo": "Elige la prioridad de la consulta de {{autor}}.",
+        "prioridadEtiqueta": "Prioridad",
+        "prioridadSi": "Guardar prioridad"
+      }
+    },
+    "desvinculaciones": {
+      "solicitadoPor": "Solicitado por {{nombre}}",
+      "motivo": "Motivo:",
+      "sinMotivo": "Sin motivo indicado",
+      "aprobar": "Aprobar",
+      "rechazar": "Rechazar",
+      "aprobarDe": "Aprobar la solicitud de {{nombre}}",
+      "rechazarDe": "Rechazar la solicitud de {{nombre}}",
+      "vacioTitulo": "No hay solicitudes pendientes.",
+      "vacioMensaje": "Cuando un administrador pida dejar de administrar un conjunto, la solicitud aparecerá aquí.",
+      "aprobada": "Solicitud aprobada.",
+      "rechazada": "Solicitud rechazada.",
+      "errorDefault": "No se pudo procesar la solicitud.",
+      "tarjeta": "{{conjunto}}. Solicitado por {{nombre}}. {{fecha}}. {{motivo}}",
+      "confirmar": {
+        "aprobarTitulo": "¿Aprobar la solicitud?",
+        "aprobarCuerpo": "{{nombre}} dejará de administrar {{conjunto}}.",
+        "aprobarSi": "Sí, aprobar",
+        "rechazarTitulo": "Rechazar solicitud",
+        "rechazarCuerpo": "{{nombre}} seguirá administrando {{conjunto}}.",
+        "motivoEtiqueta": "Motivo del rechazo *",
+        "motivoEjemplo": "Explica por qué se rechaza",
+        "rechazarSi": "Rechazar solicitud"
+      }
+    }
   }
 }

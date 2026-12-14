@@ -152,7 +152,8 @@ describe("Inicio del Administrador del Sistema", () => {
     expect(await screen.findByText("4 solicitudes pendientes por resolver.")).toBeOnTheScreen();
     await usuario.press(screen.getByRole("button", { name: "Ver solicitudes" }));
 
-    expect(await screen.findByText(/en construcción/i)).toBeOnTheScreen();
+    expect(await screen.findByRole("tab", { name: "Soporte técnico" })).toBeSelected();
+    expect(screen).toHavePathname("/admin-sistema/solicitudes");
   });
 
   it("con una sola solicitud lo dice en singular", async () => {

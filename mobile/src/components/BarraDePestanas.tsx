@@ -15,13 +15,16 @@ import type { Boton } from "@/navegacion/barras";
 //           tarjeta «Mi conjunto»): se pueden abrir, pero no se ven abajo.
 //           Se esconden con `tabBarButton: () => null` y no con `href: null`: en Expo Router 58 una pestaña con `href: null`
 //           queda «oculta» y no se puede navegar a ella (redirige). Llevan una flecha de volver en el encabezado (44 px)
-//           que regresa a donde estaba la persona, igual que el botón atrás de Android.
+//           que regresa a donde estaba la persona, igual que el botón atrás de Android. `insignias` pone un número sobre el ícono de un
+//           botón (por ruta), como las solicitudes pendientes del Administrador del Sistema; con 0 o sin dato no se dibuja nada.
 export function BarraDePestanas({
   botones,
   internas = [],
+  insignias = {},
 }: {
   botones: Boton[];
   internas?: { ruta: string; texto: string }[];
+  insignias?: Record<string, number | null | undefined>;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -49,6 +52,7 @@ export function BarraDePestanas({
           name={boton.ruta}
           options={{
             title: t(boton.texto),
+            tabBarBadge: insignias[boton.ruta] ? insignias[boton.ruta]! : undefined,
             tabBarIcon: ({ color, size }) => (
               <SymbolView name={boton.icono} tintColor={color} size={size} />
             ),

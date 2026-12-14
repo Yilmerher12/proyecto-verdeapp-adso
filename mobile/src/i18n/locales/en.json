@@ -132,7 +132,8 @@
     "nuevoTemaAgenda": "Add topic",
     "usuario": "User",
     "invitarAdministrador": "Invite administrator",
-    "asignarConjunto": "Assign building"
+    "asignarConjunto": "Assign building",
+    "solicitudSoporte": "Support request"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -1011,5 +1012,111 @@
     "error": "Could not search. Type again to retry.",
     "listo_one": "Done, 1 building",
     "listo_other": "Done, {{count}} buildings"
+  },
+  "solicitudes": {
+    "pestanas": {
+      "soporte": "Technical support",
+      "desvinculaciones": "Unlinking requests"
+    },
+    "etiquetaPestanas": "Request type",
+    "filtros": {
+      "estado": "Status",
+      "prioridad": "Priority",
+      "estados": {
+        "PENDIENTES": "Pending",
+        "NUEVA": "New",
+        "EN_REVISION": "Under review",
+        "RESUELTA": "Resolved"
+      },
+      "prioridades": {
+        "TODAS": "All",
+        "ALTA": "High",
+        "MEDIA": "Medium",
+        "BAJA": "Low"
+      }
+    },
+    "estado": {
+      "NUEVA": "New",
+      "EN_REVISION": "Under review",
+      "RESUELTA": "Resolved"
+    },
+    "prioridad": {
+      "ALTA": "High priority",
+      "MEDIA": "Medium priority",
+      "BAJA": "Low priority"
+    },
+    "vacio": "There are no pending support requests yet.",
+    "vacioMensaje": "When someone writes to the VerdeApp team, the request will show up here.",
+    "vacioFiltro": "No request matches these filters for now.",
+    "vacioFiltroMensaje": "Try another status or priority.",
+    "deAutor": "From {{nombre}}",
+    "sinConjunto": "No housing complex",
+    "tarjeta": "{{autor}}. {{conjunto}}. {{estado}}. {{prioridad}}. {{fecha}}. {{texto}}",
+    "detalle": {
+      "noDisponibleTitulo": "This request is no longer available.",
+      "noDisponibleMensaje": "Go back to the list of requests and open it again.",
+      "verFoto": "View photo",
+      "respuestaTitulo": "Reply sent ({{fecha}})",
+      "responder": "Reply",
+      "cambiarRespuesta": "Change reply",
+      "marcarEnRevision": "Mark as under review",
+      "marcarResuelta": "Mark as resolved",
+      "reabrir": "Reopen",
+      "cambiarPrioridad": "Change the priority",
+      "errorDefault": "The request could not be updated.",
+      "avisos": {
+        "respuesta": "Reply sent. The request is now Resolved.",
+        "revision": "The request is now «Under review».",
+        "resolver": "The request is now Resolved.",
+        "reabrir": "The request was reopened and is «Under review».",
+        "prioridad": "Priority updated."
+      },
+      "confirmar": {
+        "responderTitulo": "Reply to the request",
+        "cambiarRespuestaTitulo": "Change the reply",
+        "responderAviso": "When you send it, the request becomes Resolved and the author is notified.",
+        "respuestaEtiqueta": "Reply for the person who sent the request",
+        "respuestaEjemplo": "Write the reply",
+        "enviarRespuesta": "Send reply",
+        "revisionTitulo": "Mark as under review?",
+        "revisionCuerpo": "{{autor}}'s request becomes «Under review».",
+        "revisionSi": "Yes, mark as under review",
+        "resolverTitulo": "Mark as resolved?",
+        "resolverCuerpo": "{{autor}}'s request becomes «Resolved».",
+        "resolverSi": "Yes, mark as resolved",
+        "reabrirTitulo": "Reopen the request?",
+        "reabrirCuerpo": "{{autor}}'s request goes back to «Under review».",
+        "reabrirSi": "Yes, reopen",
+        "prioridadTitulo": "Change the priority",
+        "prioridadCuerpo": "Choose the priority of {{autor}}'s request.",
+        "prioridadEtiqueta": "Priority",
+        "prioridadSi": "Save priority"
+      }
+    },
+    "desvinculaciones": {
+      "solicitadoPor": "Requested by {{nombre}}",
+      "motivo": "Reason:",
+      "sinMotivo": "No reason given",
+      "aprobar": "Approve",
+      "rechazar": "Reject",
+      "aprobarDe": "Approve {{nombre}}'s request",
+      "rechazarDe": "Reject {{nombre}}'s request",
+      "vacioTitulo": "No pending requests.",
+      "vacioMensaje": "When an administrator asks to stop managing a housing complex, the request will show up here.",
+      "aprobada": "Request approved.",
+      "rechazada": "Request rejected.",
+      "errorDefault": "The request could not be processed.",
+      "tarjeta": "{{conjunto}}. Requested by {{nombre}}. {{fecha}}. {{motivo}}",
+      "confirmar": {
+        "aprobarTitulo": "Approve the request?",
+        "aprobarCuerpo": "{{nombre}} will stop managing {{conjunto}}.",
+        "aprobarSi": "Yes, approve",
+        "rechazarTitulo": "Reject request",
+        "rechazarCuerpo": "{{nombre}} will keep managing {{conjunto}}.",
+        "motivoEtiqueta": "Rejection reason *",
+        "motivoEjemplo": "Explain why it's being rejected",
+        "rechazarSi": "Reject request"
+      }
+    }
   }
 }
