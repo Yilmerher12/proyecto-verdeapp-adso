@@ -130,7 +130,8 @@
     "editarComunicado": "Edit notice",
     "temaAgenda": "Topic",
     "nuevoTemaAgenda": "Add topic",
-    "usuario": "User"
+    "usuario": "User",
+    "invitarAdministrador": "Invite administrator"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -954,6 +955,28 @@
         "motivo": "Reason (optional)",
         "motivoEjemplo": "For example: moved to another building, duplicate account..."
       }
+    },
+    "invitarBoton": "+ Invite administrator",
+    "invitar": {
+      "descripcion": "You only need their email. The invited person will set their own password and complete their details when accepting the invitation.",
+      "correo": "Email of the administrator to invite",
+      "correoRequerido": "Type the email of the person to invite.",
+      "localidad": "District",
+      "elegirLocalidad": "Select a district...",
+      "primeroLocalidad": "Select a district first to search for the building.",
+      "conjuntos": "Buildings to assign",
+      "buscarConjuntos": "Search buildings",
+      "quitar": "Remove {{nombre}}",
+      "seleccionados_one": "1 building selected",
+      "seleccionados_other": "{{count}} buildings selected",
+      "sinConjuntos": "Select at least one residential building to assign.",
+      "enviar": "Send invitation",
+      "confirmarTitulo": "Send this invitation?",
+      "confirmarCuerpo_one": "An invitation will be sent to {{correo}} to administer 1 building.",
+      "confirmarCuerpo_other": "An invitation will be sent to {{correo}} to administer {{count}} buildings.",
+      "confirmarSi": "Yes, send",
+      "exito": "Invitation sent to {{correo}}. Once accepted, they will be assigned to the selected buildings.",
+      "errorPorDefecto": "The invitation could not be sent. Check the details and try again."
     }
   },
   "buscadorConjuntos": {

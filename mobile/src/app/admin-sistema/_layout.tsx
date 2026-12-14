@@ -7,7 +7,10 @@ export default function Layout() {
   return (
     <BarraDePestanas
       botones={BARRAS["admin-sistema"]}
-      internas={[{ ruta: "usuario", texto: "navegacion.usuario" }]}
+      internas={[
+        { ruta: "usuario", texto: "navegacion.usuario" },
+        { ruta: "invitar-administrador", texto: "navegacion.invitarAdministrador" },
+      ]}
     />
   );
 }

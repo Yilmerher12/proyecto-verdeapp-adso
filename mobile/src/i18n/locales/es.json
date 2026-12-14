@@ -130,7 +130,8 @@
     "editarComunicado": "Editar comunicado",
     "temaAgenda": "Tema",
     "nuevoTemaAgenda": "Agregar tema",
-    "usuario": "Usuario"
+    "usuario": "Usuario",
+    "invitarAdministrador": "Invitar administrador"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -954,6 +955,28 @@
         "motivo": "Motivo (opcional)",
         "motivoEjemplo": "Por ejemplo: se mudó de conjunto, cuenta duplicada..."
       }
+    },
+    "invitarBoton": "+ Invitar administrador",
+    "invitar": {
+      "descripcion": "Solo necesitas su correo. La persona invitada definirá su propia contraseña y completará sus datos al aceptar la invitación.",
+      "correo": "Correo del administrador a invitar",
+      "correoRequerido": "Escribe el correo de la persona a invitar.",
+      "localidad": "Localidad",
+      "elegirLocalidad": "Selecciona una localidad...",
+      "primeroLocalidad": "Selecciona una localidad para poder buscar el conjunto.",
+      "conjuntos": "Conjuntos a asignar",
+      "buscarConjuntos": "Buscar conjuntos",
+      "quitar": "Quitar {{nombre}}",
+      "seleccionados_one": "1 conjunto seleccionado",
+      "seleccionados_other": "{{count}} conjuntos seleccionados",
+      "sinConjuntos": "Selecciona al menos un conjunto residencial para asignar.",
+      "enviar": "Enviar invitación",
+      "confirmarTitulo": "¿Enviar esta invitación?",
+      "confirmarCuerpo_one": "Se enviará una invitación a {{correo}} para administrar 1 conjunto.",
+      "confirmarCuerpo_other": "Se enviará una invitación a {{correo}} para administrar {{count}} conjuntos.",
+      "confirmarSi": "Sí, enviar",
+      "exito": "Invitación enviada a {{correo}}. Cuando la acepte, quedará asignado a los conjuntos seleccionados.",
+      "errorPorDefecto": "No se pudo enviar la invitación. Verifica los datos e intenta de nuevo."
     }
   },
   "buscadorConjuntos": {

@@ -43,10 +43,13 @@ export default function InicioAdminSistema() {
 
   // ¿Qué? Si una cuenta cambió de estado en su ficha, la lista se pide de nuevo desde el principio (`version` entra en la `clave`).
   const [version, setVersion] = useState(0);
+  const [aviso, setAviso] = useState<string | null>(null);
   useEffect(
     () =>
-      alCambiarUsuario(() => {
+      alCambiarUsuario((cambio) => {
         setVersion((v) => v + 1);
+        if (cambio.pestana) setPestana(cambio.pestana);
+        setAviso(cambio.mensaje);
         void recargar();
       }),
     [recargar],
@@ -95,9 +98,34 @@ export default function InicioAdminSistema() {
             ) : null}
             <Pestanas
               activa={pestana}
-              alElegir={setPestana}
+              alElegir={(id) => {
+                setPestana(id);
+                setAviso(null);
+              }}
               pestanas={PESTANAS_USUARIOS.map((id) => ({ id, texto: texto(id) }))}
             />
+            {aviso ? (
+              <Text
+                accessibilityLiveRegion="polite"
+                accessibilityRole="alert"
+                style={[styles.mensaje, { backgroundColor: theme.inset, color: theme.text }]}
+              >
+                {aviso}
+              </Text>
+            ) : null}
+            {pestana === "administradores" ? (
+              <View style={styles.acciones}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push("/admin-sistema/invitar-administrador")}
+                  style={[styles.accion, { backgroundColor: theme.accent }]}
+                >
+                  <Text style={{ color: theme.onAccent, fontWeight: "600" }}>
+                    {t("adminSistema.invitarBoton")}
+                  </Text>
+                </Pressable>
+              </View>
+            ) : null}
             <FiltrosUsuarios
               alCambiar={cambiarFiltro}
               filtro={filtro}
@@ -143,6 +171,14 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   textoAviso: { flex: 1, fontWeight: "600", minWidth: 160 },
+  mensaje: { marginHorizontal: 16, borderRadius: 8, padding: 12, fontWeight: "600" },
+  acciones: { paddingHorizontal: 16, gap: 8 },
+  accion: {
+    minHeight: 48,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   ver: {
     minHeight: 44,
     borderRadius: 8,

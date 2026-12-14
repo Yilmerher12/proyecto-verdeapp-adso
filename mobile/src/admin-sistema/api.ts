@@ -86,3 +86,12 @@ export async function contarSolicitudesPendientes(): Promise<number> {
   ]);
   return soporte.data.total + desvinculaciones.data.length;
 }
+
+// ¿Qué? Invita a una persona a administrar uno o varios conjuntos: le llega un correo para aceptar y, cuando acepta, queda asignada.
+// ¿Para qué? Es `invitarAdministradorConjunto` de la web (`POST /admin-conjunto/invitar`).
+export async function invitarAdministrador(correo: string, idsConjuntos: string[]): Promise<void> {
+  await api.post("/api/v1/admin-conjunto/invitar", {
+    correo_electronico: correo.trim(),
+    ids_conjuntos: idsConjuntos,
+  });
+}
