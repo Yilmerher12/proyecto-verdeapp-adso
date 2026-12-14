@@ -124,6 +124,22 @@ export default function InicioAdminSistema() {
                     {t("adminSistema.invitarBoton")}
                   </Text>
                 </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push("/admin-sistema/asignar-conjunto")}
+                  style={[
+                    styles.accion,
+                    {
+                      backgroundColor: theme.inset,
+                      borderColor: theme.borderControl,
+                      borderWidth: 1,
+                    },
+                  ]}
+                >
+                  <Text style={{ color: theme.text, fontWeight: "600" }}>
+                    {t("adminSistema.asignarBoton")}
+                  </Text>
+                </Pressable>
               </View>
             ) : null}
             <FiltrosUsuarios

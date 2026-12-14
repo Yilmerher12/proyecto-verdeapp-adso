@@ -95,3 +95,27 @@ export async function invitarAdministrador(correo: string, idsConjuntos: string[
     ids_conjuntos: idsConjuntos,
   });
 }
+
+// ¿Qué? Un administrador de conjunto ya existente, con los conjuntos que administra hoy.
+export type AdministradorResumen = components["schemas"]["AdministradorConjuntoResumenResponse"];
+
+// ¿Qué? Busca administradores de conjunto por nombre, apellidos o correo.
+// ¿Para qué? Es `buscarAdministradoresConjunto` de la web (`GET /admin-conjunto/listar`): el primer paso de «Asignar conjunto».
+export async function buscarAdministradores(texto: string): Promise<AdministradorResumen[]> {
+  const { data } = await api.get<AdministradorResumen[]>("/api/v1/admin-conjunto/listar", {
+    params: { query: texto },
+  });
+  return data;
+}
+
+// ¿Qué? Vincula un conjunto que no tiene administrador a un administrador que ya existe.
+// ¿Para qué? Es `asignarConjuntoAdicional` de la web (`POST /admin-conjunto/asignar-conjunto-adicional`): de a UN conjunto por vez.
+export async function asignarConjuntoAdicional(
+  idAdministrador: string,
+  idConjunto: string,
+): Promise<void> {
+  await api.post("/api/v1/admin-conjunto/asignar-conjunto-adicional", {
+    id_administrador: idAdministrador,
+    id_conjunto_residencial: idConjunto,
+  });
+}

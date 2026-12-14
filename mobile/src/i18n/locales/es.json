@@ -131,7 +131,8 @@
     "temaAgenda": "Tema",
     "nuevoTemaAgenda": "Agregar tema",
     "usuario": "Usuario",
-    "invitarAdministrador": "Invitar administrador"
+    "invitarAdministrador": "Invitar administrador",
+    "asignarConjunto": "Asignar conjunto"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -977,6 +978,30 @@
       "confirmarSi": "Sí, enviar",
       "exito": "Invitación enviada a {{correo}}. Cuando la acepte, quedará asignado a los conjuntos seleccionados.",
       "errorPorDefecto": "No se pudo enviar la invitación. Verifica los datos e intenta de nuevo."
+    },
+    "asignarBoton": "+ Asignar conjunto",
+    "asignar": {
+      "descripcion": "Vincula un conjunto sin administrador a alguien que ya es Administrador de Conjunto.",
+      "paso1": "1. Busca al administrador",
+      "paso2": "2. Elige la localidad y el conjunto",
+      "buscar": "Buscar administrador",
+      "placeholder": "Nombre, apellidos o correo",
+      "pista": "Escribe para buscar. Los resultados salen mientras escribes.",
+      "sinResultados": "No se encontraron administradores.",
+      "administra": "Administra:",
+      "ningunConjunto": "Ningún conjunto todavía",
+      "localidad": "Localidad",
+      "elegirLocalidad": "Selecciona una localidad...",
+      "primeroLocalidad": "Selecciona una localidad para poder buscar el conjunto.",
+      "buscarConjunto": "Buscar conjunto sin administrador",
+      "tituloBuscador": "Conjuntos sin administrador",
+      "asignar": "Asignar conjunto",
+      "confirmarTitulo": "¿Asignar este conjunto?",
+      "confirmarCuerpo": "{{conjunto}} quedará a cargo de {{nombre}}.",
+      "confirmarSi": "Sí, asignar",
+      "exito": "Conjunto asignado correctamente.",
+      "errorPorDefecto": "No se pudo asignar el conjunto.",
+      "errorBusqueda": "No se pudo buscar a los administradores."
     }
   },
   "buscadorConjuntos": {

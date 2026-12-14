@@ -22,6 +22,7 @@ export type ConjuntoBuscado = components["schemas"]["ConjuntoVerificadoResponse"
 // ¿Qué? Cuánto se espera después de la última letra antes de buscar, y cuántos conjuntos trae cada búsqueda (el mismo tope de la web).
 const ESPERA_BUSQUEDA_MS = 350;
 const TOPE_RESULTADOS = 20;
+const RUTA_TODOS = "/api/v1/geography/conjuntos/todos";
 
 // ¿Qué? Hoja que sube desde abajo para buscar conjuntos por nombre en el servidor, de a 20, y elegir uno o varios.
 // ¿Para qué? Bogotá tiene miles de conjuntos: `SelectorConjunto` filtra en el teléfono una lista corta que ya recibió y aquí no sirve. Es
@@ -37,6 +38,7 @@ export function BuscadorDeConjuntos({
   multiple = false,
   elegidos = [],
   titulo,
+  ruta = RUTA_TODOS,
 }: {
   visible: boolean;
   alCerrar: () => void;
@@ -45,6 +47,8 @@ export function BuscadorDeConjuntos({
   multiple?: boolean;
   elegidos?: ConjuntoBuscado[];
   titulo?: string;
+  // ¿Qué? Qué conjuntos se buscan: por defecto todos los verificados; «Asignar conjunto» busca solo los que no tienen administrador.
+  ruta?: string;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -67,7 +71,7 @@ export function BuscadorDeConjuntos({
     if (!visible) return;
     let vigente = true;
     api
-      .get<ConjuntoBuscado[]>("/api/v1/geography/conjuntos/todos", {
+      .get<ConjuntoBuscado[]>(ruta, {
         params: {
           limit: TOPE_RESULTADOS,
           ...(busqueda ? { search: busqueda } : {}),
@@ -88,7 +92,7 @@ export function BuscadorDeConjuntos({
     return () => {
       vigente = false;
     };
-  }, [visible, busqueda, localidadId]);
+  }, [visible, busqueda, localidadId, ruta]);
 
   function cerrar() {
     setEscrita("");
