@@ -450,7 +450,22 @@
       "creadoEl": "Created on {{fecha}}",
       "expiraEl": "Expires on {{fecha}}",
       "eventoEl": "Event on {{fecha}}",
-      "vencioEl": "Expired on {{fecha}}"
+      "vencioEl": "Expired on {{fecha}}",
+      "deleteError": "Could not delete. Please try again.",
+      "deleteConfirm": {
+        "title": "Delete this announcement?",
+        "warning": "This action cannot be undone.",
+        "confirm": "Yes, delete",
+        "dejaranDeVerlo": {
+          "RESIDENTES": "Residents will no longer see it.",
+          "RECICLADORES": "Recyclers will no longer see it.",
+          "AMBOS": "Residents and recyclers will no longer see it."
+        }
+      },
+      "eliminar": "Delete notice",
+      "eliminado": "Notice deleted.",
+      "noDisponibleTitulo": "This notice is no longer available",
+      "noDisponibleMensaje": "Go back to the list of notices and pick it again."
     }
   },
   "avisos": {

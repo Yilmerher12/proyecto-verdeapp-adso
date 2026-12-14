@@ -86,7 +86,9 @@ describe("Desempeño del Residente", () => {
   });
 
   it("la flecha del encabezado regresa al Inicio", async () => {
-    await abrir("/residente/desempeno");
+    // ¿Qué? Como en la app: se llega desde el Inicio (la tarjeta «Mi conjunto») y «atrás» vuelve ahí.
+    await abrir("/residente");
+    await userEvent.press(await screen.findByRole("button", { name: /Mi conjunto/ }));
     await screen.findByText("Auditorías del período");
 
     await userEvent.press(screen.getByRole("button", { name: "Volver" }));

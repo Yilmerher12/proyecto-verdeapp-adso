@@ -450,7 +450,22 @@
       "creadoEl": "Creado el {{fecha}}",
       "expiraEl": "Expira el {{fecha}}",
       "eventoEl": "Evento el {{fecha}}",
-      "vencioEl": "Venció el {{fecha}}"
+      "vencioEl": "Venció el {{fecha}}",
+      "deleteError": "No se pudo eliminar. Intenta de nuevo.",
+      "deleteConfirm": {
+        "title": "¿Eliminar este comunicado?",
+        "warning": "Esta acción no se puede deshacer.",
+        "confirm": "Sí, eliminar",
+        "dejaranDeVerlo": {
+          "RESIDENTES": "Los residentes dejarán de verlo.",
+          "RECICLADORES": "Los recicladores dejarán de verlo.",
+          "AMBOS": "Los residentes y recicladores dejarán de verlo."
+        }
+      },
+      "eliminar": "Eliminar comunicado",
+      "eliminado": "Comunicado eliminado.",
+      "noDisponibleTitulo": "Este comunicado ya no está disponible",
+      "noDisponibleMensaje": "Vuelve a la lista de comunicados y elígelo de nuevo."
     }
   },
   "avisos": {

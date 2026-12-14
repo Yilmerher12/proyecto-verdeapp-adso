@@ -44,3 +44,19 @@ export function alCambiarComunicados(oyente: Oyente): () => void {
     oyentes.delete(oyente);
   };
 }
+
+// ¿Qué? El comunicado que se tocó en la lista, para que el detalle (y la edición) lo muestren sin pedirlo otra vez.
+// ¿Para qué? El backend no tiene un endpoint para pedir un solo comunicado del administrador; la lista ya trae todos sus datos. Es lo
+//           mismo que hace el Directorio con la ficha del punto de acopio, pero sin mandar un texto de hasta 2000 caracteres por la
+//           dirección de la pantalla.
+// ¿Impacto? Vive solo mientras la app está abierta: si la pantalla se abre sin pasar por la lista (por ejemplo tras reiniciar la app),
+//           no hay comunicado y se dice que ya no está disponible.
+const elegidos = new Map<string, ComunicadoAdmin>();
+
+export function elegirComunicado(comunicado: ComunicadoAdmin): void {
+  elegidos.set(comunicado.id_comunicado, comunicado);
+}
+
+export function comunicadoElegido(id: string): ComunicadoAdmin | undefined {
+  return elegidos.get(id);
+}

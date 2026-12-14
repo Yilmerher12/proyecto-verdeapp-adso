@@ -1,9 +1,11 @@
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import {
   alCambiarComunicados,
+  elegirComunicado,
   pedirMisComunicados,
   type ComunicadoAdmin,
 } from "@/comunicados/admin";
@@ -22,6 +24,7 @@ import { useTheme } from "@/hooks/use-theme";
 export default function Comunicados() {
   const theme = useTheme();
   const { t } = useTranslation();
+  const router = useRouter();
   const [vigencia, setVigencia] = useState<VigenciaComunicado>("VIGENTES");
   const [version, setVersion] = useState(0);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -75,7 +78,18 @@ export default function Comunicados() {
         }
         keyExtractor={(c) => c.id_comunicado}
         pedir={pedirMisComunicados(vigencia)}
-        renderItem={({ item }) => <TarjetaComunicadoAdmin comunicado={item} />}
+        renderItem={({ item }) => (
+          <TarjetaComunicadoAdmin
+            alAbrir={() => {
+              elegirComunicado(item);
+              router.push({
+                pathname: "/admin-conjunto/comunicado",
+                params: { id: item.id_comunicado },
+              });
+            }}
+            comunicado={item}
+          />
+        )}
         vacio={vacio}
       />
     </Pantalla>
