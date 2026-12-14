@@ -412,7 +412,12 @@
       "sinAuditorias": "Sin auditorías",
       "vaciaHistorial": "Todavía no hay auditorías en tu conjunto."
     },
-    "sinGrafica": "Aún no hay gráfica"
+    "sinGrafica": "Aún no hay gráfica",
+    "periodoLabel": "Período",
+    "periodoOpcion": "Últimas {{semanas}} semanas",
+    "noConjuntos": "Todavía no tienes conjuntos asignados.",
+    "conjuntoTabs": "Conjunto",
+    "sinConjuntosTitulo": "Sin conjuntos"
   },
   "comunicados": {
     "tipos": {

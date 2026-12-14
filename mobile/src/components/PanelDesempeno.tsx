@@ -25,8 +25,9 @@ import { useTheme } from "@/hooks/use-theme";
 // ¿Qué? El panel de Desempeño de un conjunto: los cuatro números, la gráfica de barras por semana (o su tabla) y, debajo,
 //       las pestañas «Semana elegida» y «Por tema».
 // ¿Para qué? Es `PanelDesempeno` de la web. Está hecho para reutilizarse: recibe el conjunto (`idConjunto`, sin él el backend
-//           usa el del Residente) y el período en semanas (`semanas`). El Administrador de Conjunto lo usará después con sus
-//           selectores de conjunto y de período; los selectores y el PDF NO están aquí.
+//           usa el del Residente) y el período en semanas (`semanas`). El Administrador de Conjunto lo usa con sus selectores de
+//           conjunto y de período, que le llegan por `cabecera` (se dibuja arriba de todo, dentro del mismo scroll). Los selectores
+//           y el PDF no son parte del panel.
 // ¿Impacto? Con menos de 4 auditorías en el período no se dibuja la gráfica (no dice nada): se avisa y se muestra la lista
 //           de auditorías del período. La semana que se abre sola es la más reciente con auditorías. Toda la pantalla se
 //           desplaza junta; el color nunca es la única señal.
@@ -40,9 +41,11 @@ export function PanelDesempeno({
   idConjunto,
   semanas,
   cargarHistorial,
+  cabecera,
 }: {
   idConjunto?: string;
   semanas: number;
+  cabecera?: ReactNode;
   cargarHistorial?: (limit: number, offset: number) => Promise<Bloque<AuditoriaConjunto>>;
 }) {
   const theme = useTheme();
@@ -66,8 +69,16 @@ export function PanelDesempeno({
       : [...new Set([seleccionada, lunesPorDefecto].filter((l): l is string => !!l))];
   const { deSemana } = useAuditoriasPorSemana(necesarias, idConjunto);
 
-  if (cargando) return <EsqueletoLista filas={6} />;
-  if (!datos) return <EstadoDeError error={error} alReintentar={recargar} />;
+  // ¿Qué? Pone la `cabecera` (los selectores del Administrador de Conjunto) arriba de lo que se vea, también al cargar o fallar.
+  // ¿Para qué? Si falla un conjunto o un período, la persona debe poder elegir otro sin salir de la pantalla.
+  const conCabecera = (contenido: ReactNode) => (
+    <ScrollView contentContainerStyle={styles.contenido}>
+      {cabecera}
+      {contenido}
+    </ScrollView>
+  );
+  if (cargando) return conCabecera(<EsqueletoLista filas={6} />);
+  if (!datos) return conCabecera(<EstadoDeError error={error} alReintentar={recargar} />);
 
   const fechaUltima = datos.total > 0 ? (deSemana(lunesPorDefecto)?.[0]?.created_at ?? null) : null;
   const elegir = (lunes: string) => setEleccion({ clave, lunes });
@@ -82,6 +93,7 @@ export function PanelDesempeno({
         : cargadas.flatMap((l) => l ?? []).sort((a, b) => b.created_at.localeCompare(a.created_at));
     const avisoPocosDatos = (
       <>
+        {cabecera}
         <ResumenDesempeno desempeno={datos} fechaUltima={fechaUltima} />
         <EstadoVacio
           titulo={t("desempeno.sinGrafica")}
@@ -115,6 +127,7 @@ export function PanelDesempeno({
 
   const superior = (
     <>
+      {cabecera}
       <ResumenDesempeno desempeno={datos} fechaUltima={fechaUltima} />
 
       <View style={styles.seccion}>

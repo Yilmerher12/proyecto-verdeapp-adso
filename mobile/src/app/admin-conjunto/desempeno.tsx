@@ -1,1 +1,85 @@
-export { default } from "@/components/PantallaEnConstruccion";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { useTranslation } from "react-i18next";
+
+import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import { OpcionesDeUna } from "@/components/OpcionesDeUna";
+import { Pantalla } from "@/components/Pantalla";
+import { PanelDesempeno } from "@/components/PanelDesempeno";
+import { SelectorConjunto } from "@/components/SelectorConjunto";
+import { PERIODOS_SEMANAS, SEMANAS_POR_DEFECTO } from "@/desempeno/periodos";
+import { useConjuntosAdministrados } from "@/hooks/use-conjuntos-administrados";
+
+// ¿Qué? Pantalla «Desempeño» del Administrador de Conjunto: el mismo panel del Residente, con un selector de conjunto y las pastillas
+//       de período (4, 8 o 12 semanas).
+// ¿Para qué? Es `AdminConjuntoDesempenoPage.tsx` de la web (sección 6 del prototipo). Compara cómo va cada uno de sus conjuntos.
+// ¿Impacto? Con un solo conjunto no hay selector. Cambiar de conjunto o de período recarga el panel. No lleva la pestaña «Todas las
+//           auditorías»: `GET /auditorias-conjunto/historial` no sabe de qué conjunto, y mezclaría los de todos sus conjuntos (la web
+//           tampoco la tiene para este rol).
+export default function Desempeno() {
+  const { t } = useTranslation();
+  const datos = useConjuntosAdministrados();
+  const [elegido, setElegido] = useState("");
+  const [semanas, setSemanas] = useState<(typeof PERIODOS_SEMANAS)[number]>(SEMANAS_POR_DEFECTO);
+  const idConjunto = datos.conjuntos.find((c) => c.id_conjunto_residencial === elegido)
+    ? elegido
+    : (datos.conjuntos[0]?.id_conjunto_residencial ?? "");
+
+  if (datos.cargando) {
+    return (
+      <Pantalla>
+        <EsqueletoLista filas={4} />
+      </Pantalla>
+    );
+  }
+  if (datos.error && datos.conjuntos.length === 0) {
+    return (
+      <Pantalla>
+        <EstadoDeError error={datos.error} alReintentar={() => void datos.recargar()} />
+      </Pantalla>
+    );
+  }
+  if (datos.conjuntos.length === 0) {
+    return (
+      <Pantalla>
+        <EstadoVacio
+          titulo={t("desempeno.sinConjuntosTitulo")}
+          mensaje={t("desempeno.noConjuntos")}
+        />
+      </Pantalla>
+    );
+  }
+
+  return (
+    <Pantalla>
+      <PanelDesempeno
+        cabecera={
+          <View style={styles.cabecera}>
+            <SelectorConjunto
+              activo={idConjunto}
+              conjuntos={datos.conjuntos.map((c) => ({
+                id: c.id_conjunto_residencial,
+                nombre: c.nombre_conjunto,
+              }))}
+              etiqueta={t("desempeno.conjuntoTabs")}
+              onCambiar={setElegido}
+            />
+            <OpcionesDeUna
+              alElegir={(id) => setSemanas(Number(id) as (typeof PERIODOS_SEMANAS)[number])}
+              etiqueta={t("desempeno.periodoLabel")}
+              opciones={PERIODOS_SEMANAS.map((n) => ({
+                id: String(n),
+                texto: t("desempeno.periodoOpcion", { semanas: n }),
+              }))}
+              valor={String(semanas)}
+            />
+          </View>
+        }
+        idConjunto={idConjunto}
+        semanas={semanas}
+      />
+    </Pantalla>
+  );
+}
+
+const styles = StyleSheet.create({ cabecera: { gap: 16 } });

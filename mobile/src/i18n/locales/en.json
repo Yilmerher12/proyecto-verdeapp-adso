@@ -412,7 +412,12 @@
       "sinAuditorias": "No audits",
       "vaciaHistorial": "There are no audits in your complex yet."
     },
-    "sinGrafica": "No chart yet"
+    "sinGrafica": "No chart yet",
+    "periodoLabel": "Period",
+    "periodoOpcion": "Last {{semanas}} weeks",
+    "noConjuntos": "You don't have any complexes assigned yet.",
+    "conjuntoTabs": "Complex",
+    "sinConjuntosTitulo": "No complexes"
   },
   "comunicados": {
     "tipos": {
