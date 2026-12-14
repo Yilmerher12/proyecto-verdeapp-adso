@@ -812,5 +812,18 @@
   },
   "descargas": {
     "sinMenu": "Este teléfono no tiene un menú para compartir archivos."
+  },
+  "agenda": {
+    "pendingTitle": "Por tratar",
+    "archivedTitle": "Archivadas",
+    "emptyPending": "Todavía no hay temas por tratar en este conjunto.",
+    "emptyArchived": "Todavía no has archivado ningún tema en este conjunto.",
+    "archivedHint": "Aquí quedan los temas que ya se resolvieron. Sirven como historial del comité.",
+    "noConjuntos": "Todavía no tienes ningún conjunto asignado. Contacta al equipo de VerdeApp.",
+    "createdOn": "Creado {{fecha}}",
+    "archivedOn": "Archivado {{fecha}}",
+    "conjuntoTabs": "Conjunto",
+    "vacioTitulo": "Sin temas",
+    "sinConjuntosTitulo": "Sin conjuntos"
   }
 }

@@ -812,5 +812,18 @@
   },
   "descargas": {
     "sinMenu": "This phone has no menu to share files."
+  },
+  "agenda": {
+    "pendingTitle": "To discuss",
+    "archivedTitle": "Archived",
+    "emptyPending": "There are no topics to discuss in this building yet.",
+    "emptyArchived": "You haven't archived any topic in this building yet.",
+    "archivedHint": "Topics that have already been resolved stay here. They work as the committee's history.",
+    "noConjuntos": "You don't have any building assigned yet. Contact the VerdeApp team.",
+    "createdOn": "Created {{fecha}}",
+    "archivedOn": "Archived {{fecha}}",
+    "conjuntoTabs": "Building",
+    "vacioTitulo": "No topics",
+    "sinConjuntosTitulo": "No buildings"
   }
 }
