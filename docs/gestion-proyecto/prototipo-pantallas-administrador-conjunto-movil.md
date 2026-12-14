@@ -174,6 +174,14 @@ La agenda es una lista de **temas para llevar a la reunión del comité**; **sol
 
 **Dependencias nuevas:** `expo-file-system` y `expo-sharing` (descarga y compartir), el envío de archivos (foto del tema) y el selector de fechas. Todas con versión exacta y `pnpm audit`.
 
+**En la versión construida (issue #798), con estas diferencias respecto al texto de arriba:**
+
+- **No agrega dependencias:** `expo-file-system` y `expo-sharing` ya llegaron con el issue #799, el calendario con el #797 y la subida de la foto con la base (#786).
+- **Selector y botones fijos:** `ListaPaginada` los deja arriba también cuando no hay temas, así se puede agregar el primero.
+- **«Deshacer» dura 6 segundos** y luego desaparece (la web lo deja fijo). El tema archivado siempre se recupera desde «Archivadas».
+- **Hoja «Descargar»:** arranca en la pestaña que se veía («Por tratar» o «Archivadas»), cuenta los temas antes de bajar y no deja descargar si son 0 o pasan de 500. El período «Personalizado» pide las dos fechas con el calendario del sistema. La fecha de «Este mes» y «Mes pasado» es la de Bogotá, no la del teléfono.
+- **Detalle sin endpoint propio:** usa lo que trajo la lista; si se llega sin pasar por ella, dice que el tema ya no está disponible.
+
 ---
 
 ## 6. Desempeño
