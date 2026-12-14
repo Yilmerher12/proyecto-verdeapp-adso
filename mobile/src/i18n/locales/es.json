@@ -135,7 +135,8 @@
     "asignarConjunto": "Asignar conjunto",
     "solicitudSoporte": "Solicitud de soporte",
     "novedad": "Novedad",
-    "nuevaNovedad": "Nueva novedad"
+    "nuevaNovedad": "Nueva novedad",
+    "editarNovedad": "Editar novedad"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -600,7 +601,8 @@
           "conjuntoRequerido": "Elige al menos un conjunto, o marca «Todos los conjuntos».",
           "videoNoYoutube": "El video debe ser un enlace de YouTube que empiece por https:// (por ejemplo https://youtu.be/...)."
         }
-      }
+      },
+      "editar": "Editar novedad"
     }
   },
   "directorio": {

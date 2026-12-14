@@ -135,7 +135,8 @@
     "asignarConjunto": "Assign building",
     "solicitudSoporte": "Support request",
     "novedad": "News item",
-    "nuevaNovedad": "New news item"
+    "nuevaNovedad": "New news item",
+    "editarNovedad": "Edit news item"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -600,7 +601,8 @@
           "conjuntoRequerido": "Choose at least one building, or tick «All buildings».",
           "videoNoYoutube": "The video must be a YouTube link starting with https:// (for example https://youtu.be/...)."
         }
-      }
+      },
+      "editar": "Edit news item"
     }
   },
   "directorio": {

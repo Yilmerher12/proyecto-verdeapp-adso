@@ -15,7 +15,7 @@ import { archivarNovedad, avisarCambioDeNovedades } from "@/novedades/admin";
 import { diasParaExpirar, type NovedadAdmin } from "@/novedades/reglas";
 
 // ¿Qué? La novedad completa, en su propia pantalla: a qué rol y a qué conjuntos llega, el texto sin recortar, «Ver adjunto» y
-//       «Ver video», las fechas y la acción «Archivar novedad», que siempre pide confirmación.
+//       «Ver video», las fechas y las acciones «Editar novedad» y «Archivar novedad» (esta siempre pide confirmación).
 // ¿Para qué? Es la tarjeta de `AdminNovedadesPage.tsx` de la web, con sus botones en una pantalla aparte (sección 6 del prototipo).
 //           Archivar saca la novedad de lo que ven todos los roles y NO se puede deshacer: la ventana lo dice antes de confirmar.
 // ¿Impacto? Una novedad ya archivada no ofrece acciones. Si archivar sale bien, se avisa a la lista (`avisarCambioDeNovedades`) y se
@@ -139,6 +139,20 @@ export function DetalleNovedadAdmin({ novedad: n }: { novedad: NovedadAdmin }) {
         <Text style={{ color: theme.textMuted }}>{t("novedades.admin.estaArchivada")}</Text>
       ) : (
         <View style={styles.acciones}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() =>
+              router.push({
+                pathname: "/admin-sistema/editar-novedad",
+                params: { id: n.id_novedad },
+              })
+            }
+            style={[styles.boton, { backgroundColor: theme.accent, borderColor: theme.accent }]}
+          >
+            <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
+              {t("novedades.admin.editar")}
+            </Text>
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             onPress={() => {
