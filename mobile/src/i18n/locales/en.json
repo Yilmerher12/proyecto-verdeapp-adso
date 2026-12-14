@@ -134,7 +134,8 @@
     "invitarAdministrador": "Invite administrator",
     "asignarConjunto": "Assign building",
     "solicitudSoporte": "Support request",
-    "novedad": "News item"
+    "novedad": "News item",
+    "nuevaNovedad": "New news item"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -567,7 +568,39 @@
       "archivarSi": "Yes, archive",
       "archivarError": "Could not archive. Please try again.",
       "archivadaAviso": "News item archived.",
-      "estaArchivada": "This news item is archived and can no longer be edited."
+      "estaArchivada": "This news item is archived and can no longer be edited.",
+      "form": {
+        "nuevaTitulo": "New news item",
+        "nueva": "New news item",
+        "publicar": "Publish",
+        "guardar": "Save changes",
+        "publicada": "News item published.",
+        "actualizada": "News item updated.",
+        "publicarError": "Could not publish the news item. Please try again.",
+        "actualizarError": "Could not save the news item. Please try again.",
+        "campos": {
+          "alcance": "Who receives it?",
+          "destino": "Which buildings does it reach?",
+          "texto": "Message",
+          "imagen": "Attached image (optional)",
+          "video": "YouTube video link (optional)",
+          "expiracion": "Expiration date (optional)",
+          "expiracionAyuda": "If you leave it empty, a date suggested by the system is used."
+        },
+        "destinoTodos": "All buildings",
+        "destinoElegir": "Choose buildings",
+        "elegirBoton": "Choose one or several",
+        "cambiarElegidos": "Change the selection",
+        "avisoMasivo": "This is a mass notice: it will reach every building on the platform.",
+        "noEditableAlcance": "The audience and the buildings cannot be changed after publishing. If you made a mistake, archive it and create a new one.",
+        "expiraSugerida": "Expires: suggested {{fecha}}",
+        "imagenActual": "Current attached image",
+        "validacion": {
+          "textoRequerido": "The news text is required.",
+          "conjuntoRequerido": "Choose at least one building, or tick «All buildings».",
+          "videoNoYoutube": "The video must be a YouTube link starting with https:// (for example https://youtu.be/...)."
+        }
+      }
     }
   },
   "directorio": {

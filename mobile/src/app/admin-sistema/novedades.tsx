@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { FiltrosNovedades } from "@/components/FiltrosNovedades";
@@ -44,6 +44,15 @@ export default function Novedades() {
         clave={JSON.stringify({ alcance, verArchivadas, busqueda, version })}
         encabezado={
           <View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push("/admin-sistema/nueva-novedad")}
+              style={[styles.nueva, { backgroundColor: theme.accent }]}
+            >
+              <Text style={{ color: theme.onAccent, fontSize: 16, fontWeight: "600" }}>
+                {`+ ${t("novedades.admin.form.nueva")}`}
+              </Text>
+            </Pressable>
             {aviso ? (
               <Text accessibilityLiveRegion="polite" style={[styles.aviso, { color: theme.link }]}>
                 {aviso}
@@ -94,4 +103,12 @@ export default function Novedades() {
 
 const styles = StyleSheet.create({
   aviso: { paddingHorizontal: 16, paddingTop: 12, fontWeight: "600" },
+  nueva: {
+    minHeight: 48,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    marginHorizontal: 16,
+    marginTop: 16,
+  },
 });
