@@ -136,6 +136,17 @@ Tiene la **misma estructura de Comunicados del Administrador de Conjunto** (#766
 - **Archivar no se puede deshacer**, y la confirmación lo dice.
 - Datos: `GET /api/v1/novedades/todas`, `POST /api/v1/novedades`, `PATCH /api/v1/novedades/{id}` y `PATCH /api/v1/novedades/{id}/archivar`.
 
+**En la versión construida (issue #802), con estas diferencias respecto al texto de arriba:**
+
+- **No hay título:** ni la web ni el backend lo tienen; el formulario lleva solo el mensaje (hasta 2000 caracteres).
+- **Archivar es `POST`**, no `PATCH`: `POST /api/v1/novedades/{id}/archivar`.
+- **«Ver archivadas» es un interruptor arriba**, junto a las pastillas, y no un botón al final de la lista: con scroll infinito el final casi no se ve. Al activarlo, las archivadas salen mezcladas, atenuadas y con la etiqueta «Archivada».
+- **Filtros:** buscador por el texto y pastillas por rol (Todas, Residentes, Recicladores, Administradores de Conjunto). Viajan al servidor.
+- **Destino:** el rol y, aparte, los conjuntos («Todos los conjuntos» o los que se elijan con el buscador). Al editar no se pueden cambiar.
+- **Adjunto:** solo imagen. El PDF que acepta la web queda para la tarjeta de documentos.
+- **El video no se incrusta:** el botón «Ver video» lo abre en el navegador del teléfono.
+- **Guardar una edición vuelve a la lista**, no al detalle, que mostraría los datos viejos.
+
 ---
 
 ## 7. Contenido educativo

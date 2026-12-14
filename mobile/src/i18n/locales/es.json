@@ -133,7 +133,10 @@
     "usuario": "Usuario",
     "invitarAdministrador": "Invitar administrador",
     "asignarConjunto": "Asignar conjunto",
-    "solicitudSoporte": "Solicitud de soporte"
+    "solicitudSoporte": "Solicitud de soporte",
+    "novedad": "Novedad",
+    "nuevaNovedad": "Nueva novedad",
+    "editarNovedad": "Editar novedad"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -537,6 +540,69 @@
     "feed": {
       "empty": "No hay novedades activas por ahora.",
       "vacioTitulo": "Aún no hay novedades"
+    },
+    "admin": {
+      "buscar": "Buscar en el texto de la novedad…",
+      "filtroRol": "Dirigidas a",
+      "todas": "Todas",
+      "verArchivadas": "Ver archivadas",
+      "vacioTitulo": "Todavía no has publicado ninguna novedad.",
+      "vacioMensaje": "Cuando publiques un aviso para la plataforma, aparecerá aquí.",
+      "vacioFiltroTitulo": "No hay novedades con esos filtros.",
+      "vacioFiltroMensaje": "Prueba con otra búsqueda u otro rol.",
+      "destino": {
+        "todos": "Todos los conjuntos",
+        "varios": "{{count}} conjuntos"
+      },
+      "expiraPronto_one": "Expira en {{count}} día",
+      "expiraPronto_other": "Expira en {{count}} días",
+      "archivada": "Archivada",
+      "creadoEl": "Creada el {{fecha}}",
+      "expiraEl": "Expira el {{fecha}}",
+      "noDisponibleTitulo": "Esta novedad ya no está disponible.",
+      "noDisponibleMensaje": "Vuelve a la lista de novedades y ábrela de nuevo.",
+      "llegaA": "Llega a",
+      "conjuntos": "Conjuntos",
+      "archivar": "Archivar novedad",
+      "archivarTitulo": "¿Archivar esta novedad?",
+      "archivarCuerpo": "Dejará de verse en las novedades activas. Esta acción no se puede deshacer.",
+      "archivarSi": "Sí, archivar",
+      "archivarError": "No se pudo archivar. Inténtalo de nuevo.",
+      "archivadaAviso": "Novedad archivada.",
+      "estaArchivada": "Esta novedad está archivada y ya no se puede editar.",
+      "form": {
+        "nuevaTitulo": "Nueva novedad",
+        "nueva": "Nueva novedad",
+        "publicar": "Publicar",
+        "guardar": "Guardar cambios",
+        "publicada": "Novedad publicada.",
+        "actualizada": "Novedad actualizada.",
+        "publicarError": "No se pudo publicar la novedad. Inténtalo de nuevo.",
+        "actualizarError": "No se pudo guardar la novedad. Inténtalo de nuevo.",
+        "campos": {
+          "alcance": "¿Quién la recibe?",
+          "destino": "¿A qué conjuntos llega?",
+          "texto": "Mensaje",
+          "imagen": "Imagen adjunta (opcional)",
+          "video": "Enlace de video de YouTube (opcional)",
+          "expiracion": "Fecha de expiración (opcional)",
+          "expiracionAyuda": "Si la dejas vacía, se usa una fecha sugerida por el sistema."
+        },
+        "destinoTodos": "Todos los conjuntos",
+        "destinoElegir": "Elegir conjuntos",
+        "elegirBoton": "Elegir uno o varios",
+        "cambiarElegidos": "Cambiar la selección",
+        "avisoMasivo": "Es un aviso masivo: le llegará a todos los conjuntos de la plataforma.",
+        "noEditableAlcance": "El alcance y los conjuntos no se pueden cambiar después de publicar. Si te equivocaste, archívala y crea una nueva.",
+        "expiraSugerida": "Expira: sugerida {{fecha}}",
+        "imagenActual": "Imagen adjunta actual",
+        "validacion": {
+          "textoRequerido": "El texto de la novedad es obligatorio.",
+          "conjuntoRequerido": "Elige al menos un conjunto, o marca «Todos los conjuntos».",
+          "videoNoYoutube": "El video debe ser un enlace de YouTube que empiece por https:// (por ejemplo https://youtu.be/...)."
+        }
+      },
+      "editar": "Editar novedad"
     }
   },
   "directorio": {
