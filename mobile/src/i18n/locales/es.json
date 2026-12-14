@@ -882,5 +882,21 @@
       "countError": "No se pudo contar los temas. Cambia un filtro para intentar de nuevo.",
       "button": "Descargar agenda"
     }
+  },
+  "adminSistema": {
+    "pendientes_one": "{{count}} solicitud pendiente por resolver.",
+    "pendientes_other": "{{count}} solicitudes pendientes por resolver.",
+    "verSolicitudes": "Ver solicitudes",
+    "estado": {
+      "activo": "Activo",
+      "inactivo": "Inactivo"
+    },
+    "pestanas": {
+      "residentes": "Residentes",
+      "recicladores": "Recicladores",
+      "administradores": "Administradores"
+    },
+    "vacioTitulo": "Sin usuarios",
+    "vacioMensaje": "Todavía no hay usuarios en esta pestaña."
   }
 }

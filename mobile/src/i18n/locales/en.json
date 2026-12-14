@@ -882,5 +882,21 @@
       "countError": "The topics could not be counted. Change a filter to try again.",
       "button": "Download agenda"
     }
+  },
+  "adminSistema": {
+    "pendientes_one": "{{count}} pending request to resolve.",
+    "pendientes_other": "{{count}} pending requests to resolve.",
+    "verSolicitudes": "View requests",
+    "estado": {
+      "activo": "Active",
+      "inactivo": "Inactive"
+    },
+    "pestanas": {
+      "residentes": "Residents",
+      "recicladores": "Recyclers",
+      "administradores": "Administrators"
+    },
+    "vacioTitulo": "No users",
+    "vacioMensaje": "There are no users in this tab yet."
   }
 }
