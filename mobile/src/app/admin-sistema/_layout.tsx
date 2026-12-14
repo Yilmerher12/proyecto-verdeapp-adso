@@ -17,6 +17,8 @@ export default function Layout() {
         { ruta: "nueva-novedad", texto: "navegacion.nuevaNovedad" },
         { ruta: "editar-novedad", texto: "navegacion.editarNovedad" },
         { ruta: "punto", texto: "navegacion.punto" },
+        { ruta: "nuevo-punto", texto: "navegacion.nuevoPunto" },
+        { ruta: "editar-punto", texto: "navegacion.editarPunto" },
         { ruta: "invitar-administrador", texto: "navegacion.invitarAdministrador" },
         { ruta: "asignar-conjunto", texto: "navegacion.asignarConjunto" },
       ]}

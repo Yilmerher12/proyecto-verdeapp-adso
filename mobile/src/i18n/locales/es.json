@@ -137,7 +137,9 @@
     "novedad": "Novedad",
     "nuevaNovedad": "Nueva novedad",
     "editarNovedad": "Editar novedad",
-    "punto": "Punto de acopio"
+    "punto": "Punto de acopio",
+    "nuevoPunto": "Nuevo punto de acopio",
+    "editarPunto": "Editar punto de acopio"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -1220,7 +1222,8 @@
     "acciones": {
       "darDeBaja": "Dar de baja",
       "reactivar": "Reactivar",
-      "eliminar": "Eliminar definitivamente"
+      "eliminar": "Eliminar definitivamente",
+      "editar": "Editar"
     },
     "confirmar": {
       "bajaTitulo": "¿Dar de baja «{{nombre}}»?",
@@ -1244,6 +1247,35 @@
       "eliminar": "No se pudo eliminar. Inténtalo de nuevo."
     },
     "noDisponibleTitulo": "Este punto ya no está disponible.",
-    "noDisponibleMensaje": "Vuelve a la lista de puntos y ábrelo de nuevo."
+    "noDisponibleMensaje": "Vuelve a la lista de puntos y ábrelo de nuevo.",
+    "form": {
+      "nuevo": "Nuevo punto de acopio",
+      "nuevoBoton": "Nuevo punto",
+      "editar": "Editar punto de acopio",
+      "nombre": "Nombre",
+      "nombrePlaceholder": "Ej: ECA Kennedy",
+      "direccion": "Dirección",
+      "direccionPlaceholder": "Ej: Carrera 84 # 11A-34",
+      "localidad": "Localidad",
+      "localidadElegir": "Selecciona una localidad",
+      "encargado": "Nombre del encargado (opcional)",
+      "telefono": "Teléfono de contacto (opcional)",
+      "foto": "Foto del punto (opcional)",
+      "fotoActual": "Foto actual del punto",
+      "motivo": "Motivo del cambio (opcional, queda en los comentarios)",
+      "motivoPlaceholder": "Ej: el encargado anterior dejó el cargo.",
+      "datosPersonales": "No registres datos personales de una persona sin su autorización.",
+      "guardar": "Guardar punto",
+      "guardarCambios": "Guardar cambios",
+      "creado": "Punto de acopio creado.",
+      "actualizado": "Punto de acopio actualizado.",
+      "errorCrear": "No se pudo crear el punto. Inténtalo de nuevo.",
+      "errorEditar": "No se pudo guardar el punto. Inténtalo de nuevo.",
+      "validacion": {
+        "nombreRequerido": "El nombre es obligatorio.",
+        "direccionRequerida": "La dirección es obligatoria.",
+        "localidadRequerida": "Selecciona una localidad."
+      }
+    }
   }
 }

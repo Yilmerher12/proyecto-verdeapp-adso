@@ -19,7 +19,7 @@ import type { PuntoAdmin } from "@/puntos/reglas";
 type Accion = "baja" | "reactivar" | "eliminar";
 
 // ¿Qué? El punto de acopio completo, en su propia pantalla: la ficha del Directorio (foto, dirección con «Cómo llegar», contacto), su estado
-//       y las acciones apiladas de ancho completo: «Dar de baja» (o «Reactivar» si ya está de baja) y «Eliminar definitivamente», en rojo
+//       y las acciones apiladas de ancho completo: «Editar» (la principal), «Dar de baja» (o «Reactivar» si ya está de baja) y «Eliminar definitivamente», en rojo
 //       y separado de las demás.
 // ¿Para qué? Es la fila abierta de `AdminPuntosAcopioPage.tsx` de la web, en pantalla aparte (sección 8.2 del prototipo). Las tres acciones
 //           cambian lo que ven los demás roles, así que SIEMPRE piden confirmación. Eliminar avisa que no se puede deshacer y sugiere dar
@@ -96,6 +96,20 @@ export function DetallePuntoAdmin({ punto: p }: { punto: PuntoAdmin }) {
       <FichaPuntoAcopio gestion punto={p} />
 
       <View style={styles.acciones}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() =>
+            router.push({
+              pathname: "/admin-sistema/editar-punto",
+              params: { id: p.id_punto_acopio },
+            })
+          }
+          style={[styles.boton, { backgroundColor: theme.accent, borderColor: theme.accent }]}
+        >
+          <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
+            {t(`${k}.acciones.editar`)}
+          </Text>
+        </Pressable>
         {p.activo ? (
           <Pressable
             accessibilityRole="button"

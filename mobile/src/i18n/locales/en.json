@@ -137,7 +137,9 @@
     "novedad": "News item",
     "nuevaNovedad": "New news item",
     "editarNovedad": "Edit news item",
-    "punto": "Collection point"
+    "punto": "Collection point",
+    "nuevoPunto": "New collection point",
+    "editarPunto": "Edit collection point"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -1220,7 +1222,8 @@
     "acciones": {
       "darDeBaja": "Deactivate",
       "reactivar": "Reactivate",
-      "eliminar": "Delete permanently"
+      "eliminar": "Delete permanently",
+      "editar": "Edit"
     },
     "confirmar": {
       "bajaTitulo": "Deactivate «{{nombre}}»?",
@@ -1244,6 +1247,35 @@
       "eliminar": "Could not delete. Please try again."
     },
     "noDisponibleTitulo": "This point is no longer available.",
-    "noDisponibleMensaje": "Go back to the list of points and open it again."
+    "noDisponibleMensaje": "Go back to the list of points and open it again.",
+    "form": {
+      "nuevo": "New collection point",
+      "nuevoBoton": "New point",
+      "editar": "Edit collection point",
+      "nombre": "Name",
+      "nombrePlaceholder": "E.g.: ECA Kennedy",
+      "direccion": "Address",
+      "direccionPlaceholder": "E.g.: Carrera 84 # 11A-34",
+      "localidad": "Locality",
+      "localidadElegir": "Select a locality",
+      "encargado": "Contact person's name (optional)",
+      "telefono": "Contact phone (optional)",
+      "foto": "Point photo (optional)",
+      "fotoActual": "Current point photo",
+      "motivo": "Reason for the change (optional, saved in the comments)",
+      "motivoPlaceholder": "E.g. the previous manager left the position.",
+      "datosPersonales": "Do not enter a person's personal data without their authorization.",
+      "guardar": "Save point",
+      "guardarCambios": "Save changes",
+      "creado": "Collection point created.",
+      "actualizado": "Collection point updated.",
+      "errorCrear": "Could not create the point. Please try again.",
+      "errorEditar": "Could not save the point. Please try again.",
+      "validacion": {
+        "nombreRequerido": "Name is required.",
+        "direccionRequerida": "Address is required.",
+        "localidadRequerida": "Select a locality."
+      }
+    }
   }
 }

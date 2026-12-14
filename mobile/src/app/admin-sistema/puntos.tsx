@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { FiltrosPuntos } from "@/components/FiltrosPuntos";
@@ -49,6 +49,15 @@ export default function Puntos() {
         clave={JSON.stringify({ estado, idLocalidad, busqueda, version })}
         encabezado={
           <View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push("/admin-sistema/nuevo-punto")}
+              style={[styles.nuevo, { backgroundColor: theme.accent }]}
+            >
+              <Text style={{ color: theme.onAccent, fontSize: 16, fontWeight: "600" }}>
+                {`+ ${t("puntosAdmin.form.nuevoBoton")}`}
+              </Text>
+            </Pressable>
             {resumen ? (
               <Text style={[styles.resumen, { color: theme.textMuted }]}>
                 {t("puntosAdmin.resumen.en", {
@@ -107,6 +116,14 @@ export default function Puntos() {
 }
 
 const styles = StyleSheet.create({
+  nuevo: {
+    minHeight: 48,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    marginHorizontal: 16,
+    marginTop: 16,
+  },
   resumen: { paddingHorizontal: 16, paddingTop: 12 },
   aviso: { paddingHorizontal: 16, paddingTop: 12, fontWeight: "600" },
 });
