@@ -55,6 +55,8 @@ async function abrir(
     if (esRuta(config, "novedades/feed")) return { status: 200, data: { items: [], total: 0 } };
     if (esRuta(config, "novedades-enviadas/mias"))
       return { status: 200, data: { items: [], total: 0 } };
+    if (esRuta(config, "novedades-enviadas/soporte"))
+      return { status: 200, data: { items: [], total: 0 } };
     if (esRuta(config, "mis-notificaciones")) {
       return lista === "error" ? { status: 500 } : { status: 200, data: lista };
     }

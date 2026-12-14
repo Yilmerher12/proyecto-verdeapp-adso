@@ -1011,5 +1011,45 @@
     "error": "No se pudo buscar. Escribe de nuevo para reintentar.",
     "listo_one": "Listo, 1 conjunto",
     "listo_other": "Listo, {{count}} conjuntos"
+  },
+  "solicitudes": {
+    "pestanas": {
+      "soporte": "Soporte técnico",
+      "desvinculaciones": "Desvinculaciones"
+    },
+    "etiquetaPestanas": "Tipo de solicitud",
+    "filtros": {
+      "estado": "Estado",
+      "prioridad": "Prioridad",
+      "estados": {
+        "PENDIENTES": "Pendientes",
+        "NUEVA": "Nuevas",
+        "EN_REVISION": "En revisión",
+        "RESUELTA": "Resueltas"
+      },
+      "prioridades": {
+        "TODAS": "Todas",
+        "ALTA": "Alta",
+        "MEDIA": "Media",
+        "BAJA": "Baja"
+      }
+    },
+    "estado": {
+      "NUEVA": "Nueva",
+      "EN_REVISION": "En revisión",
+      "RESUELTA": "Resuelta"
+    },
+    "prioridad": {
+      "ALTA": "Prioridad alta",
+      "MEDIA": "Prioridad media",
+      "BAJA": "Prioridad baja"
+    },
+    "vacio": "Todavía no hay consultas de soporte pendientes.",
+    "vacioMensaje": "Cuando alguien le escriba al equipo de VerdeApp, la consulta aparecerá aquí.",
+    "vacioFiltro": "Ninguna consulta coincide con estos filtros por ahora.",
+    "vacioFiltroMensaje": "Prueba con otro estado u otra prioridad.",
+    "deAutor": "De {{nombre}}",
+    "sinConjunto": "Sin conjunto",
+    "tarjeta": "{{autor}}. {{conjunto}}. {{estado}}. {{prioridad}}. {{fecha}}. {{texto}}"
   }
 }

@@ -1011,5 +1011,45 @@
     "error": "Could not search. Type again to retry.",
     "listo_one": "Done, 1 building",
     "listo_other": "Done, {{count}} buildings"
+  },
+  "solicitudes": {
+    "pestanas": {
+      "soporte": "Technical support",
+      "desvinculaciones": "Unlinking requests"
+    },
+    "etiquetaPestanas": "Request type",
+    "filtros": {
+      "estado": "Status",
+      "prioridad": "Priority",
+      "estados": {
+        "PENDIENTES": "Pending",
+        "NUEVA": "New",
+        "EN_REVISION": "Under review",
+        "RESUELTA": "Resolved"
+      },
+      "prioridades": {
+        "TODAS": "All",
+        "ALTA": "High",
+        "MEDIA": "Medium",
+        "BAJA": "Low"
+      }
+    },
+    "estado": {
+      "NUEVA": "New",
+      "EN_REVISION": "Under review",
+      "RESUELTA": "Resolved"
+    },
+    "prioridad": {
+      "ALTA": "High priority",
+      "MEDIA": "Medium priority",
+      "BAJA": "Low priority"
+    },
+    "vacio": "There are no pending support requests yet.",
+    "vacioMensaje": "When someone writes to the VerdeApp team, the request will show up here.",
+    "vacioFiltro": "No request matches these filters for now.",
+    "vacioFiltroMensaje": "Try another status or priority.",
+    "deAutor": "From {{nombre}}",
+    "sinConjunto": "No housing complex",
+    "tarjeta": "{{autor}}. {{conjunto}}. {{estado}}. {{prioridad}}. {{fecha}}. {{texto}}"
   }
 }
