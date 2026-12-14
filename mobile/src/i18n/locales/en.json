@@ -417,7 +417,11 @@
     "periodoOpcion": "Last {{semanas}} weeks",
     "noConjuntos": "You don't have any complexes assigned yet.",
     "conjuntoTabs": "Complex",
-    "sinConjuntosTitulo": "No complexes"
+    "sinConjuntosTitulo": "No complexes",
+    "descargarPdf": "Download PDF",
+    "descargando": "Generating PDF...",
+    "descargarError": "Could not download the PDF.",
+    "menuPdf": "Complex performance"
   },
   "comunicados": {
     "tipos": {
@@ -805,5 +809,8 @@
       "escribir": "Write to the VerdeApp team",
       "sinAppDeCorreo": "No email app was found on this phone. Copy the address and write from another app."
     }
+  },
+  "descargas": {
+    "sinMenu": "This phone has no menu to share files."
   }
 }

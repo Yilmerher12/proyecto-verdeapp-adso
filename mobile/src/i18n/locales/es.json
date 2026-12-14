@@ -417,7 +417,11 @@
     "periodoOpcion": "Últimas {{semanas}} semanas",
     "noConjuntos": "Todavía no tienes conjuntos asignados.",
     "conjuntoTabs": "Conjunto",
-    "sinConjuntosTitulo": "Sin conjuntos"
+    "sinConjuntosTitulo": "Sin conjuntos",
+    "descargarPdf": "Descargar PDF",
+    "descargando": "Generando PDF...",
+    "descargarError": "No se pudo descargar el PDF.",
+    "menuPdf": "Desempeño del conjunto"
   },
   "comunicados": {
     "tipos": {
@@ -805,5 +809,8 @@
       "escribir": "Escribir al equipo de VerdeApp",
       "sinAppDeCorreo": "No se encontró una app de correo en este teléfono. Copia la dirección y escribe desde otra app."
     }
+  },
+  "descargas": {
+    "sinMenu": "Este teléfono no tiene un menú para compartir archivos."
   }
 }

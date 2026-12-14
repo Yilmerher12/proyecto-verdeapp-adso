@@ -2,6 +2,8 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { nombreArchivoDesempeno } from "@/api/descargas";
+import { BotonDescargar } from "@/components/BotonDescargar";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { OpcionesDeUna } from "@/components/OpcionesDeUna";
 import { Pantalla } from "@/components/Pantalla";
@@ -13,7 +15,8 @@ import { useConjuntosAdministrados } from "@/hooks/use-conjuntos-administrados";
 // ¿Qué? Pantalla «Desempeño» del Administrador de Conjunto: el mismo panel del Residente, con un selector de conjunto y las pastillas
 //       de período (4, 8 o 12 semanas).
 // ¿Para qué? Es `AdminConjuntoDesempenoPage.tsx` de la web (sección 6 del prototipo). Compara cómo va cada uno de sus conjuntos.
-// ¿Impacto? Con un solo conjunto no hay selector. Cambiar de conjunto o de período recarga el panel. No lleva la pestaña «Todas las
+// ¿Impacto? Con un solo conjunto no hay selector. Cambiar de conjunto o de período recarga el panel. «Descargar PDF» baja el desempeño
+//           de ESE conjunto y período y abre el menú de compartir del teléfono (`BotonDescargar`). No lleva la pestaña «Todas las
 //           auditorías»: `GET /auditorias-conjunto/historial` no sabe de qué conjunto, y mezclaría los de todos sus conjuntos (la web
 //           tampoco la tiene para este rol).
 export default function Desempeno() {
@@ -72,6 +75,23 @@ export default function Desempeno() {
                 texto: t("desempeno.periodoOpcion", { semanas: n }),
               }))}
               valor={String(semanas)}
+            />
+            <BotonDescargar
+              secundario
+              archivo={() => ({
+                ruta: "/api/v1/auditorias-conjunto/desempeno/pdf",
+                params: { id_conjunto: idConjunto, semanas },
+                nombre: nombreArchivoDesempeno(
+                  datos.conjuntos.find((c) => c.id_conjunto_residencial === idConjunto)
+                    ?.nombre_conjunto ?? "conjunto",
+                  semanas,
+                ),
+                mimeType: "application/pdf",
+                tituloDelMenu: t("desempeno.menuPdf"),
+              })}
+              etiqueta={t("desempeno.descargarPdf")}
+              generando={t("desempeno.descargando")}
+              respaldoDeError={t("desempeno.descargarError")}
             />
           </View>
         }
