@@ -14,6 +14,7 @@ export default function Layout() {
         { ruta: "solicitar-otro-conjunto", texto: "navegacion.solicitarOtroConjunto" },
         { ruta: "comunicado", texto: "navegacion.comunicado" },
         { ruta: "nuevo-comunicado", texto: "navegacion.nuevoComunicado" },
+        { ruta: "editar-comunicado", texto: "navegacion.editarComunicado" },
       ]}
     />
   );

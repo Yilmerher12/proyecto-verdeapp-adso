@@ -12,12 +12,14 @@ import { useTranslation } from "react-i18next";
 import { api } from "@/api/cliente";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import type { ConjuntoAdministrado } from "@/admin-conjunto/cobertura";
+import type { ComunicadoAdmin } from "@/comunicados/admin";
 import type { TipoComunicado } from "@/comunicados/organizar";
 import {
   COMUNICADO_TEXTO_MAX_LENGTH,
   DESTINATARIOS,
   TIPOS_FORMULARIO,
   expiracionComoInstante,
+  estaVencido,
   expiracionSugerida,
   motivoFecha,
   rangoFechas,
@@ -32,19 +34,24 @@ import { formatearDiaMes } from "@/fechas/formato";
 import { useImagenAdjunta } from "@/hooks/use-imagen-adjunta";
 import { useTheme } from "@/hooks/use-theme";
 
-// ¿Qué? El formulario para publicar un comunicado: conjunto, destinatarios, tipo, fecha del evento (solo Convocatoria), mensaje, imagen
-//       opcional y fecha de expiración opcional. Con «Publicar» se envía a `POST /api/v1/comunicados`.
+// ¿Qué? El formulario de un comunicado: conjunto, destinatarios, tipo, fecha del evento (solo Convocatoria), mensaje, imagen opcional y
+//       fecha de expiración opcional. Para publicar uno nuevo envía `POST /api/v1/comunicados`; con `comunicado` es el de EDITAR y envía
+//       `PATCH /api/v1/comunicados/{id}`.
 // ¿Para qué? Es el formulario de `AdminConjuntoComunicadosPage.tsx` de la web, en pantalla completa (sección 4 del prototipo). Primero
 //           QUIÉN lo recibe, luego QUÉ dice y al final CUÁNDO.
 // ¿Impacto? Con un solo conjunto no hay selector (queda elegido). La expiración es opcional: vacía, el backend usa la sugerida, que aquí
 //           se muestra debajo («Expira: sugerida 7 dic») y cambia sola con el tipo y la fecha del evento; es solo informativa. Si el
 //           envío falla, no se pierde nada de lo escrito ni la imagen. Solo se adjuntan imágenes (los documentos son otra tarjeta).
+//           Al editar, el conjunto y los destinatarios se ven apagados (el backend no deja cambiarlos). Un comunicado vencido trae su
+//           fecha pasada: hay que elegir una nueva para guardarlo, y entonces vuelve a «Vigentes», igual que en la web.
 export function FormularioComunicado({
   conjuntos,
+  comunicado,
   alCancelar,
   alPublicado,
 }: {
   conjuntos: ConjuntoAdministrado[];
+  comunicado?: ComunicadoAdmin;
   alCancelar: () => void;
   alPublicado: () => void;
 }) {
@@ -52,12 +59,19 @@ export function FormularioComunicado({
   const { t } = useTranslation();
   const k = "comunicados.admin";
   const imagen = useImagenAdjunta();
+  const editando = !!comunicado;
   const [idConjunto, setIdConjunto] = useState(conjuntos[0]?.id_conjunto_residencial ?? "");
-  const [destinatarios, setDestinatarios] = useState<DestinatariosComunicado>("AMBOS");
-  const [tipo, setTipo] = useState<TipoComunicado>("INFORMATIVO");
-  const [fechaEvento, setFechaEvento] = useState("");
-  const [fechaExpiracion, setFechaExpiracion] = useState("");
-  const [texto, setTexto] = useState("");
+  const [destinatarios, setDestinatarios] = useState<DestinatariosComunicado>(
+    comunicado?.destinatarios ?? "AMBOS",
+  );
+  const [tipo, setTipo] = useState<TipoComunicado>(comunicado?.tipo ?? "INFORMATIVO");
+  const [fechaEvento, setFechaEvento] = useState(comunicado?.fecha_evento ?? "");
+  const [fechaExpiracion, setFechaExpiracion] = useState(
+    comunicado?.fecha_expiracion.slice(0, 10) ?? "",
+  );
+  const [texto, setTexto] = useState(comunicado?.texto ?? "");
+  const [imagenActual, setImagenActual] = useState(comunicado?.url_adjunto ?? "");
+  const vencido = !!comunicado && estaVencido(comunicado.fecha_expiracion);
   const [intento, setIntento] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,50 +93,72 @@ export function FormularioComunicado({
     expiracion: motivo(fechaExpiracion),
   };
 
-  async function publicar() {
+  async function guardar() {
     setIntento(true);
     if (errores.texto || errores.evento || errores.expiracion) return;
     setEnviando(true);
     setError(null);
     try {
-      await api.post("/api/v1/comunicados", {
-        id_conjunto_residencial: idConjunto,
-        destinatarios,
+      const datos = {
         tipo,
         texto: texto.trim(),
-        url_adjunto: imagen.url || null,
+        url_adjunto: imagen.url || imagenActual || null,
         fecha_evento: esConvocatoria ? fechaEvento : null,
         fecha_expiracion: expiracionComoInstante(fechaExpiracion),
-      });
-      AccessibilityInfo.announceForAccessibility(t(`${k}.publicado`));
+      };
+      if (comunicado) {
+        await api.patch(`/api/v1/comunicados/${comunicado.id_comunicado}`, datos);
+      } else {
+        await api.post("/api/v1/comunicados", {
+          ...datos,
+          id_conjunto_residencial: idConjunto,
+          destinatarios,
+        });
+      }
+      AccessibilityInfo.announceForAccessibility(
+        t(`${k}.${editando ? "actualizado" : "publicado"}`),
+      );
       alPublicado();
     } catch (fallo) {
-      setError(mensajeDeError(fallo, t(`${k}.publishError`), t));
+      setError(mensajeDeError(fallo, t(`${k}.${editando ? "updateError" : "publishError"}`), t));
       setEnviando(false);
     }
   }
 
-  if (conjuntos.length === 0) {
+  if (!editando && conjuntos.length === 0) {
     return <Text style={{ color: theme.textMuted }}>{t(`${k}.noConjuntos`)}</Text>;
   }
 
   return (
     <View style={styles.formulario}>
-      <SelectorConjunto
-        activo={idConjunto}
-        conjuntos={conjuntos.map((c) => ({
-          id: c.id_conjunto_residencial,
-          nombre: c.nombre_conjunto,
-        }))}
-        etiqueta={t(`${k}.fields.conjunto`)}
-        onCambiar={setIdConjunto}
-      />
+      {comunicado ? (
+        <View style={styles.fijo}>
+          <Text style={{ color: theme.text, fontSize: 14, fontWeight: "700" }}>
+            {t(`${k}.fields.conjunto`)}
+          </Text>
+          <Text style={{ color: theme.text }}>{comunicado.nombre_conjunto}</Text>
+        </View>
+      ) : (
+        <SelectorConjunto
+          activo={idConjunto}
+          conjuntos={conjuntos.map((c) => ({
+            id: c.id_conjunto_residencial,
+            nombre: c.nombre_conjunto,
+          }))}
+          etiqueta={t(`${k}.fields.conjunto`)}
+          onCambiar={setIdConjunto}
+        />
+      )}
       <OpcionesDeUna
+        deshabilitado={editando}
         alElegir={setDestinatarios}
         etiqueta={t(`${k}.fields.destinatarios`)}
         opciones={DESTINATARIOS.map((id) => ({ id, texto: t(`comunicados.destinatarios.${id}`) }))}
         valor={destinatarios}
       />
+      {editando ? (
+        <Text style={{ color: theme.textMuted, fontSize: 13 }}>{t(`${k}.noEditable`)}</Text>
+      ) : null}
       <OpcionesDeUna
         alElegir={setTipo}
         etiqueta={t(`${k}.fields.tipo`)}
@@ -151,15 +187,35 @@ export function FormularioComunicado({
         multiline
         valor={texto}
       />
-      <ImagenAdjunta etiqueta={t(`${k}.fields.urlAdjunto`)} imagen={imagen} />
+      {imagenActual && !imagen.url ? (
+        <View style={styles.fijo}>
+          <Text style={{ color: theme.text, fontSize: 14, fontWeight: "700" }}>
+            {t(`${k}.fields.urlAdjunto`)}
+          </Text>
+          <Text style={{ color: theme.textMuted }}>{t(`${k}.imagenActual`)}</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setImagenActual("")}
+            style={styles.quitar}
+          >
+            <Text style={{ color: theme.error, fontWeight: "600" }}>
+              {t("soporte.imagen.quitar")}
+            </Text>
+          </Pressable>
+        </View>
+      ) : (
+        <ImagenAdjunta etiqueta={t(`${k}.fields.urlAdjunto`)} imagen={imagen} />
+      )}
       <CampoDeFecha
         alCambiar={setFechaExpiracion}
         ayuda={
-          fechaExpiracion
-            ? t(`${k}.fields.fechaExpiracionHint`)
-            : sugerida
-              ? t(`${k}.expiraSugerida`, { fecha: formatearDiaMes(sugerida) })
-              : t(`${k}.fields.fechaExpiracionHint`)
+          vencido && motivo(fechaExpiracion)
+            ? t(`${k}.venciHint`)
+            : fechaExpiracion
+              ? t(`${k}.fields.fechaExpiracionHint`)
+              : sugerida
+                ? t(`${k}.expiraSugerida`, { fecha: formatearDiaMes(sugerida) })
+                : t(`${k}.fields.fechaExpiracionHint`)
         }
         error={intento ? errores.expiracion : undefined}
         etiqueta={t(`${k}.fields.fechaExpiracion`)}
@@ -191,7 +247,7 @@ export function FormularioComunicado({
           accessibilityRole="button"
           accessibilityState={{ disabled: enviando || imagen.subiendo, busy: enviando }}
           disabled={enviando || imagen.subiendo}
-          onPress={() => void publicar()}
+          onPress={() => void guardar()}
           style={[
             styles.boton,
             { backgroundColor: theme.accent, opacity: enviando || imagen.subiendo ? 0.5 : 1 },
@@ -200,7 +256,9 @@ export function FormularioComunicado({
           {enviando ? (
             <ActivityIndicator color={theme.onAccent} />
           ) : (
-            <Text style={[styles.textoBoton, { color: theme.onAccent }]}>{t(`${k}.publicar`)}</Text>
+            <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
+              {t(`${k}.${editando ? "guardar" : "publicar"}`)}
+            </Text>
           )}
         </Pressable>
       </View>
@@ -210,6 +268,8 @@ export function FormularioComunicado({
 
 const styles = StyleSheet.create({
   formulario: { gap: 16 },
+  fijo: { gap: 4 },
+  quitar: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },
   botones: { flexDirection: "row", gap: 12 },
   boton: {
     flex: 1,

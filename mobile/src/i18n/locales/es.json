@@ -126,7 +126,8 @@
     "editarConjunto": "Editar datos del conjunto",
     "invitarReciclador": "Invitar reciclador",
     "solicitarOtroConjunto": "Solicitar otro conjunto",
-    "nuevoComunicado": "Nuevo comunicado"
+    "nuevoComunicado": "Nuevo comunicado",
+    "editarComunicado": "Editar comunicado"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -494,7 +495,14 @@
         "elegir": "Elegir fecha",
         "listo": "Listo",
         "quitar": "Quitar fecha"
-      }
+      },
+      "editar": "Editar comunicado",
+      "guardar": "Guardar cambios",
+      "actualizado": "Comunicado actualizado.",
+      "updateError": "No se pudo guardar el comunicado. Inténtalo de nuevo.",
+      "noEditable": "El conjunto y los destinatarios no se pueden cambiar después de publicar. Si te equivocaste, elimina este comunicado y crea uno nuevo.",
+      "imagenActual": "Este comunicado ya tiene una imagen adjunta.",
+      "venciHint": "Este comunicado ya venció. Elige una fecha de expiración nueva para publicarlo otra vez."
     }
   },
   "avisos": {

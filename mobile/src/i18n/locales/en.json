@@ -126,7 +126,8 @@
     "editarConjunto": "Edit building details",
     "invitarReciclador": "Invite recycler",
     "solicitarOtroConjunto": "Request another complex",
-    "nuevoComunicado": "New announcement"
+    "nuevoComunicado": "New announcement",
+    "editarComunicado": "Edit notice"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -494,7 +495,14 @@
         "elegir": "Pick a date",
         "listo": "Done",
         "quitar": "Remove date"
-      }
+      },
+      "editar": "Edit notice",
+      "guardar": "Save changes",
+      "actualizado": "Notice updated.",
+      "updateError": "The notice couldn't be saved. Please try again.",
+      "noEditable": "The building and recipients can't be changed after publishing. If you made a mistake, delete this notice and create a new one.",
+      "imagenActual": "This notice already has an attached image.",
+      "venciHint": "This notice has expired. Pick a new expiration date to publish it again."
     }
   },
   "avisos": {

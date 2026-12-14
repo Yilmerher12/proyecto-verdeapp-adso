@@ -27,7 +27,7 @@ export default function NuevoComunicado() {
           <FormularioComunicado
             alCancelar={() => router.back()}
             alPublicado={() => {
-              avisarCambioDeComunicados(t("comunicados.admin.publicado"));
+              avisarCambioDeComunicados(t("comunicados.admin.publicado"), true);
               router.back();
             }}
             conjuntos={datos.conjuntos}

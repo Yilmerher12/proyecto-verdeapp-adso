@@ -29,13 +29,17 @@ export const pedirMisComunicados =
 // ¿Qué? Un aviso interno de «los comunicados cambiaron» entre el formulario o el detalle y la lista, con el texto que la lista
 //       muestra arriba («Comunicado publicado.»).
 // ¿Para qué? Al publicar, editar o eliminar, la lista debe volver a pedir desde el principio (el nuevo va arriba) y decir qué pasó.
-//           Es lo mismo que `cambios-de-notificaciones.ts`: en la app no existe `window`, por eso es una lista de funciones.
+//           `irAVigentes` es para lo que nace o vuelve vigente (publicar, o editar uno vencido con fecha nueva): la lista cambia a esa
+//           pestaña, como la web. Es lo mismo que `cambios-de-notificaciones.ts`: en la app no existe `window`, por eso es una lista de funciones.
 // ¿Impacto? La lista se suscribe en `comunicados.tsx`; si no está abierta, el aviso se pierde y la lista pide al abrirse.
-type Oyente = (mensaje: string | null) => void;
+type Oyente = (mensaje: string | null, irAVigentes: boolean) => void;
 const oyentes = new Set<Oyente>();
 
-export function avisarCambioDeComunicados(mensaje: string | null = null): void {
-  oyentes.forEach((oyente) => oyente(mensaje));
+export function avisarCambioDeComunicados(
+  mensaje: string | null = null,
+  irAVigentes: boolean = false,
+): void {
+  oyentes.forEach((oyente) => oyente(mensaje, irAVigentes));
 }
 
 export function alCambiarComunicados(oyente: Oyente): () => void {

@@ -117,6 +117,14 @@ Lista                                  Detalle                          Formular
 - **Después de publicar o editar:** vuelve a la lista con el aviso «Comunicado publicado», y el nuevo arriba.
 - **Validaciones:** texto obligatorio; conjunto obligatorio; fecha del evento obligatoria en Convocatoria.
 
+**En la versión construida (issue #797), con estas diferencias respecto al dibujo:**
+
+- Solo se adjuntan **imágenes**. La web también acepta documentos (PDF, Word, Excel) en un comunicado, pero eso pide otra librería (`expo-document-picker`) y se decide en otra tarjeta; los comunicados con documento publicados desde la web se siguen viendo y abriendo desde «Avisos».
+- Una fecha elegida con el calendario solo puede estar entre hoy y 365 días (la regla del backend). La fecha se arma con el día, mes y año del teléfono, sin pasar por UTC, para que no se corra un día.
+- La expiración sugerida se muestra debajo del campo y cambia sola con el tipo y la fecha del evento. Es solo informativa y se puede cambiar; la que vale cuando el campo queda vacío es la que calcula el backend.
+- Al editar un comunicado **vencido**, el formulario avisa que ya venció y pide una fecha de expiración nueva para guardarlo; al guardar, la lista pasa a «Vigentes».
+- Al guardar una edición, la app vuelve a la lista y no al detalle, porque el detalle mostraría los datos viejos.
+
 | Qué | Endpoint |
 | --- | --- |
 | Mis comunicados (con `vigencia`, `limit` y `offset`) | `GET /api/v1/comunicados/mis-comunicados` |

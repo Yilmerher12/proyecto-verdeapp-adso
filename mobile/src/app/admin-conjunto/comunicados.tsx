@@ -31,9 +31,10 @@ export default function Comunicados() {
 
   useEffect(
     () =>
-      alCambiarComunicados((mensaje) => {
+      alCambiarComunicados((mensaje, irAVigentes) => {
         setVersion((n) => n + 1);
         setAviso(mensaje);
+        if (irAVigentes) setVigencia("VIGENTES");
       }),
     [],
   );

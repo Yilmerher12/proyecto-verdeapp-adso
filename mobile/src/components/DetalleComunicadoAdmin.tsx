@@ -130,6 +130,22 @@ export function DetalleComunicadoAdmin({ comunicado: c }: { comunicado: Comunica
 
       <Pressable
         accessibilityRole="button"
+        disabled={eliminando}
+        onPress={() =>
+          router.push({
+            pathname: "/admin-conjunto/editar-comunicado",
+            params: { id: c.id_comunicado },
+          })
+        }
+        style={[styles.editar, { backgroundColor: theme.accent, opacity: eliminando ? 0.5 : 1 }]}
+      >
+        <Text style={{ color: theme.onAccent, fontSize: 16, fontWeight: "600" }}>
+          {t(`${k}.editar`)}
+        </Text>
+      </Pressable>
+
+      <Pressable
+        accessibilityRole="button"
         accessibilityState={{ disabled: eliminando, busy: eliminando }}
         disabled={eliminando}
         onPress={confirmarEliminar}
@@ -164,12 +180,19 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 12,
   },
+  editar: {
+    minHeight: 48,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 12,
+  },
   eliminar: {
     minHeight: 48,
     borderWidth: 1,
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 24,
+    marginTop: 8,
   },
 });
