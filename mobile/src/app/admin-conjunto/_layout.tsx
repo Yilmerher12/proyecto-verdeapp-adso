@@ -11,6 +11,7 @@ export default function Layout() {
         { ruta: "conjunto", texto: "navegacion.conjunto" },
         { ruta: "editar-conjunto", texto: "navegacion.editarConjunto" },
         { ruta: "invitar-reciclador", texto: "navegacion.invitarReciclador" },
+        { ruta: "solicitar-otro-conjunto", texto: "navegacion.solicitarOtroConjunto" },
       ]}
     />
   );

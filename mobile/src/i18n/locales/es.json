@@ -124,7 +124,8 @@
     "auditoria": "Auditoría",
     "conjunto": "Conjunto",
     "editarConjunto": "Editar datos del conjunto",
-    "invitarReciclador": "Invitar reciclador"
+    "invitarReciclador": "Invitar reciclador",
+    "solicitarOtroConjunto": "Solicitar otro conjunto"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -619,7 +620,8 @@
     "desvinculacionTitulo": "Desvinculación aprobada",
     "entendido": "Entendido",
     "errorAccion": "No se pudo completar la acción. Inténtalo de nuevo.",
-    "errorAvisos": "No se pudo cargar la información. Intenta de nuevo más tarde."
+    "errorAvisos": "No se pudo cargar la información. Intenta de nuevo más tarde.",
+    "solicitarOtro": "+ Solicitar otro conjunto"
   },
   "adminConjunto": {
     "tabs": {
@@ -710,6 +712,23 @@
       "correoRequerido": "Escribe el correo del reciclador.",
       "exito": "Invitación enviada.",
       "errorPorDefecto": "No se pudo enviar la invitación. Verifica el correo."
+    },
+    "otroConjunto": {
+      "titulo": "Solicitar otro conjunto",
+      "intro": "Para administrar otro conjunto, el equipo de VerdeApp primero verifica tu cargo en él. Así se hace:",
+      "paso1Titulo": "Envía tus documentos por correo",
+      "paso1Enviar": "Envíanos un correo con el asunto «Otro conjunto» a esta dirección:",
+      "paso1Campos": "En el cuerpo del mensaje escribe tu correo en VerdeApp, tu nombre y apellido, tu número de contacto y el nombre y la dirección del conjunto que quieres administrar. Adjunta únicamente dos documentos, en PDF o en foto nítida:",
+      "doc1": "Certificado de Representación Legal de la Propiedad Horizontal, expedido por la Alcaldía Local y vigente.",
+      "doc2": "Copia de tu cédula de ciudadanía, ampliada al 150 %.",
+      "paso2Titulo": "Recibe la confirmación",
+      "paso2Cuerpo": "Nuestro equipo verificará que tus datos coincidan con el registro oficial de la Alcaldía. Si todo está en orden, el conjunto se asigna a tu cuenta y aparece en este panel. No necesitas crear otra cuenta.",
+      "copiarCorreo": "Copiar correo",
+      "correoCopiado": "Correo copiado",
+      "mailSubject": "Otro conjunto",
+      "mailBody": "Mi correo en VerdeApp:\nNombre y apellido:\nNúmero de contacto:\nNombre del conjunto que quiero administrar:\nDirección del conjunto:",
+      "escribir": "Escribir al equipo de VerdeApp",
+      "sinAppDeCorreo": "No se encontró una app de correo en este teléfono. Copia la dirección y escribe desde otra app."
     }
   }
 }
