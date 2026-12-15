@@ -24,8 +24,6 @@
     "phone": "Phone",
     "saving": "Saving...",
     "saveError": "Could not save. Please try again.",
-    "hide": "Hide",
-    "show": "Show",
     "charCount": "{{actual}}/{{max}} characters"
   },
   "language": {

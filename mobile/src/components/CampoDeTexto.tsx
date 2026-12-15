@@ -1,3 +1,4 @@
+import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -19,7 +20,7 @@ type Props = Pick<
   valor: string;
   alCambiar: (texto: string) => void;
   error?: string;
-  // true: es una contraseña, el texto va oculto y aparece el botón «Mostrar» / «Ocultar».
+  // true: es una contraseña, el texto va oculto y aparece el ojito para mostrarla u ocultarla.
   secreto?: boolean;
   // Texto de ayuda debajo del campo (por ejemplo el contador de caracteres).
   ayuda?: string;
@@ -63,7 +64,7 @@ export function CampoDeTexto({
               borderColor: error ? theme.error : theme.borderControl,
               borderWidth: error ? 2 : 1,
               color: theme.text,
-              paddingRight: secreto ? 96 : 12,
+              paddingRight: secreto ? 52 : 12,
             },
           ]}
           value={valor}
@@ -76,9 +77,15 @@ export function CampoDeTexto({
             onPress={() => setVisible((v) => !v)}
             style={styles.ojo}
           >
-            <Text style={{ color: theme.link, fontWeight: "600" }}>
-              {visible ? t("common.hide") : t("common.show")}
-            </Text>
+            <SymbolView
+              name={
+                visible
+                  ? { ios: "eye.slash", android: "visibility_off" }
+                  : { ios: "eye", android: "visibility" }
+              }
+              size={22}
+              tintColor={theme.link}
+            />
           </Pressable>
         )}
       </View>
@@ -97,7 +104,14 @@ const styles = StyleSheet.create({
   etiqueta: { fontSize: 14, fontWeight: "600" },
   fila: { justifyContent: "center" },
   campo: { borderRadius: 8, paddingLeft: 12, minHeight: 48, fontSize: 16 },
-  ojo: { position: "absolute", right: 12, minHeight: 44, justifyContent: "center" },
+  ojo: {
+    position: "absolute",
+    right: 4,
+    minHeight: 44,
+    minWidth: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   variasLineas: { minHeight: 110, paddingTop: 12, paddingRight: 12, textAlignVertical: "top" },
   ayuda: { fontSize: 13 },
   error: { fontSize: 13 },

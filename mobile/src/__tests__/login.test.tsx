@@ -44,6 +44,17 @@ describe("pantalla de login", () => {
     await borrarTokens();
   });
 
+  it("el ojito muestra y oculta la contraseña", async () => {
+    const { usuario } = await abrirLogin();
+    expect(screen.getByLabelText("Contraseña").props.secureTextEntry).toBe(true);
+
+    await usuario.press(screen.getByRole("button", { name: "Mostrar contraseña" }));
+    expect(screen.getByLabelText("Contraseña").props.secureTextEntry).toBe(false);
+
+    await usuario.press(screen.getByRole("button", { name: "Ocultar contraseña" }));
+    expect(screen.getByLabelText("Contraseña").props.secureTextEntry).toBe(true);
+  });
+
   it("el botón está deshabilitado hasta escribir el correo y la contraseña", async () => {
     simular(() => ({ status: 200 }));
     const { usuario, correo, password, boton } = await abrirLogin();

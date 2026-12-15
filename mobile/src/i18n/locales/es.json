@@ -24,8 +24,6 @@
     "phone": "Teléfono",
     "saving": "Guardando...",
     "saveError": "No se pudo guardar. Intenta de nuevo.",
-    "hide": "Ocultar",
-    "show": "Mostrar",
     "charCount": "{{actual}}/{{max}} caracteres"
   },
   "language": {
