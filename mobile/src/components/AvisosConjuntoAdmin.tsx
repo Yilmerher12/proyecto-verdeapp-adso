@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
+import { Chip } from "@/components/Chip";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { FilaNotificacion } from "@/components/FilaNotificacion";
 import { avisarCambioDeNotificaciones } from "@/hooks/cambios-de-notificaciones";
@@ -11,6 +12,12 @@ import { usePaginado } from "@/hooks/use-paginado";
 import { useTheme } from "@/hooks/use-theme";
 
 type Aviso = components["schemas"]["NotificacionResponse"];
+
+// ¿Qué? Los tipos de aviso que escribe VerdeApp (el Administrador del Sistema) como respuesta a una consulta del administrador.
+// ¿Para qué? La lista mezcla dos orígenes: reportes de residentes y recicladores («el shut está lleno», «llegué al conjunto») y
+//           respuestas de VerdeApp a las consultas de soporte del administrador. Sin etiqueta no se distinguían (issue #827).
+// ¿Impacto? Todo tipo que no está aquí se rotula «Reporte». Es solo una etiqueta: no cambia qué avisos llegan ni cómo se marcan.
+const TIPOS_DE_VERDEAPP: ReadonlySet<string> = new Set(["RESPUESTA_SOPORTE", "ESTADO_SOPORTE"]);
 
 // ¿Qué? Pestaña «Avisos» del detalle de un conjunto: los reportes de residentes y recicladores y las respuestas de VerdeApp
 //       a las solicitudes de ese conjunto (GET /api/v1/notificaciones/por-conjunto/{id}). Tocar uno nuevo lo marca como leído.
@@ -74,12 +81,20 @@ export function AvisosConjuntoAdmin({
         </Text>
       ) : null}
       {lista.items.map((aviso) => (
-        <FilaNotificacion
-          key={aviso.id}
-          alTocar={() => void tocar(aviso)}
-          notificacion={{ ...aviso, leida: aviso.leida || leidas.has(aviso.id) }}
-          tieneDestino={false}
-        />
+        <View key={aviso.id} style={styles.aviso}>
+          <View style={styles.origen}>
+            {TIPOS_DE_VERDEAPP.has(aviso.tipo) ? (
+              <Chip texto={t("adminConjunto.avisos.deVerdeapp")} tono="info" />
+            ) : (
+              <Chip texto={t("adminConjunto.avisos.reporte")} />
+            )}
+          </View>
+          <FilaNotificacion
+            alTocar={() => void tocar(aviso)}
+            notificacion={{ ...aviso, leida: aviso.leida || leidas.has(aviso.id) }}
+            tieneDestino={false}
+          />
+        </View>
       ))}
       <Text style={{ color: theme.textMuted }}>
         {t("lista.mostrando", { cargados: lista.items.length, total: lista.total })}
@@ -115,6 +130,8 @@ export function AvisosConjuntoAdmin({
 
 const styles = StyleSheet.create({
   lista: { gap: 10 },
+  aviso: { gap: 6 },
+  origen: { flexDirection: "row" },
   verMas: {
     minHeight: 44,
     borderWidth: 1,

@@ -839,6 +839,8 @@
       "errorDefault": "No se pudo enviar la solicitud. Intenta de nuevo."
     },
     "avisos": {
+      "reporte": "Reporte",
+      "deVerdeapp": "Respuesta de VerdeApp",
       "vacioTitulo": "Sin avisos",
       "vacioMensaje": "Todavía no hay avisos de este conjunto.",
       "descripcion": "Reportes de residentes y recicladores, y respuestas de VerdeApp a tus solicitudes.",

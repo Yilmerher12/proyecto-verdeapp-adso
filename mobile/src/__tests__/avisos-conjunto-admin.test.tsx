@@ -27,10 +27,10 @@ const CONJUNTO = {
   residentes_registrados: 70,
 };
 
-function aviso(n: number, leida = false) {
+function aviso(n: number, leida = false, tipo = "SHUT_LLENO") {
   return {
     id: `n-${n}`,
-    tipo: "SHUT_LLENO",
+    tipo,
     mensaje: `Aviso número ${n}`,
     id_referencia: null,
     nombre_conjunto: "Torres del Sol",
@@ -111,6 +111,16 @@ describe("Detalle del conjunto · Avisos", () => {
     expect(screen.getByText("Leída")).toBeOnTheScreen();
     expect(screen.getByText("Mostrando 2 de 2")).toBeOnTheScreen();
     expect(screen.queryByText("Ver más avisos")).not.toBeOnTheScreen();
+  });
+
+  it("rotula cada aviso como «Reporte» o «Respuesta de VerdeApp» según quién lo escribió", async () => {
+    avisos = [aviso(1), aviso(2, false, "RESPUESTA_SOPORTE"), aviso(3, true, "ESTADO_SOPORTE")];
+    await abrir();
+    await irAAvisos();
+
+    expect(await screen.findByText("Aviso número 1")).toBeOnTheScreen();
+    expect(screen.getAllByText("Reporte")).toHaveLength(1);
+    expect(screen.getAllByText("Respuesta de VerdeApp")).toHaveLength(2);
   });
 
   it("tocar un aviso nuevo lo marca leído y baja el contador de la pestaña", async () => {
