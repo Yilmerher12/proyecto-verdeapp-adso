@@ -1,3 +1,4 @@
+import { SymbolView } from "expo-symbols";
 import { useRef, useState, type ReactElement, type ReactNode } from "react";
 import {
   ActivityIndicator,
@@ -22,8 +23,9 @@ import { usePaginado, type Bloque } from "@/hooks/use-paginado";
 //           cargando (silueta), error con «Reintentar», vacío, «cargando más», fallo al cargar más y fin de lista.
 // ¿Impacto? `clave` identifica los filtros: al cambiar, la lista se reinicia. `encabezado` (buscador, pastillas de
 //           filtro) queda FIJO arriba y se ve en todos los estados, para poder cambiar un filtro aunque no haya
-//           resultados. Con `directorio` (listas grandes con buscador) se ve el contador «Mostrando N de T» arriba
-//           y un botón «Volver arriba»; sin él, el contador solo sale al terminar la lista. Deslizar hacia abajo
+//           resultados. Con `directorio` (listas grandes con buscador) se ve el contador «Mostrando N de T» arriba;
+//           sin él, el contador solo sale al terminar la lista. En TODAS las listas, al bajar un buen trecho aparece una flecha
+//           redonda «Volver arriba» abajo a la derecha (issue #828). Deslizar hacia abajo
 //           desde arriba recarga. Una pantalla de la lista debe ir dentro de <Pantalla>.
 //           `cabecera` es otro caso: un bloque largo (resumen, gráfica, pestañas) que va ARRIBA de la lista y se desplaza
 //           con ella, porque una lista (FlatList) no puede ir dentro de otra pantalla con scroll. Se ve también cuando
@@ -127,15 +129,18 @@ export function ListaPaginada<T>({
         <Text style={[styles.contador, { color: theme.textMuted }]}>{mostrando}</Text>
       )}
       <View style={styles.todo}>{contenido()}</View>
-      {directorio && lejos && (
+      {lejos && (
         <Pressable
+          accessibilityLabel={t("lista.volverArriba")}
           accessibilityRole="button"
           onPress={() => referencia.current?.scrollToOffset({ offset: 0, animated: true })}
           style={[styles.arriba, { backgroundColor: theme.accent }]}
         >
-          <Text style={{ color: theme.onAccent, fontWeight: "600" }}>
-            {t("lista.volverArriba")}
-          </Text>
+          <SymbolView
+            name={{ ios: "arrow.up", android: "arrow_upward" }}
+            size={24}
+            tintColor={theme.onAccent}
+          />
         </Pressable>
       )}
     </View>
@@ -157,9 +162,10 @@ const styles = StyleSheet.create({
     position: "absolute",
     bottom: 16,
     right: 16,
-    minHeight: 44,
+    width: 48,
+    height: 48,
+    alignItems: "center",
     justifyContent: "center",
-    borderRadius: 22,
-    paddingHorizontal: 16,
+    borderRadius: 24,
   },
 });
