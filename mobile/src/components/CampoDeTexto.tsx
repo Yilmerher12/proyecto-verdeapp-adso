@@ -20,7 +20,8 @@ type Props = Pick<
   valor: string;
   alCambiar: (texto: string) => void;
   error?: string;
-  // true: es una contraseña, el texto va oculto y aparece el ojito para mostrarla u ocultarla.
+  // true: es una contraseña, el texto va oculto y aparece el ojito para mostrarla u ocultarla. El ícono muestra el ESTADO
+  // (ojo abierto = se ve la contraseña, ojo tachado = está oculta); lo que hace el toque lo dice la etiqueta («Mostrar contraseña»).
   secreto?: boolean;
   // Texto de ayuda debajo del campo (por ejemplo el contador de caracteres).
   ayuda?: string;
@@ -80,8 +81,8 @@ export function CampoDeTexto({
             <SymbolView
               name={
                 visible
-                  ? { ios: "eye.slash", android: "visibility_off" }
-                  : { ios: "eye", android: "visibility" }
+                  ? { ios: "eye", android: "visibility" }
+                  : { ios: "eye.slash", android: "visibility_off" }
               }
               size={22}
               tintColor={theme.link}

@@ -28,7 +28,8 @@ const RUTA_TODOS = "/api/v1/geography/conjuntos/todos";
 // ¿Para qué? Bogotá tiene miles de conjuntos: `SelectorConjunto` filtra en el teléfono una lista corta que ya recibió y aquí no sirve. Es
 //           el `ConjuntoCombobox` de la web. Elegir primero la localidad acota la búsqueda y evita nombres repetidos. Lo usan el filtro de
 //           «Conjunto» de la lista de residentes (uno) y, más adelante, invitar administrador y asignar conjunto (varios).
-// ¿Impacto? Con `multiple` cada fila es una casilla y «Listo» entrega todo lo marcado; sin `multiple` tocar una fila la entrega y cierra.
+// ¿Impacto? La ruta pública del registro (`/geography/conjuntos/{localidad}`) no devuelve el nombre de la localidad: en ese caso la fila muestra solo el nombre del conjunto.
+//           Con `multiple` cada fila es una casilla y «Listo» entrega todo lo marcado; sin `multiple` tocar una fila la entrega y cierra.
 //           Lo marcado se conserva aunque cambie la búsqueda. Si la búsqueda falla, se dice y se puede escribir de nuevo.
 export function BuscadorDeConjuntos({
   visible,
@@ -166,7 +167,11 @@ export function BuscadorDeConjuntos({
               );
               return (
                 <Pressable
-                  accessibilityLabel={`${item.nombre_conjunto}, ${item.nombre_localidad}`}
+                  accessibilityLabel={
+                    item.nombre_localidad
+                      ? `${item.nombre_conjunto}, ${item.nombre_localidad}`
+                      : item.nombre_conjunto
+                  }
                   accessibilityRole={multiple ? "checkbox" : "button"}
                   accessibilityState={multiple ? { checked: marcado } : undefined}
                   onPress={() => tocar(item)}
@@ -181,9 +186,11 @@ export function BuscadorDeConjuntos({
                     <Text style={{ color: theme.text, fontWeight: "600" }}>
                       {item.nombre_conjunto}
                     </Text>
-                    <Text style={{ color: theme.textMuted, fontSize: 12 }}>
-                      {item.nombre_localidad}
-                    </Text>
+                    {item.nombre_localidad ? (
+                      <Text style={{ color: theme.textMuted, fontSize: 12 }}>
+                        {item.nombre_localidad}
+                      </Text>
+                    ) : null}
                   </View>
                 </Pressable>
               );
