@@ -111,7 +111,9 @@ describe("Auditorías del Reciclador", () => {
     await abrir({ ultimas: [{ id: "c-a", dias: 2 }] });
 
     const fecha = formatearFecha(haceDias(2));
-    expect(await screen.findByText(`Ya enviaste la de esta semana (${fecha})`)).toBeOnTheScreen();
+    expect(
+      await screen.findByText(`Ya enviaste la auditoría de esta semana (${fecha})`),
+    ).toBeOnTheScreen();
     expect(screen.getByText("Al día")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /Auditar ahora/ })).toBeNull();
   });
@@ -122,7 +124,7 @@ describe("Auditorías del Reciclador", () => {
     expect(
       await screen.findByRole("button", { name: "Auditar ahora Torres del Sol" }),
     ).toBeOnTheScreen();
-    expect(screen.getByText(/Ya enviaste la de esta semana/)).toBeOnTheScreen();
+    expect(screen.getByText(/Ya enviaste la auditoría de esta semana/)).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Auditar ahora Villa Verde" })).toBeNull();
   });
 

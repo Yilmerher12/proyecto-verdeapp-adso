@@ -286,7 +286,7 @@
     "comentarioAyudaOtros": "Explain your request in your own words.",
     "comentarioAyudaApagado": "It is only enabled when you choose Other.",
     "conjuntoEtiqueta": "Which building are you talking about?",
-    "conjuntoAyuda": "If you do not pick one, the request is sent without a property.",
+    "conjuntoAyuda": "If you do not pick one, the request is sent without a building.",
     "enviar": "Send request",
     "enviando": "Sending...",
     "faltaMotivo": "Choose a reason to be able to send.",
@@ -353,13 +353,13 @@
       "errorDeCarga": "Couldn't load the SHUT status."
     },
     "conjunto": {
-      "titulo": "My property · last {{semanas}} weeks",
+      "titulo": "My building · last {{semanas}} weeks",
       "buenas": "{{buenas}} of {{total}} Good",
       "ultima": "Latest: {{fecha}}",
-      "sinAuditorias": "There are no audits in your property yet",
+      "sinAuditorias": "There are no audits in your building yet",
       "ver": "See full performance",
       "pistaAbrir": "Press to see the full performance",
-      "errorDeCarga": "Couldn't load your property summary."
+      "errorDeCarga": "Couldn't load your building summary."
     }
   },
   "desempeno": {
@@ -404,6 +404,7 @@
     "temas": {
       "titulo": "Topics in the period",
       "pista": "Sorted by how many audits were Fair or Poor. With little data this is a hint, not a conclusion.",
+      "leyendaNumeros": "The three numbers for each topic are how many audits were rated, in this order:",
       "regularOMalo": "Fair or Poor: {{cantidad}} of {{total}}",
       "sinRegularNiMalo": "No Fair or Poor ({{total}})",
       "columnaTema": "Topic",
@@ -452,7 +453,7 @@
     "editedBadge": "Edited",
     "viewAttachment": "View attachment",
     "feed": {
-      "empty": "No active announcements right now.",
+      "empty": "There are no active announcements yet.",
       "filtroLabel": "Filter by type",
       "filtroTodos": "All",
       "estaSemana": "This week",
@@ -473,7 +474,7 @@
         "vigentes": "Active",
         "vencidos": "Expired"
       },
-      "emptyVigentes": "You have no active announcements. The ones that already expired are in the “Expired” tab.",
+      "emptyVigentes": "You don't have any active announcements yet. The ones that already expired are in the “Expired” tab.",
       "emptyVencidos": "You don't have any expired announcements yet.",
       "vacioTitulo": "No notices",
       "creadoEl": "Created on {{fecha}}",
@@ -547,7 +548,7 @@
       "ADMIN_CONJUNTO": "Building Administrators"
     },
     "feed": {
-      "empty": "No active news right now.",
+      "empty": "There is no active news yet.",
       "vacioTitulo": "No updates yet"
     },
     "admin": {
@@ -557,7 +558,7 @@
       "verArchivadas": "Show archived",
       "vacioTitulo": "You haven't posted any news item yet.",
       "vacioMensaje": "When you post a notice for the platform, it will show up here.",
-      "vacioFiltroTitulo": "No news match those filters.",
+      "vacioFiltroTitulo": "No news matches those filters.",
       "vacioFiltroMensaje": "Try another search or another role.",
       "destino": {
         "todos": "All buildings",
@@ -636,7 +637,7 @@
     },
     "allLocalities": "All districts",
     "searchPoints": "Search by name or address",
-    "emptyPoints": "No collection points registered in this district.",
+    "emptyPoints": "There are no collection points registered in this district yet.",
     "noPointsMatch": "No point matches your search.",
     "infoPuntos": {
       "titulo": "What is an ECA?",
@@ -646,18 +647,18 @@
       "enlaceRuor": "See the registered organizations (RUOR)",
       "enlaceSui": "Check the operating status (SUI)"
     },
-    "locality": "Locality",
+    "locality": "District",
     "vacioTitulo": "No collection points",
     "selector": {
-      "elegir": "Choose a locality",
-      "buscar": "Search locality",
-      "sinResultados": "No locality matches your search."
+      "elegir": "Choose a district",
+      "buscar": "Search district",
+      "sinResultados": "No district matches your search."
     },
     "call": "Call",
     "noPhone": "Does not share their phone",
     "ownLocality": "Your district: {{localidad}}",
     "ownLocalityUnknown": "We couldn't detect your district",
-    "emptyRecyclers": "No recyclers registered in this district.",
+    "emptyRecyclers": "There are no recyclers registered in this district yet.",
     "tabs": {
       "recyclers": "Recyclers",
       "points": "Collection points"
@@ -725,12 +726,12 @@
     "pendienteTitulo": "Pending this week",
     "pendiente": "Pending",
     "alDiaEtiqueta": "Up to date",
-    "alDia": "You already sent this week's ({{fecha}})",
+    "alDia": "You already sent this week's audit ({{fecha}})",
     "auditarAria": "Audit {{conjunto}} now",
     "vacioTitulo": "No audits",
     "vacio": "You haven't sent any audits yet.",
-    "todosLosConjuntos": "All my properties",
-    "filtrarPorConjunto": "View the history of one property",
+    "todosLosConjuntos": "All my buildings",
+    "filtrarPorConjunto": "View the history of one building",
     "misAuditorias": "My audits",
     "detalle": {
       "descripcionTitulo": "Description",
@@ -987,6 +988,7 @@
       "buscarLocalidad": "Search district",
       "sinLocalidades": "No district matches your search.",
       "conjunto": "Building",
+      "filtrarConjunto": "Filter by building",
       "todosConjuntos": "All buildings",
       "quitarConjunto": "Clear the building filter",
       "buscar": "Search by name or email...",
@@ -1130,7 +1132,7 @@
     "vacioFiltro": "No request matches these filters for now.",
     "vacioFiltroMensaje": "Try another status or priority.",
     "deAutor": "From {{nombre}}",
-    "sinConjunto": "No housing complex",
+    "sinConjunto": "No building",
     "tarjeta": "{{autor}}. {{conjunto}}. {{estado}}. {{prioridad}}. {{fecha}}. {{texto}}",
     "detalle": {
       "noDisponibleTitulo": "This request is no longer available.",
@@ -1181,8 +1183,8 @@
       "rechazar": "Reject",
       "aprobarDe": "Approve {{nombre}}'s request",
       "rechazarDe": "Reject {{nombre}}'s request",
-      "vacioTitulo": "No pending requests.",
-      "vacioMensaje": "When an administrator asks to stop managing a housing complex, the request will show up here.",
+      "vacioTitulo": "There are no pending requests yet.",
+      "vacioMensaje": "When an administrator asks to stop managing a building, the request will show up here.",
       "aprobada": "Request approved.",
       "rechazada": "Request rejected.",
       "errorDefault": "The request could not be processed.",
@@ -1208,18 +1210,18 @@
       "activos": "Active",
       "baja": "Deactivated"
     },
-    "todasLocalidades": "All localities",
-    "localidad": "Locality",
+    "todasLocalidades": "All districts",
+    "localidad": "District",
     "selector": {
-      "elegir": "Choose a locality",
-      "buscar": "Search locality",
-      "sinResultados": "No locality matches your search."
+      "elegir": "Choose a district",
+      "buscar": "Search district",
+      "sinResultados": "No district matches your search."
     },
     "resumen": {
       "puntos_one": "{{count}} point",
       "puntos_other": "{{count}} points",
-      "localidades_one": "{{count}} locality",
-      "localidades_other": "{{count}} localities",
+      "localidades_one": "{{count}} district",
+      "localidades_other": "{{count}} districts",
       "en": "{{puntos}} in {{localidades}}"
     },
     "activo": "Active",
@@ -1228,8 +1230,10 @@
     "sinEncargado": "No manager",
     "vacioTitulo": "No collection points registered yet.",
     "vacioMensaje": "When you register a point, it will show up here.",
+    "vacioBajaTitulo": "There are no deactivated collection points yet.",
+    "vacioBajaMensaje": "When you deactivate a point, it will appear here.",
     "vacioFiltroTitulo": "No point matches your search.",
-    "vacioFiltroMensaje": "Try another name, another status or another locality.",
+    "vacioFiltroMensaje": "Try another name, another status or another district.",
     "acciones": {
       "darDeBaja": "Deactivate",
       "reactivar": "Reactivate",
@@ -1267,8 +1271,8 @@
       "nombrePlaceholder": "E.g.: ECA Kennedy",
       "direccion": "Address",
       "direccionPlaceholder": "E.g.: Carrera 84 # 11A-34",
-      "localidad": "Locality",
-      "localidadElegir": "Select a locality",
+      "localidad": "District",
+      "localidadElegir": "Select a district",
       "encargado": "Contact person's name (optional)",
       "telefono": "Contact phone (optional)",
       "foto": "Point photo (optional)",
@@ -1285,7 +1289,7 @@
       "validacion": {
         "nombreRequerido": "Name is required.",
         "direccionRequerida": "Address is required.",
-        "localidadRequerida": "Select a locality."
+        "localidadRequerida": "Select a district."
       }
     },
     "comentarios": {

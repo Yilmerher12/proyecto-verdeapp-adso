@@ -128,6 +128,12 @@ describe("Filtros de usuarios del Administrador del Sistema", () => {
     expect(await screen.findByText("Residente1 Gómez")).toBeOnTheScreen();
   });
 
+  it("el selector de conjunto de Residentes dice qué filtra con un texto visible", async () => {
+    await abrir();
+
+    expect(await screen.findByText("Filtrar por conjunto")).toBeOnTheScreen();
+  });
+
   it("busca el conjunto en el servidor, lo aplica y se puede quitar", async () => {
     const usuario = await abrir();
 

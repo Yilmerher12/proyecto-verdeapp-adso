@@ -163,7 +163,7 @@ describe("Avisos · Comunicados", () => {
   it("sin comunicados muestra el mensaje amable", async () => {
     await abrir([]);
 
-    expect(await screen.findByText("No hay comunicados activos por ahora.")).toBeOnTheScreen();
+    expect(await screen.findByText("Todavía no hay comunicados activos.")).toBeOnTheScreen();
   });
 
   it("si falla el servidor ofrece «Reintentar»", async () => {

@@ -67,7 +67,7 @@ describe("Novedades del Administrador de Conjunto", () => {
   it("sin avisos lo dice", async () => {
     await abrir({ items: [], total: 0 });
 
-    expect(await screen.findByText("No hay novedades activas por ahora.")).toBeOnTheScreen();
+    expect(await screen.findByText("Todavía no hay novedades activas.")).toBeOnTheScreen();
   });
 
   it("si el servidor falla, ofrece «Reintentar»", async () => {

@@ -404,6 +404,7 @@
     "temas": {
       "titulo": "Temas del período",
       "pista": "Ordenados por cuántas auditorías salieron Regular o Malo. Con pocos datos es una pista, no una conclusión.",
+      "leyendaNumeros": "Los tres números de cada tema son cuántas auditorías salieron, en este orden:",
       "regularOMalo": "Regular o Malo: {{cantidad}} de {{total}}",
       "sinRegularNiMalo": "Sin Regular ni Malo ({{total}})",
       "columnaTema": "Tema",
@@ -452,7 +453,7 @@
     "editedBadge": "Editado",
     "viewAttachment": "Ver adjunto",
     "feed": {
-      "empty": "No hay comunicados activos por ahora.",
+      "empty": "Todavía no hay comunicados activos.",
       "filtroLabel": "Filtrar por tipo",
       "filtroTodos": "Todos",
       "estaSemana": "Esta semana",
@@ -473,7 +474,7 @@
         "vigentes": "Vigentes",
         "vencidos": "Vencidos"
       },
-      "emptyVigentes": "No tienes comunicados vigentes. Los que ya vencieron están en la pestaña «Vencidos».",
+      "emptyVigentes": "Todavía no tienes comunicados vigentes. Los que ya vencieron están en la pestaña «Vencidos».",
       "emptyVencidos": "Todavía no tienes comunicados vencidos.",
       "vacioTitulo": "Sin comunicados",
       "creadoEl": "Creado el {{fecha}}",
@@ -547,7 +548,7 @@
       "ADMIN_CONJUNTO": "Administradores de Conjunto"
     },
     "feed": {
-      "empty": "No hay novedades activas por ahora.",
+      "empty": "Todavía no hay novedades activas.",
       "vacioTitulo": "Aún no hay novedades"
     },
     "admin": {
@@ -557,7 +558,7 @@
       "verArchivadas": "Ver archivadas",
       "vacioTitulo": "Todavía no has publicado ninguna novedad.",
       "vacioMensaje": "Cuando publiques un aviso para la plataforma, aparecerá aquí.",
-      "vacioFiltroTitulo": "No hay novedades con esos filtros.",
+      "vacioFiltroTitulo": "Ninguna novedad coincide con esos filtros.",
       "vacioFiltroMensaje": "Prueba con otra búsqueda u otro rol.",
       "destino": {
         "todos": "Todos los conjuntos",
@@ -636,7 +637,7 @@
     },
     "allLocalities": "Todas las localidades",
     "searchPoints": "Buscar por nombre o dirección",
-    "emptyPoints": "No hay puntos de acopio registrados en esta localidad.",
+    "emptyPoints": "Todavía no hay puntos de acopio registrados en esta localidad.",
     "noPointsMatch": "Ningún punto coincide con tu búsqueda.",
     "infoPuntos": {
       "titulo": "¿Qué es una ECA?",
@@ -657,7 +658,7 @@
     "noPhone": "No comparte su teléfono",
     "ownLocality": "Tu localidad: {{localidad}}",
     "ownLocalityUnknown": "No se pudo detectar tu localidad",
-    "emptyRecyclers": "No hay recicladores registrados en esta localidad.",
+    "emptyRecyclers": "Todavía no hay recicladores registrados en esta localidad.",
     "tabs": {
       "recyclers": "Recicladores",
       "points": "Puntos de acopio"
@@ -725,7 +726,7 @@
     "pendienteTitulo": "Pendiente esta semana",
     "pendiente": "Pendiente",
     "alDiaEtiqueta": "Al día",
-    "alDia": "Ya enviaste la de esta semana ({{fecha}})",
+    "alDia": "Ya enviaste la auditoría de esta semana ({{fecha}})",
     "auditarAria": "Auditar ahora {{conjunto}}",
     "vacioTitulo": "Sin auditorías",
     "vacio": "Todavía no has enviado ninguna auditoría.",
@@ -987,6 +988,7 @@
       "buscarLocalidad": "Buscar localidad",
       "sinLocalidades": "Ninguna localidad coincide con tu búsqueda.",
       "conjunto": "Conjunto",
+      "filtrarConjunto": "Filtrar por conjunto",
       "todosConjuntos": "Todos los conjuntos",
       "quitarConjunto": "Quitar el filtro de conjunto",
       "buscar": "Buscar por nombre o correo...",
@@ -1181,7 +1183,7 @@
       "rechazar": "Rechazar",
       "aprobarDe": "Aprobar la solicitud de {{nombre}}",
       "rechazarDe": "Rechazar la solicitud de {{nombre}}",
-      "vacioTitulo": "No hay solicitudes pendientes.",
+      "vacioTitulo": "Todavía no hay solicitudes pendientes.",
       "vacioMensaje": "Cuando un administrador pida dejar de administrar un conjunto, la solicitud aparecerá aquí.",
       "aprobada": "Solicitud aprobada.",
       "rechazada": "Solicitud rechazada.",
@@ -1228,6 +1230,8 @@
     "sinEncargado": "Sin encargado",
     "vacioTitulo": "Todavía no hay puntos de acopio registrados.",
     "vacioMensaje": "Cuando registres un punto, aparecerá aquí.",
+    "vacioBajaTitulo": "Todavía no hay puntos de acopio de baja.",
+    "vacioBajaMensaje": "Cuando des de baja un punto, aparecerá aquí.",
     "vacioFiltroTitulo": "Ningún punto coincide con tu búsqueda.",
     "vacioFiltroMensaje": "Prueba con otro nombre, otro estado u otra localidad.",
     "acciones": {

@@ -79,6 +79,11 @@ export function FiltrosUsuarios({
         }}
       />
       {pestana === "residentes" ? (
+        <Text style={[styles.etiqueta, { color: theme.textMuted }]}>
+          {t("adminSistema.filtros.filtrarConjunto")}
+        </Text>
+      ) : null}
+      {pestana === "residentes" ? (
         <View style={styles.fila}>
           <Pressable
             accessibilityLabel={`${t("adminSistema.filtros.conjunto")}: ${nombreConjunto ?? t("adminSistema.filtros.todosConjuntos")}`}
@@ -148,6 +153,7 @@ export function FiltrosUsuarios({
 const styles = StyleSheet.create({
   contenedor: { gap: 8, paddingHorizontal: 16 },
   buscador: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, minHeight: 44 },
+  etiqueta: { fontSize: 13, fontWeight: "600" },
   fila: { flexDirection: "row", gap: 8 },
   selector: {
     flex: 1,

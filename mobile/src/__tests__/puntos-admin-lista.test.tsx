@@ -150,6 +150,18 @@ describe("Puntos de acopio del Administrador del Sistema: lista", () => {
     expect(await screen.findByText("Ningún punto coincide con tu búsqueda.")).toBeOnTheScreen();
   });
 
+  it("«De baja» sin ningún punto de baja lo dice, en vez de decir que nada coincide", async () => {
+    const usuario = await abrir();
+    await screen.findByText("ECA 1");
+
+    respuesta = { status: 200, data: { items: [], total: 0 } };
+    await usuario.press(screen.getByRole("button", { name: "De baja 2" }));
+
+    expect(await screen.findByText("Todavía no hay puntos de acopio de baja.")).toBeOnTheScreen();
+    expect(screen.getByText("Cuando des de baja un punto, aparecerá aquí.")).toBeOnTheScreen();
+    expect(screen.queryByText("Ningún punto coincide con tu búsqueda.")).toBeNull();
+  });
+
   it("si falla ofrece «Reintentar» y vuelve a pedir", async () => {
     respuesta = { status: 500 };
     const usuario = await abrir();

@@ -41,6 +41,8 @@ export default function Puntos() {
   );
 
   const conFiltros = estado !== "todos" || idLocalidad !== null || busqueda !== "";
+  // «De baja» sin ningún otro filtro: no hay puntos de baja, que es distinto a «ningún punto coincide con tu búsqueda».
+  const soloBaja = estado === "baja" && idLocalidad === null && busqueda === "";
   const total = resumen?.total ?? 0;
   const localidades = resumen?.localidades.length ?? 0;
 
@@ -104,12 +106,17 @@ export default function Puntos() {
           />
         )}
         vacio={
-          conFiltros
+          soloBaja
             ? {
-                titulo: t("puntosAdmin.vacioFiltroTitulo"),
-                mensaje: t("puntosAdmin.vacioFiltroMensaje"),
+                titulo: t("puntosAdmin.vacioBajaTitulo"),
+                mensaje: t("puntosAdmin.vacioBajaMensaje"),
               }
-            : { titulo: t("puntosAdmin.vacioTitulo"), mensaje: t("puntosAdmin.vacioMensaje") }
+            : conFiltros
+              ? {
+                  titulo: t("puntosAdmin.vacioFiltroTitulo"),
+                  mensaje: t("puntosAdmin.vacioFiltroMensaje"),
+                }
+              : { titulo: t("puntosAdmin.vacioTitulo"), mensaje: t("puntosAdmin.vacioMensaje") }
         }
       />
     </Pantalla>
