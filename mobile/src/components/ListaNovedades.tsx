@@ -4,13 +4,12 @@ import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { abrirVideo } from "@/api/abrir-archivo";
-import { urlDeArchivo } from "@/api/archivos";
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
 import { enlaceDeVideo } from "@/api/youtube";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { formatearFecha } from "@/fechas/formato";
-import { useAbrirImagen } from "@/components/VisorDeImagen";
+import { MiniaturaImagen } from "@/components/MiniaturaImagen";
 import { useTheme } from "@/hooks/use-theme";
 
 type Novedad = components["schemas"]["NovedadResponse"];
@@ -29,10 +28,8 @@ async function pedirNovedades(limit: number, offset: number) {
 //           (`enlaceDeVideo`). Los botones miden 44 px.
 function TarjetaNovedad({ novedad }: { novedad: Novedad }) {
   const theme = useTheme();
-  const abrirImagen = useAbrirImagen();
   const { t } = useTranslation();
   const [abierta, setAbierta] = useState(false);
-  const hayAdjunto = urlDeArchivo(novedad.url_adjunto) !== null;
   const hayVideo = enlaceDeVideo(novedad.url_video) !== null;
   return (
     <View style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}>
@@ -62,22 +59,7 @@ function TarjetaNovedad({ novedad }: { novedad: Novedad }) {
           {novedad.texto}
         </Text>
       </Pressable>
-      {hayAdjunto ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void abrirImagen(novedad.url_adjunto)}
-          style={[styles.boton, { borderColor: theme.borderControl }]}
-        >
-          <SymbolView
-            name={{ ios: "paperclip", android: "attach_file" }}
-            size={18}
-            tintColor={theme.link}
-          />
-          <Text style={{ color: theme.link, fontWeight: "600" }}>
-            {t("comunicados.viewAttachment")}
-          </Text>
-        </Pressable>
-      ) : null}
+      <MiniaturaImagen ruta={novedad.url_adjunto} />
       {hayVideo ? (
         <Pressable
           accessibilityRole="button"

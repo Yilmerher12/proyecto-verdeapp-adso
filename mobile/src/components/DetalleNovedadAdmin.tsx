@@ -5,12 +5,11 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { abrirVideo } from "@/api/abrir-archivo";
-import { urlDeArchivo } from "@/api/archivos";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { Boton } from "@/components/Boton";
 import { ConfirmarSolicitud } from "@/components/ConfirmarSolicitud";
 import { formatearDiaMes, formatearFecha } from "@/fechas/formato";
-import { useAbrirImagen } from "@/components/VisorDeImagen";
+import { MiniaturaImagen } from "@/components/MiniaturaImagen";
 import { useTheme } from "@/hooks/use-theme";
 import { enlaceDeVideo } from "@/api/youtube";
 import { archivarNovedad, avisarCambioDeNovedades } from "@/novedades/admin";
@@ -24,7 +23,6 @@ import { diasParaExpirar, type NovedadAdmin } from "@/novedades/reglas";
 //           vuelve a ella. Si el servidor rechaza, el motivo sale dentro de la ventana y esta no se cierra.
 export function DetalleNovedadAdmin({ novedad: n }: { novedad: NovedadAdmin }) {
   const theme = useTheme();
-  const abrirImagen = useAbrirImagen();
   const router = useRouter();
   const { t } = useTranslation();
   const [archivando, setArchivando] = useState(false);
@@ -33,7 +31,6 @@ export function DetalleNovedadAdmin({ novedad: n }: { novedad: NovedadAdmin }) {
 
   const dias = diasParaExpirar(n);
   const alcance = t(`novedades.alcances.${n.alcance}`, { defaultValue: n.alcance });
-  const hayAdjunto = urlDeArchivo(n.url_adjunto) !== null;
   const hayVideo = enlaceDeVideo(n.url_video) !== null;
 
   async function archivar() {
@@ -101,22 +98,7 @@ export function DetalleNovedadAdmin({ novedad: n }: { novedad: NovedadAdmin }) {
         {n.texto}
       </Text>
 
-      {hayAdjunto ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void abrirImagen(n.url_adjunto)}
-          style={[styles.enlace, { borderColor: theme.borderControl }]}
-        >
-          <SymbolView
-            name={{ ios: "paperclip", android: "attach_file" }}
-            size={18}
-            tintColor={theme.link}
-          />
-          <Text style={{ color: theme.link, fontWeight: "600" }}>
-            {t("comunicados.viewAttachment")}
-          </Text>
-        </Pressable>
-      ) : null}
+      <MiniaturaImagen ruta={n.url_adjunto} />
       {hayVideo ? (
         <Pressable
           accessibilityRole="button"

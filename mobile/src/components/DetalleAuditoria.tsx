@@ -1,6 +1,5 @@
-import { Image } from "expo-image";
 import { isAxiosError } from "axios";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
@@ -9,7 +8,7 @@ import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/Estados
 import { NIVELES } from "@/desempeno/niveles";
 import { formatearFecha } from "@/fechas/formato";
 import { useAuditoria, type Auditoria } from "@/hooks/use-auditoria";
-import { useAbrirImagen } from "@/components/VisorDeImagen";
+import { MiniaturaImagen } from "@/components/MiniaturaImagen";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Una auditoría completa, en su propia pantalla: nivel (ícono, nombre y color), tema, conjunto, fecha, quién la envió, la
@@ -40,7 +39,6 @@ export function DetalleAuditoria({ id }: { id: string }) {
 
 function Contenido({ auditoria }: { auditoria: Auditoria }) {
   const theme = useTheme();
-  const abrirImagen = useAbrirImagen();
   const { t } = useTranslation();
   const nivel = auditoria.nivel_desempeno;
   const rutas = [auditoria.ruta_evidencia, auditoria.ruta_evidencia_2, auditoria.ruta_evidencia_3]
@@ -82,18 +80,11 @@ function Contenido({ auditoria }: { auditoria: Auditoria }) {
         <Text style={{ color: theme.textMuted }}>{t("auditorias.detalle.sinFotos")}</Text>
       ) : (
         rutas.map((foto, i) => (
-          <Pressable
+          <MiniaturaImagen
             key={foto.ruta}
-            accessibilityRole="button"
-            accessibilityLabel={t("auditorias.detalle.fotoAria", { n: i + 1 })}
-            onPress={() => void abrirImagen(foto.ruta)}
-          >
-            <Image
-              source={{ uri: foto.url }}
-              contentFit="cover"
-              style={[styles.foto, { backgroundColor: theme.inset }]}
-            />
-          </Pressable>
+            etiqueta={t("auditorias.detalle.fotoAria", { n: i + 1 })}
+            ruta={foto.ruta}
+          />
         ))
       )}
     </ScrollView>
@@ -115,5 +106,4 @@ const styles = StyleSheet.create({
   nivelTexto: { fontSize: 16, fontWeight: "700" },
   tema: { fontSize: 22, fontWeight: "700" },
   titulo: { fontSize: 17, fontWeight: "700", marginTop: 8 },
-  foto: { width: "100%", aspectRatio: 4 / 3, borderRadius: 12 },
 });

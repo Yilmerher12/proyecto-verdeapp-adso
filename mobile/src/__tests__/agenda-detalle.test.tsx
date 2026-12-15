@@ -106,21 +106,22 @@ describe("Detalle de un tema de la agenda", () => {
     expect(screen.getByRole("button", { name: "Eliminar tema" })).toBeOnTheScreen();
   });
 
-  it("«Ver foto» abre la foto con la dirección segura", async () => {
+  it("la foto es una miniatura que se abre en el visor, sin botón «Ver foto»", async () => {
     const usuario = await abrir();
     await abrirTema(usuario, "Arreglar la puerta");
 
-    await usuario.press(screen.getByRole("button", { name: "Ver foto" }));
+    expect(screen.queryByRole("button", { name: "Ver foto" })).not.toBeOnTheScreen();
+    await usuario.press(screen.getByRole("button", { name: "Ampliar imagen" }));
 
     expect(await screen.findByLabelText("Imagen ampliada")).toBeOnTheScreen();
     expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
   });
 
-  it("sin foto no hay «Ver foto»", async () => {
+  it("sin foto no hay miniatura", async () => {
     const usuario = await abrir();
     await abrirTema(usuario, "Pintar el pasillo");
 
-    expect(screen.queryByRole("button", { name: "Ver foto" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Ampliar imagen" })).not.toBeOnTheScreen();
   });
 
   it("archivar no pide confirmación: archiva, vuelve a la lista y ofrece «Deshacer»", async () => {

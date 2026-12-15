@@ -116,7 +116,8 @@ describe("Detalle de una novedad del Administrador del Sistema", () => {
     ];
     const usuario = await abrirDetalle();
 
-    await usuario.press(screen.getByRole("button", { name: "Ver adjunto" }));
+    expect(screen.queryByRole("button", { name: "Ver adjunto" })).not.toBeOnTheScreen();
+    await usuario.press(screen.getByRole("button", { name: "Ampliar imagen" }));
     expect(await screen.findByLabelText("Imagen ampliada")).toBeOnTheScreen();
     expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
     await usuario.press(screen.getByRole("button", { name: "Cerrar imagen" }));
@@ -131,6 +132,7 @@ describe("Detalle de una novedad del Administrador del Sistema", () => {
     await abrirDetalle();
 
     expect(screen.queryByRole("button", { name: "Ver adjunto" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Ampliar imagen" })).not.toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Ver video" })).not.toBeOnTheScreen();
   });
 

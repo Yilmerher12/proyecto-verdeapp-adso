@@ -122,20 +122,21 @@ describe("Detalle de una consulta de soporte", () => {
     expect(screen.queryByRole("button", { name: "Marcar como resuelta" })).not.toBeOnTheScreen();
   });
 
-  it("abre la foto en el visor de la app", async () => {
+  it("la foto se ve como miniatura y al tocarla se abre en el visor de la app", async () => {
     items = [consulta({ url_imagen: "/uploads/adjuntos/captura.png" })];
     const usuario = await abrirDetalle();
 
-    await usuario.press(screen.getByRole("button", { name: "Ver foto" }));
+    await usuario.press(screen.getByRole("button", { name: "Ampliar imagen" }));
+    expect(screen.queryByRole("button", { name: "Ver foto" })).not.toBeOnTheScreen();
 
     expect(await screen.findByLabelText("Imagen ampliada")).toBeOnTheScreen();
     expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
   });
 
-  it("sin foto no muestra «Ver foto»", async () => {
+  it("sin foto no muestra miniatura", async () => {
     await abrirDetalle();
 
-    expect(screen.queryByRole("button", { name: "Ver foto" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Ampliar imagen" })).not.toBeOnTheScreen();
   });
 
   it("responder avisa que la consulta queda Resuelta antes de enviar, y no envía con la respuesta vacía", async () => {

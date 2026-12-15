@@ -1,5 +1,4 @@
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -12,14 +11,13 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { urlDeArchivo } from "@/api/archivos";
 import { api } from "@/api/cliente";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { avisarCambioDeComunicados, type ComunicadoAdmin } from "@/comunicados/admin";
 import { estaVencido } from "@/comunicados/reglas";
 import { EtiquetaTipo } from "@/components/EtiquetaTipo";
 import { formatearDiaMes, formatearFecha } from "@/fechas/formato";
-import { useAbrirImagen } from "@/components/VisorDeImagen";
+import { MiniaturaImagen } from "@/components/MiniaturaImagen";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? El comunicado completo del administrador: tipo, destinatarios, conjunto, fechas, el texto sin recortar, «Ver adjunto» y, abajo,
@@ -30,13 +28,11 @@ import { useTheme } from "@/hooks/use-theme";
 //           lista («Comunicado eliminado.») y se vuelve a ella; si falla, se queda aquí con el motivo.
 export function DetalleComunicadoAdmin({ comunicado: c }: { comunicado: ComunicadoAdmin }) {
   const theme = useTheme();
-  const abrirImagen = useAbrirImagen();
   const { t } = useTranslation();
   const router = useRouter();
   const [eliminando, setEliminando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const vencido = estaVencido(c.fecha_expiracion);
-  const hayAdjunto = urlDeArchivo(c.url_adjunto) !== null;
   const k = "comunicados.admin";
 
   function confirmarEliminar() {
@@ -106,22 +102,7 @@ export function DetalleComunicadoAdmin({ comunicado: c }: { comunicado: Comunica
         {c.texto}
       </Text>
 
-      {hayAdjunto ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void abrirImagen(c.url_adjunto)}
-          style={[styles.adjunto, { borderColor: theme.borderControl }]}
-        >
-          <SymbolView
-            name={{ ios: "paperclip", android: "attach_file" }}
-            size={18}
-            tintColor={theme.link}
-          />
-          <Text style={{ color: theme.link, fontWeight: "600" }}>
-            {t("comunicados.viewAttachment")}
-          </Text>
-        </Pressable>
-      ) : null}
+      <MiniaturaImagen ruta={c.url_adjunto} />
 
       {error ? (
         <Text accessibilityRole="alert" style={{ color: theme.error }}>
@@ -171,16 +152,6 @@ const styles = StyleSheet.create({
   menor: { fontSize: 12 },
   fechas: { gap: 2 },
   texto: { fontSize: 16, lineHeight: 24 },
-  adjunto: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    minHeight: 44,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-  },
   editar: {
     minHeight: 48,
     borderRadius: 8,

@@ -521,7 +521,6 @@
       "RECICLAJE": "Recycling"
     },
     "editedBadge": "Edited",
-    "viewAttachment": "View attachment",
     "feed": {
       "empty": "There are no active announcements yet.",
       "filtroLabel": "Filter by type",
@@ -990,7 +989,6 @@
     "deleteTitle": "Delete this topic?",
     "deleteWarning": "It is deleted permanently and does not stay in the history. If it was simply resolved, archive it instead.",
     "deleteConfirm": "Yes, delete",
-    "viewPhoto": "View photo",
     "actionError": "The action could not be completed. Please try again.",
     "restoredToast": "Topic moved back to To discuss.",
     "deletedToast": "Topic deleted.",
@@ -1207,7 +1205,6 @@
     "detalle": {
       "noDisponibleTitulo": "This request is no longer available.",
       "noDisponibleMensaje": "Go back to the list of requests and open it again.",
-      "verFoto": "View photo",
       "respuestaTitulo": "Reply sent ({{fecha}})",
       "responder": "Reply",
       "cambiarRespuesta": "Change reply",
