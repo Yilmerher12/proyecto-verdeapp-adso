@@ -64,6 +64,11 @@ export function BannersInicioAdmin({
           </View>
           {auditorias.map((n) => (
             <View key={n.id} style={[styles.fila, { backgroundColor: theme.card }]}>
+              {n.nombre_conjunto ? (
+                <Text style={[styles.conjunto, { color: theme.textMuted }]}>
+                  {n.nombre_conjunto}
+                </Text>
+              ) : null}
               <Text style={[styles.mensaje, { color: theme.text }]}>{n.mensaje}</Text>
               <Pressable
                 accessibilityRole="button"
@@ -126,6 +131,7 @@ const styles = StyleSheet.create({
   titulo: { flexDirection: "row", alignItems: "center", gap: 8 },
   tituloTexto: { fontSize: 16, fontWeight: "700", flex: 1 },
   fila: { borderRadius: 10, padding: 12, gap: 10 },
+  conjunto: { fontSize: 13, fontWeight: "700" },
   mensaje: { fontSize: 14 },
   boton: { minHeight: 44, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   textoBoton: { fontSize: 15, fontWeight: "600" },
