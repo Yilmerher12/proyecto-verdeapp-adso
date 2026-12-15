@@ -8,6 +8,7 @@ import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
 import i18n from "@/i18n";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
+import { tieneMargenLateral } from "@/test-utils/margenes";
 import { perfilDePrueba } from "@/test-utils/perfil";
 
 jest.mock("expo-web-browser", () => ({
@@ -105,6 +106,15 @@ describe("Directorio · lista de puntos de acopio (Reciclador)", () => {
 
     await waitFor(() => expect(pedidas().some((c) => c.params.localidad_id === 10)).toBe(true));
     expect(screen.getByRole("button", { name: "Localidad: Engativá" })).toBeOnTheScreen();
+  });
+
+  it("el selector de localidad no llega de borde a borde: tiene margen lateral como el buscador", async () => {
+    await abrir({ items: [punto("Uno")], total: 1 });
+    await screen.findByText("ECA Uno");
+
+    const selector = screen.getByRole("button", { name: "Localidad: Todas las localidades" });
+
+    expect(tieneMargenLateral(selector)).toBe(true);
   });
 
   it("al tocar un punto abre su ficha con los datos", async () => {

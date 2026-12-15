@@ -93,17 +93,19 @@ export function ListaPuntosAcopio({ rol }: { rol: "residente" | "reciclador" }) 
           { backgroundColor: theme.field, borderColor: theme.borderControl, color: theme.text },
         ]}
       />
-      <SelectorConjunto
-        conjuntos={opciones}
-        activo={localidad}
-        onCambiar={setLocalidad}
-        etiqueta={t("directorio.locality")}
-        textos={{
-          elegir: t("directorio.selector.elegir"),
-          buscar: t("directorio.selector.buscar"),
-          sinResultados: t("directorio.selector.sinResultados"),
-        }}
-      />
+      <View style={styles.selector}>
+        <SelectorConjunto
+          conjuntos={opciones}
+          activo={localidad}
+          onCambiar={setLocalidad}
+          etiqueta={t("directorio.locality")}
+          textos={{
+            elegir: t("directorio.selector.elegir"),
+            buscar: t("directorio.selector.buscar"),
+            sinResultados: t("directorio.selector.sinResultados"),
+          }}
+        />
+      </View>
       <InfoPlegable titulo={t("directorio.infoPuntos.titulo")}>
         <Text style={{ color: theme.text }}>
           {t(
@@ -168,6 +170,7 @@ export function ListaPuntosAcopio({ rol }: { rol: "residente" | "reciclador" }) 
 
 const styles = StyleSheet.create({
   encabezado: { gap: 8, paddingTop: 12 },
+  selector: { paddingHorizontal: 16 },
   buscador: {
     minHeight: 48,
     borderWidth: 1,
