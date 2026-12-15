@@ -1,0 +1,18 @@
+import * as WebBrowser from "expo-web-browser";
+
+// ¿Qué? Dirección de la web de VerdeApp. Sale de EXPO_PUBLIC_WEB_URL; si no existe, se usa la web local de desarrollo (Vite).
+// ¿Para qué? Los términos de uso y la política de privacidad viven SOLO en la web: la app los abre en el navegador del teléfono
+//           y así no hay dos copias del texto legal que puedan quedar distintas.
+// ¿Impacto? En un teléfono «localhost» es el propio teléfono: para probar hay que poner la IP del computador (igual que
+//           EXPO_PUBLIC_API_URL), por ejemplo http://192.168.20.22:5173. Cuando la web sea pública, solo cambia esta variable.
+export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? "http://localhost:5173").replace(
+  /\/+$/,
+  "",
+);
+
+// ¿Qué? Rutas de la web de cada documento (fe/src/App.tsx).
+export type DocumentoLegal = "terminos-de-uso" | "privacidad";
+
+export async function abrirDocumentoLegal(documento: DocumentoLegal): Promise<void> {
+  await WebBrowser.openBrowserAsync(`${WEB_URL}/${documento}`);
+}
