@@ -1,18 +1,19 @@
 import "@testing-library/react-native/matchers";
 
-import { render, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { router } from "expo-router";
+import { renderRouter } from "expo-router/testing-library";
 import * as WebBrowser from "expo-web-browser";
 
-import Registro from "@/app/registro";
+import { borrarTokens } from "@/auth/tokens";
 import i18n from "@/i18n";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 
 // ¿Qué? Pruebas de la pantalla de registro: elegir rol, llenar los datos, los errores por campo y el envío.
 // ¿Para qué? Que el botón no se active con datos malos o sin aceptar los términos, que cada rol mande lo que el backend espera
 //           y que los errores (límite de intentos, sin conexión) se digan con su texto.
-// ¿Impacto? La pantalla se prueba sola, sin la navegación. El backend y el navegador se simulan. El idioma se fija en español.
-const mockReemplazar = jest.fn();
-jest.mock("expo-router", () => ({ useRouter: () => ({ replace: mockReemplazar }) }));
+// ¿Impacto? Se usa el router real sobre src/app, sin sesión (el registro es una pantalla de «sin sesión»). El backend y el navegador
+//           se simulan. El idioma se fija en español.
 jest.mock("expo-web-browser", () => ({ openBrowserAsync: jest.fn() }));
 
 const LOCALIDADES = [
@@ -30,9 +31,14 @@ function backend(registro: { status: number } = { status: 201 }) {
   });
 }
 
+// ¿Qué? Abre el login y entra a «Regístrate», como lo haría una persona: así el login queda debajo en el historial.
 async function abrir() {
-  await render(<Registro />);
-  return userEvent.setup();
+  await borrarTokens();
+  await renderRouter("./src/app", { initialUrl: "/" });
+  const usuario = userEvent.setup();
+  await usuario.press(await screen.findByRole("link", { name: "Regístrate" }));
+  await screen.findByRole("button", { name: /Residente/ });
+  return usuario;
 }
 
 async function escribir(
@@ -76,23 +82,25 @@ describe("pantalla de registro", () => {
   });
   beforeEach(() => {
     reiniciarLlamadas();
-    mockReemplazar.mockClear();
     jest.mocked(WebBrowser.openBrowserAsync).mockClear();
   });
 
-  it("primero pide el rol y «Cambiar de rol» vuelve a elegirlo", async () => {
+  it("primero pide el rol y «volver» lleva siempre al login, no a la elección del rol", async () => {
     backend();
     const usuario = await abrir();
     expect(screen.getByRole("button", { name: /Residente/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Reciclador/ })).toBeTruthy();
     expect(screen.queryByLabelText("Nombres")).toBeNull();
+    expect(screen.queryByText("Crea tu cuenta")).toBeNull(); // el título lo pone solo el encabezado
 
     await usuario.press(screen.getByRole("button", { name: /Reciclador/ }));
     expect(screen.getByLabelText("Nombres")).toBeTruthy();
     expect(screen.queryByLabelText("Código de acceso del conjunto")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cambiar de rol" })).toBeNull();
 
-    await usuario.press(screen.getByRole("button", { name: "Cambiar de rol" }));
-    expect(screen.queryByLabelText("Nombres")).toBeNull();
+    expect(screen).toHavePathname("/registro");
+    await act(async () => router.back());
+    expect(screen).toHavePathname("/login");
   });
 
   it("muestra el error de un campo al salir de él", async () => {
@@ -136,7 +144,7 @@ describe("pantalla de registro", () => {
     });
 
     await usuario.press(screen.getByRole("button", { name: "Volver al inicio de sesión" }));
-    expect(mockReemplazar).toHaveBeenCalledWith("/login");
+    expect(screen).toHavePathname("/login");
   });
 
   it("un Residente elige localidad y conjunto y manda torre, apto y código normalizados", async () => {

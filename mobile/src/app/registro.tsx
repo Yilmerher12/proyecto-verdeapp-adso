@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -64,13 +64,18 @@ const VALORES_VACIOS: ValoresDeRegistro = {
 // ¿Impacto? Los errores salen al salir de cada campo y el botón se activa solo con todo bien y los términos aceptados. Al
 //           terminar el backend manda un correo de activación (el enlace abre la web); la cuenta no entra hasta activarla.
 //           Un 429 (5 por minuto) o la falta de conexión se dicen con su texto. Los términos y la privacidad se abren en la web.
+//           El rol elegido vive en la dirección (`/registro?rol=residente`) y se cambia con `setParams`, que NO agrega una pantalla
+//           al historial: «volver» (la flecha o el gesto del teléfono) lleva siempre al login, nunca a la elección del rol.
+//           Para cambiar de rol se vuelve al login y se toca «Regístrate» otra vez. El título lo pone el encabezado de la navegación.
 export default function Registro() {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const localidades = useLocalidades();
 
-  const [rol, setRol] = useState<Rol | null>(null);
+  const { rol: rolDeLaDireccion } = useLocalSearchParams<{ rol?: string }>();
+  const rol: Rol | null =
+    rolDeLaDireccion === "residente" || rolDeLaDireccion === "reciclador" ? rolDeLaDireccion : null;
   const [v, setV] = useState<ValoresDeRegistro>(VALORES_VACIOS);
   const [tipoUnidad, setTipoUnidad] = useState<TipoDeUnidad>("TORRE");
   const [asociacion, setAsociacion] = useState("");
@@ -99,16 +104,6 @@ export default function Registro() {
   function elegirConjunto(elegido: ConjuntoBuscado) {
     setConjunto(elegido);
     setV((previo) => ({ ...previo, conjuntoId: elegido.id_conjunto_residencial }));
-  }
-
-  function cambiarRol() {
-    setRol(null);
-    setV(VALORES_VACIOS);
-    setConjunto(null);
-    setTocados({});
-    setAsociacion("");
-    setAceptaTerminos(false);
-    setError(null);
   }
 
   // ¿Qué? El texto del error de un campo, solo si la persona ya salió de él.
@@ -188,7 +183,6 @@ export default function Registro() {
           contentContainerStyle={styles.contenedor}
           style={{ backgroundColor: theme.background }}
         >
-          <Text style={[styles.titulo, { color: theme.text }]}>{t(`${k}.title`)}</Text>
           <Text style={[styles.subtitulo, { color: theme.textMuted }]}>
             {t(`${k}.chooseRoleSubtitle`)}
           </Text>
@@ -196,7 +190,7 @@ export default function Registro() {
             <Pressable
               key={opcion}
               accessibilityRole="button"
-              onPress={() => setRol(opcion)}
+              onPress={() => router.setParams({ rol: opcion })}
               style={[
                 styles.tarjetaRol,
                 { backgroundColor: theme.card, borderColor: theme.border },
@@ -228,11 +222,9 @@ export default function Registro() {
         keyboardShouldPersistTaps="handled"
         style={{ backgroundColor: theme.background }}
       >
-        <Text style={[styles.titulo, { color: theme.text }]}>{t(`${k}.title`)}</Text>
         <Text style={[styles.subtitulo, { color: theme.textMuted }]}>
           {t(rol === "residente" ? `${k}.roleResident` : `${k}.roleRecycler`)}
         </Text>
-        <Boton alPresionar={cambiarRol} etiqueta={t(`${k}.changeRole`)} variante="secundario" />
 
         <CampoDeTexto
           {...campo("nombre", t(`${k}.fields.firstName`), { max: NOMBRE_MAX_LENGTH })}
@@ -396,7 +388,6 @@ export default function Registro() {
 
 const styles = StyleSheet.create({
   contenedor: { padding: 20, gap: 14 },
-  titulo: { fontSize: 24, fontWeight: "700", textAlign: "center" },
   subtitulo: { fontSize: 15, textAlign: "center" },
   seccion: { fontSize: 17, fontWeight: "700", marginTop: 6 },
   tarjetaRol: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 4 },

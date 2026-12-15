@@ -69,13 +69,11 @@
       }
     },
     "register": {
-      "title": "Create your account",
       "chooseRoleSubtitle": "Choose your role so we show you what you need",
       "roleResident": "Resident",
       "roleRecycler": "Recycler",
       "roleResidentDesc": "I live in a complex and want to sort my waste better",
       "roleRecyclerDesc": "I collect material and want to join a complex",
-      "changeRole": "Change role",
       "fields": {
         "firstName": "First name",
         "lastName": "Last name",

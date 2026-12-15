@@ -69,13 +69,11 @@
       }
     },
     "register": {
-      "title": "Crea tu cuenta",
       "chooseRoleSubtitle": "Elige tu rol para mostrarte lo que necesitas",
       "roleResident": "Residente",
       "roleRecycler": "Reciclador",
       "roleResidentDesc": "Vivo en un conjunto y quiero separar mejor mis residuos",
       "roleRecyclerDesc": "Recojo material y quiero unirme a un conjunto",
-      "changeRole": "Cambiar de rol",
       "fields": {
         "firstName": "Nombres",
         "lastName": "Apellidos",
