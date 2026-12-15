@@ -9,6 +9,8 @@ import { urlDeArchivo } from "@/api/archivos";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { Boton } from "@/components/Boton";
+import { Chip } from "@/components/Chip";
+import { tonoDeEstadoSoporte, tonoDePrioridad } from "@/components/tonos-de-chip";
 import { ConfirmarSolicitud } from "@/components/ConfirmarSolicitud";
 import { OpcionesDeUna } from "@/components/OpcionesDeUna";
 import { formatearFecha } from "@/fechas/formato";
@@ -103,13 +105,6 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
     }
   }
 
-  const colorDelEstado =
-    item.estado === "RESUELTA"
-      ? theme.link
-      : item.estado === "EN_REVISION"
-        ? theme.text
-        : theme.textMuted;
-  const colorDePrioridad = item.prioridad === "ALTA" ? theme.error : theme.textMuted;
   const cambios = cambiosDeEstado(item.estado);
   const ventanaDeEstado =
     ventana && ventana !== "responder" && ventana !== "prioridad" ? ventana : null;
@@ -117,12 +112,8 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
   return (
     <ScrollView contentContainerStyle={styles.contenido}>
       <View style={styles.fila}>
-        <View style={[styles.etiqueta, { borderColor: colorDelEstado }]}>
-          <Text style={[styles.textoEtiqueta, { color: colorDelEstado }]}>{estado}</Text>
-        </View>
-        <View style={[styles.etiqueta, { borderColor: colorDePrioridad }]}>
-          <Text style={[styles.textoEtiqueta, { color: colorDePrioridad }]}>{nivel}</Text>
-        </View>
+        <Chip texto={estado} tono={tonoDeEstadoSoporte(item.estado)} />
+        <Chip texto={nivel} tono={tonoDePrioridad(item.prioridad)} />
       </View>
       <Text style={{ color: theme.text, fontWeight: "700", fontSize: 16 }}>
         {t("solicitudes.deAutor", { nombre: autor })}
@@ -288,8 +279,6 @@ const NOMBRE_DE_CAMBIO: Record<CambioDeEstado, string> = {
 const styles = StyleSheet.create({
   contenido: { padding: 16, gap: 12 },
   fila: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  etiqueta: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 },
-  textoEtiqueta: { fontSize: 12, fontWeight: "700" },
   texto: { fontSize: 16, lineHeight: 24 },
   foto: { width: "100%", height: 200, borderRadius: 12 },
   verFoto: {

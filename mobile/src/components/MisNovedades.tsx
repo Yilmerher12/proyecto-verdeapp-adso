@@ -6,6 +6,8 @@ import { urlDeArchivo } from "@/api/archivos";
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
 import { ListaPaginada } from "@/components/ListaPaginada";
+import { Chip } from "@/components/Chip";
+import { tonoDeEstadoSoporte, tonoDePrioridad } from "@/components/tonos-de-chip";
 import { useTheme } from "@/hooks/use-theme";
 import { formatearFecha } from "@/fechas/formato";
 
@@ -43,12 +45,6 @@ function Tarjeta({ novedad: n }: { novedad: NovedadEnviada }) {
   const foto = urlDeArchivo(n.url_imagen);
   const estado = t(`soporte.estado.${n.estado}`, { defaultValue: n.estado });
   const prioridad = t(`soporte.prioridad.${n.prioridad}`, { defaultValue: n.prioridad });
-  const colorDelEstado =
-    n.estado === "RESUELTA"
-      ? theme.link
-      : n.estado === "EN_REVISION"
-        ? theme.text
-        : theme.textMuted;
 
   return (
     <View
@@ -57,12 +53,8 @@ function Tarjeta({ novedad: n }: { novedad: NovedadEnviada }) {
       style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}
     >
       <View style={styles.cabecera}>
-        <Text style={[styles.etiqueta, { color: colorDelEstado, borderColor: colorDelEstado }]}>
-          {estado}
-        </Text>
-        <Text style={[styles.etiqueta, { color: theme.textMuted, borderColor: theme.border }]}>
-          {prioridad}
-        </Text>
+        <Chip texto={estado} tono={tonoDeEstadoSoporte(n.estado)} />
+        <Chip texto={prioridad} tono={tonoDePrioridad(n.prioridad)} />
         <Text style={[styles.fecha, { color: theme.textMuted }]}>
           {formatearFecha(n.created_at)}
         </Text>
@@ -99,14 +91,6 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   cabecera: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
-  etiqueta: {
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 2,
-    fontSize: 12,
-    fontWeight: "700",
-  },
   fecha: { marginLeft: "auto", fontSize: 12 },
   foto: { width: 80, height: 80, borderRadius: 12 },
   respuesta: { borderRadius: 12, padding: 10, gap: 4 },
