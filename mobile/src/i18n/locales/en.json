@@ -286,7 +286,7 @@
     "comentarioAyudaOtros": "Explain your request in your own words.",
     "comentarioAyudaApagado": "It is only enabled when you choose Other.",
     "conjuntoEtiqueta": "Which building are you talking about?",
-    "conjuntoAyuda": "If you do not pick one, the request is sent without a property.",
+    "conjuntoAyuda": "If you do not pick one, the request is sent without a building.",
     "enviar": "Send request",
     "enviando": "Sending...",
     "faltaMotivo": "Choose a reason to be able to send.",
@@ -353,13 +353,13 @@
       "errorDeCarga": "Couldn't load the SHUT status."
     },
     "conjunto": {
-      "titulo": "My property · last {{semanas}} weeks",
+      "titulo": "My building · last {{semanas}} weeks",
       "buenas": "{{buenas}} of {{total}} Good",
       "ultima": "Latest: {{fecha}}",
-      "sinAuditorias": "There are no audits in your property yet",
+      "sinAuditorias": "There are no audits in your building yet",
       "ver": "See full performance",
       "pistaAbrir": "Press to see the full performance",
-      "errorDeCarga": "Couldn't load your property summary."
+      "errorDeCarga": "Couldn't load your building summary."
     }
   },
   "desempeno": {
@@ -730,8 +730,8 @@
     "auditarAria": "Audit {{conjunto}} now",
     "vacioTitulo": "No audits",
     "vacio": "You haven't sent any audits yet.",
-    "todosLosConjuntos": "All my properties",
-    "filtrarPorConjunto": "View the history of one property",
+    "todosLosConjuntos": "All my buildings",
+    "filtrarPorConjunto": "View the history of one building",
     "misAuditorias": "My audits",
     "detalle": {
       "descripcionTitulo": "Description",
@@ -1132,7 +1132,7 @@
     "vacioFiltro": "No request matches these filters for now.",
     "vacioFiltroMensaje": "Try another status or priority.",
     "deAutor": "From {{nombre}}",
-    "sinConjunto": "No housing complex",
+    "sinConjunto": "No building",
     "tarjeta": "{{autor}}. {{conjunto}}. {{estado}}. {{prioridad}}. {{fecha}}. {{texto}}",
     "detalle": {
       "noDisponibleTitulo": "This request is no longer available.",
@@ -1184,7 +1184,7 @@
       "aprobarDe": "Approve {{nombre}}'s request",
       "rechazarDe": "Reject {{nombre}}'s request",
       "vacioTitulo": "No pending requests.",
-      "vacioMensaje": "When an administrator asks to stop managing a housing complex, the request will show up here.",
+      "vacioMensaje": "When an administrator asks to stop managing a building, the request will show up here.",
       "aprobada": "Request approved.",
       "rechazada": "Request rejected.",
       "errorDefault": "The request could not be processed.",

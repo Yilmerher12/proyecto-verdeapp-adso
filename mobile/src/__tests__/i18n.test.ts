@@ -68,6 +68,17 @@ describe("traducciones", () => {
     expect(claves(en).sort()).toEqual(claves(es).sort());
   });
 
+  // ¿Qué? En inglés, un conjunto residencial siempre es «building» (como en la web); no «property» ni «housing complex».
+  // ¿Para qué? Evita que cada pantalla invente su propia palabra. «Horizontal Property» es un término legal y se permite.
+  it("en inglés el conjunto residencial siempre se llama «building»", () => {
+    const sueltos = claves(en)
+      .map((clave) => [clave, i18n.t(clave, { lng: "en" })] as const)
+      .filter(([, texto]) =>
+        /propert|housing complex/i.test(texto.replace(/Horizontal Property/g, "")),
+      );
+    expect(sueltos).toEqual([]);
+  });
+
   it("ningún texto está vacío", () => {
     const vacios = [...claves(es), ...claves(en)].filter((clave) => i18n.t(clave).trim() === "");
     expect(vacios).toEqual([]);
