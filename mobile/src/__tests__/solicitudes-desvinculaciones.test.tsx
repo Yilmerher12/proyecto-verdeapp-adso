@@ -88,7 +88,7 @@ describe("Solicitudes del Administrador del Sistema: Desvinculaciones", () => {
     lista = [];
     await abrir();
 
-    expect(await screen.findByText("No hay solicitudes pendientes.")).toBeOnTheScreen();
+    expect(await screen.findByText("Todavía no hay solicitudes pendientes.")).toBeOnTheScreen();
   });
 
   it("si falla ofrece «Reintentar» y vuelve a pedir", async () => {

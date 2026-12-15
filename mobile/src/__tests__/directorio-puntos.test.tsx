@@ -151,7 +151,7 @@ describe("Directorio · lista de puntos de acopio (Reciclador)", () => {
     await abrir({ items: [], total: 0 });
 
     expect(
-      await screen.findByText("No hay puntos de acopio registrados en esta localidad."),
+      await screen.findByText("Todavía no hay puntos de acopio registrados en esta localidad."),
     ).toBeOnTheScreen();
   });
 

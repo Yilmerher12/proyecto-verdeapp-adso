@@ -453,7 +453,7 @@
     "editedBadge": "Edited",
     "viewAttachment": "View attachment",
     "feed": {
-      "empty": "No active announcements right now.",
+      "empty": "There are no active announcements yet.",
       "filtroLabel": "Filter by type",
       "filtroTodos": "All",
       "estaSemana": "This week",
@@ -474,7 +474,7 @@
         "vigentes": "Active",
         "vencidos": "Expired"
       },
-      "emptyVigentes": "You have no active announcements. The ones that already expired are in the “Expired” tab.",
+      "emptyVigentes": "You don't have any active announcements yet. The ones that already expired are in the “Expired” tab.",
       "emptyVencidos": "You don't have any expired announcements yet.",
       "vacioTitulo": "No notices",
       "creadoEl": "Created on {{fecha}}",
@@ -548,7 +548,7 @@
       "ADMIN_CONJUNTO": "Building Administrators"
     },
     "feed": {
-      "empty": "No active news right now.",
+      "empty": "There is no active news yet.",
       "vacioTitulo": "No updates yet"
     },
     "admin": {
@@ -558,7 +558,7 @@
       "verArchivadas": "Show archived",
       "vacioTitulo": "You haven't posted any news item yet.",
       "vacioMensaje": "When you post a notice for the platform, it will show up here.",
-      "vacioFiltroTitulo": "No news match those filters.",
+      "vacioFiltroTitulo": "No news matches those filters.",
       "vacioFiltroMensaje": "Try another search or another role.",
       "destino": {
         "todos": "All buildings",
@@ -637,7 +637,7 @@
     },
     "allLocalities": "All districts",
     "searchPoints": "Search by name or address",
-    "emptyPoints": "No collection points registered in this district.",
+    "emptyPoints": "There are no collection points registered in this district yet.",
     "noPointsMatch": "No point matches your search.",
     "infoPuntos": {
       "titulo": "What is an ECA?",
@@ -658,7 +658,7 @@
     "noPhone": "Does not share their phone",
     "ownLocality": "Your district: {{localidad}}",
     "ownLocalityUnknown": "We couldn't detect your district",
-    "emptyRecyclers": "No recyclers registered in this district.",
+    "emptyRecyclers": "There are no recyclers registered in this district yet.",
     "tabs": {
       "recyclers": "Recyclers",
       "points": "Collection points"
@@ -1183,7 +1183,7 @@
       "rechazar": "Reject",
       "aprobarDe": "Approve {{nombre}}'s request",
       "rechazarDe": "Reject {{nombre}}'s request",
-      "vacioTitulo": "No pending requests.",
+      "vacioTitulo": "There are no pending requests yet.",
       "vacioMensaje": "When an administrator asks to stop managing a building, the request will show up here.",
       "aprobada": "Request approved.",
       "rechazada": "Request rejected.",
