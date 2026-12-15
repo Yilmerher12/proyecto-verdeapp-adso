@@ -169,5 +169,13 @@ describe("estados comunes", () => {
       expect(silueta).toBeOnTheScreen();
       expect(silueta.children).toHaveLength(3);
     });
+
+    it("compacto mide lo mismo que una fila de auditoría y no lleva margen propio (issue #843)", async () => {
+      await render(<EsqueletoLista compacto filas={2} />);
+
+      const silueta = screen.getByRole("progressbar", { name: "Cargando..." });
+      expect(silueta).toHaveStyle({ padding: 0, gap: 12 });
+      expect(silueta.children[0]).toHaveStyle({ height: 44 });
+    });
   });
 });

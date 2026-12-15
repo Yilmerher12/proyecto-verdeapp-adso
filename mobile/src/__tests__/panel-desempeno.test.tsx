@@ -10,6 +10,23 @@ import i18n from "@/i18n";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import type { Bloque } from "@/hooks/use-paginado";
 
+// ¿Qué? Cuenta cuántas veces se arma la gráfica (se monta, no se redibuja). ¿Para qué? Cambiar de pestaña no debe volver a armarla:
+//       si se arma otra vez, la pantalla da un salto (issue #843).
+const mockMontajes = jest.fn();
+jest.mock("@/components/GraficaDesempenoSemanal", () => {
+  const real = jest.requireActual("@/components/GraficaDesempenoSemanal");
+  const { useEffect, createElement } = jest.requireActual("react");
+  return {
+    ...real,
+    GraficaDesempenoSemanal: (props: object) => {
+      useEffect(() => {
+        mockMontajes();
+      }, []);
+      return createElement(real.GraficaDesempenoSemanal, props);
+    },
+  };
+});
+
 // ¿Qué? Pruebas del panel de Desempeño: los cuatro números, la gráfica, la semana elegida, «Por tema», la tabla alterna,
 //       el caso de pocas auditorías y los errores.
 // ¿Para qué? Es la pantalla que más datos junta; si se rompe, el Residente ve números que no cuadran o ninguna gráfica.
@@ -179,6 +196,93 @@ describe("PanelDesempeno", () => {
     expect(primera?.params).toEqual({ semanas: 12, id_conjunto: "c-9" });
   });
 
+  it("el control de «deslizar para recargar» está siempre, aunque la pestaña no recargue (issue #843)", async () => {
+    // ¿Qué? En Android, si ese control aparece y desaparece al cambiar de pestaña, toda la lista se arma otra vez y la pantalla salta.
+    simularPanel();
+    await render(
+      <PanelDesempeno
+        semanas={8}
+        cargarHistorial={async () => ({ items: [auditoria("h-0", "Tema 0", "BUENA")], total: 1 })}
+      />,
+    );
+    await screen.findByText("Papel");
+    const control = () => screen.getByTestId("panel-desempeno").props.refreshControl;
+
+    expect(control()).toBeTruthy();
+    expect(control().props.enabled).toBe(false);
+
+    await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+    await screen.findByText("Tema 0");
+    expect(control()).toBeTruthy();
+    expect(control().props.enabled).toBe(true);
+
+    await userEvent.press(screen.getByRole("tab", { name: "Por tema" }));
+    await screen.findByText("Temas del período");
+    expect(control()).toBeTruthy();
+    expect(control().props.enabled).toBe(false);
+  });
+
+  describe("flecha «Volver arriba» (issue #843)", () => {
+    const desplazar = (y: number) =>
+      fireEvent.scroll(screen.getByTestId("panel-desempeno"), {
+        nativeEvent: { contentOffset: { y } },
+      });
+
+    it.each(["Semana elegida", "Por tema"])(
+      "aparece al bajar más de 600 px en «%s», se esconde arriba y sube al tocarla",
+      async (pestana) => {
+        simularPanel();
+        const alSubir = jest.spyOn(FlatList.prototype, "scrollToOffset");
+        await render(<PanelDesempeno semanas={8} />);
+        await screen.findByText("Papel");
+        await userEvent.press(screen.getByRole("tab", { name: pestana }));
+        expect(screen.queryByRole("button", { name: "Volver arriba" })).toBeNull();
+
+        desplazar(601);
+        await userEvent.press(await screen.findByRole("button", { name: "Volver arriba" }));
+        expect(alSubir).toHaveBeenCalledWith({ offset: 0, animated: true });
+
+        desplazar(100);
+        await waitFor(() =>
+          expect(screen.queryByRole("button", { name: "Volver arriba" })).toBeNull(),
+        );
+        alSubir.mockRestore();
+      },
+    );
+
+    it.each(["momentumScrollEnd", "scrollEndDrag"])(
+      "aparece si la última posición llega solo con %s (Android puede no avisarla con onScroll)",
+      async (evento) => {
+        simularPanel();
+        await render(<PanelDesempeno semanas={8} />);
+        await screen.findByText("Papel");
+
+        fireEvent(screen.getByTestId("panel-desempeno"), evento, {
+          nativeEvent: { contentOffset: { y: 900 } },
+        });
+
+        expect(await screen.findByRole("button", { name: "Volver arriba" })).toBeOnTheScreen();
+      },
+    );
+
+    it("también aparece en «Todas las auditorías» y sigue al cambiar de pestaña sin volver a armarse", async () => {
+      simularPanel();
+      await render(
+        <PanelDesempeno
+          semanas={8}
+          cargarHistorial={async () => ({ items: [auditoria("h-0", "Tema 0", "BUENA")], total: 1 })}
+        />,
+      );
+      await screen.findByText("Papel");
+      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+      await screen.findByText("Tema 0");
+
+      desplazar(900);
+
+      expect(await screen.findByRole("button", { name: "Volver arriba" })).toBeOnTheScreen();
+    });
+  });
+
   describe("con historial completo (el Residente)", () => {
     const historial = (total: number) =>
       jest.fn(async (limit: number, offset: number): Promise<Bloque<AuditoriaConjunto>> => ({
@@ -204,21 +308,86 @@ describe("PanelDesempeno", () => {
       expect(screen.getAllByRole("button", { name: /^Semana/ })).toHaveLength(3);
     });
 
-    it("al pasar a «Todas las auditorías» la lista vuelve a donde se había bajado", async () => {
+    it("al cambiar de pestaña la lista es la misma, así que se queda donde estaba (issue #843)", async () => {
+      // ¿Qué? Antes cada pestaña tenía su propio contenedor y había que devolver a la persona a donde estaba. Ahora el contenedor
+      //       no se reemplaza: si sigue siendo el mismo elemento, la posición se conserva sola.
       simularPanel();
-      const alPosicionar = jest.spyOn(FlatList.prototype, "scrollToOffset");
       await render(<PanelDesempeno semanas={8} cargarHistorial={historial(3)} />);
       await screen.findByText("Papel");
-      fireEvent.scroll(screen.getByTestId("panel-desempeno"), {
-        nativeEvent: { contentOffset: { y: 320 } },
-      });
+      const lista = screen.getByTestId("panel-desempeno");
+      fireEvent.scroll(lista, { nativeEvent: { contentOffset: { y: 320 } } });
 
       await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
       await screen.findByText("Tema 0");
-      fireEvent(screen.getByTestId("lista-paginada"), "contentSizeChange", 300, 2000);
+      expect(screen.getByTestId("panel-desempeno")).toBe(lista);
 
-      expect(alPosicionar).toHaveBeenCalledWith({ offset: 320, animated: false });
-      alPosicionar.mockRestore();
+      await userEvent.press(screen.getByRole("tab", { name: "Por tema" }));
+      await screen.findByText("Temas del período");
+      expect(screen.getByTestId("panel-desempeno")).toBe(lista);
+    });
+
+    it("al cambiar de pestaña la gráfica no se vuelve a armar (issue #843)", async () => {
+      simularPanel();
+      mockMontajes.mockClear();
+      await render(<PanelDesempeno semanas={8} cargarHistorial={historial(3)} />);
+      await screen.findByText("Papel");
+      expect(mockMontajes).toHaveBeenCalledTimes(1);
+
+      for (const nombre of [
+        "Todas las auditorías",
+        "Por tema",
+        "Semana elegida",
+        "Todas las auditorías",
+      ]) {
+        await userEvent.press(screen.getByRole("tab", { name: nombre }));
+      }
+      await screen.findByText("Tema 0");
+
+      expect(mockMontajes).toHaveBeenCalledTimes(1);
+    });
+
+    it("volver a «Todas» no vuelve a pedir el historial: se queda lo ya cargado (issue #843)", async () => {
+      simularPanel();
+      const cargar = historial(3);
+      await render(<PanelDesempeno semanas={8} cargarHistorial={cargar} />);
+      await screen.findByText("Papel");
+
+      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+      await screen.findByText("Tema 0");
+      await userEvent.press(screen.getByRole("tab", { name: "Semana elegida" }));
+      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+
+      expect(screen.getByText("Tema 0")).toBeOnTheScreen();
+      expect(cargar).toHaveBeenCalledTimes(1);
+    });
+
+    it("«Todas» sin auditorías muestra el aviso de vacío, con la cabecera arriba", async () => {
+      simularPanel();
+      await render(<PanelDesempeno semanas={8} cargarHistorial={historial(0)} />);
+      await screen.findByText("Papel");
+
+      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+
+      expect(
+        await screen.findByText("Todavía no hay auditorías en tu conjunto."),
+      ).toBeOnTheScreen();
+      expect(screen.getAllByRole("button", { name: /^Semana/ })).toHaveLength(3);
+    });
+
+    it("si falla el historial ofrece «Reintentar» sin perder la cabecera y vuelve a pedirlo", async () => {
+      simularPanel();
+      const cargar = jest
+        .fn<Promise<Bloque<AuditoriaConjunto>>, [number, number]>()
+        .mockRejectedValueOnce(new Error("sin red"))
+        .mockResolvedValue({ items: [auditoria("h-0", "Tema 0", "BUENA")], total: 1 });
+      await render(<PanelDesempeno semanas={8} cargarHistorial={cargar} />);
+      await screen.findByText("Papel");
+
+      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+      await userEvent.press(await screen.findByText("Reintentar"));
+
+      expect(await screen.findByText("Tema 0")).toBeOnTheScreen();
+      expect(cargar).toHaveBeenCalledTimes(2);
     });
 
     it("se puede volver a «Semana elegida» desde «Todas»", async () => {
