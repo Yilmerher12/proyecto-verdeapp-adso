@@ -36,6 +36,9 @@
       "title": "Log in to VerdeApp",
       "subtitle": "Manage recycling and reports for your community.",
       "submit": "Log In",
+      "forgotPassword": "Forgot your password?",
+      "noAccount": "Don't have an account?",
+      "createAccountLink": "Sign up",
       "errorDefault": "Incorrect credentials. Check your email and password.",
       "sessionExpired": "Your session expired. Please log in again."
     },
