@@ -196,6 +196,32 @@ describe("PanelDesempeno", () => {
     expect(primera?.params).toEqual({ semanas: 12, id_conjunto: "c-9" });
   });
 
+  it("el control de «deslizar para recargar» está siempre, aunque la pestaña no recargue (issue #843)", async () => {
+    // ¿Qué? En Android, si ese control aparece y desaparece al cambiar de pestaña, toda la lista se arma otra vez y la pantalla salta.
+    simularPanel();
+    await render(
+      <PanelDesempeno
+        semanas={8}
+        cargarHistorial={async () => ({ items: [auditoria("h-0", "Tema 0", "BUENA")], total: 1 })}
+      />,
+    );
+    await screen.findByText("Papel");
+    const control = () => screen.getByTestId("panel-desempeno").props.refreshControl;
+
+    expect(control()).toBeTruthy();
+    expect(control().props.enabled).toBe(false);
+
+    await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+    await screen.findByText("Tema 0");
+    expect(control()).toBeTruthy();
+    expect(control().props.enabled).toBe(true);
+
+    await userEvent.press(screen.getByRole("tab", { name: "Por tema" }));
+    await screen.findByText("Temas del período");
+    expect(control()).toBeTruthy();
+    expect(control().props.enabled).toBe(false);
+  });
+
   describe("flecha «Volver arriba» (issue #843)", () => {
     const desplazar = (y: number) =>
       fireEvent.scroll(screen.getByTestId("panel-desempeno"), {

@@ -46,6 +46,9 @@ type Vista = "semana" | "todas" | "temas";
 // ¿Qué? Cuántos píxeles hay que bajar para que aparezca la flecha «Volver arriba» (la misma distancia que en ListaPaginada).
 const DISTANCIA_PARA_VOLVER_ARRIBA = 600;
 
+// ¿Qué? Recargar que no hace nada, para el control de «deslizar para recargar» de las pestañas que no recargan.
+const sinRefrescar = () => {};
+
 // ¿Qué? «Historial» de mentira, sin nada. ¿Para qué? `usePaginado` se llama siempre (un hook no puede ir dentro de un if) y el
 //       Administrador de Conjunto no pasa `cargarHistorial`; con esto el hook queda quieto y sin pedir nada.
 const SIN_HISTORIAL = async (): Promise<Bloque<AuditoriaConjunto>> => ({ items: [], total: 0 });
@@ -89,14 +92,17 @@ function ListaDelPanel({
         onScroll={(evento) =>
           setLejos(evento.nativeEvent.contentOffset.y > DISTANCIA_PARA_VOLVER_ARRIBA)
         }
+        // ¿Qué? El control de «deslizar para recargar» va SIEMPRE, aunque la pestaña no recargue nada (entonces queda apagado).
+        // ¿Para qué? En Android, un FlatList con refreshControl se dibuja envuelto en otro elemento nativo. Si el control aparece y
+        //           desaparece al cambiar de pestaña, React vuelve a armar toda la lista (cabecera y gráfica incluidas) y la pantalla
+        //           salta. Solo le pasaba al Residente, que es quien tiene la pestaña «Todas» (issue #843).
         refreshControl={
-          alRefrescar ? (
-            <RefreshControl
-              onRefresh={alRefrescar}
-              refreshing={refrescando}
-              tintColor={theme.accent}
-            />
-          ) : undefined
+          <RefreshControl
+            enabled={!!alRefrescar}
+            onRefresh={alRefrescar ?? sinRefrescar}
+            refreshing={refrescando}
+            tintColor={theme.accent}
+          />
         }
         renderItem={({ item }) => (
           <View style={styles.filaHistorial}>
