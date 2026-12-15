@@ -1,6 +1,7 @@
 import "@testing-library/react-native/matchers";
 
 import { fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { FlatList } from "react-native";
 
 import type { AuditoriaConjunto } from "@/hooks/use-auditorias-semana";
 import { PanelDesempeno } from "@/components/PanelDesempeno";
@@ -193,6 +194,52 @@ describe("PanelDesempeno", () => {
 
     const primera = llamadas.find((c) => esRuta(c, "auditorias-conjunto/desempeno"));
     expect(primera?.params).toEqual({ semanas: 12, id_conjunto: "c-9" });
+  });
+
+  describe("flecha «Volver arriba» (issue #843)", () => {
+    const desplazar = (y: number) =>
+      fireEvent.scroll(screen.getByTestId("panel-desempeno"), {
+        nativeEvent: { contentOffset: { y } },
+      });
+
+    it.each(["Semana elegida", "Por tema"])(
+      "aparece al bajar más de 600 px en «%s», se esconde arriba y sube al tocarla",
+      async (pestana) => {
+        simularPanel();
+        const alSubir = jest.spyOn(FlatList.prototype, "scrollToOffset");
+        await render(<PanelDesempeno semanas={8} />);
+        await screen.findByText("Papel");
+        await userEvent.press(screen.getByRole("tab", { name: pestana }));
+        expect(screen.queryByRole("button", { name: "Volver arriba" })).toBeNull();
+
+        desplazar(601);
+        await userEvent.press(await screen.findByRole("button", { name: "Volver arriba" }));
+        expect(alSubir).toHaveBeenCalledWith({ offset: 0, animated: true });
+
+        desplazar(100);
+        await waitFor(() =>
+          expect(screen.queryByRole("button", { name: "Volver arriba" })).toBeNull(),
+        );
+        alSubir.mockRestore();
+      },
+    );
+
+    it("también aparece en «Todas las auditorías» y sigue al cambiar de pestaña sin volver a armarse", async () => {
+      simularPanel();
+      await render(
+        <PanelDesempeno
+          semanas={8}
+          cargarHistorial={async () => ({ items: [auditoria("h-0", "Tema 0", "BUENA")], total: 1 })}
+        />,
+      );
+      await screen.findByText("Papel");
+      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+      await screen.findByText("Tema 0");
+
+      desplazar(900);
+
+      expect(await screen.findByRole("button", { name: "Volver arriba" })).toBeOnTheScreen();
+    });
   });
 
   describe("con historial completo (el Residente)", () => {

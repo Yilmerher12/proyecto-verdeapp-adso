@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from "react";
-import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { useRef, useState, type ReactNode } from "react";
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
@@ -42,6 +43,9 @@ import { useTheme } from "@/hooks/use-theme";
 //           porque entonces el historial va debajo del aviso, en vez de solo el período).
 type Vista = "semana" | "todas" | "temas";
 
+// ¿Qué? Cuántos píxeles hay que bajar para que aparezca la flecha «Volver arriba» (la misma distancia que en ListaPaginada).
+const DISTANCIA_PARA_VOLVER_ARRIBA = 600;
+
 // ¿Qué? «Historial» de mentira, sin nada. ¿Para qué? `usePaginado` se llama siempre (un hook no puede ir dentro de un if) y el
 //       Administrador de Conjunto no pasa `cargarHistorial`; con esto el hook queda quieto y sin pedir nada.
 const SIN_HISTORIAL = async (): Promise<Bloque<AuditoriaConjunto>> => ({ items: [], total: 0 });
@@ -50,6 +54,8 @@ const SIN_HISTORIAL = async (): Promise<Bloque<AuditoriaConjunto>> => ({ items: 
 //       las otras pestañas, donde lo de abajo va en el pie).
 // ¿Para qué? Que el contenedor de desplazamiento sea siempre el mismo: React lo conserva entre estados y no reconstruye la cabecera.
 // ¿Impacto? Debe dibujarse siempre en el mismo lugar del árbol del panel; si no, vuelve a armarse y reaparece el salto.
+//           La flecha «Volver arriba» sale en las tres pestañas al bajar más de 600 px (issue #843): antes solo existía en «Todas»,
+//           porque «Semana» y «Por tema» no eran una lista.
 function ListaDelPanel({
   cabecera,
   pie,
@@ -66,37 +72,60 @@ function ListaDelPanel({
   refrescando?: boolean;
 }) {
   const theme = useTheme();
+  const { t } = useTranslation();
   const router = useRouter();
+  const referencia = useRef<FlatList<AuditoriaConjunto>>(null);
+  const [lejos, setLejos] = useState(false);
   return (
-    <FlatList
-      data={items}
-      keyExtractor={(a) => a.id_auditoria}
-      ListFooterComponent={<>{pie}</>}
-      ListHeaderComponent={<>{cabecera}</>}
-      onEndReached={alLlegarAlFinal}
-      onEndReachedThreshold={0.5}
-      refreshControl={
-        alRefrescar ? (
-          <RefreshControl
-            onRefresh={alRefrescar}
-            refreshing={refrescando}
-            tintColor={theme.accent}
+    <View style={styles.todo}>
+      <FlatList
+        ref={referencia}
+        data={items}
+        keyExtractor={(a) => a.id_auditoria}
+        ListFooterComponent={<>{pie}</>}
+        ListHeaderComponent={<>{cabecera}</>}
+        onEndReached={alLlegarAlFinal}
+        onEndReachedThreshold={0.5}
+        onScroll={(evento) =>
+          setLejos(evento.nativeEvent.contentOffset.y > DISTANCIA_PARA_VOLVER_ARRIBA)
+        }
+        refreshControl={
+          alRefrescar ? (
+            <RefreshControl
+              onRefresh={alRefrescar}
+              refreshing={refrescando}
+              tintColor={theme.accent}
+            />
+          ) : undefined
+        }
+        renderItem={({ item }) => (
+          <View style={styles.filaHistorial}>
+            <FilaAuditoria
+              auditoria={item}
+              alAbrir={() =>
+                router.push({ pathname: "/auditoria", params: { id: item.id_auditoria } })
+              }
+            />
+          </View>
+        )}
+        scrollEventThrottle={100}
+        testID="panel-desempeno"
+      />
+      {lejos && (
+        <Pressable
+          accessibilityLabel={t("lista.volverArriba")}
+          accessibilityRole="button"
+          onPress={() => referencia.current?.scrollToOffset({ offset: 0, animated: true })}
+          style={[styles.arriba, { backgroundColor: theme.accent }]}
+        >
+          <SymbolView
+            name={{ ios: "arrow.up", android: "arrow_upward" }}
+            size={24}
+            tintColor={theme.onAccent}
           />
-        ) : undefined
-      }
-      renderItem={({ item }) => (
-        <View style={styles.filaHistorial}>
-          <FilaAuditoria
-            auditoria={item}
-            alAbrir={() =>
-              router.push({ pathname: "/auditoria", params: { id: item.id_auditoria } })
-            }
-          />
-        </View>
+        </Pressable>
       )}
-      scrollEventThrottle={100}
-      testID="panel-desempeno"
-    />
+    </View>
   );
 }
 
@@ -323,6 +352,17 @@ export function PanelDesempeno({
 }
 
 const styles = StyleSheet.create({
+  todo: { flex: 1 },
+  arriba: {
+    position: "absolute",
+    bottom: 16,
+    right: 16,
+    width: 48,
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 24,
+  },
   contenido: { padding: 16, gap: 20 },
   cuerpo: { paddingHorizontal: 16, paddingBottom: 16 },
   filaHistorial: { paddingHorizontal: 16 },
