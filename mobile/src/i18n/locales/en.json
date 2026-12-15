@@ -404,6 +404,7 @@
     "temas": {
       "titulo": "Topics in the period",
       "pista": "Sorted by how many audits were Fair or Poor. With little data this is a hint, not a conclusion.",
+      "leyendaNumeros": "The three numbers for each topic are how many audits were rated, in this order:",
       "regularOMalo": "Fair or Poor: {{cantidad}} of {{total}}",
       "sinRegularNiMalo": "No Fair or Poor ({{total}})",
       "columnaTema": "Topic",

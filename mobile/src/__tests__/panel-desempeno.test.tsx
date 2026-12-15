@@ -109,10 +109,18 @@ describe("PanelDesempeno", () => {
 
     expect(await screen.findByText("Temas del período")).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Plástico: Regular o Malo 2 de 2/)).toBeOnTheScreen();
+    // ¿Qué? Los números «1 · 2 · 1» de cada tema se explican con el orden Bueno · Regular · Malo.
+    expect(
+      screen.getByText(
+        "Los tres números de cada tema son cuántas auditorías salieron, en este orden:",
+      ),
+    ).toBeOnTheScreen();
 
     // ¿Qué? Hay dos botones «Ver como tabla»: el de la gráfica (arriba) y el del ranking (abajo).
     await userEvent.press(screen.getAllByRole("button", { name: "Ver como tabla" })[1]);
     expect(screen.getByRole("button", { name: "Ver como lista" })).toBeOnTheScreen();
+    // ¿Qué? En la tabla las columnas ya llevan el nombre del nivel, así que la explicación sobra.
+    expect(screen.queryByText(/Los tres números de cada tema/)).toBeNull();
   });
 
   it("«Ver como tabla» cambia la gráfica por la tabla de semanas", async () => {

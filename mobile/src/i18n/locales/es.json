@@ -404,6 +404,7 @@
     "temas": {
       "titulo": "Temas del período",
       "pista": "Ordenados por cuántas auditorías salieron Regular o Malo. Con pocos datos es una pista, no una conclusión.",
+      "leyendaNumeros": "Los tres números de cada tema son cuántas auditorías salieron, en este orden:",
       "regularOMalo": "Regular o Malo: {{cantidad}} de {{total}}",
       "sinRegularNiMalo": "Sin Regular ni Malo ({{total}})",
       "columnaTema": "Tema",
