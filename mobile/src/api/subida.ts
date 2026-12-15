@@ -86,6 +86,14 @@ export class ErrorDeImagen extends Error {
 // ¿Qué? Convierte el error de una subida en el texto que se le muestra a la persona.
 // ¿Impacto? Los mensajes que escribe el backend en `detail` llegan siempre en español, aunque el teléfono esté en
 //           inglés. Los demás salen del idioma de la app.
+// ¿Qué? El texto del avance de una subida: «Enviando… 40%» cuando se conoce el porcentaje, y «Subiendo…» cuando no.
+// ¿Para qué? A veces el servidor no informa el tamaño total y el porcentaje no se puede calcular: antes la pantalla se quedaba en
+//           «Enviando… 0%» aunque la imagen sí se estuviera subiendo (issue #827). Un número que no se sabe no se muestra.
+// ¿Impacto? `null` significa «no se conoce»; las tres pantallas que muestran el avance usan esta misma función.
+export function textoDeProgreso(progreso: number | null, t: TFunction): string {
+  return progreso === null ? t("subida.subiendo") : t("subida.enviando", { porcentaje: progreso });
+}
+
 export function mensajeDeSubida(error: unknown, t: TFunction): string {
   if (error instanceof ErrorDeImagen) {
     return error.problema === "tipo" ? t("subida.tipoNoPermitido") : t("subida.muyPesada");

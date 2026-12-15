@@ -2,6 +2,7 @@ import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "rea
 import { useTranslation } from "react-i18next";
 
 import { etiquetaDeTema } from "@/auditoria/temas";
+import { textoDeProgreso } from "@/api/subida";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? La ventana «¿Enviar esta auditoría?»: dice qué se va a calificar (tema, nivel y conjunto), avisa que no se podrá editar y,
@@ -20,7 +21,7 @@ export function ConfirmarAuditoria({
 }: {
   datos: { tema: string; nivel: string; conjunto: string } | null;
   enviando: boolean;
-  progreso: number;
+  progreso: number | null;
   error: string | null;
   alCancelar: () => void;
   alConfirmar: () => void;
@@ -47,7 +48,7 @@ export function ConfirmarAuditoria({
           {enviando ? (
             <View accessibilityRole="progressbar" accessibilityLiveRegion="polite">
               <Text style={{ color: theme.text, fontWeight: "600" }}>
-                {t("subida.enviando", { porcentaje: progreso })}
+                {textoDeProgreso(progreso, t)}
               </Text>
               <Text style={{ color: theme.textMuted }}>{t("auditorias.form.subiendoFotos")}</Text>
             </View>

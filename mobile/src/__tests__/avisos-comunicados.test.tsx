@@ -61,7 +61,7 @@ describe("Avisos · Comunicados", () => {
 
     expect(await screen.findByText("Texto del comunicado a")).toBeOnTheScreen();
     expect(screen.getByRole("tab", { name: "Comunicados" })).toBeOnTheScreen();
-    expect(screen.getByRole("tab", { name: "Del sistema" })).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: "Avisos del sistema" })).toBeOnTheScreen();
     expect(screen.getAllByText("Torres del Sol")).toHaveLength(2);
   });
 

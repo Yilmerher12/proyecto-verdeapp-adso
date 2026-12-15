@@ -7,6 +7,7 @@ import {
   mensajeDeSubida,
   problemaDeImagen,
   subirMultipart,
+  textoDeProgreso,
   type ArchivoParaSubir,
 } from "@/api/subida";
 import { useSubida } from "@/hooks/use-subida";
@@ -147,7 +148,39 @@ describe("mensajeDeSubida", () => {
   });
 });
 
+describe("textoDeProgreso", () => {
+  it("sin porcentaje conocido dice «Subiendo…» y con porcentaje lo muestra", async () => {
+    await i18n.changeLanguage("es");
+    expect(textoDeProgreso(null, i18n.t)).toBe("Subiendo…");
+    expect(textoDeProgreso(40, i18n.t)).toBe("Enviando… 40%");
+  });
+});
+
 describe("useSubida", () => {
+  it("si el servidor no manda el total, el progreso queda sin conocer (no «0 %»)", async () => {
+    const { result } = await renderHook(() => useSubida<string>());
+    expect(result.current.progreso).toBeNull();
+
+    let terminar: (valor: string) => void = () => undefined;
+    let promesa: Promise<string | undefined> = Promise.resolve(undefined);
+    await act(async () => {
+      promesa = result.current.enviar(
+        () => new Promise<string>((resolver) => (terminar = resolver)),
+      );
+    });
+    expect(result.current.subiendo).toBe(true);
+    expect(result.current.progreso).toBeNull();
+
+    await act(async () => {
+      terminar("hecho");
+      await promesa;
+    });
+    expect(result.current.progreso).toBe(100);
+
+    await act(async () => result.current.reiniciar());
+    expect(result.current.progreso).toBeNull();
+  });
+
   it("pasa de inactivo a subiendo con progreso y termina en listo", async () => {
     const { result } = await renderHook(() => useSubida<string>());
     expect(result.current.estado).toBe("inactivo");

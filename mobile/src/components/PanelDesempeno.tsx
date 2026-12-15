@@ -46,7 +46,9 @@ export function PanelDesempeno({
 }: {
   idConjunto?: string;
   semanas: number;
-  cabecera?: ReactNode;
+  // Lo de arriba de la pantalla (selectores, botón de PDF). Puede ser una función que recibe si el período tiene auditorías
+  // (`undefined` mientras carga o si falló): así el botón de PDF se apaga cuando no hay nada que descargar.
+  cabecera?: ReactNode | ((hayAuditorias: boolean | undefined) => ReactNode);
   cargarHistorial?: (limit: number, offset: number) => Promise<Bloque<AuditoriaConjunto>>;
 }) {
   const theme = useTheme();
@@ -72,9 +74,11 @@ export function PanelDesempeno({
 
   // ¿Qué? Pone la `cabecera` (los selectores del Administrador de Conjunto) arriba de lo que se vea, también al cargar o fallar.
   // ¿Para qué? Si falla un conjunto o un período, la persona debe poder elegir otro sin salir de la pantalla.
+  const encabezado = (hayAuditorias: boolean | undefined) =>
+    typeof cabecera === "function" ? cabecera(hayAuditorias) : cabecera;
   const conCabecera = (contenido: ReactNode) => (
     <ScrollView contentContainerStyle={styles.contenido}>
-      {cabecera}
+      {encabezado(undefined)}
       {contenido}
     </ScrollView>
   );
@@ -94,7 +98,7 @@ export function PanelDesempeno({
         : cargadas.flatMap((l) => l ?? []).sort((a, b) => b.created_at.localeCompare(a.created_at));
     const avisoPocosDatos = (
       <>
-        {cabecera}
+        {encabezado(datos.total > 0)}
         <ResumenDesempeno desempeno={datos} fechaUltima={fechaUltima} />
         <EstadoVacio
           titulo={t("desempeno.sinGrafica")}
@@ -128,7 +132,7 @@ export function PanelDesempeno({
 
   const superior = (
     <>
-      {cabecera}
+      {encabezado(datos.total > 0)}
       <ResumenDesempeno desempeno={datos} fechaUltima={fechaUltima} />
 
       <View style={styles.seccion}>

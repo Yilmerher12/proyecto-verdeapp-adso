@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "rea
 import { useTranslation } from "react-i18next";
 
 import { urlDeArchivo } from "@/api/archivos";
+import { textoDeProgreso } from "@/api/subida";
 import type { useImagenAdjunta } from "@/hooks/use-imagen-adjunta";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -42,14 +43,34 @@ export function ImagenAdjunta({
               style={[styles.foto, { backgroundColor: theme.inset }]}
             />
           )}
-          <Pressable accessibilityRole="button" onPress={imagen.limpiar} style={styles.quitar}>
-            <Text style={{ color: theme.error, fontWeight: "600" }}>
-              {t("soporte.imagen.quitar")}
-            </Text>
-          </Pressable>
+          <View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: imagen.subiendo }}
+              disabled={imagen.subiendo}
+              onPress={preguntar}
+              style={[styles.quitar, { opacity: imagen.subiendo ? 0.5 : 1 }]}
+            >
+              <Text style={{ color: theme.link, fontWeight: "600" }}>
+                {t("soporte.imagen.cambiar")}
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: imagen.subiendo }}
+              disabled={imagen.subiendo}
+              onPress={imagen.limpiar}
+              style={[styles.quitar, { opacity: imagen.subiendo ? 0.5 : 1 }]}
+            >
+              <Text style={{ color: theme.error, fontWeight: "600" }}>
+                {t("soporte.imagen.quitar")}
+              </Text>
+            </Pressable>
+          </View>
         </View>
       ) : (
         <Pressable
+          accessibilityLabel={t("soporte.imagen.adjuntar")}
           accessibilityRole="button"
           accessibilityState={{ disabled: imagen.subiendo }}
           disabled={imagen.subiendo}
@@ -75,7 +96,7 @@ export function ImagenAdjunta({
 
       {imagen.subiendo && (
         <Text accessibilityRole="progressbar" style={{ color: theme.textMuted }}>
-          {t("subida.enviando", { porcentaje: imagen.progreso })}
+          {textoDeProgreso(imagen.progreso, t)}
         </Text>
       )}
       {!!imagen.error && (

@@ -1,8 +1,13 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { mensajeDeSubida, subirMultipart, type ArchivoParaSubir } from "@/api/subida";
+import {
+  mensajeDeSubida,
+  subirMultipart,
+  textoDeProgreso,
+  type ArchivoParaSubir,
+} from "@/api/subida";
 import { useSesion } from "@/auth/SesionProvider";
 import { useSubida } from "@/hooks/use-subida";
 import { useTheme } from "@/hooks/use-theme";
@@ -37,11 +42,20 @@ export function CambiarFoto() {
     if (resultado !== undefined) await recargarPerfil();
   }
 
+  // Igual que en `useImagenAdjunta`: un segundo toque antes de que empiece la subida no abre otra elección.
+  const enCamino = useRef(false);
+
   async function elegir(origen: "camara" | "galeria") {
-    setAviso(null);
-    const elegida = await elegirImagen(origen, true);
-    if (elegida.estado === "sinPermiso") setAviso(t("profile.photo.noCameraPermission"));
-    if (elegida.estado === "ok") await enviar(elegida.archivo);
+    if (enCamino.current || subida.subiendo) return;
+    enCamino.current = true;
+    try {
+      setAviso(null);
+      const elegida = await elegirImagen(origen, true);
+      if (elegida.estado === "sinPermiso") setAviso(t("profile.photo.noCameraPermission"));
+      if (elegida.estado === "ok") await enviar(elegida.archivo);
+    } finally {
+      enCamino.current = false;
+    }
   }
 
   const preguntar = () =>
@@ -78,7 +92,7 @@ export function CambiarFoto() {
 
       {subida.subiendo && (
         <Text accessibilityRole="progressbar" style={{ color: theme.textMuted }}>
-          {t("subida.enviando", { porcentaje: subida.progreso })}
+          {textoDeProgreso(subida.progreso, t)}
         </Text>
       )}
       {!!mensajeDeError && (

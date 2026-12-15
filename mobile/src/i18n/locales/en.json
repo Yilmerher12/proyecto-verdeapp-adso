@@ -174,6 +174,7 @@
     "tipoNoPermitido": "The photo must be JPG, PNG or WEBP.",
     "muyPesada": "The photo cannot exceed 5 MB.",
     "tardando": "The upload is taking too long — check your connection and try again.",
+    "subiendo": "Uploading…",
     "enviando": "Sending… {{porcentaje}}%"
   },
   "profile": {
@@ -324,6 +325,7 @@
     "imagen": {
       "etiqueta": "Attached image (optional)",
       "adjuntar": "Attach image",
+      "cambiar": "Change image",
       "quitar": "Remove image",
       "vistaPrevia": "Preview of the attached image",
       "esperar": "Wait until the image finishes uploading."
@@ -429,6 +431,7 @@
     "noConjuntos": "You don't have any complexes assigned yet.",
     "conjuntoTabs": "Complex",
     "sinConjuntosTitulo": "No complexes",
+    "sinAuditoriasParaPdf": "There are no audits in this period to download.",
     "descargarPdf": "Download PDF",
     "descargando": "Generating PDF...",
     "descargarError": "Could not download the PDF.",
@@ -527,7 +530,7 @@
   },
   "avisos": {
     "comunicados": "Announcements",
-    "delSistema": "From the system",
+    "delSistema": "System notices",
     "verVideo": "Watch video",
     "tocarParaVerTodo": "Tap to see the full text",
     "tocarParaRecoger": "Tap to collapse the text"
@@ -836,6 +839,8 @@
       "errorDefault": "The request could not be sent. Please try again."
     },
     "avisos": {
+      "reporte": "Report",
+      "deVerdeapp": "VerdeApp reply",
       "vacioTitulo": "No notices",
       "vacioMensaje": "There are no notices for this building yet.",
       "descripcion": "Reports from residents and recyclers, and VerdeApp's replies to your requests.",

@@ -16,7 +16,7 @@ jest.mock("expo-web-browser", () => ({
   openBrowserAsync: jest.fn(async () => ({ type: "opened" })),
 }));
 
-// ¿Qué? Pruebas de la pestaña «Del sistema» de Avisos: lista paginada de novedades, texto que se despliega, «Ver adjunto» y «Ver
+// ¿Qué? Pruebas de la pestaña «Avisos del sistema» de Avisos: lista paginada de novedades, texto que se despliega, «Ver adjunto» y «Ver
 //       video» solo con enlaces seguros, estados vacío y error, y apertura directa desde un aviso de la campana.
 // ¿Para qué? Es la lista que el Administrador de Conjunto reutilizará en «Novedades»; los enlaces inseguros no deben abrirse.
 // ¿Impacto? Se entra con una sesión guardada y el backend simulado, y se usa el router real.
@@ -56,7 +56,7 @@ async function abrir(
   await renderRouter("./src/app", { initialUrl: url });
 }
 
-describe("Avisos · Del sistema", () => {
+describe("Avisos · Avisos del sistema", () => {
   beforeEach(async () => {
     await i18n.changeLanguage("es");
     reiniciarLlamadas();
@@ -75,11 +75,11 @@ describe("Avisos · Del sistema", () => {
     expect(pedida?.params).toEqual({ limit: 20, offset: 0 });
   });
 
-  it("se abre desde la pestaña «Del sistema» y vuelve a «Comunicados»", async () => {
+  it("se abre desde la pestaña «Avisos del sistema» y vuelve a «Comunicados»", async () => {
     await abrir({ items: [novedad("a")], total: 1 }, "/residente/avisos");
     await screen.findByText("No hay comunicados activos por ahora.");
 
-    await userEvent.press(screen.getByRole("tab", { name: "Del sistema" }));
+    await userEvent.press(screen.getByRole("tab", { name: "Avisos del sistema" }));
     expect(await screen.findByText("Aviso del sistema a")).toBeOnTheScreen();
 
     await userEvent.press(screen.getByRole("tab", { name: "Comunicados" }));

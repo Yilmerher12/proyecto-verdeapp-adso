@@ -40,6 +40,7 @@ const SEMANAS = [
 let conjuntos: (typeof CONJUNTO_A)[] = [];
 let respuestaDesempeno: { status: number; data?: unknown } = { status: 200 };
 let pedidos: { semanas?: number; id_conjunto?: string }[] = [];
+let totalAuditorias = 7;
 
 async function abrir() {
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
@@ -53,7 +54,7 @@ async function abrir() {
         status: 200,
         data: {
           id_conjunto_residencial: params.id_conjunto,
-          total: 7,
+          total: totalAuditorias,
           semanas: SEMANAS,
           temas: [],
         },
@@ -77,6 +78,7 @@ describe("Desempeño del Administrador de Conjunto", () => {
     conjuntos = [CONJUNTO_A];
     respuestaDesempeno = { status: 200 };
     pedidos = [];
+    totalAuditorias = 7;
   });
 
   it("pide el conjunto y 8 semanas, y con un solo conjunto no hay selector", async () => {
@@ -86,6 +88,34 @@ describe("Desempeño del Administrador de Conjunto", () => {
     expect(pedidos[0]).toMatchObject({ id_conjunto: "c-a", semanas: 8 });
     expect(screen.queryByRole("button", { name: /Conjunto: / })).not.toBeOnTheScreen();
     expect(screen.getByRole("radio", { name: /Últimas 8 semanas/ })).toBeSelected();
+  });
+
+  it("con auditorías en el período, el botón «Descargar PDF» se puede usar", async () => {
+    await abrir();
+
+    await screen.findByText("Auditorías del período");
+
+    expect(screen.getByRole("button", { name: "Descargar PDF" })).toBeEnabled();
+    expect(screen.queryByText("No hay auditorías en este período para descargar.")).toBeNull();
+  });
+
+  it("sin auditorías en el período, «Descargar PDF» está apagado y explica por qué", async () => {
+    totalAuditorias = 0;
+    await abrir();
+
+    expect(
+      await screen.findByText("No hay auditorías en este período para descargar."),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Descargar PDF" })).toBeDisabled();
+  });
+
+  it("mientras carga el desempeño, «Descargar PDF» está apagado y sin nota", async () => {
+    respuestaDesempeno = { status: 500 };
+    await abrir();
+
+    expect(await screen.findByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Descargar PDF" })).toBeDisabled();
+    expect(screen.queryByText("No hay auditorías en este período para descargar.")).toBeNull();
   });
 
   it("al elegir 12 semanas vuelve a pedir con 12", async () => {

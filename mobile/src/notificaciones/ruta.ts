@@ -9,7 +9,7 @@ import { GRUPO_POR_ROL } from "@/navegacion/barras";
 // ¿Impacto? Depende del rol porque cada uno tiene su propia pantalla: el Administrador de Conjunto escribe los
 //           comunicados (no los lee) y el del Sistema escribe las novedades. Muchos destinos son todavía pantallas de
 //           relleno: quedan conectados y se llenan cuando se construya cada pantalla.
-//           Una novedad nueva abre «Avisos» directo en la pestaña «Del sistema» (`?vista=sistema`).
+//           Una novedad nueva abre «Avisos» directo en la pestaña «Avisos del sistema» (`?vista=sistema`).
 //           La respuesta o el cambio de estado de una consulta de soporte lleva a «Soporte técnico», directo en la
 //           pestaña «Mis novedades» (donde está la respuesta); en la web va al historial de novedades.
 //           El aviso de una auditoría lleva al Inicio del rol y, a diferencia de la web (donde su banner sigue visible

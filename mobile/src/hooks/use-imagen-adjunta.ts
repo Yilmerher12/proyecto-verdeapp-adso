@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { mensajeDeSubida, subirMultipart, type ArchivoParaSubir } from "@/api/subida";
@@ -25,7 +25,23 @@ export function useImagenAdjunta() {
     if (resultado) setUrl(resultado.url);
   }
 
+  // ¿Qué? Marca «ya hay una imagen en camino» desde que se abre la cámara o la galería hasta que termina la subida.
+  // ¿Para qué? `subida.subiendo` solo se enciende cuando la subida empieza: entre tocar «Adjuntar» y que empiece, un segundo toque
+  //           abría otra elección (issue #827).
+  // ¿Impacto? Una segunda llamada a `elegir` mientras hay una en camino se ignora.
+  const enCamino = useRef(false);
+
   async function elegir(origen: "camara" | "galeria") {
+    if (enCamino.current || subida.subiendo) return;
+    enCamino.current = true;
+    try {
+      await elegirYSubir(origen);
+    } finally {
+      enCamino.current = false;
+    }
+  }
+
+  async function elegirYSubir(origen: "camara" | "galeria") {
     setAviso(null);
     const elegida = await elegirImagen(origen, false);
     if (elegida.estado === "sinPermiso") setAviso(t("profile.photo.noCameraPermission"));

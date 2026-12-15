@@ -11,7 +11,7 @@ type Estado = "inactivo" | "subiendo" | "error" | "listo";
 
 export function useSubida<T>() {
   const [estado, setEstado] = useState<Estado>("inactivo");
-  const [progreso, setProgreso] = useState(0);
+  const [progreso, setProgreso] = useState<number | null>(null);
   const [error, setError] = useState<unknown>(null);
   const ultimo = useRef<((alProgreso: (porcentaje: number) => void) => Promise<T>) | null>(null);
   const ocupado = useRef(false);
@@ -21,7 +21,7 @@ export function useSubida<T>() {
     if (!accion || ocupado.current) return undefined;
     ocupado.current = true;
     setEstado("subiendo");
-    setProgreso(0);
+    setProgreso(null);
     setError(null);
     try {
       const resultado = await accion(setProgreso);
@@ -51,7 +51,7 @@ export function useSubida<T>() {
     //       que falló, para que al abrirla otra vez no salga el error de antes.
     reiniciar: () => {
       setEstado("inactivo");
-      setProgreso(0);
+      setProgreso(null);
       setError(null);
     },
   };

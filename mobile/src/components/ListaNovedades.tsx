@@ -95,7 +95,7 @@ function TarjetaNovedad({ novedad }: { novedad: Novedad }) {
 }
 
 // ¿Qué? La lista de avisos del sistema (solo lectura), con scroll infinito.
-// ¿Para qué? Es la pestaña «Del sistema» de Avisos del Residente y del Reciclador, y el botón «Novedades» del Administrador de
+// ¿Para qué? Es la pestaña «Avisos del sistema» de Avisos del Residente y del Reciclador, y el botón «Novedades» del Administrador de
 //           Conjunto la reutilizará sin cambios (issue #799).
 // ¿Impacto? `GET /novedades/feed` ya viene paginado (`limit` y `offset`): se piden de a 20. Sin avisos dice «No hay novedades
 //           activas por ahora.».
