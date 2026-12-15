@@ -79,6 +79,15 @@ describe("traducciones", () => {
     expect(sueltos).toEqual([]);
   });
 
+  // ¿Qué? En inglés, una localidad de Bogotá siempre es «district». Antes un mismo selector decía «All districts» en una
+  //       pantalla y «All localities» en otra.
+  it("en inglés la localidad siempre se llama «district»", () => {
+    const sueltos = claves(en)
+      .map((clave) => [clave, i18n.t(clave, { lng: "en" })] as const)
+      .filter(([, texto]) => /localit/i.test(texto));
+    expect(sueltos).toEqual([]);
+  });
+
   it("ningún texto está vacío", () => {
     const vacios = [...claves(es), ...claves(en)].filter((clave) => i18n.t(clave).trim() === "");
     expect(vacios).toEqual([]);

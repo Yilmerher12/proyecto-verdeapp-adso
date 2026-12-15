@@ -647,12 +647,12 @@
       "enlaceRuor": "See the registered organizations (RUOR)",
       "enlaceSui": "Check the operating status (SUI)"
     },
-    "locality": "Locality",
+    "locality": "District",
     "vacioTitulo": "No collection points",
     "selector": {
-      "elegir": "Choose a locality",
-      "buscar": "Search locality",
-      "sinResultados": "No locality matches your search."
+      "elegir": "Choose a district",
+      "buscar": "Search district",
+      "sinResultados": "No district matches your search."
     },
     "call": "Call",
     "noPhone": "Does not share their phone",
@@ -1210,18 +1210,18 @@
       "activos": "Active",
       "baja": "Deactivated"
     },
-    "todasLocalidades": "All localities",
-    "localidad": "Locality",
+    "todasLocalidades": "All districts",
+    "localidad": "District",
     "selector": {
-      "elegir": "Choose a locality",
-      "buscar": "Search locality",
-      "sinResultados": "No locality matches your search."
+      "elegir": "Choose a district",
+      "buscar": "Search district",
+      "sinResultados": "No district matches your search."
     },
     "resumen": {
       "puntos_one": "{{count}} point",
       "puntos_other": "{{count}} points",
-      "localidades_one": "{{count}} locality",
-      "localidades_other": "{{count}} localities",
+      "localidades_one": "{{count}} district",
+      "localidades_other": "{{count}} districts",
       "en": "{{puntos}} in {{localidades}}"
     },
     "activo": "Active",
@@ -1233,7 +1233,7 @@
     "vacioBajaTitulo": "There are no deactivated collection points yet.",
     "vacioBajaMensaje": "When you deactivate a point, it will appear here.",
     "vacioFiltroTitulo": "No point matches your search.",
-    "vacioFiltroMensaje": "Try another name, another status or another locality.",
+    "vacioFiltroMensaje": "Try another name, another status or another district.",
     "acciones": {
       "darDeBaja": "Deactivate",
       "reactivar": "Reactivate",
@@ -1271,8 +1271,8 @@
       "nombrePlaceholder": "E.g.: ECA Kennedy",
       "direccion": "Address",
       "direccionPlaceholder": "E.g.: Carrera 84 # 11A-34",
-      "localidad": "Locality",
-      "localidadElegir": "Select a locality",
+      "localidad": "District",
+      "localidadElegir": "Select a district",
       "encargado": "Contact person's name (optional)",
       "telefono": "Contact phone (optional)",
       "foto": "Point photo (optional)",
@@ -1289,7 +1289,7 @@
       "validacion": {
         "nombreRequerido": "Name is required.",
         "direccionRequerida": "Address is required.",
-        "localidadRequerida": "Select a locality."
+        "localidadRequerida": "Select a district."
       }
     },
     "comentarios": {
