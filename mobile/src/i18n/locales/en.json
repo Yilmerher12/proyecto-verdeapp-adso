@@ -1229,6 +1229,8 @@
     "sinEncargado": "No manager",
     "vacioTitulo": "No collection points registered yet.",
     "vacioMensaje": "When you register a point, it will show up here.",
+    "vacioBajaTitulo": "There are no deactivated collection points yet.",
+    "vacioBajaMensaje": "When you deactivate a point, it will appear here.",
     "vacioFiltroTitulo": "No point matches your search.",
     "vacioFiltroMensaje": "Try another name, another status or another locality.",
     "acciones": {

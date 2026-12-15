@@ -1229,6 +1229,8 @@
     "sinEncargado": "Sin encargado",
     "vacioTitulo": "Todavía no hay puntos de acopio registrados.",
     "vacioMensaje": "Cuando registres un punto, aparecerá aquí.",
+    "vacioBajaTitulo": "Todavía no hay puntos de acopio de baja.",
+    "vacioBajaMensaje": "Cuando des de baja un punto, aparecerá aquí.",
     "vacioFiltroTitulo": "Ningún punto coincide con tu búsqueda.",
     "vacioFiltroMensaje": "Prueba con otro nombre, otro estado u otra localidad.",
     "acciones": {
