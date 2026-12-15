@@ -42,6 +42,14 @@ export default function Login() {
     // Si entró bien, esta pantalla desaparece sola: no se vuelve a tocar su estado.
   }
 
+  // ¿Qué? Abre otra pantalla sin sesión (recuperar contraseña o registro) y borra el error del intento anterior.
+  // ¿Para qué? El login se queda montado debajo de esas pantallas: al volver, el aviso «Credenciales incorrectas» seguía ahí aunque
+  //           la persona ya hubiera dejado la pantalla. Escribir en un campo también borra el aviso.
+  function irA(ruta: "/olvide-contrasena" | "/registro") {
+    setError(null);
+    router.push(ruta);
+  }
+
   return (
     <ScrollView
       contentContainerStyle={styles.contenedor}
@@ -55,7 +63,10 @@ export default function Login() {
       <Text style={[styles.subtitulo, { color: theme.textMuted }]}>{t("auth.login.subtitle")}</Text>
 
       <CampoDeTexto
-        alCambiar={setCorreo}
+        alCambiar={(texto) => {
+          setCorreo(texto);
+          setError(null);
+        }}
         autoComplete="email"
         etiqueta={t("common.email")}
         keyboardType="email-address"
@@ -63,7 +74,10 @@ export default function Login() {
         valor={correo}
       />
       <CampoDeTexto
-        alCambiar={setPassword}
+        alCambiar={(texto) => {
+          setPassword(texto);
+          setError(null);
+        }}
         autoComplete="current-password"
         etiqueta={t("common.password")}
         placeholder={t("common.passwordPlaceholder")}
@@ -72,7 +86,7 @@ export default function Login() {
       />
       <Pressable
         accessibilityRole="link"
-        onPress={() => router.push("/olvide-contrasena")}
+        onPress={() => irA("/olvide-contrasena")}
         style={styles.enlaceDerecha}
       >
         <Text style={{ color: theme.link, fontWeight: "600" }}>
@@ -107,7 +121,7 @@ export default function Login() {
 
       <View style={styles.registro}>
         <Text style={{ color: theme.textMuted }}>{t("auth.login.noAccount")}</Text>
-        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push("/registro")}>
+        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => irA("/registro")}>
           <Text style={{ color: theme.link, fontWeight: "700" }}>
             {t("auth.login.createAccountLink")}
           </Text>
