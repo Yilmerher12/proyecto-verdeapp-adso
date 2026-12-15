@@ -8,6 +8,9 @@ import { abrirArchivo } from "@/api/abrir-archivo";
 import { urlDeArchivo } from "@/api/archivos";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
+import { Boton } from "@/components/Boton";
+import { Chip } from "@/components/Chip";
+import { tonoDeEstadoSoporte, tonoDePrioridad } from "@/components/tonos-de-chip";
 import { ConfirmarSolicitud } from "@/components/ConfirmarSolicitud";
 import { OpcionesDeUna } from "@/components/OpcionesDeUna";
 import { formatearFecha } from "@/fechas/formato";
@@ -102,13 +105,6 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
     }
   }
 
-  const colorDelEstado =
-    item.estado === "RESUELTA"
-      ? theme.link
-      : item.estado === "EN_REVISION"
-        ? theme.text
-        : theme.textMuted;
-  const colorDePrioridad = item.prioridad === "ALTA" ? theme.error : theme.textMuted;
   const cambios = cambiosDeEstado(item.estado);
   const ventanaDeEstado =
     ventana && ventana !== "responder" && ventana !== "prioridad" ? ventana : null;
@@ -116,12 +112,12 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
   return (
     <ScrollView contentContainerStyle={styles.contenido}>
       <View style={styles.fila}>
-        <View style={[styles.etiqueta, { borderColor: colorDelEstado }]}>
-          <Text style={[styles.textoEtiqueta, { color: colorDelEstado }]}>{estado}</Text>
-        </View>
-        <View style={[styles.etiqueta, { borderColor: colorDePrioridad }]}>
-          <Text style={[styles.textoEtiqueta, { color: colorDePrioridad }]}>{nivel}</Text>
-        </View>
+        <Chip texto={estado} tono={tonoDeEstadoSoporte(item.estado)} />
+        <Chip
+          icono={{ ios: "flag", android: "flag" }}
+          texto={nivel}
+          tono={tonoDePrioridad(item.prioridad)}
+        />
       </View>
       <Text style={{ color: theme.text, fontWeight: "700", fontSize: 16 }}>
         {t("solicitudes.deAutor", { nombre: autor })}
@@ -178,54 +174,33 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
       ) : null}
 
       <View style={styles.acciones}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => abrir("responder")}
-          style={[styles.boton, { backgroundColor: theme.accent }]}
-        >
-          <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
-            {t(
-              item.respuesta
-                ? "solicitudes.detalle.cambiarRespuesta"
-                : "solicitudes.detalle.responder",
-            )}
-          </Text>
-        </Pressable>
+        <Boton
+          alPresionar={() => abrir("responder")}
+          etiqueta={t(
+            item.respuesta
+              ? "solicitudes.detalle.cambiarRespuesta"
+              : "solicitudes.detalle.responder",
+          )}
+        />
         {cambios.map((cambio) => (
-          <Pressable
+          <Boton
             key={cambio}
-            accessibilityRole="button"
-            onPress={() => abrir(cambio)}
-            style={[
-              styles.boton,
-              styles.secundario,
-              { backgroundColor: theme.inset, borderColor: theme.borderControl },
-            ]}
-          >
-            <Text style={[styles.textoBoton, { color: theme.text }]}>
-              {t(
-                cambio === "revision"
-                  ? "solicitudes.detalle.marcarEnRevision"
-                  : cambio === "resolver"
-                    ? "solicitudes.detalle.marcarResuelta"
-                    : "solicitudes.detalle.reabrir",
-              )}
-            </Text>
-          </Pressable>
+            alPresionar={() => abrir(cambio)}
+            etiqueta={t(
+              cambio === "revision"
+                ? "solicitudes.detalle.marcarEnRevision"
+                : cambio === "resolver"
+                  ? "solicitudes.detalle.marcarResuelta"
+                  : "solicitudes.detalle.reabrir",
+            )}
+            variante="secundario"
+          />
         ))}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => abrir("prioridad")}
-          style={[
-            styles.boton,
-            styles.secundario,
-            { backgroundColor: theme.inset, borderColor: theme.borderControl },
-          ]}
-        >
-          <Text style={[styles.textoBoton, { color: theme.text }]}>
-            {t("solicitudes.detalle.cambiarPrioridad")}
-          </Text>
-        </Pressable>
+        <Boton
+          alPresionar={() => abrir("prioridad")}
+          etiqueta={t("solicitudes.detalle.cambiarPrioridad")}
+          variante="secundario"
+        />
       </View>
 
       <ConfirmarSolicitud
@@ -308,8 +283,6 @@ const NOMBRE_DE_CAMBIO: Record<CambioDeEstado, string> = {
 const styles = StyleSheet.create({
   contenido: { padding: 16, gap: 12 },
   fila: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  etiqueta: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 },
-  textoEtiqueta: { fontSize: 12, fontWeight: "700" },
   texto: { fontSize: 16, lineHeight: 24 },
   foto: { width: "100%", height: 200, borderRadius: 12 },
   verFoto: {
@@ -325,13 +298,4 @@ const styles = StyleSheet.create({
   respuesta: { borderRadius: 12, padding: 12, gap: 4 },
   aviso: { borderRadius: 8, padding: 12 },
   acciones: { gap: 10, marginTop: 4 },
-  boton: {
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-  },
-  secundario: { borderWidth: 1 },
-  textoBoton: { fontSize: 16, fontWeight: "600" },
 });

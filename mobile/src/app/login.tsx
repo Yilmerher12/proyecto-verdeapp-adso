@@ -1,16 +1,10 @@
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-} from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { mensajeDelLogin } from "@/auth/errores";
 import { useSesion } from "@/auth/SesionProvider";
+import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Pantalla de login: correo, contraseña y botón para entrar.
@@ -43,11 +37,6 @@ export default function Login() {
     // Si entró bien, esta pantalla desaparece sola: no se vuelve a tocar su estado.
   }
 
-  const estiloCampo = [
-    styles.campo,
-    { backgroundColor: theme.field, borderColor: theme.borderControl, color: theme.text },
-  ];
-
   return (
     <ScrollView
       contentContainerStyle={styles.contenedor}
@@ -57,28 +46,21 @@ export default function Login() {
       <Text style={[styles.titulo, { color: theme.text }]}>{t("auth.login.title")}</Text>
       <Text style={[styles.subtitulo, { color: theme.textMuted }]}>{t("auth.login.subtitle")}</Text>
 
-      <TextInput
-        accessibilityLabel={t("common.email")}
-        autoCapitalize="none"
+      <CampoDeTexto
+        alCambiar={setCorreo}
         autoComplete="email"
-        autoCorrect={false}
+        etiqueta={t("common.email")}
         keyboardType="email-address"
-        onChangeText={setCorreo}
         placeholder={t("common.emailPlaceholder")}
-        placeholderTextColor={theme.textMuted}
-        style={estiloCampo}
-        value={correo}
+        valor={correo}
       />
-      <TextInput
-        accessibilityLabel={t("common.password")}
-        autoCapitalize="none"
+      <CampoDeTexto
+        alCambiar={setPassword}
         autoComplete="current-password"
-        onChangeText={setPassword}
+        etiqueta={t("common.password")}
         placeholder={t("common.passwordPlaceholder")}
-        placeholderTextColor={theme.textMuted}
-        secureTextEntry
-        style={estiloCampo}
-        value={password}
+        secreto
+        valor={password}
       />
 
       {aviso && (
@@ -113,7 +95,6 @@ const styles = StyleSheet.create({
   contenedor: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 12 },
   titulo: { fontSize: 24, fontWeight: "700", textAlign: "center" },
   subtitulo: { textAlign: "center", marginBottom: 12 },
-  campo: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, minHeight: 48, fontSize: 16 },
   aviso: { textAlign: "center" },
   boton: { alignItems: "center", justifyContent: "center", borderRadius: 8, minHeight: 48 },
   textoBoton: { fontSize: 16, fontWeight: "600" },

@@ -15,6 +15,8 @@ import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
 import { useSesion } from "@/auth/SesionProvider";
 import { AyudaMotivo } from "@/components/AyudaMotivo";
+import { AvisoExito } from "@/components/AvisoExito";
+import { Boton } from "@/components/Boton";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { ImagenAdjunta } from "@/components/ImagenAdjunta";
 import { SelectorConjunto } from "@/components/SelectorConjunto";
@@ -113,14 +115,6 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
       </Text>
       <Text style={{ color: theme.textMuted }}>{t("soporte.formAyuda")}</Text>
 
-      {exito && (
-        <Text
-          accessibilityRole="alert"
-          style={[styles.aviso, { color: theme.link, borderColor: theme.link }]}
-        >
-          {t("soporte.enviada")}
-        </Text>
-      )}
       {!!error && (
         <Text
           accessibilityRole="alert"
@@ -221,20 +215,13 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
 
       <ImagenAdjunta etiqueta={t("soporte.imagen.etiqueta")} imagen={imagen} />
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: enviando || faltaAlgo }}
-        disabled={enviando || faltaAlgo}
-        onPress={() => void enviar()}
-        style={[
-          styles.boton,
-          { backgroundColor: theme.accent, opacity: enviando || faltaAlgo ? 0.5 : 1 },
-        ]}
-      >
-        <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
-          {enviando ? t("soporte.enviando") : t("soporte.enviar")}
-        </Text>
-      </Pressable>
+      <Boton
+        alPresionar={() => void enviar()}
+        cargando={enviando}
+        deshabilitado={faltaAlgo}
+        etiqueta={enviando ? t("soporte.enviando") : t("soporte.enviar")}
+      />
+      {exito && <AvisoExito texto={t("soporte.enviada")} />}
       {faltaAlgo && (
         <Text style={{ color: theme.textMuted, fontSize: 13 }}>
           {imagen.subiendo
@@ -263,12 +250,4 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   textoMotivo: { flex: 1, fontSize: 15 },
-  boton: {
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-  },
-  textoBoton: { fontSize: 16, fontWeight: "700" },
 });

@@ -24,8 +24,6 @@
     "phone": "Phone",
     "saving": "Saving...",
     "saveError": "Could not save. Please try again.",
-    "hide": "Hide",
-    "show": "Show",
     "charCount": "{{actual}}/{{max}} characters"
   },
   "language": {
@@ -844,6 +842,7 @@
       "verMas": "Show more notices"
     },
     "recicladores": {
+      "invitacionEnviada": "Invitation sent. Once accepted, they will be able to audit this building.",
       "autorizados": "Authorized",
       "sinAutorizados": "You don't have any authorized recycler in this building yet.",
       "invitaciones": "Invitations sent",

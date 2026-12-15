@@ -1,12 +1,15 @@
 import { Image } from "expo-image";
-import { SymbolView } from "expo-symbols";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { urlDeArchivo } from "@/api/archivos";
 import { formatearFecha } from "@/fechas/formato";
+import { Chip } from "@/components/Chip";
+import { bandaDePrioridad, tonoDeEstadoSoporte, tonoDePrioridad } from "@/components/tonos-de-chip";
 import { useTheme } from "@/hooks/use-theme";
 import type { SoporteItem } from "@/solicitudes/reglas";
+
+const ICONO_PRIORIDAD = { ios: "flag", android: "flag" } as const;
 
 const ICONO_DEL_ESTADO = {
   NUEVA: { ios: "circle.fill", android: "fiber_manual_record" },
@@ -35,24 +38,16 @@ export function TarjetaSoporte({
   });
   const conjunto = item.nombre_conjunto ?? t("solicitudes.sinConjunto");
   const autor = t("solicitudes.deAutor", { nombre: item.nombre_autor });
-  const colorDelEstado =
-    item.estado === "RESUELTA"
-      ? theme.link
-      : item.estado === "EN_REVISION"
-        ? theme.text
-        : theme.textMuted;
-  const colorDePrioridad = item.prioridad === "ALTA" ? theme.error : theme.textMuted;
 
   const contenido = (
     <>
       <View style={styles.cabecera}>
-        <View style={[styles.etiqueta, { borderColor: colorDelEstado }]}>
-          <SymbolView name={ICONO_DEL_ESTADO[item.estado]} size={12} tintColor={colorDelEstado} />
-          <Text style={[styles.textoEtiqueta, { color: colorDelEstado }]}>{estado}</Text>
-        </View>
-        <View style={[styles.etiqueta, { borderColor: colorDePrioridad }]}>
-          <Text style={[styles.textoEtiqueta, { color: colorDePrioridad }]}>{prioridad}</Text>
-        </View>
+        <Chip
+          icono={ICONO_DEL_ESTADO[item.estado]}
+          texto={estado}
+          tono={tonoDeEstadoSoporte(item.estado)}
+        />
+        <Chip icono={ICONO_PRIORIDAD} texto={prioridad} tono={tonoDePrioridad(item.prioridad)} />
         <Text style={[styles.fecha, { color: theme.textMuted }]}>
           {formatearFecha(item.created_at)}
         </Text>
@@ -72,7 +67,14 @@ export function TarjetaSoporte({
     </>
   );
 
-  const estilo = [styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }];
+  const estilo = [
+    styles.tarjeta,
+    {
+      backgroundColor: theme.card,
+      borderColor: theme.border,
+      borderLeftColor: bandaDePrioridad(item.prioridad, theme),
+    },
+  ];
   const etiquetaDeLectura = t("solicitudes.tarjeta", {
     autor,
     conjunto,
@@ -101,6 +103,7 @@ export function TarjetaSoporte({
 const styles = StyleSheet.create({
   tarjeta: {
     borderWidth: 1,
+    borderLeftWidth: 5,
     borderRadius: 12,
     padding: 14,
     gap: 6,
@@ -109,16 +112,6 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   cabecera: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
-  etiqueta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 2,
-  },
-  textoEtiqueta: { fontSize: 12, fontWeight: "700" },
   fecha: { marginLeft: "auto", fontSize: 12 },
   foto: { width: 80, height: 80, borderRadius: 12 },
 });

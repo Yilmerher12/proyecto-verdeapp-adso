@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { Boton } from "@/components/Boton";
 import { EstadoVacio } from "@/components/EstadosComunes";
 import {
   CAMPOS_POR_NIVEL,
@@ -34,15 +35,13 @@ export function RankingTemas({ temas }: { temas: TemaDesempeno[] }) {
         <EstadoVacio titulo={t("desempeno.temas.sinTemas")} mensaje={t("desempeno.temas.vacio")} />
       ) : (
         <>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setComoTabla((v) => !v)}
-            style={[styles.boton, { borderColor: theme.border }]}
-          >
-            <Text style={{ color: theme.link, fontWeight: "600" }}>
-              {comoTabla ? t("desempeno.temas.verComoLista") : t("desempeno.temas.verComoTabla")}
-            </Text>
-          </Pressable>
+          <Boton
+            alPresionar={() => setComoTabla((v) => !v)}
+            etiqueta={
+              comoTabla ? t("desempeno.temas.verComoLista") : t("desempeno.temas.verComoTabla")
+            }
+            variante="secundario"
+          />
 
           {comoTabla ? (
             <View accessibilityLabel={t("desempeno.temas.tablaCaption")}>
@@ -127,14 +126,6 @@ const styles = StyleSheet.create({
   bloque: { gap: 8 },
   titulo: { fontSize: 17, fontWeight: "700" },
   pista: { fontSize: 12 },
-  boton: {
-    minHeight: 44,
-    borderWidth: 1,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 12,
-  },
   fila: {
     flexDirection: "row",
     alignItems: "center",

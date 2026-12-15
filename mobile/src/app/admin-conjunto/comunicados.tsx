@@ -11,6 +11,7 @@ import {
 } from "@/comunicados/admin";
 import type { VigenciaComunicado } from "@/comunicados/reglas";
 import { ListaPaginada } from "@/components/ListaPaginada";
+import { AvisoExito } from "@/components/AvisoExito";
 import { Pantalla } from "@/components/Pantalla";
 import { Pestanas } from "@/components/Pestanas";
 import { TarjetaComunicadoAdmin } from "@/components/TarjetaComunicadoAdmin";
@@ -65,14 +66,7 @@ export default function Comunicados() {
                 {`+ ${t("comunicados.admin.newButton")}`}
               </Text>
             </Pressable>
-            {aviso ? (
-              <Text
-                accessibilityLiveRegion="polite"
-                style={{ color: theme.link, fontWeight: "600" }}
-              >
-                {aviso}
-              </Text>
-            ) : null}
+            {aviso ? <AvisoExito texto={aviso} /> : null}
             <Pestanas
               activa={vigencia}
               alElegir={(id) => {

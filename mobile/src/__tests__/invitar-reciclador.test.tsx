@@ -90,6 +90,10 @@ describe("Invitar reciclador", () => {
       id_conjunto_residencial: "c-a",
     });
     expect(await screen.findByLabelText("Luis Pérez. luis@correo.co. Pendiente")).toBeOnTheScreen();
+    // ¿Qué? Además de la fila pendiente, la lista dice con un aviso visible que la invitación salió (issue #826).
+    expect(
+      screen.getByText("Invitación enviada. Cuando la acepte, podrá auditar este conjunto."),
+    ).toBeOnTheScreen();
   });
 
   it("sin correo o con uno mal escrito, lo explica y no envía nada", async () => {

@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import { Boton } from "@/components/Boton";
 import { GraficaDesempenoSemanal } from "@/components/GraficaDesempenoSemanal";
 import { LeyendaNiveles } from "@/components/LeyendaNiveles";
 import { FilaAuditoria, ListaAuditoriasSemana } from "@/components/ListaAuditoriasSemana";
@@ -137,17 +138,13 @@ export function PanelDesempeno({
         <Text style={[styles.ayuda, { color: theme.textMuted }]}>
           {t("desempeno.grafica.ayuda")}
         </Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setComoTabla((v) => !v)}
-          style={[styles.boton, { borderColor: theme.border }]}
-        >
-          <Text style={{ color: theme.link, fontWeight: "600" }}>
-            {comoTabla
-              ? t("desempeno.grafica.verComoGrafica")
-              : t("desempeno.grafica.verComoTabla")}
-          </Text>
-        </Pressable>
+        <Boton
+          alPresionar={() => setComoTabla((v) => !v)}
+          etiqueta={
+            comoTabla ? t("desempeno.grafica.verComoGrafica") : t("desempeno.grafica.verComoTabla")
+          }
+          variante="secundario"
+        />
         <LeyendaNiveles />
         {comoTabla ? (
           <TablaDesempenoSemanal
@@ -235,12 +232,4 @@ const styles = StyleSheet.create({
   seccion: { gap: 8 },
   titulo: { fontSize: 18, fontWeight: "700" },
   ayuda: { fontSize: 12 },
-  boton: {
-    minHeight: 44,
-    borderWidth: 1,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 12,
-  },
 });

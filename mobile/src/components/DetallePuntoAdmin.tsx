@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { Boton } from "@/components/Boton";
 import { ConfirmarSolicitud } from "@/components/ConfirmarSolicitud";
 import { FichaPuntoAcopio } from "@/components/FichaPuntoAcopio";
 import { useTheme } from "@/hooks/use-theme";
@@ -116,54 +117,31 @@ export function DetallePuntoAdmin({ punto: p }: { punto: PuntoAdmin }) {
       </Pressable>
 
       <View style={styles.acciones}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() =>
+        <Boton
+          alPresionar={() =>
             router.push({
               pathname: "/admin-sistema/editar-punto",
               params: { id: p.id_punto_acopio },
             })
           }
-          style={[styles.boton, { backgroundColor: theme.accent, borderColor: theme.accent }]}
-        >
-          <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
-            {t(`${k}.acciones.editar`)}
-          </Text>
-        </Pressable>
+          etiqueta={t(`${k}.acciones.editar`)}
+          variante={p.activo ? "principal" : "secundario"}
+        />
         {p.activo ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => pedir("baja")}
-            style={[
-              styles.boton,
-              { backgroundColor: theme.inset, borderColor: theme.borderControl },
-            ]}
-          >
-            <Text style={[styles.textoBoton, { color: theme.text }]}>
-              {t(`${k}.acciones.darDeBaja`)}
-            </Text>
-          </Pressable>
+          <Boton
+            alPresionar={() => pedir("baja")}
+            etiqueta={t(`${k}.acciones.darDeBaja`)}
+            variante="secundario"
+          />
         ) : (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => pedir("reactivar")}
-            style={[styles.boton, { backgroundColor: theme.accent, borderColor: theme.accent }]}
-          >
-            <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
-              {t(`${k}.acciones.reactivar`)}
-            </Text>
-          </Pressable>
+          <Boton alPresionar={() => pedir("reactivar")} etiqueta={t(`${k}.acciones.reactivar`)} />
         )}
         <View style={[styles.separador, { borderColor: theme.border }]} />
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => pedir("eliminar")}
-          style={[styles.boton, { backgroundColor: theme.errorSoft, borderColor: theme.error }]}
-        >
-          <Text style={[styles.textoBoton, { color: theme.error }]}>
-            {t(`${k}.acciones.eliminar`)}
-          </Text>
-        </Pressable>
+        <Boton
+          alPresionar={() => pedir("eliminar")}
+          etiqueta={t(`${k}.acciones.eliminar`)}
+          variante="peligro"
+        />
       </View>
 
       <ConfirmarSolicitud
@@ -196,13 +174,4 @@ const styles = StyleSheet.create({
   },
   acciones: { gap: 10, marginTop: 4 },
   separador: { borderTopWidth: 1, marginVertical: 6 },
-  boton: {
-    minHeight: 48,
-    borderRadius: 8,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-  },
-  textoBoton: { fontSize: 16, fontWeight: "600" },
 });

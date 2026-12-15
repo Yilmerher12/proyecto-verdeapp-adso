@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { urlDeArchivo } from "@/api/archivos";
@@ -14,6 +13,7 @@ import {
   enlaceDeLlamada,
   enlaceDeMapas,
 } from "@/directorio/enlaces";
+import { Boton } from "@/components/Boton";
 import { useTheme } from "@/hooks/use-theme";
 
 export type PuntoFicha = Pick<
@@ -88,41 +88,24 @@ export function FichaPuntoAcopio({
           {punto.direccion}
         </Text>
         <Text style={{ color: theme.textMuted }}>{punto.nombre_localidad}</Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t(`${k}.howToGetThereAria`, { nombre: punto.nombre })}
-          onPress={() =>
+        <Boton
+          accesibilidad={t(`${k}.howToGetThereAria`, { nombre: punto.nombre })}
+          alPresionar={() =>
             void Linking.openURL(enlaceDeMapas(punto.direccion, punto.nombre_localidad))
           }
-          style={[styles.boton, { backgroundColor: theme.accent }]}
-        >
-          <SymbolView
-            name={{ ios: "location.fill", android: "navigation" }}
-            size={18}
-            tintColor={theme.onAccent}
-          />
-          <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
-            {t(`${k}.howToGetThere`)}
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void copiarDireccion()}
-          style={[styles.boton, { borderColor: theme.borderControl, borderWidth: 1 }]}
-        >
-          <SymbolView
-            name={
-              copiada
-                ? { ios: "checkmark", android: "check" }
-                : { ios: "doc.on.doc", android: "content_copy" }
-            }
-            size={18}
-            tintColor={theme.link}
-          />
-          <Text style={[styles.textoBoton, { color: theme.link }]}>
-            {copiada ? t(`${k}.addressCopied`) : t("directorio.copyAddress")}
-          </Text>
-        </Pressable>
+          etiqueta={t(`${k}.howToGetThere`)}
+          icono={{ ios: "location.fill", android: "navigation" }}
+        />
+        <Boton
+          alPresionar={() => void copiarDireccion()}
+          etiqueta={copiada ? t(`${k}.addressCopied`) : t("directorio.copyAddress")}
+          icono={
+            copiada
+              ? { ios: "checkmark", android: "check" }
+              : { ios: "doc.on.doc", android: "content_copy" }
+          }
+          variante="secundario"
+        />
         {/* ¿Qué? Aviso de que ya se copió, para quien usa lector de pantalla (el texto del botón cambia pero no se anuncia solo). */}
         <Text accessibilityLiveRegion="polite" style={styles.oculto}>
           {copiada ? t(`${k}.addressCopied`) : ""}
@@ -192,16 +175,5 @@ const styles = StyleSheet.create({
   valor: { fontSize: 16, fontWeight: "500" },
   menor: { fontSize: 12 },
   enlace: { minHeight: 44, justifyContent: "center" },
-  boton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    minHeight: 48,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    marginTop: 6,
-  },
-  textoBoton: { fontSize: 16, fontWeight: "600" },
   oculto: { position: "absolute", width: 1, height: 1, opacity: 0 },
 });

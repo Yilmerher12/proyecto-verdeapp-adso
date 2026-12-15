@@ -1,11 +1,9 @@
 import { useState } from "react";
 import {
   AccessibilityInfo,
-  ActivityIndicator,
   KeyboardAvoidingView,
   Modal,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,6 +14,7 @@ import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { Boton } from "@/components/Boton";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -90,20 +89,12 @@ export function DesvinculacionConjuntoAdmin({
         </View>
       ) : (
         <>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setAbierta(true)}
-            style={[styles.boton, { borderColor: theme.error, borderWidth: 1 }]}
-          >
-            <SymbolView
-              name={{ ios: "person.badge.minus", android: "person_remove" }}
-              size={18}
-              tintColor={theme.error}
-            />
-            <Text style={[styles.textoBoton, { color: theme.error }]}>
-              {t(`${k}.solicitarButton`)}
-            </Text>
-          </Pressable>
+          <Boton
+            alPresionar={() => setAbierta(true)}
+            etiqueta={t(`${k}.solicitarButton`)}
+            icono={{ ios: "person.badge.minus", android: "person_remove" }}
+            variante="peligro"
+          />
           <Text style={{ color: theme.textMuted, fontSize: 13 }}>{t(`${k}.clarification`)}</Text>
         </>
       )}
@@ -149,40 +140,18 @@ export function DesvinculacionConjuntoAdmin({
                   {error}
                 </Text>
               ) : null}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ disabled: enviando, busy: enviando }}
-                disabled={enviando}
-                onPress={() => void solicitar()}
-                style={[
-                  styles.boton,
-                  { backgroundColor: theme.error, opacity: enviando ? 0.5 : 1 },
-                ]}
-              >
-                {enviando ? (
-                  <ActivityIndicator color={theme.onAccent} />
-                ) : (
-                  <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
-                    {t(`${k}.submit`)}
-                  </Text>
-                )}
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                disabled={enviando}
-                onPress={cerrar}
-                style={[
-                  styles.boton,
-                  {
-                    backgroundColor: theme.inset,
-                    borderColor: theme.borderControl,
-                    borderWidth: 1,
-                    opacity: enviando ? 0.5 : 1,
-                  },
-                ]}
-              >
-                <Text style={[styles.textoBoton, { color: theme.text }]}>{t("common.cancel")}</Text>
-              </Pressable>
+              <Boton
+                alPresionar={() => void solicitar()}
+                cargando={enviando}
+                etiqueta={t(`${k}.submit`)}
+                variante="peligro"
+              />
+              <Boton
+                alPresionar={cerrar}
+                deshabilitado={enviando}
+                etiqueta={t("common.cancel")}
+                variante="secundario"
+              />
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -202,16 +171,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  boton: {
-    minHeight: 48,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    borderRadius: 8,
-    paddingHorizontal: 16,
-  },
-  textoBoton: { fontSize: 15, fontWeight: "700" },
   fondo: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)" },
   centrado: { flexGrow: 1, justifyContent: "center", padding: 24 },
   ventana: { borderRadius: 16, padding: 20, gap: 12 },

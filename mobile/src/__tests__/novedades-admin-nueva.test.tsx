@@ -16,10 +16,10 @@ jest.mock("@react-native-community/datetimepicker", () => {
   const { Pressable, Text } = jest.requireActual("react-native");
   return {
     __esModule: true,
-    default: ({ onChange }: { onChange: (e: { type: string }, f: Date) => void }) => (
+    default: ({ onValueChange }: { onValueChange: (e: { type: string }, f: Date) => void }) => (
       <Pressable
         accessibilityLabel="Calendario"
-        onPress={() => onChange({ type: "set" }, mockFecha)}
+        onPress={() => onValueChange({ type: "set" }, mockFecha)}
       >
         <Text>calendario</Text>
       </Pressable>

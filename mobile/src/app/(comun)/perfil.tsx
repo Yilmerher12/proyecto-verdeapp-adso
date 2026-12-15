@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useSesion } from "@/auth/SesionProvider";
+import { AvisoExito } from "@/components/AvisoExito";
 import { Avatar } from "@/components/Avatar";
 import { CambiarFoto } from "@/components/CambiarFoto";
 import { DatoDeLectura } from "@/components/DatoDeLectura";
@@ -69,11 +70,7 @@ export default function Perfil() {
           <Text style={{ color: theme.textMuted }}>{t(TEXTO_DEL_ROL[perfil.role_id])}</Text>
         </View>
 
-        {guardado && (
-          <Text accessibilityRole="alert" style={[styles.exito, { color: theme.link }]}>
-            ✓ {t("profile.updateSuccess")}
-          </Text>
-        )}
+        {guardado && <AvisoExito texto={t("profile.updateSuccess")} />}
 
         <View style={tarjeta}>
           <View style={styles.encabezadoTarjeta}>

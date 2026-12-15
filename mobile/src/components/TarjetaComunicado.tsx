@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import type { Comunicado } from "@/comunicados/organizar";
 import { EtiquetaTipo } from "@/components/EtiquetaTipo";
+import { barraDeTipoComunicado } from "@/components/tonos-de-chip";
 import { formatearFecha } from "@/fechas/formato";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -46,29 +47,43 @@ export function TarjetaComunicado({
         },
       ]}
     >
-      <View style={styles.fila}>
-        <EtiquetaTipo tipo={comunicado.tipo} />
-        <View style={[styles.conjunto, { backgroundColor: theme.inset }]}>
-          <Text style={[styles.menor, { color: theme.text, fontWeight: "600" }]}>
-            {comunicado.nombre_conjunto}
-          </Text>
+      <View
+        style={[styles.barra, { backgroundColor: barraDeTipoComunicado(comunicado.tipo, theme) }]}
+      />
+      <View style={styles.contenido}>
+        <View style={styles.fila}>
+          <EtiquetaTipo tipo={comunicado.tipo} />
+          <View style={[styles.conjunto, { backgroundColor: theme.inset }]}>
+            <Text style={[styles.menor, { color: theme.text, fontWeight: "600" }]}>
+              {comunicado.nombre_conjunto}
+            </Text>
+          </View>
+          {comunicado.editado ? (
+            <Text style={[styles.menor, { color: theme.textMuted, fontStyle: "italic" }]}>
+              {t("comunicados.editedBadge")}
+            </Text>
+          ) : null}
+          <Text style={[styles.menor, styles.fecha, { color: theme.textMuted }]}>{fecha}</Text>
         </View>
-        {comunicado.editado ? (
-          <Text style={[styles.menor, { color: theme.textMuted, fontStyle: "italic" }]}>
-            {t("comunicados.editedBadge")}
-          </Text>
-        ) : null}
-        <Text style={[styles.menor, styles.fecha, { color: theme.textMuted }]}>{fecha}</Text>
+        <Text numberOfLines={3} style={{ color: theme.text }}>
+          {comunicado.texto}
+        </Text>
       </View>
-      <Text numberOfLines={3} style={{ color: theme.text }}>
-        {comunicado.texto}
-      </Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 8, minHeight: 64 },
+  tarjeta: {
+    flexDirection: "row",
+    gap: 10,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    minHeight: 64,
+  },
+  barra: { width: 3, borderRadius: 2 },
+  contenido: { flex: 1, gap: 8 },
   fila: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   conjunto: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   menor: { fontSize: 12 },

@@ -8,6 +8,7 @@ import { cambiarEstadoTema, pedirAgenda } from "@/agenda/api";
 import { alCambiarAgenda, avisarCambioDeAgenda, elegirTema } from "@/agenda/estado";
 import type { ItemAgenda } from "@/agenda/reglas";
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { AvisoExito } from "@/components/AvisoExito";
 import { HojaDescargarAgenda } from "@/components/HojaDescargarAgenda";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { ListaPaginada } from "@/components/ListaPaginada";
@@ -154,13 +155,7 @@ export default function Agenda() {
               </Pressable>
             </View>
             {aviso ? (
-              <View style={styles.aviso}>
-                <Text
-                  accessibilityLiveRegion="polite"
-                  style={{ color: theme.link, fontWeight: "600", flexShrink: 1 }}
-                >
-                  {aviso}
-                </Text>
+              <AvisoExito texto={aviso}>
                 {recienArchivado ? (
                   <Pressable
                     accessibilityRole="button"
@@ -170,7 +165,7 @@ export default function Agenda() {
                     <Text style={{ color: theme.link, fontWeight: "600" }}>{t("agenda.undo")}</Text>
                   </Pressable>
                 ) : null}
-              </View>
+              </AvisoExito>
             ) : null}
             <Pestanas
               activa={vista}
@@ -243,7 +238,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  aviso: { flexDirection: "row", alignItems: "center", gap: 12 },
   deshacer: {
     minHeight: 44,
     minWidth: 44,

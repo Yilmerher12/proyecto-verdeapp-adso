@@ -8,6 +8,7 @@ import { borrarTokens, guardarTokens } from "@/auth/tokens";
 import { formatearFecha } from "@/fechas/formato";
 import i18n from "@/i18n";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
+import { tieneMargenLateral } from "@/test-utils/margenes";
 import { perfilDePrueba } from "@/test-utils/perfil";
 
 // ¿Qué? Pruebas de la pantalla «Auditorías» del Reciclador: lo pendiente por conjunto (pendiente o ya enviada esta semana),
@@ -86,6 +87,15 @@ describe("Auditorías del Reciclador", () => {
     reiniciarLlamadas();
     registrarAlExpirarSesion(null);
     await borrarTokens();
+  });
+
+  it("los títulos, las tarjetas y las filas del historial no quedan pegados al borde de la pantalla", async () => {
+    await abrir({ items: [auditoria(1)] });
+
+    expect(tieneMargenLateral(await screen.findByText("Pendiente esta semana"))).toBe(true);
+    expect(tieneMargenLateral(screen.getByText("Torres del Sol", { exact: true }))).toBe(true);
+    expect(tieneMargenLateral(screen.getByText("Mis auditorías"))).toBe(true);
+    expect(tieneMargenLateral(await screen.findByText("Tema 1"))).toBe(true);
   });
 
   it("un conjunto nunca auditado sale pendiente con «Auditar ahora»", async () => {

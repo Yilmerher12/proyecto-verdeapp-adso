@@ -24,8 +24,6 @@
     "phone": "Teléfono",
     "saving": "Guardando...",
     "saveError": "No se pudo guardar. Intenta de nuevo.",
-    "hide": "Ocultar",
-    "show": "Mostrar",
     "charCount": "{{actual}}/{{max}} caracteres"
   },
   "language": {
@@ -844,6 +842,7 @@
       "verMas": "Ver más avisos"
     },
     "recicladores": {
+      "invitacionEnviada": "Invitación enviada. Cuando la acepte, podrá auditar este conjunto.",
       "autorizados": "Autorizados",
       "sinAutorizados": "Todavía no tienes ningún reciclador autorizado en este conjunto.",
       "invitaciones": "Invitaciones enviadas",

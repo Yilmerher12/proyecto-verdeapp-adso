@@ -5,7 +5,9 @@ import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "rea
 import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
+import { tomarInvitacionEnviada } from "@/avisos/invitacion-enviada";
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { AvisoExito } from "@/components/AvisoExito";
 import { EsqueletoLista, EstadoDeError } from "@/components/EstadosComunes";
 import {
   useRecicladoresConjunto,
@@ -27,11 +29,13 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
   const datos = useRecicladoresConjunto(idConjunto);
   const [errorRevocar, setErrorRevocar] = useState<string | null>(null);
   const [revocando, setRevocando] = useState<string | null>(null);
+  const [invitada, setInvitada] = useState(false);
   const primera = useRef(true);
   const { recargar } = datos;
 
   useFocusEffect(
     useCallback(() => {
+      if (tomarInvitacionEnviada()) setInvitada(true);
       if (primera.current) {
         primera.current = false;
         return;
@@ -75,6 +79,7 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
 
   return (
     <View style={styles.todo}>
+      {invitada ? <AvisoExito texto={t("adminConjunto.recicladores.invitacionEnviada")} /> : null}
       {errorRevocar ? (
         <Text accessibilityRole="alert" style={{ color: theme.error }}>
           {errorRevocar}

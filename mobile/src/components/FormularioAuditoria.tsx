@@ -26,7 +26,7 @@ const ORDEN_NIVELES: NivelDesempeno[] = ["BUENA", "REGULAR", "DEFICIENTE"];
 // ¿Qué? Los campos del formulario de auditoría: conjunto, nivel de desempeño, tema y descripción, más el botón de enviar.
 // ¿Para qué? Es el formulario de `AuditoriaConjuntoForm.tsx` de la web, en pantalla completa (sección 4.2 del prototipo del
 //           Reciclador). Las auditorías no tienen puntaje: solo Bueno, Regular o Malo.
-// ¿Impacto? El nivel lleva ícono, color y nombre, y debajo dice «Elegiste: …», así el color no es la única señal. El botón
+// ¿Impacto? El nivel lleva ícono, color y nombre (el borde ya trae el color de su nivel desde el principio y, al elegirlo, se rellena), y debajo dice «Elegiste: …», así el color no es la única señal. El botón
 //           queda apagado y dice «Completa el formulario» mientras falte conjunto, nivel, tema o `fotos` (1 a 3, obligatorias):
 //           la web hace lo mismo. `fotos` es lo que ya tiene la pantalla; este formulario no las maneja. El selector de
 //           conjunto solo se ve si el Reciclador atiende más de uno. `deshabilitado` apaga todo mientras se envía.
@@ -99,14 +99,23 @@ export function FormularioAuditoria({
                 style={[
                   styles.nivel,
                   {
-                    backgroundColor: elegido ? theme.inset : theme.field,
-                    borderColor: elegido ? theme[NIVELES[n].relleno] : theme.borderControl,
-                    borderWidth: elegido ? 3 : 1,
+                    backgroundColor: elegido ? theme[NIVELES[n].relleno] : theme.field,
+                    borderColor: theme[NIVELES[n].relleno],
+                    borderWidth: elegido ? 3 : 2,
                   },
                 ]}
               >
-                <SymbolView name={NIVELES[n].icono} size={22} tintColor={theme.text} />
-                <Text style={{ color: theme.text, fontWeight: elegido ? "700" : "500" }}>
+                <SymbolView
+                  name={NIVELES[n].icono}
+                  size={22}
+                  tintColor={elegido ? theme[NIVELES[n].numero] : theme.text}
+                />
+                <Text
+                  style={{
+                    color: elegido ? theme[NIVELES[n].numero] : theme.text,
+                    fontWeight: elegido ? "700" : "500",
+                  }}
+                >
                   {t(`desempeno.niveles.${n}`)}
                 </Text>
               </Pressable>

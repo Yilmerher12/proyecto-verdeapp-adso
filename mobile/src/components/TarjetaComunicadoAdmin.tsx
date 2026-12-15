@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { ComunicadoAdmin } from "@/comunicados/admin";
 import { estaVencido } from "@/comunicados/reglas";
 import { EtiquetaTipo } from "@/components/EtiquetaTipo";
+import { barraDeTipoComunicado } from "@/components/tonos-de-chip";
 import { formatearDiaMes, formatearFecha } from "@/fechas/formato";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -54,27 +55,39 @@ export function TarjetaComunicadoAdmin({
         vencido && styles.vencida,
       ]}
     >
-      <View style={styles.fila}>
-        <EtiquetaTipo tipo={c.tipo} />
-        <View style={[styles.chip, { backgroundColor: theme.inset }]}>
-          <Text style={[styles.menor, { color: theme.text, fontWeight: "600" }]}>
-            {destinatarios}
-          </Text>
+      <View style={[styles.barra, { backgroundColor: barraDeTipoComunicado(c.tipo, theme) }]} />
+      <View style={styles.contenido}>
+        <View style={styles.fila}>
+          <EtiquetaTipo tipo={c.tipo} />
+          <View style={[styles.chip, { backgroundColor: theme.inset }]}>
+            <Text style={[styles.menor, { color: theme.text, fontWeight: "600" }]}>
+              {destinatarios}
+            </Text>
+          </View>
+          <View style={[styles.chip, { backgroundColor: theme.inset }]}>
+            <Text style={[styles.menor, { color: theme.text }]}>{c.nombre_conjunto}</Text>
+          </View>
         </View>
-        <View style={[styles.chip, { backgroundColor: theme.inset }]}>
-          <Text style={[styles.menor, { color: theme.text }]}>{c.nombre_conjunto}</Text>
-        </View>
+        <Text numberOfLines={3} style={{ color: theme.text }}>
+          {c.texto}
+        </Text>
+        <Text style={[styles.menor, { color: theme.textMuted }]}>{fechas}</Text>
       </View>
-      <Text numberOfLines={3} style={{ color: theme.text }}>
-        {c.texto}
-      </Text>
-      <Text style={[styles.menor, { color: theme.textMuted }]}>{fechas}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 8, minHeight: 64 },
+  tarjeta: {
+    flexDirection: "row",
+    gap: 10,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    minHeight: 64,
+  },
+  barra: { width: 3, borderRadius: 2 },
+  contenido: { flex: 1, gap: 8 },
   vencida: { opacity: 0.85 },
   fila: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   chip: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },

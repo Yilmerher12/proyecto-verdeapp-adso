@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
+import { AvisoExito } from "@/components/AvisoExito";
 import { FilaAuditoria } from "@/components/ListaAuditoriasSemana";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { Pantalla } from "@/components/Pantalla";
@@ -18,7 +19,8 @@ type Pagina = components["schemas"]["AuditoriasListResponse"];
 //       historial con scroll infinito.
 // ¿Para qué? Es la pantalla de la barra donde se hace su trabajo semanal (sección 4 del prototipo del Reciclador). «Auditar
 //           ahora» abre el formulario.
-// ¿Impacto? Toda la pantalla es la lista y los pendientes son su cabecera: una lista (FlatList) no puede ir dentro de un
+// ¿Impacto? Los márgenes laterales (16) van en la cabecera y en cada fila, no en la lista, para que la línea de cada fila quede
+//           dentro de los márgenes y nada se pegue al borde de la pantalla (issue #826). Toda la pantalla es la lista y los pendientes son su cabecera: una lista (FlatList) no puede ir dentro de un
 //           ScrollView. Al volver a la pantalla (por ejemplo después de enviar una auditoría) se piden de nuevo los pendientes
 //           y el historial; la primera vez no, porque ya se están cargando.
 async function pedirMias(limit: number, offset: number) {
@@ -56,25 +58,20 @@ export default function Auditorias() {
         clave={`mias|${version}`}
         keyExtractor={(a) => a.id_auditoria}
         renderItem={({ item }) => (
-          <FilaAuditoria
-            auditoria={item}
-            mostrarConjunto
-            alAbrir={() =>
-              router.push({ pathname: "/auditoria", params: { id: item.id_auditoria } })
-            }
-          />
+          <View style={styles.fila}>
+            <FilaAuditoria
+              auditoria={item}
+              mostrarConjunto
+              alAbrir={() =>
+                router.push({ pathname: "/auditoria", params: { id: item.id_auditoria } })
+              }
+            />
+          </View>
         )}
         vacio={{ titulo: t("auditorias.vacioTitulo"), mensaje: t("auditorias.vacio") }}
         cabecera={
           <View style={styles.cabecera}>
-            {enviada ? (
-              <Text
-                accessibilityLiveRegion="polite"
-                style={{ color: theme.accent, fontWeight: "700" }}
-              >
-                {t("auditorias.enviada")}
-              </Text>
-            ) : null}
+            {enviada ? <AvisoExito texto={t("auditorias.enviada")} /> : null}
             <PendientesAuditoria
               conjuntos={pendientes.cargando ? null : pendientes.conjuntos}
               ultimas={pendientes.ultimas}
@@ -95,6 +92,7 @@ export default function Auditorias() {
 }
 
 const styles = StyleSheet.create({
-  cabecera: { gap: 16, paddingBottom: 4 },
+  cabecera: { gap: 16, paddingBottom: 4, paddingHorizontal: 16, paddingTop: 12 },
+  fila: { paddingHorizontal: 16 },
   titulo: { fontSize: 17, fontWeight: "700" },
 });

@@ -13,6 +13,7 @@ import { CORREO_MAX_LENGTH, correoValido } from "@/admin-conjunto/correo";
 import { api } from "@/api/cliente";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
+import { marcarInvitacionEnviada } from "@/avisos/invitacion-enviada";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? El formulario de «Invitar reciclador»: un solo campo, el correo, que deja la invitación como pendiente hasta que se acepte
@@ -55,6 +56,7 @@ export function FormularioInvitarReciclador({
         id_conjunto_residencial: idConjunto,
       });
       AccessibilityInfo.announceForAccessibility(t(`${k}.exito`));
+      marcarInvitacionEnviada();
       alInvitado();
     } catch (fallo) {
       setError(mensajeDeError(fallo, t(`${k}.errorPorDefecto`), t));

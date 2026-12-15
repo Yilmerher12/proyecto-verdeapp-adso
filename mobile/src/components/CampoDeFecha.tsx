@@ -1,4 +1,5 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
+import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -10,7 +11,8 @@ import { useTheme } from "@/hooks/use-theme";
 // ¿Qué? Un campo de fecha: un botón que muestra la fecha elegida («6 dic») o «Elegir fecha» y, al tocarlo, abre el calendario del teléfono.
 //       El valor es el texto «AAAA-MM-DD». Con `limpiable` aparece «Quitar fecha» cuando hay una.
 // ¿Para qué? El formulario de comunicados tiene dos fechas (evento y expiración) y escribirlas a mano («2026-12-06») se presta a errores.
-//           El calendario del sistema solo deja elegir entre `minimo` y `maximo`, las mismas fechas que acepta el backend.
+//           El campo lleva un ícono de calendario para que no parezca un campo de texto, y usa los eventos nuevos de la librería (`onValueChange`
+//           y `onDismiss`; `onChange` está marcado como obsoleto). El calendario del sistema solo deja elegir entre `minimo` y `maximo`, las mismas fechas que acepta el backend.
 // ¿Impacto? La fecha se arma con día, mes y año locales (`fechaDeSelector`), sin pasar por UTC: elegir «6 dic» a las 9 de la noche
 //           no se corre a «7 dic». En Android el calendario es una ventana que se cierra sola; en iPhone queda abierto hasta tocar «Listo».
 export function CampoDeFecha({
@@ -52,6 +54,11 @@ export function CampoDeFecha({
         <Text style={{ color: valor ? theme.text : theme.textMuted, fontSize: 16 }}>
           {valor ? formatearDiaMes(valor) : t("comunicados.admin.fecha.elegir")}
         </Text>
+        <SymbolView
+          name={{ ios: "calendar", android: "calendar_today" }}
+          size={20}
+          tintColor={theme.textMuted}
+        />
       </Pressable>
 
       {abierto ? (
@@ -61,9 +68,10 @@ export function CampoDeFecha({
             maximumDate={fechaASelector(maximo)}
             minimumDate={fechaASelector(minimo)}
             mode="date"
-            onChange={(evento, fecha) => {
+            onDismiss={() => setAbierto(false)}
+            onValueChange={(_evento, fecha) => {
               if (!ios) setAbierto(false);
-              if (evento.type === "set" && fecha) alCambiar(fechaDeSelector(fecha));
+              alCambiar(fechaDeSelector(fecha));
             }}
             value={fechaASelector(valor || minimo)}
           />
@@ -101,7 +109,9 @@ const styles = StyleSheet.create({
     minHeight: 48,
     borderWidth: 1,
     borderRadius: 8,
-    justifyContent: "center",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: 12,
   },
   accion: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },
