@@ -235,7 +235,9 @@
   },
   "visor": {
     "imagen": "Imagen ampliada",
-    "cerrar": "Cerrar imagen"
+    "cerrar": "Cerrar imagen",
+    "ampliar": "Ampliar imagen",
+    "verAdjunto": "Ver adjunto"
   },
   "lista": {
     "mostrando": "Mostrando {{cargados}} de {{total}}",
@@ -519,7 +521,6 @@
       "RECICLAJE": "Reciclaje"
     },
     "editedBadge": "Editado",
-    "viewAttachment": "Ver adjunto",
     "feed": {
       "empty": "Todavía no hay comunicados activos.",
       "filtroLabel": "Filtrar por tipo",
@@ -988,7 +989,6 @@
     "deleteTitle": "¿Eliminar este tema?",
     "deleteWarning": "Se borra para siempre y no queda en el historial. Si solo se resolvió, mejor archívalo.",
     "deleteConfirm": "Sí, eliminar",
-    "viewPhoto": "Ver foto",
     "actionError": "No se pudo completar la acción. Intenta de nuevo.",
     "restoredToast": "Tema devuelto a Por tratar.",
     "deletedToast": "Tema eliminado.",
@@ -1205,7 +1205,6 @@
     "detalle": {
       "noDisponibleTitulo": "Esta consulta ya no está disponible.",
       "noDisponibleMensaje": "Vuelve a la lista de solicitudes y ábrela de nuevo.",
-      "verFoto": "Ver foto",
       "respuestaTitulo": "Respuesta enviada ({{fecha}})",
       "responder": "Responder",
       "cambiarRespuesta": "Cambiar respuesta",

@@ -7,6 +7,7 @@ import { renderRouter } from "expo-router/testing-library";
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
 import { formatearFecha } from "@/fechas/formato";
+import { Colors } from "@/constants/theme";
 import i18n from "@/i18n";
 import { esRuta, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { perfilDePrueba } from "@/test-utils/perfil";
@@ -61,6 +62,21 @@ describe("Detalle de una auditoría", () => {
     expect(screen.getByText(`Torres del Sol · ${formatearFecha(creada)}`)).toBeOnTheScreen();
     expect(screen.getByText("Mezclaban cartón mojado con papel limpio.")).toBeOnTheScreen();
   });
+
+  it.each([
+    ["BUENA", "Bueno", "nivelBueno", "onNivelBueno"],
+    ["REGULAR", "Regular", "nivelRegular", "onNivelRegular"],
+    ["DEFICIENTE", "Malo", "nivelMalo", "onNivelMalo"],
+  ] as const)(
+    "el nivel %s se pinta con el relleno y el texto de la gráfica de desempeño (issue #842)",
+    async (nivel, nombre, relleno, numero) => {
+      await abrir({ status: 200, data: auditoria({ nivel_desempeno: nivel }) });
+
+      const recuadro = await screen.findByLabelText(nombre);
+      expect(recuadro).toHaveStyle({ backgroundColor: Colors.light[relleno] });
+      expect(screen.getByText(nombre)).toHaveStyle({ color: Colors.light[numero] });
+    },
+  );
 
   it("sin descripción lo dice", async () => {
     await abrir({ status: 200, data: auditoria({ descripcion: null }) });

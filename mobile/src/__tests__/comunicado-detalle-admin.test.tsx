@@ -97,17 +97,19 @@ describe("Comunicados del administrador · detalle", () => {
     expect(screen.getByText(/Venció el 30 de nov/)).toBeOnTheScreen();
   });
 
-  it("«Ver adjunto» solo aparece con una ruta segura", async () => {
+  it("una imagen adjunta es una miniatura tocable, sin botón «Ver adjunto»", async () => {
     lista = [comunicado({ url_adjunto: "/uploads/adjuntos/foto.png" })];
     await abrirDetalle();
 
-    expect(screen.getByRole("button", { name: "Ver adjunto" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Ampliar imagen" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Ver adjunto" })).not.toBeOnTheScreen();
   });
 
-  it("sin adjunto no hay «Ver adjunto»", async () => {
+  it("sin adjunto no hay miniatura ni «Ver adjunto»", async () => {
     await abrirDetalle();
 
     expect(screen.queryByRole("button", { name: "Ver adjunto" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Ampliar imagen" })).not.toBeOnTheScreen();
   });
 
   it("eliminar pide confirmación y dice quién deja de verlo; cancelar no hace nada", async () => {

@@ -7,6 +7,7 @@ import {
   type ScrollViewInstance,
   type ScrollViewProps,
 } from "react-native";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
@@ -285,6 +286,7 @@ function HistorialCompleto({
   posicion: Posicion;
 }) {
   const { t } = useTranslation();
+  const router = useRouter();
   return (
     <ListaPaginada
       pedir={cargar}
@@ -292,7 +294,12 @@ function HistorialCompleto({
       keyExtractor={(a) => a.id_auditoria}
       renderItem={({ item }) => (
         <View style={styles.filaHistorial}>
-          <FilaAuditoria auditoria={item} />
+          <FilaAuditoria
+            auditoria={item}
+            alAbrir={() =>
+              router.push({ pathname: "/auditoria", params: { id: item.id_auditoria } })
+            }
+          />
         </View>
       )}
       vacio={{

@@ -103,6 +103,18 @@ describe("Avisos · Avisos del sistema", () => {
     expect(screen.getByRole("button", { name: /Aviso del sistema a/ })).toBeExpanded();
   });
 
+  it("una imagen adjunta se ve como miniatura y se abre en el visor, sin botón «Ver adjunto»", async () => {
+    await abrir({
+      items: [novedad("a", { url_adjunto: "/uploads/adjuntos/aviso.png" })],
+      total: 1,
+    });
+
+    await userEvent.press(await screen.findByRole("button", { name: "Ampliar imagen" }));
+
+    expect(await screen.findByLabelText("Imagen ampliada")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Ver adjunto" })).toBeNull();
+  });
+
   it("«Ver adjunto» abre el archivo y «Ver video» abre YouTube", async () => {
     await abrir({
       items: [

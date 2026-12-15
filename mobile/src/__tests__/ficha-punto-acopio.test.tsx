@@ -114,6 +114,16 @@ describe("Ficha del punto de acopio", () => {
     expect(await screen.findByLabelText("Foto de ECA Kennedy")).toBeOnTheScreen();
   });
 
+  it("la foto se toca y se abre en el visor de la app", async () => {
+    await abrir(ruta({ foto: "/uploads/adjuntos/eca.jpg" }));
+
+    await userEvent
+      .setup()
+      .press(await screen.findByRole("button", { name: "Foto de ECA Kennedy" }));
+
+    expect(await screen.findByLabelText("Imagen ampliada")).toBeOnTheScreen();
+  });
+
   it.each(["/uploads/../secreto.jpg", "http://sitio.com/foto.jpg", "javascript:alert(1)"])(
     "no dibuja una foto no segura (%s)",
     async (foto) => {
