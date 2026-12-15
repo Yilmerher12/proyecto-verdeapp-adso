@@ -39,6 +39,12 @@ type Props<T> = {
   encabezado?: ReactNode;
   cabecera?: ReactNode;
   directorio?: boolean;
+  // ¿Qué? Desde dónde arranca la lista (en píxeles) y qué hacer cada vez que se desplaza.
+  // ¿Para qué? Una pantalla que cambia entre una lista y otra cosa (Desempeño: pestañas) la vuelve a armar y la lista volvería
+  //           al inicio; con estas dos props la pantalla recuerda dónde estaba la persona y se lo devuelve (issue #828).
+  // ¿Impacto? Sin ellas la lista se comporta como siempre. La posición se aplica una sola vez, cuando la lista ya tiene alto.
+  desplazamientoInicial?: number;
+  alDesplazar?: (y: number) => void;
 };
 
 export function ListaPaginada<T>({
@@ -50,12 +56,15 @@ export function ListaPaginada<T>({
   encabezado,
   cabecera,
   directorio = false,
+  desplazamientoInicial = 0,
+  alDesplazar,
 }: Props<T>): ReactElement {
   const theme = useTheme();
   const { t } = useTranslation();
   const lista = usePaginado(pedir, clave);
   const referencia = useRef<FlatList<T>>(null);
   const [lejos, setLejos] = useState(false);
+  const restaurada = useRef(false);
 
   const mostrando = t("lista.mostrando", { cargados: lista.items.length, total: lista.total });
 
@@ -89,7 +98,18 @@ export function ListaPaginada<T>({
         keyExtractor={keyExtractor}
         onEndReached={() => void lista.cargarMas()}
         onEndReachedThreshold={0.5}
-        onScroll={(evento) => setLejos(evento.nativeEvent.contentOffset.y > 600)}
+        onContentSizeChange={() => {
+          if (restaurada.current) return;
+          restaurada.current = true;
+          if (desplazamientoInicial > 0) {
+            referencia.current?.scrollToOffset({ offset: desplazamientoInicial, animated: false });
+          }
+        }}
+        onScroll={(evento) => {
+          const y = evento.nativeEvent.contentOffset.y;
+          setLejos(y > 600);
+          alDesplazar?.(y);
+        }}
         scrollEventThrottle={100}
         refreshControl={
           <RefreshControl
