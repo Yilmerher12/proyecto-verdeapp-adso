@@ -113,7 +113,11 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
     <ScrollView contentContainerStyle={styles.contenido}>
       <View style={styles.fila}>
         <Chip texto={estado} tono={tonoDeEstadoSoporte(item.estado)} />
-        <Chip texto={nivel} tono={tonoDePrioridad(item.prioridad)} />
+        <Chip
+          icono={{ ios: "flag", android: "flag" }}
+          texto={nivel}
+          tono={tonoDePrioridad(item.prioridad)}
+        />
       </View>
       <Text style={{ color: theme.text, fontWeight: "700", fontSize: 16 }}>
         {t("solicitudes.deAutor", { nombre: autor })}

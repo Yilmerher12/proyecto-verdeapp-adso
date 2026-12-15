@@ -27,6 +27,10 @@ const light = {
   onPeligro: "#ffffff", // texto sobre el botón de peligro
   exito: "#15803d", // ícono y borde del aviso de éxito (green-700)
   exitoSoft: "#dcfce7", // fondo del aviso de éxito (green-100)
+  info: "#1d4ed8", // borde y texto de la etiqueta «En revisión» (blue-700; 6,3:1 sobre su fondo)
+  infoSoft: "#eff6ff", // fondo de esa etiqueta (blue-50)
+  morado: "#7e22ce", // borde, texto y barra de «Convocatoria» (purple-700; 6,6:1 sobre su fondo)
+  moradoSoft: "#f3e8ff", // fondo de esa etiqueta (purple-100)
   onExitoSoft: "#14532d", // texto del aviso de éxito (green-900; 9:1 sobre su fondo)
   warning: "#b45309", // botón de aviso, como «Reportar SHUT lleno» (amber-700)
   onWarning: "#ffffff", // texto sobre el botón de aviso
@@ -62,6 +66,10 @@ const dark: ThemeColors = {
   onPeligro: "#450a0a", // red-950
   exito: "#4ade80", // green-400
   exitoSoft: "#12301f", // green-400 al 15 % sobre la tarjeta oscura
+  info: "#93c5fd", // blue-300
+  infoSoft: "#14233a", // blue-400 al 12 % sobre la tarjeta oscura
+  morado: "#d8b4fe", // purple-300
+  moradoSoft: "#271a3a", // purple-400 al 15 % sobre la tarjeta oscura
   onExitoSoft: "#bbf7d0", // green-200
   warning: "#fcd34d", // amber-300
   onWarning: "#451a03", // amber-950

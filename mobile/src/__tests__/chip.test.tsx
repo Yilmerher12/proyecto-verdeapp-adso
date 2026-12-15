@@ -5,6 +5,8 @@ import { StyleSheet, useColorScheme } from "react-native";
 
 import { Chip } from "@/components/Chip";
 import {
+  bandaDePrioridad,
+  barraDeTipoComunicado,
   tonoDeEstadoSoporte,
   tonoDePrioridad,
   tonoDeTipoComunicado,
@@ -30,6 +32,8 @@ describe("Chip", () => {
         <Chip texto="Neutro" />
         <Chip texto="Éxito" tono="exito" />
         <Chip texto="Aviso" tono="aviso" />
+        <Chip texto="Info" tono="info" />
+        <Chip texto="Morado" tono="morado" />
         <Chip texto="Peligro" tono="peligro" />
       </>,
     );
@@ -37,6 +41,8 @@ describe("Chip", () => {
     expect(colorDeFondo("Neutro")).toBe(Colors.light.inset);
     expect(colorDeFondo("Éxito")).toBe(Colors.light.exitoSoft);
     expect(colorDeFondo("Aviso")).toBe(Colors.light.warningSoft);
+    expect(colorDeFondo("Info")).toBe(Colors.light.infoSoft);
+    expect(colorDeFondo("Morado")).toBe(Colors.light.moradoSoft);
     expect(colorDeFondo("Peligro")).toBe(Colors.light.errorSoft);
   });
 
@@ -55,10 +61,17 @@ describe("Chip", () => {
 });
 
 describe("tonos de los chips", () => {
-  it("el estado de soporte: resuelta verde, en revisión ámbar, lo demás neutro", () => {
+  it("la banda de la tarjeta: alta roja, media ámbar, baja gris", () => {
+    const tema = { peligro: "r", warning: "a", borderControl: "g" };
+    expect(bandaDePrioridad("ALTA", tema)).toBe("r");
+    expect(bandaDePrioridad("MEDIA", tema)).toBe("a");
+    expect(bandaDePrioridad("BAJA", tema)).toBe("g");
+  });
+
+  it("el estado de soporte como en la web: nueva ámbar, en revisión azul, resuelta verde, lo demás neutro", () => {
     expect(tonoDeEstadoSoporte("RESUELTA")).toBe("exito");
-    expect(tonoDeEstadoSoporte("EN_REVISION")).toBe("aviso");
-    expect(tonoDeEstadoSoporte("NUEVA")).toBe("neutro");
+    expect(tonoDeEstadoSoporte("EN_REVISION")).toBe("info");
+    expect(tonoDeEstadoSoporte("NUEVA")).toBe("aviso");
     expect(tonoDeEstadoSoporte("ALGO_NUEVO_DEL_BACKEND")).toBe("neutro");
   });
 
@@ -68,11 +81,20 @@ describe("tonos de los chips", () => {
     expect(tonoDePrioridad("BAJA")).toBe("neutro");
   });
 
-  it("el tipo de comunicado: urgente rojo, convocatoria ámbar, reciclaje verde, lo demás neutro", () => {
+  it("el tipo de comunicado como en la web: informativo azul, urgente rojo, convocatoria morado, mantenimiento ámbar, reciclaje verde", () => {
+    expect(tonoDeTipoComunicado("INFORMATIVO")).toBe("info");
     expect(tonoDeTipoComunicado("URGENTE")).toBe("peligro");
-    expect(tonoDeTipoComunicado("CONVOCATORIA")).toBe("aviso");
+    expect(tonoDeTipoComunicado("CONVOCATORIA")).toBe("morado");
+    expect(tonoDeTipoComunicado("MANTENIMIENTO")).toBe("aviso");
     expect(tonoDeTipoComunicado("RECICLAJE")).toBe("exito");
-    expect(tonoDeTipoComunicado("INFORMATIVO")).toBe("neutro");
-    expect(tonoDeTipoComunicado("MANTENIMIENTO")).toBe("neutro");
+  });
+
+  it("la barra de la fila de un comunicado lleva el color de su tipo", () => {
+    const tema = { info: "i", error: "e", morado: "m", warning: "w", exito: "x" };
+    expect(barraDeTipoComunicado("INFORMATIVO", tema)).toBe("i");
+    expect(barraDeTipoComunicado("URGENTE", tema)).toBe("e");
+    expect(barraDeTipoComunicado("CONVOCATORIA", tema)).toBe("m");
+    expect(barraDeTipoComunicado("MANTENIMIENTO", tema)).toBe("w");
+    expect(barraDeTipoComunicado("RECICLAJE", tema)).toBe("x");
   });
 });

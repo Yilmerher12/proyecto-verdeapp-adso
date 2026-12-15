@@ -5,9 +5,11 @@ import { useTranslation } from "react-i18next";
 import { urlDeArchivo } from "@/api/archivos";
 import { formatearFecha } from "@/fechas/formato";
 import { Chip } from "@/components/Chip";
-import { tonoDeEstadoSoporte, tonoDePrioridad } from "@/components/tonos-de-chip";
+import { bandaDePrioridad, tonoDeEstadoSoporte, tonoDePrioridad } from "@/components/tonos-de-chip";
 import { useTheme } from "@/hooks/use-theme";
 import type { SoporteItem } from "@/solicitudes/reglas";
+
+const ICONO_PRIORIDAD = { ios: "flag", android: "flag" } as const;
 
 const ICONO_DEL_ESTADO = {
   NUEVA: { ios: "circle.fill", android: "fiber_manual_record" },
@@ -45,7 +47,7 @@ export function TarjetaSoporte({
           texto={estado}
           tono={tonoDeEstadoSoporte(item.estado)}
         />
-        <Chip texto={prioridad} tono={tonoDePrioridad(item.prioridad)} />
+        <Chip icono={ICONO_PRIORIDAD} texto={prioridad} tono={tonoDePrioridad(item.prioridad)} />
         <Text style={[styles.fecha, { color: theme.textMuted }]}>
           {formatearFecha(item.created_at)}
         </Text>
@@ -65,7 +67,14 @@ export function TarjetaSoporte({
     </>
   );
 
-  const estilo = [styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }];
+  const estilo = [
+    styles.tarjeta,
+    {
+      backgroundColor: theme.card,
+      borderColor: theme.border,
+      borderLeftColor: bandaDePrioridad(item.prioridad, theme),
+    },
+  ];
   const etiquetaDeLectura = t("solicitudes.tarjeta", {
     autor,
     conjunto,
@@ -94,6 +103,7 @@ export function TarjetaSoporte({
 const styles = StyleSheet.create({
   tarjeta: {
     borderWidth: 1,
+    borderLeftWidth: 5,
     borderRadius: 12,
     padding: 14,
     gap: 6,
