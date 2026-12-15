@@ -1,4 +1,5 @@
-import { Tabs } from "expo-router";
+import type { ReactNode } from "react";
+import { Tabs, useIsFocused } from "expo-router";
 import { Pressable } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
@@ -17,6 +18,21 @@ import type { Boton } from "@/navegacion/barras";
 //           queda «oculta» y no se puede navegar a ella (redirige). Llevan una flecha de volver en el encabezado (44 px)
 //           que regresa a donde estaba la persona, igual que el botón atrás de Android. `insignias` pone un número sobre el ícono de un
 //           botón (por ruta), como las solicitudes pendientes del Administrador del Sistema; con 0 o sin dato no se dibuja nada.
+//           Las `internas` hacen dos cosas más (issue #824): (1) `tabBarItemStyle: { display: "none" }` quita su hueco de la
+//           barra; sin eso cada pantalla interna reservaba un espacio vacío y los botones quedaban juntos a la izquierda con
+//           los nombres cortados. (2) `SoloEnFoco` dibuja su contenido solo mientras la pantalla está a la vista; una pestaña
+//           nunca se cierra sola, así que sin esto el formulario conservaba lo escrito, el modal de confirmación y el
+//           «enviando» de la vez anterior. Al salir se desmonta y al volver arranca limpia.
+
+// ¿Qué? Dibuja a sus hijos solo mientras la pantalla tiene el foco.
+// ¿Para qué? Que cada pantalla interna empiece desde cero cada vez que se abre.
+// ¿Impacto? Al perder el foco la pantalla se desmonta y su estado (campos, errores, modal) se pierde a propósito;
+//           al volver se cargan de nuevo los datos del servidor.
+function SoloEnFoco({ children }: { children: ReactNode }) {
+  const enFoco = useIsFocused();
+  return enFoco ? children : null;
+}
+
 export function BarraDePestanas({
   botones,
   internas = [],
@@ -36,6 +52,15 @@ export function BarraDePestanas({
       //           barra: con el valor por defecto, cerrar el detalle de un comunicado llevaba al Inicio y no a la lista.
       // ¿Impacto? Aplica a los cuatro roles. Una pestaña elegida desde la barra de abajo sigue abriendo esa pestaña.
       backBehavior="history"
+      // ¿Qué? Envuelve solo las pantallas internas en `SoloEnFoco`; los botones de la barra siguen montados.
+      // ¿Para qué? Un botón de la barra conserva su lista y su posición al ir y volver; una pantalla interna no.
+      screenLayout={({ route, children }) =>
+        internas.some((interna) => interna.ruta === route.name) ? (
+          <SoloEnFoco>{children}</SoloEnFoco>
+        ) : (
+          children
+        )
+      }
       screenOptions={{
         headerStyle: { backgroundColor: theme.card },
         headerTintColor: theme.text,
@@ -65,6 +90,7 @@ export function BarraDePestanas({
           name={interna.ruta}
           options={({ navigation }) => ({
             tabBarButton: () => null,
+            tabBarItemStyle: { display: "none" },
             title: t(interna.texto),
             headerLeft: () => (
               <Pressable
