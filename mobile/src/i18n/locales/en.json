@@ -235,7 +235,9 @@
   },
   "visor": {
     "imagen": "Enlarged image",
-    "cerrar": "Close image"
+    "cerrar": "Close image",
+    "ampliar": "Enlarge image",
+    "verAdjunto": "View attachment"
   },
   "lista": {
     "mostrando": "Showing {{cargados}} of {{total}}",

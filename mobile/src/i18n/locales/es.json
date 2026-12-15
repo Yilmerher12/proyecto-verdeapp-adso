@@ -235,7 +235,9 @@
   },
   "visor": {
     "imagen": "Imagen ampliada",
-    "cerrar": "Cerrar imagen"
+    "cerrar": "Cerrar imagen",
+    "ampliar": "Ampliar imagen",
+    "verAdjunto": "Ver adjunto"
   },
   "lista": {
     "mostrando": "Mostrando {{cargados}} de {{total}}",
