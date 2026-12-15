@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { abrirArchivo, abrirVideo } from "@/api/abrir-archivo";
 import { urlDeArchivo } from "@/api/archivos";
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { Boton } from "@/components/Boton";
 import { ConfirmarSolicitud } from "@/components/ConfirmarSolicitud";
 import { formatearDiaMes, formatearFecha } from "@/fechas/formato";
 import { useTheme } from "@/hooks/use-theme";
@@ -139,32 +140,23 @@ export function DetalleNovedadAdmin({ novedad: n }: { novedad: NovedadAdmin }) {
         <Text style={{ color: theme.textMuted }}>{t("novedades.admin.estaArchivada")}</Text>
       ) : (
         <View style={styles.acciones}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() =>
+          <Boton
+            alPresionar={() =>
               router.push({
                 pathname: "/admin-sistema/editar-novedad",
                 params: { id: n.id_novedad },
               })
             }
-            style={[styles.boton, { backgroundColor: theme.accent, borderColor: theme.accent }]}
-          >
-            <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
-              {t("novedades.admin.editar")}
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
+            etiqueta={t("novedades.admin.editar")}
+          />
+          <Boton
+            alPresionar={() => {
               setError(null);
               setArchivando(true);
             }}
-            style={[styles.boton, { backgroundColor: theme.errorSoft, borderColor: theme.error }]}
-          >
-            <Text style={[styles.textoBoton, { color: theme.error }]}>
-              {t("novedades.admin.archivar")}
-            </Text>
-          </Pressable>
+            etiqueta={t("novedades.admin.archivar")}
+            variante="peligro"
+          />
         </View>
       )}
 
@@ -202,13 +194,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   acciones: { gap: 10, marginTop: 4 },
-  boton: {
-    minHeight: 48,
-    borderRadius: 8,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-  },
-  textoBoton: { fontSize: 16, fontWeight: "600" },
 });

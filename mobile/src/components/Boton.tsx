@@ -1,3 +1,4 @@
+import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import {
   ActivityIndicator,
   Pressable,
@@ -25,6 +26,7 @@ export function Boton({
   variante = "principal",
   deshabilitado = false,
   cargando = false,
+  icono,
   accesibilidad,
   estilo,
 }: {
@@ -33,6 +35,8 @@ export function Boton({
   variante?: VarianteBoton;
   deshabilitado?: boolean;
   cargando?: boolean;
+  // Ícono a la izquierda del texto (el mismo par ios/android que usa `SymbolView` en el resto de la app).
+  icono?: SymbolViewProps["name"];
   // Texto para lectores de pantalla cuando la etiqueta sola no alcanza («Editar», «Editar punto Eca Norte»).
   accesibilidad?: string;
   estilo?: StyleProp<ViewStyle>;
@@ -60,6 +64,7 @@ export function Boton({
       ]}
     >
       {cargando ? <ActivityIndicator color={colores.texto} /> : null}
+      {icono && !cargando ? <SymbolView name={icono} size={18} tintColor={colores.texto} /> : null}
       <Text style={[styles.texto, { color: colores.texto }]}>{etiqueta}</Text>
     </Pressable>
   );
