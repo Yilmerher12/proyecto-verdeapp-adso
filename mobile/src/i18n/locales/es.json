@@ -174,6 +174,7 @@
     "tipoNoPermitido": "La foto debe ser JPG, PNG o WEBP.",
     "muyPesada": "La foto no puede superar 5 MB.",
     "tardando": "La subida está tardando demasiado — revisa tu conexión e intenta de nuevo.",
+    "subiendo": "Subiendo…",
     "enviando": "Enviando… {{porcentaje}}%"
   },
   "profile": {
@@ -324,6 +325,7 @@
     "imagen": {
       "etiqueta": "Imagen adjunta (opcional)",
       "adjuntar": "Adjuntar imagen",
+      "cambiar": "Cambiar imagen",
       "quitar": "Quitar imagen",
       "vistaPrevia": "Vista previa de la imagen adjunta",
       "esperar": "Espera a que termine de subir la imagen."

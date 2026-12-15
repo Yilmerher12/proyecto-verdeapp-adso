@@ -2,7 +2,12 @@ import { useState } from "react";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { mensajeDeSubida, subirMultipart, type ArchivoParaSubir } from "@/api/subida";
+import {
+  mensajeDeSubida,
+  subirMultipart,
+  textoDeProgreso,
+  type ArchivoParaSubir,
+} from "@/api/subida";
 import { useSesion } from "@/auth/SesionProvider";
 import { useSubida } from "@/hooks/use-subida";
 import { useTheme } from "@/hooks/use-theme";
@@ -78,7 +83,7 @@ export function CambiarFoto() {
 
       {subida.subiendo && (
         <Text accessibilityRole="progressbar" style={{ color: theme.textMuted }}>
-          {t("subida.enviando", { porcentaje: subida.progreso })}
+          {textoDeProgreso(subida.progreso, t)}
         </Text>
       )}
       {!!mensajeDeError && (
