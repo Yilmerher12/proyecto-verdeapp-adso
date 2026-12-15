@@ -729,6 +729,8 @@
     "auditarAria": "Auditar ahora {{conjunto}}",
     "vacioTitulo": "Sin auditorías",
     "vacio": "Todavía no has enviado ninguna auditoría.",
+    "todosLosConjuntos": "Todos mis conjuntos",
+    "filtrarPorConjunto": "Ver el historial de un conjunto",
     "misAuditorias": "Mis auditorías",
     "detalle": {
       "descripcionTitulo": "Descripción",

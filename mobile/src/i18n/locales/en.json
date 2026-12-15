@@ -729,6 +729,8 @@
     "auditarAria": "Audit {{conjunto}} now",
     "vacioTitulo": "No audits",
     "vacio": "You haven't sent any audits yet.",
+    "todosLosConjuntos": "All my properties",
+    "filtrarPorConjunto": "View the history of one property",
     "misAuditorias": "My audits",
     "detalle": {
       "descripcionTitulo": "Description",
