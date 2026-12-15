@@ -4,12 +4,12 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
-import { abrirArchivo } from "@/api/abrir-archivo";
 import { urlDeArchivo } from "@/api/archivos";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { NIVELES } from "@/desempeno/niveles";
 import { formatearFecha } from "@/fechas/formato";
 import { useAuditoria, type Auditoria } from "@/hooks/use-auditoria";
+import { useAbrirImagen } from "@/components/VisorDeImagen";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Una auditoría completa, en su propia pantalla: nivel (ícono, nombre y color), tema, conjunto, fecha, quién la envió, la
@@ -40,6 +40,7 @@ export function DetalleAuditoria({ id }: { id: string }) {
 
 function Contenido({ auditoria }: { auditoria: Auditoria }) {
   const theme = useTheme();
+  const abrirImagen = useAbrirImagen();
   const { t } = useTranslation();
   const nivel = auditoria.nivel_desempeno;
   const rutas = [auditoria.ruta_evidencia, auditoria.ruta_evidencia_2, auditoria.ruta_evidencia_3]
@@ -85,7 +86,7 @@ function Contenido({ auditoria }: { auditoria: Auditoria }) {
             key={foto.ruta}
             accessibilityRole="button"
             accessibilityLabel={t("auditorias.detalle.fotoAria", { n: i + 1 })}
-            onPress={() => void abrirArchivo(foto.ruta)}
+            onPress={() => void abrirImagen(foto.ruta)}
           >
             <Image
               source={{ uri: foto.url }}

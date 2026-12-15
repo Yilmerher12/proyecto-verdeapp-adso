@@ -1,6 +1,7 @@
 import "@testing-library/react-native/matchers";
 
-import { render, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { FlatList } from "react-native";
 
 import type { AuditoriaConjunto } from "@/hooks/use-auditorias-semana";
 import { PanelDesempeno } from "@/components/PanelDesempeno";
@@ -193,6 +194,23 @@ describe("PanelDesempeno", () => {
       // ¿Qué? Con la pestaña «Todas» abierta, los números y la gráfica siguen arriba como cabecera de la lista.
       expect(screen.getByText("Auditorías del período")).toBeOnTheScreen();
       expect(screen.getAllByRole("button", { name: /^Semana/ })).toHaveLength(3);
+    });
+
+    it("al pasar a «Todas las auditorías» la lista vuelve a donde se había bajado", async () => {
+      simularPanel();
+      const alPosicionar = jest.spyOn(FlatList.prototype, "scrollToOffset");
+      await render(<PanelDesempeno semanas={8} cargarHistorial={historial(3)} />);
+      await screen.findByText("Papel");
+      fireEvent.scroll(screen.getByTestId("panel-desempeno"), {
+        nativeEvent: { contentOffset: { y: 320 } },
+      });
+
+      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+      await screen.findByText("Tema 0");
+      fireEvent(screen.getByTestId("lista-paginada"), "contentSizeChange", 300, 2000);
+
+      expect(alPosicionar).toHaveBeenCalledWith({ offset: 320, animated: false });
+      alPosicionar.mockRestore();
     });
 
     it("se puede volver a «Semana elegida» desde «Todas»", async () => {

@@ -1,6 +1,6 @@
 import "@testing-library/react-native/matchers";
 
-import { act, fireEvent, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
@@ -162,6 +162,35 @@ describe("Auditorías del Reciclador", () => {
     await abrir({ items: [] });
 
     expect(await screen.findByText("Todavía no has enviado ninguna auditoría.")).toBeOnTheScreen();
+  });
+
+  it("con varios conjuntos el historial se puede ver por conjunto", async () => {
+    await abrir({ conjuntos: [A, B], items: [auditoria(1)] });
+    await screen.findByText("Tema 1");
+    const usuario = userEvent.setup();
+
+    await usuario.press(
+      screen.getByRole("button", { name: "Ver el historial de un conjunto: Todos mis conjuntos" }),
+    );
+    await usuario.press(screen.getByRole("radio", { name: "Villa Verde" }));
+
+    await waitFor(() =>
+      expect(
+        llamadas.some(
+          (c) =>
+            esRuta(c, "auditorias-conjunto/mias") &&
+            !esRuta(c, "ultimas") &&
+            c.params?.id_conjunto === "c-b",
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it("con un solo conjunto no hay selector del historial", async () => {
+    await abrir({ items: [auditoria(1)] });
+    await screen.findByText("Tema 1");
+
+    expect(screen.queryByRole("button", { name: /Ver el historial de un conjunto/ })).toBeNull();
   });
 
   it("al llegar al final pide el siguiente bloque del historial", async () => {

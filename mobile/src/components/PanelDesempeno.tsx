@@ -1,5 +1,12 @@
-import { useState, type ReactNode } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useRef, useState, type ReactNode } from "react";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type ScrollViewInstance,
+  type ScrollViewProps,
+} from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
@@ -38,6 +45,47 @@ import { useTheme } from "@/hooks/use-theme";
 //           auditorías y `cargarHistorial`, abajo va el historial completo en vez de solo el período.
 type Vista = "semana" | "todas" | "temas";
 
+// ¿Qué? Lo que el panel recuerda de dónde estaba la persona: hasta dónde había bajado y dónde queda la barra de pestañas.
+// ¿Para qué? Al cambiar de pestaña o de período el panel se vuelve a armar y subía al inicio; así se queda donde estaba (issue #828).
+// ¿Impacto? Vive en un `useRef` del panel: no provoca dibujos nuevos. La posición que se devuelve nunca pasa de la barra de
+//           pestañas, para que no se pierda de vista si la nueva pestaña es más corta que la anterior.
+type Memoria = { offset: number; yPestanas: number };
+// ¿Qué? Cómo leer y guardar esa memoria sin tocar el objeto desde otro componente (el panel es quien la modifica).
+type Posicion = {
+  inicial: () => number;
+  guardar: (y: number) => void;
+  marcarPestanas: (y: number) => void;
+};
+
+// ¿Qué? Un ScrollView que avisa hasta dónde bajó la persona y, al armarse, vuelve a esa posición.
+function ScrollRecordado({
+  posicion,
+  children,
+  ...resto
+}: { posicion: Posicion; children: ReactNode } & ScrollViewProps) {
+  const referencia = useRef<ScrollViewInstance>(null);
+  const restaurado = useRef(false);
+  return (
+    <ScrollView
+      ref={referencia}
+      {...resto}
+      onContentSizeChange={() => {
+        if (restaurado.current) return;
+        restaurado.current = true;
+        const y = posicion.inicial();
+        if (y > 0) referencia.current?.scrollTo({ y, animated: false });
+      }}
+      onScroll={(evento) => {
+        posicion.guardar(evento.nativeEvent.contentOffset.y);
+      }}
+      scrollEventThrottle={100}
+      testID="panel-desempeno"
+    >
+      {children}
+    </ScrollView>
+  );
+}
+
 export function PanelDesempeno({
   idConjunto,
   semanas,
@@ -55,6 +103,16 @@ export function PanelDesempeno({
   const { t, i18n } = useTranslation();
   const { cargando, datos, error, recargar } = useDesempeno(idConjunto, semanas);
   const [vista, setVista] = useState<Vista>("semana");
+  const memoria = useRef<Memoria>({ offset: 0, yPestanas: Number.POSITIVE_INFINITY });
+  const posicion: Posicion = {
+    inicial: () => Math.min(memoria.current.offset, memoria.current.yPestanas),
+    guardar: (y) => {
+      memoria.current.offset = y;
+    },
+    marcarPestanas: (y) => {
+      memoria.current.yPestanas = y;
+    },
+  };
   const [comoTabla, setComoTabla] = useState(false);
   const clave = `${idConjunto ?? ""}|${semanas}`;
   const [eleccion, setEleccion] = useState<{ clave: string; lunes: string } | null>(null);
@@ -108,17 +166,22 @@ export function PanelDesempeno({
     );
     if (cargarHistorial)
       return (
-        <HistorialCompleto cabecera={avisoPocosDatos} cargar={cargarHistorial} clave={clave} />
+        <HistorialCompleto
+          cabecera={avisoPocosDatos}
+          cargar={cargarHistorial}
+          clave={clave}
+          posicion={posicion}
+        />
       );
     return (
-      <ScrollView contentContainerStyle={styles.contenido}>
+      <ScrollRecordado contentContainerStyle={styles.contenido} posicion={posicion}>
         {avisoPocosDatos}
         <ListaAuditoriasSemana
           titulo={t("desempeno.semana.tituloPeriodo")}
           auditorias={listaDelPeriodo}
           mensajeVacio={t("desempeno.semana.vaciaPeriodo")}
         />
-      </ScrollView>
+      </ScrollRecordado>
     );
   }
 
@@ -165,26 +228,35 @@ export function PanelDesempeno({
         )}
       </View>
 
-      <Pestanas
-        pestanas={[
-          { id: "semana" as const, texto: t("desempeno.pestanas.semana") },
-          ...(cargarHistorial
-            ? [{ id: "todas" as const, texto: t("desempeno.pestanas.todas") }]
-            : []),
-          { id: "temas" as const, texto: t("desempeno.pestanas.temas") },
-        ]}
-        activa={vista}
-        alElegir={setVista}
-      />
+      <View onLayout={(e) => posicion.marcarPestanas(e.nativeEvent.layout.y)}>
+        <Pestanas
+          pestanas={[
+            { id: "semana" as const, texto: t("desempeno.pestanas.semana") },
+            ...(cargarHistorial
+              ? [{ id: "todas" as const, texto: t("desempeno.pestanas.todas") }]
+              : []),
+            { id: "temas" as const, texto: t("desempeno.pestanas.temas") },
+          ]}
+          activa={vista}
+          alElegir={setVista}
+        />
+      </View>
     </>
   );
 
   if (vista === "todas" && cargarHistorial) {
-    return <HistorialCompleto cabecera={superior} cargar={cargarHistorial} clave={clave} />;
+    return (
+      <HistorialCompleto
+        cabecera={superior}
+        cargar={cargarHistorial}
+        clave={clave}
+        posicion={posicion}
+      />
+    );
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.contenido}>
+    <ScrollRecordado contentContainerStyle={styles.contenido} posicion={posicion}>
       {superior}
       {vista === "semana" ? (
         <ListaAuditoriasSemana
@@ -195,7 +267,7 @@ export function PanelDesempeno({
       ) : (
         <RankingTemas temas={datos.temas} />
       )}
-    </ScrollView>
+    </ScrollRecordado>
   );
 }
 
@@ -205,10 +277,12 @@ function HistorialCompleto({
   cabecera,
   cargar,
   clave,
+  posicion,
 }: {
   cabecera: ReactNode;
   cargar: (limit: number, offset: number) => Promise<Bloque<AuditoriaConjunto>>;
   clave: string;
+  posicion: Posicion;
 }) {
   const { t } = useTranslation();
   return (
@@ -226,6 +300,8 @@ function HistorialCompleto({
         mensaje: t("desempeno.semana.vaciaHistorial"),
       }}
       cabecera={<View style={styles.contenido}>{cabecera}</View>}
+      desplazamientoInicial={posicion.inicial()}
+      alDesplazar={posicion.guardar}
     />
   );
 }

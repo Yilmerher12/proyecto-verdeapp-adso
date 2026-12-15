@@ -24,3 +24,11 @@ export function urlDeArchivo(ruta: string | null | undefined): string | null {
   if (ruta.startsWith("https://")) return ruta;
   return null;
 }
+
+// ¿Qué? Dice si una ruta de archivo es una imagen, mirando cómo termina («.jpg», «.jpeg», «.png» o «.webp»).
+// ¿Para qué? Los adjuntos pueden ser imágenes o documentos (PDF, Word): las imágenes se ven dentro de la app (visor) y el resto
+//           se abre con el navegador del teléfono (issue #828). El backend solo guarda esas tres clases de imagen.
+// ¿Impacto? Solo mira la terminación; que la dirección sea segura lo sigue decidiendo `urlDeArchivo`.
+export function esImagen(ruta: string | null | undefined): boolean {
+  return !!ruta && /\.(jpe?g|png|webp)$/i.test(ruta.split("?")[0] ?? "");
+}

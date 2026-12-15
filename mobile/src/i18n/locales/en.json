@@ -165,6 +165,10 @@
     "sinPermisoTitulo": "You do not have access to this screen",
     "sinPermisoMensaje": "If you think this is a mistake, write to the support team."
   },
+  "visor": {
+    "imagen": "Enlarged image",
+    "cerrar": "Close image"
+  },
   "lista": {
     "mostrando": "Showing {{cargados}} of {{total}}",
     "noSePudoCargarMas": "Could not load more.",
@@ -725,6 +729,8 @@
     "auditarAria": "Audit {{conjunto}} now",
     "vacioTitulo": "No audits",
     "vacio": "You haven't sent any audits yet.",
+    "todosLosConjuntos": "All my properties",
+    "filtrarPorConjunto": "View the history of one property",
     "misAuditorias": "My audits",
     "detalle": {
       "descripcionTitulo": "Description",

@@ -10,6 +10,7 @@ import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/Estados
 import { FormularioAuditoria, type DatosAuditoria } from "@/components/FormularioAuditoria";
 import { FotosEvidencia } from "@/components/FotosEvidencia";
 import { Pantalla } from "@/components/Pantalla";
+import { avisarAuditoriaEnviada } from "@/hooks/cambios-de-auditorias";
 import { usePendientesAuditoria } from "@/hooks/use-pendientes-auditoria";
 import { useSubida } from "@/hooks/use-subida";
 import { useTemasAuditoria } from "@/hooks/use-temas-auditoria";
@@ -53,6 +54,7 @@ export default function Auditar() {
     setConfirmando(null);
     setFotos([]);
     setIntento((n) => n + 1);
+    avisarAuditoriaEnviada(datos.idConjunto);
     router.replace({ pathname: "/reciclador/auditorias", params: { enviada: "1" } });
   }
 

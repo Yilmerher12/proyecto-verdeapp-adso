@@ -235,6 +235,27 @@ describe("Inicio del Administrador de Conjunto · banners", () => {
     expect(lecturas()[0].url).toContain("/n-1/leer");
   });
 
+  it("cada auditoría nueva dice de qué conjunto es", async () => {
+    await abrir({
+      conjuntos: [CONJUNTO_A, CONJUNTO_B],
+      avisos: [
+        aviso("n-1", {
+          mensaje: "El reciclador auditó tu conjunto.",
+          nombre_conjunto: "Bosques de Suba",
+        }),
+        aviso("n-2", {
+          mensaje: "El reciclador auditó tu conjunto otra vez.",
+          nombre_conjunto: "Parques del Sur",
+          id_referencia: "a-2",
+        }),
+      ],
+    });
+
+    expect(await screen.findByText("Nueva auditoría de tu conjunto")).toBeOnTheScreen();
+    expect(screen.getByText("Bosques de Suba")).toBeOnTheScreen();
+    expect(screen.getByText("Parques del Sur")).toBeOnTheScreen();
+  });
+
   it("con «Desvinculación aprobada» de un conjunto que ya no administra, «Entendido» lo quita", async () => {
     await abrir({
       conjuntos: [CONJUNTO_A],

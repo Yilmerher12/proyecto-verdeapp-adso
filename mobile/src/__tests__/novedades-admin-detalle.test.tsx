@@ -107,7 +107,7 @@ describe("Detalle de una novedad del Administrador del Sistema", () => {
     expect(screen.getByText("Torres del Sol · Villa Verde")).toBeOnTheScreen();
   });
 
-  it("abre el adjunto y el video con el visor del teléfono", async () => {
+  it("abre el adjunto en el visor de la app y el video con el navegador", async () => {
     items = [
       novedad({
         url_adjunto: "/uploads/adjuntos/aviso.png",
@@ -117,9 +117,10 @@ describe("Detalle de una novedad del Administrador del Sistema", () => {
     const usuario = await abrirDetalle();
 
     await usuario.press(screen.getByRole("button", { name: "Ver adjunto" }));
-    expect(WebBrowser.openBrowserAsync).toHaveBeenLastCalledWith(
-      expect.stringContaining("/uploads/adjuntos/aviso.png"),
-    );
+    expect(await screen.findByLabelText("Imagen ampliada")).toBeOnTheScreen();
+    expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
+    await usuario.press(screen.getByRole("button", { name: "Cerrar imagen" }));
+    await waitFor(() => expect(screen.queryByLabelText("Imagen ampliada")).toBeNull());
     await usuario.press(screen.getByRole("button", { name: "Ver video" }));
     expect(WebBrowser.openBrowserAsync).toHaveBeenLastCalledWith(
       "https://www.youtube.com/watch?v=dQw4w9WgXcQ",

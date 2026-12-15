@@ -28,7 +28,7 @@ export default function Notificaciones() {
 
   async function tocar(n: Notificacion) {
     setAviso(null);
-    const ruta = perfil ? rutaDeNotificacion(n.tipo, perfil.role_id) : null;
+    const ruta = perfil ? rutaDeNotificacion(n.tipo, perfil.role_id, n.id_referencia) : null;
     // ¿Qué? Con destino se navega de una vez y el marcado queda en segundo plano; sin destino se espera para poder
     //       avisar si falló, porque la persona se queda en esta pantalla.
     const marcado = n.leida ? Promise.resolve(true) : lista.marcarLeida(n.id);
@@ -114,7 +114,9 @@ export default function Notificaciones() {
           <FilaNotificacion
             alTocar={() => void tocar(item)}
             notificacion={item}
-            tieneDestino={!!perfil && rutaDeNotificacion(item.tipo, perfil.role_id) !== null}
+            tieneDestino={
+              !!perfil && rutaDeNotificacion(item.tipo, perfil.role_id, item.id_referencia) !== null
+            }
           />
         )}
         style={{ backgroundColor: theme.background }}

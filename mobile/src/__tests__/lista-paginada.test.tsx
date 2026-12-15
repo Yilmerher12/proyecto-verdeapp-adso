@@ -120,6 +120,29 @@ describe("lista con scroll infinito", () => {
     expect(await screen.findByText("Elemento 0")).toBeOnTheScreen();
   });
 
+  it("al bajar mucho aparece la flecha «Volver arriba» y al tocarla la lista sube al inicio", async () => {
+    await render(lista(servidor(45)));
+    await screen.findByText("Elemento 0");
+    expect(screen.queryByRole("button", { name: "Volver arriba" })).toBeNull();
+
+    await act(async () => {
+      fireEvent.scroll(screen.getByTestId("lista-paginada"), {
+        nativeEvent: { contentOffset: { y: 900 } },
+      });
+    });
+
+    const flecha = screen.getByRole("button", { name: "Volver arriba" });
+    expect(flecha).toBeOnTheScreen();
+    await userEvent.setup().press(flecha);
+
+    await act(async () => {
+      fireEvent.scroll(screen.getByTestId("lista-paginada"), {
+        nativeEvent: { contentOffset: { y: 0 } },
+      });
+    });
+    expect(screen.queryByRole("button", { name: "Volver arriba" })).toBeNull();
+  });
+
   it("deslizar hacia abajo recarga desde el principio", async () => {
     const pedir = servidor(45);
     await render(lista(pedir));

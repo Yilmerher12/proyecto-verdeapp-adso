@@ -165,6 +165,10 @@
     "sinPermisoTitulo": "No tienes acceso a esta pantalla",
     "sinPermisoMensaje": "Si crees que es un error, escribe al equipo de soporte."
   },
+  "visor": {
+    "imagen": "Imagen ampliada",
+    "cerrar": "Cerrar imagen"
+  },
   "lista": {
     "mostrando": "Mostrando {{cargados}} de {{total}}",
     "noSePudoCargarMas": "No se pudo cargar más.",
@@ -725,6 +729,8 @@
     "auditarAria": "Auditar ahora {{conjunto}}",
     "vacioTitulo": "Sin auditorías",
     "vacio": "Todavía no has enviado ninguna auditoría.",
+    "todosLosConjuntos": "Todos mis conjuntos",
+    "filtrarPorConjunto": "Ver el historial de un conjunto",
     "misAuditorias": "Mis auditorías",
     "detalle": {
       "descripcionTitulo": "Descripción",

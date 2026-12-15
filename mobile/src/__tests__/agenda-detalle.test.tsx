@@ -112,9 +112,8 @@ describe("Detalle de un tema de la agenda", () => {
 
     await usuario.press(screen.getByRole("button", { name: "Ver foto" }));
 
-    expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(
-      expect.stringContaining("/uploads/adjuntos/foto.jpg"),
-    );
+    expect(await screen.findByLabelText("Imagen ampliada")).toBeOnTheScreen();
+    expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
   });
 
   it("sin foto no hay «Ver foto»", async () => {
