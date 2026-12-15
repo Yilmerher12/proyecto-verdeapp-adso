@@ -51,11 +51,18 @@ function Contenido({ auditoria }: { auditoria: Auditoria }) {
         accessibilityLabel={t(`desempeno.niveles.${nivel}`)}
         style={[
           styles.nivel,
-          { backgroundColor: theme.inset, borderColor: theme[NIVELES[nivel].relleno] },
+          {
+            backgroundColor: theme[NIVELES[nivel].relleno],
+            borderColor: theme[NIVELES[nivel].relleno],
+          },
         ]}
       >
-        <SymbolView name={NIVELES[nivel].icono} size={24} tintColor={theme.text} />
-        <Text style={[styles.nivelTexto, { color: theme.text }]}>
+        <SymbolView
+          name={NIVELES[nivel].icono}
+          size={24}
+          tintColor={theme[NIVELES[nivel].numero]}
+        />
+        <Text style={[styles.nivelTexto, { color: theme[NIVELES[nivel].numero] }]}>
           {t(`desempeno.niveles.${nivel}`)}
         </Text>
       </View>
