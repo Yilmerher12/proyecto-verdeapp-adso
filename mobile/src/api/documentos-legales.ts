@@ -1,4 +1,4 @@
-import * as WebBrowser from "expo-web-browser";
+import { Linking } from "react-native";
 
 // ¿Qué? Dirección de la web de VerdeApp. Sale de EXPO_PUBLIC_WEB_URL; si no existe, se usa la web local de desarrollo (Vite).
 // ¿Para qué? Los términos de uso y la política de privacidad viven SOLO en la web: la app los abre en el navegador del teléfono
@@ -11,8 +11,11 @@ export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? "http://localhost:517
 );
 
 // ¿Qué? Rutas de la web de cada documento (fe/src/App.tsx).
+// ¿Para qué? Se abren con el navegador del teléfono (`Linking.openURL`) y no con el navegador interno de la app (`openBrowserAsync`):
+//           el interno conserva su sesión y, al tocar el enlace por segunda vez, mostraba la página donde la persona había dejado
+//           de navegar en vez de cargar la dirección pedida. `openURL` siempre pide la dirección exacta.
 export type DocumentoLegal = "terminos-de-uso" | "privacidad";
 
 export async function abrirDocumentoLegal(documento: DocumentoLegal): Promise<void> {
-  await WebBrowser.openBrowserAsync(`${WEB_URL}/${documento}`);
+  await Linking.openURL(`${WEB_URL}/${documento}`);
 }

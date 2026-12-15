@@ -3,7 +3,7 @@ import "@testing-library/react-native/matchers";
 import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
-import * as WebBrowser from "expo-web-browser";
+import { Linking } from "react-native";
 
 import { borrarTokens } from "@/auth/tokens";
 import i18n from "@/i18n";
@@ -14,7 +14,8 @@ import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adapt
 //           y que los errores (límite de intentos, sin conexión) se digan con su texto.
 // ¿Impacto? Se usa el router real sobre src/app, sin sesión (el registro es una pantalla de «sin sesión»). El backend y el navegador
 //           se simulan. El idioma se fija en español.
-jest.mock("expo-web-browser", () => ({ openBrowserAsync: jest.fn() }));
+
+const abrirUrl = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
 
 const LOCALIDADES = [
   { id_localidad: 1, nombre_localidad: "Usaquén" },
@@ -82,7 +83,7 @@ describe("pantalla de registro", () => {
   });
   beforeEach(() => {
     reiniciarLlamadas();
-    jest.mocked(WebBrowser.openBrowserAsync).mockClear();
+    abrirUrl.mockClear();
   });
 
   it("primero pide el rol y «volver» regresa del formulario a la elección del rol y de ahí al login", async () => {
@@ -182,15 +183,20 @@ describe("pantalla de registro", () => {
     expect(botonCrear()).toBeDisabled();
   });
 
-  it("los términos y la privacidad se abren en el navegador", async () => {
+  it("los términos y la privacidad piden abrir su dirección exacta en el navegador del teléfono", async () => {
     backend();
     const usuario = await abrir();
     await usuario.press(screen.getByRole("button", { name: /Reciclador/ }));
     await usuario.press(screen.getByText("Términos de uso"));
     await usuario.press(screen.getByText("Política de privacidad"));
-    const abiertas = jest.mocked(WebBrowser.openBrowserAsync).mock.calls.map(([url]) => url);
+    const abiertas = abrirUrl.mock.calls.map(([url]) => url);
     expect(abiertas[0]).toMatch(/\/terminos-de-uso$/);
     expect(abiertas[1]).toMatch(/\/privacidad$/);
+
+    // Tocar el mismo enlace otra vez vuelve a pedir la misma dirección (antes mostraba la página donde se había dejado la web).
+    await usuario.press(screen.getByText("Términos de uso"));
+    expect(abrirUrl).toHaveBeenCalledTimes(3);
+    expect(abrirUrl.mock.calls[2][0]).toBe(abiertas[0]);
   });
 
   it("dice «demasiadas peticiones» con 429 y conserva lo escrito", async () => {
