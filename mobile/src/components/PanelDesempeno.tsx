@@ -79,6 +79,10 @@ function ListaDelPanel({
   const router = useRouter();
   const referencia = useRef<FlatList<AuditoriaConjunto>>(null);
   const [lejos, setLejos] = useState(false);
+  // ¿Qué? Decide si se ve la flecha «Volver arriba» según hasta dónde bajó la persona.
+  // ¿Para qué? Se llama también al terminar el arrastre y el impulso: con una lectura cada 100 ms, Android puede no avisar la última
+  //           posición de un deslizamiento rápido y la flecha se quedaba mal (aparecía o faltaba a veces, issue #843).
+  const actualizarLejos = (y: number) => setLejos(y > DISTANCIA_PARA_VOLVER_ARRIBA);
   return (
     <View style={styles.todo}>
       <FlatList
@@ -89,9 +93,9 @@ function ListaDelPanel({
         ListHeaderComponent={<>{cabecera}</>}
         onEndReached={alLlegarAlFinal}
         onEndReachedThreshold={0.5}
-        onScroll={(evento) =>
-          setLejos(evento.nativeEvent.contentOffset.y > DISTANCIA_PARA_VOLVER_ARRIBA)
-        }
+        onMomentumScrollEnd={(evento) => actualizarLejos(evento.nativeEvent.contentOffset.y)}
+        onScroll={(evento) => actualizarLejos(evento.nativeEvent.contentOffset.y)}
+        onScrollEndDrag={(evento) => actualizarLejos(evento.nativeEvent.contentOffset.y)}
         // ¿Qué? El control de «deslizar para recargar» va SIEMPRE, aunque la pestaña no recargue nada (entonces queda apagado).
         // ¿Para qué? En Android, un FlatList con refreshControl se dibuja envuelto en otro elemento nativo. Si el control aparece y
         //           desaparece al cambiar de pestaña, React vuelve a armar toda la lista (cabecera y gráfica incluidas) y la pantalla
@@ -114,7 +118,7 @@ function ListaDelPanel({
             />
           </View>
         )}
-        scrollEventThrottle={100}
+        scrollEventThrottle={16}
         testID="panel-desempeno"
       />
       {lejos && (

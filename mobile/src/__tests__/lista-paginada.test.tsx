@@ -143,6 +143,22 @@ describe("lista con scroll infinito", () => {
     expect(screen.queryByRole("button", { name: "Volver arriba" })).toBeNull();
   });
 
+  it.each(["momentumScrollEnd", "scrollEndDrag"])(
+    "la flecha «Volver arriba» también aparece si la última posición llega solo con %s (issue #843)",
+    async (evento) => {
+      await render(lista(servidor(45)));
+      await screen.findByText("Elemento 0");
+
+      await act(async () => {
+        fireEvent(screen.getByTestId("lista-paginada"), evento, {
+          nativeEvent: { contentOffset: { y: 900 } },
+        });
+      });
+
+      expect(screen.getByRole("button", { name: "Volver arriba" })).toBeOnTheScreen();
+    },
+  );
+
   it("deslizar hacia abajo recarga desde el principio", async () => {
     const pedir = servidor(45);
     await render(lista(pedir));

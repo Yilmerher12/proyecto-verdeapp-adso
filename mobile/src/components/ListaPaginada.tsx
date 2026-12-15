@@ -110,7 +110,12 @@ export function ListaPaginada<T>({
           setLejos(y > 600);
           alDesplazar?.(y);
         }}
-        scrollEventThrottle={100}
+        // ¿Qué? También se lee la posición al terminar el arrastre y el impulso, y se lee más seguido (cada 16 ms).
+        // ¿Para qué? Con una lectura cada 100 ms, Android puede no avisar la última posición de un deslizamiento rápido y la flecha
+        //           «Volver arriba» quedaba mal: aparecía o faltaba a veces (issue #843).
+        onMomentumScrollEnd={(evento) => setLejos(evento.nativeEvent.contentOffset.y > 600)}
+        onScrollEndDrag={(evento) => setLejos(evento.nativeEvent.contentOffset.y > 600)}
+        scrollEventThrottle={16}
         refreshControl={
           <RefreshControl
             refreshing={lista.refrescando}

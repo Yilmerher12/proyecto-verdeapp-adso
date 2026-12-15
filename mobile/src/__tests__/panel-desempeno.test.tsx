@@ -250,6 +250,21 @@ describe("PanelDesempeno", () => {
       },
     );
 
+    it.each(["momentumScrollEnd", "scrollEndDrag"])(
+      "aparece si la última posición llega solo con %s (Android puede no avisarla con onScroll)",
+      async (evento) => {
+        simularPanel();
+        await render(<PanelDesempeno semanas={8} />);
+        await screen.findByText("Papel");
+
+        fireEvent(screen.getByTestId("panel-desempeno"), evento, {
+          nativeEvent: { contentOffset: { y: 900 } },
+        });
+
+        expect(await screen.findByRole("button", { name: "Volver arriba" })).toBeOnTheScreen();
+      },
+    );
+
     it("también aparece en «Todas las auditorías» y sigue al cambiar de pestaña sin volver a armarse", async () => {
       simularPanel();
       await render(
