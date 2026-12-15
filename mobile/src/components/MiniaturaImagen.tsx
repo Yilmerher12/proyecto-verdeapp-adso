@@ -1,6 +1,13 @@
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
-import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  type ImageStyle,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { esImagen, urlDeArchivo } from "@/api/archivos";
@@ -15,15 +22,18 @@ import { useTheme } from "@/hooks/use-theme";
 // ¿Impacto? La dirección SIEMPRE pasa por `urlDeArchivo()`: una ruta no segura no dibuja nada (devuelve null). Si el adjunto NO es una
 //           imagen (un enlace o un documento), se queda el botón «Ver adjunto», que lo abre con el navegador del teléfono. La
 //           miniatura es un botón de al menos 44 px (ocupa todo el ancho) y lleva `etiqueta` para los lectores de pantalla; sin
-//           `etiqueta` dice «Ampliar imagen». Fuera de `VisorDeImagenProvider` abre el navegador, igual que `useAbrirImagen`.
+//           `etiqueta` dice «Ampliar imagen». `estiloImagen` cambia el tamaño de la foto (por defecto ancho completo en 4:3; por
+//           ejemplo 16:9 en la ficha de un punto o 80×80 en una tarjeta). Fuera de `VisorDeImagenProvider` abre el navegador, igual que `useAbrirImagen`.
 export function MiniaturaImagen({
   ruta,
   etiqueta,
   estilo,
+  estiloImagen,
 }: {
   ruta: string | null | undefined;
   etiqueta?: string;
   estilo?: StyleProp<ViewStyle>;
+  estiloImagen?: StyleProp<ImageStyle>;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -58,7 +68,7 @@ export function MiniaturaImagen({
       <Image
         contentFit="cover"
         source={{ uri: url }}
-        style={[styles.imagen, { backgroundColor: theme.inset }]}
+        style={[styles.imagen, { backgroundColor: theme.inset }, estiloImagen]}
       />
     </Pressable>
   );

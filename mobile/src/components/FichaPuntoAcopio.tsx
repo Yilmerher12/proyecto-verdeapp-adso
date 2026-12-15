@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
-import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 
-import { urlDeArchivo } from "@/api/archivos";
+import { MiniaturaImagen } from "@/components/MiniaturaImagen";
 import type { components } from "@/api/esquema-api";
 import {
   ENLACE_LINEA_UAESP,
@@ -47,7 +46,6 @@ export function FichaPuntoAcopio({
   const k = "directorio.ficha";
   const [copiada, setCopiada] = useState(false);
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const foto = urlDeArchivo(punto.url_foto);
   const llamada = enlaceDeLlamada(punto.telefono_contacto);
   const correo = enlaceDeCorreo(punto.correo_contacto);
 
@@ -67,14 +65,11 @@ export function FichaPuntoAcopio({
 
   return (
     <View accessibilityLabel={t(`${k}.ariaLabel`, { nombre: punto.nombre })} style={styles.ficha}>
-      {foto ? (
-        <Image
-          accessibilityLabel={t(`${k}.photoAlt`, { nombre: punto.nombre })}
-          contentFit="cover"
-          source={{ uri: foto }}
-          style={[styles.foto, { backgroundColor: theme.inset }]}
-        />
-      ) : null}
+      <MiniaturaImagen
+        estiloImagen={styles.foto}
+        etiqueta={t(`${k}.photoAlt`, { nombre: punto.nombre })}
+        ruta={punto.url_foto}
+      />
 
       <Text accessibilityRole="header" style={[styles.nombre, { color: theme.text }]}>
         {punto.nombre}
@@ -168,7 +163,7 @@ export function FichaPuntoAcopio({
 
 const styles = StyleSheet.create({
   ficha: { gap: 20 },
-  foto: { width: "100%", aspectRatio: 16 / 9, borderRadius: 12 },
+  foto: { aspectRatio: 16 / 9 },
   nombre: { fontSize: 22, fontWeight: "700" },
   bloque: { gap: 6 },
   titulo: { fontSize: 12, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.5 },

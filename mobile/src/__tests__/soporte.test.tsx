@@ -137,6 +137,16 @@ describe("Soporte técnico", () => {
     ).toBeOnTheScreen();
   });
 
+  it("la foto de una consulta enviada se toca y se abre en el visor de la app", async () => {
+    await abrir("/soporte", 2, [novedad({ url_imagen: "/uploads/adjuntos/captura.png" })]);
+    const usuario = userEvent.setup();
+
+    await usuario.press(screen.getByRole("tab", { name: "Mis novedades" }));
+    await usuario.press(await screen.findByRole("button", { name: "Ampliar imagen" }));
+
+    expect(await screen.findByLabelText("Imagen ampliada")).toBeOnTheScreen();
+  });
+
   it("sin consultas enviadas muestra el mensaje amable", async () => {
     await abrir("/soporte", 3, []);
 
