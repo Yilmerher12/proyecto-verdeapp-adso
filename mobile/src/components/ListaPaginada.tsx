@@ -1,7 +1,6 @@
 import { SymbolView } from "expo-symbols";
 import { useRef, useState, type ReactElement, type ReactNode } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   Pressable,
   RefreshControl,
@@ -14,6 +13,7 @@ import {
 import { useTranslation } from "react-i18next";
 
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import { PieDeLista } from "@/components/PieDeLista";
 import { useTheme } from "@/hooks/use-theme";
 import { usePaginado, type Bloque } from "@/hooks/use-paginado";
 
@@ -119,24 +119,13 @@ export function ListaPaginada<T>({
           />
         }
         ListFooterComponent={
-          <View style={styles.pie}>
-            {lista.cargandoMas && <ActivityIndicator color={theme.accent} />}
-            {lista.errorMas && (
-              <>
-                <Text style={{ color: theme.textMuted }}>{t("lista.noSePudoCargarMas")}</Text>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => void lista.cargarMas()}
-                  style={[styles.reintentar, { borderColor: theme.borderControl }]}
-                >
-                  <Text style={{ color: theme.text }}>{t("estados.reintentar")}</Text>
-                </Pressable>
-              </>
-            )}
-            {!lista.hayMas && !lista.cargandoMas && !lista.errorMas && (
-              <Text style={{ color: theme.textMuted }}>{mostrando}</Text>
-            )}
-          </View>
+          <PieDeLista
+            alReintentar={() => void lista.cargarMas()}
+            cargandoMas={lista.cargandoMas}
+            errorMas={lista.errorMas}
+            hayMas={lista.hayMas}
+            mostrando={mostrando}
+          />
         }
       />
     );
@@ -170,14 +159,6 @@ export function ListaPaginada<T>({
 const styles = StyleSheet.create({
   todo: { flex: 1 },
   contador: { paddingHorizontal: 16, paddingVertical: 8, fontSize: 13 },
-  pie: { alignItems: "center", gap: 8, padding: 16 },
-  reintentar: {
-    minHeight: 44,
-    justifyContent: "center",
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 16,
-  },
   arriba: {
     position: "absolute",
     bottom: 16,

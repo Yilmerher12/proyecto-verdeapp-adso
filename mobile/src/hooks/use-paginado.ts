@@ -8,8 +8,10 @@ import { useEffect, useRef, useState } from "react";
 // ¿Impacto? `pedir` recibe (limit, offset) y devuelve { items, total }, que es lo que responden todos los endpoints
 //           paginados. `clave` identifica los filtros: cuando cambia (otro filtro, otra búsqueda, otro conjunto) la
 //           lista se reinicia desde el principio. Una respuesta que llega tarde, de un filtro anterior, se descarta.
-//           Si «cargar más» falla se conserva lo ya visto y solo se marca `errorMas`; si recargar falla y ya hay
-//           lista, también se conserva.
+//           `activo` (por defecto sí) deja la lista sin pedir nada hasta que valga true: así una pestaña que todavía no se abrió no
+//           llama al servidor (issue #843); cada vez que pasa a true pide el primer bloque (quien no quiere repetirlo lo deja en true).
+//           Si «cargar más» falla se conserva lo ya visto y solo se marca `errorMas`; si recargar falla y ya hay lista,
+//           también se conserva.
 export const TAMANO_DEL_BLOQUE = 20;
 
 export type Bloque<T> = { items: T[]; total: number };
@@ -17,6 +19,7 @@ export type Bloque<T> = { items: T[]; total: number };
 export function usePaginado<T>(
   pedir: (limit: number, offset: number) => Promise<Bloque<T>>,
   clave: string,
+  activo = true,
 ) {
   const [items, setItems] = useState<T[]>([]);
   const [total, setTotal] = useState(0);
@@ -48,6 +51,7 @@ export function usePaginado<T>(
   }
 
   useEffect(() => {
+    if (!activo) return;
     const esta = ++generacion.current;
     pedirActual
       .current(TAMANO_DEL_BLOQUE, 0)
@@ -65,7 +69,7 @@ export function usePaginado<T>(
         setCargandoInicial(false);
         setRefrescando(false);
       });
-  }, [clave, intento]);
+  }, [clave, intento, activo]);
 
   async function cargarMas() {
     if (cargandoInicial || cargandoMas || refrescando || errorInicial || items.length >= total)
