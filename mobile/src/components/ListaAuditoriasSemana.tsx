@@ -89,7 +89,7 @@ export function ListaAuditoriasSemana({
         ) : null}
       </View>
       {auditorias === undefined ? (
-        <EsqueletoLista filas={3} />
+        <EsqueletoLista compacto filas={3} />
       ) : auditorias === null ? (
         <Text accessibilityRole="alert" style={{ color: theme.error }}>
           {t("desempeno.semana.errorCarga")}

@@ -109,7 +109,17 @@ export function EstadoDeError({
 
 // ¿Qué? Silueta de una lista mientras carga por primera vez. Sin animación, para no molestar a quien la
 //       desactiva en su teléfono.
-export function EsqueletoLista({ filas = 4 }: { filas?: number }) {
+// ¿Para qué? Que la pantalla no pegue un salto cuando llegan los datos: la silueta debe medir parecido a lo que va a mostrar.
+// ¿Impacto? Con `compacto` cada barra mide 44 px más 12 de espacio (56 px por fila, lo mismo que una fila de auditoría) y no
+//           lleva margen propio, para usarla dentro de una pantalla que ya tiene el suyo (issue #843). Sin `compacto` son
+//           barras de 72 px con 16 de margen, como siempre.
+export function EsqueletoLista({
+  filas = 4,
+  compacto = false,
+}: {
+  filas?: number;
+  compacto?: boolean;
+}) {
   const theme = useTheme();
   const { t } = useTranslation();
   return (
@@ -117,10 +127,13 @@ export function EsqueletoLista({ filas = 4 }: { filas?: number }) {
       accessible
       accessibilityLabel={t("common.loading")}
       accessibilityRole="progressbar"
-      style={styles.lista}
+      style={[styles.lista, compacto && styles.listaCompacta]}
     >
       {Array.from({ length: filas }, (_, i) => (
-        <View key={i} style={[styles.fila, { backgroundColor: theme.inset }]} />
+        <View
+          key={i}
+          style={[styles.fila, compacto && styles.filaCompacta, { backgroundColor: theme.inset }]}
+        />
       ))}
     </View>
   );
@@ -142,4 +155,6 @@ const styles = StyleSheet.create({
   textoBoton: { fontSize: 16, fontWeight: "600" },
   lista: { padding: 16, gap: 12 },
   fila: { height: 72, borderRadius: 12 },
+  listaCompacta: { padding: 0 },
+  filaCompacta: { height: 44 },
 });
