@@ -62,7 +62,7 @@ function Tarjeta({ novedad: n }: { novedad: NovedadEnviada }) {
         </View>
         <Text style={{ color: theme.text, fontSize: 15 }}>{n.texto}</Text>
       </View>
-      <MiniaturaImagen estiloImagen={styles.foto} ruta={n.url_imagen} />
+      <MiniaturaImagen estilo={styles.zonaFoto} estiloImagen={styles.foto} ruta={n.url_imagen} />
       {!!n.respuesta && (
         <View style={[styles.respuesta, { backgroundColor: theme.inset }]}>
           <Text style={{ color: theme.textMuted, fontSize: 12, fontWeight: "700" }}>
@@ -89,6 +89,9 @@ const styles = StyleSheet.create({
   cabecera: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
   fecha: { marginLeft: "auto", fontSize: 12 },
   grupo: { gap: 8 },
+  // ¿Qué? La zona que se toca mide lo mismo que la foto. ¿Para qué? Sin esto el botón ocupa todo el ancho de la tarjeta y la
+  //       foto se abre también al tocar el espacio vacío a su lado.
+  zonaFoto: { alignSelf: "flex-start" },
   foto: { width: 80, height: 80 },
   respuesta: { borderRadius: 12, padding: 10, gap: 4 },
 });
