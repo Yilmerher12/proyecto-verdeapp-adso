@@ -1,7 +1,9 @@
 import { Image } from "expo-image";
 import { SymbolView } from "expo-symbols";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
+import { Modal, Pressable, StyleSheet, useWindowDimensions } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { ResumableZoom } from "react-native-zoom-toolkit";
 import { useTranslation } from "react-i18next";
 
 import { abrirArchivo } from "@/api/abrir-archivo";
@@ -27,6 +29,7 @@ export function useAbrirImagen(): Abrir {
 export function VisorDeImagenProvider({ children }: { children: ReactNode }) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const { width, height } = useWindowDimensions();
   const [url, setUrl] = useState<string | null>(null);
 
   const abrir = useCallback<Abrir>(async (ruta) => {
@@ -47,15 +50,22 @@ export function VisorDeImagenProvider({ children }: { children: ReactNode }) {
         statusBarTranslucent
         visible={url !== null}
       >
-        <View accessibilityViewIsModal style={[styles.fondo, { backgroundColor: theme.visor }]}>
+        {/* ¿Qué? Un GestureHandlerRootView propio dentro del Modal. ¿Para qué? En Android un Modal es una ventana aparte: los gestos
+            (pellizcar, arrastrar, doble toque) no funcionan dentro de ella si no tiene su propia raíz de gestos. */}
+        <GestureHandlerRootView
+          accessibilityViewIsModal
+          style={[styles.fondo, { backgroundColor: theme.visor }]}
+        >
           {url !== null && (
-            <Image
-              accessibilityLabel={t("visor.imagen")}
-              accessible
-              contentFit="contain"
-              source={{ uri: url }}
-              style={styles.imagen}
-            />
+            <ResumableZoom maxScale={4}>
+              <Image
+                accessibilityLabel={t("visor.imagen")}
+                accessible
+                contentFit="contain"
+                source={{ uri: url }}
+                style={{ width, height }}
+              />
+            </ResumableZoom>
           )}
           <Pressable
             accessibilityLabel={t("visor.cerrar")}
@@ -69,7 +79,7 @@ export function VisorDeImagenProvider({ children }: { children: ReactNode }) {
               tintColor={theme.onVisor}
             />
           </Pressable>
-        </View>
+        </GestureHandlerRootView>
       </Modal>
     </Contexto.Provider>
   );
@@ -77,7 +87,6 @@ export function VisorDeImagenProvider({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   fondo: { flex: 1, justifyContent: "center" },
-  imagen: { width: "100%", height: "100%" },
   cerrar: {
     position: "absolute",
     top: 48,
