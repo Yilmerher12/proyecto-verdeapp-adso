@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
@@ -61,7 +62,7 @@ export function FilaAuditoria({
 
 // ¿Qué? Las auditorías de una semana (o de un período) con su título y cantidad, en sus tres estados: cargando, con
 //       error o vacía, y la lista.
-// ¿Para qué? Es `ListaAuditoriasSemana` de la web sin el botón «Ver detalle» (queda para otra tarjeta).
+// ¿Para qué? Es `ListaAuditoriasSemana` de la web. Tocar una fila abre el detalle de la auditoría (issue #842); antes no hacía nada.
 // ¿Impacto? `auditorias`: `undefined` = cargando, `null` = falló, lista = lista (puede venir vacía).
 export function ListaAuditoriasSemana({
   titulo,
@@ -74,6 +75,7 @@ export function ListaAuditoriasSemana({
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const router = useRouter();
   return (
     <View accessibilityLabel={titulo} style={styles.bloque}>
       <View style={styles.cabecera}>
@@ -95,7 +97,13 @@ export function ListaAuditoriasSemana({
       ) : auditorias.length === 0 ? (
         <EstadoVacio titulo={t("desempeno.semana.sinAuditorias")} mensaje={mensajeVacio} />
       ) : (
-        auditorias.map((a) => <FilaAuditoria key={a.id_auditoria} auditoria={a} />)
+        auditorias.map((a) => (
+          <FilaAuditoria
+            key={a.id_auditoria}
+            auditoria={a}
+            alAbrir={() => router.push({ pathname: "/auditoria", params: { id: a.id_auditoria } })}
+          />
+        ))
       )}
     </View>
   );

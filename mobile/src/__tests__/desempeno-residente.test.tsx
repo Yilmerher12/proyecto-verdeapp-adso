@@ -1,6 +1,7 @@
 import "@testing-library/react-native/matchers";
 
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
@@ -31,6 +32,18 @@ const AUDITORIA = {
 async function abrir(url = "/residente") {
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
   simular((config) => {
+    if (esRuta(config, "auditorias-conjunto/a-1")) {
+      return {
+        status: 200,
+        data: {
+          ...AUDITORIA,
+          descripcion: "Mezclaban cartón mojado con papel limpio.",
+          ruta_evidencia: null,
+          ruta_evidencia_2: null,
+          ruta_evidencia_3: null,
+        },
+      };
+    }
     if (esRuta(config, "estado-shut")) return { status: 200, data: { lleno: false } };
     if (esRuta(config, "desempeno/semana")) return { status: 200, data: [AUDITORIA] };
     if (esRuta(config, "auditorias-conjunto/desempeno")) {
@@ -83,6 +96,29 @@ describe("Desempeño del Residente", () => {
     expect(await screen.findByText("Separar el papel")).toBeOnTheScreen();
     const historial = llamadas.find((c) => esRuta(c, "auditorias-conjunto/historial"));
     expect(historial?.params).toEqual({ limit: 20, offset: 0 });
+  });
+
+  it("tocar una auditoría del período abre su detalle y atrás vuelve a Desempeño (issue #842)", async () => {
+    await abrir("/residente/desempeno");
+
+    await userEvent.press(await screen.findByText("Separar el papel"));
+
+    await waitFor(() => expect(screen).toHavePathname("/auditoria"));
+    expect(screen).toHaveSearchParams({ id: "a-1" });
+    expect(await screen.findByText("Mezclaban cartón mojado con papel limpio.")).toBeOnTheScreen();
+    await act(async () => router.back());
+    await waitFor(() => expect(screen).toHavePathname("/residente/desempeno"));
+  });
+
+  it("tocar una auditoría de «Todas las auditorías» abre su detalle (issue #842)", async () => {
+    await abrir("/residente/desempeno");
+    await userEvent.press(await screen.findByRole("tab", { name: "Todas las auditorías" }));
+
+    await userEvent.press(await screen.findByText("Separar el papel"));
+
+    await waitFor(() => expect(screen).toHavePathname("/auditoria"));
+    expect(screen).toHaveSearchParams({ id: "a-1" });
+    expect(await screen.findByText("Mezclaban cartón mojado con papel limpio.")).toBeOnTheScreen();
   });
 
   it("la flecha del encabezado regresa al Inicio", async () => {
