@@ -431,6 +431,7 @@
     "noConjuntos": "You don't have any complexes assigned yet.",
     "conjuntoTabs": "Complex",
     "sinConjuntosTitulo": "No complexes",
+    "sinAuditoriasParaPdf": "There are no audits in this period to download.",
     "descargarPdf": "Download PDF",
     "descargando": "Generating PDF...",
     "descargarError": "Could not download the PDF.",

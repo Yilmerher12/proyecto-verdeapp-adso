@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { nombreArchivoDesempeno } from "@/api/descargas";
@@ -11,16 +11,19 @@ import { PanelDesempeno } from "@/components/PanelDesempeno";
 import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { PERIODOS_SEMANAS, SEMANAS_POR_DEFECTO } from "@/desempeno/periodos";
 import { useConjuntosAdministrados } from "@/hooks/use-conjuntos-administrados";
+import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Pantalla «Desempeño» del Administrador de Conjunto: el mismo panel del Residente, con un selector de conjunto y las pastillas
 //       de período (4, 8 o 12 semanas).
 // ¿Para qué? Es `AdminConjuntoDesempenoPage.tsx` de la web (sección 6 del prototipo). Compara cómo va cada uno de sus conjuntos.
 // ¿Impacto? Con un solo conjunto no hay selector. Cambiar de conjunto o de período recarga el panel. «Descargar PDF» baja el desempeño
-//           de ESE conjunto y período y abre el menú de compartir del teléfono (`BotonDescargar`). No lleva la pestaña «Todas las
+//           de ESE conjunto y período y abre el menú de compartir del teléfono (`BotonDescargar`); se apaga, con una nota, cuando el período
+//           no tiene auditorías (issue #827). No lleva la pestaña «Todas las
 //           auditorías»: `GET /auditorias-conjunto/historial` no sabe de qué conjunto, y mezclaría los de todos sus conjuntos (la web
 //           tampoco la tiene para este rol).
 export default function Desempeno() {
   const { t } = useTranslation();
+  const theme = useTheme();
   const datos = useConjuntosAdministrados();
   const [elegido, setElegido] = useState("");
   const [semanas, setSemanas] = useState<(typeof PERIODOS_SEMANAS)[number]>(SEMANAS_POR_DEFECTO);
@@ -56,7 +59,7 @@ export default function Desempeno() {
   return (
     <Pantalla>
       <PanelDesempeno
-        cabecera={
+        cabecera={(hayAuditorias) => (
           <View style={styles.cabecera}>
             <SelectorConjunto
               activo={idConjunto}
@@ -77,6 +80,7 @@ export default function Desempeno() {
               valor={String(semanas)}
             />
             <BotonDescargar
+              deshabilitado={hayAuditorias !== true}
               secundario
               archivo={() => ({
                 ruta: "/api/v1/auditorias-conjunto/desempeno/pdf",
@@ -93,8 +97,11 @@ export default function Desempeno() {
               generando={t("desempeno.descargando")}
               respaldoDeError={t("desempeno.descargarError")}
             />
+            {hayAuditorias === false ? (
+              <Text style={{ color: theme.textMuted }}>{t("desempeno.sinAuditoriasParaPdf")}</Text>
+            ) : null}
           </View>
-        }
+        )}
         idConjunto={idConjunto}
         semanas={semanas}
       />

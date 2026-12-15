@@ -431,6 +431,7 @@
     "noConjuntos": "Todavía no tienes conjuntos asignados.",
     "conjuntoTabs": "Conjunto",
     "sinConjuntosTitulo": "Sin conjuntos",
+    "sinAuditoriasParaPdf": "No hay auditorías en este período para descargar.",
     "descargarPdf": "Descargar PDF",
     "descargando": "Generando PDF...",
     "descargarError": "No se pudo descargar el PDF.",
