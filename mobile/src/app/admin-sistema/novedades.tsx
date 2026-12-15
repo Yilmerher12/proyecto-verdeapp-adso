@@ -13,7 +13,7 @@ import { alCambiarNovedades, elegirNovedad, pedirNovedadesAdmin } from "@/noveda
 import type { FiltroAlcance, NovedadAdmin } from "@/novedades/reglas";
 
 // ¿Qué? Pantalla «Novedades» del Administrador del Sistema: los avisos que publica para toda la plataforma y que leen todos los roles
-//       en «Del sistema». Buscador, pastillas por rol, interruptor «Ver archivadas» y la lista, de a 20.
+//       en «Avisos del sistema». Buscador, pastillas por rol, interruptor «Ver archivadas» y la lista, de a 20.
 // ¿Para qué? Es `AdminNovedadesPage.tsx` de la web (sección 6 del prototipo).
 // ¿Impacto? Los filtros viajan al servidor. Cambiar cualquiera reinicia la lista. Al publicar, editar o archivar (ver `novedades/admin.ts`)
 //           la lista vuelve a pedir desde el principio y muestra arriba el aviso de lo que pasó.
