@@ -39,6 +39,12 @@
       "errorDefault": "Incorrect credentials. Check your email and password.",
       "sessionExpired": "Your session expired. Please log in again."
     },
+    "forgotPassword": {
+      "title": "Recover password",
+      "subtitle": "Enter your email and we will send you a link to create a new password. The link opens in your browser.",
+      "submit": "Send link",
+      "successMessage": "If the email is registered, you will receive a link to reset your password."
+    },
     "changePassword": {
       "title": "Change password",
       "subtitle": "Update your account password",
@@ -115,6 +121,7 @@
     "notificaciones": "Notifications",
     "perfil": "My profile",
     "cambiarContrasena": "Change password",
+    "olvideContrasena": "Recover password",
     "soporte": "Technical support",
     "comunicado": "Announcement",
     "puntoAcopio": "Collection point",

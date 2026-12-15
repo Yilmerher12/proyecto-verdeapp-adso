@@ -39,6 +39,12 @@
       "errorDefault": "Credenciales incorrectas. Verifica tu correo y contraseña.",
       "sessionExpired": "Tu sesión expiró. Vuelve a iniciar sesión."
     },
+    "forgotPassword": {
+      "title": "Recuperar contraseña",
+      "subtitle": "Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva. El enlace se abre en el navegador.",
+      "submit": "Enviar enlace",
+      "successMessage": "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña."
+    },
     "changePassword": {
       "title": "Cambiar contraseña",
       "subtitle": "Actualiza la contraseña de tu cuenta",
@@ -115,6 +121,7 @@
     "notificaciones": "Notificaciones",
     "perfil": "Mi perfil",
     "cambiarContrasena": "Cambiar contraseña",
+    "olvideContrasena": "Recuperar contraseña",
     "soporte": "Soporte técnico",
     "comunicado": "Comunicado",
     "puntoAcopio": "Punto de acopio",

@@ -79,6 +79,10 @@ function Navegacion() {
       </Stack.Protected>
       <Stack.Protected guard={!haySesion}>
         <Stack.Screen name="login" options={{ title: t("auth.login.submit") }} />
+        <Stack.Screen
+          name="olvide-contrasena"
+          options={{ title: t("navegacion.olvideContrasena") }}
+        />
       </Stack.Protected>
     </Stack>
   );
