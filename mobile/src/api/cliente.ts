@@ -39,13 +39,26 @@ api.interceptors.request.use(async (config) => {
 //       prende la franja de «sin conexión»; cualquier respuesta, incluso un error, la apaga.
 // ¿Impacto? Va ANTES del interceptor de renovación: así el resultado de la petición repetida tras renovar la
 //           sesión también cuenta. Una petición cancelada a propósito no cuenta.
+//           Una petición de LECTURA (GET) que falla sin respuesta se repite UNA vez antes de dar el aviso (issue #825): el Wi-Fi
+//           del teléfono pierde paquetes de vez en cuando y casi siempre la segunda sale bien. Solo los GET: repetir un POST,
+//           PUT o DELETE podría duplicar una acción (dos invitaciones, dos comentarios). Si la segunda también falla, ahí sí
+//           se prende la franja.
+type ConfigConReintentoDeRed = InternalAxiosRequestConfig & { _reintentoDeRed?: boolean };
+
 api.interceptors.response.use(
   (respuesta) => {
     marcarConexion(true);
     return respuesta;
   },
   (error) => {
-    if (isAxiosError(error) && error.code !== "ERR_CANCELED") marcarConexion(!!error.response);
+    if (isAxiosError(error) && error.code !== "ERR_CANCELED") {
+      const config: ConfigConReintentoDeRed | undefined = error.config;
+      if (!error.response && config?.method?.toLowerCase() === "get" && !config._reintentoDeRed) {
+        config._reintentoDeRed = true;
+        return api.request(config);
+      }
+      marcarConexion(!!error.response);
+    }
     throw error;
   },
 );
