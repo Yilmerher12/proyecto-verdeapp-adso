@@ -2,13 +2,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
-import { abrirArchivo } from "@/api/abrir-archivo";
 import { urlDeArchivo } from "@/api/archivos";
 import type { Comunicado } from "@/comunicados/organizar";
 import { EtiquetaTipo } from "@/components/EtiquetaTipo";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { formatearFecha } from "@/fechas/formato";
 import { useComunicados } from "@/hooks/use-comunicados";
+import { useAbrirImagen } from "@/components/VisorDeImagen";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? El comunicado completo, en su propia pantalla: tipo, conjunto, fecha, «Editado», el texto sin recortar y «Ver adjunto».
@@ -44,6 +44,7 @@ function Contenido({
   color: ReturnType<typeof useTheme>;
 }) {
   const { t } = useTranslation();
+  const abrirImagen = useAbrirImagen();
   const hayAdjunto = urlDeArchivo(comunicado.url_adjunto) !== null;
   return (
     <ScrollView contentContainerStyle={styles.contenido}>
@@ -69,7 +70,7 @@ function Contenido({
       {hayAdjunto ? (
         <Pressable
           accessibilityRole="button"
-          onPress={() => void abrirArchivo(comunicado.url_adjunto)}
+          onPress={() => void abrirImagen(comunicado.url_adjunto)}
           style={[styles.adjunto, { borderColor: color.borderControl }]}
         >
           <SymbolView

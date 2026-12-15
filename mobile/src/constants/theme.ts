@@ -20,6 +20,9 @@ const light = {
   textMuted: "#6a7282", // texto secundario (gray-500)
   accent: "#126749", // botón principal (accent-700)
   onAccent: "#ffffff", // texto sobre el botón principal
+  visor: "#000000", // fondo del visor de imágenes (negro, igual en claro y oscuro: así se ve una foto)
+  onVisor: "#ffffff", // texto e íconos sobre el visor
+  visorControl: "#2b2b2b", // círculo del botón de cerrar del visor
   link: "#126749", // enlaces (accent-700)
   error: "#9f0712", // texto de error (red-800, como el Alert de la web; 7,8:1 sobre el fondo)
   errorSoft: "#fee2e2", // fondo de un aviso urgente (red-100); el texto va en `error`
@@ -59,6 +62,9 @@ const dark: ThemeColors = {
   textMuted: "#99a1af", // gray-400
   accent: "#86d6a6", // accent-300 (menta)
   onAccent: "#0a2018", // accent-950
+  visor: "#000000", // fondo del visor de imágenes (negro, igual en claro y oscuro: así se ve una foto)
+  onVisor: "#ffffff", // texto e íconos sobre el visor
+  visorControl: "#2b2b2b", // círculo del botón de cerrar del visor
   link: "#5fbf86", // accent-400
   error: "#ffa2a2", // red-300 (10,4:1 sobre el fondo)
   errorSoft: "#3a1a1a", // red-400 al 15 % sobre la tarjeta oscura

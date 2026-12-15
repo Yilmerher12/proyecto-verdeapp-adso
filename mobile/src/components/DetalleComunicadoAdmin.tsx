@@ -12,7 +12,6 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { abrirArchivo } from "@/api/abrir-archivo";
 import { urlDeArchivo } from "@/api/archivos";
 import { api } from "@/api/cliente";
 import { mensajeDeError } from "@/api/mensaje-de-error";
@@ -20,6 +19,7 @@ import { avisarCambioDeComunicados, type ComunicadoAdmin } from "@/comunicados/a
 import { estaVencido } from "@/comunicados/reglas";
 import { EtiquetaTipo } from "@/components/EtiquetaTipo";
 import { formatearDiaMes, formatearFecha } from "@/fechas/formato";
+import { useAbrirImagen } from "@/components/VisorDeImagen";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? El comunicado completo del administrador: tipo, destinatarios, conjunto, fechas, el texto sin recortar, «Ver adjunto» y, abajo,
@@ -30,6 +30,7 @@ import { useTheme } from "@/hooks/use-theme";
 //           lista («Comunicado eliminado.») y se vuelve a ella; si falla, se queda aquí con el motivo.
 export function DetalleComunicadoAdmin({ comunicado: c }: { comunicado: ComunicadoAdmin }) {
   const theme = useTheme();
+  const abrirImagen = useAbrirImagen();
   const { t } = useTranslation();
   const router = useRouter();
   const [eliminando, setEliminando] = useState(false);
@@ -108,7 +109,7 @@ export function DetalleComunicadoAdmin({ comunicado: c }: { comunicado: Comunica
       {hayAdjunto ? (
         <Pressable
           accessibilityRole="button"
-          onPress={() => void abrirArchivo(c.url_adjunto)}
+          onPress={() => void abrirImagen(c.url_adjunto)}
           style={[styles.adjunto, { borderColor: theme.borderControl }]}
         >
           <SymbolView

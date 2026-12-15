@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { SesionProvider, useSesion } from "@/auth/SesionProvider";
+import { VisorDeImagenProvider } from "@/components/VisorDeImagen";
 import { useTheme } from "@/hooks/use-theme";
 import { GRUPO_POR_ROL } from "@/navegacion/barras";
 import { aplicarPreferenciasGuardadas } from "@/preferencias/preferencias";
@@ -93,7 +94,9 @@ export default function RootLayout() {
 
   return (
     <SesionProvider>
-      <Navegacion />
+      <VisorDeImagenProvider>
+        <Navegacion />
+      </VisorDeImagenProvider>
     </SesionProvider>
   );
 }

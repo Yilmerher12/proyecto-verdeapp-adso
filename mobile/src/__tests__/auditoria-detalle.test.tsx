@@ -1,10 +1,9 @@
 import "@testing-library/react-native/matchers";
 
-import { screen, userEvent } from "@testing-library/react-native";
+import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import * as WebBrowser from "expo-web-browser";
 import { renderRouter } from "expo-router/testing-library";
 
-import { urlDeArchivo } from "@/api/archivos";
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
 import { formatearFecha } from "@/fechas/formato";
@@ -79,9 +78,11 @@ describe("Detalle de una auditoría", () => {
     expect(
       screen.getByRole("button", { name: "Foto de evidencia 1. Toca para abrirla" }),
     ).toBeOnTheScreen();
-    expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(
-      urlDeArchivo("/uploads/evidencias/dos.jpg"),
-    );
+    expect(await screen.findByLabelText("Imagen ampliada")).toBeOnTheScreen();
+    expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
+
+    await userEvent.press(screen.getByRole("button", { name: "Cerrar imagen" }));
+    await waitFor(() => expect(screen.queryByLabelText("Imagen ampliada")).toBeNull());
   });
 
   it("no muestra una foto con dirección insegura", async () => {

@@ -122,15 +122,14 @@ describe("Detalle de una consulta de soporte", () => {
     expect(screen.queryByRole("button", { name: "Marcar como resuelta" })).not.toBeOnTheScreen();
   });
 
-  it("abre la foto con el visor del teléfono", async () => {
+  it("abre la foto en el visor de la app", async () => {
     items = [consulta({ url_imagen: "/uploads/adjuntos/captura.png" })];
     const usuario = await abrirDetalle();
 
     await usuario.press(screen.getByRole("button", { name: "Ver foto" }));
 
-    expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(
-      expect.stringContaining("/uploads/adjuntos/captura.png"),
-    );
+    expect(await screen.findByLabelText("Imagen ampliada")).toBeOnTheScreen();
+    expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
   });
 
   it("sin foto no muestra «Ver foto»", async () => {

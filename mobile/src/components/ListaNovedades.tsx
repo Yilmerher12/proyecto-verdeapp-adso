@@ -3,13 +3,14 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
-import { abrirArchivo, abrirVideo } from "@/api/abrir-archivo";
+import { abrirVideo } from "@/api/abrir-archivo";
 import { urlDeArchivo } from "@/api/archivos";
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
 import { enlaceDeVideo } from "@/api/youtube";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { formatearFecha } from "@/fechas/formato";
+import { useAbrirImagen } from "@/components/VisorDeImagen";
 import { useTheme } from "@/hooks/use-theme";
 
 type Novedad = components["schemas"]["NovedadResponse"];
@@ -28,6 +29,7 @@ async function pedirNovedades(limit: number, offset: number) {
 //           (`enlaceDeVideo`). Los botones miden 44 px.
 function TarjetaNovedad({ novedad }: { novedad: Novedad }) {
   const theme = useTheme();
+  const abrirImagen = useAbrirImagen();
   const { t } = useTranslation();
   const [abierta, setAbierta] = useState(false);
   const hayAdjunto = urlDeArchivo(novedad.url_adjunto) !== null;
@@ -63,7 +65,7 @@ function TarjetaNovedad({ novedad }: { novedad: Novedad }) {
       {hayAdjunto ? (
         <Pressable
           accessibilityRole="button"
-          onPress={() => void abrirArchivo(novedad.url_adjunto)}
+          onPress={() => void abrirImagen(novedad.url_adjunto)}
           style={[styles.boton, { borderColor: theme.borderControl }]}
         >
           <SymbolView

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { abrirArchivo } from "@/api/abrir-archivo";
 import { urlDeArchivo } from "@/api/archivos";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
@@ -14,6 +13,7 @@ import { tonoDeEstadoSoporte, tonoDePrioridad } from "@/components/tonos-de-chip
 import { ConfirmarSolicitud } from "@/components/ConfirmarSolicitud";
 import { OpcionesDeUna } from "@/components/OpcionesDeUna";
 import { formatearFecha } from "@/fechas/formato";
+import { useAbrirImagen } from "@/components/VisorDeImagen";
 import { useTheme } from "@/hooks/use-theme";
 import { actualizarSoporte } from "@/solicitudes/api";
 import { avisarCambioDeSolicitudes, elegirSoporte } from "@/solicitudes/estado";
@@ -39,6 +39,7 @@ type Ventana = "responder" | "prioridad" | CambioDeEstado;
 //           rechaza, el motivo sale dentro de la ventana y no se pierde lo escrito.
 export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
   const theme = useTheme();
+  const abrirImagen = useAbrirImagen();
   const { t } = useTranslation();
   const [item, setItem] = useState(inicial);
   const [ventana, setVentana] = useState<Ventana | null>(null);
@@ -137,7 +138,7 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
           />
           <Pressable
             accessibilityRole="button"
-            onPress={() => void abrirArchivo(item.url_imagen)}
+            onPress={() => void abrirImagen(item.url_imagen)}
             style={[styles.verFoto, { borderColor: theme.borderControl }]}
           >
             <SymbolView

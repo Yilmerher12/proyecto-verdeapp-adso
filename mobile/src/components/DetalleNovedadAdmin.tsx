@@ -4,12 +4,13 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { abrirArchivo, abrirVideo } from "@/api/abrir-archivo";
+import { abrirVideo } from "@/api/abrir-archivo";
 import { urlDeArchivo } from "@/api/archivos";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { Boton } from "@/components/Boton";
 import { ConfirmarSolicitud } from "@/components/ConfirmarSolicitud";
 import { formatearDiaMes, formatearFecha } from "@/fechas/formato";
+import { useAbrirImagen } from "@/components/VisorDeImagen";
 import { useTheme } from "@/hooks/use-theme";
 import { enlaceDeVideo } from "@/api/youtube";
 import { archivarNovedad, avisarCambioDeNovedades } from "@/novedades/admin";
@@ -23,6 +24,7 @@ import { diasParaExpirar, type NovedadAdmin } from "@/novedades/reglas";
 //           vuelve a ella. Si el servidor rechaza, el motivo sale dentro de la ventana y esta no se cierra.
 export function DetalleNovedadAdmin({ novedad: n }: { novedad: NovedadAdmin }) {
   const theme = useTheme();
+  const abrirImagen = useAbrirImagen();
   const router = useRouter();
   const { t } = useTranslation();
   const [archivando, setArchivando] = useState(false);
@@ -102,7 +104,7 @@ export function DetalleNovedadAdmin({ novedad: n }: { novedad: NovedadAdmin }) {
       {hayAdjunto ? (
         <Pressable
           accessibilityRole="button"
-          onPress={() => void abrirArchivo(n.url_adjunto)}
+          onPress={() => void abrirImagen(n.url_adjunto)}
           style={[styles.enlace, { borderColor: theme.borderControl }]}
         >
           <SymbolView

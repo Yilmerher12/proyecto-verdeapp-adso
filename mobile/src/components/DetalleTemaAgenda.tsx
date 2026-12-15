@@ -12,12 +12,12 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { abrirArchivo } from "@/api/abrir-archivo";
 import { urlDeArchivo } from "@/api/archivos";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { cambiarEstadoTema, eliminarTema } from "@/agenda/api";
 import { avisarCambioDeAgenda, type TemaElegido } from "@/agenda/estado";
 import { formatearFecha } from "@/fechas/formato";
+import { useAbrirImagen } from "@/components/VisorDeImagen";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? El tema completo: su texto sin recortar, la fecha, «Ver foto» y, abajo, los botones apilados: «Archivar» (o «Volver a por
@@ -30,6 +30,7 @@ import { useTheme } from "@/hooks/use-theme";
 export function DetalleTemaAgenda({ elegido }: { elegido: TemaElegido }) {
   const { tema, idConjunto } = elegido;
   const theme = useTheme();
+  const abrirImagen = useAbrirImagen();
   const { t } = useTranslation();
   const router = useRouter();
   const [trabajando, setTrabajando] = useState<"estado" | "eliminar" | null>(null);
@@ -93,7 +94,7 @@ export function DetalleTemaAgenda({ elegido }: { elegido: TemaElegido }) {
       {hayFoto ? (
         <Pressable
           accessibilityRole="button"
-          onPress={() => void abrirArchivo(tema.url_evidencia)}
+          onPress={() => void abrirImagen(tema.url_evidencia)}
           style={[styles.foto, { borderColor: theme.borderControl }]}
         >
           <SymbolView name={{ ios: "photo", android: "image" }} size={18} tintColor={theme.link} />
