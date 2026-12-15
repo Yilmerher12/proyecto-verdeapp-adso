@@ -64,9 +64,9 @@ const VALORES_VACIOS: ValoresDeRegistro = {
 // ¿Impacto? Los errores salen al salir de cada campo y el botón se activa solo con todo bien y los términos aceptados. Al
 //           terminar el backend manda un correo de activación (el enlace abre la web); la cuenta no entra hasta activarla.
 //           Un 429 (5 por minuto) o la falta de conexión se dicen con su texto. Los términos y la privacidad se abren en la web.
-//           El rol elegido vive en la dirección (`/registro?rol=residente`) y se cambia con `setParams`, que NO agrega una pantalla
-//           al historial: «volver» (la flecha o el gesto del teléfono) lleva siempre al login, nunca a la elección del rol.
-//           Para cambiar de rol se vuelve al login y se toca «Regístrate» otra vez. El título lo pone el encabezado de la navegación.
+//           El rol elegido vive en la dirección (`/registro?rol=residente`) y se elige con `push`: queda un paso más en el historial, así
+//           «volver» (la flecha o el gesto del teléfono) lleva del formulario a la elección del rol y de ahí al login. Por eso no hace
+//           falta un botón «Cambiar de rol». El título lo pone el encabezado de la navegación.
 export default function Registro() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -190,7 +190,7 @@ export default function Registro() {
             <Pressable
               key={opcion}
               accessibilityRole="button"
-              onPress={() => router.setParams({ rol: opcion })}
+              onPress={() => router.push({ pathname: "/registro", params: { rol: opcion } })}
               style={[
                 styles.tarjetaRol,
                 { backgroundColor: theme.card, borderColor: theme.border },

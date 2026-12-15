@@ -85,7 +85,7 @@ describe("pantalla de registro", () => {
     jest.mocked(WebBrowser.openBrowserAsync).mockClear();
   });
 
-  it("primero pide el rol y «volver» lleva siempre al login, no a la elección del rol", async () => {
+  it("primero pide el rol y «volver» regresa del formulario a la elección del rol y de ahí al login", async () => {
     backend();
     const usuario = await abrir();
     expect(screen.getByRole("button", { name: /Residente/ })).toBeTruthy();
@@ -98,7 +98,13 @@ describe("pantalla de registro", () => {
     expect(screen.queryByLabelText("Código de acceso del conjunto")).toBeNull();
     expect(screen.queryByRole("button", { name: "Cambiar de rol" })).toBeNull();
 
+    expect(screen).toHaveSearchParams({ rol: "reciclador" });
+
+    await act(async () => router.back());
     expect(screen).toHavePathname("/registro");
+    expect(screen).toHaveSearchParams({});
+    expect(screen.getByRole("button", { name: /Residente/ })).toBeTruthy();
+
     await act(async () => router.back());
     expect(screen).toHavePathname("/login");
   });
