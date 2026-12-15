@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { useTranslation } from "react-i18next";
 
 import { cambiarContrasena, mensajeDelCambio } from "@/auth/contrasena";
+import { AvisoExito } from "@/components/AvisoExito";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { Pantalla } from "@/components/Pantalla";
 import { useTheme } from "@/hooks/use-theme";
@@ -144,11 +145,7 @@ export default function CambiarContrasena() {
             {error}
           </Text>
         )}
-        {exito && (
-          <Text accessibilityRole="alert" style={[styles.aviso, { color: theme.link }]}>
-            ✓ {t("auth.changePassword.successMessage")}
-          </Text>
-        )}
+        {exito && <AvisoExito texto={t("auth.changePassword.successMessage")} />}
 
         <Pressable
           accessibilityRole="button"

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { AvisoExito } from "@/components/AvisoExito";
 import { FiltrosNovedades } from "@/components/FiltrosNovedades";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { Pantalla } from "@/components/Pantalla";
@@ -54,9 +55,9 @@ export default function Novedades() {
               </Text>
             </Pressable>
             {aviso ? (
-              <Text accessibilityLiveRegion="polite" style={[styles.aviso, { color: theme.link }]}>
-                {aviso}
-              </Text>
+              <View style={styles.aviso}>
+                <AvisoExito texto={aviso} />
+              </View>
             ) : null}
             <FiltrosNovedades
               alCambiarAlcance={(id) => {
@@ -102,7 +103,7 @@ export default function Novedades() {
 }
 
 const styles = StyleSheet.create({
-  aviso: { paddingHorizontal: 16, paddingTop: 12, fontWeight: "600" },
+  aviso: { paddingHorizontal: 16, paddingTop: 12 },
   nueva: {
     minHeight: 48,
     borderRadius: 8,

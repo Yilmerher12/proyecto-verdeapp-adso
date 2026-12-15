@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { cambiarHabilitado, pedirPerfil, type PerfilUsuario } from "@/admin-sistema/api";
 import { avisarCambioDeUsuario } from "@/admin-sistema/estado";
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { AvisoExito } from "@/components/AvisoExito";
 import { ConfirmarCuenta } from "@/components/ConfirmarCuenta";
 import { EsqueletoLista, EstadoDeError } from "@/components/EstadosComunes";
 import { FichaUsuario } from "@/components/FichaUsuario";
@@ -94,15 +95,7 @@ export default function Usuario() {
           <EstadoDeError error={errorCarga} alReintentar={() => void cargar()} />
         ) : (
           <>
-            {aviso ? (
-              <Text
-                accessibilityLiveRegion="polite"
-                accessibilityRole="alert"
-                style={[styles.aviso, { backgroundColor: theme.inset, color: theme.text }]}
-              >
-                {aviso}
-              </Text>
-            ) : null}
+            {aviso ? <AvisoExito texto={aviso} /> : null}
             <FichaUsuario perfil={perfil} />
             <Pressable
               accessibilityRole="button"
@@ -139,7 +132,6 @@ export default function Usuario() {
 
 const styles = StyleSheet.create({
   contenido: { padding: 16, gap: 16 },
-  aviso: { borderRadius: 8, padding: 12, fontWeight: "600" },
   boton: {
     minHeight: 48,
     borderRadius: 8,

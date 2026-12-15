@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { AvisoExito } from "@/components/AvisoExito";
 import { FiltrosPuntos } from "@/components/FiltrosPuntos";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { Pantalla } from "@/components/Pantalla";
@@ -67,9 +68,9 @@ export default function Puntos() {
               </Text>
             ) : null}
             {aviso ? (
-              <Text accessibilityLiveRegion="polite" style={[styles.aviso, { color: theme.link }]}>
-                {aviso}
-              </Text>
+              <View style={styles.aviso}>
+                <AvisoExito texto={aviso} />
+              </View>
             ) : null}
             <FiltrosPuntos
               alCambiarBusqueda={cambiarBusqueda}
@@ -125,5 +126,5 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   resumen: { paddingHorizontal: 16, paddingTop: 12 },
-  aviso: { paddingHorizontal: 16, paddingTop: 12, fontWeight: "600" },
+  aviso: { paddingHorizontal: 16, paddingTop: 12 },
 });

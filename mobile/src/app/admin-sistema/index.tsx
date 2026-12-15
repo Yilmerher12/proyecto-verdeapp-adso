@@ -15,6 +15,7 @@ import {
   type PestanaUsuarios,
   type Usuario,
 } from "@/admin-sistema/reglas";
+import { AvisoExito } from "@/components/AvisoExito";
 import { FiltrosUsuarios } from "@/components/FiltrosUsuarios";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { Pantalla } from "@/components/Pantalla";
@@ -104,15 +105,7 @@ export default function InicioAdminSistema() {
               }}
               pestanas={PESTANAS_USUARIOS.map((id) => ({ id, texto: texto(id) }))}
             />
-            {aviso ? (
-              <Text
-                accessibilityLiveRegion="polite"
-                accessibilityRole="alert"
-                style={[styles.mensaje, { backgroundColor: theme.inset, color: theme.text }]}
-              >
-                {aviso}
-              </Text>
-            ) : null}
+            {aviso ? <AvisoExito texto={aviso} /> : null}
             {pestana === "administradores" ? (
               <View style={styles.acciones}>
                 <Pressable

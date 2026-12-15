@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
+import { AvisoExito } from "@/components/AvisoExito";
 import { FilaAuditoria } from "@/components/ListaAuditoriasSemana";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { Pantalla } from "@/components/Pantalla";
@@ -70,14 +71,7 @@ export default function Auditorias() {
         vacio={{ titulo: t("auditorias.vacioTitulo"), mensaje: t("auditorias.vacio") }}
         cabecera={
           <View style={styles.cabecera}>
-            {enviada ? (
-              <Text
-                accessibilityLiveRegion="polite"
-                style={{ color: theme.accent, fontWeight: "700" }}
-              >
-                {t("auditorias.enviada")}
-              </Text>
-            ) : null}
+            {enviada ? <AvisoExito texto={t("auditorias.enviada")} /> : null}
             <PendientesAuditoria
               conjuntos={pendientes.cargando ? null : pendientes.conjuntos}
               ultimas={pendientes.ultimas}
