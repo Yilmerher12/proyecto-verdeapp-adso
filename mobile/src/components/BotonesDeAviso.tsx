@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
+import { Boton } from "@/components/Boton";
 import { api } from "@/api/cliente";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { useTheme } from "@/hooks/use-theme";
@@ -136,7 +137,6 @@ export function BotonesDeAviso({
   const motivo = confirmacion
     ? claveBloqueo(confirmacion.tipo, estadoDe(confirmacion.idConjunto))
     : null;
-  const coloresVentana = colores(accionConfirmada?.color ?? "accent");
 
   return (
     <View style={styles.todo}>
@@ -215,35 +215,18 @@ export function BotonesDeAviso({
                 {error}
               </Text>
             ) : null}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: enviando || motivo !== null }}
-              disabled={enviando || motivo !== null}
-              onPress={() => void enviar()}
-              style={[
-                styles.botonVentana,
-                { backgroundColor: coloresVentana.fondo, opacity: enviando || motivo ? 0.5 : 1 },
-              ]}
-            >
-              {enviando ? (
-                <ActivityIndicator color={coloresVentana.texto} />
-              ) : (
-                <Text style={[styles.textoBoton, { color: coloresVentana.texto }]}>
-                  {t("inicioReciclador.enviarAviso")}
-                </Text>
-              )}
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              disabled={enviando}
-              onPress={cerrar}
-              style={[
-                styles.botonVentana,
-                { backgroundColor: theme.inset, borderColor: theme.borderControl, borderWidth: 1 },
-              ]}
-            >
-              <Text style={[styles.textoBoton, { color: theme.text }]}>{t("common.cancel")}</Text>
-            </Pressable>
+            <Boton
+              alPresionar={() => void enviar()}
+              cargando={enviando}
+              deshabilitado={motivo !== null}
+              etiqueta={t("inicioReciclador.enviarAviso")}
+            />
+            <Boton
+              alPresionar={cerrar}
+              deshabilitado={enviando}
+              etiqueta={t("common.cancel")}
+              variante="secundario"
+            />
           </View>
         </View>
       </Modal>
@@ -268,11 +251,4 @@ const styles = StyleSheet.create({
   fondo: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "center", padding: 24 },
   ventana: { borderRadius: 16, padding: 20, gap: 12 },
   tituloVentana: { fontSize: 18, fontWeight: "700" },
-  botonVentana: {
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-  },
 });

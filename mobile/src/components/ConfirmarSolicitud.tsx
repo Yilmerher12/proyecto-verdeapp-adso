@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { EvitarTeclado } from "@/components/EvitarTeclado";
+import { Boton } from "@/components/Boton";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? La ventana de confirmación de «Solicitudes»: un título, una frase que explica qué va a pasar, un campo opcional (la respuesta,
@@ -40,8 +41,6 @@ export function ConfirmarSolicitud({
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const apagado = enviando || confirmarDeshabilitado;
-  const color = peligro ? theme.error : theme.onAccent;
 
   return (
     <Modal transparent animationType="fade" visible={visible} onRequestClose={alCancelar}>
@@ -58,44 +57,19 @@ export function ConfirmarSolicitud({
                 {error}
               </Text>
             ) : null}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: apagado, busy: enviando }}
-              disabled={apagado}
-              onPress={alConfirmar}
-              style={[
-                styles.boton,
-                peligro
-                  ? { backgroundColor: theme.errorSoft, borderColor: theme.error, borderWidth: 1 }
-                  : { backgroundColor: theme.accent },
-                { opacity: apagado ? 0.5 : 1 },
-              ]}
-            >
-              {enviando ? (
-                <ActivityIndicator color={color} />
-              ) : (
-                <Text style={[styles.textoBoton, { color }]}>
-                  {error ? t("estados.reintentar") : textoConfirmar}
-                </Text>
-              )}
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: enviando }}
-              disabled={enviando}
-              onPress={alCancelar}
-              style={[
-                styles.boton,
-                {
-                  backgroundColor: theme.inset,
-                  borderColor: theme.borderControl,
-                  borderWidth: 1,
-                  opacity: enviando ? 0.5 : 1,
-                },
-              ]}
-            >
-              <Text style={[styles.textoBoton, { color: theme.text }]}>{t("common.cancel")}</Text>
-            </Pressable>
+            <Boton
+              alPresionar={alConfirmar}
+              cargando={enviando}
+              deshabilitado={confirmarDeshabilitado}
+              etiqueta={error ? t("estados.reintentar") : textoConfirmar}
+              variante={peligro ? "peligro" : "principal"}
+            />
+            <Boton
+              alPresionar={alCancelar}
+              deshabilitado={enviando}
+              etiqueta={t("common.cancel")}
+              variante="secundario"
+            />
           </View>
         </View>
       </EvitarTeclado>
@@ -107,12 +81,4 @@ const styles = StyleSheet.create({
   fondo: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "center", padding: 24 },
   ventana: { borderRadius: 16, padding: 20, gap: 12 },
   titulo: { fontSize: 18, fontWeight: "700" },
-  boton: {
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-  },
-  textoBoton: { fontSize: 16, fontWeight: "700" },
 });
