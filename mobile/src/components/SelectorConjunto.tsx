@@ -31,6 +31,10 @@ interface SelectorConjuntoProps {
   // ¿Qué? Textos de la hoja cuando lo que se elige NO es un conjunto (por ejemplo una localidad en el Directorio).
   // ¿Para qué? El selector sirve para cualquier lista corta de opciones; sin esto la hoja diría siempre «Elige un conjunto».
   textos?: { elegir: string; buscar: string; sinResultados: string };
+  // ¿Qué? Apaga el buscador de la hoja aunque haya 6 o más opciones.
+  // ¿Para qué? Las localidades de Bogotá son unas 20 y se leen de un vistazo: buscar entre ellas estorba más que ayuda (issue #845).
+  //           Los conjuntos, que son cientos, siguen con buscador.
+  sinBuscador?: boolean;
 }
 
 // ¿Qué? Desde cuántos conjuntos la hoja lleva buscador.
@@ -54,6 +58,7 @@ export function SelectorConjunto({
   onCambiar,
   etiqueta,
   textos,
+  sinBuscador = false,
 }: SelectorConjuntoProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -63,7 +68,7 @@ export function SelectorConjunto({
   if (conjuntos.length <= 1) return null;
 
   const elegido = conjuntos.find((c) => c.id === activo) ?? conjuntos[0];
-  const conBuscador = conjuntos.length >= MIN_CONJUNTOS_CON_BUSCADOR;
+  const conBuscador = !sinBuscador && conjuntos.length >= MIN_CONJUNTOS_CON_BUSCADOR;
   const buscado = simplificar(consulta.trim());
   const visibles = buscado
     ? conjuntos.filter((c) => simplificar(c.nombre).includes(buscado))

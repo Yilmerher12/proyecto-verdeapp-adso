@@ -65,6 +65,7 @@ export function FiltrosUsuarios({
         ]}
       />
       <SelectorConjunto
+        sinBuscador
         conjuntos={opciones}
         activo={filtro.localidadId ? String(filtro.localidadId) : TODAS}
         etiqueta={t("adminSistema.filtros.localidad")}

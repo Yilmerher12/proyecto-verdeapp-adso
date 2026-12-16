@@ -204,6 +204,7 @@ export function FormularioAsignarConjunto({
             {t(`${k}.paso2`)}
           </Text>
           <SelectorConjunto
+            sinBuscador
             activo={localidad}
             conjuntos={opciones}
             etiqueta={t(`${k}.localidad`)}
