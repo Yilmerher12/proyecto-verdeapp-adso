@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { api } from "@/api/cliente";
 import { mensajeDelCambio } from "@/auth/contrasena";
 import { AvisoExito } from "@/components/AvisoExito";
@@ -47,7 +48,7 @@ export default function OlvideContrasena() {
 
   return (
     <Pantalla>
-      <ScrollView
+      <ScrollDeFormulario
         contentContainerStyle={styles.contenedor}
         keyboardShouldPersistTaps="handled"
         style={{ backgroundColor: theme.background }}
@@ -85,7 +86,7 @@ export default function OlvideContrasena() {
           deshabilitado={!valido}
           etiqueta={t("auth.forgotPassword.submit")}
         />
-      </ScrollView>
+      </ScrollDeFormulario>
     </Pantalla>
   );
 }

@@ -1,10 +1,11 @@
 import { useRouter } from "expo-router";
-import { AccessibilityInfo, ScrollView, StyleSheet } from "react-native";
+import { AccessibilityInfo, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { avisarCambioDeUsuario } from "@/admin-sistema/estado";
 import { FormularioAsignarConjunto } from "@/components/FormularioAsignarConjunto";
 import { Pantalla } from "@/components/Pantalla";
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 
 // ¿Qué? Pantalla «Asignar conjunto» (`/admin-sistema/asignar-conjunto`): busca a un administrador y le da un conjunto que no tiene dueño.
 // ¿Para qué? Es el formulario de la sección 4 del prototipo del Administrador del Sistema, igual que «Invitar administrador».
@@ -16,7 +17,10 @@ export default function AsignarConjunto() {
 
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+      <ScrollDeFormulario
+        contentContainerStyle={styles.contenido}
+        keyboardShouldPersistTaps="handled"
+      >
         <FormularioAsignarConjunto
           alAsignado={() => {
             const mensaje = t("adminSistema.asignar.exito");
@@ -26,7 +30,7 @@ export default function AsignarConjunto() {
           }}
           alCancelar={() => router.back()}
         />
-      </ScrollView>
+      </ScrollDeFormulario>
     </Pantalla>
   );
 }

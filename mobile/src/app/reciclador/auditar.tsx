@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { mensajeDeSubida, subirMultipart, type ArchivoParaSubir } from "@/api/subida";
 import type { components } from "@/api/esquema-api";
 import { ConfirmarAuditoria } from "@/components/ConfirmarAuditoria";
@@ -63,7 +64,10 @@ export default function Auditar() {
 
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+      <ScrollDeFormulario
+        contentContainerStyle={styles.contenido}
+        keyboardShouldPersistTaps="handled"
+      >
         {pendientes.cargando || (!temas.temas && !temas.error) ? (
           <EsqueletoLista filas={4} />
         ) : pendientes.error && pendientes.conjuntos.length === 0 ? (
@@ -92,7 +96,7 @@ export default function Auditar() {
             }}
           />
         )}
-      </ScrollView>
+      </ScrollDeFormulario>
       <ConfirmarAuditoria
         datos={
           confirmando

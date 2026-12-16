@@ -1,8 +1,9 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { abrirDocumentoLegal } from "@/api/documentos-legales";
 import { api } from "@/api/cliente";
 import { mensajeDelCambio } from "@/auth/contrasena";
@@ -159,7 +160,7 @@ export default function Registro() {
   if (terminado) {
     return (
       <Pantalla>
-        <ScrollView
+        <ScrollDeFormulario
           contentContainerStyle={styles.contenedor}
           style={{ backgroundColor: theme.background }}
         >
@@ -171,7 +172,7 @@ export default function Registro() {
             alPresionar={() => router.replace("/login")}
             etiqueta={t(`${k}.success.backToLogin`)}
           />
-        </ScrollView>
+        </ScrollDeFormulario>
       </Pantalla>
     );
   }
@@ -179,7 +180,7 @@ export default function Registro() {
   if (rol === null) {
     return (
       <Pantalla>
-        <ScrollView
+        <ScrollDeFormulario
           contentContainerStyle={styles.contenedor}
           style={{ backgroundColor: theme.background }}
         >
@@ -204,7 +205,7 @@ export default function Registro() {
               </Text>
             </Pressable>
           ))}
-        </ScrollView>
+        </ScrollDeFormulario>
       </Pantalla>
     );
   }
@@ -217,7 +218,7 @@ export default function Registro() {
 
   return (
     <Pantalla>
-      <ScrollView
+      <ScrollDeFormulario
         contentContainerStyle={styles.contenedor}
         keyboardShouldPersistTaps="handled"
         style={{ backgroundColor: theme.background }}
@@ -373,7 +374,7 @@ export default function Registro() {
           deshabilitado={!completo}
           etiqueta={t(`${k}.submit`)}
         />
-      </ScrollView>
+      </ScrollDeFormulario>
 
       <BuscadorDeConjuntos
         alAceptar={([elegido]) => elegirConjunto(elegido)}

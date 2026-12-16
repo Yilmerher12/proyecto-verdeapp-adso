@@ -1,10 +1,11 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ScrollView, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { FormularioInvitarReciclador } from "@/components/FormularioInvitarReciclador";
 import { Pantalla } from "@/components/Pantalla";
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { useConjuntosAdministrados } from "@/hooks/use-conjuntos-administrados";
 
 // ¿Qué? Pantalla «Invitar reciclador» (`/admin-conjunto/invitar-reciclador?id=...`): el correo de la persona a invitar.
@@ -20,7 +21,10 @@ export default function InvitarReciclador() {
 
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+      <ScrollDeFormulario
+        contentContainerStyle={styles.contenido}
+        keyboardShouldPersistTaps="handled"
+      >
         {datos.cargando ? (
           <EsqueletoLista filas={2} />
         ) : datos.error && !conjunto ? (
@@ -37,7 +41,7 @@ export default function InvitarReciclador() {
             alInvitado={() => router.back()}
           />
         )}
-      </ScrollView>
+      </ScrollDeFormulario>
     </Pantalla>
   );
 }

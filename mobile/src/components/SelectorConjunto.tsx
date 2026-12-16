@@ -3,7 +3,6 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -99,10 +98,7 @@ export function SelectorConjunto({
       </Pressable>
 
       <Modal transparent animationType="slide" visible={abierto} onRequestClose={cerrar}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={styles.fondo}
-        >
+        <KeyboardAvoidingView behavior="padding" style={styles.fondo}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("common.close")}

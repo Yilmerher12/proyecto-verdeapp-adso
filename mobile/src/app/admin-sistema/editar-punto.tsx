@@ -1,11 +1,12 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ScrollView, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { EstadoVacio } from "@/components/EstadosComunes";
 import { FormularioPunto } from "@/components/FormularioPunto";
 import { Pantalla } from "@/components/Pantalla";
 import { avisarCambioDePuntos, elegirPunto, puntoElegido } from "@/puntos/admin";
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 
 // ¿Qué? Pantalla «Editar punto de acopio» (`/admin-sistema/editar-punto?id=...`): el mismo formulario de crear, con los datos puestos.
 // ¿Para qué? Corregir un punto ya registrado (sección 8.3 del prototipo). El «motivo del cambio» opcional queda como un comentario.
@@ -20,7 +21,10 @@ export default function EditarPunto() {
   return (
     <Pantalla>
       {punto ? (
-        <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+        <ScrollDeFormulario
+          contentContainerStyle={styles.contenido}
+          keyboardShouldPersistTaps="handled"
+        >
           <FormularioPunto
             alCancelar={() => router.back()}
             alGuardado={(guardado) => {
@@ -30,7 +34,7 @@ export default function EditarPunto() {
             }}
             punto={punto}
           />
-        </ScrollView>
+        </ScrollDeFormulario>
       ) : (
         <EstadoVacio
           titulo={t("puntosAdmin.noDisponibleTitulo")}
