@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { MOTIVO_MAX_LENGTH } from "@/admin-sistema/reglas";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
+import { EvitarTeclado } from "@/components/EvitarTeclado";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? La ventana «¿Desactivar esta cuenta?» o «¿Activar esta cuenta?»: dice a quién afecta, explica qué pasa y, al desactivar, deja
@@ -40,80 +41,85 @@ export function ConfirmarCuenta({
 
   return (
     <Modal transparent animationType="fade" visible={accion !== null} onRequestClose={cancelar}>
-      <View accessibilityViewIsModal style={styles.fondo}>
-        <View style={[styles.ventana, { backgroundColor: theme.panel }]}>
-          <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
-            {t(
-              `adminSistema.ficha.confirmar.${desactivando ? "tituloDesactivar" : "tituloActivar"}`,
-            )}
-          </Text>
-          <Text style={{ color: theme.text }}>
-            {t(
-              `adminSistema.ficha.confirmar.${desactivando ? "cuerpoDesactivar" : "cuerpoActivar"}`,
-              {
-                correo,
-              },
-            )}
-          </Text>
-          {desactivando ? (
-            <CampoDeTexto
-              etiqueta={t("adminSistema.ficha.confirmar.motivo")}
-              maxLength={MOTIVO_MAX_LENGTH}
-              alCambiar={setMotivo}
-              placeholder={t("adminSistema.ficha.confirmar.motivoEjemplo")}
-              valor={motivo}
-            />
-          ) : null}
-          {error ? (
-            <Text accessibilityRole="alert" style={{ color: theme.error }}>
-              {error}
+      <EvitarTeclado>
+        <View accessibilityViewIsModal style={styles.fondo}>
+          <View style={[styles.ventana, { backgroundColor: theme.panel }]}>
+            <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
+              {t(
+                `adminSistema.ficha.confirmar.${desactivando ? "tituloDesactivar" : "tituloActivar"}`,
+              )}
             </Text>
-          ) : null}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: enviando }}
-            disabled={enviando}
-            onPress={() => alConfirmar(motivo)}
-            style={[
-              styles.boton,
-              desactivando
-                ? {
-                    backgroundColor: theme.errorSoft,
-                    borderColor: theme.error,
-                    borderWidth: 1,
-                    opacity: enviando ? 0.5 : 1,
-                  }
-                : { backgroundColor: theme.accent, opacity: enviando ? 0.5 : 1 },
-            ]}
-          >
-            {enviando ? (
-              <ActivityIndicator color={desactivando ? theme.error : theme.onAccent} />
-            ) : (
-              <Text
-                style={[styles.textoBoton, { color: desactivando ? theme.error : theme.onAccent }]}
-              >
-                {error ? t("estados.reintentar") : t("adminSistema.ficha.confirmar.si")}
+            <Text style={{ color: theme.text }}>
+              {t(
+                `adminSistema.ficha.confirmar.${desactivando ? "cuerpoDesactivar" : "cuerpoActivar"}`,
+                {
+                  correo,
+                },
+              )}
+            </Text>
+            {desactivando ? (
+              <CampoDeTexto
+                etiqueta={t("adminSistema.ficha.confirmar.motivo")}
+                maxLength={MOTIVO_MAX_LENGTH}
+                alCambiar={setMotivo}
+                placeholder={t("adminSistema.ficha.confirmar.motivoEjemplo")}
+                valor={motivo}
+              />
+            ) : null}
+            {error ? (
+              <Text accessibilityRole="alert" style={{ color: theme.error }}>
+                {error}
               </Text>
-            )}
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            disabled={enviando}
-            onPress={cancelar}
-            style={[
-              styles.boton,
-              {
-                backgroundColor: theme.inset,
-                borderColor: theme.borderControl,
-                borderWidth: 1,
-                opacity: enviando ? 0.5 : 1,
-              },
-            ]}
-          >
-            <Text style={[styles.textoBoton, { color: theme.text }]}>{t("common.cancel")}</Text>
-          </Pressable>
+            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: enviando }}
+              disabled={enviando}
+              onPress={() => alConfirmar(motivo)}
+              style={[
+                styles.boton,
+                desactivando
+                  ? {
+                      backgroundColor: theme.errorSoft,
+                      borderColor: theme.error,
+                      borderWidth: 1,
+                      opacity: enviando ? 0.5 : 1,
+                    }
+                  : { backgroundColor: theme.accent, opacity: enviando ? 0.5 : 1 },
+              ]}
+            >
+              {enviando ? (
+                <ActivityIndicator color={desactivando ? theme.error : theme.onAccent} />
+              ) : (
+                <Text
+                  style={[
+                    styles.textoBoton,
+                    { color: desactivando ? theme.error : theme.onAccent },
+                  ]}
+                >
+                  {error ? t("estados.reintentar") : t("adminSistema.ficha.confirmar.si")}
+                </Text>
+              )}
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              disabled={enviando}
+              onPress={cancelar}
+              style={[
+                styles.boton,
+                {
+                  backgroundColor: theme.inset,
+                  borderColor: theme.borderControl,
+                  borderWidth: 1,
+                  opacity: enviando ? 0.5 : 1,
+                },
+              ]}
+            >
+              <Text style={[styles.textoBoton, { color: theme.text }]}>{t("common.cancel")}</Text>
+            </Pressable>
+          </View>
         </View>
-      </View>
+      </EvitarTeclado>
     </Modal>
   );
 }

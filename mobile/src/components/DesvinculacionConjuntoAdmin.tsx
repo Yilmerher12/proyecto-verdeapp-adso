@@ -1,14 +1,5 @@
 import { useState } from "react";
-import {
-  AccessibilityInfo,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { AccessibilityInfo, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
@@ -16,6 +7,7 @@ import { api } from "@/api/cliente";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { Boton } from "@/components/Boton";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
+import { EvitarTeclado } from "@/components/EvitarTeclado";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Máximo de caracteres del motivo. Es `DESVINCULACION_MOTIVO_MAX_LENGTH` de la web y del backend (`be/app/schemas/desvinculacion.py`).
@@ -107,54 +99,52 @@ export function DesvinculacionConjuntoAdmin({
           if (!enviando) cerrar();
         }}
       >
-        <KeyboardAvoidingView
-          accessibilityViewIsModal
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={styles.fondo}
-        >
-          <ScrollView contentContainerStyle={styles.centrado} keyboardShouldPersistTaps="handled">
-            <View style={[styles.ventana, { backgroundColor: theme.panel }]}>
-              <Text
-                accessibilityRole="header"
-                style={[styles.tituloVentana, { color: theme.text }]}
-              >
-                {t(`${k}.solicitarButton`)}
-              </Text>
-              <Text style={{ color: theme.text }}>{t(`${k}.clarification`)}</Text>
-              <CampoDeTexto
-                alCambiar={(texto) => {
-                  setMotivo(texto);
-                  setError(null);
-                }}
-                ayuda={t("common.charCount", { actual: motivo.length, max: MOTIVO_MAX })}
-                editable={!enviando}
-                etiqueta={t(`${k}.motivoLabel`)}
-                maxLength={MOTIVO_MAX}
-                multiline
-                numberOfLines={3}
-                placeholder={t(`${k}.motivoPlaceholder`)}
-                valor={motivo}
-              />
-              {error ? (
-                <Text accessibilityRole="alert" style={{ color: theme.error }}>
-                  {error}
+        <EvitarTeclado>
+          <View accessibilityViewIsModal style={styles.fondo}>
+            <ScrollView contentContainerStyle={styles.centrado} keyboardShouldPersistTaps="handled">
+              <View style={[styles.ventana, { backgroundColor: theme.panel }]}>
+                <Text
+                  accessibilityRole="header"
+                  style={[styles.tituloVentana, { color: theme.text }]}
+                >
+                  {t(`${k}.solicitarButton`)}
                 </Text>
-              ) : null}
-              <Boton
-                alPresionar={() => void solicitar()}
-                cargando={enviando}
-                etiqueta={t(`${k}.submit`)}
-                variante="peligro"
-              />
-              <Boton
-                alPresionar={cerrar}
-                deshabilitado={enviando}
-                etiqueta={t("common.cancel")}
-                variante="secundario"
-              />
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
+                <Text style={{ color: theme.text }}>{t(`${k}.clarification`)}</Text>
+                <CampoDeTexto
+                  alCambiar={(texto) => {
+                    setMotivo(texto);
+                    setError(null);
+                  }}
+                  ayuda={t("common.charCount", { actual: motivo.length, max: MOTIVO_MAX })}
+                  editable={!enviando}
+                  etiqueta={t(`${k}.motivoLabel`)}
+                  maxLength={MOTIVO_MAX}
+                  multiline
+                  numberOfLines={3}
+                  placeholder={t(`${k}.motivoPlaceholder`)}
+                  valor={motivo}
+                />
+                {error ? (
+                  <Text accessibilityRole="alert" style={{ color: theme.error }}>
+                    {error}
+                  </Text>
+                ) : null}
+                <Boton
+                  alPresionar={() => void solicitar()}
+                  cargando={enviando}
+                  etiqueta={t(`${k}.submit`)}
+                  variante="peligro"
+                />
+                <Boton
+                  alPresionar={cerrar}
+                  deshabilitado={enviando}
+                  etiqueta={t("common.cancel")}
+                  variante="secundario"
+                />
+              </View>
+            </ScrollView>
+          </View>
+        </EvitarTeclado>
       </Modal>
     </View>
   );
