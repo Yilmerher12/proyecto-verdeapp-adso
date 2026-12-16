@@ -223,7 +223,7 @@ La pantalla «Puntos» del Administrador del Sistema (`src/app/admin-sistema/pun
 
 ## Descargar archivos
 
-`descargarYCompartir` (`src/api/descargas.ts`) pide el archivo al backend con el mismo cliente (`api`, con el token y la renovación de sesión) como bytes (`responseType: "arraybuffer"`), lo guarda en `Paths.cache` con `expo-file-system` y abre el menú de compartir del teléfono con `expo-sharing`. En el teléfono no hay «una descarga» como en la web: la persona elige ahí si lo guarda en Archivos, lo manda por WhatsApp o por correo. Versiones exactas `58.0.15` y `58.0.24` (las que valida Expo SDK 58), con `pnpm audit` limpio. El archivo vive en la carpeta temporal: el sistema puede borrarlo cuando necesite espacio.
+`descargarYCompartir` (`src/api/descargas.ts`) pide el archivo al backend con el mismo cliente (`api`, con el token y la renovación de sesión) como bytes (`responseType: "arraybuffer"`), lo guarda en `Paths.cache` con `expo-file-system` y abre el menú de compartir del teléfono con `expo-sharing`. En el teléfono no hay «una descarga» como en la web: la persona elige ahí si lo guarda en Archivos, lo manda por WhatsApp o por correo. Versiones exactas `58.0.18` y `58.0.24` (las que valida Expo SDK 58), con `pnpm audit` limpio. El archivo vive en la carpeta temporal: el sistema puede borrarlo cuando necesite espacio.
 
 - Si el backend rechaza (por ejemplo 422 «no hay auditorías en el período»), el JSON del error llega también como bytes: se lee a mano y se muestra su motivo (`DescargaRechazada`). Sin menú de compartir se avisa (`SinMenuDeCompartir`).
 - `BotonDescargar` es el botón con su estado («Generando PDF...») y su error; la Agenda (issue #798) lo reutiliza para sus descargas en CSV y PDF.
