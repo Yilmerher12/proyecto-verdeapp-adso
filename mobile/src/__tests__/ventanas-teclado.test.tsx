@@ -1,7 +1,9 @@
 import "@testing-library/react-native/matchers";
 
 import { render, screen, userEvent } from "@testing-library/react-native";
+import { TextInput } from "react-native";
 
+import { ConfirmarSolicitud } from "@/components/ConfirmarSolicitud";
 import { ConfirmarCuenta } from "@/components/ConfirmarCuenta";
 import { DesvinculacionConjuntoAdmin } from "@/components/DesvinculacionConjuntoAdmin";
 import { SelectorConjunto } from "@/components/SelectorConjunto";
@@ -58,6 +60,26 @@ describe("ventanas emergentes y el teclado", () => {
     const evitador = await screen.findByTestId("evitador-del-teclado");
     expect(evitador.props.behavior).toBe("padding");
     expect(evitador).toContainElement(screen.getByLabelText("Motivo (opcional)"));
+  });
+
+  it("la ventana de «Solicitudes» deja su campo opcional dentro del ajuste del teclado", async () => {
+    await render(
+      <ConfirmarSolicitud
+        alCancelar={jest.fn()}
+        alConfirmar={jest.fn()}
+        enviando={false}
+        error={null}
+        textoConfirmar="Rechazar"
+        titulo="Rechazar solicitud"
+        visible
+      >
+        <TextInput accessibilityLabel="Motivo del rechazo" />
+      </ConfirmarSolicitud>,
+    );
+
+    const evitador = screen.getByTestId("evitador-del-teclado");
+    expect(evitador.props.behavior).toBe("padding");
+    expect(evitador).toContainElement(screen.getByLabelText("Motivo del rechazo"));
   });
 
   it("el selector de conjunto con buscador usa «padding» en Android y en iPhone", async () => {
