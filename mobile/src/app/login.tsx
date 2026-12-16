@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { mensajeDelLogin } from "@/auth/errores";
 import { useSesion } from "@/auth/SesionProvider";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
+import { EvitarTeclado } from "@/components/EvitarTeclado";
 import { LogoVerdeApp } from "@/components/LogoVerdeApp";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -15,7 +16,8 @@ import { useTheme } from "@/hooks/use-theme";
 //           lleva sola a la pantalla inicial: aquí no hay ninguna redirección escrita a mano.
 //           El botón queda deshabilitado mientras falte el correo o la contraseña. Arriba va la marca de VerdeApp; debajo
 //           de la contraseña, «¿Olvidaste tu contraseña?» (abre /olvide-contrasena) y al final «¿No tienes cuenta? Regístrate»
-//           (abre /registro). Las dos pantallas existen solo sin sesión, igual que esta.
+//           (abre /registro). Las dos pantallas existen solo sin sesión, igual que esta. Va dentro de <EvitarTeclado> porque no usa
+//           <Pantalla>: sin eso el teclado tapaba la contraseña (issue #844).
 export default function Login() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -51,83 +53,87 @@ export default function Login() {
   }
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.contenedor}
-      keyboardShouldPersistTaps="handled"
-      style={{ backgroundColor: theme.background }}
-    >
-      <View style={styles.marca}>
-        <LogoVerdeApp alto={72} />
-      </View>
-      <Text style={[styles.titulo, { color: theme.text }]}>{t("auth.login.title")}</Text>
-      <Text style={[styles.subtitulo, { color: theme.textMuted }]}>{t("auth.login.subtitle")}</Text>
-
-      <CampoDeTexto
-        alCambiar={(texto) => {
-          setCorreo(texto);
-          setError(null);
-        }}
-        autoComplete="email"
-        etiqueta={t("common.email")}
-        keyboardType="email-address"
-        placeholder={t("common.emailPlaceholder")}
-        valor={correo}
-      />
-      <CampoDeTexto
-        alCambiar={(texto) => {
-          setPassword(texto);
-          setError(null);
-        }}
-        autoComplete="current-password"
-        etiqueta={t("common.password")}
-        placeholder={t("common.passwordPlaceholder")}
-        secreto
-        valor={password}
-      />
-      <Pressable
-        accessibilityRole="link"
-        onPress={() => irA("/olvide-contrasena")}
-        style={styles.enlaceDerecha}
+    <EvitarTeclado>
+      <ScrollView
+        contentContainerStyle={styles.contenedor}
+        keyboardShouldPersistTaps="handled"
+        style={{ backgroundColor: theme.background }}
       >
-        <Text style={{ color: theme.link, fontWeight: "600" }}>
-          {t("auth.login.forgotPassword")}
+        <View style={styles.marca}>
+          <LogoVerdeApp alto={72} />
+        </View>
+        <Text style={[styles.titulo, { color: theme.text }]}>{t("auth.login.title")}</Text>
+        <Text style={[styles.subtitulo, { color: theme.textMuted }]}>
+          {t("auth.login.subtitle")}
         </Text>
-      </Pressable>
 
-      {aviso && (
-        <Text accessibilityRole="alert" style={[styles.aviso, { color: theme.error }]}>
-          {aviso}
-        </Text>
-      )}
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !completo || enviando }}
-        disabled={!completo || enviando}
-        onPress={enviar}
-        style={[
-          styles.boton,
-          { backgroundColor: theme.accent, opacity: !completo || enviando ? 0.5 : 1 },
-        ]}
-      >
-        {enviando ? (
-          <ActivityIndicator color={theme.onAccent} />
-        ) : (
-          <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
-            {t("auth.login.submit")}
-          </Text>
-        )}
-      </Pressable>
-
-      <View style={styles.registro}>
-        <Text style={{ color: theme.textMuted }}>{t("auth.login.noAccount")}</Text>
-        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => irA("/registro")}>
-          <Text style={{ color: theme.link, fontWeight: "700" }}>
-            {t("auth.login.createAccountLink")}
+        <CampoDeTexto
+          alCambiar={(texto) => {
+            setCorreo(texto);
+            setError(null);
+          }}
+          autoComplete="email"
+          etiqueta={t("common.email")}
+          keyboardType="email-address"
+          placeholder={t("common.emailPlaceholder")}
+          valor={correo}
+        />
+        <CampoDeTexto
+          alCambiar={(texto) => {
+            setPassword(texto);
+            setError(null);
+          }}
+          autoComplete="current-password"
+          etiqueta={t("common.password")}
+          placeholder={t("common.passwordPlaceholder")}
+          secreto
+          valor={password}
+        />
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => irA("/olvide-contrasena")}
+          style={styles.enlaceDerecha}
+        >
+          <Text style={{ color: theme.link, fontWeight: "600" }}>
+            {t("auth.login.forgotPassword")}
           </Text>
         </Pressable>
-      </View>
-    </ScrollView>
+
+        {aviso && (
+          <Text accessibilityRole="alert" style={[styles.aviso, { color: theme.error }]}>
+            {aviso}
+          </Text>
+        )}
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !completo || enviando }}
+          disabled={!completo || enviando}
+          onPress={enviar}
+          style={[
+            styles.boton,
+            { backgroundColor: theme.accent, opacity: !completo || enviando ? 0.5 : 1 },
+          ]}
+        >
+          {enviando ? (
+            <ActivityIndicator color={theme.onAccent} />
+          ) : (
+            <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
+              {t("auth.login.submit")}
+            </Text>
+          )}
+        </Pressable>
+
+        <View style={styles.registro}>
+          <Text style={{ color: theme.textMuted }}>{t("auth.login.noAccount")}</Text>
+          <Pressable accessibilityRole="link" hitSlop={8} onPress={() => irA("/registro")}>
+            <Text style={{ color: theme.link, fontWeight: "700" }}>
+              {t("auth.login.createAccountLink")}
+            </Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </EvitarTeclado>
   );
 }
 
