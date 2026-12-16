@@ -1,16 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type ScrollViewInstance,
-} from "react-native";
+import { Pressable, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
 import { useSesion } from "@/auth/SesionProvider";
@@ -104,7 +98,7 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
   }
 
   return (
-    <ScrollView
+    <ScrollDeFormulario
       ref={scroll}
       contentContainerStyle={styles.contenido}
       keyboardShouldPersistTaps="handled"
@@ -231,7 +225,7 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
               : t("soporte.faltaMotivo")}
         </Text>
       )}
-    </ScrollView>
+    </ScrollDeFormulario>
   );
 }
 

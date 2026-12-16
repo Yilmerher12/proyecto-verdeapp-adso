@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { AccessibilityInfo, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, Modal, StyleSheet, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { api } from "@/api/cliente";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { Boton } from "@/components/Boton";
@@ -101,7 +102,10 @@ export function DesvinculacionConjuntoAdmin({
       >
         <EvitarTeclado>
           <View accessibilityViewIsModal style={styles.fondo}>
-            <ScrollView contentContainerStyle={styles.centrado} keyboardShouldPersistTaps="handled">
+            <ScrollDeFormulario
+              contentContainerStyle={styles.centrado}
+              keyboardShouldPersistTaps="handled"
+            >
               <View style={[styles.ventana, { backgroundColor: theme.panel }]}>
                 <Text
                   accessibilityRole="header"
@@ -142,7 +146,7 @@ export function DesvinculacionConjuntoAdmin({
                   variante="secundario"
                 />
               </View>
-            </ScrollView>
+            </ScrollDeFormulario>
           </View>
         </EvitarTeclado>
       </Modal>

@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { cambiarContrasena, mensajeDelCambio } from "@/auth/contrasena";
 import { AvisoExito } from "@/components/AvisoExito";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
@@ -84,7 +85,7 @@ export default function CambiarContrasena() {
 
   return (
     <Pantalla>
-      <ScrollView
+      <ScrollDeFormulario
         contentContainerStyle={styles.contenedor}
         keyboardShouldPersistTaps="handled"
         style={{ backgroundColor: theme.background }}
@@ -165,7 +166,7 @@ export default function CambiarContrasena() {
             </Text>
           )}
         </Pressable>
-      </ScrollView>
+      </ScrollDeFormulario>
     </Pantalla>
   );
 }

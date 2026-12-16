@@ -1,10 +1,11 @@
 import { useRouter } from "expo-router";
-import { ScrollView, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { FormularioPunto } from "@/components/FormularioPunto";
 import { Pantalla } from "@/components/Pantalla";
 import { avisarCambioDePuntos } from "@/puntos/admin";
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 
 // ¿Qué? Pantalla «Nuevo punto de acopio» (`/admin-sistema/nuevo-punto`): el formulario para registrar un punto.
 // ¿Para qué? Es el formulario en pantalla completa de la sección 8.3 del prototipo del Administrador del Sistema.
@@ -15,7 +16,10 @@ export default function NuevoPunto() {
 
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+      <ScrollDeFormulario
+        contentContainerStyle={styles.contenido}
+        keyboardShouldPersistTaps="handled"
+      >
         <FormularioPunto
           alCancelar={() => router.back()}
           alGuardado={() => {
@@ -23,7 +27,7 @@ export default function NuevoPunto() {
             router.back();
           }}
         />
-      </ScrollView>
+      </ScrollDeFormulario>
     </Pantalla>
   );
 }

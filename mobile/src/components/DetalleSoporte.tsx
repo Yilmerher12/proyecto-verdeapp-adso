@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { Boton } from "@/components/Boton";
@@ -105,7 +106,7 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
     ventana && ventana !== "responder" && ventana !== "prioridad" ? ventana : null;
 
   return (
-    <ScrollView contentContainerStyle={styles.contenido}>
+    <ScrollDeFormulario contentContainerStyle={styles.contenido}>
       <View style={styles.fila}>
         <Chip texto={estado} tono={tonoDeEstadoSoporte(item.estado)} />
         <Chip
@@ -242,7 +243,7 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
           />
         ) : null}
       </ConfirmarSolicitud>
-    </ScrollView>
+    </ScrollDeFormulario>
   );
 }
 

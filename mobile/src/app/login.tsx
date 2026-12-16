@@ -1,8 +1,9 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { mensajeDelLogin } from "@/auth/errores";
 import { useSesion } from "@/auth/SesionProvider";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
@@ -54,7 +55,7 @@ export default function Login() {
 
   return (
     <EvitarTeclado>
-      <ScrollView
+      <ScrollDeFormulario
         contentContainerStyle={styles.contenedor}
         keyboardShouldPersistTaps="handled"
         style={{ backgroundColor: theme.background }}
@@ -132,7 +133,7 @@ export default function Login() {
             </Text>
           </Pressable>
         </View>
-      </ScrollView>
+      </ScrollDeFormulario>
     </EvitarTeclado>
   );
 }

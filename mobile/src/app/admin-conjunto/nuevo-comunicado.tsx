@@ -1,11 +1,12 @@
 import { useRouter } from "expo-router";
-import { ScrollView, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { avisarCambioDeComunicados } from "@/comunicados/admin";
 import { EsqueletoLista, EstadoDeError } from "@/components/EstadosComunes";
 import { FormularioComunicado } from "@/components/FormularioComunicado";
 import { Pantalla } from "@/components/Pantalla";
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { useConjuntosAdministrados } from "@/hooks/use-conjuntos-administrados";
 
 // ¿Qué? Pantalla «Nuevo comunicado» (`/admin-conjunto/nuevo-comunicado`): el formulario para publicar.
@@ -18,7 +19,10 @@ export default function NuevoComunicado() {
 
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+      <ScrollDeFormulario
+        contentContainerStyle={styles.contenido}
+        keyboardShouldPersistTaps="handled"
+      >
         {datos.cargando ? (
           <EsqueletoLista filas={3} />
         ) : datos.error ? (
@@ -33,7 +37,7 @@ export default function NuevoComunicado() {
             conjuntos={datos.conjuntos}
           />
         )}
-      </ScrollView>
+      </ScrollDeFormulario>
     </Pantalla>
   );
 }
