@@ -43,6 +43,13 @@ export function FiltrosUsuarios({
     return () => clearTimeout(id);
   }, [escrita, filtro.search, alCambiar]);
 
+  // ¿Qué? El filtro de conjunto está apagado mientras no haya una localidad elegida.
+  // ¿Para qué? Buscar entre cientos de conjuntos de toda Bogotá es largo; con la localidad elegida se busca solo entre los de esa (issue #845).
+  const sinLocalidad = filtro.localidadId === null;
+  const textoConjunto = sinLocalidad
+    ? t("adminSistema.filtros.elegirLocalidadPrimero")
+    : (nombreConjunto ?? t("adminSistema.filtros.todosConjuntos"));
+
   const opciones = [
     { id: TODAS, nombre: t("adminSistema.filtros.todasLocalidades") },
     ...localidades.map((l) => ({ id: String(l.id_localidad), nombre: l.nombre_localidad })),
@@ -87,16 +94,19 @@ export function FiltrosUsuarios({
       {pestana === "residentes" ? (
         <View style={styles.fila}>
           <Pressable
-            accessibilityLabel={`${t("adminSistema.filtros.conjunto")}: ${nombreConjunto ?? t("adminSistema.filtros.todosConjuntos")}`}
+            accessibilityLabel={`${t("adminSistema.filtros.conjunto")}: ${textoConjunto}`}
             accessibilityRole="button"
+            accessibilityState={{ disabled: sinLocalidad }}
+            disabled={sinLocalidad}
             onPress={() => setBuscandoConjunto(true)}
             style={[
               styles.selector,
               { backgroundColor: theme.field, borderColor: theme.borderControl },
+              sinLocalidad && styles.apagado,
             ]}
           >
             <Text numberOfLines={1} style={{ color: theme.text, flex: 1 }}>
-              {nombreConjunto ?? t("adminSistema.filtros.todosConjuntos")}
+              {textoConjunto}
             </Text>
             <Text accessible={false} style={{ color: theme.textMuted }}>
               ▾
@@ -165,6 +175,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     minHeight: 44,
   },
+  apagado: { opacity: 0.5 },
   quitar: {
     minWidth: 44,
     minHeight: 44,
