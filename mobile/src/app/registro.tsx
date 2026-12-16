@@ -243,6 +243,7 @@ export default function Registro() {
           {t(rol === "residente" ? `${k}.fields.residenceHeading` : `${k}.fields.operativeHeading`)}
         </Text>
         <SelectorConjunto
+          sinBuscador
           activo={v.localidadId}
           conjuntos={opcionesLocalidad}
           etiqueta={t(`${k}.fields.locality`)}

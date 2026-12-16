@@ -122,6 +122,7 @@ export function FormularioPunto({
       />
       <View style={styles.fijo}>
         <SelectorConjunto
+          sinBuscador
           activo={datos.idLocalidad}
           conjuntos={opciones}
           etiqueta={t(`${k}.localidad`)}

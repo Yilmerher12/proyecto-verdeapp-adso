@@ -95,6 +95,7 @@ export function ListaPuntosAcopio({ rol }: { rol: "residente" | "reciclador" }) 
       />
       <View style={styles.selector}>
         <SelectorConjunto
+          sinBuscador
           conjuntos={opciones}
           activo={localidad}
           onCambiar={setLocalidad}

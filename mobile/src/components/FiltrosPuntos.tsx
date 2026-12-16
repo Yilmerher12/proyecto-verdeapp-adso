@@ -100,6 +100,7 @@ export function FiltrosPuntos({
         })}
       </View>
       <SelectorConjunto
+        sinBuscador
         activo={idLocalidad ? String(idLocalidad) : TODAS}
         conjuntos={opciones}
         etiqueta={t("puntosAdmin.localidad")}

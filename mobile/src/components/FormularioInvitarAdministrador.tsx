@@ -101,6 +101,7 @@ export function FormularioInvitarAdministrador({
       <View style={styles.grupo}>
         <Text style={[styles.etiqueta, { color: theme.text }]}>{t(`${k}.localidad`)}</Text>
         <SelectorConjunto
+          sinBuscador
           activo={localidad}
           conjuntos={opciones}
           etiqueta={t(`${k}.localidad`)}

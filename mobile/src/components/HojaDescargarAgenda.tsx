@@ -15,6 +15,7 @@ import {
 import { BotonDescargar } from "@/components/BotonDescargar";
 import { CampoDeFecha } from "@/components/CampoDeFecha";
 import { OpcionesDeUna } from "@/components/OpcionesDeUna";
+import { Boton } from "@/components/Boton";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Espera, desde el último cambio de filtro, antes de contar los temas (la web usa 400 ms).
@@ -221,15 +222,7 @@ function ContenidoDeLaHoja({
         </Text>
       ) : null}
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={alCerrar}
-        style={[styles.cerrar, { borderColor: theme.borderControl }]}
-      >
-        <Text style={{ color: theme.text, fontSize: 16, fontWeight: "600" }}>
-          {t("common.close")}
-        </Text>
-      </Pressable>
+      <Boton alPresionar={alCerrar} etiqueta={t("common.close")} variante="secundario" />
     </ScrollView>
   );
 }

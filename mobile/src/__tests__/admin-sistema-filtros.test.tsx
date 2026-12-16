@@ -16,6 +16,11 @@ import { perfilDePrueba } from "@/test-utils/perfil";
 const LOCALIDADES = [
   { id_localidad: 8, nombre_localidad: "Kennedy" },
   { id_localidad: 1, nombre_localidad: "Usaquén" },
+  { id_localidad: 2, nombre_localidad: "Chapinero" },
+  { id_localidad: 3, nombre_localidad: "Santa Fe" },
+  { id_localidad: 4, nombre_localidad: "San Cristóbal" },
+  { id_localidad: 5, nombre_localidad: "Usme" },
+  { id_localidad: 7, nombre_localidad: "Bosa" },
 ];
 const CONJUNTOS = [
   {
@@ -72,6 +77,16 @@ async function abrir() {
   return userEvent.setup();
 }
 
+// Elige una localidad en la hoja del filtro: el de conjunto solo se habilita después (issue #845).
+async function elegirLocalidad(
+  usuario: ReturnType<typeof userEvent.setup>,
+  nombre: string,
+  actual = "Todas las localidades",
+) {
+  await usuario.press(screen.getByRole("button", { name: `Filtrar por localidad: ${actual}` }));
+  await usuario.press(await screen.findByRole("radio", { name: nombre }));
+}
+
 const ultimaLista = (ruta = "admin/vista-residentes") =>
   llamadas.filter((c) => esRuta(c, ruta) && c.params?.limit === 20).at(-1)?.params;
 
@@ -113,6 +128,17 @@ describe("Filtros de usuarios del Administrador del Sistema", () => {
     await waitFor(() => expect(ultimaLista()?.localidad_id).toBe(8));
   });
 
+  it("la hoja de localidades no trae buscador aunque haya muchas (issue #845)", async () => {
+    const usuario = await abrir();
+
+    await usuario.press(
+      screen.getByRole("button", { name: "Filtrar por localidad: Todas las localidades" }),
+    );
+
+    expect(await screen.findByRole("radio", { name: "Bosa" })).toBeOnTheScreen();
+    expect(screen.queryByPlaceholderText("Buscar localidad")).toBeNull();
+  });
+
   it("«Inactivos» trae solo las cuentas inactivas y, si no hay, lo dice", async () => {
     const usuario = await abrir();
 
@@ -136,6 +162,7 @@ describe("Filtros de usuarios del Administrador del Sistema", () => {
 
   it("busca el conjunto en el servidor, lo aplica y se puede quitar", async () => {
     const usuario = await abrir();
+    await elegirLocalidad(usuario, "Kennedy");
 
     await usuario.press(screen.getByRole("button", { name: "Conjunto: Todos los conjuntos" }));
     await usuario.press(await screen.findByRole("button", { name: "Torres del Sol, Kennedy" }));
@@ -165,16 +192,43 @@ describe("Filtros de usuarios del Administrador del Sistema", () => {
     expect(busqueda?.params).toEqual({ limit: 20, id_localidad: 1 });
   });
 
-  it("cambiar la localidad borra el conjunto elegido", async () => {
+  it("el filtro de conjunto está apagado hasta elegir una localidad (issue #845)", async () => {
     const usuario = await abrir();
+    const antes = llamadas.filter((c) => esRuta(c, "conjuntos/todos")).length;
+
+    const apagado = screen.getByRole("button", { name: "Conjunto: Elige primero una localidad" });
+    expect(apagado).toBeDisabled();
+    await usuario.press(apagado);
+    expect(llamadas.filter((c) => esRuta(c, "conjuntos/todos"))).toHaveLength(antes);
+
+    await elegirLocalidad(usuario, "Kennedy");
+
+    expect(screen.getByRole("button", { name: "Conjunto: Todos los conjuntos" })).toBeEnabled();
+  });
+
+  it("quitar la localidad limpia el conjunto y vuelve a apagar el filtro (issue #845)", async () => {
+    const usuario = await abrir();
+    await elegirLocalidad(usuario, "Kennedy");
     await usuario.press(screen.getByRole("button", { name: "Conjunto: Todos los conjuntos" }));
     await usuario.press(await screen.findByRole("button", { name: "Torres del Sol, Kennedy" }));
     await waitFor(() => expect(ultimaLista()?.conjunto_id).toBe("c-a"));
 
-    await usuario.press(
-      screen.getByRole("button", { name: "Filtrar por localidad: Todas las localidades" }),
-    );
-    await usuario.press(await screen.findByRole("radio", { name: "Usaquén" }));
+    await elegirLocalidad(usuario, "Todas las localidades", "Kennedy");
+
+    await waitFor(() => expect(ultimaLista()?.conjunto_id).toBeUndefined());
+    expect(
+      screen.getByRole("button", { name: "Conjunto: Elige primero una localidad" }),
+    ).toBeDisabled();
+  });
+
+  it("cambiar la localidad borra el conjunto elegido", async () => {
+    const usuario = await abrir();
+    await elegirLocalidad(usuario, "Kennedy");
+    await usuario.press(screen.getByRole("button", { name: "Conjunto: Todos los conjuntos" }));
+    await usuario.press(await screen.findByRole("button", { name: "Torres del Sol, Kennedy" }));
+    await waitFor(() => expect(ultimaLista()?.conjunto_id).toBe("c-a"));
+
+    await elegirLocalidad(usuario, "Usaquén", "Kennedy");
 
     await waitFor(() => expect(ultimaLista()?.conjunto_id).toBeUndefined());
     expect(screen.getByRole("button", { name: "Conjunto: Todos los conjuntos" })).toBeOnTheScreen();
@@ -193,6 +247,7 @@ describe("Filtros de usuarios del Administrador del Sistema", () => {
 
   it("si la búsqueda de conjuntos falla, lo dice", async () => {
     const usuario = await abrir();
+    await elegirLocalidad(usuario, "Kennedy");
     simular((config) =>
       esRuta(config, "geography/conjuntos/todos")
         ? { status: 500 }
