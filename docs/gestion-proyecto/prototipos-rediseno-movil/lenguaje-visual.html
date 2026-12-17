@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lenguaje visual básico — prototipos (móvil)</title>
+<!--
+  ¿Qué? Comparación de estilos de tarjeta, botones y barra inferior, usando la ficha de un punto de acopio (solo lectura y gestión).
+  ¿Para qué? Decidir cómo se ve lo básico de la app antes de rediseñar pantallas (issue #847, parte 3). No es código de la app.
+  ¿Impacto? Ninguno en la app. Se usan los mismos colores de theme.ts: solo cambia la forma (bordes, esquinas, sombra, espacios).
+-->
+<style>
+  :root {
+    --background:#f4f8f7; --card:#fff; --field:#fff; --inset:#e9f0ef; --border:#dbe5e2; --borderControl:#7f8f8a;
+    --text:#101828; --muted:#6a7282; --accent:#126749; --onAccent:#fff; --link:#126749; --error:#9f0712;
+    --warning:#b45309;
+  }
+  body.dark {
+    --background:#050a08; --card:#1a2b22; --field:#223a2d; --inset:#131f19; --border:#3a5a47; --borderControl:#5a8f72;
+    --text:#e9f0ef; --muted:#99a1af; --accent:#86d6a6; --onAccent:#0a2018; --link:#5fbf86; --error:#ffa2a2;
+    --warning:#f59e0b;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:#e5e7eb; color:#111827; }
+  body.dark { background:#111; color:#e5e7eb; }
+  header.top { position:sticky; top:0; z-index:5; background:#111827; color:#fff; padding:10px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header.top h1 { font-size:16px; margin:0; font-weight:600; }
+  header.top button { background:#374151; color:#fff; border:0; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  header.top nav a { color:#d1d5db; margin-right:12px; font-size:13px; }
+  main { max-width:1500px; margin:0 auto; padding:16px 20px 60px; }
+  h2 { margin:32px 0 4px; font-size:22px; }
+  p.intro { margin:0 0 16px; max-width:900px; color:#4b5563; }
+  body.dark p.intro { color:#9ca3af; }
+  .grid { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+  .proto { width:340px; background:#fff; border-radius:12px; padding:14px; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  body.dark .proto { background:#1f2937; }
+  .proto h3 { margin:0 0 2px; font-size:16px; }
+  .proto .sub { margin:0 0 10px; font-size:13px; color:#6b7280; }
+  .minis { display:flex; gap:10px; }
+  .phone { width:300px; height:600px; border:6px solid #1f2937; border-radius:28px; overflow:hidden; background:var(--background); color:var(--text); display:flex; flex-direction:column; position:relative; flex:none; }
+  .minis .phone { width:235px; height:520px; border-radius:22px; }
+  .status { height:22px; flex:none; background:var(--card); font-size:10px; display:flex; justify-content:space-between; padding:4px 12px 0; color:var(--muted); }
+  .bar { height:44px; flex:none; background:var(--card); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; padding:0 12px; font-weight:600; font-size:16px; }
+  .bar .back { font-size:20px; line-height:1; }
+  .body { flex:1; overflow:hidden; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .center { justify-content:center; }
+  .space { flex:1; }
+  .logo { width:var(--s,72px); height:var(--s,72px); color:var(--link); display:block; }
+  .logo.c { margin:0 auto; }
+  .t1 { font-size:22px; font-weight:700; margin:0; }
+  .t1.c, .sub1.c { text-align:center; }
+  .sub1 { font-size:14px; color:var(--muted); margin:0; }
+  label.l { font-size:13px; font-weight:600; display:block; margin-bottom:4px; }
+  .field { border:1px solid var(--borderControl); background:var(--field); border-radius:8px; min-height:44px; padding:0 12px; display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:15px; }
+  .btn { min-height:48px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:16px; border:1px solid transparent; }
+  .btn.p { background:var(--accent); color:var(--onAccent); }
+  .btn.s { background:var(--inset); border-color:var(--borderControl); color:var(--text); }
+  .btn.off { opacity:.45; }
+  .link { color:var(--link); font-weight:600; font-size:14px; min-height:44px; display:flex; align-items:center; justify-content:center; }
+  .link.r { justify-content:flex-end; min-height:36px; }
+  .small { font-size:12px; color:var(--muted); text-align:center; }
+  .small b { color:var(--link); font-weight:600; }
+  .foot { display:flex; gap:14px; justify-content:center; font-size:12px; color:var(--link); font-weight:600; }
+  .row { display:flex; align-items:center; gap:10px; font-size:14px; }
+  .dot { width:34px; height:34px; border-radius:50%; background:var(--inset); display:flex; align-items:center; justify-content:center; color:var(--link); font-size:16px; flex:none; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:4px; }
+  .card b { font-size:16px; } .card span { font-size:13px; color:var(--muted); }
+  .check { display:flex; gap:8px; align-items:flex-start; font-size:12px; color:var(--text); }
+  .box { width:18px; height:18px; border:2px solid var(--borderControl); border-radius:4px; flex:none; }
+  .steps { display:flex; gap:4px; } .steps i { flex:1; height:4px; border-radius:2px; background:var(--border); } .steps i.on { background:var(--accent); }
+  .social { display:flex; flex-direction:column; gap:8px; }
+  .fade { height:34px; background:linear-gradient(transparent,var(--background)); margin-top:-34px; flex:none; position:relative; }
+  .more { text-align:center; color:var(--muted); font-size:12px; }
+  ul.arg { margin:12px 0 0; padding:0; list-style:none; font-size:13px; display:flex; flex-direction:column; gap:6px; }
+  ul.arg li { display:flex; gap:6px; align-items:flex-start; }
+  .tag { flex:none; font-size:10px; font-weight:700; border-radius:4px; padding:2px 5px; margin-top:1px; color:#fff; }
+  .tag.r { background:#1d4ed8; } .tag.g { background:#047857; } .tag.p { background:#7e22ce; } .tag.v { background:#b45309; } .tag.c { background:#b91c1c; }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; font-size:13px; margin:12px 0; }
+  .legend span { display:flex; gap:6px; align-items:center; }
+  .gap-note { background:#fef3c7; color:#78350f; border-radius:6px; font-size:11px; padding:3px 6px; text-align:center; }
+  .rec { outline:3px solid #7e22ce; }
+  .pick { background:#047857; color:#fff; font-size:11px; border-radius:4px; padding:2px 6px; margin-left:6px; vertical-align:middle; }
+  .big { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; }
+  .big .ic { font-size:40px; line-height:1; } .big b { font-size:17px; } .big span.d { font-size:13px; color:var(--muted); }
+  .item { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; align-items:center; gap:12px; min-height:72px; }
+  .item .ic { width:44px; height:44px; border-radius:50%; background:var(--inset); display:flex; align-items:center; justify-content:center; font-size:22px; flex:none; }
+  .item .tx { flex:1; display:flex; flex-direction:column; } .item .tx b { font-size:16px; } .item .tx span { font-size:12px; color:var(--muted); }
+  .item .ch { color:var(--muted); font-size:20px; }
+  .aviso { background:var(--inset); border-radius:10px; padding:10px 12px; font-size:12px; color:var(--text); }
+
+  .av { width:var(--s,56px); height:var(--s,56px); border-radius:50%; background:var(--inset); color:var(--link); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:calc(var(--s,56px)/2.6); flex:none; position:relative; border:1px solid var(--border); }
+  .av .cam { position:absolute; right:-4px; bottom:-4px; width:28px; height:28px; border-radius:50%; background:var(--accent); color:var(--onAccent); font-size:14px; display:flex; align-items:center; justify-content:center; border:2px solid var(--card); }
+  .grp { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin:6px 4px -4px; }
+  .list { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .li { min-height:48px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 14px; font-size:15px; border-top:1px solid var(--border); }
+  .li:first-child { border-top:0; } .li .v { color:var(--muted); font-size:14px; } .li .ch { color:var(--muted); }
+  .li.dato { flex-direction:column; align-items:flex-start; justify-content:center; padding:8px 14px; gap:0; } .li.dato small { color:var(--muted); font-size:12px; } .li.dato span { font-size:15px; }
+  .danger { color:var(--error); border:1px solid var(--error); border-radius:10px; min-height:48px; display:flex; align-items:center; justify-content:center; font-weight:600; }
+  .seg { display:flex; border:1px solid var(--borderControl); border-radius:8px; overflow:hidden; font-size:13px; } .seg span { padding:8px 10px; min-height:36px; display:flex; align-items:center; } .seg span.on { background:var(--accent); color:var(--onAccent); font-weight:600; }
+  .chip { display:inline-block; background:var(--inset); color:var(--text); border-radius:999px; font-size:12px; padding:3px 10px; font-weight:600; }
+  .edit { color:var(--link); font-weight:600; font-size:15px; margin-left:auto; }
+  .head { display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; }
+  .head .tx { flex:1; display:flex; flex-direction:column; } .head .tx b { font-size:17px; } .head .tx span { font-size:13px; color:var(--muted); }
+  .body > * { flex-shrink:0; } .body { overflow-y:auto; }
+  .twice { background:#fef3c7; color:#78350f; border-radius:6px; font-size:11px; padding:2px 6px; }
+
+  .phone { width:320px; height:640px; }
+  .phone .body { background:var(--pagebg,var(--background)); padding:12px; gap:var(--gap,12px); overflow-y:auto; }
+  .phone .bar, .phone .status { background:var(--pagebg,var(--background)); }
+  .cd { background:var(--card); border:var(--bw,1px) solid var(--border); border-radius:var(--r,12px); box-shadow:var(--sh,none); padding:var(--pad,16px); display:flex; flex-direction:column; gap:8px; }
+  .st-plano .cd { background:transparent; border:0; border-radius:0; padding:var(--pad,4px) 0; border-bottom:1px solid var(--border); }
+  .st-plano .body { background:var(--card); }
+  .st-plano .bar, .st-plano .status { background:var(--card); }
+  .foto { height:140px; border-radius:calc(var(--r,12px) - 2px); background:linear-gradient(135deg,var(--inset),var(--border)); display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:12px; }
+  .st-plano .foto { border-radius:0; margin:0 -12px; }
+  .b { min-height:48px; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:15px; border-radius:var(--br,8px); border:1px solid transparent; }
+  .b.pr { background:var(--accent); color:var(--onAccent); } .b.se { background:var(--inset); color:var(--text); border-color:var(--bse,var(--borderControl)); } .b.pe { background:var(--errorSoft,#fee2e2); color:var(--error); border-color:var(--bpe,var(--error)); }
+  body.dark .b.pe { background:#3a1515; }
+  .lk { color:var(--link); font-weight:600; font-size:15px; min-height:44px; display:flex; align-items:center; }
+  .dl small { color:var(--muted); font-size:12px; display:block; } .dl div { font-size:15px; }
+  .h { font-size:18px; font-weight:700; margin:0; } .mu { color:var(--muted); font-size:13px; }
+  .row2 { display:flex; gap:8px; } .row2 > * { flex:1; }
+  .st-actual { --r:12px; --bw:1px; --sh:none; --pad:16px; --gap:12px; --br:8px; }
+  .st-suave { --r:16px; --bw:0px; --sh:none; --pad:16px; --gap:12px; --br:999px; --pagebg:var(--inset); --bse:transparent; --bpe:transparent; }
+  .st-plano { --r:0px; --pad:12px; --gap:0px; --br:12px; --bse:transparent; --bpe:transparent; }
+  .st-sombra { --r:16px; --bw:0px; --sh:0 1px 3px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.12); --pad:16px; --gap:14px; --br:999px; --bse:transparent; --bpe:transparent; }
+  body.dark .st-sombra { --sh:0 1px 3px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.12); }
+  .navw { width:320px; background:#fff; border-radius:12px; padding:10px; box-shadow:0 1px 4px rgba(0,0,0,.15); } body.dark .navw { background:#1f2937; }
+  .nav { display:flex; background:var(--card); color:var(--muted); border-top:1px solid var(--border); }
+  .nav .it { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+  .nav .it svg { width:var(--is,24px); height:var(--is,24px); fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .nav .it span.t { font-size:var(--fs,10px); } .nav .it.on { color:var(--link); font-weight:700; }
+  .nav.n1 { height:56px; }
+  .nav.n2 { height:80px; border-top:0; --is:24px; --fs:12px; } .nav.n2 .pill { width:64px; height:32px; border-radius:16px; display:flex; align-items:center; justify-content:center; } .nav.n2 .it.on .pill { background:var(--inset); }
+  .nav.n3 { height:64px; --is:28px; --fs:11px; } .nav.n3 .it:not(.on) span.t { display:none; }
+  .tag.h { background:#374151; }
+  h2.s { margin:28px 0 4px; font-size:21px; }
+</style></head><body>
+<header class="top"><h1>Lenguaje visual básico — prototipos para decidir</h1><button id="modo" type="button">Cambiar a modo oscuro</button></header>
+<main>
+<p class="intro">Todos usan la misma paleta de la app: aquí solo cambia la <b>forma</b>. Cada estilo muestra la misma ficha de punto de acopio: a la izquierda como la ve quien solo lee (Residente, Reciclador) y a la derecha como la ve el Administrador del Sistema, que gestiona. Los datos son de ejemplo. Los teléfonos se pueden deslizar.</p>
+<div class="legend"><span><i class="tag h">HOY</i> cómo está la app ahora</span><span><i class="tag g">GUÍA</i> guía externa</span><span><i class="tag p">PREF</i> preferencia propuesta</span><span><i class="tag v">VERIFICAR</i> sin confirmar</span><span><i class="tag c">CONTRA</i> desventaja</span></div>
+<h2 class="s">Estilo 1 — Actual (tarjeta con borde)</h2><div class="grid"><div class="phone st-actual"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="back">←</span> Punto de acopio</div><div class="body"><div class="foto">Foto del punto</div>
+<div class="cd"><h3 class="h">Punto de acopio Bosa Central</h3><span class="mu">Bosa</span>
+<div class="dl"><small>Dirección</small><div>Kr 80 # 65-20, Bosa</div></div>
+<div class="b pr">Cómo llegar</div><div class="b se">Copiar dirección</div></div>
+<div class="cd"><div class="dl"><small>Teléfono</small><div class="lk" style="min-height:32px">310 555 0102</div></div>
+<div class="dl"><small>Correo</small><div class="lk" style="min-height:32px">bosa@acopio.co</div></div>
+<div class="dl"><small>Encargado</small><div>María López</div></div></div>
+</div></div><div class="phone st-actual"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="back">←</span> Punto de acopio</div><div class="body"><div class="foto">Foto del punto</div>
+<div class="cd"><h3 class="h">Punto de acopio Bosa Central</h3><span class="mu">Bosa</span>
+<div class="dl"><small>Dirección</small><div>Kr 80 # 65-20, Bosa</div></div>
+<div class="b pr">Cómo llegar</div><div class="b se">Copiar dirección</div></div>
+<div class="cd"><div class="dl"><small>Teléfono</small><div class="lk" style="min-height:32px">310 555 0102</div></div>
+<div class="dl"><small>Correo</small><div class="lk" style="min-height:32px">bosa@acopio.co</div></div>
+<div class="dl"><small>Encargado</small><div>María López</div></div></div>
+<div class="cd"><div class="b se">Editar</div><div class="b se">Dar de baja</div><div class="b pe">Eliminar</div></div></div></div><ul class="arg" style="max-width:360px"><li><i class="tag h">HOY</i> Esquinas de 8 (76 sitios) y 12 (55 sitios), borde de 1 px en 97 sitios, ninguna sombra. Las esquinas ya son redondeadas.</li><li><i class="tag g">GUÍA</i> Material llama «tarjeta con contorno» a la que se separa solo con borde.</li><li><i class="tag c">CONTRA</i> Con tantos bordes finos, cada pieza parece una caja: da la sensación de formulario antiguo.</li></ul></div><h2 class="s">Estilo 2 — Suave (relleno sin borde, esquinas de 16, botones en píldora)</h2><div class="grid"><div class="phone st-suave"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="back">←</span> Punto de acopio</div><div class="body"><div class="foto">Foto del punto</div>
+<div class="cd"><h3 class="h">Punto de acopio Bosa Central</h3><span class="mu">Bosa</span>
+<div class="dl"><small>Dirección</small><div>Kr 80 # 65-20, Bosa</div></div>
+<div class="b pr">Cómo llegar</div><div class="b se">Copiar dirección</div></div>
+<div class="cd"><div class="dl"><small>Teléfono</small><div class="lk" style="min-height:32px">310 555 0102</div></div>
+<div class="dl"><small>Correo</small><div class="lk" style="min-height:32px">bosa@acopio.co</div></div>
+<div class="dl"><small>Encargado</small><div>María López</div></div></div>
+</div></div><div class="phone st-suave"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="back">←</span> Punto de acopio</div><div class="body"><div class="foto">Foto del punto</div>
+<div class="cd"><h3 class="h">Punto de acopio Bosa Central</h3><span class="mu">Bosa</span>
+<div class="dl"><small>Dirección</small><div>Kr 80 # 65-20, Bosa</div></div>
+<div class="b pr">Cómo llegar</div><div class="b se">Copiar dirección</div></div>
+<div class="cd"><div class="dl"><small>Teléfono</small><div class="lk" style="min-height:32px">310 555 0102</div></div>
+<div class="dl"><small>Correo</small><div class="lk" style="min-height:32px">bosa@acopio.co</div></div>
+<div class="dl"><small>Encargado</small><div>María López</div></div></div>
+<div class="cd"><div class="b se">Editar</div><div class="b se">Dar de baja</div><div class="b pe">Eliminar</div></div></div></div><ul class="arg" style="max-width:360px"><li><i class="tag g">GUÍA</i> Material tiene la «tarjeta rellena»: se separa por el color de fondo, sin borde ni sombra, con elevación tonal (Compose, Card).</li><li><i class="tag p">PREF</i> El fondo de la pantalla usa el color <code>inset</code> que ya existe; no se agrega ningún color.</li><li><i class="tag p">PREF</i> Esquinas de 16 y botones en píldora completa (como en Facebook e Instagram, según lo que observó el equipo).</li><li><i class="tag c">CONTRA</i> En modo claro el contraste entre tarjeta y fondo es bajo; hay que comprobarlo en un teléfono real.</li></ul></div><h2 class="s">Estilo 3 — Plano (sin tarjetas, secciones con línea fina)</h2><div class="grid"><div class="phone st-plano"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="back">←</span> Punto de acopio</div><div class="body"><div class="foto">Foto del punto</div>
+<div class="cd"><h3 class="h">Punto de acopio Bosa Central</h3><span class="mu">Bosa</span>
+<div class="dl"><small>Dirección</small><div>Kr 80 # 65-20, Bosa</div></div>
+<div class="b pr">Cómo llegar</div><div class="b se">Copiar dirección</div></div>
+<div class="cd"><div class="dl"><small>Teléfono</small><div class="lk" style="min-height:32px">310 555 0102</div></div>
+<div class="dl"><small>Correo</small><div class="lk" style="min-height:32px">bosa@acopio.co</div></div>
+<div class="dl"><small>Encargado</small><div>María López</div></div></div>
+</div></div><div class="phone st-plano"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="back">←</span> Punto de acopio</div><div class="body"><div class="foto">Foto del punto</div>
+<div class="cd"><h3 class="h">Punto de acopio Bosa Central</h3><span class="mu">Bosa</span>
+<div class="dl"><small>Dirección</small><div>Kr 80 # 65-20, Bosa</div></div>
+<div class="b pr">Cómo llegar</div><div class="b se">Copiar dirección</div></div>
+<div class="cd"><div class="dl"><small>Teléfono</small><div class="lk" style="min-height:32px">310 555 0102</div></div>
+<div class="dl"><small>Correo</small><div class="lk" style="min-height:32px">bosa@acopio.co</div></div>
+<div class="dl"><small>Encargado</small><div>María López</div></div></div>
+<div class="cd"><div class="b se">Editar</div><div class="b se">Dar de baja</div><div class="b pe">Eliminar</div></div></div></div><ul class="arg" style="max-width:360px"><li><i class="tag p">PREF</i> Una sola superficie; las secciones se separan con una línea y espacio. La foto ocupa todo el ancho.</li><li><i class="tag p">PREF</i> Se parece a las listas de los ajustes de iPhone: filas sobre un fondo único. No es una regla de Apple.</li><li><i class="tag c">CONTRA</i> Con mucho contenido (varias secciones) todo se ve del mismo peso y cuesta distinguir qué es qué.</li></ul></div><h2 class="s">Estilo 4 — Con sombra suave (tarjeta elevada)</h2><div class="grid"><div class="phone st-sombra"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="back">←</span> Punto de acopio</div><div class="body"><div class="foto">Foto del punto</div>
+<div class="cd"><h3 class="h">Punto de acopio Bosa Central</h3><span class="mu">Bosa</span>
+<div class="dl"><small>Dirección</small><div>Kr 80 # 65-20, Bosa</div></div>
+<div class="b pr">Cómo llegar</div><div class="b se">Copiar dirección</div></div>
+<div class="cd"><div class="dl"><small>Teléfono</small><div class="lk" style="min-height:32px">310 555 0102</div></div>
+<div class="dl"><small>Correo</small><div class="lk" style="min-height:32px">bosa@acopio.co</div></div>
+<div class="dl"><small>Encargado</small><div>María López</div></div></div>
+</div></div><div class="phone st-sombra"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="back">←</span> Punto de acopio</div><div class="body"><div class="foto">Foto del punto</div>
+<div class="cd"><h3 class="h">Punto de acopio Bosa Central</h3><span class="mu">Bosa</span>
+<div class="dl"><small>Dirección</small><div>Kr 80 # 65-20, Bosa</div></div>
+<div class="b pr">Cómo llegar</div><div class="b se">Copiar dirección</div></div>
+<div class="cd"><div class="dl"><small>Teléfono</small><div class="lk" style="min-height:32px">310 555 0102</div></div>
+<div class="dl"><small>Correo</small><div class="lk" style="min-height:32px">bosa@acopio.co</div></div>
+<div class="dl"><small>Encargado</small><div>María López</div></div></div>
+<div class="cd"><div class="b se">Editar</div><div class="b se">Dar de baja</div><div class="b pe">Eliminar</div></div></div></div><ul class="arg" style="max-width:360px"><li><i class="tag g">GUÍA</i> Material llama «tarjeta elevada» a la que se separa con sombra: da más separación que la rellena, menos que la de contorno.</li><li><i class="tag c">CONTRA</i> En modo oscuro la sombra casi no se nota; Material usa un tinte de la superficie en vez de sombra. Hay que resolver el modo oscuro aparte.</li></ul></div>
+<h2 class="s">Botones: cuándo botón y cuándo enlace (propuesta)</h2>
+<ul class="arg" style="max-width:860px;font-size:14px">
+<li><i class="tag p">PREF</i> <b>Botón principal</b> (verde): la acción que se espera de la pantalla, una por pantalla. Aquí, «Cómo llegar». Ejemplos: Guardar, Enviar, Iniciar sesión.</li>
+<li><i class="tag p">PREF</i> <b>Botón secundario</b> (relleno suave): otras acciones de la pantalla que cambian algo o abren otra cosa. Aquí, «Copiar dirección», «Editar», «Dar de baja».</li>
+<li><i class="tag p">PREF</i> <b>Botón de peligro</b> (rojo suave): acciones que borran o cierran algo. Aquí, «Eliminar». Siempre con confirmación.</li>
+<li><i class="tag p">PREF</i> <b>Enlace</b> (texto verde, sin caja): leer o navegar sobre un dato que ya se ve: el teléfono para llamar, el correo para escribir, «¿Olvidaste tu contraseña?».</li>
+<li><i class="tag g">GUÍA</i> Tamaño de toque: 48 dp en Android y 44 pt en iPhone, también para los enlaces (por eso los enlaces miden 44 px de alto aunque se vea solo el texto).</li>
+</ul>
+<h2 class="s">Barra inferior</h2>
+<p class="intro">Hoy la barra es la que trae la librería de navegación, con solo el color y el borde cambiados (<code>BarraDePestanas.tsx</code>): iconos de tamaño por defecto y etiqueta pequeña. En Android el icono es de «Material Symbols» y en iPhone de «SF Symbols»: no se ven iguales en los dos teléfonos. Se muestra la del Residente con «Puntos» activo.</p>
+<div class="grid">
+<div class="navw"><b>A — Actual</b><div class="nav n1"><div class="it"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span class="t">Inicio</span></div><div class="it"><svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1zM15 9a4 4 0 010 6"/></svg><span class="t">Comunicados</span></div><div class="it on"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"/></svg><span class="t">Puntos</span></div><div class="it"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 002 2h13"/></svg><span class="t">Contenido</span></div></div><ul class="arg"><li><i class="tag h">HOY</i> Iconos por defecto (unos 24 px) y etiqueta de 10; borde arriba.</li><li><i class="tag c">CONTRA</i> Todo pequeño y sin una marca fuerte de cuál está activa, además del color.</li></ul></div>
+<div class="navw"><b>B — Con indicador en píldora</b><div class="nav n2"><div class="it"><span class="pill"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></span><span class="t">Inicio</span></div><div class="it"><span class="pill"><svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1zM15 9a4 4 0 010 6"/></svg></span><span class="t">Comunicados</span></div><div class="it on"><span class="pill"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"/></svg></span><span class="t">Puntos</span></div><div class="it"><span class="pill"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 002 2h13"/></svg></span><span class="t">Contenido</span></div></div><ul class="arg"><li><i class="tag g">GUÍA</i> Es la barra de Material 3: indicador en píldora en la opción activa, etiqueta de 12. <i class="tag v">VERIFICAR</i> medidas exactas (80 dp, icono 24 dp); no las pude confirmar en la página oficial.</li><li><i class="tag p">PREF</i> La píldora hace evidente cuál está activa sin depender solo del color.</li></ul></div>
+<div class="navw"><b>C — Iconos grandes, solo la activa con texto</b><div class="nav n3"><div class="it"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg><span class="t">Inicio</span></div><div class="it"><svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1zM15 9a4 4 0 010 6"/></svg><span class="t">Comunicados</span></div><div class="it on"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"/></svg><span class="t">Puntos</span></div><div class="it"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 002 2h13"/></svg><span class="t">Contenido</span></div></div><ul class="arg"><li><i class="tag p">PREF</i> Iconos de 28 y etiqueta solo en la activa: más grandes y más limpia.</li><li><i class="tag c">CONTRA</i> Sin etiqueta, un icono que no se reconoce obliga a adivinar. Con iconos poco claros es peor.</li></ul></div>
+</div>
+<h2 class="s">Iconos</h2>
+<ul class="arg" style="max-width:860px;font-size:14px">
+<li><i class="tag h">HOY</i> Hoy la app usa <code>expo-symbols</code>: cada icono se dibuja con el conjunto del sistema (Material Symbols en Android, SF Symbols en iPhone). Por eso se ven distintos en cada teléfono y no coinciden con los de la web.</li>
+<li><i class="tag p">PREF</i> Opción: un solo conjunto de iconos para toda la app, el mismo de la web (<code>lucide</code>). Quedan iguales en los dos sistemas y en la web.</li>
+<li><i class="tag v">VERIFICAR</i> No he verificado que la versión para React Native de ese conjunto sea compatible con Expo SDK 58 y React 19, ni que <code>pnpm audit</code> salga limpio. Los iconos de este prototipo son dibujos simples de ejemplo, no los definitivos.</li>
+</ul>
+</main>
+<script>const b=document.getElementById("modo");b.addEventListener("click",()=>{document.body.classList.toggle("dark");b.textContent=document.body.classList.contains("dark")?"Cambiar a modo claro":"Cambiar a modo oscuro";});</script>
+</body></html>

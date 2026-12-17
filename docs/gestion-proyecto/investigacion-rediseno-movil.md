@@ -6,15 +6,16 @@
   ¿Para qué? Que el equipo apruebe un diseño antes de implementarlo, y que cada decisión diga si es una regla del proyecto,
              un estándar de una guía externa o una preferencia propuesta. Así no se llama «estándar» a un gusto propio.
   ¿Impacto? El documento se escribe por partes, una por grupo de pantallas. Las partes escritas hasta ahora cubren
-            las pantallas sin sesión (arranque, bienvenida, login, registro y «Olvidé mi contraseña») y «Cuenta» con
-            «Perfil». Lo demás está listado como pendiente en la sección 9. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
+            las pantallas sin sesión (arranque, bienvenida, login, registro y «Olvidé mi contraseña»), «Cuenta» con
+            «Perfil» y el lenguaje visual básico (tarjetas, botones, barra inferior e iconos). Lo demás está listado
+            como pendiente en la sección 10. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
 -->
 
 **Issue:** [#847](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/847)
 **Fecha de consulta de las fuentes:** 2026-12-16
 **Rama:** `docs/movil-rediseno-pantallas`
-**Estado:** partes 1 (pantallas sin sesión) y 2 («Cuenta» y «Perfil»). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
-**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
+**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil») y 3 (lenguaje visual básico). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
+**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
 
 ---
 
@@ -31,6 +32,8 @@
 | **Cuenta** | Lista agrupada: una fila compacta con la foto, el nombre y el rol que abre el perfil; grupos «Cuenta», «Preferencias» y «Ayuda y legal». Idioma y tema abren una hoja inferior. Se agregan los enlaces a términos y privacidad. |
 | **Perfil** | La foto lleva una cámara y se toca para cambiarla (desaparece «Cambiar foto»); «Editar» va a la derecha de la barra superior; sin la fila repetida del nombre. |
 | **Términos y privacidad en «Cuenta»** | Se abren en el navegador del teléfono, igual que hoy en el registro. El equipo no tuvo preferencia entre las tres opciones y el profesor puede cambiarla. |
+| **Tarjetas y superficies** | Sin bordes. Contenedor relleno de esquinas redondeadas para agrupar, filas separadas por línea fina dentro de él, y contenido de lectura larga plano sobre el fondo. Botones en píldora. |
+| **Barra inferior** | Íconos más grandes y etiqueta siempre visible; la opción activa en negrita y con color. Sin indicador en píldora. |
 | Animación | **Sin intro animada.** Sí pantalla de arranque y animaciones pequeñas (por definir en la parte siguiente). |
 | Iniciar sesión con Google o Facebook | **Fuera por ahora.** |
 
@@ -241,11 +244,70 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 ---
 
-## 9. Qué falta por tratar en este issue
+## 9. Lenguaje visual básico
 
-Estas partes cubren las pantallas sin sesión y «Cuenta» con «Perfil». Faltan, en este orden:
+**Qué se compara.** Tarjetas, botones, barra inferior e íconos, usando como ejemplo la ficha de un punto de acopio en sus dos versiones: la de lectura (Residente y Reciclador) y la de gestión (Administrador del Sistema). Todos los estilos usan la paleta actual de `theme.ts`: cambia la forma, no los colores (la marca queda fuera de este issue).
+
+**Cómo está hoy** (revisado en el código el 2026-12-16).
+- Esquinas redondeadas: radio 8 en 76 sitios, 12 en 55, 16 en 8 y píldoras en 23. No son cuadradas.
+- Bordes de 1 px en 97 sitios y ninguna sombra.
+- La barra inferior es la que trae la librería de navegación, con solo el color y el borde cambiados (`BarraDePestanas.tsx`).
+- Los íconos se dibujan con `expo-symbols`: Material Symbols en Android y SF Symbols en iPhone. Por eso se ven distintos en cada teléfono y no coinciden con los de la web.
+- **Hipótesis, no comprobada con usuarios:** lo que da la sensación de aplicación antigua son los muchos bordes finos (cada pieza parece una caja), más la barra y los íconos, y no las esquinas.
+
+### 9.1 Tarjetas y superficies
+
+| Opción | Qué es | Veredicto |
+| --- | --- | --- |
+| Actual | Tarjeta con borde de 1 px, esquinas de 12. | Descartada: demasiados bordes finos; cada pieza parece una caja. |
+| **Suave** | Tarjeta rellena sin borde, esquinas de 16 y botones en píldora; el fondo de la pantalla usa el color `inset` que ya existe. | **Elegida como base** |
+| **Plano** | Sin tarjetas: una sola superficie, con líneas finas y espacio entre secciones. | **Elegida para listas y lectura** |
+| Con sombra | Como la suave, pero con sombra. | Descartada: el equipo la vio igual a la suave; además la sombra casi no se nota en modo oscuro. |
+
+**Cómo se combinan** *(preferencia propuesta; el equipo dijo que le gustaban los dos y pidió que se decidiera aquí)*. Ninguna de las guías consultadas obliga a usar un solo estilo ni prohíbe combinarlos; la regla se propone para que no se mezclen al azar:
+1. **Sin bordes en ninguna parte.**
+2. Un **contenedor relleno** de esquinas redondeadas agrupa lo que va junto: una ficha, un comunicado, un grupo de ajustes.
+3. Dentro del contenedor, las filas se separan con una **línea fina**.
+4. El **contenido de lectura larga** (el texto de un comunicado, un detalle) va plano sobre el fondo, sin contenedor.
+5. Los botones tienen forma de **píldora**.
+
+**Guía externa.** Material 3 distingue la tarjeta rellena, la elevada (con sombra) y la de contorno (con borde); la actual es de contorno (Compose, *Card*). *Guía externa.* Las esquinas de 16 salen de lo que el equipo observó en otras aplicaciones y de la escala común de Material; las fuentes consultadas **no coinciden** en el valor exacto de cada paso de esa escala (*por verificar*).
+
+**Costos.** En modo claro el contraste entre la tarjeta y el fondo del estilo suave es bajo: hay que probarlo en un teléfono real.
+
+### 9.2 Botones y enlaces *(propuesta, pendiente de revisar con el equipo)*
+
+- **Botón principal** (verde): la acción que se espera de la pantalla, una por pantalla. Ejemplos: «Guardar», «Enviar», «Cómo llegar».
+- **Botón secundario** (relleno suave): otras acciones que cambian algo o abren otra cosa: «Copiar dirección», «Editar», «Dar de baja».
+- **Botón de peligro** (rojo suave): acciones que borran o cierran algo, siempre con confirmación: «Eliminar».
+- **Enlace** (texto verde, sin caja): leer o navegar sobre un dato que ya se ve: el teléfono para llamar, el correo para escribir, «¿Olvidaste tu contraseña?».
+- **Tamaño de toque:** 48 dp en Android y 44 pt en iPhone, también para los enlaces: por eso miden 44 px de alto aunque se vea solo el texto. *Guía externa.*
+- Qué color exacto lleva cada botón es del issue de colores, no de este.
+
+### 9.3 Barra inferior
+
+| Opción | Qué es | Veredicto |
+| --- | --- | --- |
+| Actual | La de la librería, con íconos por defecto y etiqueta de 10. | Descartada: todo pequeño y sin una marca fuerte de cuál está activa. |
+| Indicador en píldora | La barra de Material 3: píldora detrás del ícono de la opción activa, etiqueta de 12. | Descartada: el equipo no vio que aportara. |
+| Íconos grandes, texto solo en la activa | Íconos de 28; la etiqueta aparece solo en la opción activa. | Descartada: sin etiqueta, el ícono carga solo con el significado, y los íconos actuales no son claros. |
+| **Íconos grandes con etiqueta siempre visible** | Íconos de unos 28 y etiqueta en todas las opciones; la activa en negrita y con color. | **Elegida** *(el equipo delegó la decisión)* |
+
+**Por qué.** NN/g recomienda que los íconos de navegación lleven siempre una etiqueta visible, porque casi ningún ícono tiene un significado estándar (*guía externa*, leída en resúmenes de sus artículos: [Icon usability](https://www.nngroup.com/articles/icon-usability/)). Material usa solo íconos en las opciones inactivas cuando hay 4 o 5 destinos; esa lectura sale de un artículo de terceros, no de la página oficial (*por verificar*). Que sean más grandes responde a que el equipo los vio pequeños; las medidas exactas se deciden al implementar.
+
+### 9.4 Íconos
+
+- **Hoy:** el conjunto del sistema en cada teléfono (ver arriba).
+- **Opción:** un solo conjunto para toda la app, el mismo de la web (`lucide`), para que queden iguales en Android, iPhone y la web. *Preferencia propuesta.*
+- **Por verificar antes de decidir:** que la versión para React Native de ese conjunto funcione con Expo SDK 58 y React 19, y que `pnpm audit` salga limpio. No se probó. Los íconos de los prototipos son dibujos simples de ejemplo, no los definitivos. Por eso se propone una verificación antes de un cambio.
+
+---
+
+## 10. Qué falta por tratar en este issue
+
+Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil» y el lenguaje visual básico. Faltan, en este orden:
 1. **Pantalla de Inicio de cada uno de los cuatro roles** (hoy se ven vacías).
-2. **Componentes comunes:** botones de descarga con estilos distintos (en Agenda es gris y en Desempeño verde), el texto «PDF» en la Agenda cuando también se baja CSV, «Cambiar imagen» y «Quitar imagen» como texto o como ícono, tarjetas, y las animaciones pequeñas.
+2. **Componentes comunes:** botones de descarga con estilos distintos (en Agenda es gris y en Desempeño verde), el texto «PDF» en la Agenda cuando también se baja CSV, «Cambiar imagen» y «Quitar imagen» como texto o como ícono, y las animaciones pequeñas.
 3. **Listas:** el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
 4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
 5. **Ventanas de confirmación nativas** (`Alert.alert`, 12 usos): cambiarlas por ventanas propias con el botón estándar.
@@ -256,7 +318,7 @@ Otros hallazgos de las pruebas para esas partes: el modo claro con muchos botone
 
 ---
 
-## 10. Issues de implementación que nacen de estas partes (propuesta, en orden)
+## 11. Issues de implementación que nacen de estas partes (propuesta, en orden)
 
 Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes del siguiente.
 
@@ -268,24 +330,29 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 6. **«Cuenta» nueva:** lista agrupada con la fila de perfil, idioma y tema en hoja inferior, y enlaces legales. Tamaño M.
 7. **«Perfil» nuevo:** foto tocable con cámara, «Editar» en la barra y formulario con «Cancelar» y «Guardar». Tamaño M. Se puede hacer junto con el anterior.
 8. **Enlaces de términos y privacidad** en la bienvenida y en «Cuenta», con `abrirDocumentoLegal` que ya existe. Tamaño XS; se puede incluir en el issue 1 y en el 6.
+9. **Piezas base nuevas:** tarjeta rellena sin borde, botón en píldora, filas con línea fina y barra inferior con íconos grandes y etiqueta siempre visible, con sus medidas en `theme.ts`. Es la base de las demás pantallas, así que va antes que ellas. Tamaño M.
+10. **Investigación de íconos:** probar el conjunto de la web en la app (Expo SDK 58, React 19, `pnpm audit`) y recomendar. Tarjeta de investigación, tamaño S.
 
 ---
 
-## 11. Lo que no se pudo comprobar
+## 12. Lo que no se pudo comprobar
 
 - Que Expo Go no muestre la pantalla de arranque de la app. Se vería al instalar la app.
 - El texto oficial de Apple sobre la regla 5.1.1 (política de privacidad dentro de la app) y la regla 4.8 (iniciar con Apple). Se leyeron un foro y resúmenes de terceros.
 - Dónde recomienda el NN/g colocar el enlace de olvido. Su lista de comprobación recomienda tenerlo, sin dar el lugar.
+- Que el contraste del estilo suave en modo claro alcance en un teléfono real, y las medidas exactas de la barra inferior.
 - Cómo se ven y se sienten la hoja inferior de idioma, tema y foto, y el navegador del teléfono al volver a la app, en un teléfono real.
 - Que los prototipos se vean igual en un teléfono real. Son dibujos con los colores de `theme.ts`.
 
 ---
 
-## 12. Fuentes
+## 13. Fuentes
 
 - Apple, Human Interface Guidelines: [Launching](https://developer.apple.com/design/human-interface-guidelines/launching.md) y [Managing accounts](https://developer-mdn.apple.com/design/human-interface-guidelines/patterns/managing-accounts). Las menciones a «Onboarding», «Sign in with Apple» y «Entering data» salen de las mismas páginas y de resúmenes; no se verificaron una por una.
 - Apple, foro de desarrolladores sobre la regla 4.8: [hilo 757631](https://developer.apple.com/forums/thread/757631) (fuente secundaria).
 - Material Design, [Settings](https://developer.android.com/design/ui/mobile/guides/patterns/settings) y Apple, [HIG, Settings](https://developer.apple.com/design/human-interface-guidelines/settings.md): dónde van los ajustes y la cuenta.
+- Nielsen Norman Group, [Icon usability](https://www.nngroup.com/articles/icon-usability/): los íconos de navegación necesitan etiqueta visible (leído en resúmenes).
+- Android, [Card](https://developer.android.com/develop/ui/compose/components/card): tarjeta rellena, elevada y de contorno.
 - Google Play, [Prepare your app for review](https://support.google.com/googleplay/android-developer/answer/9815348): enlace a la política de privacidad dentro de la app.
 - Material Design, [Applying density](https://material.io/design/layout/applying-density.html): 48×48 dp y 8 dp entre objetivos; iPhone 44×44.
 - web.dev, [Sign-in form best practices](https://web.dev/articles/sign-in-form-best-practices): el teclado del móvil puede tapar el formulario o el botón.
