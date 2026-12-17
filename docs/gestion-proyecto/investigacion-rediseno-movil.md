@@ -8,14 +8,14 @@
   ¿Impacto? El documento se escribe por partes, una por grupo de pantallas. Las partes escritas hasta ahora cubren
             las pantallas sin sesión (arranque, bienvenida, login, registro y «Olvidé mi contraseña»), «Cuenta» con
             «Perfil» y el lenguaje visual básico (tarjetas, botones, barra inferior e iconos). Lo demás está listado
-            como pendiente en la sección 16. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
+            como pendiente en la sección 17. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
 -->
 
 **Issue:** [#847](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/847)
 **Fecha de consulta de las fuentes:** 2026-12-16
 **Rama:** `docs/movil-rediseno-pantallas`
-**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) 8 (puntos de acopio: lista, ficha y formulario) 9 (comunicados, novedades y notificaciones) 10 (soporte técnico, solicitudes y cambiar contraseña) 11 (auditorías) y 12 (avisos que se leen). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
-**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html) los de comunicados, novedades y notificaciones en [`avisos.html`](prototipos-rediseno-movil/avisos.html) los de soporte técnico, solicitudes y cambiar contraseña en [`soporte.html`](prototipos-rediseno-movil/soporte.html) los de las auditorías en [`auditorias.html`](prototipos-rediseno-movil/auditorias.html) y los de los avisos que se leen en [`avisos-lectura.html`](prototipos-rediseno-movil/avisos-lectura.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
+**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) 8 (puntos de acopio: lista, ficha y formulario) 9 (comunicados, novedades y notificaciones) 10 (soporte técnico, solicitudes y cambiar contraseña) 11 (auditorías) y 12 (avisos que se leen) y 13 (directorios). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
+**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html) los de comunicados, novedades y notificaciones en [`avisos.html`](prototipos-rediseno-movil/avisos.html) los de soporte técnico, solicitudes y cambiar contraseña en [`soporte.html`](prototipos-rediseno-movil/soporte.html) los de las auditorías en [`auditorias.html`](prototipos-rediseno-movil/auditorias.html) los de los avisos que se leen en [`avisos-lectura.html`](prototipos-rediseno-movil/avisos-lectura.html) y los de los directorios en [`directorios.html`](prototipos-rediseno-movil/directorios.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
 
 ---
 
@@ -43,6 +43,7 @@
 | **Soporte técnico** | Tres pasos (elegir el problema, ver la solución y contactar a VerdeApp), con el comentario opcional salvo en «Otros»; «Mis reportes» como tarjetas cortas que abren un detalle con la foto grande y la respuesta. |
 | **Solicitudes del Administrador del Sistema** | Estado y prioridad en dos campos lado a lado, detalle en tarjetas, «Responder» principal abajo; en las desvinculaciones, «Aprobar» principal y «Rechazar» secundario, cada uno con confirmación. |
 | **Auditorías** | Detalle con la foto deslizable, tres tarjetas y quién auditó (público); formulario en cuatro tarjetas con botones de nivel con tinte; «Mis auditorías» agrupada por semana de lunes a domingo; el nivel con caras (sonrisa, neutra y triste) en toda la app, que reemplazan a ✓ ! ✕. |
+| **Directorios** | Texto «¿Qué es…?» en una tarjeta plegable separada de la lista; en Recicladores, la localidad como encabezado de la lista («Recicladores en Usaquén · 4»), tarjeta con nombre, asociación y botón «Llamar» sin repetir la localidad; ficha del punto con la foto dentro de la primera tarjeta y visor al tocarla. |
 | **Avisos que se leen** | Comunicados con el filtro de tipo como campo, urgentes juntos arriba con el color de peligro (sin fondo rosado) y tarjeta corta; detalle en dos tarjetas con el vencimiento; novedades «Del sistema» como tarjeta que abre su detalle (carrusel pospuesto); la pestaña «Novedades» del Administrador de Conjunto con la misma lista y un estado vacío más claro. |
 | **Cambiar contraseña** | Casi igual: campos y requisitos en tarjetas y el botón fijo abajo. |
 | Animación | **Sin intro animada.** Sí pantalla de arranque y animaciones pequeñas (por definir en la parte siguiente). |
@@ -788,12 +789,64 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 
 ---
 
-## 16. Qué falta por tratar en este issue
+## 16. Directorios: recicladores y puntos de acopio
+
+Es el directorio que ven los usuarios que no gestionan. La pestaña «Directorio» del **Residente** tiene dos pestañas dentro: «Recicladores» y «Puntos de acopio». El **Reciclador** no tiene directorio de recicladores: su pestaña «Puntos» es solo la lista de puntos de acopio. La lista de puntos y su ficha, tal como las ve el Administrador del Sistema, están en la sección 11. Aquí se decide cómo se ven en el Residente y el Reciclador. Los prototipos se tocan en [`directorios.html`](prototipos-rediseno-movil/directorios.html).
+
+Nombres que usa este documento: **pestaña de la barra** (cada lugar al que se llega con la barra de abajo), **pantalla** (lo que ocupa toda la pantalla), **pestañas de la pantalla** (los textos con una línea debajo, dentro de una pantalla), **tarjeta** (cada elemento de una lista), **ficha** o **detalle** (lo que se abre al tocar una tarjeta) y **hoja inferior** (lo que sube desde abajo).
+
+### 16.1 Cómo está hoy
+Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
+- **Recicladores:** arriba, un ícono con «Tu localidad: Usaquén» suelto sobre el fondo; debajo, una fila plegable «¿Qué es este directorio?» que se abre al tocar cualquier punto de la línea y también va suelta sobre el fondo. Cada tarjeta lleva el nombre, la asociación («Independiente» si no tiene) **y la localidad otra vez**, más un botón «Llamar». Si el Reciclador no comparte su teléfono, la tarjeta lo dice.
+- **Regla de la lista:** el Residente solo ve los recicladores de su localidad; por eso la localidad de cada tarjeta repite lo que ya dice el encabezado.
+- **«Llamar»:** abre el marcador del teléfono con el número. No ofrece elegir WhatsApp ni copiar el número.
+- **Puntos de acopio:** búsqueda por nombre o dirección, filtro de localidad, una fila plegable «¿Qué es una ECA?» con la fuente de la UAESP y los enlaces a las organizaciones registradas (RUOR) y al estado de operación (SUI), y una tarjeta por punto con el nombre, la dirección y la localidad. La ficha es la misma para el Residente y el Reciclador.
+- **Lo que ve el equipo:** las tarjetas son aburridas, los textos de ayuda tocan el fondo y se pierden (más aún en modo oscuro), y la localidad aparece dos veces.
+
+### 16.2 Qué se compara
+
+| Pieza | Opción | Veredicto |
+| --- | --- | --- |
+| Texto «¿Qué es…?» | Fila suelta sobre el fondo | Descartada: toca el fondo y se pierde. |
+| Texto «¿Qué es…?» | Ícono ⓘ que abre una hoja inferior | Descartada: le quita ancho al filtro de localidad y esconde la fuente de la UAESP. |
+| Texto «¿Qué es…?» | **Tarjeta plegable con ícono, separada de la lista** | **Elegida** |
+| Localidad en Recicladores | Línea suelta («Tu localidad: Usaquén») | Descartada: es lo que molesta hoy. |
+| Localidad en Recicladores | Etiqueta con borde | Descartada: parece un botón que no hace nada. |
+| Localidad en Recicladores | **Encabezado de la lista («Recicladores en Usaquén · 4»)** | **Elegida** |
+| Tarjeta de Reciclador | **Nombre, asociación y botón «Llamar»; sin localidad** | **Elegida** |
+| Ficha del punto con foto | **Foto dentro de la primera tarjeta, sobre el nombre** | **Elegida** |
+
+### 16.3 Qué queda decidido
+*Preferencia propuesta; el equipo delegó parte de la elección y falta revisarla con el equipo.*
+
+**Texto «¿Qué es…?».**
+- **Va en una tarjeta plegable con ícono**, separada de la lista y de la localidad. Cerrada ocupa una fila; al tocarla se abre con la explicación y la fuente de la UAESP. El equipo eligió esta forma sobre el ícono ⓘ.
+- **La explicación y la localidad no forman una sola tarjeta:** son dos cosas distintas.
+
+**Recicladores.**
+- **La localidad pasa a un encabezado de la lista:** «Recicladores en Usaquén · 4», un título pequeño en gris sobre las filas, con la cantidad. Une la localidad con la lista que describe y es la forma estándar de rotular una lista. *Guía externa.* Sigue siendo texto sobre el fondo, pero como título de la lista y no como dato suelto. *Por verificar en modo oscuro.*
+- **Cada Reciclador es una tarjeta** con el nombre, la asociación (o «Independiente») y, a la derecha, el botón «Llamar» como acción visible. **Sin la localidad:** ya está en el encabezado. Si no comparte su teléfono, en el lugar del botón va una línea gris que lo dice.
+- **«Llamar» abre el marcador del teléfono**, como hoy. *Idea aparte, por verificar:* ofrecer también WhatsApp (otro botón o un menú «Llamar» y «WhatsApp») sería una función nueva, no un cambio de diseño; necesita comprobar el formato del número y se anota para otro issue.
+
+**Puntos de acopio (Residente y Reciclador).**
+- **La lista es la misma en los dos roles:** búsqueda, filtro de localidad como campo y una tarjeta por punto con el nombre, la dirección y la localidad en gris. En el Reciclador no hay pestañas encima, y la explicación habla de su ruta («Aquí puedes ubicar la más cercana a tu ruta»).
+- **La ficha** sigue la sección 11: tres tarjetas (nombre y foto, dirección, contacto), «Cómo llegar» como acción principal y «Copiar dirección» como secundaria. **La foto va dentro de la primera tarjeta, sobre el nombre y la localidad.** Un punto tiene como máximo una foto, así que no hay carrusel. Tocarla abre el visor a pantalla completa con zoom, y se cierra con ✕. Sin foto, la tarjeta empieza directo en el nombre, sin hueco.
+
+### 16.4 Lo que no se pudo comprobar
+- Cómo se ve todo con nombres, asociaciones y direcciones largas, con fotos reales y en un teléfono real.
+- Que el encabezado «Recicladores en Usaquén · 4» se lea bien en modo oscuro, donde el texto gris sobre el fondo se pierde con más facilidad. Si no, la alternativa es la etiqueta con borde.
+- Que «Llamar» se entienda como abrir el marcador sin marcar solo, y si el equipo quiere WhatsApp.
+- Que una foto de 150 px de alto no empuje «Cómo llegar» fuera de la vista en pantallas pequeñas.
+- Cómo se comporta el directorio del Reciclador con varios conjuntos en distintas localidades: hoy filtra una localidad a la vez y no hay búsqueda por cercanía (sería un cambio de funcionalidad, no de diseño).
+
+---
+
+## 17. Qué falta por tratar en este issue
 
 Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el lenguaje visual básico y el Inicio de los cuatro roles. Faltan, en este orden:
 1. **Las pantallas que cuelgan de cada Inicio** (Contenido del Administrador del Sistema, porque Puntos está en la sección 11, Novedades en la 12 y Solicitudes en la 13; y Agenda, Desempeño y Novedades del Administrador de Conjunto, porque Comunicados está en la 12).
 2. **Componentes comunes:** botones de descarga con estilos distintos (en Agenda es gris y en Desempeño verde), el texto «PDF» en la Agenda cuando también se baja CSV, «Cambiar imagen» y «Quitar imagen» como texto o como ícono, y las animaciones pequeñas.
-3. **Listas y fichas** que faltan (el punto de acopio está en la sección 11 y los comunicados, novedades y notificaciones en la 12; falta el directorio de recicladores; falta aplicar la regla de botones de la sección 9.2 a las demás pantallas): el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
+3. **Listas y fichas** que faltan (el punto de acopio está en la sección 11 y los comunicados, novedades y notificaciones en la 12 (el directorio de recicladores y el de puntos para el Residente y el Reciclador están en la sección 16); falta aplicar la regla de botones de la sección 9.2 a las demás pantallas): el detalle de usuario del Administrador del Sistema, la Agenda y los formularios del Administrador de Conjunto, y los comentarios de los puntos.
 4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
 5. **Ventanas de confirmación nativas** (`Alert.alert`, 12 usos): cambiarlas por ventanas propias con el botón estándar.
 6. **Comparación con la web:** qué se conserva y qué no.
@@ -803,7 +856,7 @@ Otros hallazgos de las pruebas para esas partes: el modo claro con muchos botone
 
 ---
 
-## 17. Issues de implementación que nacen de estas partes (propuesta, en orden)
+## 18. Issues de implementación que nacen de estas partes (propuesta, en orden)
 
 Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes del siguiente.
 
@@ -826,10 +879,11 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 17. **Soporte técnico, solicitudes y cambiar contraseña:** soporte en tres pasos con «Mis reportes» como tarjetas que abren un detalle, solicitudes del Administrador del Sistema con filtros en dos campos y acciones fijas, desvinculaciones con «Aprobar» y «Rechazar» según el estándar de botones, y cambiar contraseña en tarjetas. Tamaño L; se puede partir en soporte, solicitudes y contraseña. Antes de empezar hay que verificar si el comentario opcional necesita un campo nuevo en la API.
 18. **Auditorías:** detalle con foto deslizable y tres tarjetas (con quién auditó), formulario en cuatro tarjetas con botones de nivel con tinte, y «Mis auditorías» agrupada por semana. Tamaño L; se puede partir en detalle, formulario y lista. Los íconos de cara del nivel se cambian en toda la app (puntos del Inicio del Residente, gráfica y listas), así que la pieza base va dentro del issue 9. La descripción obligatoria es un issue de backend aparte.
 19. **Avisos que se leen:** comunicados con filtro de tipo como campo, urgentes fijados y tarjeta corta; detalle del comunicado en dos tarjetas con el vencimiento; novedades «Del sistema» como tarjeta que abre su detalle; y el estado vacío de «Novedades» del Administrador de Conjunto. Tamaño M, partible en comunicados y novedades. Mostrar quién envió el comunicado necesita un cambio de la API, en un issue aparte. El carrusel de imágenes queda para otro issue si el equipo sube imágenes con frecuencia.
+20. **Directorios:** tarjeta plegable para el texto «¿Qué es…?», encabezado de lista con la localidad, tarjeta de Reciclador sin la localidad repetida y ficha del punto con foto en la primera tarjeta. Tamaño M, partible en recicladores y puntos. Ofrecer WhatsApp además de llamar es una función nueva y va en un issue aparte si el equipo la quiere.
 
 ---
 
-## 18. Lo que no se pudo comprobar
+## 19. Lo que no se pudo comprobar
 
 - Que Expo Go no muestre la pantalla de arranque de la app. Se vería al instalar la app.
 - El texto oficial de Apple sobre la regla 5.1.1 (política de privacidad dentro de la app) y la regla 4.8 (iniciar con Apple). Se leyeron un foro y resúmenes de terceros.
@@ -841,6 +895,7 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 - Los puntos de acopio en un teléfono real, y si el menú «⋯» se encuentra (sección 11.4).
 - Los comunicados, las novedades y las notificaciones en un teléfono real y con textos largos (sección 12.4).
 - El soporte técnico, las solicitudes y el cambio de contraseña en un teléfono real, y si el comentario opcional necesita un cambio en el backend (sección 13.4).
+- Los directorios en un teléfono real, con textos largos y fotos, y el encabezado de la lista en modo oscuro (sección 16.4).
 - Los avisos que se leen en un teléfono real, con textos largos e imágenes, y el color de peligro de los urgentes sin fondo rosado (sección 15.4).
 - Las auditorías en un teléfono real: el tinte de los tres botones, las caras a tamaño pequeño y que «Auditar» abra el formulario con el conjunto elegido (sección 14.4).
 - Que el contraste del estilo suave en modo claro alcance en un teléfono real, y las medidas exactas de la barra inferior.
@@ -849,7 +904,7 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 
 ---
 
-## 19. Fuentes
+## 20. Fuentes
 
 - Apple, Human Interface Guidelines: [Launching](https://developer.apple.com/design/human-interface-guidelines/launching.md) y [Managing accounts](https://developer-mdn.apple.com/design/human-interface-guidelines/patterns/managing-accounts). Las menciones a «Onboarding», «Sign in with Apple» y «Entering data» salen de las mismas páginas y de resúmenes; no se verificaron una por una.
 - Apple, foro de desarrolladores sobre la regla 4.8: [hilo 757631](https://developer.apple.com/forums/thread/757631) (fuente secundaria).
