@@ -8,14 +8,14 @@
   ¿Impacto? El documento se escribe por partes, una por grupo de pantallas. Las partes escritas hasta ahora cubren
             las pantallas sin sesión (arranque, bienvenida, login, registro y «Olvidé mi contraseña»), «Cuenta» con
             «Perfil» y el lenguaje visual básico (tarjetas, botones, barra inferior e iconos). Lo demás está listado
-            como pendiente en la sección 13. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
+            como pendiente en la sección 14. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
 -->
 
 **Issue:** [#847](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/847)
 **Fecha de consulta de las fuentes:** 2026-12-16
 **Rama:** `docs/movil-rediseno-pantallas`
-**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) 8 (puntos de acopio: lista, ficha y formulario) y 9 (comunicados, novedades y notificaciones). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
-**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html) y los de comunicados, novedades y notificaciones en [`avisos.html`](prototipos-rediseno-movil/avisos.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
+**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) 8 (puntos de acopio: lista, ficha y formulario) 9 (comunicados, novedades y notificaciones) y 10 (soporte técnico, solicitudes y cambiar contraseña). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
+**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html) los de comunicados, novedades y notificaciones en [`avisos.html`](prototipos-rediseno-movil/avisos.html) y los de soporte técnico, solicitudes y cambiar contraseña en [`soporte.html`](prototipos-rediseno-movil/soporte.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
 
 ---
 
@@ -40,6 +40,9 @@
 | **Inicio del Administrador del Sistema** | Aviso de solicitudes como una fila delgada, las tres pestañas de usuarios con línea debajo, y todos los filtros visibles y ordenados. «Invitar» y «Asignar conjuntos» lado a lado, y los dos formularios con etiqueta arriba de cada campo y botones fijos al fondo. |
 | **Puntos de acopio** | Lista con pestañas de estado y «+ Nuevo» en la barra; ficha de lectura en tres tarjetas con «Cómo llegar» como acción principal; gestión del administrador en un menú «⋯» junto a «Editar»; formulario con la localidad antes de la dirección y la foto como botón. |
 | **Comunicados, novedades y notificaciones** | Comunicados con tarjeta corta, detalle sin fechas repetidas y edición en tarjetas; formulario de novedad en tres tarjetas con los conjuntos elegidos por localidad; notificaciones con punto para la nueva y dos acciones con su nombre a la vista. |
+| **Soporte técnico** | Tres pasos (elegir el problema, ver la solución y contactar a VerdeApp), con el comentario opcional salvo en «Otros»; «Mis reportes» como tarjetas cortas que abren un detalle con la foto grande y la respuesta. |
+| **Solicitudes del Administrador del Sistema** | Estado y prioridad en dos campos lado a lado, detalle en tarjetas, «Responder» principal abajo; en las desvinculaciones, «Aprobar» principal y «Rechazar» secundario, cada uno con confirmación. |
+| **Cambiar contraseña** | Casi igual: campos y requisitos en tarjetas y el botón fijo abajo. |
 | Animación | **Sin intro animada.** Sí pantalla de arranque y animaciones pequeñas (por definir en la parte siguiente). |
 | Iniciar sesión con Google o Facebook | **Fuera por ahora.** |
 
@@ -586,10 +589,78 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 
 ---
 
-## 13. Qué falta por tratar en este issue
+## 13. Soporte técnico, solicitudes y cambiar contraseña
+
+Son tres pantallas que se usan para pedir ayuda y para atenderla: el soporte técnico que ven el Residente, el Reciclador y el Administrador de Conjunto, las solicitudes donde el Administrador del Sistema las atiende (soporte y desvinculaciones) y el cambio de contraseña. El Administrador del Sistema no ve el soporte técnico porque él atiende en «Solicitudes». Los prototipos se tocan en [`soporte.html`](prototipos-rediseno-movil/soporte.html).
+
+### 13.1 Cómo está hoy
+Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
+- **Soporte técnico, escribir:** una sola pantalla con dos pestañas («Escribir» y «Mis reportes»). «Escribir» junta un título largo («Cuéntale al equipo de VerdeApp»), un texto de ayuda, el selector de conjunto (solo para el Administrador de Conjunto), una lista de problemas frecuentes según el rol, los pasos para resolverlo con la pregunta «¿Esto resolvió tu duda?» y el formulario. Todo está en la misma pantalla.
+- **El comentario solo existe con «Otros».** Con cualquier otro problema no se puede escribir nada extra, y el aviso «Con Otros, el comentario es obligatorio» sale al final, debajo del botón, donde es fácil no verlo. El texto que se envía con un problema de la lista es el nombre del problema.
+- **Mis reportes:** cada reporte es una tarjeta completa (estado, prioridad, texto y la imagen). No se abre. Un texto largo la vuelve muy alta. La foto sí se amplía al tocarla.
+- **Solicitudes, lista:** pestañas «Soporte técnico» y «Desvinculaciones», dos filas de píldoras (estado y prioridad) y tarjetas con el autor, el conjunto, el estado y la prioridad.
+- **Solicitudes, detalle:** los datos de quién envió y de qué conjunto, la consulta, la respuesta enviada en un cuadro gris y tres botones («Responder» o «Cambiar respuesta», «Marcar…» y «Cambiar la prioridad»); dos de ellos con el mismo diseño. Todo va directo sobre el fondo.
+- **Desvinculaciones:** una tarjeta con el conjunto, el administrador, la fecha y el motivo, y dos botones, «Aprobar» y «Rechazar», que no usan el botón estándar.
+- **Cambiar contraseña:** un subtítulo, tres campos (actual, nueva y confirmación) con el ojo para mostrarla, una lista de requisitos que se marca sola (mínimo 8 caracteres, mayúscula, minúscula y número) y el botón, apagado hasta cumplirlo todo. Funciona bien.
+
+### 13.2 Qué se compara
+
+| Pieza | Opción | Veredicto |
+| --- | --- | --- |
+| Soporte, escribir | Como está hoy (todo en una pantalla) | Descartada: mezcla la lista, la solución y el formulario; el comentario solo existe con «Otros». |
+| Soporte, escribir | **Tres pasos: elegir el problema, ver la solución y contactar a VerdeApp** | **Elegida** |
+| Soporte, mis reportes | Como está hoy (tarjeta completa) | Descartada: no se abre y se alarga con textos largos. |
+| Soporte, mis reportes | **Tarjeta corta con miniatura y detalle** | **Elegida** |
+| Solicitudes | Como está hoy | Descartada: dos filas de píldoras, dos botones iguales y todo sobre el fondo. |
+| Solicitudes | **Dos campos de filtro, detalle en tarjetas y acciones fijas abajo** | **Elegida** |
+| Desvinculaciones | Como está hoy | Descartada: «Aprobar» y «Rechazar» no siguen el estándar de botones. |
+| Desvinculaciones | **«Aprobar» principal y «Rechazar» secundario, cada uno con confirmación** | **Elegida** |
+| Cambiar contraseña | Como está hoy | Se conserva la organización; mejora por las piezas base. |
+| Cambiar contraseña | **Campos y requisitos en tarjetas, botón fijo abajo** | **Elegida** |
+
+### 13.3 Qué queda decidido
+*Preferencia propuesta; el equipo delegó la elección («tus recomendaciones») y falta revisar todo con el equipo.*
+
+**Soporte técnico, escribir.**
+- **Tres pasos.** Primero la lista «¿Sobre qué es tu consulta?»; al elegir un problema, una pantalla con los pasos para resolverlo y la pregunta «¿Esto resolvió tu duda?»; y, solo si no sirvió, el formulario «Tu consulta». «Sí, ya la resolví» es el botón principal, porque evita enviar una consulta; «No, contactar a VerdeApp» es el secundario.
+- **Los problemas sin pasos** («Sugerencia» y «Otros») saltan directo a un aviso («Esta consulta la revisa una persona») y a «Contactar a VerdeApp».
+- **El comentario es opcional para cualquier problema y obligatorio solo con «Otros»**, con el aviso pegado al campo y no al final. **Por verificar con el backend:** hoy el texto enviado es el nombre del problema y un comentario aparte puede pedir un campo nuevo en la API.
+- **La foto es una fila rellena** («Agregar foto», con «Quitar» cuando hay una), no una caja de borde discontinuo. El conjunto solo aparece para el Administrador de Conjunto, como un campo que abre una hoja.
+- **Cancelar y Enviar consulta fijos abajo.** «Enviar consulta» se apaga con «Otros» sin comentario.
+- **El título largo «Cuéntale al equipo de VerdeApp» y el texto de ayuda se quitan:** la pantalla ya dice qué hacer en cada paso.
+
+**Soporte técnico, mis reportes.**
+- **Tarjeta corta:** estado, fecha, el motivo (o las primeras líneas del comentario si es «Otros») y una miniatura si hay foto. No muestra el texto completo ni la imagen grande.
+- **Al tocarla se abre el detalle** con el estado y la prioridad, el comentario, la foto grande (que se amplía) y la respuesta de VerdeApp, o un aviso de que todavía no hay respuesta. Tocar el espacio de la foto no la abre: se abre la tarjeta, como ya se corrigió en el #842.
+
+**Solicitudes del Administrador del Sistema.**
+- **Filtros:** estado y prioridad son dos campos lado a lado que abren una lista, como localidad y conjunto en Usuarios. Dejan de ser píldoras.
+- **Tarjeta corta:** quién, conjunto y fecha, dos líneas del texto y estado y prioridad como los dos únicos chips.
+- **Detalle en tarjetas:** la consulta con su foto; el estado y la prioridad en una tarjeta aparte, donde cambiar la prioridad es una fila con «Cambiar» (no un botón); y la respuesta enviada con «Cambiar respuesta».
+- **Acciones fijas abajo:** «Responder» como principal; «Marcar en revisión» o «Marcar como resuelta» como secundario; «Reabrir» si ya está resuelta. Cada cambio mantiene su confirmación o aviso actual. Antes dos botones tenían el mismo diseño.
+- **Desvinculaciones:** «Aprobar» principal y «Rechazar» secundario, cada uno con una ventana de confirmación propia. «Rechazar» **no usa el rojo**, porque no destruye nada: el administrador sigue en su conjunto. El número de pendientes va en la pestaña.
+- **El costo:** los estados pendientes y resueltos quedan dentro de un campo y no a la vista como píldoras. Quien resuelve a diario podría preferir las píldoras; **por verificar con el Administrador del Sistema**.
+
+**Cambiar contraseña.**
+- **Casi igual:** contraseña actual, nueva y confirmación, el ojo para mostrarla y los requisitos que se marcan solos. Funcionan bien y no se tocan.
+- **Cambia la presentación:** los campos en una tarjeta, los requisitos en otra con un punto que pasa a ✓, la línea «Las contraseñas coinciden» al escribir la confirmación, un subtítulo corto y el botón fijo abajo, apagado hasta cumplirlo todo. Mejora por las piezas base (tarjeta y botón), no por la organización.
+
+**Lo que queda aparte.**
+- **El canal de WhatsApp** que los profesores sugirieron para el soporte es una decisión de producto, no de diseño: no se trata aquí.
+- El soporte técnico se parece mucho al de la web, pero la app no tiene que copiarlo: en el teléfono es mejor un paso por pantalla.
+
+### 13.4 Lo que no se pudo comprobar
+- Cómo se ven en un teléfono real, con textos largos y en modo oscuro.
+- Si el comentario opcional para cualquier problema necesita un cambio en el backend (el texto enviado hoy es el nombre del problema).
+- Si el Administrador del Sistema prefiere las píldoras de estado a la vista.
+- Si un paso más (la pantalla de la solución) molesta a quien ya sabe que su problema no tiene solución propia.
+
+---
+
+## 14. Qué falta por tratar en este issue
 
 Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el lenguaje visual básico y el Inicio de los cuatro roles. Faltan, en este orden:
-1. **Las pantallas que cuelgan de cada Inicio** (Solicitudes y Contenido del Administrador del Sistema, porque Puntos está en la sección 11 y Novedades en la 12; y Agenda, Desempeño y Novedades del Administrador de Conjunto, porque Comunicados está en la 12).
+1. **Las pantallas que cuelgan de cada Inicio** (Contenido del Administrador del Sistema, porque Puntos está en la sección 11, Novedades en la 12 y Solicitudes en la 13; y Agenda, Desempeño y Novedades del Administrador de Conjunto, porque Comunicados está en la 12).
 2. **Componentes comunes:** botones de descarga con estilos distintos (en Agenda es gris y en Desempeño verde), el texto «PDF» en la Agenda cuando también se baja CSV, «Cambiar imagen» y «Quitar imagen» como texto o como ícono, y las animaciones pequeñas.
 3. **Listas y fichas** que faltan (el punto de acopio está en la sección 11 y los comunicados, novedades y notificaciones en la 12; falta el directorio de recicladores, las auditorías, el Aviso del Residente y el del Reciclador, con tu idea del carrusel de Novedades; falta aplicar la regla de botones de la sección 9.2 a las demás pantallas): el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
 4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
@@ -601,7 +672,7 @@ Otros hallazgos de las pruebas para esas partes: el modo claro con muchos botone
 
 ---
 
-## 14. Issues de implementación que nacen de estas partes (propuesta, en orden)
+## 15. Issues de implementación que nacen de estas partes (propuesta, en orden)
 
 Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes del siguiente.
 
@@ -621,10 +692,11 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 14. **Inicio del Administrador del Sistema:** aviso en fila, filtros ordenados, «Invitar» y «Asignar conjuntos» en una línea y los dos formularios con etiqueta arriba y botones fijos. Tamaño M. La escala de espacios (4, 8, 12, 16 y 24) entra en el issue de piezas base (el 9).
 15. **Puntos de acopio:** lista con pestañas de estado, ficha de lectura en tarjetas, gestión con menú «⋯» y formulario con la localidad antes de la dirección. Tamaño L; se puede partir en la lista y la ficha por un lado y el formulario por otro.
 16. **Comunicados, novedades y notificaciones:** tarjeta corta de comunicado con detalle y edición, formulario de novedad en tres tarjetas, y notificaciones con punto para la nueva y la fila de acciones. Tamaño L; se puede partir en tres issues, uno por pantalla.
+17. **Soporte técnico, solicitudes y cambiar contraseña:** soporte en tres pasos con «Mis reportes» como tarjetas que abren un detalle, solicitudes del Administrador del Sistema con filtros en dos campos y acciones fijas, desvinculaciones con «Aprobar» y «Rechazar» según el estándar de botones, y cambiar contraseña en tarjetas. Tamaño L; se puede partir en soporte, solicitudes y contraseña. Antes de empezar hay que verificar si el comentario opcional necesita un campo nuevo en la API.
 
 ---
 
-## 15. Lo que no se pudo comprobar
+## 16. Lo que no se pudo comprobar
 
 - Que Expo Go no muestre la pantalla de arranque de la app. Se vería al instalar la app.
 - El texto oficial de Apple sobre la regla 5.1.1 (política de privacidad dentro de la app) y la regla 4.8 (iniciar con Apple). Se leyeron un foro y resúmenes de terceros.
@@ -635,13 +707,14 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 - El Inicio del Administrador del Sistema en un teléfono pequeño y con muchos usuarios (sección 10.9).
 - Los puntos de acopio en un teléfono real, y si el menú «⋯» se encuentra (sección 11.4).
 - Los comunicados, las novedades y las notificaciones en un teléfono real y con textos largos (sección 12.4).
+- El soporte técnico, las solicitudes y el cambio de contraseña en un teléfono real, y si el comentario opcional necesita un cambio en el backend (sección 13.4).
 - Que el contraste del estilo suave en modo claro alcance en un teléfono real, y las medidas exactas de la barra inferior.
 - Cómo se ven y se sienten la hoja inferior de idioma, tema y foto, y el navegador del teléfono al volver a la app, en un teléfono real.
 - Que los prototipos se vean igual en un teléfono real. Son dibujos con los colores de `theme.ts`.
 
 ---
 
-## 16. Fuentes
+## 17. Fuentes
 
 - Apple, Human Interface Guidelines: [Launching](https://developer.apple.com/design/human-interface-guidelines/launching.md) y [Managing accounts](https://developer-mdn.apple.com/design/human-interface-guidelines/patterns/managing-accounts). Las menciones a «Onboarding», «Sign in with Apple» y «Entering data» salen de las mismas páginas y de resúmenes; no se verificaron una por una.
 - Apple, foro de desarrolladores sobre la regla 4.8: [hilo 757631](https://developer.apple.com/forums/thread/757631) (fuente secundaria).
