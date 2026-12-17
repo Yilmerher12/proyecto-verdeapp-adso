@@ -5,20 +5,20 @@
         prototipos y con el origen de cada decisión.
   ¿Para qué? Que el equipo apruebe un diseño antes de implementarlo, y que cada decisión diga si es una regla del proyecto,
              un estándar de una guía externa o una preferencia propuesta. Así no se llama «estándar» a un gusto propio.
-  ¿Impacto? El documento se escribe por partes, una por grupo de pantallas. Esta primera parte cubre las pantallas sin
-            sesión: pantalla de arranque, bienvenida, login, registro y «Olvidé mi contraseña». Lo demás está listado
-            como pendiente en la sección 8. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
+  ¿Impacto? El documento se escribe por partes, una por grupo de pantallas. Las partes escritas hasta ahora cubren
+            las pantallas sin sesión (arranque, bienvenida, login, registro y «Olvidé mi contraseña») y «Cuenta» con
+            «Perfil». Lo demás está listado como pendiente en la sección 9. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
 -->
 
 **Issue:** [#847](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/847)
 **Fecha de consulta de las fuentes:** 2026-12-16
 **Rama:** `docs/movil-rediseno-pantallas`
-**Estado:** primera parte. Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
-**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Este documento se entiende sin abrirlo: las opciones se nombran por lo que son, no por los códigos del prototipo.
+**Estado:** partes 1 (pantallas sin sesión) y 2 («Cuenta» y «Perfil»). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
+**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
 
 ---
 
-## 1. Respuesta corta de esta primera parte
+## 1. Respuesta corta de estas partes
 
 | Pantalla | Decisión |
 | --- | --- |
@@ -28,6 +28,9 @@
 | **Elegir rol** | Dos filas grandes con ícono y una línea cada una (Residente y Reciclador), más un aviso para quien administra un conjunto. |
 | **Registro** | Por pasos, con «Tu cuenta» al final. Residente: Tus datos, Tu conjunto y Tu cuenta. Reciclador: Tus datos y Tu cuenta. |
 | **Olvidé mi contraseña** | Un campo y un botón; al enviar, la misma pantalla cambia a «Revisa tu correo» con «Volver a iniciar sesión» y «Usar otro correo». |
+| **Cuenta** | Lista agrupada: una fila compacta con la foto, el nombre y el rol que abre el perfil; grupos «Cuenta», «Preferencias» y «Ayuda y legal». Idioma y tema abren una hoja inferior. Se agregan los enlaces a términos y privacidad. |
+| **Perfil** | La foto lleva una cámara y se toca para cambiarla (desaparece «Cambiar foto»); «Editar» va a la derecha de la barra superior; sin la fila repetida del nombre. |
+| **Términos y privacidad en «Cuenta»** | Se abren en el navegador del teléfono, igual que hoy en el registro. El equipo no tuvo preferencia entre las tres opciones y el profesor puede cambiarla. |
 | Animación | **Sin intro animada.** Sí pantalla de arranque y animaciones pequeñas (por definir en la parte siguiente). |
 | Iniciar sesión con Google o Facebook | **Fuera por ahora.** |
 
@@ -166,23 +169,94 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 ---
 
-## 8. Qué falta por tratar en este issue
+## 8. Cuenta y perfil
 
-Esta parte cubre solo las pantallas sin sesión. Faltan, en este orden:
+**Qué son.** Dos pantallas distintas. «Cuenta» se abre tocando la foto del encabezado y reúne lo de la cuenta y de la app. «Perfil» muestra y edita los datos de la persona.
+
+**Cómo están hoy.**
+- **Cuenta:** una tarjeta grande con foto, nombre y rol que abre el perfil; «Cambiar contraseña»; «Soporte técnico» (no lo ve el Administrador del Sistema); idioma y tema como listas abiertas, cinco filas en total; y «Cerrar sesión» en rojo con confirmación. No hay enlaces a términos ni a la política de privacidad.
+- **Perfil:** foto, botón «Cambiar foto», nombre y rol; una tarjeta «Información personal» con botón «Editar» (nombre, teléfono, correo y, en el Reciclador, su visibilidad en el directorio); y una tarjeta con los datos propios del rol.
+- **Lo que no funciona bien:** la foto, el nombre y el rol salen en las dos pantallas; dentro del perfil el nombre sale dos veces (título y «Nombre completo»); «Cambiar foto» y «Editar» son dos botones sueltos; y «Cuenta» es larga, porque idioma y tema empujan «Cerrar sesión» hacia abajo.
+
+**Lo que dicen las guías.**
+- Android pide una pantalla de cuenta aparte, con destinos como cuenta, ayuda y comentarios, y los ajustes en lista con su valor a la vista ([Material, patrón de ajustes](https://developer.android.com/design/ui/mobile/guides/patterns/settings)). *Guía externa.*
+- Apple dice que los ajustes pueden ofrecerse desde una vista de perfil o cuenta ([HIG, Settings](https://developer.apple.com/design/human-interface-guidelines/settings.md)). *Guía externa.*
+- **Límite:** ninguna guía define «Cuenta» y «Perfil» como dos pantallas distintas. Esa estructura, que el equipo observó en aplicaciones como Facebook, es una *preferencia propuesta*.
+
+### 8.1 Cuenta
+
+| Opción | Qué es | Veredicto |
+| --- | --- | --- |
+| Actual | Lo descrito arriba. | Para comparar. |
+| **Lista agrupada, preferencias en filas** | Una fila compacta de perfil arriba; grupos con título («Cuenta», «Preferencias», «Ayuda y legal»); idioma y tema son filas con su valor, que abren una lista corta. | **Elegida** |
+| Lista agrupada, preferencias a la vista | Igual, pero idioma y tema se eligen con selectores pequeños, sin abrir nada. | Descartada: un toque menos, pero los selectores pequeños son más difíciles de tocar (Material pide 48 × 48 dp) y tres opciones de tema apretadas pueden no caber. |
+| Una sola pantalla | Perfil y ajustes juntos, sin pantalla de perfil aparte. | Descartada: mezcla dos tareas, es larga (el Administrador de Conjunto puede tener varios conjuntos), Material pide evitar la gestión de la cuenta dentro de los ajustes y es el cambio más grande. |
+
+**Argumentos de la elegida.**
+- La foto, el nombre y el rol van en una sola fila: el perfil completo está un toque más allá y no se repite. *Preferencia propuesta.*
+- Los grupos con título ordenan lo que hoy son tarjetas sueltas. *Preferencia propuesta.*
+- Mide unos 110 px menos que la actual en el dibujo (570 contra 680), así que «Cerrar sesión» queda más cerca de la vista. No se comprobó en un teléfono real.
+- Se agregan «Términos de uso» y «Política de privacidad» en «Ayuda y legal». Google Play pide el enlace a la política de privacidad dentro de la app (*guía externa*); Apple lo pide en la regla 5.1.1 (*por verificar*).
+- «Soporte técnico» pasa a «Ayuda y legal» y no sale para el Administrador del Sistema, que atiende las consultas en «Solicitudes». *Regla del proyecto.*
+- **Costo:** cambiar idioma o tema cuesta dos toques (abrir y elegir) en vez de uno.
+
+**Idioma y tema.** Al tocar la fila se abre una **hoja inferior**: un panel que sube desde abajo con las opciones y una marca en la elegida. Al elegir, se aplica al instante y se cierra. Es como funciona hoy, pero en dos pasos. La hoja inferior es una *preferencia propuesta*, porque queda al alcance del pulgar; no encontré una guía que la exija. Se podría usar un diálogo centrado o una pantalla aparte; no se compararon.
+
+**Cerrar sesión** queda al final, en rojo, con su confirmación. Hoy esa confirmación es una ventana nativa de Android; se cambia junto con las demás en el issue de ventanas propias.
+
+### 8.2 Perfil
+
+| Opción | Qué es | Veredicto |
+| --- | --- | --- |
+| Actual | Lo descrito arriba. | Para comparar. |
+| **Foto tocable y «Editar» en la barra** | La foto lleva una cámara y se toca para cambiarla; «Editar» va a la derecha de la barra superior; datos en lista agrupada, sin la fila repetida del nombre. | **Elegida** |
+| Como hoy, sin la repetición | Igual que ahora, pero sin el nombre repetido y con «Editar mis datos» a ancho completo. | Descartada: sigue habiendo dos botones separados para foto y datos. |
+
+**Argumentos de la elegida.**
+- Se quita el botón «Cambiar foto»: tocar la foto la cambia, con un ícono de cámara que lo avisa. Es un patrón que el equipo observó en muchas aplicaciones. *Preferencia propuesta.*
+- Al tocar la cámara se abre una hoja inferior con «Tomar foto» y «Elegir de la galería» (hoy es una ventana nativa con las mismas dos opciones). No existe «Quitar foto» y no se agrega. *Regla del proyecto (alcance actual).*
+- «Editar» va en la barra superior. No encontré una página de Material que lo exija: es un patrón de uso común (*por verificar*).
+- Al tocar «Editar» la misma pantalla pasa a formulario, con «Cancelar» a la izquierda y «Guardar» a la derecha, en lugar de los dos botones al pie. El equipo descartó un botón de ancho completo debajo de los datos.
+- **Costos:** «Guardar» en la barra queda lejos del pulgar, y algunos formularios largos prefieren un botón al pie (*por verificar*); si hay cambios sin guardar, conviene preguntar antes de perderlos al tocar «Cancelar».
+- **Accesibilidad:** una foto que se toca no se entiende sola; la cámara lo avisa a la vista, y el lector de pantalla debe decir «Cambiar foto».
+- **Reglas que se conservan.** El Administrador del Sistema no edita sus datos (sin «Editar») pero sí cambia su foto. El Reciclador edita también su asociación y si aparece en el directorio. El correo no se edita. *Regla del proyecto.*
+
+### 8.3 Términos de uso y política de privacidad
+
+**Dónde aparecen:** en la bienvenida, en el registro y en «Cuenta», con el mismo destino. Hoy, en el registro, abren las rutas `/terminos-de-uso` y `/privacidad` de la web en el navegador del teléfono (`EXPO_PUBLIC_WEB_URL`).
+
+**Decisión:** navegador del teléfono, que es lo que ya hace la app en el registro (`abrirDocumentoLegal` en `mobile/src/api/documentos-legales.ts`); «Cuenta» solo agrega los dos enlaces. El equipo dijo que las tres opciones le parecían bien y delegó la elección; el profesor puede cambiarla. *Preferencia propuesta, apoyada en una prueba real del #841.*
+
+| Opción | Ventajas | Costos |
+| --- | --- | --- |
+| **Navegador del teléfono** (lo de hoy) | Un solo texto, siempre vigente. Sin dependencias nuevas y sin código nuevo: ya está hecho. Siempre carga la dirección pedida. | Sale de la app y hay que volver. Necesita internet y la dirección de la web bien configurada. |
+| Pestaña del navegador dentro de la app (`expo-web-browser`, ya instalado) | Un solo texto vigente, y se siente parte de la app: una «✕» vuelve sin cambiar de aplicación. | **Ya se probó en el #841 y falló:** al tocar el enlace por segunda vez mostraba la página donde la persona había dejado de navegar, no la pedida. Por eso se cambió al navegador del teléfono. Descartada salvo que se encuentre cómo evitarlo. |
+| Pantalla propia con el texto | No sale de la app y se lee sin internet. | Unos 22 KB en español y otros tantos en inglés duplicados respecto a la web. Un cambio legal en la web se ve al instante; en la app solo llega con una versión nueva, y quien no actualice vería términos viejos. Dos pantallas largas más sus traducciones y pruebas. |
+
+**Nota:** la pestaña dentro de la app sí se usa hoy para abrir adjuntos (`abrir-archivo.ts`), donde ese problema no molesta porque cada archivo tiene su propia dirección.
+
+### 8.4 Lo que no cambia en esta parte
+
+«Cambiar contraseña» (tres campos, requisitos que se marcan solos y aviso de que las contraseñas coinciden) y «Soporte técnico» (pestañas «Escribir» y «Mis novedades») se dejan como están; solo cambian de lugar dentro de «Cuenta».
+
+---
+
+## 9. Qué falta por tratar en este issue
+
+Estas partes cubren las pantallas sin sesión y «Cuenta» con «Perfil». Faltan, en este orden:
 1. **Pantalla de Inicio de cada uno de los cuatro roles** (hoy se ven vacías).
 2. **Componentes comunes:** botones de descarga con estilos distintos (en Agenda es gris y en Desempeño verde), el texto «PDF» en la Agenda cuando también se baja CSV, «Cambiar imagen» y «Quitar imagen» como texto o como ícono, tarjetas, y las animaciones pequeñas.
 3. **Listas:** el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
-4. **«Cuenta» y perfil.**
-5. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
-6. **Ventanas de confirmación nativas** (`Alert.alert`, 12 usos): cambiarlas por ventanas propias con el botón estándar.
-7. **Comparación con la web:** qué se conserva y qué no.
-8. **Revisión de apps de referencia** para las listas, los botones y las pantallas de inicio, con su origen.
+4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
+5. **Ventanas de confirmación nativas** (`Alert.alert`, 12 usos): cambiarlas por ventanas propias con el botón estándar.
+6. **Comparación con la web:** qué se conserva y qué no.
+7. **Revisión de apps de referencia** para las listas, los botones y las pantallas de inicio, con su origen.
 
 Otros hallazgos de las pruebas para esas partes: el modo claro con muchos botones en un mismo formulario, colores distintos de los botones de afuera de las ventanas, y que el login no ofrece las cuentas guardadas del teléfono en Expo Go (probablemente porque Expo Go no es la app de VerdeApp).
 
 ---
 
-## 9. Issues de implementación que nacen de esta parte (propuesta, en orden)
+## 10. Issues de implementación que nacen de estas partes (propuesta, en orden)
 
 Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes del siguiente.
 
@@ -191,22 +265,27 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 3. **Elegir rol con filas con ícono y registro por pasos.** El registro es lo más largo: se reescriben las pruebas. Tamaño M.
 4. **Pantalla de arranque de la marca** (color y ícono de VerdeApp), probada en una app instalada, no en Expo Go. Tamaño S.
 5. **Animaciones pequeñas** de esta parte (cambio suave bienvenida → login, respuesta del botón), con `react-native-reanimated`. Tamaño S, y se define mejor en la parte de componentes comunes.
+6. **«Cuenta» nueva:** lista agrupada con la fila de perfil, idioma y tema en hoja inferior, y enlaces legales. Tamaño M.
+7. **«Perfil» nuevo:** foto tocable con cámara, «Editar» en la barra y formulario con «Cancelar» y «Guardar». Tamaño M. Se puede hacer junto con el anterior.
+8. **Enlaces de términos y privacidad** en la bienvenida y en «Cuenta», con `abrirDocumentoLegal` que ya existe. Tamaño XS; se puede incluir en el issue 1 y en el 6.
 
 ---
 
-## 10. Lo que no se pudo comprobar
+## 11. Lo que no se pudo comprobar
 
 - Que Expo Go no muestre la pantalla de arranque de la app. Se vería al instalar la app.
 - El texto oficial de Apple sobre la regla 5.1.1 (política de privacidad dentro de la app) y la regla 4.8 (iniciar con Apple). Se leyeron un foro y resúmenes de terceros.
 - Dónde recomienda el NN/g colocar el enlace de olvido. Su lista de comprobación recomienda tenerlo, sin dar el lugar.
+- Cómo se ven y se sienten la hoja inferior de idioma, tema y foto, y el navegador del teléfono al volver a la app, en un teléfono real.
 - Que los prototipos se vean igual en un teléfono real. Son dibujos con los colores de `theme.ts`.
 
 ---
 
-## 11. Fuentes
+## 12. Fuentes
 
 - Apple, Human Interface Guidelines: [Launching](https://developer.apple.com/design/human-interface-guidelines/launching.md) y [Managing accounts](https://developer-mdn.apple.com/design/human-interface-guidelines/patterns/managing-accounts). Las menciones a «Onboarding», «Sign in with Apple» y «Entering data» salen de las mismas páginas y de resúmenes; no se verificaron una por una.
 - Apple, foro de desarrolladores sobre la regla 4.8: [hilo 757631](https://developer.apple.com/forums/thread/757631) (fuente secundaria).
+- Material Design, [Settings](https://developer.android.com/design/ui/mobile/guides/patterns/settings) y Apple, [HIG, Settings](https://developer.apple.com/design/human-interface-guidelines/settings.md): dónde van los ajustes y la cuenta.
 - Google Play, [Prepare your app for review](https://support.google.com/googleplay/android-developer/answer/9815348): enlace a la política de privacidad dentro de la app.
 - Material Design, [Applying density](https://material.io/design/layout/applying-density.html): 48×48 dp y 8 dp entre objetivos; iPhone 44×44.
 - web.dev, [Sign-in form best practices](https://web.dev/articles/sign-in-form-best-practices): el teclado del móvil puede tapar el formulario o el botón.

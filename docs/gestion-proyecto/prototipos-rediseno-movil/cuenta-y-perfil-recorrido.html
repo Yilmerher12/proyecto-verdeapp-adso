@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cuenta y perfil — recorrido interactivo</title>
+<!--
+  ¿Qué? Prototipo interactivo (se toca) de «Cuenta» y «Perfil» con las opciones elegidas: lista agrupada y perfil con foto tocable.
+  ¿Para qué? Ver qué se abre con cada opción (idioma, tema, legales, contraseña, soporte, cerrar sesión, foto, editar) antes de implementar.
+  ¿Impacto? Ninguno en la app. Datos de ejemplo.
+-->
+<style>
+  :root {
+    --background:#f4f8f7; --card:#fff; --field:#fff; --inset:#e9f0ef; --border:#dbe5e2; --borderControl:#7f8f8a;
+    --text:#101828; --muted:#6a7282; --accent:#126749; --onAccent:#fff; --link:#126749; --error:#9f0712;
+    --warning:#b45309;
+  }
+  body.dark {
+    --background:#050a08; --card:#1a2b22; --field:#223a2d; --inset:#131f19; --border:#3a5a47; --borderControl:#5a8f72;
+    --text:#e9f0ef; --muted:#99a1af; --accent:#86d6a6; --onAccent:#0a2018; --link:#5fbf86; --error:#ffa2a2;
+    --warning:#f59e0b;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:#e5e7eb; color:#111827; }
+  body.dark { background:#111; color:#e5e7eb; }
+  header.top { position:sticky; top:0; z-index:5; background:#111827; color:#fff; padding:10px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header.top h1 { font-size:16px; margin:0; font-weight:600; }
+  header.top button { background:#374151; color:#fff; border:0; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  header.top nav a { color:#d1d5db; margin-right:12px; font-size:13px; }
+  main { max-width:1500px; margin:0 auto; padding:16px 20px 60px; }
+  h2 { margin:32px 0 4px; font-size:22px; }
+  p.intro { margin:0 0 16px; max-width:900px; color:#4b5563; }
+  body.dark p.intro { color:#9ca3af; }
+  .grid { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+  .proto { width:340px; background:#fff; border-radius:12px; padding:14px; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  body.dark .proto { background:#1f2937; }
+  .proto h3 { margin:0 0 2px; font-size:16px; }
+  .proto .sub { margin:0 0 10px; font-size:13px; color:#6b7280; }
+  .minis { display:flex; gap:10px; }
+  .phone { width:300px; height:600px; border:6px solid #1f2937; border-radius:28px; overflow:hidden; background:var(--background); color:var(--text); display:flex; flex-direction:column; position:relative; flex:none; }
+  .minis .phone { width:235px; height:520px; border-radius:22px; }
+  .status { height:22px; flex:none; background:var(--card); font-size:10px; display:flex; justify-content:space-between; padding:4px 12px 0; color:var(--muted); }
+  .bar { height:44px; flex:none; background:var(--card); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; padding:0 12px; font-weight:600; font-size:16px; }
+  .bar .back { font-size:20px; line-height:1; }
+  .body { flex:1; overflow:hidden; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .center { justify-content:center; }
+  .space { flex:1; }
+  .logo { width:var(--s,72px); height:var(--s,72px); color:var(--link); display:block; }
+  .logo.c { margin:0 auto; }
+  .t1 { font-size:22px; font-weight:700; margin:0; }
+  .t1.c, .sub1.c { text-align:center; }
+  .sub1 { font-size:14px; color:var(--muted); margin:0; }
+  label.l { font-size:13px; font-weight:600; display:block; margin-bottom:4px; }
+  .field { border:1px solid var(--borderControl); background:var(--field); border-radius:8px; min-height:44px; padding:0 12px; display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:15px; }
+  .btn { min-height:48px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:16px; border:1px solid transparent; }
+  .btn.p { background:var(--accent); color:var(--onAccent); }
+  .btn.s { background:var(--inset); border-color:var(--borderControl); color:var(--text); }
+  .btn.off { opacity:.45; }
+  .link { color:var(--link); font-weight:600; font-size:14px; min-height:44px; display:flex; align-items:center; justify-content:center; }
+  .link.r { justify-content:flex-end; min-height:36px; }
+  .small { font-size:12px; color:var(--muted); text-align:center; }
+  .small b { color:var(--link); font-weight:600; }
+  .foot { display:flex; gap:14px; justify-content:center; font-size:12px; color:var(--link); font-weight:600; }
+  .row { display:flex; align-items:center; gap:10px; font-size:14px; }
+  .dot { width:34px; height:34px; border-radius:50%; background:var(--inset); display:flex; align-items:center; justify-content:center; color:var(--link); font-size:16px; flex:none; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:4px; }
+  .card b { font-size:16px; } .card span { font-size:13px; color:var(--muted); }
+  .check { display:flex; gap:8px; align-items:flex-start; font-size:12px; color:var(--text); }
+  .box { width:18px; height:18px; border:2px solid var(--borderControl); border-radius:4px; flex:none; }
+  .steps { display:flex; gap:4px; } .steps i { flex:1; height:4px; border-radius:2px; background:var(--border); } .steps i.on { background:var(--accent); }
+  .social { display:flex; flex-direction:column; gap:8px; }
+  .fade { height:34px; background:linear-gradient(transparent,var(--background)); margin-top:-34px; flex:none; position:relative; }
+  .more { text-align:center; color:var(--muted); font-size:12px; }
+  ul.arg { margin:12px 0 0; padding:0; list-style:none; font-size:13px; display:flex; flex-direction:column; gap:6px; }
+  ul.arg li { display:flex; gap:6px; align-items:flex-start; }
+  .tag { flex:none; font-size:10px; font-weight:700; border-radius:4px; padding:2px 5px; margin-top:1px; color:#fff; }
+  .tag.r { background:#1d4ed8; } .tag.g { background:#047857; } .tag.p { background:#7e22ce; } .tag.v { background:#b45309; } .tag.c { background:#b91c1c; }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; font-size:13px; margin:12px 0; }
+  .legend span { display:flex; gap:6px; align-items:center; }
+  .gap-note { background:#fef3c7; color:#78350f; border-radius:6px; font-size:11px; padding:3px 6px; text-align:center; }
+  .rec { outline:3px solid #7e22ce; }
+  .pick { background:#047857; color:#fff; font-size:11px; border-radius:4px; padding:2px 6px; margin-left:6px; vertical-align:middle; }
+  .big { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; }
+  .big .ic { font-size:40px; line-height:1; } .big b { font-size:17px; } .big span.d { font-size:13px; color:var(--muted); }
+  .item { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; align-items:center; gap:12px; min-height:72px; }
+  .item .ic { width:44px; height:44px; border-radius:50%; background:var(--inset); display:flex; align-items:center; justify-content:center; font-size:22px; flex:none; }
+  .item .tx { flex:1; display:flex; flex-direction:column; } .item .tx b { font-size:16px; } .item .tx span { font-size:12px; color:var(--muted); }
+  .item .ch { color:var(--muted); font-size:20px; }
+  .aviso { background:var(--inset); border-radius:10px; padding:10px 12px; font-size:12px; color:var(--text); }
+
+  .av { width:var(--s,56px); height:var(--s,56px); border-radius:50%; background:var(--inset); color:var(--link); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:calc(var(--s,56px)/2.6); flex:none; position:relative; border:1px solid var(--border); }
+  .av .cam { position:absolute; right:-4px; bottom:-4px; width:28px; height:28px; border-radius:50%; background:var(--accent); color:var(--onAccent); font-size:14px; display:flex; align-items:center; justify-content:center; border:2px solid var(--card); }
+  .grp { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin:6px 4px -4px; }
+  .list { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .li { min-height:48px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 14px; font-size:15px; border-top:1px solid var(--border); }
+  .li:first-child { border-top:0; } .li .v { color:var(--muted); font-size:14px; } .li .ch { color:var(--muted); }
+  .li.dato { flex-direction:column; align-items:flex-start; justify-content:center; padding:8px 14px; gap:0; } .li.dato small { color:var(--muted); font-size:12px; } .li.dato span { font-size:15px; }
+  .danger { color:var(--error); border:1px solid var(--error); border-radius:10px; min-height:48px; display:flex; align-items:center; justify-content:center; font-weight:600; }
+  .seg { display:flex; border:1px solid var(--borderControl); border-radius:8px; overflow:hidden; font-size:13px; } .seg span { padding:8px 10px; min-height:36px; display:flex; align-items:center; } .seg span.on { background:var(--accent); color:var(--onAccent); font-weight:600; }
+  .chip { display:inline-block; background:var(--inset); color:var(--text); border-radius:999px; font-size:12px; padding:3px 10px; font-weight:600; }
+  .edit { color:var(--link); font-weight:600; font-size:15px; margin-left:auto; }
+  .head { display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; }
+  .head .tx { flex:1; display:flex; flex-direction:column; } .head .tx b { font-size:17px; } .head .tx span { font-size:13px; color:var(--muted); }
+  .body > * { flex-shrink:0; } .body { overflow-y:auto; }
+  .twice { background:#fef3c7; color:#78350f; border-radius:6px; font-size:11px; padding:2px 6px; }
+
+  .app { display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap; }
+  .stage { position:relative; }
+  .stage .phone { width:340px; height:690px; }
+  .scr { position:absolute; inset:0; display:none; flex-direction:column; background:var(--background); }
+  .scr.on { display:flex; }
+  .scr .body { overflow-y:auto; }
+  .ov { position:absolute; inset:0; background:rgba(0,0,0,.45); display:none; z-index:5; }
+  .ov.on { display:block; }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:var(--card); border-radius:18px 18px 0 0; padding:10px 14px 18px; z-index:6; display:none; flex-direction:column; gap:2px; }
+  .sheet.on { display:flex; }
+  .sheet .grab { width:36px; height:4px; background:var(--border); border-radius:2px; margin:0 auto 8px; }
+  .sheet h4 { margin:0 0 6px; font-size:16px; }
+  .opt { min-height:48px; display:flex; align-items:center; justify-content:space-between; font-size:15px; border-top:1px solid var(--border); cursor:pointer; }
+  .opt:first-of-type { border-top:0; }
+  .dlg { position:absolute; left:20px; right:20px; top:50%; transform:translateY(-50%); background:var(--card); border-radius:14px; padding:18px; z-index:6; display:none; flex-direction:column; gap:10px; }
+  .dlg.on { display:flex; }
+  .dlg .acts { display:flex; gap:8px; justify-content:flex-end; margin-top:6px; }
+  .dlg .acts span { min-height:44px; padding:0 14px; display:flex; align-items:center; font-weight:600; cursor:pointer; }
+  [data-go], [data-back], [data-open], [data-close], .opt, .li, .btn, .av, .edit { cursor:pointer; }
+  .side { flex:1; min-width:340px; max-width:560px; }
+  .panel { background:#fff; border-radius:12px; padding:14px; box-shadow:0 1px 4px rgba(0,0,0,.15); margin-bottom:14px; }
+  body.dark .panel { background:#1f2937; }
+  .panel h3 { margin:0 0 6px; font-size:15px; }
+  .ctl { display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:14px; }
+  .ctl select { padding:6px; border-radius:6px; }
+  .browser { background:var(--card); height:100%; display:flex; flex-direction:column; }
+  .addr { background:var(--inset); margin:8px; border-radius:20px; padding:8px 14px; font-size:12px; color:var(--muted); }
+  .legal p { font-size:14px; margin:0 0 8px; }
+  .tabs2 { display:flex; border-bottom:1px solid var(--border); } .tabs2 span { flex:1; text-align:center; padding:12px 0; font-size:14px; } .tabs2 span.on { color:var(--link); font-weight:700; border-bottom:2px solid var(--accent); }
+  .ro { opacity:.65; }
+  .ck { display:flex; gap:6px; font-size:13px; color:var(--muted); } .ck.ok { color:var(--link); }
+</style></head><body>
+<header class="top"><h1>Cuenta y perfil — recorrido interactivo</h1><button id="modo" type="button">Cambiar a modo oscuro</button></header>
+<main><p class="intro">Toca dentro del teléfono: todo lo que parece botón o fila responde. El panel de la derecha explica la pantalla que estás viendo y de dónde sale cada argumento.</p>
+<div class="legend"><span><i class="tag r">REGLA</i> regla del proyecto</span><span><i class="tag g">GUÍA</i> guía externa</span><span><i class="tag p">PREF</i> preferencia propuesta</span><span><i class="tag v">VERIFICAR</i> sin confirmar</span><span><i class="tag c">CONTRA</i> desventaja</span></div>
+<div class="app">
+<div class="stage"><div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div>
+
+<div class="scr on" id="cuenta"><div class="bar"><span class="back" data-back>←</span> Cuenta</div><div class="body" style="gap:10px;padding:12px">
+<div class="head" data-go="perfil"><div class="av">JP</div><span class="tx"><b id="nom">Juan Pérez</b><span id="rolTxt">Residente · Ver mi perfil</span></span><span class="ch" style="color:var(--muted)">›</span></div>
+<div class="grp">Cuenta</div><div class="list"><div class="li" data-go="clave">Cambiar contraseña<span class="ch">›</span></div></div>
+<div class="grp">Preferencias</div><div class="list"><div class="li" data-open="sIdioma">Idioma<span class="v" id="vIdioma">Español ›</span></div><div class="li" data-open="sTema">Tema<span class="v" id="vTema">Automático ›</span></div></div>
+<div class="grp">Ayuda y legal</div><div class="list"><div class="li" id="filaSoporte" data-go="soporte">Soporte técnico<span class="ch">›</span></div><div class="li" data-legal="Términos de uso">Términos de uso<span class="ch">›</span></div><div class="li" data-legal="Política de privacidad">Política de privacidad<span class="ch">›</span></div></div>
+<div class="danger" data-open="dCerrar">Cerrar sesión</div></div></div>
+
+<div class="scr" id="perfil"><div class="bar"><span class="back" data-back>←</span> Perfil<span class="edit" id="btnEditar" data-go="editar">Editar</span></div><div class="body" style="gap:10px;padding:12px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="av" style="--s:84px" data-open="sFoto">JP<span class="cam">📷</span></div><b style="font-size:20px" id="nom2">Juan Pérez</b><span class="chip" id="chipRol">Residente</span></div>
+<div class="grp">Información personal</div><div class="list"><div class="li dato"><small>Teléfono</small><span>300 123 4567</span></div><div class="li dato"><small>Correo</small><span>juan@correo.com</span></div></div>
+<div id="datosRol"></div></div></div>
+
+<div class="scr" id="editar"><div class="bar"><span class="back" data-back>Cancelar</span> Editar perfil<span class="edit" data-go-back="1">Guardar</span></div><div class="body" style="gap:10px;padding:12px">
+<div><label class="l">Nombres</label><div class="field">Juan</div></div><div><label class="l">Apellidos</label><div class="field">Pérez</div></div><div><label class="l">Teléfono</label><div class="field">300 123 4567</div></div>
+<div id="extraEdit"></div>
+<div><label class="l">Correo</label><div class="field ro">juan@correo.com</div><div class="small" style="text-align:left;margin-top:4px">El correo no se puede cambiar.</div></div></div></div>
+
+<div class="scr" id="clave"><div class="bar"><span class="back" data-back>←</span> Cambiar contraseña</div><div class="body" style="gap:10px;padding:12px">
+<p class="sub1">Actualiza la contraseña de tu cuenta.</p>
+<div><label class="l">Contraseña actual</label><div class="field"><span>••••••••</span><span>👁</span></div></div>
+<div><label class="l">Contraseña nueva</label><div class="field"><span>••••••••</span><span>👁</span></div></div>
+<div class="card" style="gap:2px"><b style="font-size:13px">La contraseña nueva debe tener</b><span class="ck ok">✓ 8 caracteres como mínimo</span><span class="ck ok">✓ Una mayúscula</span><span class="ck ok">✓ Una minúscula</span><span class="ck">○ Un número</span></div>
+<div><label class="l">Confirmar contraseña nueva</label><div class="field"><span>••••••••</span><span>👁</span></div></div>
+<div class="btn p off">Cambiar contraseña</div></div></div>
+
+<div class="scr" id="soporte"><div class="bar"><span class="back" data-back>←</span> Soporte técnico</div><div class="tabs2"><span class="on">Escribir</span><span>Mis novedades</span></div><div class="body" style="gap:10px;padding:12px">
+<div><label class="l">Tipo de consulta</label><div class="field">Elige un tipo</div></div><div><label class="l">Mensaje</label><div class="field" style="min-height:90px;align-items:flex-start;padding-top:10px">Cuéntanos qué pasó…</div></div><div class="btn p off">Enviar</div>
+<div class="more">Esta pantalla ya existe y no cambia en esta parte.</div></div></div>
+
+<div class="scr" id="legal"><div class="bar"><span class="back" data-back>←</span> <span id="legalTit">Términos de uso</span></div><div class="body legal" style="padding:14px">
+<p><b>Términos de uso de VerdeApp</b></p><p>Texto de ejemplo. Aquí iría el texto completo de los términos, el mismo de la web, en español o en inglés según el idioma de la app.</p><p>1. Aceptación. Al usar VerdeApp aceptas estos términos…</p><p>2. Uso de la cuenta. Eres responsable de la contraseña…</p><p class="more">⋮ unas 11 páginas en el celular</p></div></div>
+
+<div class="scr" id="navegador"><div class="browser"><div class="bar" style="background:var(--inset)"><span class="back" data-back>✕</span> <span id="navTit" style="font-size:14px">verdeapp.co</span></div><div class="addr">🔒 verdeapp.co/terminos-de-uso</div><div class="body legal" style="padding:14px"><p><b>Términos de uso</b></p><p>Texto de la web. Se ve igual que en el computador y siempre es la versión vigente.</p><p class="more">⋮</p></div></div></div>
+
+<div class="ov" id="ov"></div>
+<div class="sheet" id="sIdioma"><div class="grab"></div><h4>Idioma</h4><div class="opt" data-set="idioma" data-val="Español">Español<span class="ck-i">✓</span></div><div class="opt" data-set="idioma" data-val="English">English<span class="ck-i"></span></div></div>
+<div class="sheet" id="sTema"><div class="grab"></div><h4>Tema</h4><div class="opt" data-set="tema" data-val="Automático">Automático (el del teléfono)<span class="ck-i">✓</span></div><div class="opt" data-set="tema" data-val="Claro">Claro<span class="ck-i"></span></div><div class="opt" data-set="tema" data-val="Oscuro">Oscuro<span class="ck-i"></span></div></div>
+<div class="sheet" id="sFoto"><div class="grab"></div><h4>Cambiar foto</h4><div class="opt" data-close="1">📷 Tomar foto</div><div class="opt" data-close="1">🖼️ Elegir de la galería</div><div class="opt" data-close="1" style="color:var(--muted)">Cancelar</div></div>
+<div class="dlg" id="dCerrar"><b style="font-size:17px">¿Cerrar sesión?</b><span style="font-size:14px;color:var(--muted)">Tendrás que iniciar sesión otra vez para entrar.</span><div class="acts"><span data-close="1">Cancelar</span><span style="color:var(--error)" data-close="1">Cerrar sesión</span></div></div>
+</div></div>
+
+<div class="side">
+<div class="panel"><h3>Opciones del prototipo</h3><div class="ctl">
+<label>Rol: <select id="rol"><option value="res">Residente</option><option value="rec">Reciclador</option><option value="adm">Administrador del Sistema</option></select></label>
+<label>Cómo abren los términos y la privacidad: <select id="modoLegal"><option value="nav">Navegador del teléfono (elegida)</option><option value="pro">Pantalla propia con el texto</option><option value="tab">Pestaña del navegador dentro de la app (descartada)</option></select></label></div></div>
+<div class="panel" id="info"></div>
+</div></div></main>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const T=(c,t)=>'<li><i class="tag '+c+'">'+({r:'REGLA',g:'GUÍA',p:'PREF',v:'VERIFICAR',c:'CONTRA'})[c]+'</i> '+t+'</li>';
+const INFO={
+cuenta:['Cuenta','<ul class="arg">'+T('p','La foto, el nombre y el rol van en una fila compacta: el perfil completo está un toque más allá y no se repite.')+T('g','Android: pantalla de cuenta aparte, con destinos como cuenta y ayuda, y ajustes en lista con su valor a la vista.')+T('g','Apple: los ajustes pueden ofrecerse desde una vista de perfil o cuenta.')+T('p','Tres grupos con título (Cuenta, Preferencias, Ayuda y legal) en vez de tarjetas sueltas.')+T('r','«Soporte técnico» no sale para el Administrador del Sistema: él atiende las consultas en «Solicitudes».')+'</ul>'],
+perfil:['Perfil','<ul class="arg">'+T('p','La foto lleva una cámara y se toca para cambiarla: desaparece el botón «Cambiar foto».')+T('p','El nombre sale una sola vez, como título. Se quita la fila «Nombre completo», que lo repetía.')+T('p','«Editar» va a la derecha de la barra superior.')+T('r','El Administrador del Sistema no edita sus datos, pero sí cambia su foto: sin «Editar», con cámara.')+T('c','Una foto que se toca no se entiende sola: la cámara lo avisa, pero hay que decirlo también a los lectores de pantalla («Cambiar foto»).')+'</ul>'],
+editar:['Editar perfil','<ul class="arg">'+T('p','Al tocar «Editar», la misma pantalla pasa a formulario: «Cancelar» a la izquierda y «Guardar» a la derecha. Hoy son dos botones al pie.')+T('r','El correo no se edita. El Reciclador además edita su asociación y si aparece en el directorio.')+T('c','«Guardar» en la barra queda lejos del pulgar. Material pone las acciones en la barra superior, pero algunos formularios largos prefieren un botón al pie. <i class="tag v">VERIFICAR</i>')+T('c','Si hay cambios sin guardar y se toca «Cancelar», conviene preguntar antes de perderlos.')+'</ul>'],
+clave:['Cambiar contraseña','<ul class="arg">'+T('r','Es la pantalla que ya existe: tres campos, la lista de requisitos que se marcan solos y el aviso de que las contraseñas coinciden.')+T('p','Aquí solo cambia dónde se abre (grupo «Cuenta»); su contenido se deja como está en esta parte.')+'</ul>'],
+soporte:['Soporte técnico','<ul class="arg">'+T('r','Ya existe, con dos pestañas: «Escribir» y «Mis novedades».')+T('p','Pasa al grupo «Ayuda y legal», junto a los textos legales, que es donde se espera ayuda.')+'</ul>'],
+legal:['Términos y privacidad (pantalla propia)','<ul class="arg">'+T('p','No sale de la app y se lee sin internet.')+T('c','Son unos 22 KB de texto en español y otros tantos en inglés: dos copias del mismo texto legal, la de la web y la de la app.')+T('c','Un cambio legal en la web se ve al instante; en la app llega solo con una versión nueva instalada. Quien no actualice vería términos viejos. Es un riesgo legal real.')+T('c','Más código y más pruebas: dos pantallas largas y sus traducciones.')+'</ul>'],
+navegador:['Términos y privacidad (navegador del teléfono) — la elegida','<ul class="arg">'+T('p','Un solo texto, el de la web, siempre vigente.')+T('p','Ya está hecho: es lo que hace hoy el registro. «Cuenta» solo agrega los dos enlaces.')+T('r','Siempre carga la dirección pedida (decidido en el #841).')+T('c','Sale de la app: hay que volver.')+T('c','Necesita internet y que la dirección de la web (EXPO_PUBLIC_WEB_URL) esté bien configurada.')+'</ul>'],
+tab:['Términos y privacidad (pestaña dentro de la app) — descartada','<ul class="arg">'+T('p','Un solo texto, el de la web, y se siente como parte de la app: hay una «✕» que vuelve sin cambiar de aplicación.')+T('c','<b>Ya se probó en el #841 y falló:</b> al tocar el enlace por segunda vez mostraba la página donde se había dejado de navegar, no la pedida. Por eso la app cambió al navegador del teléfono.')+T('p','<code>expo-web-browser</code> ya está instalado y se usa para abrir adjuntos, donde ese problema no molesta.')+'</ul>']
+};
+let stack=['cuenta'];
+function show(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));const i=INFO[id];$('#info').innerHTML='<h3>'+i[0]+'</h3>'+i[1];}
+function closeAll(){$('#ov').classList.remove('on');$$('.sheet,.dlg').forEach(e=>e.classList.remove('on'));}
+function open(id){$('#ov').classList.add('on');$('#'+id).classList.add('on');}
+function go(id){stack.push(id);show(id);} function back(){if(stack.length>1){stack.pop();}show(stack[stack.length-1]);}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-go],[data-back],[data-open],[data-close],[data-set],[data-legal],[data-go-back]');if(!t)return;
+  if(t.dataset.go) go(t.dataset.go);
+  else if(t.hasAttribute('data-back')||t.hasAttribute('data-go-back')) back();
+  else if(t.dataset.open) open(t.dataset.open);
+  else if(t.dataset.set){const k=t.dataset.set,v=t.dataset.val;$('#v'+k[0].toUpperCase()+k.slice(1)).textContent=v+' ›';t.parentElement.querySelectorAll('.ck-i').forEach(c=>c.textContent='');t.querySelector('.ck-i').textContent='✓';closeAll();}
+  else if(t.hasAttribute('data-close')) closeAll();
+  else if(t.dataset.legal){const m=$('#modoLegal').value;$('#legalTit').textContent=t.dataset.legal;$('#navTit').textContent=m==='nav'?'Chrome · fuera de VerdeApp':'verdeapp.co';if(m==='pro')go('legal');else if(m==='nav'){go('navegador');$('#info').innerHTML='<h3>'+INFO.navegador[0]+'</h3>'+INFO.navegador[1];}else{go('navegador');$('#info').innerHTML='<h3>'+INFO.tab[0]+'</h3>'+INFO.tab[1];}}
+});
+$('#ov').addEventListener('click',closeAll);
+function rol(){const r=$('#rol').value;const n={res:['Juan Pérez','Residente'],rec:['Carlos Ruiz','Reciclador'],adm:['Ana Gómez','Administrador del Sistema']}[r];
+ $('#nom').textContent=$('#nom2').textContent=n[0];$('#rolTxt').textContent=n[1]+' · Ver mi perfil';$('#chipRol').textContent=n[1];
+ $('#filaSoporte').style.display=r==='adm'?'none':'flex';$('#btnEditar').style.display=r==='adm'?'none':'inline';
+ $('#datosRol').innerHTML=r==='res'?'<div class="grp">Mi conjunto</div><div class="list"><div class="li dato"><small>Conjunto</small><span>Alameda del Parque Etapa 5</span></div><div class="li dato"><small>Unidad</small><span>Torre 3 · Apto 402</span></div></div>':r==='rec'?'<div class="grp">Mi trabajo</div><div class="list"><div class="li dato"><small>Localidad base</small><span>Bosa</span></div><div class="li dato"><small>Asociación</small><span>Recicladores Unidos</span></div><div class="li dato"><small>Aparece en el directorio</small><span>Sí</span></div></div>':'';
+ $('#extraEdit').innerHTML=r==='rec'?'<div><label class="l">Asociación</label><div class="field">Recicladores Unidos</div></div><div class="row" style="margin-top:8px"><span class="box"></span><span>Mostrar mi contacto en el directorio</span></div>':'';
+ stack=['cuenta'];show('cuenta');closeAll();}
+$('#rol').addEventListener('change',rol);rol();
+$('#modo').addEventListener('click',()=>{document.body.classList.toggle('dark');$('#modo').textContent=document.body.classList.contains('dark')?'Cambiar a modo claro':'Cambiar a modo oscuro';});
+</script></body></html>
