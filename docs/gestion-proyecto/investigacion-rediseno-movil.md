@@ -8,14 +8,14 @@
   ¿Impacto? El documento se escribe por partes, una por grupo de pantallas. Las partes escritas hasta ahora cubren
             las pantallas sin sesión (arranque, bienvenida, login, registro y «Olvidé mi contraseña»), «Cuenta» con
             «Perfil» y el lenguaje visual básico (tarjetas, botones, barra inferior e iconos). Lo demás está listado
-            como pendiente en la sección 15. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
+            como pendiente en la sección 16. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
 -->
 
 **Issue:** [#847](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/847)
 **Fecha de consulta de las fuentes:** 2026-12-16
 **Rama:** `docs/movil-rediseno-pantallas`
-**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) 8 (puntos de acopio: lista, ficha y formulario) 9 (comunicados, novedades y notificaciones) 10 (soporte técnico, solicitudes y cambiar contraseña) y 11 (auditorías). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
-**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html) los de comunicados, novedades y notificaciones en [`avisos.html`](prototipos-rediseno-movil/avisos.html) los de soporte técnico, solicitudes y cambiar contraseña en [`soporte.html`](prototipos-rediseno-movil/soporte.html) y los de las auditorías en [`auditorias.html`](prototipos-rediseno-movil/auditorias.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
+**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) 8 (puntos de acopio: lista, ficha y formulario) 9 (comunicados, novedades y notificaciones) 10 (soporte técnico, solicitudes y cambiar contraseña) 11 (auditorías) y 12 (avisos que se leen). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
+**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html) los de comunicados, novedades y notificaciones en [`avisos.html`](prototipos-rediseno-movil/avisos.html) los de soporte técnico, solicitudes y cambiar contraseña en [`soporte.html`](prototipos-rediseno-movil/soporte.html) los de las auditorías en [`auditorias.html`](prototipos-rediseno-movil/auditorias.html) y los de los avisos que se leen en [`avisos-lectura.html`](prototipos-rediseno-movil/avisos-lectura.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
 
 ---
 
@@ -43,6 +43,7 @@
 | **Soporte técnico** | Tres pasos (elegir el problema, ver la solución y contactar a VerdeApp), con el comentario opcional salvo en «Otros»; «Mis reportes» como tarjetas cortas que abren un detalle con la foto grande y la respuesta. |
 | **Solicitudes del Administrador del Sistema** | Estado y prioridad en dos campos lado a lado, detalle en tarjetas, «Responder» principal abajo; en las desvinculaciones, «Aprobar» principal y «Rechazar» secundario, cada uno con confirmación. |
 | **Auditorías** | Detalle con la foto deslizable, tres tarjetas y quién auditó (público); formulario en cuatro tarjetas con botones de nivel con tinte; «Mis auditorías» agrupada por semana de lunes a domingo; el nivel con caras (sonrisa, neutra y triste) en toda la app, que reemplazan a ✓ ! ✕. |
+| **Avisos que se leen** | Comunicados con el filtro de tipo como campo, urgentes juntos arriba con el color de peligro (sin fondo rosado) y tarjeta corta; detalle en dos tarjetas con el vencimiento; novedades «Del sistema» como tarjeta que abre su detalle (carrusel pospuesto); la pestaña «Novedades» del Administrador de Conjunto con la misma lista y un estado vacío más claro. |
 | **Cambiar contraseña** | Casi igual: campos y requisitos en tarjetas y el botón fijo abajo. |
 | Animación | **Sin intro animada.** Sí pantalla de arranque y animaciones pequeñas (por definir en la parte siguiente). |
 | Iniciar sesión con Google o Facebook | **Fuera por ahora.** |
@@ -578,8 +579,7 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 - **Borrar leídas** abre una ventana propia con el botón de peligro del estándar y el número de notificaciones que se borran. Tocar una notificación la marca como leída y abre su destino, según el equipo; no se verificó en el código.
 
 **Lo que queda para otras partes.**
-- Los avisos que ven el Residente y el Reciclador en su pestaña de Avisos, donde iría la idea de un carrusel de imágenes para las novedades. Es una decisión distinta: cambia lo que ven.
-- La pestaña «Novedades» del Administrador de Conjunto, que lee lo que publica el Administrador del Sistema.
+- Lo que lee quien recibe estos avisos (la pestaña «Avisos» del Residente y del Reciclador y la pestaña «Novedades» del Administrador de Conjunto) está en la sección 15, con la idea del carrusel de imágenes.
 
 ### 12.4 Lo que no se pudo comprobar
 - Cómo se ven con textos largos, en un teléfono real y en modo oscuro.
@@ -726,12 +726,74 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 
 ---
 
-## 15. Qué falta por tratar en este issue
+## 15. Avisos que se leen: comunicados y novedades
+
+Es el lado de quien **recibe** lo que se publica. La pestaña «Avisos» del Residente y del Reciclador tiene dos partes: «Comunicados» (lo que publica el Administrador de su conjunto) y «Del sistema» (las novedades del Administrador del Sistema). El Administrador de Conjunto lee esas mismas novedades en su pestaña «Novedades». Cómo se publican y cómo los ve quien los publica está en la sección 12. Los prototipos se tocan en [`avisos-lectura.html`](prototipos-rediseno-movil/avisos-lectura.html).
+
+### 15.1 Cómo está hoy
+Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
+- **Comunicados, lista:** un filtro de tipo con píldoras («Todos», Urgente, Convocatoria, Mantenimiento, Reciclaje e Informativo), un título «Esta semana» y una tarjeta por comunicado con una barra de color a la izquierda. El urgente se ve con fondo y barra rosados. La tarjeta lleva el tipo, el conjunto y el comienzo del texto.
+- **Comunicados, detalle:** repite el tipo y el conjunto, y muestra la fecha de publicación y el texto, con la imagen si la hay. Ocupa poca pantalla y todo va directo sobre el fondo. **No muestra cuándo vence ni la fecha del evento**, aunque la API trae las dos. Tampoco dice quién lo envió: la API no trae el nombre del Administrador de Conjunto, solo el conjunto.
+- **Del sistema:** una tarjeta por novedad con una burbuja de para quién va, el texto, la imagen y un enlace «Ver video» de YouTube. Al tocarla, **la misma tarjeta se alarga** para mostrar todo; no abre otra pantalla.
+- **Novedades del Administrador de Conjunto:** la misma lista que «Del sistema» (es la misma pantalla con otra ruta). Sin novedades se ve vacía y gris.
+
+**Reglas del backend que el equipo preguntó** (revisadas en el código):
+- El feed de comunicados trae solo los **activos** (cuya fecha de vencimiento no ha pasado), dirigidos al rol de quien lee y de su(s) conjunto(s). Ordena los **urgentes primero** y, dentro de cada grupo, del más reciente al más antiguo.
+- **Un urgente vencido desaparece del feed.** No se borra: el Administrador de Conjunto lo sigue viendo en «Vencidos».
+- El feed de novedades trae solo las **no vencidas y no archivadas** dirigidas al rol de quien lee, con paginación. Quien lee no las puede borrar: desaparecen al vencer o al archivarlas el Administrador del Sistema.
+- El Residente ve los comunicados de su único conjunto; el Reciclador, los de cada conjunto donde está autorizado.
+- Al publicar una novedad, el Administrador del Sistema puede adjuntar una imagen y un enlace de YouTube.
+
+### 15.2 Qué se compara
+
+| Pieza | Opción | Veredicto |
+| --- | --- | --- |
+| Comunicados, lista | Como está hoy | Descartada: píldoras de tipo, urgentes con fondo rosado y tarjetas con barra. |
+| Comunicados, lista | **Filtro de tipo como campo, urgentes fijados con encabezado y tarjeta corta** | **Elegida** |
+| Comunicados, detalle | Como está hoy | Descartada: sin vencimiento ni fecha del evento y todo sobre el fondo. |
+| Comunicados, detalle | **Dos tarjetas: el aviso y sus detalles** | **Elegida** |
+| Del sistema | Tarjeta que se alarga al tocarla | Descartada: se comporta distinto que los comunicados. |
+| Del sistema | **Tarjeta que abre su detalle** | **Elegida** |
+| Del sistema | Con un carrusel de imágenes arriba | Pospuesta: solo sirve si se suben imágenes con frecuencia. |
+| Novedades del Administrador de Conjunto | **La misma lista, con un estado vacío más claro** | **Elegida** |
+
+### 15.3 Qué queda decidido
+*Preferencia propuesta; el equipo delegó la elección («tus recomendaciones») y falta revisar todo con el equipo.*
+
+**Comunicados, lista.**
+- **El filtro de tipo es un campo «Tipo»** que abre una lista, como los demás filtros de la app. Las píldoras se quitan.
+- **Los urgentes van juntos arriba bajo un encabezado «Urgentes»**, con el ícono y el texto en el color de peligro del estándar de botones. Se acaban el fondo y la barra rosados. El resto va bajo «Otros avisos». Es el orden que el backend ya entrega, así que no se calcula en la app.
+- **Tarjeta corta:** el tipo con su ícono (advertencia, calendario, llave, hoja o información), «Vence…» a la derecha, dos líneas del texto y, solo para el Reciclador, el conjunto. **El Residente no ve el conjunto** porque solo tiene uno. *Preferencia propuesta.*
+- **Un comunicado vencido no aparece:** el backend ya lo quita del feed.
+
+**Comunicados, detalle.**
+- **Dos tarjetas.** La primera lleva el tipo, el texto completo y la imagen si la hay. «Detalles» lleva cuándo se publicó y **cuándo vence**; una convocatoria suma la fecha y la hora del evento; y el Reciclador ve también el conjunto.
+- **No se muestra quién lo envió.** La API no trae el nombre del Administrador de Conjunto; mostrarlo sería un cambio de la API, que va en un issue aparte si el equipo lo quiere.
+
+**Del sistema.**
+- **La tarjeta abre su detalle,** igual que un comunicado, en vez de alargarse. Así las dos pestañas funcionan igual. La hoja desde abajo se descartó: sirve para elegir cosas, no para leer un texto largo.
+- **La tarjeta** lleva «Novedad», la fecha, tres líneas del texto y una línea gris que avisa si trae imagen o video. Sin burbujas.
+- **El detalle** lleva el texto completo, la imagen grande, el botón secundario «Ver video en YouTube» (abre el navegador del teléfono) y una tarjeta con para quién es, cuándo se publicó y cuándo vence. «Para quién» pasa al detalle porque en la lista no le sirve a quien lee.
+- **El carrusel de imágenes se pospone.** La idea (de la app de TransMilenio, que el equipo mencionó) pone arriba las novedades con imagen en una franja deslizable. Solo funciona si el Administrador del Sistema sube imágenes con frecuencia; si publica solo texto, queda vacío. Faltaría decidir cuántas entran y cada cuánto cambian. Se retoma si el equipo empieza a usar imágenes.
+
+**Novedades del Administrador de Conjunto.**
+- **Es la misma lista que «Del sistema»,** así que lleva el mismo diseño y se arregla una sola vez.
+- **Estado vacío:** un ícono, «No hay novedades por ahora» y una línea que explica que las novedades vencidas se quitan solas. Hoy se ve gris y vacío.
+
+### 15.4 Lo que no se pudo comprobar
+- Cómo se ven con textos largos, con imágenes reales, en un teléfono real y en modo oscuro.
+- Que el color de peligro sin fondo rosado distinga bien a un urgente de los demás avisos.
+- Si el equipo del sistema sube imágenes con frecuencia (de eso depende el carrusel).
+- Que la hoja del selector de tipo se entienda sin ver los tipos a la vez.
+
+---
+
+## 16. Qué falta por tratar en este issue
 
 Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el lenguaje visual básico y el Inicio de los cuatro roles. Faltan, en este orden:
 1. **Las pantallas que cuelgan de cada Inicio** (Contenido del Administrador del Sistema, porque Puntos está en la sección 11, Novedades en la 12 y Solicitudes en la 13; y Agenda, Desempeño y Novedades del Administrador de Conjunto, porque Comunicados está en la 12).
 2. **Componentes comunes:** botones de descarga con estilos distintos (en Agenda es gris y en Desempeño verde), el texto «PDF» en la Agenda cuando también se baja CSV, «Cambiar imagen» y «Quitar imagen» como texto o como ícono, y las animaciones pequeñas.
-3. **Listas y fichas** que faltan (el punto de acopio está en la sección 11 y los comunicados, novedades y notificaciones en la 12; falta el directorio de recicladores, el Aviso del Residente y el del Reciclador, con tu idea del carrusel de Novedades; falta aplicar la regla de botones de la sección 9.2 a las demás pantallas): el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
+3. **Listas y fichas** que faltan (el punto de acopio está en la sección 11 y los comunicados, novedades y notificaciones en la 12; falta el directorio de recicladores; falta aplicar la regla de botones de la sección 9.2 a las demás pantallas): el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
 4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
 5. **Ventanas de confirmación nativas** (`Alert.alert`, 12 usos): cambiarlas por ventanas propias con el botón estándar.
 6. **Comparación con la web:** qué se conserva y qué no.
@@ -741,7 +803,7 @@ Otros hallazgos de las pruebas para esas partes: el modo claro con muchos botone
 
 ---
 
-## 16. Issues de implementación que nacen de estas partes (propuesta, en orden)
+## 17. Issues de implementación que nacen de estas partes (propuesta, en orden)
 
 Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes del siguiente.
 
@@ -763,10 +825,11 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 16. **Comunicados, novedades y notificaciones:** tarjeta corta de comunicado con detalle y edición, formulario de novedad en tres tarjetas, y notificaciones con punto para la nueva y la fila de acciones. Tamaño L; se puede partir en tres issues, uno por pantalla.
 17. **Soporte técnico, solicitudes y cambiar contraseña:** soporte en tres pasos con «Mis reportes» como tarjetas que abren un detalle, solicitudes del Administrador del Sistema con filtros en dos campos y acciones fijas, desvinculaciones con «Aprobar» y «Rechazar» según el estándar de botones, y cambiar contraseña en tarjetas. Tamaño L; se puede partir en soporte, solicitudes y contraseña. Antes de empezar hay que verificar si el comentario opcional necesita un campo nuevo en la API.
 18. **Auditorías:** detalle con foto deslizable y tres tarjetas (con quién auditó), formulario en cuatro tarjetas con botones de nivel con tinte, y «Mis auditorías» agrupada por semana. Tamaño L; se puede partir en detalle, formulario y lista. Los íconos de cara del nivel se cambian en toda la app (puntos del Inicio del Residente, gráfica y listas), así que la pieza base va dentro del issue 9. La descripción obligatoria es un issue de backend aparte.
+19. **Avisos que se leen:** comunicados con filtro de tipo como campo, urgentes fijados y tarjeta corta; detalle del comunicado en dos tarjetas con el vencimiento; novedades «Del sistema» como tarjeta que abre su detalle; y el estado vacío de «Novedades» del Administrador de Conjunto. Tamaño M, partible en comunicados y novedades. Mostrar quién envió el comunicado necesita un cambio de la API, en un issue aparte. El carrusel de imágenes queda para otro issue si el equipo sube imágenes con frecuencia.
 
 ---
 
-## 17. Lo que no se pudo comprobar
+## 18. Lo que no se pudo comprobar
 
 - Que Expo Go no muestre la pantalla de arranque de la app. Se vería al instalar la app.
 - El texto oficial de Apple sobre la regla 5.1.1 (política de privacidad dentro de la app) y la regla 4.8 (iniciar con Apple). Se leyeron un foro y resúmenes de terceros.
@@ -778,6 +841,7 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 - Los puntos de acopio en un teléfono real, y si el menú «⋯» se encuentra (sección 11.4).
 - Los comunicados, las novedades y las notificaciones en un teléfono real y con textos largos (sección 12.4).
 - El soporte técnico, las solicitudes y el cambio de contraseña en un teléfono real, y si el comentario opcional necesita un cambio en el backend (sección 13.4).
+- Los avisos que se leen en un teléfono real, con textos largos e imágenes, y el color de peligro de los urgentes sin fondo rosado (sección 15.4).
 - Las auditorías en un teléfono real: el tinte de los tres botones, las caras a tamaño pequeño y que «Auditar» abra el formulario con el conjunto elegido (sección 14.4).
 - Que el contraste del estilo suave en modo claro alcance en un teléfono real, y las medidas exactas de la barra inferior.
 - Cómo se ven y se sienten la hoja inferior de idioma, tema y foto, y el navegador del teléfono al volver a la app, en un teléfono real.
@@ -785,7 +849,7 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 
 ---
 
-## 18. Fuentes
+## 19. Fuentes
 
 - Apple, Human Interface Guidelines: [Launching](https://developer.apple.com/design/human-interface-guidelines/launching.md) y [Managing accounts](https://developer-mdn.apple.com/design/human-interface-guidelines/patterns/managing-accounts). Las menciones a «Onboarding», «Sign in with Apple» y «Entering data» salen de las mismas páginas y de resúmenes; no se verificaron una por una.
 - Apple, foro de desarrolladores sobre la regla 4.8: [hilo 757631](https://developer.apple.com/forums/thread/757631) (fuente secundaria).
