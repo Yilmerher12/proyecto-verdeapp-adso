@@ -8,14 +8,14 @@
   ¿Impacto? El documento se escribe por partes, una por grupo de pantallas. Las partes escritas hasta ahora cubren
             las pantallas sin sesión (arranque, bienvenida, login, registro y «Olvidé mi contraseña»), «Cuenta» con
             «Perfil» y el lenguaje visual básico (tarjetas, botones, barra inferior e iconos). Lo demás está listado
-            como pendiente en la sección 12. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
+            como pendiente en la sección 13. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
 -->
 
 **Issue:** [#847](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/847)
 **Fecha de consulta de las fuentes:** 2026-12-16
 **Rama:** `docs/movil-rediseno-pantallas`
-**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) y 8 (puntos de acopio: lista, ficha y formulario). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
-**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
+**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) 8 (puntos de acopio: lista, ficha y formulario) y 9 (comunicados, novedades y notificaciones). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
+**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html) y los de comunicados, novedades y notificaciones en [`avisos.html`](prototipos-rediseno-movil/avisos.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
 
 ---
 
@@ -39,6 +39,7 @@
 | **Inicio del Administrador de Conjunto** | Selector de conjunto (como la web y el Reciclador) y, debajo, sus tres pestañas. El Resumen son dos tarjetas (información del conjunto y código de acceso) y un botón de peligro. |
 | **Inicio del Administrador del Sistema** | Aviso de solicitudes como una fila delgada, las tres pestañas de usuarios con línea debajo, y todos los filtros visibles y ordenados. «Invitar» y «Asignar conjuntos» lado a lado, y los dos formularios con etiqueta arriba de cada campo y botones fijos al fondo. |
 | **Puntos de acopio** | Lista con pestañas de estado y «+ Nuevo» en la barra; ficha de lectura en tres tarjetas con «Cómo llegar» como acción principal; gestión del administrador en un menú «⋯» junto a «Editar»; formulario con la localidad antes de la dirección y la foto como botón. |
+| **Comunicados, novedades y notificaciones** | Comunicados con tarjeta corta, detalle sin fechas repetidas y edición en tarjetas; formulario de novedad en tres tarjetas con los conjuntos elegidos por localidad; notificaciones con punto para la nueva y dos acciones con su nombre a la vista. |
 | Animación | **Sin intro animada.** Sí pantalla de arranque y animaciones pequeñas (por definir en la parte siguiente). |
 | Iniciar sesión con Google o Facebook | **Fuera por ahora.** |
 
@@ -527,12 +528,70 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 
 ---
 
-## 12. Qué falta por tratar en este issue
+## 12. Avisos: comunicados, novedades y notificaciones
+
+Son tres pantallas que muestran mensajes: lo que el Administrador del Sistema publica (novedades), lo que el Administrador de Conjunto envía (comunicados) y lo que le llega a cada usuario (notificaciones, la campana). Los prototipos se tocan en [`avisos.html`](prototipos-rediseno-movil/avisos.html).
+
+### 12.1 Cómo está hoy
+Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
+- **Novedades, lista (Administrador del Sistema):** un botón verde «nueva», una búsqueda por el texto (la novedad no tiene título, solo texto), píldoras de alcance (Todas, Residentes, Recicladores, Administradores), un interruptor «Ver archivadas» y las tarjetas.
+- **Novedades, formulario:** píldoras «¿Quién la recibe?»; píldoras «¿A qué conjuntos llega?» (Todos o Elegir); con «Elegir», un botón que abre el buscador de conjuntos (primero la localidad, luego la búsqueda con selección múltiple); mensaje; foto en una caja de borde discontinuo; enlace de YouTube; y fecha de expiración. «Publicar» está activo con el mensaje vacío y avisa al presionarlo. En inglés, «Todos» del formulario es «Everyone» y «Todas» del filtro es «All»: no es un error, porque uno significa «para todos los roles» y el otro «sin filtro», pero se parecen demasiado.
+- **Comunicados (Administrador de Conjunto):** un botón ancho «nuevo anuncio», pestañas Activos y Vencidos y tarjetas con una barra de color por tipo, la etiqueta del tipo, un chip de destinatarios («Ambos» es residentes y recicladores), un chip del conjunto, las fechas de creación y de vencimiento y tres líneas del texto. El detalle repite esos datos y suma dos botones. Los vencidos se ven igual que los activos.
+- **Notificaciones (la campana):** dos botones anchos, «Marcar todas como leídas» y «Borrar leídas». La nueva lleva un borde verde grueso y la leída pasa a un borde fino con el texto apagado, así que parece deshabilitada aunque se puede abrir. «Borrar leídas» abre la ventana nativa del sistema.
+
+### 12.2 Qué se compara
+
+| Pieza | Opción | Veredicto |
+| --- | --- | --- |
+| Comunicados | Como está hoy | Descartada: la tarjeta repite seis datos, los vencidos se ven igual y el botón ocupa todo el ancho. |
+| Comunicados | **Tarjeta corta, detalle sin repetir y edición en tarjetas** | **Elegida** |
+| Novedad, formulario | Como está hoy | Descartada: píldoras que parecen filtros, un botón para elegir conjuntos y «Publicar» activo sin mensaje. |
+| Novedad, formulario | **Tres tarjetas: destinatarios, mensaje, adjuntos y vencimiento** | **Elegida** |
+| Notificaciones | Texto «Marcar todas» y papelera | Descartada: la papelera es un ícono solo. |
+| Notificaciones | Menú «⋯» con las dos acciones | Descartada: esconde las dos. |
+| Notificaciones | **Fila con las dos acciones escritas** | **Elegida** |
+
+### 12.3 Qué queda decidido
+*Preferencia propuesta; el equipo delegó la elección de las notificaciones y falta revisar todo con el equipo.*
+
+**Comunicados.**
+- **Lista:** pestañas Activos y Vencidos con la línea debajo, «+ Nuevo» en la barra. Cada tarjeta lleva el tipo, la fecha de vencimiento, dos líneas del texto y una línea con para quién y el conjunto. La de un vencido es la misma tarjeta y solo dice «Venció…»: no se apaga el texto.
+- **Detalle:** la primera tarjeta lleva el tipo, el estado («Activo» o «Vencido») y el texto; la tarjeta «Detalles» lleva para quién, conjunto, creado y vence. El vencimiento aparece **una sola vez**: el equipo vio que se repetía y se quitó de la primera tarjeta. «Editar» y un menú «⋯» con «Eliminar», que pide confirmación con el botón de peligro.
+- **Edición:** el formulario agrupa los campos en tarjetas: destinatarios (conjunto y para quién), contenido (tipo y mensaje) y adjuntos y vencimiento.
+
+**Formulario de novedad.**
+- **Tres tarjetas** y ningún campo suelto: Destinatarios («Para» y «Conjuntos»), Mensaje, y Adjuntos y vencimiento. Se pidió que no hubiera campos dentro y fuera de tarjetas a la vez.
+- **«Para» y «Conjuntos» son campos que abren una hoja con la lista**, como los demás selectores de la app. Las opciones de «Para» son Todos los roles, Residentes, Recicladores y Administradores de conjunto. «Conjuntos» ofrece «Todos los conjuntos» o «Elegir conjuntos».
+- **Cómo se eligen los conjuntos (para quien implemente).** Al elegir «Elegir conjuntos» aparece un campo «Elige uno o más». Al tocarlo se abre una hoja que **primero lista las localidades**; al entrar a una, salen **sus conjuntos con una casilla y un buscador**. Lo elegido se conserva al cambiar de localidad, «Listo» muestra cuántos van, y el campo queda con «N conjuntos elegidos» y una píldora por conjunto. Es el mismo componente que ya existe (`BuscadorDeConjuntos`), que el equipo encontró raro por tener dos pasos. Se queda así porque los conjuntos son cientos y la forma de pedirlos es por localidad; no se encontró otra forma sin cambiar el backend. *Por verificar al implementar:* el Administrador del Sistema puede pedir todos los conjuntos de una vez (se vio en el registro, #841), y un solo buscador con todos podría servir mejor.
+- **«Publicar» apagado** hasta tener el mensaje, y los botones fijos abajo.
+- **«Urgente» no se agrega.** La novedad no tiene ese campo; sería un cambio del backend, fuera de este issue. Los comunicados sí lo tienen como tipo.
+- **«Todos» y «Todas».** El filtro de la lista dice «Todas las novedades» y el formulario dice «Todos los roles», para que no se confundan, en español y en inglés.
+
+**Notificaciones.**
+- **La nueva se ve nueva y la leída se ve normal.** Todas son la misma tarjeta rellena; la nueva lleva un punto verde y el texto en negrita, y la leída pierde el punto y el peso, pero se lee igual. Así no parece deshabilitada.
+- **Las dos acciones, escritas, en una fila debajo de la barra:** «Marcar todas como leídas» en verde y «Borrar leídas» en rojo. Cada una se apaga si no hay nada que hacer (sin nuevas, sin leídas).
+- **Por qué esta y no las otras.** La papelera es un ícono solo y el menú «⋯» esconde las dos acciones; con la fila, cada acción tiene su nombre completo a la vista. El costo es una fila encima de la lista. *Se eligió entre tres opciones que el equipo no pudo separar: cada una tiene sus pros y sus contras.*
+- **Borrar leídas** abre una ventana propia con el botón de peligro del estándar y el número de notificaciones que se borran. Tocar una notificación la marca como leída y abre su destino, según el equipo; no se verificó en el código.
+
+**Lo que queda para otras partes.**
+- Los avisos que ven el Residente y el Reciclador en su pestaña de Avisos, donde iría la idea de un carrusel de imágenes para las novedades. Es una decisión distinta: cambia lo que ven.
+- La pestaña «Novedades» del Administrador de Conjunto, que lee lo que publica el Administrador del Sistema.
+
+### 12.4 Lo que no se pudo comprobar
+- Cómo se ven con textos largos, en un teléfono real y en modo oscuro.
+- Cuánto tarda y qué tan engorroso es elegir conjuntos de varias localidades.
+- Si el punto verde se entiende como «nuevo» sin una guía de Material o de Apple que lo respalde.
+- Si la fila de acciones de las notificaciones molesta al ocupar un renglón.
+- Que tocar una notificación abra su destino para cada rol.
+
+---
+
+## 13. Qué falta por tratar en este issue
 
 Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el lenguaje visual básico y el Inicio de los cuatro roles. Faltan, en este orden:
-1. **Las pantallas que cuelgan de cada Inicio** (Solicitudes, Novedades y Contenido del Administrador del Sistema, porque Puntos ya está en la sección 11; y Comunicados, Agenda, Desempeño y Novedades del Administrador de Conjunto).
+1. **Las pantallas que cuelgan de cada Inicio** (Solicitudes y Contenido del Administrador del Sistema, porque Puntos está en la sección 11 y Novedades en la 12; y Agenda, Desempeño y Novedades del Administrador de Conjunto, porque Comunicados está en la 12).
 2. **Componentes comunes:** botones de descarga con estilos distintos (en Agenda es gris y en Desempeño verde), el texto «PDF» en la Agenda cuando también se baja CSV, «Cambiar imagen» y «Quitar imagen» como texto o como ícono, y las animaciones pequeñas.
-3. **Listas y fichas** que faltan (el punto de acopio ya está en la sección 11; falta aplicar la regla de botones de la sección 9.2 a las demás pantallas): el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
+3. **Listas y fichas** que faltan (el punto de acopio está en la sección 11 y los comunicados, novedades y notificaciones en la 12; falta el directorio de recicladores, las auditorías, el Aviso del Residente y el del Reciclador, con tu idea del carrusel de Novedades; falta aplicar la regla de botones de la sección 9.2 a las demás pantallas): el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
 4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
 5. **Ventanas de confirmación nativas** (`Alert.alert`, 12 usos): cambiarlas por ventanas propias con el botón estándar.
 6. **Comparación con la web:** qué se conserva y qué no.
@@ -542,7 +601,7 @@ Otros hallazgos de las pruebas para esas partes: el modo claro con muchos botone
 
 ---
 
-## 13. Issues de implementación que nacen de estas partes (propuesta, en orden)
+## 14. Issues de implementación que nacen de estas partes (propuesta, en orden)
 
 Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes del siguiente.
 
@@ -561,10 +620,11 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 13. **Inicio del Administrador de Conjunto:** selector de conjunto con la hoja inferior, Resumen en dos tarjetas con «Editar» en el encabezado, y «Solicitar otro conjunto» dentro del selector. Tamaño M.
 14. **Inicio del Administrador del Sistema:** aviso en fila, filtros ordenados, «Invitar» y «Asignar conjuntos» en una línea y los dos formularios con etiqueta arriba y botones fijos. Tamaño M. La escala de espacios (4, 8, 12, 16 y 24) entra en el issue de piezas base (el 9).
 15. **Puntos de acopio:** lista con pestañas de estado, ficha de lectura en tarjetas, gestión con menú «⋯» y formulario con la localidad antes de la dirección. Tamaño L; se puede partir en la lista y la ficha por un lado y el formulario por otro.
+16. **Comunicados, novedades y notificaciones:** tarjeta corta de comunicado con detalle y edición, formulario de novedad en tres tarjetas, y notificaciones con punto para la nueva y la fila de acciones. Tamaño L; se puede partir en tres issues, uno por pantalla.
 
 ---
 
-## 14. Lo que no se pudo comprobar
+## 15. Lo que no se pudo comprobar
 
 - Que Expo Go no muestre la pantalla de arranque de la app. Se vería al instalar la app.
 - El texto oficial de Apple sobre la regla 5.1.1 (política de privacidad dentro de la app) y la regla 4.8 (iniciar con Apple). Se leyeron un foro y resúmenes de terceros.
@@ -574,13 +634,14 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 - El Inicio del Administrador de Conjunto en un teléfono real y con la hoja del selector llena (sección 10.7).
 - El Inicio del Administrador del Sistema en un teléfono pequeño y con muchos usuarios (sección 10.9).
 - Los puntos de acopio en un teléfono real, y si el menú «⋯» se encuentra (sección 11.4).
+- Los comunicados, las novedades y las notificaciones en un teléfono real y con textos largos (sección 12.4).
 - Que el contraste del estilo suave en modo claro alcance en un teléfono real, y las medidas exactas de la barra inferior.
 - Cómo se ven y se sienten la hoja inferior de idioma, tema y foto, y el navegador del teléfono al volver a la app, en un teléfono real.
 - Que los prototipos se vean igual en un teléfono real. Son dibujos con los colores de `theme.ts`.
 
 ---
 
-## 15. Fuentes
+## 16. Fuentes
 
 - Apple, Human Interface Guidelines: [Launching](https://developer.apple.com/design/human-interface-guidelines/launching.md) y [Managing accounts](https://developer-mdn.apple.com/design/human-interface-guidelines/patterns/managing-accounts). Las menciones a «Onboarding», «Sign in with Apple» y «Entering data» salen de las mismas páginas y de resúmenes; no se verificaron una por una.
 - Apple, foro de desarrolladores sobre la regla 4.8: [hilo 757631](https://developer.apple.com/forums/thread/757631) (fuente secundaria).
