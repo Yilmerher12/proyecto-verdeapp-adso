@@ -8,14 +8,14 @@
   ¿Impacto? El documento se escribe por partes, una por grupo de pantallas. Las partes escritas hasta ahora cubren
             las pantallas sin sesión (arranque, bienvenida, login, registro y «Olvidé mi contraseña»), «Cuenta» con
             «Perfil» y el lenguaje visual básico (tarjetas, botones, barra inferior e iconos). Lo demás está listado
-            como pendiente en la sección 14. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
+            como pendiente en la sección 15. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
 -->
 
 **Issue:** [#847](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/847)
 **Fecha de consulta de las fuentes:** 2026-12-16
 **Rama:** `docs/movil-rediseno-pantallas`
-**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) 8 (puntos de acopio: lista, ficha y formulario) 9 (comunicados, novedades y notificaciones) y 10 (soporte técnico, solicitudes y cambiar contraseña). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
-**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html) los de comunicados, novedades y notificaciones en [`avisos.html`](prototipos-rediseno-movil/avisos.html) y los de soporte técnico, solicitudes y cambiar contraseña en [`soporte.html`](prototipos-rediseno-movil/soporte.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
+**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) 8 (puntos de acopio: lista, ficha y formulario) 9 (comunicados, novedades y notificaciones) 10 (soporte técnico, solicitudes y cambiar contraseña) y 11 (auditorías). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
+**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html) los de comunicados, novedades y notificaciones en [`avisos.html`](prototipos-rediseno-movil/avisos.html) los de soporte técnico, solicitudes y cambiar contraseña en [`soporte.html`](prototipos-rediseno-movil/soporte.html) y los de las auditorías en [`auditorias.html`](prototipos-rediseno-movil/auditorias.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
 
 ---
 
@@ -34,7 +34,7 @@
 | **Términos y privacidad en «Cuenta»** | Se abren en el navegador del teléfono, igual que hoy en el registro. El equipo no tuvo preferencia entre las tres opciones y el profesor puede cambiarla. |
 | **Tarjetas y superficies** | Sin bordes. Contenedor relleno de esquinas redondeadas para agrupar, filas separadas por línea fina dentro de él, y contenido de lectura larga plano sobre el fondo. Botones en píldora. |
 | **Barra inferior** | Íconos más grandes y etiqueta siempre visible; la opción activa en negrita y con color. Sin indicador en píldora. |
-| **Inicio del Residente** | Saludo, aviso del SHUT, una tarjeta de desempeño del conjunto con un punto por semana (✓, ! o ✕) y una tarjeta de avisos recientes. El desempeño completo sigue en su pantalla. |
+| **Inicio del Residente** | Saludo, aviso del SHUT, una tarjeta de desempeño del conjunto con un punto por semana (✓, ! o ✕; la sección 14 los cambia por caras) y una tarjeta de avisos recientes. El desempeño completo sigue en su pantalla. |
 | **Inicio del Reciclador** | Selector de conjunto como hoy; una tarjeta «Tu visita» en tres pasos (llegada, estado del SHUT, final de la separación) que muestra solo el aviso que toca, con un color por función. |
 | **Inicio del Administrador de Conjunto** | Selector de conjunto (como la web y el Reciclador) y, debajo, sus tres pestañas. El Resumen son dos tarjetas (información del conjunto y código de acceso) y un botón de peligro. |
 | **Inicio del Administrador del Sistema** | Aviso de solicitudes como una fila delgada, las tres pestañas de usuarios con línea debajo, y todos los filtros visibles y ordenados. «Invitar» y «Asignar conjuntos» lado a lado, y los dos formularios con etiqueta arriba de cada campo y botones fijos al fondo. |
@@ -42,6 +42,7 @@
 | **Comunicados, novedades y notificaciones** | Comunicados con tarjeta corta, detalle sin fechas repetidas y edición en tarjetas; formulario de novedad en tres tarjetas con los conjuntos elegidos por localidad; notificaciones con punto para la nueva y dos acciones con su nombre a la vista. |
 | **Soporte técnico** | Tres pasos (elegir el problema, ver la solución y contactar a VerdeApp), con el comentario opcional salvo en «Otros»; «Mis reportes» como tarjetas cortas que abren un detalle con la foto grande y la respuesta. |
 | **Solicitudes del Administrador del Sistema** | Estado y prioridad en dos campos lado a lado, detalle en tarjetas, «Responder» principal abajo; en las desvinculaciones, «Aprobar» principal y «Rechazar» secundario, cada uno con confirmación. |
+| **Auditorías** | Detalle con la foto deslizable, tres tarjetas y quién auditó (público); formulario en cuatro tarjetas con botones de nivel con tinte; «Mis auditorías» agrupada por semana de lunes a domingo; el nivel con caras (sonrisa, neutra y triste) en toda la app, que reemplazan a ✓ ! ✕. |
 | **Cambiar contraseña** | Casi igual: campos y requisitos en tarjetas y el botón fijo abajo. |
 | Animación | **Sin intro animada.** Sí pantalla de arranque y animaciones pequeñas (por definir en la parte siguiente). |
 | Iniciar sesión con Google o Facebook | **Fuera por ahora.** |
@@ -334,7 +335,7 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 | Tarjeta dinámica | Estado de la última auditoría con mensaje y color. | Descartada: se carga de elementos y pide textos y lógica por cada resultado. |
 | Todo el desempeño en el Inicio | Como la web: números, gráfica y pestañas. | Descartada: aleja el aviso del SHUT (la acción urgente) del resto y repite la pantalla de Desempeño. |
 | Barra de proporción | «9 de 12» y una sola barra apilada. | Válida, pero pierde la tendencia semana a semana. |
-| **Un punto por semana** | Número, chip de la última auditoría y 8 puntos con ✓, ! o ✕. | **Elegida** |
+| **Un punto por semana** | Número, chip de la última auditoría y 8 puntos con ✓, ! o ✕ (la sección 14 los cambia por caras). | **Elegida** |
 | Resumen y gráfica separados | Dos tarjetas. | Descartada: casi la opción de todo en el Inicio y ocupa más alto. |
 
 ### 10.2 La elección y sus argumentos *(el equipo delegó la decisión; preferencia propuesta)*
@@ -354,7 +355,7 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 ### 10.3 Lo que no se pudo comprobar
 - Que la composición quepa sin deslizar en un teléfono real (el prototipo es más bajo que un teléfono).
-- Que los puntos con ✓, ! y ✕ se distingan bien a ese tamaño y en modo oscuro.
+- Que los puntos con ✓, ! y ✕ (ahora caras, sección 14) se distingan bien a ese tamaño y en modo oscuro.
 - Qué devuelve el endpoint de avisos y si permite pedir solo los dos últimos.
 - Que la regla del peor nivel de la semana le parezca justa a un residente.
 
@@ -657,12 +658,80 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 
 ---
 
-## 14. Qué falta por tratar en este issue
+## 14. Auditorías: detalle, formulario y «Mis auditorías»
+
+Son tres pantallas: el detalle de una auditoría (lo ven el Residente y el Administrador de Conjunto desde la campana o desde su desempeño, el Administrador del Sistema desde la campana, y el Reciclador desde su lista), el formulario con el que el Reciclador la crea y su lista «Mis auditorías». El Administrador del Sistema no tiene una pantalla de auditorías propia en la app; su tabla de calificaciones de la web queda fuera de este issue. Los prototipos se tocan en [`auditorias.html`](prototipos-rediseno-movil/auditorias.html).
+
+### 14.1 Cómo está hoy
+Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
+- **Detalle:** es la misma pantalla para todos los roles. Muestra un chip con el nivel, el tema, el conjunto, la fecha, la descripción y las fotos de evidencia, como líneas sueltas sobre el fondo. **No muestra quién hizo la auditoría**, aunque la API trae el nombre del Reciclador y el proyecto decidió que es público (es una evaluación hecha en su rol formal, a diferencia del teléfono del directorio). La web sí lo muestra.
+- **Formulario:** conjunto, nivel, tema, descripción y evidencias en cuadrados, sueltos sobre el fondo. El nivel son tres botones con borde grueso de color. El botón de enviar apagado se ve totalmente gris porque no usa el botón estándar.
+- **Qué exige el backend:** el Reciclador debe estar autorizado en el conjunto, haber avisado su llegada, no haber auditado ese conjunto en las últimas 24 horas y adjuntar de 1 a 3 fotos. El selector de conjunto solo ofrece los conjuntos donde está autorizado, no cualquiera, así que no hay un hueco: el aviso «Auditoría pendiente» es un recordatorio, no un candado. **La descripción es opcional** en el formulario y en el backend.
+- **«Mis auditorías»:** las pendientes de la semana como tarjetas amarillas, un selector de conjunto y una fila por auditoría con un cuadrito de color y un símbolo directo sobre el fondo.
+
+### 14.2 Qué se compara
+
+| Pieza | Opción | Veredicto |
+| --- | --- | --- |
+| Detalle | Como está hoy | Descartada: líneas sueltas, sin tarjetas y sin quién auditó. |
+| Detalle | **Foto deslizable arriba y tres tarjetas (resultado, quién y cuándo, descripción)** | **Elegida** |
+| Detalle | Foto con dos cuadritos para las demás | Descartada: el equipo prefirió deslizar entre las fotos, también dentro del visor. |
+| Íconos del nivel | Caras (sonrisa, neutra y triste) | **Elegida** |
+| Íconos del nivel | Pulgares; formas (círculo, triángulo y cuadrado) | Descartadas |
+| Formulario | Como está hoy | Descartada: bordes gruesos que parecen un filtro y botón gris. |
+| Formulario | **Cuatro tarjetas y botones de nivel con tinte** | **Elegida** |
+| Formulario | Lo mismo con un destello de color en el borde de la pantalla | Pospuesta: queda para la parte de animaciones pequeñas. |
+| Mis auditorías | Barra de color a la izquierda; ícono redondo con tres líneas | Descartadas |
+| Mis auditorías | **Agrupada, una semana por encabezado** | **Elegida** |
+| Mis auditorías | Semanas y luego meses; sin encabezados | Descartadas |
+
+### 14.3 Qué queda decidido
+*Preferencia propuesta; el equipo eligió cada opción tras probarla y falta revisar todo con el equipo.*
+
+**Íconos del nivel.**
+- **Caras:** sonrisa para Bueno, cara neutra para Regular y cara triste para Malo, de línea (no emojis), dentro de un círculo del color del nivel (verde, ámbar y rojo de la gráfica). Se distinguen aunque no se vea el color y el nombre del nivel siempre está escrito, así el color no es lo único que informa. *Guía externa, de uso general: no usar solo el color.*
+- **Cambia lo ya documentado:** reemplazan a los símbolos ✓, ! y ✕ que usan los puntos del Inicio del Residente (sección 10.3), la gráfica de Desempeño y las demás pantallas con el nivel. Deben ser **los mismos en toda la app**; por eso van en el issue de piezas base.
+
+**Detalle de una auditoría.**
+- **La foto arriba, una sola, deslizable.** Puntos debajo y un contador «1 / 3». Tocarla abre el visor, que **también se desliza** entre las fotos y, al cerrar, deja la galería en la foto donde quedó.
+- **Tres tarjetas:** «Resultado» (el círculo con el ícono, el nombre del nivel y el tema), una con **quién auditó**, la fecha y el conjunto, y «Descripción» (con «Sin descripción» si está vacía).
+- **Quién auditó es público,** como ya decidió el proyecto. *Regla del proyecto.*
+- **El conjunto no se muestra al Residente** (solo tiene uno) y sí al Administrador de Conjunto y al del Sistema. *Preferencia propuesta.*
+- **Fotos borradas por el plazo de retención:** la parte de arriba dice «La foto ya no está disponible» en vez de quedar vacía.
+
+**Formulario de auditar.**
+- **Cuatro tarjetas:** conjunto y tema; «Resultado»; «Qué encontraste»; y «Fotos».
+- **Los tres botones de nivel traen su color desde el principio,** en un tono suave, para que el formulario no se vea blanco antes de elegir. Al elegir uno se rellena con el color fuerte y la tarjeta «Resultado» toma ese color en su borde.
+- **Fotos:** una fila de miniaturas con una × para quitar y una casilla «+» hasta llegar a 3. Es la misma forma de adjuntar de los demás formularios.
+- **«Cancelar» y «Enviar auditoría» fijos abajo,** con el botón estándar. Se apaga hasta tener conjunto, nivel, tema y al menos una foto. Antes de enviar se conserva la confirmación.
+- **La descripción sigue opcional** porque el backend la acepta vacía. **El equipo cree que debería ser obligatoria** (para explicar qué se encontró). Eso es un cambio de la API, de la web y de sus pruebas, así que va en un issue aparte.
+- **El destello de color en el borde de la pantalla** (idea del equipo, parecida a la luz de borde de algunos teléfonos) se probó en el prototipo y se deja para la parte de animaciones pequeñas: no informa nada nuevo, debe respetar la opción de reducir movimiento y cuesta una animación con `react-native-reanimated`.
+
+**«Mis auditorías».**
+- **Pendientes esta semana:** se conserva la tarjeta amarilla, mejorada: un encabezado con ícono de aviso y una fila por conjunto con el botón «Auditar». Que ese botón abra el formulario con el conjunto ya elegido está por verificar.
+- **Filtro de conjunto** como un campo que abre una lista, como los demás selectores.
+- **Agrupada por semana, una semana por encabezado:** cada grupo es un contenedor relleno con filas separadas por una línea fina, como la lista de «Cuenta». La fila lleva el ícono del nivel, el tema, el conjunto, y a la derecha la fecha y el nivel escrito.
+- **La regla de las semanas:** de **lunes a domingo**, igual que las barras de la gráfica de Desempeño (*regla del proyecto*). Las dos más recientes se llaman «Esta semana» y «Semana pasada»; las anteriores llevan sus fechas («Semana del 30 nov al 6 dic»). Una semana sin auditorías **no tiene encabezado**. La lista sigue paginada: «Cargar más» trae las siguientes y el grupo continúa donde quedó.
+- **Por qué esta y no las otras.** Un solo criterio, el mismo de la gráfica, y el número de encabezados no es un problema porque la lista se pagina. Agrupar un historial con encabezados de fecha es un patrón muy común (galerías de fotos, correo), pero no se comprobó en una guía oficial: es una *preferencia propuesta*.
+
+**Lo que queda aparte.**
+- Que la descripción sea obligatoria (cambio del backend).
+- La tabla de calificaciones del Administrador del Sistema, que existe en la web y no en la app.
+
+### 14.4 Lo que no se pudo comprobar
+- Cómo se ven los tres tintes a la vez y los íconos de cara en un teléfono real, a tamaño pequeño y en modo oscuro.
+- Que el botón «Auditar» de los pendientes abra el formulario con el conjunto elegido (el código recibe el conjunto por parámetro, pero no se probó en el teléfono).
+- Cómo se ve la lista con muchas semanas y con textos largos.
+- El destello de borde en un teléfono real (queda para animaciones).
+
+---
+
+## 15. Qué falta por tratar en este issue
 
 Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el lenguaje visual básico y el Inicio de los cuatro roles. Faltan, en este orden:
 1. **Las pantallas que cuelgan de cada Inicio** (Contenido del Administrador del Sistema, porque Puntos está en la sección 11, Novedades en la 12 y Solicitudes en la 13; y Agenda, Desempeño y Novedades del Administrador de Conjunto, porque Comunicados está en la 12).
 2. **Componentes comunes:** botones de descarga con estilos distintos (en Agenda es gris y en Desempeño verde), el texto «PDF» en la Agenda cuando también se baja CSV, «Cambiar imagen» y «Quitar imagen» como texto o como ícono, y las animaciones pequeñas.
-3. **Listas y fichas** que faltan (el punto de acopio está en la sección 11 y los comunicados, novedades y notificaciones en la 12; falta el directorio de recicladores, las auditorías, el Aviso del Residente y el del Reciclador, con tu idea del carrusel de Novedades; falta aplicar la regla de botones de la sección 9.2 a las demás pantallas): el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
+3. **Listas y fichas** que faltan (el punto de acopio está en la sección 11 y los comunicados, novedades y notificaciones en la 12; falta el directorio de recicladores, el Aviso del Residente y el del Reciclador, con tu idea del carrusel de Novedades; falta aplicar la regla de botones de la sección 9.2 a las demás pantallas): el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
 4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
 5. **Ventanas de confirmación nativas** (`Alert.alert`, 12 usos): cambiarlas por ventanas propias con el botón estándar.
 6. **Comparación con la web:** qué se conserva y qué no.
@@ -672,7 +741,7 @@ Otros hallazgos de las pruebas para esas partes: el modo claro con muchos botone
 
 ---
 
-## 15. Issues de implementación que nacen de estas partes (propuesta, en orden)
+## 16. Issues de implementación que nacen de estas partes (propuesta, en orden)
 
 Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes del siguiente.
 
@@ -693,10 +762,11 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 15. **Puntos de acopio:** lista con pestañas de estado, ficha de lectura en tarjetas, gestión con menú «⋯» y formulario con la localidad antes de la dirección. Tamaño L; se puede partir en la lista y la ficha por un lado y el formulario por otro.
 16. **Comunicados, novedades y notificaciones:** tarjeta corta de comunicado con detalle y edición, formulario de novedad en tres tarjetas, y notificaciones con punto para la nueva y la fila de acciones. Tamaño L; se puede partir en tres issues, uno por pantalla.
 17. **Soporte técnico, solicitudes y cambiar contraseña:** soporte en tres pasos con «Mis reportes» como tarjetas que abren un detalle, solicitudes del Administrador del Sistema con filtros en dos campos y acciones fijas, desvinculaciones con «Aprobar» y «Rechazar» según el estándar de botones, y cambiar contraseña en tarjetas. Tamaño L; se puede partir en soporte, solicitudes y contraseña. Antes de empezar hay que verificar si el comentario opcional necesita un campo nuevo en la API.
+18. **Auditorías:** detalle con foto deslizable y tres tarjetas (con quién auditó), formulario en cuatro tarjetas con botones de nivel con tinte, y «Mis auditorías» agrupada por semana. Tamaño L; se puede partir en detalle, formulario y lista. Los íconos de cara del nivel se cambian en toda la app (puntos del Inicio del Residente, gráfica y listas), así que la pieza base va dentro del issue 9. La descripción obligatoria es un issue de backend aparte.
 
 ---
 
-## 16. Lo que no se pudo comprobar
+## 17. Lo que no se pudo comprobar
 
 - Que Expo Go no muestre la pantalla de arranque de la app. Se vería al instalar la app.
 - El texto oficial de Apple sobre la regla 5.1.1 (política de privacidad dentro de la app) y la regla 4.8 (iniciar con Apple). Se leyeron un foro y resúmenes de terceros.
@@ -708,13 +778,14 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 - Los puntos de acopio en un teléfono real, y si el menú «⋯» se encuentra (sección 11.4).
 - Los comunicados, las novedades y las notificaciones en un teléfono real y con textos largos (sección 12.4).
 - El soporte técnico, las solicitudes y el cambio de contraseña en un teléfono real, y si el comentario opcional necesita un cambio en el backend (sección 13.4).
+- Las auditorías en un teléfono real: el tinte de los tres botones, las caras a tamaño pequeño y que «Auditar» abra el formulario con el conjunto elegido (sección 14.4).
 - Que el contraste del estilo suave en modo claro alcance en un teléfono real, y las medidas exactas de la barra inferior.
 - Cómo se ven y se sienten la hoja inferior de idioma, tema y foto, y el navegador del teléfono al volver a la app, en un teléfono real.
 - Que los prototipos se vean igual en un teléfono real. Son dibujos con los colores de `theme.ts`.
 
 ---
 
-## 17. Fuentes
+## 18. Fuentes
 
 - Apple, Human Interface Guidelines: [Launching](https://developer.apple.com/design/human-interface-guidelines/launching.md) y [Managing accounts](https://developer-mdn.apple.com/design/human-interface-guidelines/patterns/managing-accounts). Las menciones a «Onboarding», «Sign in with Apple» y «Entering data» salen de las mismas páginas y de resúmenes; no se verificaron una por una.
 - Apple, foro de desarrolladores sobre la regla 4.8: [hilo 757631](https://developer.apple.com/forums/thread/757631) (fuente secundaria).
