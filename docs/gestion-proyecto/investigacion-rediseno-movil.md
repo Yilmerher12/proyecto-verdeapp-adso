@@ -14,8 +14,8 @@
 **Issue:** [#847](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/847)
 **Fecha de consulta de las fuentes:** 2026-12-16
 **Rama:** `docs/movil-rediseno-pantallas`
-**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador) y 6 (Inicio del Administrador de Conjunto). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
-**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
+**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) y 7 (Inicio del Administrador del Sistema). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
+**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
 
 ---
 
@@ -37,6 +37,7 @@
 | **Inicio del Residente** | Saludo, aviso del SHUT, una tarjeta de desempeño del conjunto con un punto por semana (✓, ! o ✕) y una tarjeta de avisos recientes. El desempeño completo sigue en su pantalla. |
 | **Inicio del Reciclador** | Selector de conjunto como hoy; una tarjeta «Tu visita» en tres pasos (llegada, estado del SHUT, final de la separación) que muestra solo el aviso que toca, con un color por función. |
 | **Inicio del Administrador de Conjunto** | Selector de conjunto (como la web y el Reciclador) y, debajo, sus tres pestañas. El Resumen son dos tarjetas (información del conjunto y código de acceso) y un botón de peligro. |
+| **Inicio del Administrador del Sistema** | Aviso de solicitudes como una fila delgada, las tres pestañas de usuarios con línea debajo, y todos los filtros visibles y ordenados. «Invitar» y «Asignar conjuntos» lado a lado, y los dos formularios con etiqueta arriba de cada campo y botones fijos al fondo. |
 | Animación | **Sin intro animada.** Sí pantalla de arranque y animaciones pequeñas (por definir en la parte siguiente). |
 | Iniciar sesión con Google o Facebook | **Fuera por ahora.** |
 
@@ -308,7 +309,7 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 ---
 
-## 10. Navegación e Inicio: Residente, Reciclador y Administrador de Conjunto
+## 10. Navegación e Inicio: los cuatro roles
 
 **Qué se revisó.** La barra de abajo y la pantalla de Inicio del Residente, tal como están hoy (código revisado el 2026-12-17) y como las ve el equipo en el teléfono. Prototipos: [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html).
 
@@ -420,7 +421,7 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 - **«Editar» como enlace de texto en el encabezado**, no como un botón ancho ni como un lápiz solo: un botón ancho ocupa una fila entera para una acción que se usa poco, y un ícono suelto necesita una etiqueta (NN/g, leído en resúmenes). Es el mismo criterio que el Perfil. *Preferencia propuesta.*
 - **Orden por importancia:** cobertura, código de acceso y, al final, lo que se usa poco: editar y dejar de administrar.
 - **«Dejar de administrar este conjunto»** usa la variante de botón de peligro que la app ya tiene, al final y separado. El equipo pidió que se siguiera el estándar de botones y que no se escogiera un rojo propio; si ese rojo se siente muy fuerte, es una decisión del issue de colores.
-- **Pestañas y píldoras.** Las tres pestañas (Resumen, Avisos y Recicladores) sirven para cambiar de vista dentro de un mismo conjunto. Las píldoras se reservan para estados («Libre», «Lleno», «Nuevo»). *Preferencia propuesta; no se verificó la guía de Material para pestañas.*
+- **Pestañas y píldoras.** Las tres pestañas (Resumen, Avisos y Recicladores) sirven para cambiar de vista dentro de un mismo conjunto, con la línea de color debajo de la activa: es el mismo componente que usa la app en nueve pantallas, y no se cambia a «burbujas». Las píldoras se reservan para estados («Libre», «Lleno», «Nuevo»). *Preferencia propuesta; no se verificó la guía de Material para pestañas.*
 
 **Lo que queda para otras partes.**
 - La pasarela de imágenes que el equipo vio en otra app para anunciar funcionalidades nuevas: es un tema de cómo se presentan las Novedades, y se trata con las listas.
@@ -435,10 +436,59 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 ---
 
+### 10.8 El Administrador del Sistema
+
+**Cómo está hoy** (código revisado el 2026-12-17 y prueba en teléfono del equipo).
+- **Barra:** Inicio, Solicitudes (con un globo rojo con la cantidad pendiente), Novedades, Contenido y Puntos. Solicitudes reúne las peticiones de otros roles y las desvinculaciones; Novedades y Contenido son los formularios para publicar; Puntos lista y edita los puntos de acopio.
+- **Inicio:** un aviso en una tarjeta amarilla («6 solicitudes por resolver») con el botón «Ver solicitudes», tres pestañas con el total de cada una (Residentes, Recicladores y Administradores) y una lista de tarjetas de usuario. Cada pestaña tiene búsqueda por nombre o correo, selector de localidad, selector de conjunto (apagado hasta elegir una localidad) y una píldora «Inactivos». En Administradores, antes de los filtros, hay dos botones apilados: «Invitar administrador» y «Asignar conjunto».
+- **Lo que ve el equipo:** es mucho texto y muchas tarjetas, pero lo reconoce como propio del rol. En Administradores hay seis elementos antes de la primera tarjeta; la píldora «Inactivos» tiene más espacio arriba que abajo; el botón de desactivar a un usuario se ve como un borde rojo con texto rojo; en los formularios, la caja de rayitas que dice «Selecciona una localidad primero…» se ve rara y la tarjeta de un administrador enumera todos sus conjuntos.
+
+**Qué se compara.**
+
+| Opción | Qué hace | Veredicto |
+| --- | --- | --- |
+| Como está hoy | Aviso en tarjeta; búsqueda, dos selectores y píldora cada uno en su fila; dos botones anchos apilados. | Descartada: seis elementos antes de la primera tarjeta en Administradores. |
+| Filtros en una hoja inferior y acciones flotantes | Una fila de búsqueda con un botón «Filtros» que abre una hoja con localidad, conjunto y «Solo inactivos»; «Invitar» y «Asignar» salen de un botón flotante. | Descartada: la lista empieza antes, pero los filtros quedan a un toque de distancia y el botón flotante obliga a elegir entre dos acciones en una hoja aparte. |
+| **Todo visible, ordenado** | Aviso en fila delgada, búsqueda, localidad y conjunto lado a lado, «Solo inactivos» como interruptor, y «Invitar» y «Asignar conjuntos» en una sola línea. | **Elegida** |
+
+**Qué queda decidido** *(preferencia propuesta; el equipo la eligió entre las opciones)*.
+- **Aviso en una fila delgada**, no una tarjeta: es un número que lleva a Solicitudes, y la pestaña de Solicitudes ya muestra el globo rojo.
+- **Las tres pestañas con la línea debajo de la activa**, el mismo componente de toda la app (nueve pantallas). Se descartaron las «burbujas»; las píldoras se reservan para estados, como «Inactivo».
+- **Filtros siempre visibles.** Se pidió que no hubiera toques de más: elegir localidad y después conjunto ocurre en la misma pantalla, sin pasar por una hoja de filtros. Localidad y conjunto comparten fila.
+- **«Solo inactivos» como interruptor** y no como píldora: así se entiende que es un estado que se prende y se apaga, y se evita el espacio dispar.
+- **«Invitar» y «Asignar conjuntos» en una sola línea**, solo en la pestaña Administradores, con tamaño de botón más pequeño. Siguen el estándar de botones: uno principal y uno secundario.
+- **Escala de espacios.** Hoy los espacios entre elementos son valores sueltos (8, 12, 14…) y ningún estándar los respalda. Se propone una escala corta (4, 8, 12, 16 y 24) en `theme.ts`, para que el espacio entre una píldora y su vecino no dependa de quién escribió la pantalla. *Preferencia propuesta; no se verificó si Material fija una cuadrícula de 8, y los valores actuales no se contaron uno por uno.*
+
+**Los dos formularios son dos tareas distintas, no dos formas de lo mismo.**
+- **Invitar administrador:** para alguien que todavía no tiene cuenta. Se escribe su correo, la localidad y el conjunto; le llega un correo, define su contraseña y queda como Administrador de ese conjunto.
+- **Asignar conjuntos:** para alguien que ya es Administrador de Conjunto y debe administrar otro conjunto. Se busca por nombre, apellido o correo, y al elegirlo se escogen la localidad y los conjuntos sin administrador.
+
+**Qué cambia en los dos formularios** *(preferencia propuesta)*.
+- La etiqueta va arriba de cada campo.
+- El conjunto, mientras no hay localidad, aparece apagado con la frase «Elige primero una localidad» debajo, en vez de una caja con borde de rayitas.
+- Los botones Cancelar y Enviar (o Asignar) quedan fijos al fondo, y no al final de un formulario que se desliza.
+- La tarjeta de un administrador con varios conjuntos dice «5 conjuntos» y nombra los primeros, y ya no los enumera todos.
+- El texto de ayuda debajo del conjunto es el mismo en los dos formularios: hoy cambia a «Selecciona el conjunto sin administrador» en uno de ellos.
+- Al elegir a un administrador, su resumen queda arriba, con un enlace «Cambiar», y debajo los dos selectores.
+
+**Lo que queda para otras partes.**
+- El detalle de un usuario y su botón de desactivar, que hoy es un borde rojo: va con las fichas, junto con la regla de botones.
+- Las pestañas Solicitudes, Novedades, Contenido y Puntos: son listas y formularios.
+- El ícono de cada pestaña y la barra con íconos grandes: ya están en el paquete de la barra y de íconos.
+- Que la app genere los comunicados desde el rol de sistema, que a una persona del equipo le pareció raro en un celular: se anota como una pregunta de producto, no de diseño.
+
+### 10.9 Lo que no se pudo comprobar (Administrador del Sistema)
+- Cómo se ven las dos columnas de localidad y conjunto en un teléfono pequeño. Si quedan angostas, se apilan.
+- Cuántos usuarios y conjuntos reales hay: con muchos, los selectores necesitan el buscador que hoy tienen los de conjuntos.
+- Que el interruptor «Solo inactivos» se entienda como filtro y no como una acción sobre el usuario.
+- Qué espacios usa hoy cada pantalla: la escala propuesta no se contrastó con un recuento.
+
+---
+
 ## 11. Qué falta por tratar en este issue
 
-Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el lenguaje visual básico y el Inicio del Residente, del Reciclador y del Administrador de Conjunto. Faltan, en este orden:
-1. **Inicio y barra de navegación del Administrador del Sistema.**
+Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el lenguaje visual básico y el Inicio de los cuatro roles. Faltan, en este orden:
+1. **Las pantallas que cuelgan de cada Inicio** (Solicitudes, Novedades, Contenido y Puntos del Administrador del Sistema; y Comunicados, Agenda, Desempeño y Novedades del Administrador de Conjunto).
 2. **Componentes comunes:** botones de descarga con estilos distintos (en Agenda es gris y en Desempeño verde), el texto «PDF» en la Agenda cuando también se baja CSV, «Cambiar imagen» y «Quitar imagen» como texto o como ícono, y las animaciones pequeñas.
 3. **Listas y fichas** (incluye cómo se organiza la ficha del punto de acopio y sus botones de gestión, y la regla de botones de la sección 9.2): el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
 4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
@@ -467,6 +517,7 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 11. **Inicio del Residente:** tarjeta de desempeño con un punto por semana y tarjeta de avisos recientes, con sus estados vacío y de error. Tamaño M.
 12. **Inicio del Reciclador:** tarjeta «Tu visita» en tres pasos con los cuatro avisos, un color por función, y la barra con los íconos nuevos. Tamaño M.
 13. **Inicio del Administrador de Conjunto:** selector de conjunto con la hoja inferior, Resumen en dos tarjetas con «Editar» en el encabezado, y «Solicitar otro conjunto» dentro del selector. Tamaño M.
+14. **Inicio del Administrador del Sistema:** aviso en fila, filtros ordenados, «Invitar» y «Asignar conjuntos» en una línea y los dos formularios con etiqueta arriba y botones fijos. Tamaño M. La escala de espacios (4, 8, 12, 16 y 24) entra en el issue de piezas base (el 9).
 
 ---
 
@@ -478,6 +529,7 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 - Los puntos de la tarjeta de desempeño del Inicio del Residente en un teléfono real, y la regla del peor nivel de la semana (sección 10.3).
 - El Inicio del Reciclador en un teléfono real y con letra grande (sección 10.5).
 - El Inicio del Administrador de Conjunto en un teléfono real y con la hoja del selector llena (sección 10.7).
+- El Inicio del Administrador del Sistema en un teléfono pequeño y con muchos usuarios (sección 10.9).
 - Que el contraste del estilo suave en modo claro alcance en un teléfono real, y las medidas exactas de la barra inferior.
 - Cómo se ven y se sienten la hoja inferior de idioma, tema y foto, y el navegador del teléfono al volver a la app, en un teléfono real.
 - Que los prototipos se vean igual en un teléfono real. Son dibujos con los colores de `theme.ts`.

@@ -143,9 +143,9 @@
   .step.done .n .ic2 { width:16px; height:16px; stroke-width:3; }
 
   .tabs div { font-size:10px; } .tabs div .ic2 { width:22px; height:22px; }
-  .seg { display:flex; background:var(--inset); border-radius:999px; padding:3px; gap:2px; }
-  .seg span { flex:1; text-align:center; font-size:12px; font-weight:600; padding:8px 4px; border-radius:999px; cursor:pointer; color:var(--muted); }
-  .seg span.on { background:var(--card); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.12); }
+  .seg { display:flex; border-bottom:1px solid var(--border); }
+  .seg span { flex:1; text-align:center; font-size:12px; font-weight:500; padding:10px 4px; cursor:pointer; color:var(--muted); border-bottom:3px solid transparent; }
+  .seg span.on { color:var(--text); font-weight:700; border-bottom-color:var(--accent); }
   .prog { height:10px; border-radius:999px; background:var(--inset); overflow:hidden; margin:8px 0 4px; } .prog i { display:block; height:100%; background:var(--accent); border-radius:999px; }
   .tiles3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
   .t3 { background:var(--card); border-radius:16px; padding:10px 8px; text-align:center; cursor:pointer; } .t3 b { display:block; font-size:19px; } .t3 span { font-size:11px; color:var(--muted); }
