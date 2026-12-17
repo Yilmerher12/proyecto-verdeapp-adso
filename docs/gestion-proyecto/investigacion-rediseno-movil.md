@@ -14,8 +14,8 @@
 **Issue:** [#847](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/847)
 **Fecha de consulta de las fuentes:** 2026-12-16
 **Rama:** `docs/movil-rediseno-pantallas`
-**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente) y 5 (Inicio del Reciclador). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
-**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
+**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador) y 6 (Inicio del Administrador de Conjunto). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
+**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
 
 ---
 
@@ -36,6 +36,7 @@
 | **Barra inferior** | Íconos más grandes y etiqueta siempre visible; la opción activa en negrita y con color. Sin indicador en píldora. |
 | **Inicio del Residente** | Saludo, aviso del SHUT, una tarjeta de desempeño del conjunto con un punto por semana (✓, ! o ✕) y una tarjeta de avisos recientes. El desempeño completo sigue en su pantalla. |
 | **Inicio del Reciclador** | Selector de conjunto como hoy; una tarjeta «Tu visita» en tres pasos (llegada, estado del SHUT, final de la separación) que muestra solo el aviso que toca, con un color por función. |
+| **Inicio del Administrador de Conjunto** | Selector de conjunto (como la web y el Reciclador) y, debajo, sus tres pestañas. El Resumen son dos tarjetas (información del conjunto y código de acceso) y un botón de peligro. |
 | Animación | **Sin intro animada.** Sí pantalla de arranque y animaciones pequeñas (por definir en la parte siguiente). |
 | Iniciar sesión con Google o Facebook | **Fuera por ahora.** |
 
@@ -307,7 +308,7 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 ---
 
-## 10. Navegación e Inicio: Residente y Reciclador
+## 10. Navegación e Inicio: Residente, Reciclador y Administrador de Conjunto
 
 **Qué se revisó.** La barra de abajo y la pantalla de Inicio del Residente, tal como están hoy (código revisado el 2026-12-17) y como las ve el equipo en el teléfono. Prototipos: [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html).
 
@@ -391,10 +392,53 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 ---
 
+### 10.6 El Administrador de Conjunto
+
+**Cómo está hoy** (código revisado el 2026-12-17 y prueba en teléfono del equipo).
+- **Barra:** Inicio, Comunicados, Agenda, Desempeño y Novedades. Comunicados es lo que el administrador envía a residentes y recicladores; Novedades es lo que escribe el Administrador del Sistema.
+- **Inicio:** arriba, los banners de aviso (por ejemplo, el resultado de una auditoría). Después depende de cuántos conjuntos administra: con **uno solo** se muestra directo el detalle; con **varios** sale una lista de tarjetas (nombre, dirección, porcentaje registrado y avisos nuevos) y, al tocar una, el mismo detalle se abre en otra pantalla. Al final, un botón gris, «Solicitar otro conjunto».
+- **Detalle de un conjunto:** nombre, dirección y localidad, y tres pestañas: Resumen, Avisos (las respuestas del equipo de VerdeApp a sus consultas) y Recicladores. El **Resumen** son cuatro bloques, cada uno en su tarjeta: cobertura («X de Y apartamentos ya tienen residentes», con barra), código de acceso (compartir y generar uno nuevo), datos del conjunto (NIT y apartamentos, con un botón «Editar datos del conjunto») y «Dejar de administrar este conjunto».
+- **La web** usa un selector: se elige el conjunto y debajo aparece su información.
+- **Lo que ve el equipo:** la lista de tarjetas se siente anticuada; los apartamentos del conjunto salen dos veces (en la cobertura y en los datos); cada dato va en su propia tarjeta y todo se ve desordenado; y el botón de «Solicitar otro conjunto» se ve raro.
+
+**Qué se compara.**
+
+| Opción | Qué hace | Veredicto |
+| --- | --- | --- |
+| Lista de tarjetas, con el detalle en otra pantalla | Lo de hoy. | Descartada: pide un toque más y un botón de atrás para ver lo mismo, y con un solo conjunto la pantalla es distinta. |
+| **Selector de conjunto** | Se elige el conjunto con la hoja inferior y debajo está su detalle. | **Elegida** |
+| Selector con tres números arriba | Porcentaje, apartamentos y avisos nuevos antes de las pestañas. | Descartada: repite datos de la cobertura y ocupa más alto antes del contenido. |
+
+**Qué queda decidido** *(preferencia propuesta; el equipo la eligió entre las opciones)*.
+- **Selector.** El mismo componente que ya usa el Reciclador: una fila que abre una hoja inferior. Un punto ● marca el conjunto que tiene avisos sin leer, para no perder lo que hoy se ve de un vistazo en la lista. Con un solo conjunto no hay selector: se muestra su nombre. «Solicitar otro conjunto» pasa a ser la última fila de la hoja del selector (con un solo conjunto, queda debajo del conjunto), en vez de un botón gris suelto.
+- **Resumen en dos tarjetas**, y no tres ni una sola. Se compararon cuatro formas:
+  - Las tres tarjetas de hoy: descartada porque los apartamentos salen dos veces y cada dato queda en su propia tarjeta.
+  - Una sola tarjeta larga con secciones separadas por una línea: descartada, el equipo la vio rara.
+  - El código de acceso primero: descartada, porque la cobertura, que es lo que más dice de cómo va el conjunto, baja.
+  - **Una tarjeta de información del conjunto y una de código de acceso:** elegida.
+- **La tarjeta de información** junta la cobertura (barra, «X de Y apartamentos» una sola vez, residentes con cuenta) y el NIT, que no se mostraba en ningún otro lado. Lleva «Editar» en el encabezado, a la derecha. Edita el NIT y la cantidad de apartamentos.
+- **«Editar» como enlace de texto en el encabezado**, no como un botón ancho ni como un lápiz solo: un botón ancho ocupa una fila entera para una acción que se usa poco, y un ícono suelto necesita una etiqueta (NN/g, leído en resúmenes). Es el mismo criterio que el Perfil. *Preferencia propuesta.*
+- **Orden por importancia:** cobertura, código de acceso y, al final, lo que se usa poco: editar y dejar de administrar.
+- **«Dejar de administrar este conjunto»** usa la variante de botón de peligro que la app ya tiene, al final y separado. El equipo pidió que se siguiera el estándar de botones y que no se escogiera un rojo propio; si ese rojo se siente muy fuerte, es una decisión del issue de colores.
+- **Pestañas y píldoras.** Las tres pestañas (Resumen, Avisos y Recicladores) sirven para cambiar de vista dentro de un mismo conjunto. Las píldoras se reservan para estados («Libre», «Lleno», «Nuevo»). *Preferencia propuesta; no se verificó la guía de Material para pestañas.*
+
+**Lo que queda para otras partes.**
+- La pasarela de imágenes que el equipo vio en otra app para anunciar funcionalidades nuevas: es un tema de cómo se presentan las Novedades, y se trata con las listas.
+- El ícono de Agenda, que se ve como un calendario: se decide en la investigación de íconos.
+- Las pestañas Comunicados, Agenda, Desempeño y Novedades son listas y pantallas de otro tipo: van con el paquete de listas y fichas.
+
+### 10.7 Lo que no se pudo comprobar (Administrador de Conjunto)
+- Qué muestran de verdad las pestañas Avisos y Recicladores: en el prototipo son de ejemplo.
+- Que el formulario de «Editar» se entienda abriéndose desde una tarjeta de cobertura.
+- Cómo se ve en un teléfono real y cuántos conjuntos administra un administrador real (afecta cómo se ve la hoja del selector).
+- Si el botón de peligro resulta demasiado fuerte al lado del código de acceso.
+
+---
+
 ## 11. Qué falta por tratar en este issue
 
-Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el lenguaje visual básico y el Inicio del Residente y del Reciclador. Faltan, en este orden:
-1. **Inicio y barra de navegación de los otros dos roles** (Administrador de Conjunto y Administrador del Sistema).
+Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el lenguaje visual básico y el Inicio del Residente, del Reciclador y del Administrador de Conjunto. Faltan, en este orden:
+1. **Inicio y barra de navegación del Administrador del Sistema.**
 2. **Componentes comunes:** botones de descarga con estilos distintos (en Agenda es gris y en Desempeño verde), el texto «PDF» en la Agenda cuando también se baja CSV, «Cambiar imagen» y «Quitar imagen» como texto o como ícono, y las animaciones pequeñas.
 3. **Listas y fichas** (incluye cómo se organiza la ficha del punto de acopio y sus botones de gestión, y la regla de botones de la sección 9.2): el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
 4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
@@ -422,6 +466,7 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 10. **Investigación de íconos:** probar el conjunto de la web en la app (Expo SDK 58, React 19, `pnpm audit`) y recomendar. Tarjeta de investigación, tamaño S.
 11. **Inicio del Residente:** tarjeta de desempeño con un punto por semana y tarjeta de avisos recientes, con sus estados vacío y de error. Tamaño M.
 12. **Inicio del Reciclador:** tarjeta «Tu visita» en tres pasos con los cuatro avisos, un color por función, y la barra con los íconos nuevos. Tamaño M.
+13. **Inicio del Administrador de Conjunto:** selector de conjunto con la hoja inferior, Resumen en dos tarjetas con «Editar» en el encabezado, y «Solicitar otro conjunto» dentro del selector. Tamaño M.
 
 ---
 
@@ -432,6 +477,7 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 - Dónde recomienda el NN/g colocar el enlace de olvido. Su lista de comprobación recomienda tenerlo, sin dar el lugar.
 - Los puntos de la tarjeta de desempeño del Inicio del Residente en un teléfono real, y la regla del peor nivel de la semana (sección 10.3).
 - El Inicio del Reciclador en un teléfono real y con letra grande (sección 10.5).
+- El Inicio del Administrador de Conjunto en un teléfono real y con la hoja del selector llena (sección 10.7).
 - Que el contraste del estilo suave en modo claro alcance en un teléfono real, y las medidas exactas de la barra inferior.
 - Cómo se ven y se sienten la hoja inferior de idioma, tema y foto, y el navegador del teléfono al volver a la app, en un teléfono real.
 - Que los prototipos se vean igual en un teléfono real. Son dibujos con los colores de `theme.ts`.
