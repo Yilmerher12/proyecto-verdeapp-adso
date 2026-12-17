@@ -8,14 +8,14 @@
   ¿Impacto? El documento se escribe por partes, una por grupo de pantallas. Las partes escritas hasta ahora cubren
             las pantallas sin sesión (arranque, bienvenida, login, registro y «Olvidé mi contraseña»), «Cuenta» con
             «Perfil» y el lenguaje visual básico (tarjetas, botones, barra inferior e iconos). Lo demás está listado
-            como pendiente en la sección 11. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
+            como pendiente en la sección 12. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
 -->
 
 **Issue:** [#847](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/847)
 **Fecha de consulta de las fuentes:** 2026-12-16
 **Rama:** `docs/movil-rediseno-pantallas`
-**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) y 7 (Inicio del Administrador del Sistema). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
-**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
+**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) y 8 (puntos de acopio: lista, ficha y formulario). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
+**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
 
 ---
 
@@ -38,6 +38,7 @@
 | **Inicio del Reciclador** | Selector de conjunto como hoy; una tarjeta «Tu visita» en tres pasos (llegada, estado del SHUT, final de la separación) que muestra solo el aviso que toca, con un color por función. |
 | **Inicio del Administrador de Conjunto** | Selector de conjunto (como la web y el Reciclador) y, debajo, sus tres pestañas. El Resumen son dos tarjetas (información del conjunto y código de acceso) y un botón de peligro. |
 | **Inicio del Administrador del Sistema** | Aviso de solicitudes como una fila delgada, las tres pestañas de usuarios con línea debajo, y todos los filtros visibles y ordenados. «Invitar» y «Asignar conjuntos» lado a lado, y los dos formularios con etiqueta arriba de cada campo y botones fijos al fondo. |
+| **Puntos de acopio** | Lista con pestañas de estado y «+ Nuevo» en la barra; ficha de lectura en tres tarjetas con «Cómo llegar» como acción principal; gestión del administrador en un menú «⋯» junto a «Editar»; formulario con la localidad antes de la dirección y la foto como botón. |
 | Animación | **Sin intro animada.** Sí pantalla de arranque y animaciones pequeñas (por definir en la parte siguiente). |
 | Iniciar sesión con Google o Facebook | **Fuera por ahora.** |
 
@@ -279,7 +280,7 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 **Costos.** En modo claro el contraste entre la tarjeta y el fondo del estilo suave es bajo: hay que probarlo en un teléfono real.
 
-### 9.2 Botones y enlaces *(propuesta, sin aceptar: se decide pantalla por pantalla)*
+### 9.2 Botones y enlaces *(propuesta: se confirma pantalla por pantalla; ya se aplicó a la ficha del punto de acopio, sección 11)*
 
 **Observación del equipo.** En el prototipo de la ficha, «Editar», «Dar de baja» y «Copiar dirección» salen en gris y «Eliminar» sale en un rojo muy suave, así que el prototipo no cumple su propia regla de peligro. Tampoco convence cómo se organizan la ficha y sus tres botones de gestión. Por eso esta regla queda solo como punto de partida: se vuelve a decidir al diseñar la ficha del punto de acopio, junto con las demás listas y fichas (sección 11, punto 3).
 
@@ -485,12 +486,53 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 ---
 
-## 11. Qué falta por tratar en este issue
+## 11. Puntos de acopio: lista, ficha y formulario
+
+Es la primera pantalla de listas y fichas, y la que más molestó al equipo. Los prototipos se tocan en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html).
+
+### 11.1 Cómo está hoy
+Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
+- **Lista del Administrador del Sistema:** un botón ancho «+ Nuevo punto», una línea de resumen («N puntos en N localidades»), la búsqueda, tres píldoras de estado y el selector de localidad. Son cinco filas de controles antes de la primera tarjeta. Cada tarjeta lleva el nombre, un chip con el estado, la dirección y la localidad.
+- **Ficha:** la misma que ven el Residente y el Reciclador (nombre, dirección, «Obtener direcciones», «Copiar dirección», teléfono, correo y encargado). Al Administrador del Sistema se le suman el chip de estado, el enlace «Comentarios» y, al final, «Editar», «Desactivar» (o «Reactivar») y «Eliminar definitivamente». Son seis botones y los textos van directo sobre el fondo, sin tarjetas.
+- **Formulario:** nombre, dirección, localidad, contacto opcional, teléfono, un aviso de datos personales, foto opcional en una caja de borde discontinuo (la línea de rayitas) y los botones al final.
+- **Lo que ve el equipo:** todo se siente desordenado y anticuado; la ficha mezcla lo que se lee con lo que se gestiona; no se ve por qué el administrador necesita abrir o copiar la dirección; y en el formulario se escribe la dirección antes de elegir la localidad.
+
+### 11.2 Qué se compara
+
+| Pieza | Opción | Veredicto |
+| --- | --- | --- |
+| Lista | Como está hoy | Descartada: cinco filas de controles y un botón ancho para una acción que se usa poco. |
+| Lista | **Pestañas de estado, búsqueda y localidad; «+ Nuevo» en la barra** | **Elegida** |
+| Ficha de lectura | Como está hoy, suelta sobre el fondo | Descartada: nada agrupa los textos y los dos botones de dirección ocupan casi una pantalla. |
+| Ficha de lectura | **Tres tarjetas rellenas: nombre y foto, dirección y contacto** | **Elegida** |
+| Gestión | **«Editar» y un menú «⋯» en la barra; desactivar y eliminar dentro del menú** | **Elegida** |
+| Gestión | Una tarjeta «Gestión» al final con dos botones anchos | Descartada: son parte de lo que hoy molesta y obliga a bajar. |
+| Formulario | Como está hoy | Descartada: dirección antes que localidad, foto en caja de rayitas y botones al final de un formulario largo. |
+| Formulario | **Localidad antes de la dirección, foto como botón, contacto en su tarjeta y botones fijos abajo** | **Elegida** |
+
+### 11.3 Qué queda decidido
+*Preferencia propuesta; el equipo delegó la elección y falta revisarla con el equipo.*
+- **Lista.** Las pestañas Activos, De baja y Todos son el mismo componente que las de Residentes, Recicladores y Administradores. «+ Nuevo» va arriba a la derecha, como «Editar» en el Perfil. Quedan tres filas antes de la primera tarjeta: pestañas, búsqueda y localidad. El resumen pasa a una línea discreta.
+- **Ficha de lectura (Residente y Reciclador).** Tres tarjetas rellenas, sin borde, según la sección 9.1. «Cómo llegar» es el botón principal; «Copiar dirección» baja a enlace de texto, porque es la acción menos usada. El teléfono y el correo son enlaces que llaman o escriben. Todo el texto va alineado a la izquierda dentro de su tarjeta.
+- **Ficha del Administrador del Sistema.** Es la de lectura sin «Cómo llegar» ni «Copiar dirección»: no se encontró en el código ni se argumentó una razón para que los necesite. La dirección queda como texto que se puede seleccionar. *Preferencia propuesta.*
+- **Gestión.** «Editar» como enlace de texto arriba a la derecha y un menú «⋯» con «Desactivar punto» (o «Reactivar») y «Eliminar definitivamente», este último con el botón de peligro del estándar. Los dos piden confirmación. «Comentarios» es una fila de la ficha. Con esto, la regla de botones de la sección 9.2 queda aplicada así: una acción principal por pantalla, las acciones que cambian algo como secundarias, y el botón de peligro solo para borrar.
+- **Formulario.** El orden es nombre, localidad y dirección: se piensa un lugar de lo general a lo particular. El backend no filtra la dirección por localidad, así que es un cambio de orden y no de lógica. La foto es una fila rellena con ícono y, al elegirla, muestra una vista previa con «Quitar»; no se usa más el borde discontinuo. El contacto va en su propia tarjeta con el aviso de datos personales dentro. «Crear punto» queda apagado hasta tener nombre, localidad y dirección, y los botones quedan fijos abajo.
+
+### 11.4 Lo que no se pudo comprobar
+- Que el equipo encuentre «Desactivar» y «Eliminar» dentro del menú «⋯»: un ícono sin etiqueta puede esconderlas. NN/g pide etiqueta en la navegación; no se verificó la guía para menús de acciones.
+- Cuánto se usa «Copiar dirección», que baja a enlace.
+- Que «+ Nuevo» como enlace se vea tanto como el botón de hoy para quien crea puntos a menudo.
+- Cómo se ve con una dirección larga, un nombre largo o sin foto.
+- El directorio de Residente y Reciclador no se revisó con el equipo: se tomó lo que dice el código, que comparte la ficha.
+
+---
+
+## 12. Qué falta por tratar en este issue
 
 Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el lenguaje visual básico y el Inicio de los cuatro roles. Faltan, en este orden:
-1. **Las pantallas que cuelgan de cada Inicio** (Solicitudes, Novedades, Contenido y Puntos del Administrador del Sistema; y Comunicados, Agenda, Desempeño y Novedades del Administrador de Conjunto).
+1. **Las pantallas que cuelgan de cada Inicio** (Solicitudes, Novedades y Contenido del Administrador del Sistema, porque Puntos ya está en la sección 11; y Comunicados, Agenda, Desempeño y Novedades del Administrador de Conjunto).
 2. **Componentes comunes:** botones de descarga con estilos distintos (en Agenda es gris y en Desempeño verde), el texto «PDF» en la Agenda cuando también se baja CSV, «Cambiar imagen» y «Quitar imagen» como texto o como ícono, y las animaciones pequeñas.
-3. **Listas y fichas** (incluye cómo se organiza la ficha del punto de acopio y sus botones de gestión, y la regla de botones de la sección 9.2): el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
+3. **Listas y fichas** que faltan (el punto de acopio ya está en la sección 11; falta aplicar la regla de botones de la sección 9.2 a las demás pantallas): el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
 4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
 5. **Ventanas de confirmación nativas** (`Alert.alert`, 12 usos): cambiarlas por ventanas propias con el botón estándar.
 6. **Comparación con la web:** qué se conserva y qué no.
@@ -500,7 +542,7 @@ Otros hallazgos de las pruebas para esas partes: el modo claro con muchos botone
 
 ---
 
-## 12. Issues de implementación que nacen de estas partes (propuesta, en orden)
+## 13. Issues de implementación que nacen de estas partes (propuesta, en orden)
 
 Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes del siguiente.
 
@@ -518,10 +560,11 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 12. **Inicio del Reciclador:** tarjeta «Tu visita» en tres pasos con los cuatro avisos, un color por función, y la barra con los íconos nuevos. Tamaño M.
 13. **Inicio del Administrador de Conjunto:** selector de conjunto con la hoja inferior, Resumen en dos tarjetas con «Editar» en el encabezado, y «Solicitar otro conjunto» dentro del selector. Tamaño M.
 14. **Inicio del Administrador del Sistema:** aviso en fila, filtros ordenados, «Invitar» y «Asignar conjuntos» en una línea y los dos formularios con etiqueta arriba y botones fijos. Tamaño M. La escala de espacios (4, 8, 12, 16 y 24) entra en el issue de piezas base (el 9).
+15. **Puntos de acopio:** lista con pestañas de estado, ficha de lectura en tarjetas, gestión con menú «⋯» y formulario con la localidad antes de la dirección. Tamaño L; se puede partir en la lista y la ficha por un lado y el formulario por otro.
 
 ---
 
-## 13. Lo que no se pudo comprobar
+## 14. Lo que no se pudo comprobar
 
 - Que Expo Go no muestre la pantalla de arranque de la app. Se vería al instalar la app.
 - El texto oficial de Apple sobre la regla 5.1.1 (política de privacidad dentro de la app) y la regla 4.8 (iniciar con Apple). Se leyeron un foro y resúmenes de terceros.
@@ -530,13 +573,14 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 - El Inicio del Reciclador en un teléfono real y con letra grande (sección 10.5).
 - El Inicio del Administrador de Conjunto en un teléfono real y con la hoja del selector llena (sección 10.7).
 - El Inicio del Administrador del Sistema en un teléfono pequeño y con muchos usuarios (sección 10.9).
+- Los puntos de acopio en un teléfono real, y si el menú «⋯» se encuentra (sección 11.4).
 - Que el contraste del estilo suave en modo claro alcance en un teléfono real, y las medidas exactas de la barra inferior.
 - Cómo se ven y se sienten la hoja inferior de idioma, tema y foto, y el navegador del teléfono al volver a la app, en un teléfono real.
 - Que los prototipos se vean igual en un teléfono real. Son dibujos con los colores de `theme.ts`.
 
 ---
 
-## 14. Fuentes
+## 15. Fuentes
 
 - Apple, Human Interface Guidelines: [Launching](https://developer.apple.com/design/human-interface-guidelines/launching.md) y [Managing accounts](https://developer-mdn.apple.com/design/human-interface-guidelines/patterns/managing-accounts). Las menciones a «Onboarding», «Sign in with Apple» y «Entering data» salen de las mismas páginas y de resúmenes; no se verificaron una por una.
 - Apple, foro de desarrolladores sobre la regla 4.8: [hilo 757631](https://developer.apple.com/forums/thread/757631) (fuente secundaria).

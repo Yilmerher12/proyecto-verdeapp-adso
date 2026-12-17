@@ -1,0 +1,227 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Puntos de acopio: lista, ficha y formulario — prototipos (móvil)</title>
+<!--
+  ¿Qué? Formas de organizar la lista, la ficha de lectura, la gestión y el formulario de los puntos de acopio.
+  ¿Para qué? Decidir cómo se ve antes de implementarlo (issue #847, parte 8). No es código de la app.
+  ¿Impacto? Ninguno en la app. Mismos colores de theme.ts. Los nombres, direcciones y teléfonos son de ejemplo.
+-->
+<style>
+  :root {
+    --background:#f4f8f7; --card:#fff; --inset:#e9f0ef; --border:#dbe5e2;
+    --text:#101828; --muted:#6a7282; --accent:#126749; --onAccent:#fff; --link:#126749;
+    --warnBg:#fef3c7; --warnTx:#78350f;
+    --bueno:#0f766e; --regular:#fbbf24; --malo:#dc2626;
+  }
+  body.dark {
+    --background:#050a08; --card:#1a2b22; --inset:#131f19; --border:#3a5a47;
+    --text:#e9f0ef; --muted:#99a1af; --accent:#86d6a6; --onAccent:#0a2018; --link:#5fbf86;
+    --warnBg:#3b2a0a; --warnTx:#fde68a;
+    --bueno:#2dd4bf; --regular:#fbbf24; --malo:#f87171;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:#e5e7eb; color:#111827; }
+  body.dark { background:#111; color:#e5e7eb; }
+  header.top { position:sticky; top:0; z-index:5; background:#111827; color:#fff; padding:10px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header.top h1 { font-size:16px; margin:0; font-weight:600; }
+  header.top button { background:#374151; color:#fff; border:0; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  main { max-width:1500px; margin:0 auto; padding:16px 20px 60px; }
+  h2 { margin:28px 0 4px; font-size:22px; }
+  p.intro { margin:0 0 16px; max-width:900px; color:#4b5563; }
+  body.dark p.intro { color:#9ca3af; }
+  .grid { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+  .proto { width:340px; background:#fff; border-radius:12px; padding:14px; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  body.dark .proto { background:#1f2937; }
+  .proto h3 { margin:0 0 2px; font-size:16px; }
+  .proto .sub { margin:0 0 10px; font-size:13px; color:#6b7280; }
+  .phone { width:300px; height:720px; border:6px solid #1f2937; border-radius:28px; overflow:hidden; background:var(--background); color:var(--text); display:flex; flex-direction:column; }
+  .status { height:22px; flex:none; background:var(--card); font-size:10px; display:flex; justify-content:space-between; padding:4px 12px 0; color:var(--muted); }
+  .bar { height:46px; flex:none; background:var(--card); display:flex; align-items:center; justify-content:space-between; padding:0 12px; font-weight:600; font-size:16px; }
+  .bar .ico { display:flex; gap:8px; align-items:center; font-size:18px; }
+  .avatar { width:28px; height:28px; border-radius:50%; background:var(--inset); color:var(--link); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .body { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px; }
+  .body > * { flex-shrink:0; }
+  .tabs { height:62px; flex:none; background:var(--card); display:flex; border-top:1px solid var(--border); }
+  .tabs div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-size:11px; color:var(--muted); }
+  .tabs div span { font-size:22px; line-height:1.1; }
+  .tabs div.on { color:var(--accent); font-weight:700; }
+  .hi { font-size:22px; font-weight:700; margin:2px 0 0; }
+  .card { background:var(--card); border-radius:16px; padding:14px; }
+  .card h4 { margin:0 0 4px; font-size:15px; }
+  .card p { margin:0; font-size:13px; color:var(--muted); }
+  .btn { min-height:44px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:15px; background:var(--accent); color:var(--onAccent); margin-top:10px; }
+  .btn.s { background:var(--inset); color:var(--text); }
+  .shut { background:var(--warnBg); color:var(--warnTx); }
+  .shut h4, .shut p { color:var(--warnTx); }
+  .shut .btn { background:var(--warnTx); color:var(--warnBg); }
+  .rowc { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .chev { color:var(--muted); font-size:20px; line-height:1; }
+  .big { font-size:26px; font-weight:800; line-height:1.1; margin:6px 0 2px; }
+  .big small { font-size:13px; font-weight:600; color:var(--muted); }
+  .bars { display:flex; align-items:flex-end; gap:6px; height:64px; margin:10px 0 4px; }
+  .bars.tall { height:96px; }
+  .col { flex:1; display:flex; flex-direction:column-reverse; border-radius:4px; overflow:hidden; background:var(--inset); min-height:4px; }
+  .seg.b { background:var(--bueno); } .seg.r { background:var(--regular); } .seg.m { background:var(--malo); }
+  .axis { display:flex; gap:6px; font-size:10px; color:var(--muted); }
+  .axis span { flex:1; text-align:center; }
+  .chip { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; color:#fff; background:var(--bueno); }
+  body.dark .chip { color:#042f2e; }
+  .legend { display:flex; gap:10px; font-size:11px; color:var(--muted); }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:3px; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tile { background:var(--card); border-radius:16px; padding:10px 12px; }
+  .tile b { display:block; font-size:19px; }
+  .tile span { font-size:11px; color:var(--muted); }
+  .seg-tabs { display:flex; gap:6px; }
+  .seg-tabs span { padding:6px 12px; border-radius:999px; background:var(--inset); font-size:12px; font-weight:600; }
+  .seg-tabs span.on { background:var(--accent); color:var(--onAccent); }
+  .line { display:flex; justify-content:space-between; font-size:13px; padding:9px 0; border-bottom:1px solid var(--border); }
+  .line:last-child { border-bottom:0; }
+  .args { margin-top:10px; font-size:12.5px; line-height:1.45; }
+  .args ul { margin:4px 0 0; padding-left:16px; }
+  .tag { display:inline-block; font-size:10px; font-weight:700; border-radius:4px; padding:1px 5px; margin-right:4px; background:#e5e7eb; color:#374151; }
+  .tag.h { background:#fde68a; } .tag.p { background:#c7d2fe; } .tag.v { background:#fecaca; } .tag.g { background:#bbf7d0; }
+  body.dark .tag { color:#111; }
+  .cp { color:#047857; } .cd { color:#b91c1c; }
+  body.dark .cp { color:#6ee7b7; } body.dark .cd { color:#fca5a5; }
+  .stack { display:flex; height:14px; border-radius:999px; overflow:hidden; margin:8px 0 4px; background:var(--inset); }
+  .stack i { display:block; }
+  .dots { display:flex; gap:6px; margin:10px 0 2px; }
+  .dots b { flex:1; height:26px; border-radius:50%; max-width:26px; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; }
+  .dots b.g { background:var(--inset); color:var(--muted); }
+  .dots b.r { color:#101828; }
+
+  .phone { position:relative; }
+  .field { border:1px solid var(--border); border-radius:8px; min-height:44px; padding:0 12px; display:flex; align-items:center; justify-content:space-between; font-size:15px; margin:6px 0; background:var(--card); cursor:pointer; }
+  .pill { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:600; background:var(--inset); }
+  .pill.on { background:var(--accent); color:var(--onAccent); }
+  .pill.w { background:var(--warnBg); color:var(--warnTx); }
+  .row2 { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .btn { cursor:pointer; } .btn.off { opacity:.45; cursor:default; }
+  .note { font-size:12px; color:var(--muted); margin:6px 2px 0; }
+  .big2 { display:flex; align-items:center; gap:12px; }
+  .big2 .ic { width:46px; height:46px; border-radius:50%; background:var(--inset); display:flex; align-items:center; justify-content:center; font-size:22px; flex:none; }
+  .big2 .ic.on { background:var(--accent); color:var(--onAccent); }
+  .big2 b { font-size:17px; display:block; } .big2 span { font-size:13px; color:var(--muted); }
+  .act { display:flex; align-items:center; gap:12px; border-radius:16px; padding:12px; margin-top:8px; background:var(--inset); cursor:pointer; }
+  .act .ai { font-size:22px; width:34px; text-align:center; flex:none; }
+  .act b { display:block; font-size:15px; } .act small { display:block; font-size:12px; color:var(--muted); }
+  .act.main { background:var(--accent); color:var(--onAccent); } .act.main small { color:var(--onAccent); opacity:.85; }
+  .act.off { opacity:.5; cursor:default; }
+  .tl { position:relative; padding-left:6px; }
+  .step { display:flex; gap:12px; padding-bottom:14px; position:relative; }
+  .step:not(:last-child)::before { content:""; position:absolute; left:14px; top:30px; bottom:0; width:2px; background:var(--border); }
+  .step .n { width:30px; height:30px; border-radius:50%; background:var(--inset); color:var(--muted); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex:none; }
+  .step.done .n { background:var(--accent); color:var(--onAccent); }
+  .step.cur .n { background:var(--accent); color:var(--onAccent); box-shadow:0 0 0 4px var(--inset); }
+  .step b { font-size:15px; display:block; } .step small { font-size:12px; color:var(--muted); display:block; margin-bottom:6px; }
+  .mos { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .mos div { background:var(--inset); border-radius:16px; padding:12px 10px; min-height:92px; font-size:13px; font-weight:700; display:flex; flex-direction:column; gap:4px; cursor:pointer; }
+  .mos div span.ai { font-size:22px; } .mos div small { font-weight:500; color:var(--muted); font-size:11px; }
+  .mos div.main { background:var(--accent); color:var(--onAccent); } .mos div.main small { color:var(--onAccent); }
+  .mos div.off { opacity:.5; cursor:default; }
+  .ov { position:absolute; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; z-index:9; }
+  .ov.c { align-items:center; justify-content:center; padding:20px; }
+  .sheet { background:var(--card); width:100%; border-radius:20px 20px 0 0; padding:16px; }
+  .dlg { background:var(--card); width:100%; border-radius:20px; padding:18px; }
+  .sheet h4, .dlg h4 { margin:0 0 6px; font-size:16px; } .dlg p { font-size:13px; color:var(--muted); margin:0 0 6px; }
+  .opt { padding:13px 4px; font-size:15px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; cursor:pointer; }
+  .opt:last-child { border-bottom:0; } .opt.sel { color:var(--accent); font-weight:700; }
+  .toast { position:absolute; left:12px; right:12px; bottom:74px; background:#1f2937; color:#fff; border-radius:12px; padding:10px 12px; font-size:12.5px; z-index:8; }
+  .ctl { display:flex; gap:8px; margin-top:8px; } .ctl button { font-size:12px; padding:5px 10px; border-radius:6px; border:0; background:#e5e7eb; cursor:pointer; }
+  body.dark .ctl button { background:#374151; color:#fff; }
+
+  .ic2 { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .tabs div .ic2 { width:24px; height:24px; }
+  .b2 { min-height:48px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; font-size:15px; cursor:pointer; margin-top:2px; }
+  .b2.main { background:var(--accent); color:var(--onAccent); }
+  .b2.amb { background:var(--warnTx); color:var(--warnBg); }
+  .b2.neu { background:var(--inset); color:var(--text); }
+  .b2.dark { background:var(--text); color:var(--background); }
+  .b2.off { opacity:.45; cursor:default; }
+  .chip2 { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; background:var(--inset); color:var(--text); vertical-align:middle; }
+  .chip2.lleno { background:var(--warnBg); color:var(--warnTx); }
+  .chip2.libre .ic2 { color:var(--bueno); }
+  .step.done .n .ic2 { width:16px; height:16px; stroke-width:3; }
+
+  .tabs div { font-size:10px; } .tabs div .ic2 { width:22px; height:22px; }
+  .seg { display:flex; border-bottom:1px solid var(--border); }
+  .seg span { flex:1; text-align:center; font-size:12px; font-weight:500; padding:10px 4px; cursor:pointer; color:var(--muted); border-bottom:3px solid transparent; }
+  .seg span.on { color:var(--text); font-weight:700; border-bottom-color:var(--accent); }
+  .prog { height:10px; border-radius:999px; background:var(--inset); overflow:hidden; margin:8px 0 4px; } .prog i { display:block; height:100%; background:var(--accent); border-radius:999px; }
+  .tiles3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .t3 { background:var(--card); border-radius:16px; padding:10px 8px; text-align:center; cursor:pointer; } .t3 b { display:block; font-size:19px; } .t3 span { font-size:11px; color:var(--muted); }
+  .t3.w { background:var(--warnBg); } .t3.w b, .t3.w span { color:var(--warnTx); }
+  .lst { display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:10px 0; border-bottom:1px solid var(--border); } .lst:last-child { border-bottom:0; } .lst small { color:var(--muted); display:block; font-size:11px; }
+  .badge { background:var(--warnBg); color:var(--warnTx); border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
+  .back { font-size:15px; font-weight:600; cursor:pointer; color:var(--link); }
+  .sec { background:var(--inset); color:var(--text); }
+  .btn.danger { background:var(--peligro); color:var(--onPeligro); margin-top:6px; }
+  :root { --peligro:#b91c1c; --onPeligro:#fff; } body.dark { --peligro:#f87171; --onPeligro:#2a0a0a; }
+
+  .inp { border:1px solid var(--border); background:var(--card); border-radius:8px; min-height:44px; padding:0 12px; display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted); }
+  .inp.dis { opacity:.55; }
+  .lbl { font-size:13px; font-weight:600; margin:10px 0 4px; display:block; }
+  .hlp { font-size:12px; color:var(--muted); margin:4px 2px 0; }
+  .urow { background:var(--card); border-radius:16px; padding:12px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; cursor:pointer; }
+  .urow b { display:block; font-size:14px; } .urow small { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+  .ina { background:var(--inset); color:var(--muted); border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
+  .sw { display:flex; justify-content:space-between; align-items:center; font-size:14px; padding:8px 2px; } .sw i { width:42px; height:24px; border-radius:999px; background:var(--inset); position:relative; display:block; cursor:pointer; } .sw i.on { background:var(--accent); } .sw i::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; } .sw i.on::after { left:21px; }
+  .fab { position:absolute; right:14px; bottom:78px; background:var(--accent); color:var(--onAccent); border-radius:999px; padding:12px 16px; font-weight:700; font-size:14px; display:flex; gap:6px; align-items:center; z-index:4; cursor:pointer; }
+  .fbar { display:flex; gap:8px; padding:10px 14px; background:var(--card); border-top:1px solid var(--border); flex:none; } .fbar .btn { flex:1; margin:0; }
+  .banner { display:flex; align-items:center; gap:10px; background:var(--warnBg); color:var(--warnTx); border-radius:16px; padding:10px 14px; font-size:13px; font-weight:700; cursor:pointer; } .banner span:nth-child(2) { flex:1; }
+  .two { display:flex; gap:8px; } .two .btn { flex:1; margin:0; min-height:40px; font-size:13px; }
+  .chips2 { display:flex; gap:8px; } .chips2 > * { flex:1; }
+  h2 { margin:30px 0 4px; }
+</style></head><body>
+<header class="top"><h1>Puntos de acopio — prototipos</h1><button onclick="document.body.classList.toggle('dark')">Modo claro / oscuro</button></header>
+<main>
+<h2>Cómo se lee esto</h2>
+<p class="intro">Cuatro piezas: la <b>lista</b> del Administrador del Sistema, la <b>ficha de lectura</b> (la que ven Residente y Reciclador), la <b>gestión</b> del Administrador y el <b>formulario</b> de un punto. Todo se toca. Etiquetas: <span class="tag h">REGLA</span> del proyecto, <span class="tag g">GUÍA</span> externa, <span class="tag p">PREF</span> preferencia propuesta, <span class="tag v">VERIFICAR</span> sin comprobar. «Borde discontinuo» es la línea de rayitas de la caja de la foto.</p>
+<h2>1. Lista de puntos (Administrador del Sistema)</h2><div class="grid" id="s1"></div>
+<h2>2. Ficha de lectura (Residente y Reciclador)</h2><div class="grid" id="s2"></div>
+<h2>3. Gestión (Administrador del Sistema)</h2><div class="grid" id="s3"></div>
+<h2>4. Formulario de un punto</h2><div class="grid" id="s4"></div>
+</main>
+<script>
+const IC={pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',warn:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',ok:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',check:'<path d="M20 6 9 17l-5-5"/>',home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',clip:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',chart:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',news:'<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'};
+const svg=n=>'<svg class="ic2" viewBox="0 0 24 24">'+IC[n]+'</svg>';
+Object.assign(IC,{plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',nav:'<path d="m3 11 19-9-9 19-2-8z"/>',copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 5L2 7"/>',user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',img:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',back:'<path d="m15 18-6-6 6-6"/>',chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'});
+const PTS=[['Punto Bosa Central','Cl. 65 Sur #78-20','Bosa',1],['Ecopunto Kennedy Norte','Cra. 72 #38-10 Sur','Kennedy',1],['Punto La Alameda','Av. Ciudad de Cali #60-10','Bosa',0],['Ecopunto Suba Centro','Cl. 145 #91-19','Suba',1]];
+const LOCS=['Bosa','Kennedy','Suba','Usaquén','Engativá'];
+const adminTabs=(on)=>'<div class="tabs">'+[['home','Inicio'],['clip','Solicitudes'],['news','Novedades'],['mega','Contenido'],['pin','Puntos']].map(x=>'<div class="'+(x[1]===on?'on':'')+'">'+svg(x[0])+x[1]+'</div>').join('')+'</div>';
+function ph(inner,o){o=o||{};return '<div class="phone"><div class="status"><span>9:41</span><span>●●●</span></div><div class="bar"><span class="back" style="display:flex;align-items:center;gap:2px;font-weight:600">'+(o.back?svg('back')+'<span style="color:var(--text)">'+o.title+'</span>':'<span style="color:var(--text)">'+(o.title||'Puntos de acopio')+'</span>')+'</span><span style="display:flex;gap:12px;align-items:center">'+(o.right||'')+'</span></div><div class="body">'+inner+'</div>'+(o.fbar||'')+(o.noTabs?'':adminTabs(o.tab||'Puntos'))+(o.over||'')+(o.toast?'<div class="toast">'+o.toast+'</div>':'')+'</div>';}
+function proto(sec,t,sub,args,st0,draw){const d=document.createElement('div');d.className='proto';d.innerHTML='<h3>'+t+'</h3><p class="sub">'+sub+'</p><div class="slot"></div><div class="ctl"><button data-ctl="reset">Reiniciar</button></div><div class="args">'+args+'</div>';document.getElementById(sec).appendChild(d);let st=JSON.parse(JSON.stringify(st0));const r=()=>{d.querySelector('.slot').innerHTML=draw(st);};d.addEventListener('click',e=>{if(e.target.closest('[data-ctl]')){st=JSON.parse(JSON.stringify(st0));r();return;}const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;st.toast='';if(a==='noop')return;const m=a.match(/^([a-z]+):(.*)$/);if(m){if(m[2]==='!')st[m[1]]=!st[m[1]];else st[m[1]]=m[2];if(m[1]==='loc')st.over='';}else if(a==='close')st.over='';else st.over=a;r();});r();}
+const sheet=(title,body)=>'<div class="ov" data-a="close"><div class="sheet" data-a="noop"><h4>'+title+'</h4>'+body+'</div></div>';
+const dlg=(title,msg,btns)=>'<div class="ov c" data-a="close"><div class="dlg" data-a="noop"><h4>'+title+'</h4><p>'+msg+'</p>'+btns+'</div></div>';
+const locSheet=(st)=>sheet('Localidad',['Todas'].concat(LOCS).map(l=>'<div class="opt'+((st.loc||'Todas')===l?' sel':'')+'" data-a="loc:'+(l==='Todas'?'':l)+'"><span>'+l+'</span>'+((st.loc||'Todas')===l?'<span>✓</span>':'')+'</div>').join(''));
+const chipE=(a)=>'<span class="'+(a?'pill':'ina')+'" style="'+(a?'padding:2px 8px;font-size:11px;background:var(--inset);color:var(--text)':'')+'">'+(a?'Activo':'De baja')+'</span>';
+const cardP=(p)=>'<div class="urow" data-a="noop"><div><b>'+p[0]+'</b><small>'+p[1]+'</small><small>'+p[2]+'</small></div>'+chipE(p[3])+'</div>';
+const filtra=(st)=>PTS.filter(p=>(!st.loc||p[2]===st.loc)&&(st.est==='todos'||(st.est==='baja'?!p[3]:p[3])));
+// 1. LISTA
+const L0={est:'activos',loc:'',over:''};
+proto('s1','Lista · Como está hoy','Botón, resumen, búsqueda, tres píldoras y selector, uno debajo del otro',
+ '<span class="cd">Contra:</span><ul><li>Cinco filas de controles antes de la primera tarjeta: botón, resumen, búsqueda, estado y localidad.</li><li>El botón «Nuevo punto» ocupa todo el ancho de la lista para una acción que se usa poco.</li></ul>',L0,st=>ph('<div class="btn" data-a="noop" style="margin:0">+ Nuevo punto</div><p class="note" style="margin:0">'+PTS.length+' puntos en 3 localidades</p><div class="inp">'+svg('clip')+'Buscar por nombre o dirección</div><div class="row2" style="margin:0"><span class="pill'+(st.est==='activos'?' on':'')+'" data-a="est:activos">Activos</span><span class="pill'+(st.est==='baja'?' on':'')+'" data-a="est:baja">De baja</span><span class="pill'+(st.est==='todos'?' on':'')+'" data-a="est:todos">Todos</span></div><div class="inp" data-a="loc">'+(st.loc||'Todas las localidades')+' ▾</div>'+filtra(st).map(cardP).join(''),{over:st.over==='loc'?locSheet(st):''}));
+proto('s1','Lista · Ordenada','Estado como pestañas, «Nuevo» en la barra y el resumen como una línea discreta',
+ '<span class="cp">Pro:</span><ul><li>Las pestañas de estado son el mismo componente que Residentes, Recicladores y Administradores.</li><li>«Nuevo» arriba a la derecha, como «Editar» en el Perfil: sale de la lista.</li><li>Quedan tres filas antes de la primera tarjeta: pestañas, búsqueda y localidad.</li></ul><span class="cd">Contra:</span><ul><li>«Nuevo» como enlace es menos visible que un botón. <span class="tag v">VERIFICAR</span> con quien crea puntos a menudo.</li></ul>',L0,st=>ph('<div class="seg"><span class="'+(st.est==='activos'?'on':'')+'" data-a="est:activos">Activos 3</span><span class="'+(st.est==='baja'?'on':'')+'" data-a="est:baja">De baja 1</span><span class="'+(st.est==='todos'?'on':'')+'" data-a="est:todos">Todos 4</span></div><div class="inp">'+svg('clip')+'Buscar por nombre o dirección</div><div class="inp" data-a="loc">'+(st.loc||'Todas las localidades')+' ▾</div><p class="note" style="margin:0">'+filtra(st).length+' puntos en 3 localidades</p>'+filtra(st).map(cardP).join(''),{right:'<span class="back" data-a="noop">+ Nuevo</span>',over:st.over==='loc'?locSheet(st):''}));
+// 2. FICHA DE LECTURA
+const F0={over:''};
+proto('s2','Ficha · Como está hoy','Todo suelto sobre el fondo, con dos botones de dirección',
+ '<span class="cd">Contra:</span><ul><li>Los textos tocan el fondo y no hay nada que los agrupe.</li><li>Dos botones anchos de dirección ocupan casi una pantalla.</li><li>El Administrador del Sistema ve lo mismo que el Residente, más su gestión encima y abajo.</li></ul>',F0,st=>ph('<div style="padding:2px"><div class="hi">Punto Bosa Central</div><b style="font-size:13px;color:var(--muted);display:block;margin-top:14px">Dirección</b><div style="font-size:15px">Cl. 65 Sur #78-20</div><div style="color:var(--muted);font-size:14px">Bosa</div><div class="btn" data-a="noop">Obtener direcciones</div><div class="btn s" data-a="noop">Copiar dirección</div><b style="font-size:13px;color:var(--muted);display:block;margin-top:16px">Contacto</b><div style="color:var(--muted);font-size:14px">Teléfono</div><div style="color:var(--link);font-size:15px">601 555 0123</div><div style="color:var(--muted);font-size:14px;margin-top:6px">Encargado</div><div style="font-size:15px">Jorge Ramírez</div></div>',{back:1,title:'Directorio',tab:'Puntos',noTabs:1}));
+proto('s2','Ficha · En tarjetas','Para Residente y Reciclador: una acción principal y el resto como enlace',
+ '<span class="cp">Pro:</span><ul><li>Tres tarjetas rellenas, sin borde: nombre y foto, dirección y contacto.</li><li>«Cómo llegar» es la acción principal; «Copiar dirección» baja a enlace de texto, porque es la menos usada. <span class="tag p">PREF</span></li><li>Teléfono y correo son enlaces que abren la llamada o el correo.</li></ul><span class="cd">Contra:</span><ul><li>«Copiar dirección» queda menos visible. <span class="tag v">VERIFICAR</span> cuánto se usa.</li></ul>',F0,st=>{const copied=st.cp?'Dirección copiada':'';return ph('<div class="card"><div style="height:110px;border-radius:12px;background:var(--inset);display:flex;align-items:center;justify-content:center;color:var(--muted);margin-bottom:10px">'+svg('img')+'</div><h4 style="font-size:18px">Punto Bosa Central</h4><p>Bosa</p></div><div class="card"><h4>Dirección</h4><div style="font-size:15px;margin-top:2px">Cl. 65 Sur #78-20</div><div class="b2 main" data-a="noop" style="margin-top:10px">'+svg('nav')+'Cómo llegar</div><div class="back" data-a="cp:1" style="text-align:center;margin-top:10px;font-size:14px">'+(st.cp?'✓ Dirección copiada':'Copiar dirección')+'</div></div><div class="card"><h4>Contacto</h4><div class="lst"><span style="display:flex;gap:8px;align-items:center">'+svg('phone')+'Teléfono</span><b style="color:var(--link)">601 555 0123</b></div><div class="lst"><span style="display:flex;gap:8px;align-items:center">'+svg('user')+'Encargado</span><b>Jorge Ramírez</b></div></div>',{back:1,title:'Directorio',noTabs:1});});
+// 3. GESTIÓN
+const G0={act:1,over:'',toast:''};
+const gFicha=(st,extra)=>'<div class="card"><div class="rowc"><div><h4 style="font-size:18px">Punto Bosa Central</h4><p>Bosa · Cl. 65 Sur #78-20</p></div>'+chipE(st.act)+'</div></div><div class="card"><h4>Contacto</h4><div class="lst"><span style="display:flex;gap:8px;align-items:center">'+svg('phone')+'Teléfono</span><b style="color:var(--link)">601 555 0123</b></div><div class="lst"><span style="display:flex;gap:8px;align-items:center">'+svg('user')+'Encargado</span><b>Jorge Ramírez</b></div></div><div class="card" data-a="noop" style="cursor:pointer"><div class="rowc" style="align-items:center"><span style="display:flex;gap:8px;align-items:center;font-weight:600">'+svg('chat')+'Comentarios del administrador</span><span class="chev">›</span></div></div>'+(extra||'');
+const gOver=(st)=>st.over==='des'?dlg('¿Desactivar este punto?','Dejará de aparecer en el directorio de residentes y recicladores. El registro no se borra y lo puedes reactivar.','<div class="btn" data-a="doDes" style="margin-top:12px">Desactivar</div><div class="btn s" data-a="close">Cancelar</div>'):st.over==='rea'?dlg('¿Reactivar este punto?','Volverá a aparecer en el directorio.','<div class="btn" data-a="doRea" style="margin-top:12px">Reactivar</div><div class="btn s" data-a="close">Cancelar</div>'):st.over==='del'?dlg('¿Eliminar definitivamente?','Se borra el punto y sus comentarios. No se puede deshacer.','<div class="btn danger" data-a="doDel" style="margin-top:12px">Eliminar definitivamente</div><div class="btn s" data-a="close">Cancelar</div>'):'';
+function gestion(sec,t,sub,args,draw){proto(sec,t,sub,args,G0,st=>{ if(st.over==='doDes'){st.act=0;st.over='';st.toast='Punto desactivado';} if(st.over==='doRea'){st.act=1;st.over='';st.toast='Punto reactivado';} if(st.over==='doDel'){st.over='';st.toast='Punto eliminado (en la app volvería a la lista)';} return draw(st);});}
+gestion('s3','Gestión · Menú «⋯» arriba','Editar y «⋯» en la barra; desactivar y eliminar dentro del menú',
+ '<span class="cp">Pro:</span><ul><li>La ficha queda igual que la de lectura: sin botones al final.</li><li>«Eliminar» está en un menú, a dos toques y con confirmación, lejos de «Editar».</li></ul><span class="cd">Contra:</span><ul><li>Las acciones quedan escondidas. <span class="tag v">VERIFICAR</span> si el equipo las encuentra.</li><li>Un ícono «⋯» sin etiqueta: NN/g pide etiqueta en navegación; para un menú de acciones no lo verifiqué.</li></ul>',st=>ph(gFicha(st),{back:1,title:'Puntos',noTabs:1,right:'<span class="back" data-a="noop">Editar</span><span data-a="menu" style="cursor:pointer;display:flex">'+svg('more')+'</span>',toast:st.toast,over:st.over==='menu'?sheet('Punto Bosa Central','<div class="opt" data-a="'+(st.act?'des':'rea')+'"><span>'+(st.act?'Desactivar punto':'Reactivar punto')+'</span></div><div class="opt" data-a="del" style="color:var(--peligro)"><span>Eliminar definitivamente</span></div>'):gOver(st)}));
+gestion('s3','Gestión · Sección «Gestión» al final','Editar en la barra y una tarjeta con las acciones al final de la ficha',
+ '<span class="cp">Pro:</span><ul><li>Todo a la vista, sin menús.</li><li>«Desactivar» es secundario y «Eliminar definitivamente» es el botón de peligro del estándar, separado por una línea.</li></ul><span class="cd">Contra:</span><ul><li>Dos botones anchos al final, que es parte de lo que hoy molesta.</li><li>Hay que bajar para llegar a ellos.</li></ul>',st=>ph(gFicha(st,'<div class="card"><h4>Gestión</h4><div class="btn s" data-a="'+(st.act?'des':'rea')+'">'+(st.act?'Desactivar punto':'Reactivar punto')+'</div><div style="border-top:1px solid var(--border);margin:12px 0 0"></div><div class="btn danger" data-a="del" style="margin-top:12px">Eliminar definitivamente</div></div>'),{back:1,title:'Puntos',noTabs:1,right:'<span class="back" data-a="noop">Editar</span>',toast:st.toast,over:gOver(st)}));
+// 4. FORMULARIO
+const FM0={loc:'',foto:0,over:''};
+proto('s4','Formulario · Como está hoy','Nombre, dirección y localidad; foto en una caja de borde discontinuo',
+ '<span class="cd">Contra:</span><ul><li>Se escribe la dirección antes de elegir la localidad.</li><li>La foto está en una caja de borde discontinuo (<i>dashed</i>), que parece un espacio vacío y no un botón.</li><li>Los botones van al final de un formulario largo.</li></ul>',FM0,st=>ph('<span class="lbl" style="margin-top:0">Nombre del punto</span><div class="inp">Ej.: Punto Bosa Central</div><span class="lbl">Dirección</span><div class="inp">Ej.: Cl. 65 Sur #78-20</div><span class="lbl">Localidad</span><div class="inp" data-a="loc">'+(st.loc||'Selecciona una localidad...')+' ▾</div><span class="lbl">Persona de contacto (opcional)</span><div class="inp">Nombre</div><span class="lbl">Teléfono (opcional)</span><div class="inp">601 555 0123</div><p class="hlp">No ingreses datos personales sin autorización.</p><span class="lbl">Foto (opcional)</span><div style="border:2px dashed var(--border);border-radius:12px;min-height:70px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;gap:6px" data-a="noop">'+svg('img')+'Adjuntar imagen</div><div style="display:flex;gap:8px;margin-top:12px"><div class="btn s" data-a="noop" style="flex:1;margin:0">Cancelar</div><div class="btn" data-a="noop" style="flex:1;margin:0">Crear punto</div></div>',{back:1,title:'Nuevo punto',noTabs:1,over:st.over==='loc'?locSheet(st):''}));
+proto('s4','Formulario · Propuesta','Localidad antes de la dirección, foto como botón y acciones fijas abajo',
+ '<span class="cp">Qué cambia:</span><ul><li>El orden: nombre, localidad y dirección. El backend no filtra la dirección por localidad; se cambia por cómo se piensa un lugar, de lo general a lo particular. <span class="tag p">PREF</span></li><li>La foto es una fila rellena con ícono, sin borde discontinuo; al elegirla muestra una vista previa con «Quitar».</li><li>El contacto va en su propia tarjeta, con la nota de datos personales dentro.</li><li>«Crear punto» queda apagado hasta tener nombre, localidad y dirección, y los botones fijos abajo. <span class="tag h">REGLA</span> del estándar de botones.</li></ul>',FM0,st=>ph('<span class="lbl" style="margin-top:0">Nombre del punto</span><div class="inp">Ej.: Punto Bosa Central</div><span class="lbl">Localidad</span><div class="inp" data-a="loc" style="color:var(--text)">'+(st.loc||'<span style="color:var(--muted)">Elige una localidad</span>')+' ▾</div><span class="lbl">Dirección</span><div class="inp">Ej.: Cl. 65 Sur #78-20</div><div class="card" style="margin-top:12px"><h4>Contacto <span style="font-weight:500;color:var(--muted);font-size:12px">· opcional</span></h4><span class="lbl" style="margin-top:6px">Persona de contacto</span><div class="inp">Nombre</div><span class="lbl">Teléfono</span><div class="inp">601 555 0123</div><p class="hlp">No ingreses datos personales sin autorización.</p></div><div class="card" style="margin-top:12px"><h4>Foto <span style="font-weight:500;color:var(--muted);font-size:12px">· opcional</span></h4>'+(st.foto?'<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><div style="width:64px;height:64px;border-radius:12px;background:var(--inset);display:flex;align-items:center;justify-content:center;color:var(--muted)">'+svg('img')+'</div><div style="flex:1;font-size:13px">punto-bosa.jpg</div><span class="back" data-a="foto:0" style="color:var(--peligro);font-size:14px">Quitar</span></div>':'<div class="act" data-a="foto:1" style="margin-top:8px"><span class="ai">'+svg('cam')+'</span><div><b>Agregar foto</b><small>Desde la cámara o la galería</small></div></div>')+'</div>',{back:1,title:'Nuevo punto',noTabs:1,fbar:'<div class="fbar"><div class="btn s" data-a="noop">Cancelar</div><div class="btn'+(st.loc?'':' off')+'" data-a="'+(st.loc?'noop':'noop')+'">Crear punto</div></div>',over:st.over==='loc'?locSheet(st):''}));
+
+</script></body></html>
