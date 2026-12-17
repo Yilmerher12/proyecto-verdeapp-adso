@@ -14,8 +14,8 @@
 **Issue:** [#847](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/847)
 **Fecha de consulta de las fuentes:** 2026-12-16
 **Rama:** `docs/movil-rediseno-pantallas`
-**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico) y 4 (Inicio del Residente). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
-**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
+**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente) y 5 (Inicio del Reciclador). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
+**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
 
 ---
 
@@ -35,6 +35,7 @@
 | **Tarjetas y superficies** | Sin bordes. Contenedor relleno de esquinas redondeadas para agrupar, filas separadas por línea fina dentro de él, y contenido de lectura larga plano sobre el fondo. Botones en píldora. |
 | **Barra inferior** | Íconos más grandes y etiqueta siempre visible; la opción activa en negrita y con color. Sin indicador en píldora. |
 | **Inicio del Residente** | Saludo, aviso del SHUT, una tarjeta de desempeño del conjunto con un punto por semana (✓, ! o ✕) y una tarjeta de avisos recientes. El desempeño completo sigue en su pantalla. |
+| **Inicio del Reciclador** | Selector de conjunto como hoy; una tarjeta «Tu visita» en tres pasos (llegada, estado del SHUT, final de la separación) que muestra solo el aviso que toca, con un color por función. |
 | Animación | **Sin intro animada.** Sí pantalla de arranque y animaciones pequeñas (por definir en la parte siguiente). |
 | Iniciar sesión con Google o Facebook | **Fuera por ahora.** |
 
@@ -306,7 +307,7 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 ---
 
-## 10. Navegación e Inicio: el Residente
+## 10. Navegación e Inicio: Residente y Reciclador
 
 **Qué se revisó.** La barra de abajo y la pantalla de Inicio del Residente, tal como están hoy (código revisado el 2026-12-17) y como las ve el equipo en el teléfono. Prototipos: [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html).
 
@@ -352,10 +353,48 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 ---
 
+### 10.4 El Reciclador
+
+**Cómo está hoy** (código revisado el 2026-12-17 y prueba en teléfono del equipo).
+- **Barra:** Inicio, Auditorías, Avisos y Puntos. «Auditar» es una pantalla interna a la que se llega desde el Inicio.
+- **Inicio**, de arriba abajo: las invitaciones pendientes y el aviso «Auditoría pendiente» (solo cuando hay), «Mis conjuntos» con el selector, la dirección y dos etiquetas de estado, y «Enviar notificación» con cuatro botones.
+- **Selector:** una fila que abre una hoja inferior con los conjuntos que atiende; el elegido decide el estado, los avisos y la auditoría de todo el Inicio. Es el componente `SelectorConjunto`, que ya se reutiliza en otras pantallas.
+- **Los cuatro avisos** («Llegué al conjunto», «SHUT está lleno», «SHUT ya está libre» y «Finalicé separación») salen siempre, y los que no aplican salen apagados con una razón corta. Cada uno pide confirmación y avisa a los residentes y al administrador de ese conjunto.
+- **Reglas** (en `mobile/src/reciclador/reglas.ts` y en el backend, que son las mismas): «Llegué» solo se puede si aún no estás presente y si pasaron más de 2 horas del último aviso de llegada; los otros tres exigen haber llegado; «SHUT está lleno» no se puede si ya está lleno, ni «ya está libre» si ya está libre. El estado «presente» sale del aviso más reciente: tras «Finalicé», el estado vuelve a «No has llegado».
+- **Lo que ve el equipo:** el selector parece un campo de formulario; las etiquetas de estado son pequeñas, con los círculos cortados y en gris cuando no ha llegado, y la pantalla se siente monótona; y los cuatro botones pesan igual, así que no queda claro cuál toca ahora. El Reciclador sigue un orden (llegar, avisar el estado del SHUT y finalizar), pero la pantalla no lo cuenta.
+
+**Qué se compara.**
+
+| Opción | Qué hace | Veredicto |
+| --- | --- | --- |
+| Como está hoy | Cuatro botones del mismo peso, los que no aplican apagados. | Descartada: no dice cuál toca ni cuenta el orden de la visita. |
+| Conjuntos como botones horizontales | Los conjuntos como chips que se tocan sin abrir nada. | Descartada: el equipo la vio fea, y solo sirve con pocos conjuntos (no se sabe cuántos atiende un Reciclador real). |
+| Estado grande y avisos como filas | Un bloque grande de estado y cuatro filas con ícono. | Descartada: agrega una tarjeta de estado sin más información. |
+| Mosaicos 2×2 | Los cuatro avisos como mosaicos con ícono. | Descartada: sigue siendo cuatro opciones del mismo peso. |
+| **Tu visita en tres pasos** | Una línea de tiempo: llegada, estado del SHUT y final de la separación; solo se ofrece el aviso que toca. | **Elegida** |
+
+**La elección y sus argumentos** *(el equipo la eligió entre las opciones; preferencia propuesta)*.
+- **Qué hace:** el selector queda como hoy, con la dirección y la localidad debajo. La tarjeta «Tu visita a [conjunto]» tiene tres pasos:
+  1. **Llegada.** Antes de llegar solo hay un botón, «Llegué al conjunto». Al confirmar, el paso pasa a «Ya avisaste tu llegada» y se activan los siguientes. Si se vuelve a esta pantalla tras finalizar, sale «Avisaste hace menos de 2 h».
+  2. **Estado del SHUT.** Muestra el estado actual («Libre» o «Lleno», este último en ámbar) y ofrece solo el cambio que aplica: «SHUT está lleno» o «SHUT ya está libre». Puede cambiar varias veces durante una visita, y eso es parte del diseño, no un defecto.
+  3. **Final de la separación.** «Finalicé la separación»: avisa que se retira y todo vuelve al paso 1.
+- **Por qué:** cuenta la visita en el orden en que ocurre; en cada momento hay una sola cosa para tocar y se entiende por qué lo demás no está disponible; la pareja «lleno / libre» se vuelve un solo paso que muestra el estado; y no pierde ninguno de los cuatro avisos ni sus reglas.
+- **Un color por función:** «Llegué al conjunto» en verde (principal), «SHUT está lleno» en ámbar (el mismo del aviso del SHUT del Residente), «SHUT ya está libre» en neutro y «Finalicé la separación» en oscuro. Son colores que la app ya tiene; no se agrega ninguno. «Ya está libre» va neutro y no verde porque hoy la app tiene dos verdes casi iguales (principal y éxito). *Preferencia propuesta.*
+- **Lo que se conserva:** el selector con la hoja inferior, las tarjetas de invitación y de auditoría pendiente (que solo salen cuando hay algo), y las confirmaciones antes de cada aviso.
+- **Lo que queda fuera de este issue:** el tono general de la app, que el equipo describe como «muy WhatsApp» (fondo verde grisáceo y blanco), viene de la paleta base. La marca, el logo y los colores base se tratan en el issue de colores.
+
+### 10.5 Lo que no se pudo comprobar (Reciclador)
+- Cómo se ve en un teléfono real, con letra grande y en modo oscuro (sobre todo el botón oscuro de «Finalicé»).
+- Si el estado del SHUT debe seguir visible tras finalizar: se dejó así porque el SHUT es del conjunto y no de la visita, pero no se verificó con el backend.
+- Cuántos conjuntos atiende un Reciclador real (afecta cómo se ve el selector con muchos).
+- Los íconos de los prototipos son de ejemplo; los definitivos salen de la investigación de íconos.
+
+---
+
 ## 11. Qué falta por tratar en este issue
 
-Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el lenguaje visual básico y el Inicio del Residente. Faltan, en este orden:
-1. **Inicio y barra de navegación de los otros tres roles** (Reciclador, Administrador de Conjunto y Administrador del Sistema; hoy se ven vacíos o sueltos).
+Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el lenguaje visual básico y el Inicio del Residente y del Reciclador. Faltan, en este orden:
+1. **Inicio y barra de navegación de los otros dos roles** (Administrador de Conjunto y Administrador del Sistema).
 2. **Componentes comunes:** botones de descarga con estilos distintos (en Agenda es gris y en Desempeño verde), el texto «PDF» en la Agenda cuando también se baja CSV, «Cambiar imagen» y «Quitar imagen» como texto o como ícono, y las animaciones pequeñas.
 3. **Listas y fichas** (incluye cómo se organiza la ficha del punto de acopio y sus botones de gestión, y la regla de botones de la sección 9.2): el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
 4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
@@ -382,6 +421,7 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 9. **Piezas base nuevas:** tarjeta rellena sin borde, botón en píldora, filas con línea fina y barra inferior con íconos grandes y etiqueta siempre visible, con sus medidas en `theme.ts`. Es la base de las demás pantallas, así que va antes que ellas. Tamaño M.
 10. **Investigación de íconos:** probar el conjunto de la web en la app (Expo SDK 58, React 19, `pnpm audit`) y recomendar. Tarjeta de investigación, tamaño S.
 11. **Inicio del Residente:** tarjeta de desempeño con un punto por semana y tarjeta de avisos recientes, con sus estados vacío y de error. Tamaño M.
+12. **Inicio del Reciclador:** tarjeta «Tu visita» en tres pasos con los cuatro avisos, un color por función, y la barra con los íconos nuevos. Tamaño M.
 
 ---
 
@@ -391,6 +431,7 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 - El texto oficial de Apple sobre la regla 5.1.1 (política de privacidad dentro de la app) y la regla 4.8 (iniciar con Apple). Se leyeron un foro y resúmenes de terceros.
 - Dónde recomienda el NN/g colocar el enlace de olvido. Su lista de comprobación recomienda tenerlo, sin dar el lugar.
 - Los puntos de la tarjeta de desempeño del Inicio del Residente en un teléfono real, y la regla del peor nivel de la semana (sección 10.3).
+- El Inicio del Reciclador en un teléfono real y con letra grande (sección 10.5).
 - Que el contraste del estilo suave en modo claro alcance en un teléfono real, y las medidas exactas de la barra inferior.
 - Cómo se ven y se sienten la hoja inferior de idioma, tema y foto, y el navegador del teléfono al volver a la app, en un teléfono real.
 - Que los prototipos se vean igual en un teléfono real. Son dibujos con los colores de `theme.ts`.
