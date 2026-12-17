@@ -275,7 +275,9 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 **Costos.** En modo claro el contraste entre la tarjeta y el fondo del estilo suave es bajo: hay que probarlo en un teléfono real.
 
-### 9.2 Botones y enlaces *(propuesta, pendiente de revisar con el equipo)*
+### 9.2 Botones y enlaces *(propuesta, sin aceptar: se decide pantalla por pantalla)*
+
+**Observación del equipo.** En el prototipo de la ficha, «Editar», «Dar de baja» y «Copiar dirección» salen en gris y «Eliminar» sale en un rojo muy suave, así que el prototipo no cumple su propia regla de peligro. Tampoco convence cómo se organizan la ficha y sus tres botones de gestión. Por eso esta regla queda solo como punto de partida: se vuelve a decidir al diseñar la ficha del punto de acopio, junto con las demás listas y fichas (sección 10, punto 3).
 
 - **Botón principal** (verde): la acción que se espera de la pantalla, una por pantalla. Ejemplos: «Guardar», «Enviar», «Cómo llegar».
 - **Botón secundario** (relleno suave): otras acciones que cambian algo o abren otra cosa: «Copiar dirección», «Editar», «Dar de baja».
@@ -308,7 +310,7 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil» y el lenguaje visual básico. Faltan, en este orden:
 1. **Pantalla de Inicio de cada uno de los cuatro roles** (hoy se ven vacías).
 2. **Componentes comunes:** botones de descarga con estilos distintos (en Agenda es gris y en Desempeño verde), el texto «PDF» en la Agenda cuando también se baja CSV, «Cambiar imagen» y «Quitar imagen» como texto o como ícono, y las animaciones pequeñas.
-3. **Listas:** el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
+3. **Listas y fichas** (incluye cómo se organiza la ficha del punto de acopio y sus botones de gestión, y la regla de botones de la sección 9.2): el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
 4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
 5. **Ventanas de confirmación nativas** (`Alert.alert`, 12 usos): cambiarlas por ventanas propias con el botón estándar.
 6. **Comparación con la web:** qué se conserva y qué no.
