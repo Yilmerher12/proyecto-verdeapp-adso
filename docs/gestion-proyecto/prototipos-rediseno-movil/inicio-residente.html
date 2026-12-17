@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Inicio del Residente — prototipos (móvil)</title>
+<!--
+  ¿Qué? Cuatro formas de organizar el Inicio del Residente, con foco en la tarjeta de desempeño del conjunto.
+  ¿Para qué? Decidir cómo se ve el Inicio antes de implementarlo (issue #847, parte 4). No es código de la app.
+  ¿Impacto? Ninguno en la app. Usa los colores de theme.ts y las decisiones del lenguaje visual (tarjeta rellena sin borde, esquinas de 16,
+            botones en píldora, barra inferior con etiqueta siempre visible). Los datos del conjunto son de ejemplo.
+-->
+<style>
+  :root {
+    --background:#f4f8f7; --card:#fff; --inset:#e9f0ef; --border:#dbe5e2;
+    --text:#101828; --muted:#6a7282; --accent:#126749; --onAccent:#fff; --link:#126749;
+    --warnBg:#fef3c7; --warnTx:#78350f;
+    --bueno:#0f766e; --regular:#fbbf24; --malo:#dc2626;
+  }
+  body.dark {
+    --background:#050a08; --card:#1a2b22; --inset:#131f19; --border:#3a5a47;
+    --text:#e9f0ef; --muted:#99a1af; --accent:#86d6a6; --onAccent:#0a2018; --link:#5fbf86;
+    --warnBg:#3b2a0a; --warnTx:#fde68a;
+    --bueno:#2dd4bf; --regular:#fbbf24; --malo:#f87171;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:#e5e7eb; color:#111827; }
+  body.dark { background:#111; color:#e5e7eb; }
+  header.top { position:sticky; top:0; z-index:5; background:#111827; color:#fff; padding:10px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header.top h1 { font-size:16px; margin:0; font-weight:600; }
+  header.top button { background:#374151; color:#fff; border:0; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  main { max-width:1500px; margin:0 auto; padding:16px 20px 60px; }
+  h2 { margin:28px 0 4px; font-size:22px; }
+  p.intro { margin:0 0 16px; max-width:900px; color:#4b5563; }
+  body.dark p.intro { color:#9ca3af; }
+  .grid { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+  .proto { width:340px; background:#fff; border-radius:12px; padding:14px; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  body.dark .proto { background:#1f2937; }
+  .proto h3 { margin:0 0 2px; font-size:16px; }
+  .proto .sub { margin:0 0 10px; font-size:13px; color:#6b7280; }
+  .phone { width:300px; height:720px; border:6px solid #1f2937; border-radius:28px; overflow:hidden; background:var(--background); color:var(--text); display:flex; flex-direction:column; }
+  .status { height:22px; flex:none; background:var(--card); font-size:10px; display:flex; justify-content:space-between; padding:4px 12px 0; color:var(--muted); }
+  .bar { height:46px; flex:none; background:var(--card); display:flex; align-items:center; justify-content:space-between; padding:0 12px; font-weight:600; font-size:16px; }
+  .bar .ico { display:flex; gap:8px; align-items:center; font-size:18px; }
+  .avatar { width:28px; height:28px; border-radius:50%; background:var(--inset); color:var(--link); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .body { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px; }
+  .body > * { flex-shrink:0; }
+  .tabs { height:62px; flex:none; background:var(--card); display:flex; border-top:1px solid var(--border); }
+  .tabs div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-size:11px; color:var(--muted); }
+  .tabs div span { font-size:22px; line-height:1.1; }
+  .tabs div.on { color:var(--accent); font-weight:700; }
+  .hi { font-size:22px; font-weight:700; margin:2px 0 0; }
+  .card { background:var(--card); border-radius:16px; padding:14px; }
+  .card h4 { margin:0 0 4px; font-size:15px; }
+  .card p { margin:0; font-size:13px; color:var(--muted); }
+  .btn { min-height:44px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:15px; background:var(--accent); color:var(--onAccent); margin-top:10px; }
+  .btn.s { background:var(--inset); color:var(--text); }
+  .shut { background:var(--warnBg); color:var(--warnTx); }
+  .shut h4, .shut p { color:var(--warnTx); }
+  .shut .btn { background:var(--warnTx); color:var(--warnBg); }
+  .rowc { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .chev { color:var(--muted); font-size:20px; line-height:1; }
+  .big { font-size:26px; font-weight:800; line-height:1.1; margin:6px 0 2px; }
+  .big small { font-size:13px; font-weight:600; color:var(--muted); }
+  .bars { display:flex; align-items:flex-end; gap:6px; height:64px; margin:10px 0 4px; }
+  .bars.tall { height:96px; }
+  .col { flex:1; display:flex; flex-direction:column-reverse; border-radius:4px; overflow:hidden; background:var(--inset); min-height:4px; }
+  .seg.b { background:var(--bueno); } .seg.r { background:var(--regular); } .seg.m { background:var(--malo); }
+  .axis { display:flex; gap:6px; font-size:10px; color:var(--muted); }
+  .axis span { flex:1; text-align:center; }
+  .chip { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; color:#fff; background:var(--bueno); }
+  body.dark .chip { color:#042f2e; }
+  .legend { display:flex; gap:10px; font-size:11px; color:var(--muted); }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:3px; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tile { background:var(--card); border-radius:16px; padding:10px 12px; }
+  .tile b { display:block; font-size:19px; }
+  .tile span { font-size:11px; color:var(--muted); }
+  .seg-tabs { display:flex; gap:6px; }
+  .seg-tabs span { padding:6px 12px; border-radius:999px; background:var(--inset); font-size:12px; font-weight:600; }
+  .seg-tabs span.on { background:var(--accent); color:var(--onAccent); }
+  .line { display:flex; justify-content:space-between; font-size:13px; padding:9px 0; border-bottom:1px solid var(--border); }
+  .line:last-child { border-bottom:0; }
+  .args { margin-top:10px; font-size:12.5px; line-height:1.45; }
+  .args ul { margin:4px 0 0; padding-left:16px; }
+  .tag { display:inline-block; font-size:10px; font-weight:700; border-radius:4px; padding:1px 5px; margin-right:4px; background:#e5e7eb; color:#374151; }
+  .tag.h { background:#fde68a; } .tag.p { background:#c7d2fe; } .tag.v { background:#fecaca; } .tag.g { background:#bbf7d0; }
+  body.dark .tag { color:#111; }
+  .cp { color:#047857; } .cd { color:#b91c1c; }
+  body.dark .cp { color:#6ee7b7; } body.dark .cd { color:#fca5a5; }
+  .stack { display:flex; height:14px; border-radius:999px; overflow:hidden; margin:8px 0 4px; background:var(--inset); }
+  .stack i { display:block; }
+  .dots { display:flex; gap:6px; margin:10px 0 2px; }
+  .dots b { flex:1; height:26px; border-radius:50%; max-width:26px; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; }
+  .dots b.g { background:var(--inset); color:var(--muted); }
+  .dots b.r { color:#101828; }
+</style></head><body>
+<header class="top"><h1>Inicio del Residente — prototipos</h1><button onclick="document.body.classList.toggle('dark')">Modo claro / oscuro</button></header>
+<main>
+<h2>Cómo se lee esto</h2>
+<p class="intro">Cada teléfono es el Inicio del Residente con una forma distinta de mostrar el desempeño del conjunto. Los datos son de ejemplo (9 de 12 auditorías Bueno en 8 semanas). Todos usan las decisiones ya tomadas: tarjetas rellenas sin borde, esquinas de 16, botones en píldora y barra inferior con etiqueta siempre visible. El prototipo es solo estructura; los íconos son emojis de prueba. Etiquetas: <span class="tag h">REGLA</span> del proyecto, <span class="tag g">GUÍA</span> externa, <span class="tag p">PREF</span> preferencia propuesta, <span class="tag v">VERIFICAR</span> sin comprobar.</p>
+<p class="intro"><b>Hecho comprobado en el código:</b> la barra del Residente tiene 4 pestañas (Inicio, Avisos, Directorio y Aprender). Desempeño no es una pestaña: es una pantalla interna a la que solo se llega desde la tarjeta «Mi conjunto».</p>
+
+<h2>1. Inicio, cuatro opciones</h2>
+<div class="grid" id="grid"></div>
+
+<h2>2. Variantes de la tarjeta B</h2>
+<p class="intro">Misma idea (el nombre del conjunto y el desempeño dentro de la tarjeta, que abre Desempeño), pero cambia qué se destaca. Todas muestran el resultado en texto además del color. La variante B3 usa una regla nueva: el punto de cada semana lleva el <b>peor</b> nivel de esa semana; hay que decidirla. <span class="tag p">PREF</span></p>
+<div class="grid" id="vars"></div>
+
+<h2>3. Para comparar: pantalla Desempeño (hoy)</h2>
+<p class="intro">Es a donde llevan las opciones A, B y C. En la opción D su contenido pasa al Inicio y esta pantalla desaparece.</p>
+<div class="grid" id="detalle"></div>
+</main>
+
+<script>
+const W=[[1,1,0],[2,0,0],[1,0,1],[0,0,0],[2,0,0],[1,0,0],[1,1,0],[1,0,0]];
+const sem=["15","22","29","5","12","19","26","12"];
+function bars(cls){return '<div class="bars '+(cls||'')+'">'+W.map(w=>{const t=w[0]+w[1]+w[2];const u=cls==='tall'?22:15;return '<div class="col" style="height:'+Math.max(4,t*u)+'px">'+(w[0]?'<div class="seg b" style="flex:'+w[0]+'"></div>':'')+(w[1]?'<div class="seg r" style="flex:'+w[1]+'"></div>':'')+(w[2]?'<div class="seg m" style="flex:'+w[2]+'"></div>':'')+'</div>'}).join('')+'</div>'}
+const axis='<div class="axis">'+sem.map(s=>'<span>'+s+'</span>').join('')+'</div>';
+const legend='<div class="legend"><span><i style="background:var(--bueno)"></i>Bueno</span><span><i style="background:var(--regular)"></i>Regular</span><span><i style="background:var(--malo)"></i>Malo</span></div>';
+const barra='<div class="status"><span>9:41</span><span>●●●</span></div><div class="bar"><span>Inicio</span><span class="ico">🔔<span class="avatar">FO</span></span></div>';
+const tabs='<div class="tabs"><div class="on"><span>🏠</span>Inicio</div><div><span>📣</span>Avisos</div><div><span>📍</span>Directorio</div><div><span>📖</span>Aprender</div></div>';
+const shut='<div class="card shut"><h4>Reportar SHUT lleno</h4><p>Avisa al reciclador y al administrador. El reporte es anónimo.</p><div class="btn">Reportar SHUT lleno</div></div>';
+const hi='<p class="hi">Hola, Fof</p>';
+function phone(body){return '<div class="phone">'+barra+'<div class="body">'+body+'</div>'+tabs+'</div>'}
+function proto(t,sub,body,args){return '<div class="proto"><h3>'+t+'</h3><p class="sub">'+sub+'</p>'+phone(body)+'<div class="args">'+args+'</div></div>'}
+
+const A=hi+shut+'<div class="card"><div class="rowc"><div><h4>Mi conjunto · últimas 8 semanas</h4><div class="big">9 de 12 <small>Bueno</small></div><p>Última auditoría: 12 mar</p></div><span class="chev">›</span></div></div>';
+const B=hi+shut+'<div class="card"><div class="rowc"><div><h4>Alameda del Parque, Etapa 5</h4><p>Últimas 8 semanas</p></div><span class="chev">›</span></div><div class="big">9 de 12 <small>Bueno</small></div>'+bars()+axis+legend+'<p style="margin-top:8px">Última auditoría: 12 mar · <b style="color:var(--bueno)">Bueno</b></p></div>';
+const C=hi+shut+'<div class="card"><div class="rowc"><div><h4>Alameda del Parque, Etapa 5</h4><p>Última auditoría · 12 mar</p></div><span class="chip">✓ Bueno</span></div><div class="big" style="margin-top:10px">Todo en orden <small>esta semana</small></div><p>Tema a reforzar: <b>Papel</b></p>'+bars()+axis+'<div class="btn s">Ver desempeño del conjunto</div></div>';
+const D=hi+shut+'<div class="tiles"><div class="tile"><b>12</b><span>auditorías</span></div><div class="tile"><b>9 de 12</b><span>calificadas Bueno</span></div><div class="tile"><b>Papel</b><span>tema a reforzar</span></div><div class="tile"><b>12 mar</b><span>última auditoría</span></div></div><div class="card"><h4>Auditorías por semana</h4>'+bars('tall')+axis+legend+'</div><div class="seg-tabs"><span class="on">Semana</span><span>Todas</span><span>Por tema</span></div><div class="card"><div class="line"><span>12 mar</span><b style="color:var(--bueno)">Bueno</b></div><div class="line"><span>5 mar</span><b style="color:#b45309">Regular</b></div></div>';
+
+document.getElementById('grid').innerHTML=
+proto('A · Como está hoy','Tarjeta de texto que abre Desempeño',A,
+ '<span class="cd">Contra:</span><ul><li>Una tarjeta de puro texto ocupa el espacio de una gráfica sin mostrar ninguna.</li><li>Hay que dar un toque extra para ver cómo va el conjunto.</li><li>El nombre del conjunto no aparece; dice «Mi conjunto».</li></ul><span class="cp">Pro:</span><ul><li>Es lo que ya funciona y está probado.</li></ul>')+
+proto('B · Tarjeta con gráfica','Tu idea: nombre del conjunto, mini-gráfica y resumen',B,
+ '<span class="cp">Pro:</span><ul><li>El Inicio se llena con lo más útil: cómo va el conjunto, de un vistazo.</li><li>Lleva el nombre real del conjunto.</li><li>Toda la tarjeta abre Desempeño, así que el detalle sigue a un toque.</li><li>Poco código nuevo: la gráfica ya existe en Desempeño. <span class="tag p">PREF</span></li></ul><span class="cd">Contra:</span><ul><li>La mini-gráfica es chica: cada barra mide pocos puntos y los colores deben distinguirse sin leer. <span class="tag v">VERIFICAR</span> en un teléfono.</li><li>Con menos de 4 auditorías la gráfica no se dibuja (regla de Desempeño); la tarjeta tendría que mostrar solo texto.</li></ul>')+
+proto('C · Tarjeta dinámica','Muestra el estado de la última auditoría',C,
+ '<span class="cp">Pro:</span><ul><li>Responde primero la pregunta del residente: «¿cómo salió la última?», con color, ícono y texto.</li><li>La tarjeta cambia con el resultado: si la última fue Malo, el mensaje y el color cambian y llaman la atención.</li></ul><span class="cd">Contra:</span><ul><li>Hay que definir qué dice cada resultado («Todo en orden», «Hay que mejorar»…): son textos nuevos en español e inglés.</li><li>Más lógica que B, porque depende del nivel de la última auditoría.</li><li>«Esta semana» solo es cierto si la última auditoría fue esta semana; si no, habría que decir la fecha.</li></ul>')+
+proto('D · Todo el desempeño en el Inicio','Como en la web: sin pantalla aparte',D,
+ '<span class="cp">Pro:</span><ul><li>Ningún toque extra: todo está en el Inicio, igual que en la web.</li><li>Desaparece una pantalla que mantener.</li></ul><span class="cd">Contra:</span><ul><li>El Inicio se vuelve largo; el aviso del SHUT, que es la acción urgente, queda lejos de lo que sigue.</li><li>Un documento anterior decidió separarlo porque el panel «es muy largo en el celular». No lo comprobé en un teléfono. <span class="tag v">VERIFICAR</span></li><li>Hay que revisar lo que dependía de la pantalla aparte (volver desde una auditoría, posición al volver).</li></ul>');
+
+
+const sd=[['r','!'],['b','✓'],['m','✕'],['g','–'],['b','✓'],['b','✓'],['r','!'],['b','✓']];
+const dots='<div class="dots">'+sd.map(d=>'<b class="'+(d[0]==='g'?'g':d[0]==='b'?'':'')+'" style="'+(d[0]==='b'?'background:var(--bueno)':d[0]==='r'?'background:var(--regular);color:#101828':d[0]==='m'?'background:var(--malo)':'')+'">'+d[1]+'</b>').join('')+'</div>';
+const stack='<div class="stack"><i style="width:75%;background:var(--bueno)"></i><i style="width:17%;background:var(--regular)"></i><i style="width:8%;background:var(--malo)"></i></div>';
+const head='<div class="rowc"><div><h4>Alameda del Parque, Etapa 5</h4><p>Últimas 8 semanas</p></div><span class="chev">›</span></div>';
+const B1=hi+shut+'<div class="card">'+head+'<div class="big">9 de 12 <small>Bueno</small></div>'+stack+legend+'<p style="margin-top:8px">Última auditoría: 12 mar · <b style="color:var(--bueno)">Bueno</b></p></div>';
+const B2=hi+shut+'<div class="card">'+head+bars('tall')+axis+legend+'<p style="margin-top:8px"><b>9 de 12</b> Bueno · última 12 mar</p></div>';
+const B3=hi+shut+'<div class="card">'+head+'<div class="rowc" style="margin-top:8px;align-items:center"><div class="big" style="margin:0">9 de 12 <small>Bueno</small></div><span class="chip">✓ Última: Bueno</span></div>'+dots+axis+'<p style="margin-top:6px">Tema a reforzar: <b>Papel</b></p></div>';
+const B4=hi+shut+'<div class="card">'+head+'<div class="big">9 de 12 <small>Bueno</small></div><p>Última auditoría: 12 mar · Bueno</p></div><div class="card"><h4>Auditorías por semana</h4>'+bars('tall')+axis+legend+'</div>';
+document.getElementById('vars').innerHTML=
+proto('B1 · Una barra de proporción','El número grande y una sola barra apilada',B1,
+ '<span class="cp">Pro:</span><ul><li>Se entiende aunque sea pequeña: una sola barra, no 8.</li><li>Ocupa poco alto y deja ver lo que sigue.</li><li>El resultado va en número y en color.</li></ul><span class="cd">Contra:</span><ul><li>Pierde el tiempo: no se ve si mejora o empeora semana a semana.</li><li>Es casi lo mismo que A con una barra.</li></ul>')+
+proto('B2 · Gráfica grande','La gráfica es la protagonista',B2,
+ '<span class="cp">Pro:</span><ul><li>Cada barra se ve más grande y la tendencia se ve de un vistazo.</li><li>Es lo que más se parece a la web.</li></ul><span class="cd">Contra:</span><ul><li>La tarjeta ocupa mucho y empuja el resto hacia abajo.</li><li>Con menos de 4 auditorías la gráfica no se dibuja y la tarjeta queda con solo texto.</li></ul>')+
+proto('B3 · Un punto por semana','Número, última auditoría y 8 puntos con ✓, ! o ✕',B3,
+ '<span class="cp">Pro:</span><ul><li>Se lee aunque sea chico: cada punto lleva ícono, no solo color.</li><li>Muestra la tendencia y la última auditoría en poco espacio.</li><li>Funciona aunque haya pocas auditorías.</li></ul><span class="cd">Contra:</span><ul><li>Es un diseño nuevo: no existe en la web ni en Desempeño.</li><li>Pide una regla nueva (el peor nivel de la semana). En la semana 1 hay un Bueno y un Regular, y el punto sale Regular. <span class="tag v">DECIDIR</span></li><li>La semana sin auditorías sale gris con «–».</li></ul>')+
+proto('B4 · Resumen y gráfica separados','Dos tarjetas: el resumen y la gráfica ancha debajo',B4,
+ '<span class="cp">Pro:</span><ul><li>El resumen se lee rápido y la gráfica tiene su propio espacio, sin apretarse.</li><li>Las dos abren Desempeño.</li></ul><span class="cd">Contra:</span><ul><li>Ocupa todavía más alto que B2; es casi la opción D.</li><li>Son dos tarjetas que hacen lo mismo hacia el mismo destino.</li></ul>');
+
+const avisos='<div class="card"><div class="rowc"><h4>Avisos recientes</h4><span class="chev">›</span></div><div class="line"><span>Corte de agua el jueves<br><small style="color:var(--muted)">Administración · hace 2 h</small></span></div><div class="line"><span>Mantenimiento del cuarto de basuras<br><small style="color:var(--muted)">Sistema · ayer</small></span></div></div>';
+document.getElementById('vars').innerHTML+=proto('Mi elección · B3 + avisos recientes','El Inicio se llena con una segunda tarjeta útil',hi+shut+'<div class="card">'+head+'<div class="rowc" style="margin-top:8px;align-items:center"><div class="big" style="margin:0">9 de 12 <small>Bueno</small></div><span class="chip">✓ Última: Bueno</span></div>'+dots+axis+'<p style="margin-top:6px">Tema a reforzar: <b>Papel</b></p></div>'+avisos,
+ '<span class="cp">Por qué:</span><ul><li>Que el Inicio esté vacío no se arregla con la gráfica sino con contenido útil: lo que el residente quiere saber al abrir es si pasó algo (avisos) y cómo va su conjunto.</li><li>La web ya muestra las notificaciones en el panel del Residente; aquí se muestran los dos últimos avisos y «›» lleva a la pestaña Avisos.</li><li>Cabe en un teléfono real, que es más alto que este dibujo. <span class="tag v">VERIFICAR</span></li></ul><span class="cd">Contra:</span><ul><li>Es una tarjeta nueva, con su estado vacío («Aún no hay avisos») y su error de carga.</li><li>Hay que ver qué trae el endpoint de avisos para pedir solo los dos últimos. <span class="tag v">VERIFICAR</span></li></ul>');
+document.getElementById('detalle').innerHTML=
+'<div class="proto"><h3>Desempeño (hoy)</h3><p class="sub">Pantalla interna, con flecha atrás</p><div class="phone"><div class="status"><span>9:41</span><span>●●●</span></div><div class="bar"><span>‹ Desempeño del conjunto</span></div><div class="body"><div class="tiles"><div class="tile"><b>12</b><span>auditorías</span></div><div class="tile"><b>9 de 12</b><span>calificadas Bueno</span></div><div class="tile"><b>Papel</b><span>tema a reforzar</span></div><div class="tile"><b>12 mar</b><span>última auditoría</span></div></div><div class="card"><h4>Auditorías por semana</h4>'+bars('tall')+axis+legend+'</div><div class="seg-tabs"><span class="on">Semana</span><span>Todas</span><span>Por tema</span></div><div class="card"><div class="line"><span>12 mar</span><b style="color:var(--bueno)">Bueno</b></div></div></div></div></div>';
+</script></body></html>

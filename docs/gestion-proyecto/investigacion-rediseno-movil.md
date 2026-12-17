@@ -8,14 +8,14 @@
   ¿Impacto? El documento se escribe por partes, una por grupo de pantallas. Las partes escritas hasta ahora cubren
             las pantallas sin sesión (arranque, bienvenida, login, registro y «Olvidé mi contraseña»), «Cuenta» con
             «Perfil» y el lenguaje visual básico (tarjetas, botones, barra inferior e iconos). Lo demás está listado
-            como pendiente en la sección 10. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
+            como pendiente en la sección 11. No cambia ninguna regla de docs/requisitos/restricciones.md todavía.
 -->
 
 **Issue:** [#847](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/847)
 **Fecha de consulta de las fuentes:** 2026-12-16
 **Rama:** `docs/movil-rediseno-pantallas`
-**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil») y 3 (lenguaje visual básico). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
-**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
+**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico) y 4 (Inicio del Residente). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
+**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
 
 ---
 
@@ -34,6 +34,7 @@
 | **Términos y privacidad en «Cuenta»** | Se abren en el navegador del teléfono, igual que hoy en el registro. El equipo no tuvo preferencia entre las tres opciones y el profesor puede cambiarla. |
 | **Tarjetas y superficies** | Sin bordes. Contenedor relleno de esquinas redondeadas para agrupar, filas separadas por línea fina dentro de él, y contenido de lectura larga plano sobre el fondo. Botones en píldora. |
 | **Barra inferior** | Íconos más grandes y etiqueta siempre visible; la opción activa en negrita y con color. Sin indicador en píldora. |
+| **Inicio del Residente** | Saludo, aviso del SHUT, una tarjeta de desempeño del conjunto con un punto por semana (✓, ! o ✕) y una tarjeta de avisos recientes. El desempeño completo sigue en su pantalla. |
 | Animación | **Sin intro animada.** Sí pantalla de arranque y animaciones pequeñas (por definir en la parte siguiente). |
 | Iniciar sesión con Google o Facebook | **Fuera por ahora.** |
 
@@ -277,7 +278,7 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 ### 9.2 Botones y enlaces *(propuesta, sin aceptar: se decide pantalla por pantalla)*
 
-**Observación del equipo.** En el prototipo de la ficha, «Editar», «Dar de baja» y «Copiar dirección» salen en gris y «Eliminar» sale en un rojo muy suave, así que el prototipo no cumple su propia regla de peligro. Tampoco convence cómo se organizan la ficha y sus tres botones de gestión. Por eso esta regla queda solo como punto de partida: se vuelve a decidir al diseñar la ficha del punto de acopio, junto con las demás listas y fichas (sección 10, punto 3).
+**Observación del equipo.** En el prototipo de la ficha, «Editar», «Dar de baja» y «Copiar dirección» salen en gris y «Eliminar» sale en un rojo muy suave, así que el prototipo no cumple su propia regla de peligro. Tampoco convence cómo se organizan la ficha y sus tres botones de gestión. Por eso esta regla queda solo como punto de partida: se vuelve a decidir al diseñar la ficha del punto de acopio, junto con las demás listas y fichas (sección 11, punto 3).
 
 - **Botón principal** (verde): la acción que se espera de la pantalla, una por pantalla. Ejemplos: «Guardar», «Enviar», «Cómo llegar».
 - **Botón secundario** (relleno suave): otras acciones que cambian algo o abren otra cosa: «Copiar dirección», «Editar», «Dar de baja».
@@ -305,10 +306,56 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 ---
 
-## 10. Qué falta por tratar en este issue
+## 10. Navegación e Inicio: el Residente
 
-Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil» y el lenguaje visual básico. Faltan, en este orden:
-1. **Pantalla de Inicio de cada uno de los cuatro roles** (hoy se ven vacías).
+**Qué se revisó.** La barra de abajo y la pantalla de Inicio del Residente, tal como están hoy (código revisado el 2026-12-17) y como las ve el equipo en el teléfono. Prototipos: [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html).
+
+**Cómo está hoy.**
+- La barra tiene 4 pestañas: Inicio, Avisos, Directorio y Aprender («Aprender» todavía sin contenido). Desempeño **no** es una pestaña: es una pantalla interna a la que solo se llega con la tarjeta «Mi conjunto» del Inicio.
+- El Inicio tiene un saludo de una línea, la tarjeta «Reportar SHUT lleno» y la tarjeta «Mi conjunto · últimas 8 semanas», que solo trae texto («9 de 12 Bueno» y la fecha de la última auditoría) y abre Desempeño.
+- Los avisos y las notificaciones no están en el Inicio: viven en la campana y en la pestaña Avisos. En la web, en cambio, el Residente los ve en su panel.
+- **Por qué es una pantalla aparte.** No es porque el Residente tenga varios conjuntos (tiene uno). El documento del prototipo del Residente (`prototipo-pantallas-residente-movil.md`) decidió separarlo porque el panel completo de la web «es muy largo en el celular». Fue una decisión de ese momento y no se comprobó con un teléfono lleno de datos.
+- **Problema que ve el equipo:** el Inicio se siente corto y vacío, y la única tarjeta con información útil es de puro texto y obliga a un toque extra.
+
+### 10.1 Qué se compara
+
+| Opción | Qué hace | Veredicto |
+| --- | --- | --- |
+| Como está hoy | Tarjeta de texto que abre Desempeño. | Descartada: espacio grande sin mostrar nada visual. |
+| Tarjeta con gráfica | Nombre real del conjunto y mini-gráfica de 8 barras. | Descartada: las barras pequeñas se leen mal. |
+| Tarjeta dinámica | Estado de la última auditoría con mensaje y color. | Descartada: se carga de elementos y pide textos y lógica por cada resultado. |
+| Todo el desempeño en el Inicio | Como la web: números, gráfica y pestañas. | Descartada: aleja el aviso del SHUT (la acción urgente) del resto y repite la pantalla de Desempeño. |
+| Barra de proporción | «9 de 12» y una sola barra apilada. | Válida, pero pierde la tendencia semana a semana. |
+| **Un punto por semana** | Número, chip de la última auditoría y 8 puntos con ✓, ! o ✕. | **Elegida** |
+| Resumen y gráfica separados | Dos tarjetas. | Descartada: casi la opción de todo en el Inicio y ocupa más alto. |
+
+### 10.2 La elección y sus argumentos *(el equipo delegó la decisión; preferencia propuesta)*
+
+**Tarjeta de desempeño: «un punto por semana».**
+- Muestra el nombre del conjunto, «9 de 12 Bueno», un chip «✓ Última: Bueno», ocho puntos (uno por semana) y el tema a reforzar. Toda la tarjeta abre Desempeño.
+- **Por qué:** los puntos se leen aunque sean pequeños, porque cada uno lleva un ícono además del color; muestran la tendencia y la última auditoría en poco espacio; y funciona aunque haya pocas auditorías, mientras que la gráfica de Desempeño no se dibuja con menos de 4 y por eso una mini-gráfica quedaría vacía. El resultado va en texto y en ícono, no solo en color (*regla del proyecto*: `TarjetaMiConjunto` ya lo exige).
+- **Regla nueva que hay que decidir:** el punto de cada semana lleva el **peor** nivel de esa semana. Si una semana tuvo un Bueno y un Regular, sale Regular. Una semana sin auditorías sale gris con «–». *Preferencia propuesta; no se comprobó con usuarios.*
+
+**Tarjeta nueva: «Avisos recientes».** Dos filas con los últimos avisos (quién los mandó y cuándo); «›» lleva a la pestaña Avisos.
+- **Por qué:** el Inicio se siente vacío por falta de contenido útil, no por la forma de la gráfica. Al abrir la app, el Residente quiere saber si pasó algo y cómo va su conjunto. La web ya muestra las notificaciones en el panel del Residente.
+- **Costos:** es una tarjeta nueva, con su estado vacío («Aún no hay avisos») y su error de carga, y textos nuevos en español e inglés. Hay que ver qué trae el endpoint de avisos para pedir solo los dos últimos.
+
+**Lo que se conserva.** El saludo plano sobre el fondo y la tarjeta «Reportar SHUT lleno» arriba, porque es la acción urgente. *Regla del proyecto* (decisión anterior del prototipo del Residente).
+
+**Barra de abajo.** Las mismas 4 pestañas, con los íconos grandes y la etiqueta siempre visible que se decidieron en la sección 9. Desempeño sigue siendo una pantalla interna.
+
+### 10.3 Lo que no se pudo comprobar
+- Que la composición quepa sin deslizar en un teléfono real (el prototipo es más bajo que un teléfono).
+- Que los puntos con ✓, ! y ✕ se distingan bien a ese tamaño y en modo oscuro.
+- Qué devuelve el endpoint de avisos y si permite pedir solo los dos últimos.
+- Que la regla del peor nivel de la semana le parezca justa a un residente.
+
+---
+
+## 11. Qué falta por tratar en este issue
+
+Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el lenguaje visual básico y el Inicio del Residente. Faltan, en este orden:
+1. **Inicio y barra de navegación de los otros tres roles** (Reciclador, Administrador de Conjunto y Administrador del Sistema; hoy se ven vacíos o sueltos).
 2. **Componentes comunes:** botones de descarga con estilos distintos (en Agenda es gris y en Desempeño verde), el texto «PDF» en la Agenda cuando también se baja CSV, «Cambiar imagen» y «Quitar imagen» como texto o como ícono, y las animaciones pequeñas.
 3. **Listas y fichas** (incluye cómo se organiza la ficha del punto de acopio y sus botones de gestión, y la regla de botones de la sección 9.2): el directorio de puntos de acopio (que comparten varios roles), los comunicados y las notificaciones.
 4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
@@ -320,7 +367,7 @@ Otros hallazgos de las pruebas para esas partes: el modo claro con muchos botone
 
 ---
 
-## 11. Issues de implementación que nacen de estas partes (propuesta, en orden)
+## 12. Issues de implementación que nacen de estas partes (propuesta, en orden)
 
 Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes del siguiente.
 
@@ -334,21 +381,23 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 8. **Enlaces de términos y privacidad** en la bienvenida y en «Cuenta», con `abrirDocumentoLegal` que ya existe. Tamaño XS; se puede incluir en el issue 1 y en el 6.
 9. **Piezas base nuevas:** tarjeta rellena sin borde, botón en píldora, filas con línea fina y barra inferior con íconos grandes y etiqueta siempre visible, con sus medidas en `theme.ts`. Es la base de las demás pantallas, así que va antes que ellas. Tamaño M.
 10. **Investigación de íconos:** probar el conjunto de la web en la app (Expo SDK 58, React 19, `pnpm audit`) y recomendar. Tarjeta de investigación, tamaño S.
+11. **Inicio del Residente:** tarjeta de desempeño con un punto por semana y tarjeta de avisos recientes, con sus estados vacío y de error. Tamaño M.
 
 ---
 
-## 12. Lo que no se pudo comprobar
+## 13. Lo que no se pudo comprobar
 
 - Que Expo Go no muestre la pantalla de arranque de la app. Se vería al instalar la app.
 - El texto oficial de Apple sobre la regla 5.1.1 (política de privacidad dentro de la app) y la regla 4.8 (iniciar con Apple). Se leyeron un foro y resúmenes de terceros.
 - Dónde recomienda el NN/g colocar el enlace de olvido. Su lista de comprobación recomienda tenerlo, sin dar el lugar.
+- Los puntos de la tarjeta de desempeño del Inicio del Residente en un teléfono real, y la regla del peor nivel de la semana (sección 10.3).
 - Que el contraste del estilo suave en modo claro alcance en un teléfono real, y las medidas exactas de la barra inferior.
 - Cómo se ven y se sienten la hoja inferior de idioma, tema y foto, y el navegador del teléfono al volver a la app, en un teléfono real.
 - Que los prototipos se vean igual en un teléfono real. Son dibujos con los colores de `theme.ts`.
 
 ---
 
-## 13. Fuentes
+## 14. Fuentes
 
 - Apple, Human Interface Guidelines: [Launching](https://developer.apple.com/design/human-interface-guidelines/launching.md) y [Managing accounts](https://developer-mdn.apple.com/design/human-interface-guidelines/patterns/managing-accounts). Las menciones a «Onboarding», «Sign in with Apple» y «Entering data» salen de las mismas páginas y de resúmenes; no se verificaron una por una.
 - Apple, foro de desarrolladores sobre la regla 4.8: [hilo 757631](https://developer.apple.com/forums/thread/757631) (fuente secundaria).
