@@ -32,7 +32,7 @@
 > 1. **Las chatarrerías y bodegas del inventario de la Resolución 698 de 2023 sí son ECA.** La UAESP las incluyó a propósito porque en esos lugares los recicladores hacían actividades de ECA, y dijo que **el nombre no es criterio para excluir una fila**. La clasificación "BODEGA privada" de abajo sale del inventario inicial de 2022 y no aplica a las filas del inventario 698. Por eso la recomendación de "no incluir chatarrerías" ya no se sostiene para esas filas: el directorio las muestra tal como las entregó la UAESP.
 > 2. **Dentro del inventario 698 no hay tipos de ECA.** Según el Decreto 1381 de 2024 todas hacen las mismas actividades; algunas tienen equipo extra (compactar, embalar) sin que eso sea otra categoría. Una columna `tipo` solo serviría para separar las ECA de lugares que vienen de otras fuentes (CCR, Ecopunto, posconsumo), no para clasificar el inventario. La tarjeta 2 de abajo (agregar `tipo`) queda **sin respaldo oficial dentro del inventario**: hay que decidir si sigue siendo útil.
 >
-> El resto del documento se conserva como se escribió, porque documenta lo que se sabía en octubre. Detalle de la respuesta en [`fuente-datos-puntos-acopio-eca.md`](fuente-datos-puntos-acopio-eca.md).
+> El resto del documento se conserva como se escribió, porque documenta lo que se sabía en octubre. Detalle de la respuesta en [`fuente-datos-puntos-acopio-eca.md`](../fuente-datos-puntos-acopio-eca.md).
 
 ---
 
@@ -55,7 +55,7 @@ Con al menos una ECA **activa** hay **18 de las 20 localidades** (no tienen: La 
 
 ### Hallazgo 2 — Solo 2 de las 9 ECA del directorio coinciden con una ECA activa del inventario
 
-Cruce por coordenadas (aproximado, a unos 100 m) entre las 9 ECA de [`fuente-datos-puntos-acopio-eca.md`](fuente-datos-puntos-acopio-eca.md) y el inventario inicial:
+Cruce por coordenadas (aproximado, a unos 100 m) entre las 9 ECA de [`fuente-datos-puntos-acopio-eca.md`](../fuente-datos-puntos-acopio-eca.md) y el inventario inicial:
 
 | ECA del directorio | Qué aparece en el inventario en esas coordenadas |
 | --- | --- |
@@ -207,5 +207,5 @@ Razones, cada una con su fuente:
 ## Documentación actualizada en esta rama
 
 - Este documento.
-- [`fuente-datos-puntos-acopio-eca.md`](fuente-datos-puntos-acopio-eca.md): se agregó la sección "Actualización 2026-10-21" con el inventario oficial, el cruce de las 9 ECA y la búsqueda de contactos; se corrigió la línea de "pendiente" que ya estaba resuelta.
+- [`fuente-datos-puntos-acopio-eca.md`](../fuente-datos-puntos-acopio-eca.md): se agregó la sección "Actualización 2026-10-21" con el inventario oficial, el cruce de las 9 ECA y la búsqueda de contactos; se corrigió la línea de "pendiente" que ya estaba resuelta.
 - `RQF-011`, `RQF-005` y las HU-006, HU-015 y HU-016 **no se tocaron**: describen el comportamiento actual (teléfono opcional, sin categorías) y siguen siendo ciertas. Cambian cuando se implementen las tarjetas 2 y 4.

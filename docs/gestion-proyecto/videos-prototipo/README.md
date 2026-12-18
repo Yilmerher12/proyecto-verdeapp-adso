@@ -1,6 +1,6 @@
 # Prototipo de video educativo (módulo «Bolsa blanca»)
 
-Código del prototipo descrito en [`investigacion-videos-educativos.md`](../investigacion-videos-educativos.md). Es una **referencia para no empezar de cero**, no una parte de la aplicación: nada de `be/`, `fe/` ni `mobile/` lo usa.
+Código del prototipo descrito en [`investigacion-videos-educativos.md`](../investigaciones/investigacion-videos-educativos.md). Es una **referencia para no empezar de cero**, no una parte de la aplicación: nada de `be/`, `fe/` ni `mobile/` lo usa.
 
 ## Qué hay aquí
 

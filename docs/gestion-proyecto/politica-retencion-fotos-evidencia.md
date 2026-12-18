@@ -12,7 +12,7 @@
 **Fecha:** 2026-11-03
 **Rama:** `feat/retencion-fotos-evidencia-auditorias`
 **Estado:** **propuesta, pendiente de aprobación** (ver "Aprobación").
-**Relacionado:** `docs/gestion-proyecto/investigacion-graficas-auditorias.md` (tarjeta G7), RQF-009.
+**Relacionado:** `docs/gestion-proyecto/investigaciones/investigacion-graficas-auditorias.md` (tarjeta G7), RQF-009.
 
 ## 1. El problema
 

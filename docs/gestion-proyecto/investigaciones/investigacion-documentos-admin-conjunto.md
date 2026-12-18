@@ -73,7 +73,7 @@ El correo pide cuatro datos: **nombre y apellido, correo electrónico, número d
 
 1. **La persona contra el registro público.** El **Registro Único de Administradores (RUA)** de la Secretaría Distrital de Gobierno es público y gratuito. Muestra quién administra una propiedad horizontal y **solo los representantes legales en estado activo**, y se busca por cédula, NIT o matrícula inmobiliaria ([nota, 7-mar-2026](https://bogota.gov.co/mi-ciudad/gobierno/herramienta-para-consultar-administradores-propiedad-horizontal-bogota)). Por eso la cédula sirve doble: identifica y permite buscar.
 2. **El certificado contra la persona.** El nombre del representante que dice el certificado debe ser el de la cédula.
-3. **El conjunto contra los conjuntos de VerdeApp.** Los conjuntos reales ya están cargados (ver [`fuente-datos-conjuntos-reales.md`](fuente-datos-conjuntos-reales.md)).
+3. **El conjunto contra los conjuntos de VerdeApp.** Los conjuntos reales ya están cargados (ver [`fuente-datos-conjuntos-reales.md`](../fuente-datos-conjuntos-reales.md)).
 
 **Problema del nombre solo.** En los datos de VerdeApp hay **varios conjuntos con exactamente el mismo nombre** (por ejemplo, "ARANJUEZ" se repite muchas veces). El nombre del conjunto **no alcanza** para saber cuál es. **Recomendación:** agregar al correo la **dirección del conjunto** (el formulario de contacto de hoy ya la pedía), y comparar con la dirección que trae el certificado. Esto se decide al implementar #457.
 
@@ -100,7 +100,7 @@ Modelos de respuesta (se ajustan al caso):
 - **Quién:** el Admin del Sistema, que es quien recibe los correos.
 - **Cuándo:** apenas termina la verificación, sea aprobada o rechazada. **Sin plazo en días**: no hay base para fijar uno.
 - **Cómo:** borrar el correo con sus adjuntos y **vaciar también la Papelera** (en Gmail, un correo borrado queda en la Papelera hasta que se elimina de allí).
-- **Cómo queda escrito:** ya está en la pantalla de registro ("se eliminan después de la revisión") y en la [Política de Privacidad](../../fe/src/pages/PoliticaPrivacidadPage.tsx), sección 2. Con esta investigación quedan **iguales**, no se cambian.
+- **Cómo queda escrito:** ya está en la pantalla de registro ("se eliminan después de la revisión") y en la [Política de Privacidad](../../../fe/src/pages/PoliticaPrivacidadPage.tsx), sección 2. Con esta investigación quedan **iguales**, no se cambian.
 
 **Alternativa descartada.** Se propuso guardar los documentos fuera de VerdeApp (por ejemplo en el mismo correo archivado) por si una autoridad los pide, con la regla de la sección 6 de la política (mientras la persona sea administradora y 5 años más). El equipo lo conversó el 2026-10-23 y **decidió mantener la eliminación**. Si el tema vuelve, habría que reescribir esos dos textos y que un asesor legal los revise.
 
@@ -145,7 +145,7 @@ El issue #457 dice que el botón "Solicitar acceso" **sigue llevando a `/contact
 - **Textos** `auth.register.adminRequest.*` y `dashboards.adminConjunto.otroConjunto.*` en español e inglés; las claves de documentos 3 a 5 se eliminan.
 - **El formulario de contacto** deja de recibir los motivos `admin-conjunto` y `otro-conjunto`: sus plantillas (`contactoModal.adminRequest.*` y `contactoModal.otroConjunto.*`) quedan sin uso y se retiran, junto con la validación de plantilla sin llenar.
 - **Pruebas:** `RegisterPage.test.tsx`, `AdminConjuntoDashboard.test.tsx` y `ContactoModalPage.test.tsx`.
-- **Documentación que describe el comportamiento de hoy y se actualiza entonces, no antes:** [HU-002](../requisitos/HUs/HU-002_registro_de_cuenta.md) (CA-002.7), [HU-018](../requisitos/HUs/HU-018_admin_sistema_invita_admin_conjunto.md) (CA-018.5), [HU-051](../requisitos/HUs/HU-051_admin_conjunto_solicita_otro_conjunto.md) (CA-051.2 y CA-051.3), [RQF-012](../requisitos/RFs/RQF-012_gestion_vinculacion_conjuntos.md) y [`casos-de-uso.md`](../referencia-proyecto/diagramas-UML/casos-de-uso.md).
+- **Documentación que describe el comportamiento de hoy y se actualiza entonces, no antes:** [HU-002](../../requisitos/HUs/HU-002_registro_de_cuenta.md) (CA-002.7), [HU-018](../../requisitos/HUs/HU-018_admin_sistema_invita_admin_conjunto.md) (CA-018.5), [HU-051](../../requisitos/HUs/HU-051_admin_conjunto_solicita_otro_conjunto.md) (CA-051.2 y CA-051.3), [RQF-012](../../requisitos/RFs/RQF-012_gestion_vinculacion_conjuntos.md) y [`casos-de-uso.md`](../../referencia-proyecto/diagramas-UML/casos-de-uso.md).
 
 ---
 

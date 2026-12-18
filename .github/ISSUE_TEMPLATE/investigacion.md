@@ -37,7 +37,7 @@ title: "Investigación: "
 
 ## Entregable
 
-Archivo `docs/gestion-proyecto/investigacion-<tema>.md` con: pregunta, hallazgos, alternativas comparadas, recomendación y qué issues de implementación nacerían de ella.
+Archivo `docs/gestion-proyecto/investigaciones/investigacion-<tema>.md` con: pregunta, hallazgos, alternativas comparadas, recomendación y qué issues de implementación nacerían de ella.
 
 ## Documentación que puede cambiar
 

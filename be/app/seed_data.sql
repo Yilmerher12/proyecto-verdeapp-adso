@@ -102,7 +102,7 @@ ON CONFLICT DO NOTHING;
 --           Puente Aranda) — las otras 14 quedan sin ningún punto en el
 --           directorio. No es la cobertura real de la ciudad: el inventario
 --           de la UAESP lista muchas más (ver la investigación #460 en
---           docs/gestion-proyecto/investigacion-tipos-puntos-acopio.md).
+--           docs/gestion-proyecto/investigaciones/investigacion-tipos-puntos-acopio.md).
 -- ¿Qué? Los 9 puntos de acopio reales se siembran desde Python (mismo
 --       motivo que el superadmin: puntos_acopios.id_punto_acopio ahora es
 --       UUIDv4, generado en Python, no en este .sql estático).

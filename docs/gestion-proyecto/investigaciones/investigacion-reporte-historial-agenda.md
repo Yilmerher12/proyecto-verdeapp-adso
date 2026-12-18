@@ -22,7 +22,7 @@
 
 ## Contexto
 
-Cuando el comité del conjunto revisa un tema de la agenda y lo resuelve, el Admin de Conjunto lo **archiva**: el tema sale de "Por tratar" y queda en el historial "Archivadas" con su fecha de archivado ([RQF-020](../requisitos/RFs/RQF-020_agenda_interna_conjunto.md), RN-003 y RN-004; issue #435). El Admin de Conjunto necesita poder descargar ese historial (pendientes + archivados) para anexarlo al acta del comité.
+Cuando el comité del conjunto revisa un tema de la agenda y lo resuelve, el Admin de Conjunto lo **archiva**: el tema sale de "Por tratar" y queda en el historial "Archivadas" con su fecha de archivado ([RQF-020](../../requisitos/RFs/RQF-020_agenda_interna_conjunto.md), RN-003 y RN-004; issue #435). El Admin de Conjunto necesita poder descargar ese historial (pendientes + archivados) para anexarlo al acta del comité.
 
 Esta investigación responde **cómo** se debería construir esa descarga. No programa nada ni instala ninguna dependencia — eso queda para las tarjetas de implementación que se listan al final.
 
@@ -30,8 +30,8 @@ Esta investigación responde **cómo** se debería construir esa descarga. No pr
 
 Cuando se escribió esta investigación (2026-10-19) el archivado todavía no existía y los temas se borraban para siempre. **El issue #435 ya lo construyó** y está en `develop`, así que la descarga ya no está bloqueada. Hoy:
 
-- [`AgendaConjunto`](../../be/app/models/agenda_conjunto.py) tiene la columna `archivado_en` (TIMESTAMP, nullable; NULL mientras el tema está pendiente) y solo dos estados: `PENDIENTE` y `ARCHIVADA`. El estado `EN_ESPERA` ya no existe.
-- Archivar y restaurar se hacen con `PATCH` de estado (`cambiar_estado()` en [`agenda_conjunto_service.py`](../../be/app/services/agenda_conjunto_service.py)): al pasar a `ARCHIVADA` se pone `archivado_en`, y al volver a `PENDIENTE` se borra. A diferencia de `Novedad`, un tema archivado **sí se puede restaurar**.
+- [`AgendaConjunto`](../../../be/app/models/agenda_conjunto.py) tiene la columna `archivado_en` (TIMESTAMP, nullable; NULL mientras el tema está pendiente) y solo dos estados: `PENDIENTE` y `ARCHIVADA`. El estado `EN_ESPERA` ya no existe.
+- Archivar y restaurar se hacen con `PATCH` de estado (`cambiar_estado()` en [`agenda_conjunto_service.py`](../../../be/app/services/agenda_conjunto_service.py)): al pasar a `ARCHIVADA` se pone `archivado_en`, y al volver a `PENDIENTE` se borra. A diferencia de `Novedad`, un tema archivado **sí se puede restaurar**.
 - Hay un `GET` aparte para el historial ("Archivadas") y el `DELETE` sigue existiendo para borrar un tema para siempre.
 
 La descarga puede apoyarse en `archivado_en` para la columna "Archivado" y para filtrar por rango de fechas.
@@ -47,10 +47,10 @@ La descarga puede apoyarse en `archivado_en` para la columna "Archivado" y para 
 
 ### Cómo se descargan archivos hoy en VerdeApp
 
-No existe generación de PDF/CSV/Excel hoy, ni en backend ni en frontend. Lo único que existe es **servir un archivo ya subido** desde `/uploads/` ([`be/app/main.py:122-149`](../../be/app/main.py)):
+No existe generación de PDF/CSV/Excel hoy, ni en backend ni en frontend. Lo único que existe es **servir un archivo ya subido** desde `/uploads/` ([`be/app/main.py:122-149`](../../../be/app/main.py)):
 
 - `_DOCUMENTOS_DESCARGABLES = (".pdf", ".docx", ".xlsx")` activa un middleware que agrega `Content-Disposition: attachment` a esas extensiones, para forzar la descarga en vez de abrir el archivo en una pestaña nueva (issue #403).
-- El frontend solo renderiza un `<a href="{API_BASE_URL}/uploads/adjuntos/archivo.pdf">` — no genera nada en el navegador (ver por ejemplo `AdminConjuntoComunicadosPage.test.tsx:114`).
+- El frontend solo renderiza un `<a href="../{API_BASE_URL}/uploads/adjuntos/archivo.pdf">` — no genera nada en el navegador (ver por ejemplo `AdminConjuntoComunicadosPage.test.tsx:114`).
 
 Esto responde directamente la pregunta 2 del issue: el precedente de la aplicación es servir el archivo con esas cabeceras, pero siempre de algo que ya existe en disco. Para un reporte **generado al momento** (no subido por un usuario), el patrón equivalente es un endpoint que arme el archivo en memoria y lo devuelva con esas mismas cabeceras — ningún router del backend usa hoy `StreamingResponse` ni `FileResponse` generado dinámicamente, así que esto sería la primera vez.
 
@@ -161,9 +161,9 @@ Se recomienda un tope duro, por ejemplo 500 notas por reporte: si el rango de fe
 ## Documentación actualizada en esta rama
 
 - Este documento.
-- [RQF-020](../requisitos/RFs/RQF-020_agenda_interna_conjunto.md) — se agregó la fila de HU-049 a su tabla de historias derivadas (RN-003 y RN-004 quedan como las dejó el issue #435).
-- [HU-049](../requisitos/HUs/HU-049_admin_conjunto_descarga_historial_agenda.md) — historia de usuario nueva propuesta para la descarga (Estado: Por implementar).
-- Índice [`historias-de-usuario.md`](../requisitos/HUs/historias-de-usuario.md) — fila nueva para HU-049.
+- [RQF-020](../../requisitos/RFs/RQF-020_agenda_interna_conjunto.md) — se agregó la fila de HU-049 a su tabla de historias derivadas (RN-003 y RN-004 quedan como las dejó el issue #435).
+- [HU-049](../../requisitos/HUs/HU-049_admin_conjunto_descarga_historial_agenda.md) — historia de usuario nueva propuesta para la descarga (Estado: Por implementar).
+- Índice [`historias-de-usuario.md`](../../requisitos/HUs/historias-de-usuario.md) — fila nueva para HU-049.
 - `restricciones.md` **no se tocó todavía**: `fpdf2` se agrega ahí solo cuando la tarjeta de implementación del PDF (issue 3 de la tabla de arriba) realmente instale la dependencia, no antes — para no repetir el caso de `jspdf`, que quedó fijado en la documentación de dependencias sin usarse nunca en código real.
 
 > **Actualización (2026-10-21, issue #480):** `fpdf2==2.8.9` ya se instaló en `be/pyproject.toml` y quedó anotada en `restricciones.md`. Lo que se decidió sobre los caracteres que la fuente estándar no dibuja (opción de cambiarlos por su versión simple, sin incluir una fuente) está en `HU-049` y `RQF-020` (RN-007).

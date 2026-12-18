@@ -7,7 +7,7 @@
              historial de la agenda.
   ¿Impacto? Issue #438. Se apoya en el archivado de temas (issue #435),
             que ya existe — ver
-            docs/gestion-proyecto/investigacion-reporte-historial-agenda.md.
+            docs/gestion-proyecto/investigaciones/investigacion-reporte-historial-agenda.md.
 -->
 
 ---

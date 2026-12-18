@@ -1,6 +1,6 @@
 # Investigación — Videos animados para el contenido educativo
 
-**Issue:** (el número lo agrega quien crea la tarjeta) · **Fecha:** 2026-12-06 · **Estado:** prototipo hecho y revisado con el equipo. Es una investigación: no cambia la aplicación. El código del prototipo vive en [`videos-prototipo/`](videos-prototipo/) como referencia.
+**Issue:** (el número lo agrega quien crea la tarjeta) · **Fecha:** 2026-12-06 · **Estado:** prototipo hecho y revisado con el equipo. Es una investigación: no cambia la aplicación. El código del prototipo vive en [`videos-prototipo/`](../videos-prototipo/) como referencia.
 
 ---
 
@@ -85,4 +85,4 @@ El equipo aceptó el riesgo de depender de la voz de Microsoft «por ahora».
 
 ## 8. Cómo repetirlo
 
-Está en [`videos-prototipo/README.md`](videos-prototipo/README.md): comandos, requisitos y qué cambiar para un módulo nuevo.
+Está en [`videos-prototipo/README.md`](../videos-prototipo/README.md): comandos, requisitos y qué cambiar para un módulo nuevo.

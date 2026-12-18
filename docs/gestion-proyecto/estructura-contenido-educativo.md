@@ -14,7 +14,7 @@
 |---|---|
 | **Fecha** | 23 de noviembre de 2026 |
 | **Issue** | #597 (desbloquea al #519) |
-| **Base** | [Investigación del contenido educativo](investigacion-contenido-educativo.md) (issue #569) |
+| **Base** | [Investigación del contenido educativo](investigaciones/investigacion-contenido-educativo.md) (issue #569) |
 | **Estado** | Propuesta para revisar con el grupo |
 
 ## 1. De dónde partimos
@@ -189,4 +189,4 @@ Al agregarlos, el campo `orden` de los demás módulos de esas categorías se co
 
 ## 9. Fuentes
 
-Las de la [investigación #569](investigacion-contenido-educativo.md), más la nota oficial de los Ecopuntos del 3 de febrero de 2026 y el texto del Decreto 1381 de 2024 en el [Gestor Normativo de la CRA](https://normas.cra.gov.co/Gestor/Docs/decreto_1381_2024.htm) (leído hasta el artículo 2.3.2.5.6.2).
+Las de la [investigación #569](investigaciones/investigacion-contenido-educativo.md), más la nota oficial de los Ecopuntos del 3 de febrero de 2026 y el texto del Decreto 1381 de 2024 en el [Gestor Normativo de la CRA](https://normas.cra.gov.co/Gestor/Docs/decreto_1381_2024.htm) (leído hasta el artículo 2.3.2.5.6.2).

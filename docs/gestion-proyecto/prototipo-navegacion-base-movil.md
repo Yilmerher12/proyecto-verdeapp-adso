@@ -167,7 +167,7 @@ Cuando una persona tiene más de un conjunto y una pantalla muestra **un conjunt
 - **Siempre una hoja, nunca pestañas ni pastillas:** en el celular los nombres no caben en una línea y el dedo falla en objetivos pequeños. La web decide por el ancho disponible; la app no necesita decidir.
 - Ya está construido el componente: `mobile/src/components/SelectorConjunto.tsx` (con sus textos en `es.json` y `en.json` y pruebas de Jest). Todavía ninguna pantalla lo usa; las pantallas indicadas arriba lo ponen cuando se construyan. El Inicio del Administrador de Conjunto no lo usa: muestra la lista de todos sus conjuntos y abre el detalle de uno.
 - Las **pastillas de período** del Desempeño (4, 8 o 12 semanas) son otra cosa y no cambian.
-- Para el resto de los controles de elección (listas de pocas opciones, buscadores de catálogo) la regla de la web está en `docs/requisitos/restricciones.md` y su razonamiento en `docs/gestion-proyecto/investigacion-selectores-de-la-app.md`.
+- Para el resto de los controles de elección (listas de pocas opciones, buscadores de catálogo) la regla de la web está en `docs/requisitos/restricciones.md` y su razonamiento en `docs/gestion-proyecto/investigaciones/investigacion-selectores-de-la-app.md`.
 
 ### Listas largas y paginación
 

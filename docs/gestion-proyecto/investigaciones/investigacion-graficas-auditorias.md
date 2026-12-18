@@ -23,7 +23,7 @@
 
 Cada auditoría que un Reciclador registra en un conjunto (RQF-009, HU-010) guarda el nivel de desempeño (**Bueno, Regular o Malo**), el tema educativo, la fecha, el reciclador, el conjunto y de 1 a 3 fotos. Hoy esos datos se ven solo como listas.
 
-La tarjeta trata del **desempeño semanal del conjunto**: el nivel de una auditoría califica cómo separa los residuos el conjunto, no el trabajo del reciclador (ver [`models/auditoria_conjunto.py`](../../be/app/models/auditoria_conjunto.py): la calificación es "de una sola vía, reciclador → conjunto, y global al conjunto entero"). Esta investigación responde **cómo** mostrarlo. No programa nada ni instala ninguna dependencia — eso queda para las tarjetas de implementación del final.
+La tarjeta trata del **desempeño semanal del conjunto**: el nivel de una auditoría califica cómo separa los residuos el conjunto, no el trabajo del reciclador (ver [`models/auditoria_conjunto.py`](../../../be/app/models/auditoria_conjunto.py): la calificación es "de una sola vía, reciclador → conjunto, y global al conjunto entero"). Esta investigación responde **cómo** mostrarlo. No programa nada ni instala ninguna dependencia — eso queda para las tarjetas de implementación del final.
 
 ### Dos datos del issue que ya no son ciertos
 
@@ -40,9 +40,9 @@ La tarjeta trata del **desempeño semanal del conjunto**: el nivel de una audito
 
 - Dónde y cómo se muestran hoy las auditorías, en los 4 roles, y qué límites tiene el endpoint que las entrega.
 - Cómo se agrupan las semanas hoy (zona horaria).
-- Cumplimiento de [RNF-005](../requisitos/RNFs/RNF-005%20—%20Accesibilidad.md) de la barra semanal que ya existe.
+- Cumplimiento de [RNF-005](../../requisitos/RNFs/RNF-005%20—%20Accesibilidad.md) de la barra semanal que ya existe.
 - Cuatro librerías de gráficas para React 19, con versión exacta, licencia y mantenimiento (datos del registro de npm), y el **costo real en el bundle**, medido empaquetando un gráfico de barras apiladas mínimo con cada una (`esbuild` con `--minify`, `react` y `react-dom` excluidos porque la aplicación ya los incluye).
-- La decisión previa sobre el desempeño de personas: [`decision-calificacion-residente-reciclador.md`](decision-calificacion-residente-reciclador.md).
+- La decisión previa sobre el desempeño de personas: [`decision-calificacion-residente-reciclador.md`](../decision-calificacion-residente-reciclador.md).
 - Bocetos interactivos de la página, discutidos con el equipo (ver "Bocetos").
 
 ---
@@ -53,9 +53,9 @@ La tarjeta trata del **desempeño semanal del conjunto**: el nivel de una audito
 
 | Rol | Dónde | Qué ve |
 | --- | --- | --- |
-| Admin de Conjunto | Dentro del acordeón de cada conjunto, en [`HistorialAuditoriasSemanal.tsx`](../../fe/src/components/desempeno/ListaAuditoriasSemana.tsx) | Una fila por semana: rango de fechas, una barra delgada de tres colores y el total. Al abrir la semana, la lista de auditorías |
-| Residente | [`HistorialAuditorias.tsx`](../../fe/src/components/dashboard/HistorialAuditorias.tsx) | Lista plana, más recientes primero |
-| Admin del Sistema | "Contenido educativo" ([`AdminContenidoEducativoPage.tsx`](../../fe/src/pages/AdminContenidoEducativoPage.tsx)) | 3 contadores de la semana en curso (Bueno / Regular / Malo) y navegación semana a semana |
+| Admin de Conjunto | Dentro del acordeón de cada conjunto, en [`HistorialAuditoriasSemanal.tsx`](../../../fe/src/components/desempeno/ListaAuditoriasSemana.tsx) | Una fila por semana: rango de fechas, una barra delgada de tres colores y el total. Al abrir la semana, la lista de auditorías |
+| Residente | [`HistorialAuditorias.tsx`](../../../fe/src/components/dashboard/HistorialAuditorias.tsx) | Lista plana, más recientes primero |
+| Admin del Sistema | "Contenido educativo" ([`AdminContenidoEducativoPage.tsx`](../../../fe/src/pages/AdminContenidoEducativoPage.tsx)) | 3 contadores de la semana en curso (Bueno / Regular / Malo) y navegación semana a semana |
 | Reciclador | Su panel | Sus propias auditorías, para saber cuándo volver |
 
 El acordeón de cada conjunto ya apila **7 bloques**: NIT con botón Editar, Cobertura, Avisos, Código de acceso, Recicladores autorizados, Desvinculación y, al final, el historial de auditorías. El equipo lo percibe desorganizado (mucha información y poca separación entre partes).
@@ -66,13 +66,13 @@ RNF-005.2 dice que **ningún estado debe comunicarse únicamente mediante color*
 
 ### 3. El historial entrega máximo 50 auditorías, mezcladas
 
-`GET /api/v1/auditorias-conjunto/historial` ([`listar_historial`](../../be/app/services/auditoria_conjunto_service.py)) devuelve las **50 auditorías más recientes de todos los conjuntos del usuario juntas** (`limit(50)`). El panel del Admin de Conjunto las pide una sola vez y las separa por conjunto en el navegador.
+`GET /api/v1/auditorias-conjunto/historial` ([`listar_historial`](../../../be/app/services/auditoria_conjunto_service.py)) devuelve las **50 auditorías más recientes de todos los conjuntos del usuario juntas** (`limit(50)`). El panel del Admin de Conjunto las pide una sola vez y las separa por conjunto en el navegador.
 
 Ejemplo: un Admin con 4 conjuntos y 2 auditorías por semana en cada uno genera 8 por semana; los 50 registros cubren unas 6 semanas. Una gráfica de 12 semanas calculada con esos datos saldría **incompleta, sin ningún mensaje de error**.
 
 ### 4. Las semanas se agrupan en UTC pero las fechas se muestran en hora local
 
-El proyecto agrupa por semana en **UTC** (`lunesUTC` en [`dateFormat.ts`](../../fe/src/lib/dateFormat.ts); el parámetro `lunes` de `listar_admin`). UTC es la hora universal en la que el servidor guarda todas las fechas; Bogotá va 5 horas atrás y no cambia de horario durante el año. Pero la fecha de cada auditoría en la lista se muestra con `formatearFechaCreacion`, que usa la **hora del navegador**.
+El proyecto agrupa por semana en **UTC** (`lunesUTC` en [`dateFormat.ts`](../../../fe/src/lib/dateFormat.ts); el parámetro `lunes` de `listar_admin`). UTC es la hora universal en la que el servidor guarda todas las fechas; Bogotá va 5 horas atrás y no cambia de horario durante el año. Pero la fecha de cada auditoría en la lista se muestra con `formatearFechaCreacion`, que usa la **hora del navegador**.
 
 Caso real: un reciclador audita el **domingo 18 oct a las 9:00 p. m.** (hora de Bogotá). En UTC es el **lunes 19 oct a las 2:00 a. m.** La auditoría cae en la fila "19 oct al 25 oct", pero la lista le muestra la fecha "18/10". Aparece dentro de una semana a la que no pertenece según su propia fecha.
 
@@ -170,7 +170,7 @@ Diseño propuesto (a refinar en la tarjeta de implementación):
 
 La tarjeta no trata de personas, trata del conjunto (ver Contexto). Por eso la conclusión es corta:
 
-- **Las gráficas son del conjunto. No habrá desglose por reciclador.** Un desglose "Bueno / Regular / Malo por reciclador" se leería como una calificación de esa persona, aunque el nivel califique la separación de los residentes, y contradice [`decision-calificacion-residente-reciclador.md`](decision-calificacion-residente-reciclador.md): sin ranking, sin promedio visible y solo hechos objetivos para el Admin de Conjunto (sección 5.1).
+- **Las gráficas son del conjunto. No habrá desglose por reciclador.** Un desglose "Bueno / Regular / Malo por reciclador" se leería como una calificación de esa persona, aunque el nivel califique la separación de los residentes, y contradice [`decision-calificacion-residente-reciclador.md`](../decision-calificacion-residente-reciclador.md): sin ranking, sin promedio visible y solo hechos objetivos para el Admin de Conjunto (sección 5.1).
 - **Quién la hizo sigue visible dentro de "Ver detalle"** de cada auditoría, como hoy (`nombre_reciclador`). El equipo señaló que en un conjunto trabajan varios recicladores (a veces una asociación o una familia), y el administrador necesita saber quién auditó cuando abre el detalle. No aparece en la lista de la semana ni en las gráficas.
 
 ---
@@ -282,5 +282,5 @@ La misma gráfica y el mismo ranking en una sección "Desempeño de mi conjunto"
 ## Documentación actualizada en esta rama
 
 - Este documento.
-- Retiro del nivel `EXCELENTE`: [RQF-009](../requisitos/RFs/RQF-009%20—%20Semáforo%20de%20Gestión%20de%20Residuos.md), [RQF-013](../requisitos/RFs/RQF-013_recomendacion_contenido_educativo.md), [HU-010](../requisitos/HUs/HU-010_reciclador_califica_semaforo.md) y el [diagrama de clases](../referencia-proyecto/diagramas-UML/diagrama-clases.md).
+- Retiro del nivel `EXCELENTE`: [RQF-009](../../requisitos/RFs/RQF-009%20—%20Semáforo%20de%20Gestión%20de%20Residuos.md), [RQF-013](../../requisitos/RFs/RQF-013_recomendacion_contenido_educativo.md), [HU-010](../../requisitos/HUs/HU-010_reciclador_califica_semaforo.md) y el [diagrama de clases](../../referencia-proyecto/diagramas-UML/diagrama-clases.md).
 - `restricciones.md` y el resto de RQF-009 **no se tocaron todavía**: `recharts` se agrega a `restricciones.md` solo cuando la tarjeta 2 realmente la instale (para no repetir el caso de `jspdf`), y las historias de usuario nuevas se escriben cuando el equipo apruebe las tarjetas de arriba.
