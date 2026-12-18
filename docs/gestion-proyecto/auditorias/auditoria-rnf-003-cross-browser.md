@@ -35,7 +35,7 @@ Como el navegador automatizado no tiene motor Gecko (el de Firefox), esta parte 
 
 ## Riesgo documentado (no es un bug, es una dependencia a vigilar)
 
-El proyecto usa **TailwindCSS v4.1**, que internamente requiere navegadores relativamente recientes — sus mínimos documentados son Chrome 111+, Safari 16.4+ y **Firefox 128+** (mediados de 2024), porque genera CSS con funciones modernas (por ejemplo, colores `oklch()`, ya vistos en la auditoría de contraste de la parte 1). No hay ningún `browserslist` ni override en [`fe/vite.config.ts`](../../fe/vite.config.ts) que cambie ese mínimo.
+El proyecto usa **TailwindCSS v4.1**, que internamente requiere navegadores relativamente recientes — sus mínimos documentados son Chrome 111+, Safari 16.4+ y **Firefox 128+** (mediados de 2024), porque genera CSS con funciones modernas (por ejemplo, colores `oklch()`, ya vistos en la auditoría de contraste de la parte 1). No hay ningún `browserslist` ni override en [`fe/vite.config.ts`](../../../fe/vite.config.ts) que cambie ese mínimo.
 
 Si alguna vez la app se ve rota (no solo "distinta") en un computador de laboratorio, lo primero a revisar es la versión de Firefox instalada ahí — no sería un bug del código, sino un navegador desactualizado por debajo del mínimo de Tailwind v4.
 

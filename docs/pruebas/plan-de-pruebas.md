@@ -60,7 +60,7 @@ Comprobar que VerdeApp cumple los requisitos funcionales (`docs/requisitos/RFs/`
 | 3 | De extremo a extremo (E2E) | Flujos completos en un navegador real, contra el frontend y el backend levantados. | `Playwright` (Chromium) | `e2e/tests/` | `pnpm test` desde `e2e/` |
 | 4 | Estáticas | Errores de estilo, de tipos y de lint sin ejecutar el código. | `ruff`, `tsc`, `eslint` | `be/`, `fe/` | `uv run ruff check .`, `npx tsc -b --noEmit`, `pnpm lint` |
 | 5 | Seguridad | Pruebas automáticas de seguridad (límite de peticiones, enlaces, logs) y auditoría de dependencias con vulnerabilidades conocidas. | `pytest`, `pip-audit`, `pnpm audit` | `be/app/tests/`, CI | CI en cada PR |
-| 6 | Calidad visual y accesibilidad | Contraste (WCAG AA), pantallas medianas, tableta, adaptación a celular y navegadores, con revisión manual. Más una prueba automática que impide enlaces o botones sin identificar. | Revisión manual + `Vitest` (`elementosClicables.test.ts`) | `docs/gestion-proyecto/auditoria-rnf-003-*.md` | Manual por auditoría; la prueba automática corre con `pnpm test` |
+| 6 | Calidad visual y accesibilidad | Contraste (WCAG AA), pantallas medianas, tableta, adaptación a celular y navegadores, con revisión manual. Más una prueba automática que impide enlaces o botones sin identificar. | Revisión manual + `Vitest` (`elementosClicables.test.ts`) | `docs/gestion-proyecto/auditorias/auditoria-rnf-003-*.md` | Manual por auditoría; la prueba automática corre con `pnpm test` |
 
 **Tipos de caso que se escriben en cada nivel:** camino feliz, datos inválidos, valores límite (por ejemplo, 100 ids como máximo en una petición), permisos por rol (cada rol permitido y al menos uno prohibido) y seguridad (enlaces externos, rutas con `..`, reintentos).
 

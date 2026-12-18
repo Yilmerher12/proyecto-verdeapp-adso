@@ -23,7 +23,7 @@ Los 4 botones ("Llegué al conjunto", "SHUT está lleno", etc.) usaban 3 columna
 
 - **Antes:** `grid grid-cols-1 gap-2 sm:grid-cols-3` → a 768px, 4 botones de 119px, texto partido en 2 líneas.
 - **Después:** `grid grid-cols-1 gap-2 lg:grid-cols-3` → los botones se quedan en una sola columna (ancho completo, 374px, una sola línea) hasta que la pantalla es de escritorio real (1024px o más), donde sí hay espacio de sobra (205px por botón, comprobado sin que el texto se parta).
-- **Archivo:** [`fe/src/pages/dashboards/RecicladorDashboard.tsx:223`](../../fe/src/pages/dashboards/RecicladorDashboard.tsx)
+- **Archivo:** [`fe/src/pages/dashboards/RecicladorDashboard.tsx:223`](../../../fe/src/pages/dashboards/RecicladorDashboard.tsx)
 
 Verificado en el navegador a 768px (una columna, 44px de alto, sin partir texto) y a 1024px (3 columnas, 44px de alto, sin partir texto).
 

@@ -149,7 +149,7 @@ Reglas que debe cumplir **toda gráfica nueva**, además de corregir la barra ac
 2. **Tabla equivalente.** Un botón "Ver como tabla" muestra los mismos números en una tabla (semana, Bueno, Regular, Malo, total). Para los temas, una tabla por tema.
 3. **Lectores de pantalla.** Cada barra es un botón con descripción completa ("Semana del 19 al 25 oct: 3 Buenas, 1 Regular, 0 Malas. Ver detalle"). La capa de accesibilidad de Recharts cubre las flechas del teclado.
 4. **Teclado (RNF-005.5).** Todo lo que se puede tocar (barra, selectores, botón de tabla) se puede usar con Tab y Enter.
-5. **Contraste y modo oscuro (RNF-005.4).** Colores de la paleta ya auditada (`docs/gestion-proyecto/auditoria-contraste-paleta-nueva.md`); verificar en claro y oscuro. Texto sobre ámbar en tono oscuro, no blanco.
+5. **Contraste y modo oscuro (RNF-005.4).** Colores de la paleta ya auditada (`docs/gestion-proyecto/auditorias/auditoria-contraste-paleta-nueva.md`); verificar en claro y oscuro. Texto sobre ámbar en tono oscuro, no blanco.
 6. **Sin movimiento forzado (RNF-005.6).** Si la librería anima la entrada de las barras, se desactiva con `prefers-reduced-motion`.
 7. **Fechas legibles.** Cada barra indica su rango completo ("14 sep al 20 sep"), nunca un día suelto, para que no se lea como "auditorías de ese día".
 

@@ -1,7 +1,7 @@
 # Auditoría RNF-003 — Contraste (parte 2: dashboards)
 
 <!--
-  ¿Qué? Continuación de docs/gestion-proyecto/auditoria-rnf-003-contraste-responsive.md
+  ¿Qué? Continuación de docs/gestion-proyecto/auditorias/auditoria-rnf-003-contraste-responsive.md
         (parte 1) — esta parte cubre los 3 dashboards que quedaron pendientes
         (Reciclador, Admin del Sistema, Admin de Conjunto), ejecutada el 2026-08-24.
   ¿Para qué? Registrar qué se encontró y corrigió en esta segunda tanda, incluyendo

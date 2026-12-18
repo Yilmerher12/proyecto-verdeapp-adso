@@ -2,7 +2,7 @@
 
 Fecha: 2026-10-22. Rama: `feat/elementos-clicables-reconocibles`.
 
-> Pregunta del issue: ¿una persona que no conoce la app puede señalar qué se toca en cada pantalla, sin pasar el mouse y sin dudar? Este documento es la lista del barrido: qué se revisó, qué no cumplía y qué se hizo. La regla que sale de aquí está en [`restricciones.md`](../requisitos/restricciones.md) (viñeta "Elementos clicables" de Diseño Visual).
+> Pregunta del issue: ¿una persona que no conoce la app puede señalar qué se toca en cada pantalla, sin pasar el mouse y sin dudar? Este documento es la lista del barrido: qué se revisó, qué no cumplía y qué se hizo. La regla que sale de aquí está en [`restricciones.md`](../../requisitos/restricciones.md) (viñeta "Elementos clicables" de Diseño Visual).
 
 ## Cómo se hizo
 

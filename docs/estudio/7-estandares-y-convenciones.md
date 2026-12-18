@@ -141,7 +141,7 @@ WCAG se organiza en cuatro principios, conocidos como **POUR**:
 
 ### 5.3 Qué se auditó y qué se encontró
 
-Se auditó todo el frontend contra estos criterios, más de una vez (agosto, septiembre y octubre de 2026), porque después de cada auditoría se agregaron pantallas nuevas. Se encontraron y corrigieron **10 huecos reales**, entre ellos: filas de notificación que solo respondían al clic del mouse y no al teclado, columnas ordenables sin `aria-sort`, y botones de expandir sin `aria-expanded`. Se revisaron además los **260 elementos clicables** del frontend. Todo está en `docs/conceptos/accesibilidad-aria-wcag.md` y en las auditorías `docs/gestion-proyecto/auditoria-rnf-003-*.md`.
+Se auditó todo el frontend contra estos criterios, más de una vez (agosto, septiembre y octubre de 2026), porque después de cada auditoría se agregaron pantallas nuevas. Se encontraron y corrigieron **10 huecos reales**, entre ellos: filas de notificación que solo respondían al clic del mouse y no al teclado, columnas ordenables sin `aria-sort`, y botones de expandir sin `aria-expanded`. Se revisaron además los **260 elementos clicables** del frontend. Todo está en `docs/conceptos/accesibilidad-aria-wcag.md` y en las auditorías `docs/gestion-proyecto/auditorias/auditoria-rnf-003-*.md`.
 
 **Un límite honesto:** las pruebas de celular y tableta se hicieron con emulación, no en dispositivos reales (salvo el televisor 4K de la feria, que sí se probó en uno real).
 
