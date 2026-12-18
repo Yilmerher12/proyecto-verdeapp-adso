@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Plataforma de coordinación de reciclaje para conjuntos residenciales de Bogotá — proyecto de formación ADSO del SENA. Conecta 4 roles (Administrador del Sistema, Administrador de Conjunto, Reciclador, Residente) para gestionar auditorías de separación de residuos, comunicados, novedades, notificaciones de recolección y contenido educativo. Monorepo: `be/` (FastAPI) + `fe/` (React) + `mobile/` (React Native, en preparación).
 
-Para contexto de negocio detallado (historias de usuario, requisitos funcionales, reglas de negocio), ver `docs/requisitos/` — cada HU/RF tiene un campo **Estado** que es la fuente de verdad más confiable sobre qué tan avanzado está algo, más que este archivo o el README.
+Para contexto de negocio detallado (historias de usuario, requisitos funcionales, reglas de negocio), ver `docs/requisitos/` — cada HU/RF tiene un campo **Estado** que es la fuente de verdad más confiable sobre qué tan avanzado está algo, más que este archivo o el README. El mapa de toda la carpeta `docs/` (qué hay en cada subcarpeta y dónde va un documento nuevo) está en `docs/README.md`.
 
 ## Comandos
 
