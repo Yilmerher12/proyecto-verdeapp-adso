@@ -14,8 +14,8 @@
 **Issue:** [#847](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/847)
 **Fecha de consulta de las fuentes:** 2026-12-16
 **Rama:** `docs/movil-rediseno-pantallas`
-**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) 8 (puntos de acopio: lista, ficha y formulario) 9 (comunicados, novedades y notificaciones) 10 (soporte técnico, solicitudes y cambiar contraseña) 11 (auditorías) y 12 (avisos que se leen) y 13 (directorios). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
-**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html) los de comunicados, novedades y notificaciones en [`avisos.html`](prototipos-rediseno-movil/avisos.html) los de soporte técnico, solicitudes y cambiar contraseña en [`soporte.html`](prototipos-rediseno-movil/soporte.html) los de las auditorías en [`auditorias.html`](prototipos-rediseno-movil/auditorias.html) los de los avisos que se leen en [`avisos-lectura.html`](prototipos-rediseno-movil/avisos-lectura.html) y los de los directorios en [`directorios.html`](prototipos-rediseno-movil/directorios.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
+**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) 8 (puntos de acopio: lista, ficha y formulario) 9 (comunicados, novedades y notificaciones) 10 (soporte técnico, solicitudes y cambiar contraseña) 11 (auditorías) y 12 (avisos que se leen), 13 (directorios) y 14 (notas internas de un punto de acopio). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
+**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html) los de comunicados, novedades y notificaciones en [`avisos.html`](prototipos-rediseno-movil/avisos.html) los de soporte técnico, solicitudes y cambiar contraseña en [`soporte.html`](prototipos-rediseno-movil/soporte.html) los de las auditorías en [`auditorias.html`](prototipos-rediseno-movil/auditorias.html) los de los avisos que se leen en [`avisos-lectura.html`](prototipos-rediseno-movil/avisos-lectura.html) los de los directorios en [`directorios.html`](prototipos-rediseno-movil/directorios.html) y los de las notas internas de un punto en [`notas-internas-punto.html`](prototipos-rediseno-movil/notas-internas-punto.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
 
 ---
 
@@ -39,6 +39,7 @@
 | **Inicio del Administrador de Conjunto** | Selector de conjunto (como la web y el Reciclador) y, debajo, sus tres pestañas. El Resumen son dos tarjetas (información del conjunto y código de acceso) y un botón de peligro. |
 | **Inicio del Administrador del Sistema** | Aviso de solicitudes como una fila delgada, las tres pestañas de usuarios con línea debajo, y todos los filtros visibles y ordenados. «Invitar» y «Asignar conjuntos» lado a lado, y los dos formularios con etiqueta arriba de cada campo y botones fijos al fondo. |
 | **Puntos de acopio** | Lista con pestañas de estado y «+ Nuevo» en la barra; ficha de lectura en tres tarjetas con «Cómo llegar» como acción principal; gestión del administrador en un menú «⋯» junto a «Editar»; formulario con la localidad antes de la dirección y la foto como botón. |
+| **Notas internas del punto** | Antes «Comentarios». Una fila «Notas internas» en la ficha del Administrador del Sistema que abre una pantalla con una tarjeta por nota (correo del autor, fecha y texto); «+ Nueva» arriba a la derecha sube una hoja inferior para escribir. Sin «Ver más»: el backend devuelve todas. |
 | **Comunicados, novedades y notificaciones** | Comunicados con tarjeta corta, detalle sin fechas repetidas y edición en tarjetas; formulario de novedad en tres tarjetas con los conjuntos elegidos por localidad; notificaciones con punto para la nueva y dos acciones con su nombre a la vista. |
 | **Soporte técnico** | Tres pasos (elegir el problema, ver la solución y contactar a VerdeApp), con el comentario opcional salvo en «Otros»; «Mis reportes» como tarjetas cortas que abren un detalle con la foto grande y la respuesta. |
 | **Solicitudes del Administrador del Sistema** | Estado y prioridad en dos campos lado a lado, detalle en tarjetas, «Responder» principal abajo; en las desvinculaciones, «Aprobar» principal y «Rechazar» secundario, cada uno con confirmación. |
@@ -522,15 +523,52 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 - **Lista.** Las pestañas Activos, De baja y Todos son el mismo componente que las de Residentes, Recicladores y Administradores. «+ Nuevo» va arriba a la derecha, como «Editar» en el Perfil. Quedan tres filas antes de la primera tarjeta: pestañas, búsqueda y localidad. El resumen pasa a una línea discreta.
 - **Ficha de lectura (Residente y Reciclador).** Tres tarjetas rellenas, sin borde, según la sección 9.1. «Cómo llegar» es el botón principal; «Copiar dirección» baja a enlace de texto, porque es la acción menos usada. El teléfono y el correo son enlaces que llaman o escriben. Todo el texto va alineado a la izquierda dentro de su tarjeta.
 - **Ficha del Administrador del Sistema.** Es la de lectura sin «Cómo llegar» ni «Copiar dirección»: no se encontró en el código ni se argumentó una razón para que los necesite. La dirección queda como texto que se puede seleccionar. *Preferencia propuesta.*
-- **Gestión.** «Editar» como enlace de texto arriba a la derecha y un menú «⋯» con «Desactivar punto» (o «Reactivar») y «Eliminar definitivamente», este último con el botón de peligro del estándar. Los dos piden confirmación. «Comentarios» es una fila de la ficha. Con esto, la regla de botones de la sección 9.2 queda aplicada así: una acción principal por pantalla, las acciones que cambian algo como secundarias, y el botón de peligro solo para borrar.
+- **Gestión.** «Editar» como enlace de texto arriba a la derecha y un menú «⋯» con «Desactivar punto» (o «Reactivar») y «Eliminar definitivamente», este último con el botón de peligro del estándar. Los dos piden confirmación. «Notas internas» (antes «Comentarios») es una fila de la ficha; se detalla en la sección 11.4. Con esto, la regla de botones de la sección 9.2 queda aplicada así: una acción principal por pantalla, las acciones que cambian algo como secundarias, y el botón de peligro solo para borrar.
 - **Formulario.** El orden es nombre, localidad y dirección: se piensa un lugar de lo general a lo particular. El backend no filtra la dirección por localidad, así que es un cambio de orden y no de lógica. La foto es una fila rellena con ícono y, al elegirla, muestra una vista previa con «Quitar»; no se usa más el borde discontinuo. El contacto va en su propia tarjeta con el aviso de datos personales dentro. «Crear punto» queda apagado hasta tener nombre, localidad y dirección, y los botones quedan fijos abajo.
 
-### 11.4 Lo que no se pudo comprobar
+### 11.4 Notas internas de un punto de acopio
+Hoy se llaman «Comentarios» y se llega a ellas con un botón blanco con borde verde y una flecha, dentro de la ficha del Administrador del Sistema. *Revisado en el código el 2026-12-17 y en el teléfono por el equipo.*
+
+**Cómo está hoy.**
+- **Qué son.** Notas privadas del Administrador del Sistema sobre un punto (requisito RQF-011): dejan constancia de por qué cambió algo, por ejemplo un nuevo encargado o un cambio de dueño. El «Motivo del cambio» que se escribe al editar un punto se guarda también como una nota.
+- **Quién las ve.** Solo el Administrador del Sistema: las rutas del backend son solo de administrador y el Residente y el Reciclador nunca las reciben. El equipo lo comprobó en el teléfono: no aparecen en sus directorios, y es lo correcto.
+- **No se editan ni se borran.** Solo se borran junto con el punto.
+- **Qué entrega la API de cada nota:** el texto (hasta 1000 caracteres), la fecha y la hora, y el **correo** de quien la escribió, vacío si esa cuenta ya no existe. No entrega el nombre. Devuelve **todas** las notas del punto, de la más nueva a la más vieja, sin paginación (a diferencia de la lista de puntos).
+- **La pantalla de hoy:** un texto largo que explica la regla, el campo con «Agregar» y las notas debajo en tarjetas. Lo que ve el equipo: el nombre suena a algo público y no se entiende para qué sirve.
+
+**Qué se compara**
+
+| Pieza | Opción | Veredicto |
+| --- | --- | --- |
+| Nombre | «Comentarios» | Descartada: suena a algo público; el equipo lo buscó en el Residente y no estaba. |
+| Nombre | «Historial del punto» | Descartada por el equipo. |
+| Nombre | **«Notas internas»** | **Elegida** (decisión del equipo) |
+| Dónde viven | Una tarjeta dentro de la ficha, con el campo siempre visible | Descartada: alarga la ficha y deja el campo y el botón siempre a la vista. |
+| Dónde viven | **Pantalla propia con la lista** | **Elegida** |
+| Cómo se escribe | Pantalla de formulario aparte | Descartada: un paso más para algo corto. |
+| Cómo se escribe | Campo y botón fijos abajo, como un chat | Descartada por el equipo: forma rara y se puede quedar detrás del teclado. |
+| Cómo se escribe | Campo arriba de la lista, en la misma pantalla | Descartada: campo y botón siempre ahí, y el campo es corto. |
+| Cómo se escribe | **Hoja inferior abierta con «+ Nueva»** | **Elegida** |
+
+**Qué queda decidido**
+*Preferencia propuesta; falta revisarla con el equipo.*
+- **Nombre «Notas internas»**, el mismo en la ficha, en la pantalla y en los mensajes (por ejemplo, la confirmación de eliminar un punto dice «Se borra el punto y sus notas internas»).
+- **Una fila «Notas internas ›» en la ficha del Administrador del Sistema**, que reemplaza el botón con flecha. Sin contador ni adelanto de la última nota: mostrarlos obligaría a pedir las notas al abrir la ficha.
+- **Pantalla propia.** Arriba, un aviso corto: «Solo las ven los administradores del sistema. No se pueden editar ni borrar». Después, una tarjeta por nota con el correo del autor, la fecha con la hora y el texto, de la más nueva a la más vieja. Sin notas: «Todavía no hay notas sobre este punto.»
+- **«+ Nueva» arriba a la derecha**, igual que «+ Nuevo» en las listas (sección 11.3).
+- **Se escribe en una hoja inferior** con un campo de varias líneas, un contador de hasta 1000 caracteres y «Guardar» como botón principal, apagado mientras no haya texto. Con el teclado abierto, la hoja sube encima del teclado. Al guardar se cierra y la nota aparece primera; tocar afuera también la cierra. Una nota es corta (un motivo, un aviso) y las ventanas con texto ya funcionaron bien en la prueba del #843. *Preferencia propuesta.*
+- **Con muchas notas, la lista sigue hacia abajo con scroll y sin «Ver más».** El backend las entrega todas y un punto tiene pocas. Paginar sería un cambio del backend: se abre un issue aparte si algún día crece.
+- **Para el issue de implementación:** cambiar el nombre «Comentarios del administrador» y sus textos en la app (hoy están en el archivo de traducciones), y avisar que el backend y la web siguen llamándolos «comentarios».
+
+### 11.5 Lo que no se pudo comprobar
 - Que el equipo encuentre «Desactivar» y «Eliminar» dentro del menú «⋯»: un ícono sin etiqueta puede esconderlas. NN/g pide etiqueta en la navegación; no se verificó la guía para menús de acciones.
 - Cuánto se usa «Copiar dirección», que baja a enlace.
 - Que «+ Nuevo» como enlace se vea tanto como el botón de hoy para quien crea puntos a menudo.
 - Cómo se ve con una dirección larga, un nombre largo o sin foto.
 - El directorio de Residente y Reciclador no se revisó con el equipo: se tomó lo que dice el código, que comparte la ficha.
+- **Notas internas:** con el teclado abierto en un teléfono pequeño, la hoja deja unas 4 líneas para escribir; una nota de 1000 caracteres se vería por tramos.
+- **Notas internas:** si se cierra la hoja con texto escrito, el texto se pierde. Falta decidir si pregunta «¿Descartar la nota?»; depende de la regla de ventanas de confirmación.
+- **Notas internas:** qué mostrar cuando el autor ya no existe (la API lo entrega vacío). Para elegir la hoja inferior no se consultó una guía externa: sale de la prueba del equipo.
 
 ---
 
@@ -874,7 +912,7 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 12. **Inicio del Reciclador:** tarjeta «Tu visita» en tres pasos con los cuatro avisos, un color por función, y la barra con los íconos nuevos. Tamaño M.
 13. **Inicio del Administrador de Conjunto:** selector de conjunto con la hoja inferior, Resumen en dos tarjetas con «Editar» en el encabezado, y «Solicitar otro conjunto» dentro del selector. Tamaño M.
 14. **Inicio del Administrador del Sistema:** aviso en fila, filtros ordenados, «Invitar» y «Asignar conjuntos» en una línea y los dos formularios con etiqueta arriba y botones fijos. Tamaño M. La escala de espacios (4, 8, 12, 16 y 24) entra en el issue de piezas base (el 9).
-15. **Puntos de acopio:** lista con pestañas de estado, ficha de lectura en tarjetas, gestión con menú «⋯» y formulario con la localidad antes de la dirección. Tamaño L; se puede partir en la lista y la ficha por un lado y el formulario por otro.
+15. **Puntos de acopio:** lista con pestañas de estado, ficha de lectura en tarjetas, gestión con menú «⋯» y formulario con la localidad antes de la dirección, y las notas internas del punto (pantalla propia con hoja inferior para escribir; sección 11.4). Tamaño L; se puede partir en la lista y la ficha por un lado, el formulario por otro y las notas internas por un tercero.
 16. **Comunicados, novedades y notificaciones:** tarjeta corta de comunicado con detalle y edición, formulario de novedad en tres tarjetas, y notificaciones con punto para la nueva y la fila de acciones. Tamaño L; se puede partir en tres issues, uno por pantalla.
 17. **Soporte técnico, solicitudes y cambiar contraseña:** soporte en tres pasos con «Mis reportes» como tarjetas que abren un detalle, solicitudes del Administrador del Sistema con filtros en dos campos y acciones fijas, desvinculaciones con «Aprobar» y «Rechazar» según el estándar de botones, y cambiar contraseña en tarjetas. Tamaño L; se puede partir en soporte, solicitudes y contraseña. Antes de empezar hay que verificar si el comentario opcional necesita un campo nuevo en la API.
 18. **Auditorías:** detalle con foto deslizable y tres tarjetas (con quién auditó), formulario en cuatro tarjetas con botones de nivel con tinte, y «Mis auditorías» agrupada por semana. Tamaño L; se puede partir en detalle, formulario y lista. Los íconos de cara del nivel se cambian en toda la app (puntos del Inicio del Residente, gráfica y listas), así que la pieza base va dentro del issue 9. La descripción obligatoria es un issue de backend aparte.
@@ -892,7 +930,7 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 - El Inicio del Reciclador en un teléfono real y con letra grande (sección 10.5).
 - El Inicio del Administrador de Conjunto en un teléfono real y con la hoja del selector llena (sección 10.7).
 - El Inicio del Administrador del Sistema en un teléfono pequeño y con muchos usuarios (sección 10.9).
-- Los puntos de acopio en un teléfono real, y si el menú «⋯» se encuentra (sección 11.4).
+- Los puntos de acopio en un teléfono real, y si el menú «⋯» se encuentra (sección 11.5).
 - Los comunicados, las novedades y las notificaciones en un teléfono real y con textos largos (sección 12.4).
 - El soporte técnico, las solicitudes y el cambio de contraseña en un teléfono real, y si el comentario opcional necesita un cambio en el backend (sección 13.4).
 - Los directorios en un teléfono real, con textos largos y fotos, y el encabezado de la lista en modo oscuro (sección 16.4).
