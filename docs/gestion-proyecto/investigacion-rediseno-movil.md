@@ -14,8 +14,8 @@
 **Issue:** [#847](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/847)
 **Fecha de consulta de las fuentes:** 2026-12-16
 **Rama:** `docs/movil-rediseno-pantallas`
-**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) 8 (puntos de acopio: lista, ficha y formulario) 9 (comunicados, novedades y notificaciones) 10 (soporte técnico, solicitudes y cambiar contraseña) 11 (auditorías) y 12 (avisos que se leen), 13 (directorios) y 14 (notas internas de un punto de acopio). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
-**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html) los de comunicados, novedades y notificaciones en [`avisos.html`](prototipos-rediseno-movil/avisos.html) los de soporte técnico, solicitudes y cambiar contraseña en [`soporte.html`](prototipos-rediseno-movil/soporte.html) los de las auditorías en [`auditorias.html`](prototipos-rediseno-movil/auditorias.html) los de los avisos que se leen en [`avisos-lectura.html`](prototipos-rediseno-movil/avisos-lectura.html) los de los directorios en [`directorios.html`](prototipos-rediseno-movil/directorios.html) y los de las notas internas de un punto en [`notas-internas-punto.html`](prototipos-rediseno-movil/notas-internas-punto.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
+**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) 8 (puntos de acopio: lista, ficha y formulario) 9 (comunicados, novedades y notificaciones) 10 (soporte técnico, solicitudes y cambiar contraseña) 11 (auditorías) y 12 (avisos que se leen), 13 (directorios), 14 (notas internas de un punto de acopio) y 15 (ficha de un usuario del Administrador del Sistema). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
+**Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html) los de comunicados, novedades y notificaciones en [`avisos.html`](prototipos-rediseno-movil/avisos.html) los de soporte técnico, solicitudes y cambiar contraseña en [`soporte.html`](prototipos-rediseno-movil/soporte.html) los de las auditorías en [`auditorias.html`](prototipos-rediseno-movil/auditorias.html) los de los avisos que se leen en [`avisos-lectura.html`](prototipos-rediseno-movil/avisos-lectura.html) los de los directorios en [`directorios.html`](prototipos-rediseno-movil/directorios.html) los de las notas internas de un punto en [`notas-internas-punto.html`](prototipos-rediseno-movil/notas-internas-punto.html) y los de la ficha de un usuario en [`ficha-usuario.html`](prototipos-rediseno-movil/ficha-usuario.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo.
 
 ---
 
@@ -38,6 +38,7 @@
 | **Inicio del Reciclador** | Selector de conjunto como hoy; una tarjeta «Tu visita» en tres pasos (llegada, estado del SHUT, final de la separación) que muestra solo el aviso que toca, con un color por función. |
 | **Inicio del Administrador de Conjunto** | Selector de conjunto (como la web y el Reciclador) y, debajo, sus tres pestañas. El Resumen son dos tarjetas (información del conjunto y código de acceso) y un botón de peligro. |
 | **Inicio del Administrador del Sistema** | Aviso de solicitudes como una fila delgada, las tres pestañas de usuarios con línea debajo, y todos los filtros visibles y ordenados. «Invitar» y «Asignar conjuntos» lado a lado, y los dos formularios con etiqueta arriba de cada campo y botones fijos al fondo. |
+| **Ficha de un usuario (Administrador del Sistema)** | Encabezado dentro de una tarjeta con una línea de estado que dice si la persona puede entrar («Puede entrar», «Bloqueada por intentos», «Correo sin verificar» o «Cuenta desactivada»), datos según el rol, sin la tarjeta «Cuenta» ni el idioma; «Desactivar cuenta» (o «Activar cuenta») como botón secundario al final, con confirmación y motivo opcional; sin «Editar» hasta que exista. |
 | **Puntos de acopio** | Lista con pestañas de estado y «+ Nuevo» en la barra; ficha de lectura en tres tarjetas con «Cómo llegar» como acción principal; gestión del administrador en un menú «⋯» junto a «Editar»; formulario con la localidad antes de la dirección y la foto como botón. |
 | **Notas internas del punto** | Antes «Comentarios». Una fila «Notas internas» en la ficha del Administrador del Sistema que abre una pantalla con una tarjeta por nota (correo del autor, fecha y texto); «+ Nueva» arriba a la derecha sube una hoja inferior para escribir. Sin «Ver más»: el backend devuelve todas. |
 | **Comunicados, novedades y notificaciones** | Comunicados con tarjeta corta, detalle sin fechas repetidas y edición en tarjetas; formulario de novedad en tres tarjetas con los conjuntos elegidos por localidad; notificaciones con punto para la nueva y dos acciones con su nombre a la vista. |
@@ -481,16 +482,51 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 - Al elegir a un administrador, su resumen queda arriba, con un enlace «Cambiar», y debajo los dos selectores.
 
 **Lo que queda para otras partes.**
-- El detalle de un usuario y su botón de desactivar, que hoy es un borde rojo: va con las fichas, junto con la regla de botones.
+- El detalle de un usuario y su botón de desactivar, que hoy es un borde rojo: se trata en la sección 10.9.
 - Las pestañas Solicitudes, Novedades, Contenido y Puntos: son listas y formularios.
 - El ícono de cada pestaña y la barra con íconos grandes: ya están en el paquete de la barra y de íconos.
 - Que la app genere los comunicados desde el rol de sistema, que a una persona del equipo le pareció raro en un celular: se anota como una pregunta de producto, no de diseño.
 
-### 10.9 Lo que no se pudo comprobar (Administrador del Sistema)
+### 10.9 La ficha de un usuario (Administrador del Sistema)
+Es la pantalla que se abre al tocar un usuario en la lista de Usuarios del Inicio. Hoy solo permite desactivar o activar la cuenta, pero el equipo quiere sumar la edición más adelante, por ejemplo cambiar a un residente de conjunto. Nombres que usa este documento: **ficha** o **detalle** (lo que se abre al tocar una tarjeta), **tarjeta** (cada recuadro) y **hoja inferior** (lo que sube desde abajo). *Revisado en el código el 2026-12-17 y en el teléfono por el equipo.*
+
+**Cómo está hoy.**
+- **Arriba, centrado sobre el fondo:** foto en círculo, nombre, rol y «Activo» o «Inactivo».
+- **Tarjeta «Datos personales»:** muestra lo que aplica al rol. Un residente: correo, teléfono, conjunto, torre y apartamento, y localidad. Un reciclador: correo, teléfono, asociación, si su contacto es visible en el Directorio y sus conjuntos. Un administrador de conjunto: correo, teléfono y sus conjuntos.
+- **Tarjeta «Cuenta»:** tres datos sueltos: correo verificado, idioma y «Bloqueo por intentos» («Sin bloqueo» o «Bloqueada hasta las 3:40 p. m.»).
+- **Tarjeta «Cuenta desactivada»,** solo si está inactiva, con la fecha y el motivo.
+- **Un botón de ancho completo:** «Desactivar» con borde y texto rojos, o «Activar» en verde. Siempre pide confirmación con un motivo opcional. Es la única acción.
+- **Qué impide entrar a una cuenta** (se comprobó en el código del inicio de sesión): estar desactivada por un administrador, tener el correo sin verificar o estar bloqueada por intentos. Tras 5 contraseñas incorrectas seguidas la cuenta se bloquea 15 minutos y se libera sola.
+- **Lo que ve el equipo:** la ficha es anticuada y desordenada; el encabezado queda suelto sobre el fondo; no se entiende para qué sirve la tarjeta «Cuenta» ni qué es el bloqueo; y el botón no sigue el estándar.
+
+**Qué se compara**
+
+| Pieza | Opción | Veredicto |
+| --- | --- | --- |
+| Encabezado | Centrado y suelto sobre el fondo | Descartada: queda sin agrupar. |
+| Encabezado | **Dentro de una tarjeta, con la foto, el nombre, el rol y la línea de estado** | **Elegida** |
+| Estado de la cuenta | Tarjeta «Cuenta» con tres datos | Descartada: obliga a deducir si la persona puede entrar, y el idioma no le sirve al administrador. |
+| Estado de la cuenta | **Una línea de estado** | **Elegida** |
+| Desactivar | Botón con borde rojo al final | Descartada: el rojo es para «Eliminar» y «Dar de baja» (sección 9.2). |
+| Desactivar | «Editar» y un menú «⋯» arriba a la derecha | Descartada por el equipo: «Editar» todavía no existe y el menú tendría una sola opción. |
+| Desactivar | **Botón secundario «Desactivar cuenta» al final, sin «Editar»** | **Elegida** |
+
+**Qué queda decidido**
+*Preferencia propuesta; falta revisarla con el equipo.*
+- **El encabezado va dentro de una tarjeta** con la foto, el nombre y el rol. La línea de estado va dentro de la misma tarjeta, separada por una línea fina.
+- **Una línea de estado responde «¿puede entrar?»:** «Puede entrar» (con «Correo verificado y sin bloqueo»), «Bloqueada por intentos» (con la hora y la explicación de que se libera sola), «Correo sin verificar» o «Cuenta desactivada» (con la fecha y el motivo). Ninguna usa el rojo de peligro: las dos primeras usan el color de aviso y la última el gris.
+- **Desaparece la tarjeta «Cuenta» y el idioma.** El correo verificado y el bloqueo pasan a la línea de estado; el idioma no le sirve a quien administra, y sigue visible para la persona en su propia pantalla «Cuenta».
+- **Los datos personales son los del rol,** como hoy.
+- **«Desactivar cuenta» es un botón secundario al final de la ficha**, o «Activar cuenta» si está desactivada. Sin «Editar» ni menú «⋯»: todavía no hay edición. Cuando llegue (por ejemplo, cambiar a un residente de conjunto), se decide dónde va.
+- **La confirmación de desactivar** conserva el motivo opcional y usa el botón principal («Desactivar») y no el rojo: la regla de la sección 9.2 reserva el rojo para «Eliminar» y «Dar de baja», y una cuenta desactivada se vuelve a activar con «Activar cuenta».
+
+### 10.10 Lo que no se pudo comprobar (Administrador del Sistema)
 - Cómo se ven las dos columnas de localidad y conjunto en un teléfono pequeño. Si quedan angostas, se apilan.
 - Cuántos usuarios y conjuntos reales hay: con muchos, los selectores necesitan el buscador que hoy tienen los de conjuntos.
 - Que el interruptor «Solo inactivos» se entienda como filtro y no como una acción sobre el usuario.
 - Qué espacios usa hoy cada pantalla: la escala propuesta no se contrastó con un recuento.
+- **Ficha de usuario:** qué línea de estado mostrar cuando una cuenta tiene más de una razón para no entrar (por ejemplo, desactivada y sin verificar). El prototipo muestra una a la vez y falta fijar un orden.
+- **Ficha de usuario:** dónde va «Editar» cuando exista la edición.
 
 ---
 
@@ -884,7 +920,7 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el lenguaje visual básico y el Inicio de los cuatro roles. Faltan, en este orden:
 1. **Las pantallas que cuelgan de cada Inicio** (Contenido del Administrador del Sistema, porque Puntos está en la sección 11, Novedades en la 12 y Solicitudes en la 13; y Agenda, Desempeño y Novedades del Administrador de Conjunto, porque Comunicados está en la 12).
 2. **Componentes comunes:** botones de descarga con estilos distintos (en Agenda es gris y en Desempeño verde), el texto «PDF» en la Agenda cuando también se baja CSV, «Cambiar imagen» y «Quitar imagen» como texto o como ícono, y las animaciones pequeñas.
-3. **Listas y fichas** que faltan (el punto de acopio está en la sección 11 y los comunicados, novedades y notificaciones en la 12 (el directorio de recicladores y el de puntos para el Residente y el Reciclador están en la sección 16); falta aplicar la regla de botones de la sección 9.2 a las demás pantallas): el detalle de usuario del Administrador del Sistema, la Agenda y los formularios del Administrador de Conjunto, y los comentarios de los puntos.
+3. **Listas y fichas** que faltan (el punto de acopio está en la sección 11 y los comunicados, novedades y notificaciones en la 12 (el directorio de recicladores y el de puntos para el Residente y el Reciclador están en la sección 16); falta aplicar la regla de botones de la sección 9.2 a las demás pantallas): la Agenda y los formularios del Administrador de Conjunto, y el detalle y la edición de una novedad del Administrador del Sistema (el detalle de un usuario está en la sección 10.9 y las notas internas de los puntos en la 11.4).
 4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
 5. **Ventanas de confirmación nativas** (`Alert.alert`, 12 usos): cambiarlas por ventanas propias con el botón estándar.
 6. **Comparación con la web:** qué se conserva y qué no.
@@ -911,7 +947,7 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 11. **Inicio del Residente:** tarjeta de desempeño con un punto por semana y tarjeta de avisos recientes, con sus estados vacío y de error. Tamaño M.
 12. **Inicio del Reciclador:** tarjeta «Tu visita» en tres pasos con los cuatro avisos, un color por función, y la barra con los íconos nuevos. Tamaño M.
 13. **Inicio del Administrador de Conjunto:** selector de conjunto con la hoja inferior, Resumen en dos tarjetas con «Editar» en el encabezado, y «Solicitar otro conjunto» dentro del selector. Tamaño M.
-14. **Inicio del Administrador del Sistema:** aviso en fila, filtros ordenados, «Invitar» y «Asignar conjuntos» en una línea y los dos formularios con etiqueta arriba y botones fijos. Tamaño M. La escala de espacios (4, 8, 12, 16 y 24) entra en el issue de piezas base (el 9).
+14. **Inicio del Administrador del Sistema:** aviso en fila, filtros ordenados, «Invitar» y «Asignar conjuntos» en una línea y los dos formularios con etiqueta arriba y botones fijos, más la ficha de un usuario con línea de estado y «Desactivar cuenta» al final (sección 10.9). Tamaño M; la ficha se puede partir en un issue aparte. La escala de espacios (4, 8, 12, 16 y 24) entra en el issue de piezas base (el 9).
 15. **Puntos de acopio:** lista con pestañas de estado, ficha de lectura en tarjetas, gestión con menú «⋯» y formulario con la localidad antes de la dirección, y las notas internas del punto (pantalla propia con hoja inferior para escribir; sección 11.4). Tamaño L; se puede partir en la lista y la ficha por un lado, el formulario por otro y las notas internas por un tercero.
 16. **Comunicados, novedades y notificaciones:** tarjeta corta de comunicado con detalle y edición, formulario de novedad en tres tarjetas, y notificaciones con punto para la nueva y la fila de acciones. Tamaño L; se puede partir en tres issues, uno por pantalla.
 17. **Soporte técnico, solicitudes y cambiar contraseña:** soporte en tres pasos con «Mis reportes» como tarjetas que abren un detalle, solicitudes del Administrador del Sistema con filtros en dos campos y acciones fijas, desvinculaciones con «Aprobar» y «Rechazar» según el estándar de botones, y cambiar contraseña en tarjetas. Tamaño L; se puede partir en soporte, solicitudes y contraseña. Antes de empezar hay que verificar si el comentario opcional necesita un campo nuevo en la API.
@@ -929,7 +965,8 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 - Los puntos de la tarjeta de desempeño del Inicio del Residente en un teléfono real, y la regla del peor nivel de la semana (sección 10.3).
 - El Inicio del Reciclador en un teléfono real y con letra grande (sección 10.5).
 - El Inicio del Administrador de Conjunto en un teléfono real y con la hoja del selector llena (sección 10.7).
-- El Inicio del Administrador del Sistema en un teléfono pequeño y con muchos usuarios (sección 10.9).
+- El Inicio del Administrador del Sistema en un teléfono pequeño y con muchos usuarios (sección 10.10).
+- La ficha de un usuario en un teléfono real, con textos largos, por ejemplo un administrador con varios conjuntos (sección 10.10).
 - Los puntos de acopio en un teléfono real, y si el menú «⋯» se encuentra (sección 11.5).
 - Los comunicados, las novedades y las notificaciones en un teléfono real y con textos largos (sección 12.4).
 - El soporte técnico, las solicitudes y el cambio de contraseña en un teléfono real, y si el comentario opcional necesita un cambio en el backend (sección 13.4).
