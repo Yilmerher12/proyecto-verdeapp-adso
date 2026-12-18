@@ -42,7 +42,7 @@ La tarjeta trata del **desempeño semanal del conjunto**: el nivel de una audito
 - Cómo se agrupan las semanas hoy (zona horaria).
 - Cumplimiento de [RNF-005](../../requisitos/RNFs/RNF-005%20—%20Accesibilidad.md) de la barra semanal que ya existe.
 - Cuatro librerías de gráficas para React 19, con versión exacta, licencia y mantenimiento (datos del registro de npm), y el **costo real en el bundle**, medido empaquetando un gráfico de barras apiladas mínimo con cada una (`esbuild` con `--minify`, `react` y `react-dom` excluidos porque la aplicación ya los incluye).
-- La decisión previa sobre el desempeño de personas: [`decision-calificacion-residente-reciclador.md`](../decision-calificacion-residente-reciclador.md).
+- La decisión previa sobre el desempeño de personas: [`decision-calificacion-residente-reciclador.md`](../decisiones/decision-calificacion-residente-reciclador.md).
 - Bocetos interactivos de la página, discutidos con el equipo (ver "Bocetos").
 
 ---
@@ -170,7 +170,7 @@ Diseño propuesto (a refinar en la tarjeta de implementación):
 
 La tarjeta no trata de personas, trata del conjunto (ver Contexto). Por eso la conclusión es corta:
 
-- **Las gráficas son del conjunto. No habrá desglose por reciclador.** Un desglose "Bueno / Regular / Malo por reciclador" se leería como una calificación de esa persona, aunque el nivel califique la separación de los residentes, y contradice [`decision-calificacion-residente-reciclador.md`](../decision-calificacion-residente-reciclador.md): sin ranking, sin promedio visible y solo hechos objetivos para el Admin de Conjunto (sección 5.1).
+- **Las gráficas son del conjunto. No habrá desglose por reciclador.** Un desglose "Bueno / Regular / Malo por reciclador" se leería como una calificación de esa persona, aunque el nivel califique la separación de los residentes, y contradice [`decision-calificacion-residente-reciclador.md`](../decisiones/decision-calificacion-residente-reciclador.md): sin ranking, sin promedio visible y solo hechos objetivos para el Admin de Conjunto (sección 5.1).
 - **Quién la hizo sigue visible dentro de "Ver detalle"** de cada auditoría, como hoy (`nombre_reciclador`). El equipo señaló que en un conjunto trabajan varios recicladores (a veces una asociación o una familia), y el administrador necesita saber quién auditó cuando abre el detalle. No aparece en la lista de la semana ni en las gráficas.
 
 ---

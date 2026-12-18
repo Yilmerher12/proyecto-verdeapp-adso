@@ -11,7 +11,7 @@
 
 **Fecha:** 2026-11-09
 **Rama:** `docs/decisiones-rediseno-panel-admin-sistema`
-**Relacionado:** `docs/requisitos/restricciones.md` (diseño visual), `docs/gestion-proyecto/decision-ancho-de-paginas.md` (el ancho de las páginas) e issue #621.
+**Relacionado:** `docs/requisitos/restricciones.md` (diseño visual), `docs/gestion-proyecto/decisiones/decision-ancho-de-paginas.md` (el ancho de las páginas) e issue #621.
 
 ## 1. El problema
 
