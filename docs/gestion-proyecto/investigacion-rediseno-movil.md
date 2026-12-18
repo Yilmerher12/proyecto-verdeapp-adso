@@ -37,7 +37,7 @@
 | **Inicio del Residente** | Saludo, aviso del SHUT, una tarjeta de desempeño del conjunto con un punto por semana (✓, ! o ✕; la sección 14 los cambia por caras) y una tarjeta de avisos recientes. El desempeño completo sigue en su pantalla. |
 | **Inicio del Reciclador** | Selector de conjunto como hoy; una tarjeta «Tu visita» en tres pasos (llegada, estado del SHUT, final de la separación) que muestra solo el aviso que toca, con un color por función. |
 | **Inicio del Administrador de Conjunto** | Selector de conjunto (como la web y el Reciclador) y, debajo, sus tres pestañas. El Resumen son dos tarjetas (información del conjunto y código de acceso) y un botón de peligro. |
-| **Recicladores y formularios del Administrador de Conjunto** | Lista de recicladores con tarjetas que se tocan y abren una hoja con «Revocar acceso»; invitar reciclador y editar los datos del conjunto en hojas inferiores; «Solicitar otro conjunto» como fila con flecha al final del Resumen, con una pantalla de tres tarjetas; «Dejar de administrar este conjunto» pasa a botón de peligro. |
+| **Recicladores y formularios del Administrador de Conjunto** | Lista de recicladores con tarjetas que se tocan y abren una hoja con «Revocar acceso» en rojo; invitar reciclador y editar los datos del conjunto en hojas inferiores; «Solicitar otro conjunto» como fila con flecha al final del Resumen, con una pantalla de tres tarjetas; «Dejar de administrar este conjunto» pasa a botón de peligro. |
 | **Inicio del Administrador del Sistema** | Aviso de solicitudes como una fila delgada, las tres pestañas de usuarios con línea debajo, y todos los filtros visibles y ordenados. «Invitar» y «Asignar conjuntos» lado a lado, y los dos formularios con etiqueta arriba de cada campo y botones fijos al fondo. |
 | **Ficha de un usuario (Administrador del Sistema)** | Encabezado dentro de una tarjeta con una línea de estado que dice si la persona puede entrar («Puede entrar», «Bloqueada por intentos», «Correo sin verificar» o «Cuenta desactivada»), datos según el rol, sin la tarjeta «Cuenta» ni el idioma; «Desactivar cuenta» (o «Activar cuenta») como botón secundario al final, con confirmación y motivo opcional; sin «Editar» hasta que exista. |
 | **Puntos de acopio** | Lista con pestañas de estado y «+ Nuevo» en la barra; ficha de lectura en tres tarjetas con «Cómo llegar» como acción principal; gestión del administrador en un menú «⋯» junto a «Editar»; formulario con la localidad antes de la dirección y la foto como botón. |
@@ -299,7 +299,7 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 - **Botón principal** (verde): la acción que se espera de la pantalla, una por pantalla. Ejemplos: «Guardar», «Enviar», «Cómo llegar».
 - **Botón secundario** (relleno suave): otras acciones que cambian algo o abren otra cosa: «Copiar dirección», «Editar», «Desactivar cuenta» y «Archivar».
-- **Botón de peligro** (rojo suave): «Eliminar», «Dar de baja» y «Dejar de administrar este conjunto», siempre con confirmación. *Decisión del equipo (2026-12-18):* «Dejar de administrar este conjunto» se sumó al rojo porque, aunque no borra el registro, envía una petición de desvinculación y se parece a eliminar; como botón secundario se veía igual que «Generar código nuevo», que es una acción de rutina. «Desactivar cuenta» y «Archivar» no llevan este estilo, aunque pidan confirmación; «Archivar» una novedad no se puede deshacer y se deja como secundario por decisión del equipo.
+- **Botón de peligro** (rojo suave): «Eliminar», «Dar de baja» y «Dejar de administrar este conjunto», siempre con confirmación. *Decisión del equipo (2026-12-18):* «Dejar de administrar este conjunto» se sumó al rojo porque, aunque no borra el registro, envía una petición de desvinculación y se parece a eliminar; como botón secundario se veía igual que «Generar código nuevo», que es una acción de rutina. Por la misma razón se sumó «Revocar acceso» (quitar el acceso de un reciclador a un conjunto). «Desactivar cuenta» y «Archivar» no llevan este estilo, aunque pidan confirmación; «Archivar» una novedad no se puede deshacer y se deja como secundario por decisión del equipo.
 - **Enlace** (texto verde, sin caja): leer o navegar sobre un dato que ya se ve: el teléfono para llamar, el correo para escribir, «¿Olvidaste tu contraseña?».
 - **Tamaño de toque:** 48 dp en Android y 44 pt en iPhone, también para los enlaces: por eso miden 44 px de alto aunque se vea solo el texto. *Guía externa.*
 - Qué color exacto lleva cada botón es del issue de colores, no de este.
@@ -511,7 +511,7 @@ Es la pantalla que se abre al tocar un usuario en la lista de Usuarios del Inici
 | Encabezado | **Dentro de una tarjeta, con la foto, el nombre, el rol y la línea de estado** | **Elegida** |
 | Estado de la cuenta | Tarjeta «Cuenta» con tres datos | Descartada: obliga a deducir si la persona puede entrar, y el idioma no le sirve al administrador. |
 | Estado de la cuenta | **Una línea de estado** | **Elegida** |
-| Desactivar | Botón con borde rojo al final | Descartada: el rojo es para «Eliminar», «Dar de baja» y «Dejar de administrar este conjunto» (sección 9.2). |
+| Desactivar | Botón con borde rojo al final | Descartada: el rojo es para «Eliminar», «Dar de baja», «Dejar de administrar este conjunto» y «Revocar acceso» (sección 9.2). |
 | Desactivar | «Editar» y un menú «⋯» arriba a la derecha | Descartada por el equipo: «Editar» todavía no existe y el menú tendría una sola opción. |
 | Desactivar | **Botón secundario «Desactivar cuenta» al final, sin «Editar»** | **Elegida** |
 
@@ -522,7 +522,7 @@ Es la pantalla que se abre al tocar un usuario en la lista de Usuarios del Inici
 - **Desaparece la tarjeta «Cuenta» y el idioma.** El correo verificado y el bloqueo pasan a la línea de estado; el idioma no le sirve a quien administra, y sigue visible para la persona en su propia pantalla «Cuenta».
 - **Los datos personales son los del rol,** como hoy.
 - **«Desactivar cuenta» es un botón secundario al final de la ficha**, o «Activar cuenta» si está desactivada. Sin «Editar» ni menú «⋯»: todavía no hay edición. Cuando llegue (por ejemplo, cambiar a un residente de conjunto), se decide dónde va.
-- **La confirmación de desactivar** conserva el motivo opcional y usa el botón principal («Desactivar») y no el rojo: la regla de la sección 9.2 reserva el rojo para «Eliminar», «Dar de baja» y «Dejar de administrar este conjunto», y una cuenta desactivada se vuelve a activar con «Activar cuenta».
+- **La confirmación de desactivar** conserva el motivo opcional y usa el botón principal («Desactivar») y no el rojo: la regla de la sección 9.2 reserva el rojo para «Eliminar», «Dar de baja», «Dejar de administrar este conjunto» y «Revocar acceso», y una cuenta desactivada se vuelve a activar con «Activar cuenta».
 
 ### 10.10 Lo que no se pudo comprobar (Administrador del Sistema)
 - Cómo se ven las dos columnas de localidad y conjunto en un teléfono pequeño. Si quedan angostas, se apilan.
@@ -646,14 +646,17 @@ Desempeño es la pantalla que dice **cómo va la separación de residuos de un c
 | Opción | Qué es | Veredicto |
 | --- | --- | --- |
 | Como hoy | Botón verde ancho, ícono con «−» y recuadros. | Para comparar. |
-| **Dos listas con tarjetas que se tocan** | «+ Invitar» como enlace en el encabezado de la lista; al tocar un reciclador sube una hoja inferior con sus datos y «Revocar acceso». | **Elegida** |
+| **Dos listas con tarjetas que se tocan** | «+ Invitar» como enlace en el encabezado de la lista; al tocar un reciclador sube una hoja inferior con sus datos, un aviso y «Revocar acceso» en rojo. | **Elegida** |
 | Una sola lista con el estado de cada uno | Autorizado, Pendiente o Rechazó en una pastilla con texto; la invitación «Aceptada» no se repite. | Descartada: mezcla personas con invitaciones y depende de lo que haga el servidor con las aceptadas (por verificar). |
 
 **Argumentos de la elegida.**
 - El ícono con «−» desaparece: revocar se hace tocando al reciclador y luego el botón con texto, lo que evita tocarlo por error. *Preferencia propuesta.*
 - «+ Invitar» como enlace de texto en el encabezado usa el mismo estilo que «+ Nuevo» de las demás listas, y no gasta una fila entera.
-- La confirmación de revocar es una ventana propia (no la nativa) que dice el efecto y usa «Revocar acceso» como botón principal y «Cancelar» como secundario.
-- **Costo:** revocar cuesta un toque más que hoy. En la hoja, «Revocar acceso» quedó secundario por la regla vigente al decidirlo; ver el punto pendiente en la sección 10.16.
+- En la hoja, el texto de lo que pasa («ya no podrá recoger material ni auditar este conjunto; se le notificará») va en un **bloque de aviso** con ícono de advertencia, encima del botón. Así se distingue de los datos del reciclador y se lee antes de tocar.
+- **«Revocar acceso» es botón de peligro (rojo suave):** quita el acceso a una persona y no es fácil de deshacer, la misma razón de «Dejar de administrar este conjunto».
+- La confirmación es una ventana propia (no la nativa) que dice el efecto y confirma con **«Sí, revocar»** como botón principal (verde) y «Cancelar» como secundario. No repite «Revocar acceso» para que el botón rojo y el de la ventana no digan lo mismo, y nombra la acción en vez de un «Aceptar» suelto, que es lo que piden las guías de eBay y Visa (*guía externa, leída en resúmenes*). *Preferencia propuesta.*
+- **Se descartaron** el rojo también en la ventana (rojo dos veces seguidas y distinto de las demás ventanas, que confirman con el botón principal) y la palabra «Revocar» en rojo dentro de la fila, sin hoja (se toca por error al desplazar la lista y no sigue el estilo de botón de peligro).
+- **Costo:** revocar cuesta un toque más que hoy.
 
 **Invitar reciclador.** Se compararon una pantalla con botones fijos y una **hoja inferior**; el equipo eligió la hoja, el mismo patrón de las notas internas (sección 11.4). Lleva el texto de ayuda, el campo de correo y «Cancelar» e «Invitar» lado a lado; «Invitar» se apaga hasta que el correo sea válido. Si el servidor falla, el error sale bajo el campo («No se pudo enviar la invitación. Verifica el correo.»). Al enviar, la hoja se cierra, la invitación aparece como «Pendiente» y sale el aviso «Invitación enviada. Cuando la acepte, podrá auditar este conjunto.».
 
@@ -682,7 +685,6 @@ Desempeño es la pantalla que dice **cómo va la separación de residuos de un c
 - Las dos hojas con el teclado abierto en un teléfono pequeño: invitar, y editar los datos con dos campos, su ayuda y el teclado numérico.
 - Qué hace el servidor si la cantidad de apartamentos que se escribe es menor que los registrados: en el prototipo la barra queda en 100 %.
 - Si la fila con flecha se encuentra sin buscarla cuando hay varios conjuntos.
-- **Por decidir:** «Revocar acceso» quita el acceso a otra persona y se parece a «Dejar de administrar este conjunto», que ahora es rojo; hoy queda secundario por la regla vigente cuando se decidió. Se confirma al revisar con el equipo.
 - Que «Escribir al equipo de VerdeApp» abra el correo con el mensaje armado en iPhone y en Android, y el aviso cuando no hay app de correo.
 
 ---
@@ -1143,7 +1145,7 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 20. **Directorios:** tarjeta plegable para el texto «¿Qué es…?», encabezado de lista con la localidad, tarjeta de Reciclador sin la localidad repetida y ficha del punto con foto en la primera tarjeta. Tamaño M, partible en recicladores y puntos. Ofrecer WhatsApp además de llamar es una función nueva y va en un issue aparte si el equipo la quiere.
 21. **Agenda:** selector a todo el ancho, «Descargar agenda» como botón secundario de ancho completo bajo el selector sin el texto «PDF», «+ Nuevo» arriba, cada tema en una hoja inferior con «Archivar» secundario y «Eliminar tema» de peligro con confirmación propia, tema nuevo como pantalla con dos tarjetas y botones fijos, y la hoja de descarga sin el botón «Cerrar». Tamaño M, partible en lista y hoja del tema, y formulario de tema nuevo. Si la hoja de Desempeño es igual, el cambio de «Cerrar» se aplica en las dos.
 22. **Desempeño:** selector de conjunto de ancho completo con las burbujas de período, «Descargar desempeño» en verde debajo de los filtros (apagado sin auditorías), resumen en una tarjeta destacada con el porcentaje de Bueno y una barra de un solo color, «Tema a reforzar» con frase completa, gráfica de barras con franja de detalle (sin tabla ni leyenda de caritas) y tres pestañas con «Todas» para los dos roles. Tamaño L. Dar «Todas» al Administrador exige un cambio de backend (`GET /auditorias-conjunto/historial` hoy devuelve todos los conjuntos del usuario y debe aceptar el conjunto elegido); se puede partir en un issue de servidor y otro de pantalla. Unificar el botón de descarga con el de la Agenda es de los componentes comunes.
-23. **Recicladores y formularios del Administrador de Conjunto:** lista de recicladores con tarjetas que abren una hoja inferior con «Revocar acceso» (ventana de confirmación propia) y «+ Invitar» en el encabezado; invitar reciclador y editar los datos del conjunto en hojas inferiores, con el botón apagado hasta que los datos sean válidos; «Solicitar otro conjunto» como fila con flecha al final del Resumen con la pantalla de tres tarjetas; y «Dejar de administrar este conjunto» con el botón de peligro. Tamaño L, partible en recicladores, editar datos y solicitar otro conjunto. Revisar antes si «Revocar acceso» también va de peligro (sección 10.16).
+23. **Recicladores y formularios del Administrador de Conjunto:** lista de recicladores con tarjetas que abren una hoja inferior con un aviso y «Revocar acceso» en rojo (ventana de confirmación propia con «Sí, revocar») y «+ Invitar» en el encabezado; invitar reciclador y editar los datos del conjunto en hojas inferiores, con el botón apagado hasta que los datos sean válidos; «Solicitar otro conjunto» como fila con flecha al final del Resumen con la pantalla de tres tarjetas; y «Dejar de administrar este conjunto» con el botón de peligro. Tamaño L, partible en recicladores, editar datos y solicitar otro conjunto.
 
 ---
 
