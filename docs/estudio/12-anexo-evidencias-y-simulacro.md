@@ -26,18 +26,18 @@ Los 14 criterios son los de la lista que dieron los profesores. La lista de cheq
 | # | Criterio | Estado | Dónde está la evidencia | Qué debes poder explicar |
 |---|---|---|---|---|
 | 1 | Conclusión de la documentación general (diagramas, modelos, MER, MR, UML, casos de uso, clases) | **Cumple** | `docs/referencia-proyecto/diagramas-UML/` (4 archivos) y el documento 10 | Qué pregunta responde cada diagrama; las 30 tablas; que el MR se generó desde el código |
-| 2 | Informes de Scrum (backlog, sprints, historias puntuadas, tareas asignadas, poker) | **Parcial** | `docs/gestion-proyecto/scrum-resumen.md`, `informes-scrum/` (4 informes), `prioridad-y-tamano.md`, `calculo-horas.md` y el documento 4 | Que hay 53 historias puntuadas y un método de estimación. **Límites:** no hay evidencia escrita de planning poker, y `scrum-resumen.md` aún lista solo las semanas 1 a 3 |
+| 2 | Informes de Scrum (backlog, sprints, historias puntuadas, tareas asignadas, poker) | **Parcial** | `docs/gestion-proyecto/planeacion/scrum-resumen.md`, `informes-scrum/` (4 informes), `prioridad-y-tamano.md`, `calculo-horas.md` y el documento 4 | Que hay 53 historias puntuadas y un método de estimación. **Límites:** no hay evidencia escrita de planning poker, y `scrum-resumen.md` aún lista solo las semanas 1 a 3 |
 | 3 | Inicialización del backend sin errores (mensajes, estados, variables de entorno) | **Cumple** | `docs/despliegue.md` secciones 1 y 4, `test_config.py` y los documentos 5 y 11 | El orden de arranque y que el backend **se niega a arrancar** con una configuración mala, diciendo por qué |
 | 4 | Variables de entorno y despliegue apropiado (back, front) | **Parcial** | `docs/despliegue.md`, `be/.env.example`, `fe/.env.example` y el documento 5 | Las variables están bien manejadas y el modo producción se probó en local. **Límite:** no hay despliegue real (deuda DT-03) |
 | 5 | Diagrama de arquitectura | **Cumple** | `docs/arquitectura.md` (5 diagramas) y el documento 2 | Las tres capas, el recorrido de una petición y qué se aplicó de lo aprendido |
-| 6 | Bonificación IoT | **No se hace** | `docs/gestion-proyecto/propuesta-tecnica.md` | Que está fuera de alcance por decisión del equipo, porque exige hardware |
+| 6 | Bonificación IoT | **No se hace** | `docs/gestion-proyecto/planeacion/propuesta-tecnica.md` | Que está fuera de alcance por decisión del equipo, porque exige hardware |
 | 7 | Plan de pruebas (alcance, niveles, ambiente separado) | **Cumple** | `docs/pruebas/plan-de-pruebas.md` y el documento 3 | Los seis niveles y que la base de pruebas está separada de la de desarrollo |
 | 8 | Informe de pruebas unitarias (≥ 20 casos distintos) | **Cumple** | `docs/pruebas/informe-pruebas-automatizadas.md` (42 casos) | Qué verifica un caso de ejemplo y a qué requisito responde |
 | 9 | Reporte de ejecución y defectos con severidad y estado | **Cumple** | `docs/pruebas/reporte-ejecucion-y-defectos.md` (36 defectos cerrados, 0 abiertos) | La escala de severidad y el ciclo de un defecto (D-35 y D-36) |
 | 10 | Frontend (pantallas, enrutamiento, navegación, colores, UX, UI) | **Cumple** | Documentos 7 y 9, `docs/requisitos/restricciones.md`, `auditoria-rnf-003-*.md` | El menú por rol, las guardas, la paleta, WCAG AA y que se auditó el contraste |
 | 11 | README con sección de pruebas; API del 4.º backend documentada | **Parcial** | `README.md` (sección «Pruebas y cobertura»), `docs/api.md` (104 endpoints) y el documento 11 | **Límites:** dos instrucciones del README no coinciden con el código (clave secreta y `DATABASE_URL`, ver el documento 11), y hay que aclarar con los profesores a qué backend se refiere «4.º» |
-| 12 | Manejo del repositorio con ramas y commits | **Cumple** | `docs/gestion-proyecto/uso-de-git.md`, el modelo de ramas del README y el documento 4 | El camino `rama → develop → stg → main`, Conventional Commits y las cifras reales. **Límites:** sin etiquetas de versión; el CI en verde es obligatorio en las tres ramas, pero solo `stg` exige aprobación |
-| 13 | Feedback del equipo, trabajo dividido y asignación de tareas | **Cumple** | `retrospectiva-equipo.md`, `informes-scrum/` y el documento 4 | El reparto **desigual** dicho con honestidad, sus causas y los cuatro acuerdos de mejora |
+| 12 | Manejo del repositorio con ramas y commits | **Cumple** | `docs/gestion-proyecto/planeacion/uso-de-git.md`, el modelo de ramas del README y el documento 4 | El camino `rama → develop → stg → main`, Conventional Commits y las cifras reales. **Límites:** sin etiquetas de versión; el CI en verde es obligatorio en las tres ramas, pero solo `stg` exige aprobación |
+| 13 | Feedback del equipo, trabajo dividido y asignación de tareas | **Cumple** | `planeacion/retrospectiva-equipo.md`, `planeacion/informes-scrum/` y el documento 4 | El reparto **desigual** dicho con honestidad, sus causas y los cuatro acuerdos de mejora |
 | 14 | Reflexión comparativa de los 4 backends; deuda técnica priorizada | **Parcial** | `docs/gestion-proyecto/deuda-tecnica.md` (10 puntos) y el documento 5 | La deuda técnica está documentada y priorizada. **Pendiente:** la reflexión comparativa, hasta aclarar con los profesores a qué backends se refieren (documento 5, sección 8) |
 
 ### 1.1 Otros ítems de la lista de chequeo del trimestre 6
@@ -259,7 +259,7 @@ Para tenerlas a la mano. **La columna «Cómo comprobarlo» importa:** varias ci
 | Issues | 271 (255 cerrados y 16 abiertos) | 26 nov 2026 | Pestaña *Issues* de GitHub |
 | Commits en `develop` | 892, de los cuales 473 son cambios reales | 26 nov 2026 | `git rev-list --count origin/develop` |
 | Umbral de cobertura | Backend 97 %; frontend 89, 88, 84 y 83 | 30 nov 2026 | `be/pyproject.toml` y `fe/vite.config.ts` |
-| Estimación original de costos | $14.575.000 COP | — | `docs/gestion-proyecto/costos.md` |
+| Estimación original de costos | $14.575.000 COP | — | `docs/gestion-proyecto/planeacion/costos.md` |
 
 ## 5. Lo que falta actualizar antes de presentar
 

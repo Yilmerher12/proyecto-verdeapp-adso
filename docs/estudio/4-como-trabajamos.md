@@ -43,12 +43,12 @@ Orden del documento:
 |---|---|---|
 | Backlog | Los issues de GitHub y el tablero «VerdeApp - Tablero de desarrollo» | Pestaña *Issues* del repositorio |
 | Historias de usuario | 53 historias (HU-001 a HU-053), cada una en su archivo con prioridad y criterios de aceptación | `docs/requisitos/HUs/` |
-| Sprint | Una semana. Cada integrante recibe un issue por semana | `docs/gestion-proyecto/informes-scrum/` |
+| Sprint | Una semana. Cada integrante recibe un issue por semana | `docs/gestion-proyecto/planeacion/informes-scrum/` |
 | Scrum Master | Rota cada semana | Campo «Scrum Master» de cada informe |
-| Puntuación | Importancia, complejidad, prioridad y tamaño por tarjeta | `docs/gestion-proyecto/prioridad-y-tamano.md` |
+| Puntuación | Importancia, complejidad, prioridad y tamaño por tarjeta | `docs/gestion-proyecto/planeacion/prioridad-y-tamano.md` |
 | Tareas asignadas | El Scrum Master asigna un issue a cada integrante al empezar la semana | Campo *Assignees* de cada issue |
-| Cierre del sprint | Cada integrante deja un comentario de cierre en su issue y con eso se escribe el informe | `informes-scrum/_cierre-de-issue.md` |
-| Retrospectiva | Se documenta en los informes y en `docs/gestion-proyecto/retrospectiva-equipo.md` | Sección 7 de este documento |
+| Cierre del sprint | Cada integrante deja un comentario de cierre en su issue y con eso se escribe el informe | `planeacion/informes-scrum/_cierre-de-issue.md` |
+| Retrospectiva | Se documenta en los informes y en `docs/gestion-proyecto/planeacion/retrospectiva-equipo.md` | Sección 7 de este documento |
 
 ### 1.4 Los sprints originales y los sprints reales
 
@@ -103,13 +103,13 @@ Al empezar el proyecto, las historias del plan original se puntuaron con una esc
 | Inicio de sesión | 5 |
 | Reporte de SHUT lleno | 8 |
 
-Este análisis está en `docs/gestion-proyecto/calculo-horas.md` y `matriz-prioridad.md`, y se conserva como referencia histórica.
+Este análisis está en `docs/gestion-proyecto/planeacion/calculo-horas.md` y `matriz-prioridad.md`, y se conserva como referencia histórica.
 
 > **Una precisión honesta:** *Planning poker* es una técnica de Scrum donde cada integrante propone en secreto un puntaje y luego se comparan. En los documentos del repositorio **no hay evidencia escrita** de que las estimaciones se hicieran con esa técnica; solo está el resultado del puntaje.
 
 ### 3.2 El método actual: cuatro datos por tarjeta
 
-Desde octubre de 2026, cada issue lleva cuatro datos (`docs/gestion-proyecto/prioridad-y-tamano.md`):
+Desde octubre de 2026, cada issue lleva cuatro datos (`docs/gestion-proyecto/planeacion/prioridad-y-tamano.md`):
 
 | Dato | Valores | Qué responde |
 |---|---|---|
@@ -157,7 +157,7 @@ El Scrum Master **asigna un issue a cada integrante**. Cada integrante crea **un
 
 ### 4.3 Al cerrar la semana: el comentario de cierre y el traspaso
 
-Cada integrante deja un **comentario de cierre** en su issue con estas partes (plantilla `informes-scrum/_cierre-de-issue.md`): qué completó, qué falta, bloqueos, horas que usó de verdad y por dónde seguir.
+Cada integrante deja un **comentario de cierre** en su issue con estas partes (plantilla `planeacion/informes-scrum/_cierre-de-issue.md`): qué completó, qué falta, bloqueos, horas que usó de verdad y por dónde seguir.
 
 Si **no terminó**, antes de cerrar la semana hace `push` de su rama (la sube a GitHub). Luego:
 
@@ -168,7 +168,7 @@ Si **no terminó**, antes de cerrar la semana hace `push` de su rama (la sube a 
 
 ### 4.4 El informe semanal
 
-El Scrum Master escribe un informe con la plantilla `informes-scrum/_plantilla.md`. Los datos de ramas y Pull Requests salen del repositorio; las dificultades y los ánimos salen de lo que cada integrante le comenta. Cada informe tiene:
+El Scrum Master escribe un informe con la plantilla `planeacion/informes-scrum/_plantilla.md`. Los datos de ramas y Pull Requests salen del repositorio; las dificultades y los ánimos salen de lo que cada integrante le comenta. Cada informe tiene:
 
 - **Resumen de la semana.**
 - **Trabajo por integrante:** tarjeta, rama y PR, resultado, exploración, desarrollo, testing, archivos que tocó, dificultades y cómo se sintió.
@@ -325,7 +325,7 @@ El trabajo **no se repartió por igual**: la mayoría de las tarjetas y de los P
 
 ## 7. Qué funcionó, qué no, y qué acordamos mejorar
 
-(Fuente completa: `docs/gestion-proyecto/retrospectiva-equipo.md`.)
+(Fuente completa: `docs/gestion-proyecto/planeacion/retrospectiva-equipo.md`.)
 
 ### 7.1 Qué funcionó
 

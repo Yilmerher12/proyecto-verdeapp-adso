@@ -48,7 +48,7 @@ El soporte técnico ya funciona así (RQF-021, `docs/requisitos/RFs/RQF-021_nove
 
 ## 3. Qué ha decidido ya el proyecto sobre chat y tiempo real
 
-- La propuesta técnica (`docs/gestion-proyecto/propuesta-tecnica.md`, sección 3) lista entre las exclusiones: **"No incluye chat privado en tiempo real"**.
+- La propuesta técnica (`docs/gestion-proyecto/planeacion/propuesta-tecnica.md`, sección 3) lista entre las exclusiones: **"No incluye chat privado en tiempo real"**.
 - RQF-006 (notificación de llegada del reciclador) dejó escrito que **no se usa Firebase ni WebSockets**: la app consulta sus notificaciones cada cierto tiempo (`fe/src/hooks/usePolling.ts`, 20 segundos).
 - Infraestructura de hoy: el backend corre con un solo proceso de `uvicorn` (`be/Dockerfile`), el `nginx.conf` del frontend solo sirve archivos estáticos (no tiene proxy hacia el backend ni configuración de WebSocket), y todavía no hay despliegue a producción (issue #317).
 
@@ -67,7 +67,7 @@ El soporte técnico ya funciona así (RQF-021, `docs/requisitos/RFs/RQF-021_nove
 
 ### 4.1 Comparación
 
-Las horas son estimaciones **a ojo**, con la escala de `docs/gestion-proyecto/prioridad-y-tamano.md`. No son mediciones.
+Las horas son estimaciones **a ojo**, con la escala de `docs/gestion-proyecto/planeacion/prioridad-y-tamano.md`. No son mediciones.
 
 | | A. Solo formulario | B. Preguntas frecuentes | C. Ayuda en el formulario | D. Ventana de asistente | E. Chat entre personas | F. Chatbot con IA |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -170,5 +170,5 @@ No se recomienda abrir tarjeta para un chat entre personas, un chatbot con IA ni
 
 ## 11. Fuentes
 
-- Código y documentación del proyecto: `docs/requisitos/RFs/RQF-021_novedades_enviadas_admin_sistema.md`, `RQF-006_notificacion_llegada_reciclador.md`, `RQF-008_actualizar_perfil.md`, `docs/gestion-proyecto/propuesta-tecnica.md`, `docs/gestion-proyecto/prioridad-y-tamano.md`, `fe/src/components/NovedadesEnviadas.tsx`, `fe/src/hooks/usePolling.ts`, `be/app/models/novedad_enviada.py`, `be/app/services/auth_service.py`, `be/Dockerfile`, `fe/nginx.conf`.
+- Código y documentación del proyecto: `docs/requisitos/RFs/RQF-021_novedades_enviadas_admin_sistema.md`, `RQF-006_notificacion_llegada_reciclador.md`, `RQF-008_actualizar_perfil.md`, `docs/gestion-proyecto/planeacion/propuesta-tecnica.md`, `docs/gestion-proyecto/planeacion/prioridad-y-tamano.md`, `fe/src/components/NovedadesEnviadas.tsx`, `fe/src/hooks/usePolling.ts`, `be/app/models/novedad_enviada.py`, `be/app/services/auth_service.py`, `be/Dockerfile`, `fe/nginx.conf`.
 - Ley 1581 de 2012, artículo 3 (definiciones): [normograma de la DIAN](https://normograma.dian.gov.co/dian/compilacion/docs/ley_1581_2012.htm).

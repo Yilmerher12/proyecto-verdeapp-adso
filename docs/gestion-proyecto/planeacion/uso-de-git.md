@@ -15,7 +15,7 @@
 | **Fecha de las cifras** | 21 de noviembre de 2026 |
 | **Periodo** | Del 22 de junio al 21 de noviembre de 2026 |
 | **Repositorio** | `Yilmerher12/proyecto-verdeapp-adso` (monorepo: `be/`, `fe/`, `e2e/`, `docs/`) |
-| **Documentos hermanos** | [Modelo de ramas del README](../../README.md#-modelo-de-ramas-y-commits) · [Arquitectura, diagrama 5](../arquitectura.md#5-del-código-a-la-rama-principal) · [Informes de Scrum](informes-scrum/README.md) |
+| **Documentos hermanos** | [Modelo de ramas del README](../../../README.md#-modelo-de-ramas-y-commits) · [Arquitectura, diagrama 5](../../arquitectura.md#5-del-código-a-la-rama-principal) · [Informes de Scrum](informes-scrum/README.md) |
 
 ## 1. Resumen en cifras
 
@@ -40,7 +40,7 @@ rama de trabajo  →  develop  →  stg  →  main
 - **`main`:** solo recibe PR desde `stg`.
 - **Un error hallado en `stg`** se corrige en una rama nueva desde `develop`, nunca directo en `stg`.
 
-Las reglas completas están en el [README](../../README.md#-modelo-de-ramas-y-commits).
+Las reglas completas están en el [README](../../../README.md#-modelo-de-ramas-y-commits).
 
 ## 3. Nombres de rama
 

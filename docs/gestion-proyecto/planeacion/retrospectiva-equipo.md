@@ -15,7 +15,7 @@
 |---|---|
 | **Fecha** | 21 de noviembre de 2026 |
 | **Equipo** | Yilmer Hernández Camargo (@Yilmerher12), Yordan Castro Guerrero (@yordancastrog7-pixel), Juan Carlos Barajas (@Juanbarajas90) y José Guerrero (@josperaes-dotcom) |
-| **Documentos hermanos** | [Cómo trabaja VerdeApp con Scrum](scrum-resumen.md) · [Informes semanales](informes-scrum/README.md) · [Prioridad y tamaño](prioridad-y-tamano.md) · [Matriz de rotación del bootcamp](../matriz-rotacion.md) |
+| **Documentos hermanos** | [Cómo trabaja VerdeApp con Scrum](scrum-resumen.md) · [Informes semanales](informes-scrum/README.md) · [Prioridad y tamaño](prioridad-y-tamano.md) · [Matriz de rotación del bootcamp](../../matriz-rotacion.md) |
 
 ## 1. Cómo se organizó el trabajo
 

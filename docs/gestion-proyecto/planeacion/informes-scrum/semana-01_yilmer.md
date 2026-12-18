@@ -82,4 +82,4 @@ Ninguna está bloqueada por falta de información: son dependencias de orden.
 - Empezar las tarjetas asignadas: #434 y #435 (Yordan), #436 (Juan Carlos) y #437 (Yilmer).
 - Asignar #439 (documentos del Administrador de Conjunto, prioridad P0) y #438, y definir la tarjeta de José.
 - Decidir con el equipo: cada cuánto se audita (la pantalla dice 7 días y el backend exige 24 horas), el nombre de "Escribir novedad" y si los hallazgos pequeños (menú móvil, aviso de auditoría, fechas) se atienden como `fix/`.
-- Cada integrante deja su comentario de cierre en su issue (plantilla en `docs/gestion-proyecto/informes-scrum/_cierre-de-issue.md`).
+- Cada integrante deja su comentario de cierre en su issue (plantilla en `docs/gestion-proyecto/planeacion/informes-scrum/_cierre-de-issue.md`).

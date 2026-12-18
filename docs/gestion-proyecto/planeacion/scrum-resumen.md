@@ -15,7 +15,7 @@
 |---|---|
 | **Equipo** | 4 integrantes |
 | **Fecha del documento** | 20 de noviembre de 2026 |
-| **Documentos hermanos** | [Prioridad y tamaño](prioridad-y-tamano.md) · [Informes semanales](informes-scrum/README.md) · [Matriz de rotación del bootcamp](../matriz-rotacion.md) |
+| **Documentos hermanos** | [Prioridad y tamaño](prioridad-y-tamano.md) · [Informes semanales](informes-scrum/README.md) · [Matriz de rotación del bootcamp](../../matriz-rotacion.md) |
 
 ## 1. De Scrum a VerdeApp
 
@@ -64,7 +64,7 @@ La capacidad mínima del equipo es de 2 horas por día de lunes a viernes: 10 ho
 - Al empezar la semana, el Scrum Master asigna un issue a cada integrante.
 - Si alguien no termina, deja el comentario de cierre en su issue y hace `git push` de su rama. El Scrum Master de la semana siguiente decide con el grupo quién continúa la tarjeta y la reasigna en el tablero; quien la continúa sigue en la misma rama.
 - Una tarjeta que espera algo de otra persona se anota como **bloqueada** en el informe, con el motivo y qué la desbloquea.
-- En paralelo corre la rotación de capas del bootcamp de testing (Front, API, BD y E2E), que no reemplaza al issue de la semana. Está en [`matriz-rotacion.md`](../matriz-rotacion.md).
+- En paralelo corre la rotación de capas del bootcamp de testing (Front, API, BD y E2E), que no reemplaza al issue de la semana. Está en [`matriz-rotacion.md`](../../matriz-rotacion.md).
 
 ## 5. Informes semanales
 

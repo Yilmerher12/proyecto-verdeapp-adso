@@ -45,7 +45,7 @@ Comprobar que VerdeApp cumple los requisitos funcionales (`docs/requisitos/RFs/`
 
 ### Está fuera del alcance
 
-- **Hardware e IoT** (cámaras y sensores en el SHUT): el proyecto lo declara fuera de alcance (`docs/gestion-proyecto/propuesta-tecnica.md`).
+- **Hardware e IoT** (cámaras y sensores en el SHUT): el proyecto lo declara fuera de alcance (`docs/gestion-proyecto/planeacion/propuesta-tecnica.md`).
 - **Pruebas de carga y de rendimiento:** no hay una herramienta ni un escenario definido; se corrigieron consultas lentas puntuales (por ejemplo las consultas N+1) sin una prueba de carga.
 - **Pruebas con usuarios reales:** no están cubiertas por este plan.
 
@@ -133,7 +133,7 @@ Los umbrales de cobertura **solo suben, nunca bajan**: al cerrar cada semana del
 ## 7. Responsables y calendario
 
 - **Equipo:** cuatro integrantes. Cada semana de la rotación del bootcamp de testing uno prueba una capa distinta (Front, API, BD o E2E), y quien revisa el PR trabajó en otra capa esa semana. La matriz está en `docs/matriz-rotacion.md`.
-- **Scrum Master rotativo:** hace seguimiento y deja los informes semanales (`docs/gestion-proyecto/informes-scrum/`).
+- **Scrum Master rotativo:** hace seguimiento y deja los informes semanales (`docs/gestion-proyecto/planeacion/informes-scrum/`).
 - **Cobertura registrada por semana:** S1 (6 de octubre de 2026): frontend 78.2 %, backend 96.69 %. S2 (3 de noviembre): frontend 86.4 %, backend 97.17 %. S3 (10 de noviembre): frontend 89.36 %, backend 97.24 %.
 
 ---

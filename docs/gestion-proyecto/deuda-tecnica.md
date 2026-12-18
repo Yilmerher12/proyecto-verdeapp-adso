@@ -12,7 +12,7 @@
 | Campo | Valor |
 |---|---|
 | **Fecha** | 21 de noviembre de 2026 |
-| **Cómo se priorizó** | Con el método del proyecto: importancia, complejidad, prioridad (Must, Should, Could) y tamaño (XS a XL, en horas). Ver [prioridad y tamaño](prioridad-y-tamano.md) |
+| **Cómo se priorizó** | Con el método del proyecto: importancia, complejidad, prioridad (Must, Should, Could) y tamaño (XS a XL, en horas). Ver [prioridad y tamaño](planeacion/prioridad-y-tamano.md) |
 | **Documentos hermanos** | [Despliegue](../despliegue.md) · [Reporte de defectos](../pruebas/reporte-ejecucion-y-defectos.md) · [Plan de pruebas](../pruebas/plan-de-pruebas.md) |
 
 **Qué es deuda técnica aquí:** cosas que hoy funcionan o se dejaron así a propósito, pero que habría que mejorar antes de que el sistema crezca o se despliegue. No son errores nuevos: cada una tiene un motivo y una forma de resolverla.
