@@ -121,7 +121,7 @@ la UAESP responde 403 a la herramienta de lectura.
 
 ## Actualización 2026-10-28 (prototipo de la ficha)
 
-Detalle en [`prototipo-ficha-punto-acopio.md`](prototipo-ficha-punto-acopio.md).
+Detalle en [`prototipo-ficha-punto-acopio.md`](prototipos/prototipo-ficha-punto-acopio.md).
 
 - **El inventario de la UAESP sí tiene fecha:** el PDF se imprimió el 21 de
   diciembre de 2022 (metadatos). Son 44 páginas con ítem, nombre, tipo, área,

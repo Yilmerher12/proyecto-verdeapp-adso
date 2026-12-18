@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 // ¿Qué? Carga una lista de a bloques de 20 (parámetros `limit` y `offset` de los endpoints paginados) y lleva la
 //       cuenta de lo que se ve, lo que falta y lo que falló.
-// ¿Para qué? Es la regla de listas largas de la app (docs/gestion-proyecto/prototipo-navegacion-base-movil.md,
+// ¿Para qué? Es la regla de listas largas de la app (docs/gestion-proyecto/prototipos/prototipo-navegacion-base-movil.md,
 //           sección 5): scroll infinito en vez de páginas numeradas. Lo usa ListaPaginada; sirve solo si una
 //           pantalla necesita dibujar la lista a su manera.
 // ¿Impacto? `pedir` recibe (limit, offset) y devuelve { items, total }, que es lo que responden todos los endpoints
