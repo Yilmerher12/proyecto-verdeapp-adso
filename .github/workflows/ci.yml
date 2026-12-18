@@ -119,7 +119,7 @@ jobs:
         # ¿Qué? Revisa si alguna dependencia (directa o transitiva) tiene una
         #       vulnerabilidad conocida y reportada públicamente.
         # ¿Para qué? Antes esto se corría a mano, de vez en cuando (ver
-        #           docs/gestion-proyecto/auditoria-dependencias.md) — una
+        #           docs/gestion-proyecto/auditorias/auditoria-dependencias.md) — una
         #           dependencia nueva con un CVE podía colarse en un PR sin
         #           que nadie se enterara hasta la próxima revisión manual.
         # ¿Impacto? Sin excepciones: antes se ignoraba PYSEC-2026-1325

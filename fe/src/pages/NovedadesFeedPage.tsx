@@ -45,7 +45,7 @@ export function NovedadesFeedPage() {
   // ¿Para qué? Issue #632 — cada rol debe ver Soporte técnico del mismo ancho que la pantalla que tiene justo arriba en su menú:
   //           al Residente y al Reciclador les queda junto a Comunicados (48 rem); al Admin de Conjunto, junto a su Comunicados
   //           de administración (80 rem). Con 48 rem para todos, al Admin le sobraba espacio al lado.
-  // ¿Impacto? Ver docs/gestion-proyecto/decision-ancho-de-paginas.md (sección 6).
+  // ¿Impacto? Ver docs/gestion-proyecto/decisiones/decision-ancho-de-paginas.md (sección 6).
   const anchoPagina =
     user?.role_id === RoleId.ADMIN_CONJUNTO ? ANCHO_PAGINA.normal : ANCHO_PAGINA.lectura;
   const [novedades, setNovedades] = useState<Novedad[]>([]);

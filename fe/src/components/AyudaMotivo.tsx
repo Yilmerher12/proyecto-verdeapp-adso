@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/Button";
 
 // ¿Qué? Los motivos cuya respuesta se verificó contra el código y cuántos pasos
 //       lleva cada uno (paso1, paso2... en las traducciones; ver
-//       docs/gestion-proyecto/investigacion-chat-soporte.md, sección 8.1).
+//       docs/gestion-proyecto/investigaciones/investigacion-chat-soporte.md, sección 8.1).
 const PASOS_POR_MOTIVO: Record<string, number> = {
   login: 3,
   notificaciones: 3,

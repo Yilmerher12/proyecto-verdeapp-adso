@@ -222,7 +222,7 @@ La UAESP respondió el **1 de diciembre** con el oficio **20265000367901** (15 d
 5. **Descartado:** que las organizaciones o los recicladores carguen en la app los materiales de cada ECA. No hay rol de organización ni forma de verificar el dato.
 6. **Idea para más adelante, sin issue:** una lista de organizaciones por localidad, con su correo, para el Administrador de Conjunto. Primero se habla con el equipo; la fuente de datos aún no está clara.
 
-Detalle completo en `docs/gestion-proyecto/fuente-datos-puntos-acopio-eca.md`.
+Detalle completo en `docs/gestion-proyecto/datos/fuente-datos-puntos-acopio-eca.md`.
 
 ## 6. Las peticiones a la UAESP
 
@@ -247,7 +247,7 @@ Una regla del equipo, definida el 16 de noviembre, es que **si un dato oficial t
 
 **Qué se decidió mientras respondían:** no se ocultó ni se cambió nada en la aplicación. El inventario se mostró tal como se entregó, con el aviso de que estar en la lista no garantiza que esté abierta.
 
-**Cuándo llegó la respuesta:** el 1 de diciembre de 2026 (15 días después). Se anotó en `docs/gestion-proyecto/fuente-datos-puntos-acopio-eca.md`. Sobre las chatarrerías, depósitos y bodegas: **se dejan**, porque la UAESP confirmó que son ECA. Lo que respondió y lo que se decidió está en la sección 5.7.
+**Cuándo llegó la respuesta:** el 1 de diciembre de 2026 (15 días después). Se anotó en `docs/gestion-proyecto/datos/fuente-datos-puntos-acopio-eca.md`. Sobre las chatarrerías, depósitos y bodegas: **se dejan**, porque la UAESP confirmó que son ECA. Lo que respondió y lo que se decidió está en la sección 5.7.
 
 ### 6.3 Cómo se cuidan estas peticiones
 
@@ -290,7 +290,7 @@ El catálogo pasó de 6 lecciones a 28 (issue #519) y luego a **33** (issue #707
 De toda esta historia salieron reglas que el equipo aplica:
 
 1. **No inventar datos.** Un dato que no se puede comprobar no se presenta como real. Si no existe, el campo queda vacío (como el NIT o el teléfono).
-2. **Cada dato lleva su fuente, su fecha de consulta y su licencia** escritas en el repositorio (`docs/gestion-proyecto/fuente-datos-*.md`).
+2. **Cada dato lleva su fuente, su fecha de consulta y su licencia** escritas en el repositorio (`docs/gestion-proyecto/datos/fuente-datos-*.md`).
 3. **No alterar los datos de la UAESP.** La licencia lo exige. Solo se limpian espacios y formato.
 4. **Los datos personales no se guardan en el repositorio:** ni los nombres de contacto, ni los correos personales, ni los oficios con datos de quien los pidió.
 5. **Citar a la entidad** en la aplicación, con las palabras que la licencia pide.

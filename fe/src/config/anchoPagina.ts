@@ -7,7 +7,7 @@
  * ¿Para qué? Antes cada página escribía su propio `max-w-*` (3xl, 4xl, 5xl, 6xl...) y los cuatro
  *           paneles sumaban además su propio relleno lateral: unas páginas llegaban al borde y a otras
  *           les sobraba espacio. Con tres anchos fijos todas se ven igual de ordenadas.
- *           Los argumentos completos están en docs/gestion-proyecto/decision-ancho-de-paginas.md.
+ *           Los argumentos completos están en docs/gestion-proyecto/decisiones/decision-ancho-de-paginas.md.
  * ¿Impacto? "normal" NO lleva tope propio: lo da el área principal del AppShell (`max-w-7xl`, 80 rem), que
  *           es el único lugar donde se define. Todo está en rem, así que en un televisor 4K (donde la
  *           letra crece, ver `html` en index.css) las páginas escalan solas. El relleno lateral lo pone

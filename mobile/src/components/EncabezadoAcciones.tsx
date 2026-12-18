@@ -12,7 +12,7 @@ import { useTheme } from "@/hooks/use-theme";
 // ¿Qué? Lo que va a la derecha del encabezado en todas las pantallas con barra: la campana de notificaciones
 //       (con el número de sin leer) y la foto de la persona (o sus iniciales), que abre «Cuenta».
 // ¿Para qué? Es el acceso común de los cuatro roles a sus notificaciones y a su cuenta. Sin tuerca aparte: dos
-//           botones al mismo sitio confunden (docs/gestion-proyecto/prototipo-navegacion-base-movil.md, sección 4).
+//           botones al mismo sitio confunden (docs/gestion-proyecto/prototipos/prototipo-navegacion-base-movil.md, sección 4).
 // ¿Impacto? Cada botón mide 44 px, el área táctil mínima. El número sube hasta «99+». Las rutas /notificaciones y
 //           /cuenta están en src/app/(comun)/.
 const LIMITE_DEL_NUMERO = 99;

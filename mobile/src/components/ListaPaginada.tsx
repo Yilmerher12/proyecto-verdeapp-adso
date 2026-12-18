@@ -19,7 +19,7 @@ import { usePaginado, type Bloque } from "@/hooks/use-paginado";
 
 // ¿Qué? Lista con scroll infinito: pide el primer bloque de 20, y al acercarse al final pide el siguiente.
 // ¿Para qué? Es la lista de la app para feeds, historiales y directorios (regla de la sección 5 de
-//           docs/gestion-proyecto/prototipo-navegacion-base-movil.md). Resuelve sola los estados:
+//           docs/gestion-proyecto/prototipos/prototipo-navegacion-base-movil.md). Resuelve sola los estados:
 //           cargando (silueta), error con «Reintentar», vacío, «cargando más», fallo al cargar más y fin de lista.
 // ¿Impacto? `clave` identifica los filtros: al cambiar, la lista se reinicia. `encabezado` (buscador, pastillas de
 //           filtro) queda FIJO arriba y se ve en todos los estados, para poder cambiar un filtro aunque no haya

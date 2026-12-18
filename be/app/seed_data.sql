@@ -53,7 +53,7 @@ ON CONFLICT DO NOTHING;
 --       NITs secuenciales de relleno "900123456-X"). Ahora vienen del
 --       dataset real "Conjuntos Residenciales y Cerrados de Bogotá"
 --       (Secretaría Distrital de Gobierno) — ver
---       docs/gestion-proyecto/fuente-datos-conjuntos-reales.md.
+--       docs/gestion-proyecto/datos/fuente-datos-conjuntos-reales.md.
 -- ¿Para qué? Son más de 10,000 filas reales — ya no caben razonablemente
 --           como INSERT escritos a mano en un .sql. `seed.py` las lee
 --           directamente del CSV en app/data/ y las siembra por código
@@ -96,13 +96,13 @@ ON CONFLICT DO NOTHING;
 --           los recicladores de oficio organizados pesan y clasifican lo
 --           que recogen en sus rutas. Fuente completa, con la fila cruda
 --           tal cual se descargó, en:
---           docs/gestion-proyecto/fuente-datos-puntos-acopio-eca.md
+--           docs/gestion-proyecto/datos/fuente-datos-puntos-acopio-eca.md
 -- ¿Impacto? Este dataset (marzo de 2020) solo trae ECAs en 6 de las 20
 --           localidades (Kennedy, Usaquén, Engativá, Fontibón, Mártires,
 --           Puente Aranda) — las otras 14 quedan sin ningún punto en el
 --           directorio. No es la cobertura real de la ciudad: el inventario
 --           de la UAESP lista muchas más (ver la investigación #460 en
---           docs/gestion-proyecto/investigacion-tipos-puntos-acopio.md).
+--           docs/gestion-proyecto/investigaciones/investigacion-tipos-puntos-acopio.md).
 -- ¿Qué? Los 9 puntos de acopio reales se siembran desde Python (mismo
 --       motivo que el superadmin: puntos_acopios.id_punto_acopio ahora es
 --       UUIDv4, generado en Python, no en este .sql estático).
