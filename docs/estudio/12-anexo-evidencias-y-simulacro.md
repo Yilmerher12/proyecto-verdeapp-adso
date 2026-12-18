@@ -38,7 +38,7 @@ Los 14 criterios son los de la lista que dieron los profesores. La lista de cheq
 | 11 | README con sección de pruebas; API del 4.º backend documentada | **Parcial** | `README.md` (sección «Pruebas y cobertura»), `docs/api.md` (104 endpoints) y el documento 11 | **Límites:** dos instrucciones del README no coinciden con el código (clave secreta y `DATABASE_URL`, ver el documento 11), y hay que aclarar con los profesores a qué backend se refiere «4.º» |
 | 12 | Manejo del repositorio con ramas y commits | **Cumple** | `docs/gestion-proyecto/planeacion/uso-de-git.md`, el modelo de ramas del README y el documento 4 | El camino `rama → develop → stg → main`, Conventional Commits y las cifras reales. **Límites:** sin etiquetas de versión; el CI en verde es obligatorio en las tres ramas, pero solo `stg` exige aprobación |
 | 13 | Feedback del equipo, trabajo dividido y asignación de tareas | **Cumple** | `planeacion/retrospectiva-equipo.md`, `planeacion/informes-scrum/` y el documento 4 | El reparto **desigual** dicho con honestidad, sus causas y los cuatro acuerdos de mejora |
-| 14 | Reflexión comparativa de los 4 backends; deuda técnica priorizada | **Parcial** | `docs/gestion-proyecto/deuda-tecnica.md` (10 puntos) y el documento 5 | La deuda técnica está documentada y priorizada. **Pendiente:** la reflexión comparativa, hasta aclarar con los profesores a qué backends se refieren (documento 5, sección 8) |
+| 14 | Reflexión comparativa de los 4 backends; deuda técnica priorizada | **Parcial** | `docs/gestion-proyecto/referencia/deuda-tecnica.md` (10 puntos) y el documento 5 | La deuda técnica está documentada y priorizada. **Pendiente:** la reflexión comparativa, hasta aclarar con los profesores a qué backends se refieren (documento 5, sección 8) |
 
 ### 1.1 Otros ítems de la lista de chequeo del trimestre 6
 
@@ -254,7 +254,7 @@ Para tenerlas a la mano. **La columna «Cómo comprobarlo» importa:** varias ci
 | Pruebas del frontend | 1181, con 89,96 % de cobertura | 30 nov 2026 | `pnpm test` desde `fe/` |
 | Pruebas E2E | 7, en 4 archivos | 30 nov 2026 | `pnpm test` desde `e2e/` |
 | Defectos | 36 cerrados y 0 abiertos | 23 nov 2026 | `docs/pruebas/reporte-ejecucion-y-defectos.md` |
-| Deuda técnica | 10 puntos: 2 Must, 7 Should, 1 Could | 26 nov 2026 | `docs/gestion-proyecto/deuda-tecnica.md` |
+| Deuda técnica | 10 puntos: 2 Must, 7 Should, 1 Could | 26 nov 2026 | `docs/gestion-proyecto/referencia/deuda-tecnica.md` |
 | Pull Requests integrados | 415 | 26 nov 2026 | `gh pr list --state merged --limit 2000 --json number --jq length` |
 | Issues | 271 (255 cerrados y 16 abiertos) | 26 nov 2026 | Pestaña *Issues* de GitHub |
 | Commits en `develop` | 892, de los cuales 473 son cambios reales | 26 nov 2026 | `git rev-list --count origin/develop` |

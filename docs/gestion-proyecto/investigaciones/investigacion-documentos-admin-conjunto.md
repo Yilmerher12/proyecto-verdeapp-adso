@@ -73,7 +73,7 @@ El correo pide cuatro datos: **nombre y apellido, correo electrónico, número d
 
 1. **La persona contra el registro público.** El **Registro Único de Administradores (RUA)** de la Secretaría Distrital de Gobierno es público y gratuito. Muestra quién administra una propiedad horizontal y **solo los representantes legales en estado activo**, y se busca por cédula, NIT o matrícula inmobiliaria ([nota, 7-mar-2026](https://bogota.gov.co/mi-ciudad/gobierno/herramienta-para-consultar-administradores-propiedad-horizontal-bogota)). Por eso la cédula sirve doble: identifica y permite buscar.
 2. **El certificado contra la persona.** El nombre del representante que dice el certificado debe ser el de la cédula.
-3. **El conjunto contra los conjuntos de VerdeApp.** Los conjuntos reales ya están cargados (ver [`fuente-datos-conjuntos-reales.md`](../fuente-datos-conjuntos-reales.md)).
+3. **El conjunto contra los conjuntos de VerdeApp.** Los conjuntos reales ya están cargados (ver [`fuente-datos-conjuntos-reales.md`](../datos/fuente-datos-conjuntos-reales.md)).
 
 **Problema del nombre solo.** En los datos de VerdeApp hay **varios conjuntos con exactamente el mismo nombre** (por ejemplo, "ARANJUEZ" se repite muchas veces). El nombre del conjunto **no alcanza** para saber cuál es. **Recomendación:** agregar al correo la **dirección del conjunto** (el formulario de contacto de hoy ya la pedía), y comparar con la dirección que trae el certificado. Esto se decide al implementar #457.
 

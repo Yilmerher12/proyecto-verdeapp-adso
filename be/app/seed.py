@@ -84,7 +84,7 @@ def importar_conjuntos_reales(connection: Connection) -> None:
           REALES de Bogotá — dataset "Propiedad Horizontal.BogotáDC"
           (Secretaría Distrital de Gobierno, vía su servicio geográfico
           ArcGIS REST, actualizado a noviembre de 2025). Ver
-          docs/gestion-proyecto/fuente-datos-conjuntos-reales.md.
+          docs/gestion-proyecto/datos/fuente-datos-conjuntos-reales.md.
     ¿Para qué? Antes había 40 conjuntos inventados (2 por localidad, con
               NITs de relleno "900123456-X"). Con datos reales, un residente
               puede buscar y de verdad encontrar su conjunto al registrarse.
@@ -164,7 +164,7 @@ def importar_conjuntos_reales(connection: Connection) -> None:
 def importar_eca_inventario(connection: Connection) -> None:
     """
     ¿Qué? Carga las ECA del inventario de la UAESP (Resolución 698 de 2023) como puntos de acopio.
-          Fuente y licencia: docs/gestion-proyecto/fuente-datos-puntos-acopio-eca.md.
+          Fuente y licencia: docs/gestion-proyecto/datos/fuente-datos-puntos-acopio-eca.md.
     ¿Para qué? El directorio solo tenía 9 ECA de un dataset de 2020. Issue #664.
     ¿Impacto? Se puede correr las veces que haga falta: una ECA que ya existe (mismo
               numero_resolucion) no se toca, así que no duplica ni pisa lo que el Admin Sistema

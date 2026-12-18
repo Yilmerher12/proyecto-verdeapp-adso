@@ -14,7 +14,7 @@
 |---|---|
 | **Fecha** | 23 de noviembre de 2026 |
 | **Issue** | #597 (desbloquea al #519) |
-| **Base** | [Investigación del contenido educativo](investigaciones/investigacion-contenido-educativo.md) (issue #569) |
+| **Base** | [Investigación del contenido educativo](../investigaciones/investigacion-contenido-educativo.md) (issue #569) |
 | **Estado** | Propuesta para revisar con el grupo |
 
 ## 1. De dónde partimos
@@ -78,7 +78,7 @@ Un tercer grupo (marcos de bicicleta, sillines, canecas) **queda fuera por ahora
 
 ## 5. Qué pasa con la recomendación tras una auditoría
 
-El mecanismo no cambia ([RQF-013](../requisitos/RFs/RQF-013_recomendacion_contenido_educativo.md)): una auditoría Regular o Mala recomienda las lecciones de **la categoría calificada**. Con más módulos por categoría, la recomendación ya no repite siempre la misma lección.
+El mecanismo no cambia ([RQF-013](../../requisitos/RFs/RQF-013_recomendacion_contenido_educativo.md)): una auditoría Regular o Mala recomienda las lecciones de **la categoría calificada**. Con más módulos por categoría, la recomendación ya no repite siempre la misma lección.
 
 Las categorías de solo lectura (economía circular, aparatos, llantas y baterías) no se recomiendan solas. El Administrador del Sistema puede enviarlas a mano a cualquier conjunto (Flujo C de RQF-013).
 
@@ -189,4 +189,4 @@ Al agregarlos, el campo `orden` de los demás módulos de esas categorías se co
 
 ## 9. Fuentes
 
-Las de la [investigación #569](investigaciones/investigacion-contenido-educativo.md), más la nota oficial de los Ecopuntos del 3 de febrero de 2026 y el texto del Decreto 1381 de 2024 en el [Gestor Normativo de la CRA](https://normas.cra.gov.co/Gestor/Docs/decreto_1381_2024.htm) (leído hasta el artículo 2.3.2.5.6.2).
+Las de la [investigación #569](../investigaciones/investigacion-contenido-educativo.md), más la nota oficial de los Ecopuntos del 3 de febrero de 2026 y el texto del Decreto 1381 de 2024 en el [Gestor Normativo de la CRA](https://normas.cra.gov.co/Gestor/Docs/decreto_1381_2024.htm) (leído hasta el artículo 2.3.2.5.6.2).

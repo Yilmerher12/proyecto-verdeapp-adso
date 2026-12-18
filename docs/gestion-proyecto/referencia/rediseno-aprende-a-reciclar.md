@@ -75,7 +75,7 @@ Una sola columna dentro de una sola tarjeta, de arriba abajo:
 4. Las secciones, cada una con su subtítulo y su lista, separadas por una línea.
 5. Al pie, el botón «Abrir la guía oficial» y la fuente como una línea de texto pequeña.
 
-Desaparece el ícono repetido y «Fuente» deja de ser una tarjeta. La ruta (migas de pan) va **dentro** de la tarjeta, arriba del título, y no suelta sobre el fondo. La página usa el ancho `lectura`, igual que la lista de lecciones de la categoría; el catálogo usa `normal` (ver [decisión de anchos](decisiones/decision-ancho-de-paginas.md)).
+Desaparece el ícono repetido y «Fuente» deja de ser una tarjeta. La ruta (migas de pan) va **dentro** de la tarjeta, arriba del título, y no suelta sobre el fondo. La página usa el ancho `lectura`, igual que la lista de lecciones de la categoría; el catálogo usa `normal` (ver [decisión de anchos](../decisiones/decision-ancho-de-paginas.md)).
 
 Se compararon también tarjetas ordenadas en dos columnas y texto con ficha lateral. La ficha lateral (guía, fuente y la lista «En esta categoría») se implementó a prueba a ancho completo y **se descartó** al verla: repetía la lista de la categoría y «Anterior / Siguiente».
 

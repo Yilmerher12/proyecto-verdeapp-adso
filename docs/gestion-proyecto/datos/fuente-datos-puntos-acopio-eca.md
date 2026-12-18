@@ -89,7 +89,7 @@ el futuro se agrega un mapa.
 ## Actualización 2026-10-21 (issue #460)
 
 > Análisis completo, fuentes y límites en
-> [`investigacion-tipos-puntos-acopio.md`](investigaciones/investigacion-tipos-puntos-acopio.md).
+> [`investigacion-tipos-puntos-acopio.md`](../investigaciones/investigacion-tipos-puntos-acopio.md).
 
 **Este dataset no es el universo de ECA de Bogotá.** La UAESP publica un
 *Listado de Inventario inicial de ECA y Bodegas Privadas de Reciclaje*
@@ -121,7 +121,7 @@ la UAESP responde 403 a la herramienta de lectura.
 
 ## Actualización 2026-10-28 (prototipo de la ficha)
 
-Detalle en [`prototipo-ficha-punto-acopio.md`](prototipos/prototipo-ficha-punto-acopio.md).
+Detalle en [`prototipo-ficha-punto-acopio.md`](../prototipos/prototipo-ficha-punto-acopio.md).
 
 - **El inventario de la UAESP sí tiene fecha:** el PDF se imprimió el 21 de
   diciembre de 2022 (metadatos). Son 44 páginas con ítem, nombre, tipo, área,

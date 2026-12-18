@@ -12,7 +12,7 @@
 | Estado frente a la UAESP: la UAESP respondió el 2026-11-10 (#500) y no entrega estado de funcionamiento. Las ECA se muestran como "inventario vigente", no como "abiertas hoy" | **Respondido**, la etiqueta se decide con #664 |
 | Categoría del punto (ECA, CCR, etc.) y paginación de la tabla | **Pendiente** |
 
-**Datos de las ECA usados en los modelos:** los 9 puntos que ya están en el directorio (ver [`fuente-datos-puntos-acopio-eca.md`](../fuente-datos-puntos-acopio-eca.md)) y su estado frente al inventario de la UAESP (ver [`investigacion-tipos-puntos-acopio.md`](../investigaciones/investigacion-tipos-puntos-acopio.md)).
+**Datos de las ECA usados en los modelos:** los 9 puntos que ya están en el directorio (ver [`fuente-datos-puntos-acopio-eca.md`](../datos/fuente-datos-puntos-acopio-eca.md)) y su estado frente al inventario de la UAESP (ver [`investigacion-tipos-puntos-acopio.md`](../investigaciones/investigacion-tipos-puntos-acopio.md)).
 
 ---
 
