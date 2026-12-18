@@ -556,7 +556,7 @@ Hoy se llaman «Comentarios» y se llega a ellas con un botón blanco con borde 
 - **Una fila «Notas internas ›» en la ficha del Administrador del Sistema**, que reemplaza el botón con flecha. Sin contador ni adelanto de la última nota: mostrarlos obligaría a pedir las notas al abrir la ficha.
 - **Pantalla propia.** Arriba, un aviso corto: «Solo las ven los administradores del sistema. No se pueden editar ni borrar». Después, una tarjeta por nota con el correo del autor, la fecha con la hora y el texto, de la más nueva a la más vieja. Sin notas: «Todavía no hay notas sobre este punto.»
 - **«+ Nueva» arriba a la derecha**, igual que «+ Nuevo» en las listas (sección 11.3).
-- **Se escribe en una hoja inferior** con un campo de varias líneas, un contador de hasta 1000 caracteres y «Guardar» como botón principal, apagado mientras no haya texto. Con el teclado abierto, la hoja sube encima del teclado. Al guardar se cierra y la nota aparece primera; tocar afuera también la cierra. Una nota es corta (un motivo, un aviso) y las ventanas con texto ya funcionaron bien en la prueba del #843. *Preferencia propuesta.*
+- **Se escribe en una hoja inferior** con un campo de varias líneas, un contador de hasta 1000 caracteres y «Guardar» como botón principal, apagado mientras no haya texto. Con el teclado abierto, la hoja sube encima del teclado. Al guardar se cierra y la nota aparece primera; tocar afuera también la cierra. **Si ya hay texto escrito, antes de cerrar pregunta «¿Descartar la nota?» con «Seguir escribiendo» y «Descartar»** (decisión del equipo); con la hoja vacía se cierra sin preguntar. Una nota es corta (un motivo, un aviso) y las ventanas con texto ya funcionaron bien en la prueba del #843. *Preferencia propuesta.*
 - **Con muchas notas, la lista sigue hacia abajo con scroll y sin «Ver más».** El backend las entrega todas y un punto tiene pocas. Paginar sería un cambio del backend: se abre un issue aparte si algún día crece.
 - **Para el issue de implementación:** cambiar el nombre «Comentarios del administrador» y sus textos en la app (hoy están en el archivo de traducciones), y avisar que el backend y la web siguen llamándolos «comentarios».
 
@@ -567,7 +567,7 @@ Hoy se llaman «Comentarios» y se llega a ellas con un botón blanco con borde 
 - Cómo se ve con una dirección larga, un nombre largo o sin foto.
 - El directorio de Residente y Reciclador no se revisó con el equipo: se tomó lo que dice el código, que comparte la ficha.
 - **Notas internas:** con el teclado abierto en un teléfono pequeño, la hoja deja unas 4 líneas para escribir; una nota de 1000 caracteres se vería por tramos.
-- **Notas internas:** si se cierra la hoja con texto escrito, el texto se pierde. Falta decidir si pregunta «¿Descartar la nota?»; depende de la regla de ventanas de confirmación.
+- **Notas internas:** la ventana «¿Descartar la nota?» debe usar el estándar de ventanas de confirmación propias que todavía se define en este issue (hoy la app usa las nativas).
 - **Notas internas:** qué mostrar cuando el autor ya no existe (la API lo entrega vacío). Para elegir la hoja inferior no se consultó una guía externa: sale de la prueba del equipo.
 
 ---
