@@ -14,7 +14,7 @@
 **Issue:** [#847](https://github.com/Yilmerher12/proyecto-verdeapp-adso/issues/847)
 **Fecha de consulta de las fuentes:** 2026-12-16
 **Rama:** `docs/movil-rediseno-pantallas`
-**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) 8 (puntos de acopio: lista, ficha y formulario) 9 (comunicados, novedades y notificaciones) 10 (soporte técnico, solicitudes y cambiar contraseña) 11 (auditorías) y 12 (avisos que se leen), 13 (directorios), 14 (notas internas de un punto de acopio), 15 (ficha de un usuario del Administrador del Sistema), 16 (detalle y edición de una novedad), 17 (la Agenda del Administrador de Conjunto), 18 (el Desempeño del Administrador de Conjunto y del Residente), 19 (la pestaña Recicladores y los formularios de invitar, editar los datos del conjunto y solicitar otro conjunto del Administrador de Conjunto), 20 (las ventanas de confirmación), 21 (la imagen adjunta y el botón de descarga), 22 (el arranque y las animaciones pequeñas) y 23 (los estados de carga, vacío y error). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
+**Estado:** partes 1 (pantallas sin sesión), 2 («Cuenta» y «Perfil»), 3 (lenguaje visual básico), 4 (Inicio del Residente), 5 (Inicio del Reciclador), 6 (Inicio del Administrador de Conjunto) 7 (Inicio del Administrador del Sistema) 8 (puntos de acopio: lista, ficha y formulario) 9 (comunicados, novedades y notificaciones) 10 (soporte técnico, solicitudes y cambiar contraseña) 11 (auditorías) y 12 (avisos que se leen), 13 (directorios), 14 (notas internas de un punto de acopio), 15 (ficha de un usuario del Administrador del Sistema), 16 (detalle y edición de una novedad), 17 (la Agenda del Administrador de Conjunto), 18 (el Desempeño del Administrador de Conjunto y del Residente), 19 (la pestaña Recicladores y los formularios de invitar, editar los datos del conjunto y solicitar otro conjunto del Administrador de Conjunto), 20 (las ventanas de confirmación), 21 (la imagen adjunta y el botón de descarga), 22 (el arranque y las animaciones pequeñas), 23 (los estados de carga, vacío y error) y 24 (la comparación con la web y de dónde sale cada decisión). Las decisiones están acordadas con quien las discutió y **faltan por revisar con el equipo**. Es una investigación: no cambia código de la app.
 **Prototipos:** [`prototipos-rediseno-movil/sin-sesion.html`](prototipos-rediseno-movil/sin-sesion.html), un archivo HTML que se abre en el navegador (con botón de modo claro y oscuro). Los de «Cuenta» y «Perfil» están en [`cuenta-y-perfil.html`](prototipos-rediseno-movil/cuenta-y-perfil.html) y en un recorrido que se toca, [`cuenta-y-perfil-recorrido.html`](prototipos-rediseno-movil/cuenta-y-perfil-recorrido.html). El lenguaje visual básico está en [`lenguaje-visual.html`](prototipos-rediseno-movil/lenguaje-visual.html). El Inicio del Residente está en [`inicio-residente.html`](prototipos-rediseno-movil/inicio-residente.html) y el del Reciclador, que se toca, en [`inicio-reciclador.html`](prototipos-rediseno-movil/inicio-reciclador.html). El del Administrador de Conjunto está en [`inicio-admin-conjunto.html`](prototipos-rediseno-movil/inicio-admin-conjunto.html) y el del Administrador del Sistema en [`inicio-admin-sistema.html`](prototipos-rediseno-movil/inicio-admin-sistema.html). Los de los puntos de acopio están en [`puntos-de-acopio.html`](prototipos-rediseno-movil/puntos-de-acopio.html) los de comunicados, novedades y notificaciones en [`avisos.html`](prototipos-rediseno-movil/avisos.html) los de soporte técnico, solicitudes y cambiar contraseña en [`soporte.html`](prototipos-rediseno-movil/soporte.html) los de las auditorías en [`auditorias.html`](prototipos-rediseno-movil/auditorias.html) los de los avisos que se leen en [`avisos-lectura.html`](prototipos-rediseno-movil/avisos-lectura.html) los de los directorios en [`directorios.html`](prototipos-rediseno-movil/directorios.html) los de las notas internas de un punto en [`notas-internas-punto.html`](prototipos-rediseno-movil/notas-internas-punto.html) los de la ficha de un usuario en [`ficha-usuario.html`](prototipos-rediseno-movil/ficha-usuario.html) y los del detalle de una novedad en [`novedades-detalle.html`](prototipos-rediseno-movil/novedades-detalle.html) y los de la Agenda en [`agenda.html`](prototipos-rediseno-movil/agenda.html) y los del Desempeño en [`desempeno.html`](prototipos-rediseno-movil/desempeno.html) y los de la pestaña Recicladores y el formulario de invitar en [`recicladores-conjunto.html`](prototipos-rediseno-movil/recicladores-conjunto.html), los de editar los datos del conjunto en [`editar-conjunto.html`](prototipos-rediseno-movil/editar-conjunto.html) y los de solicitar otro conjunto en [`solicitar-otro-conjunto.html`](prototipos-rediseno-movil/solicitar-otro-conjunto.html) y los de las ventanas de confirmación en [`ventanas-confirmacion.html`](prototipos-rediseno-movil/ventanas-confirmacion.html) y los de la imagen adjunta y el botón de descarga en [`imagen-y-descarga.html`](prototipos-rediseno-movil/imagen-y-descarga.html). Este documento se entiende sin abrirlos: las opciones se nombran por lo que son, no por los códigos del prototipo y los del arranque y las animaciones pequeñas en [`arranque-y-animaciones.html`](prototipos-rediseno-movil/arranque-y-animaciones.html) y los de los estados de carga, vacío y error en [`estados.html`](prototipos-rediseno-movil/estados.html).
 
 ---
@@ -1227,8 +1227,8 @@ Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el len
 3. **Listas y fichas** que faltan (el punto de acopio está en la sección 11 y los comunicados, novedades y notificaciones en la 12 (el directorio de recicladores y el de puntos para el Residente y el Reciclador están en la sección 16); falta aplicar la regla de botones de la sección 9.2 a las demás pantallas): (los formularios y la pestaña Recicladores del Administrador de Conjunto están en la sección 10.15, la Agenda en la 10.11, el detalle de un usuario en la sección 10.9, las notas internas de los puntos en la 11.4 y el detalle de una novedad en la 12.4).
 4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
 5. **Ventanas de confirmación:** tratadas en la sección 9.5 (queda el issue de implementación 24). Las tres listas de elegir una foto pasan a una hoja inferior, junto con la foto de perfil (sección 8.2).
-6. **Comparación con la web:** qué se conserva y qué no.
-7. **Revisión de apps de referencia** para las listas, los botones y las pantallas de inicio, con su origen.
+6. **Comparación con la web:** hecha (sección 20). No se pierde ninguna función; queda por decidir el orden de los usuarios.
+7. **De dónde sale cada decisión:** hecha (sección 21), en lugar de revisar apps de referencia, que no se pueden abrir desde aquí. Las guías de Material, Apple y otros sitios ya están en la sección 22.
 
 Otros hallazgos de las pruebas para esas partes: el modo claro con muchos botones en un mismo formulario, colores distintos de los botones de afuera de las ventanas, y que el login no ofrece las cuentas guardadas del teléfono en Expo Go (probablemente porque Expo Go no es la app de VerdeApp).
 
@@ -1299,7 +1299,78 @@ Se crean en GitHub, no desde Claude. Cada uno se prueba en un teléfono antes de
 
 ---
 
-## 20. Fuentes
+## 20. Comparación con la web
+
+La web (`fe/`) y la app son el mismo producto con los mismos cuatro roles. Esta sección revisa que el rediseño de la app no deje sin una función a un rol que sí la tiene. Se hizo comparando las páginas de la web (`fe/src/pages/`), las pantallas de la app (`mobile/src/app/`) y las 53 historias de usuario de `docs/requisitos/HUs/`, que hoy figuran todas como «Implementada». Es una revisión del código, no una prueba en pantalla.
+
+### 20.1 Lo que la app ya tiene y el rediseño conserva
+
+| Rol | Funciones (historia de usuario) |
+| --- | --- |
+| Todos | Iniciar sesión, cerrar sesión, olvidé mi contraseña, cambiar la contraseña, cambiar el idioma (HU-001, 008, 036, 037, 042, 043) y notificaciones dentro de la app |
+| Residente y Reciclador | Registro con los datos de su rol (HU-002), directorio (HU-006), avisos y comunicados (HU-028, 033) |
+| Residente | Avisar que el SHUT está lleno (HU-003) y ver el desempeño de su conjunto (HU-053) |
+| Reciclador | Avisar la llegada, marcar el SHUT vaciado, auditar y responder invitaciones (HU-004, 007, 010, 021) |
+| Administrador de Conjunto | Comunicados (HU-027, 029, 030), agenda y su descarga (HU-046, 049), desempeño (HU-052), invitar y revocar recicladores (HU-020, 038), datos del conjunto y código (HU-044), pedir otro conjunto o dejar uno (HU-051, 022), novedades al sistema (HU-047) y avisos de cada conjunto (HU-050) |
+| Administrador del Sistema | Usuarios, ficha y activar o desactivar (HU-039, 040, 045), solicitudes y soporte (HU-023, 048), asignar conjunto e invitar administradores (HU-018, 024), novedades (HU-032, 034, 035) y puntos de acopio con notas internas (HU-015, 016, 017) |
+
+### 20.2 Lo que la web tiene y la app no tiene todavía
+
+| Función | Qué hay hoy | Qué hace el rediseño |
+| --- | --- | --- |
+| Catálogo educativo, contenido recomendado y administrar contenido (HU-005, 012, 013, 014, 025, 026) | La app tiene las pantallas «Aprender» y «Contenido», en construcción | No se diseñan: llegan en su propia tarjeta. |
+| Aceptar la invitación de Administrador de Conjunto (HU-019) | Se completa en la web con el enlace del correo | Se queda en la web; la app no la necesita. |
+| Verificar el correo y restablecer la contraseña desde el enlace del correo | El enlace abre la web | Se queda así; el estado «Revisa tu correo» ya está en la sección 7. |
+| Notificaciones en el teléfono con la app cerrada (HU-031) | La app muestra las notificaciones al abrirla; `expo-notifications` no está instalada y el backend aún no las envía | Fuera del rediseño: es una tarjeta de backend y app. |
+| Ordenar las columnas de los listados de usuarios (HU-041) | En la web hay tabla con encabezados que ordenan; en la lista de la app no encontré cómo ordenar | Por verificar. Con tarjetas no hay columnas: se decide si hace falta un orden y dónde. |
+| Página de inicio pública, cookies y contacto | Solo en la web; los términos y la privacidad se abren en la web desde la app (sección 8.3) | No se diseñan. |
+
+### 20.3 Diferencias hechas a propósito
+
+- **Tablas por tarjetas.** La web usa tablas; en un teléfono se vuelven tarjetas (puntos de acopio, usuarios, solicitudes).
+- **Desempeño.** La web lo muestra con el mismo orden de la pantalla ancha; la app lo reorganiza (sección 10.13): resumen en una tarjeta, barras con la franja de color y la tabla como vista aparte.
+- **Selectores y formularios.** Los filtros en fila de la web pasan a un selector a todo el ancho, y los formularios cortos pasan a una hoja inferior.
+- **Una sola acción principal por pantalla** (sección 9.2): la web a veces pone varias a la vez.
+
+**Hallazgo.** El rediseño no quita ninguna función que la app ya tenga. Lo único que queda por decidir es el orden de los usuarios (HU-041).
+
+---
+
+## 21. De dónde sale cada decisión
+
+Cada decisión del documento dice si es una regla del proyecto, una guía externa o una preferencia propuesta. Esta tabla las junta, para responder «¿por qué lo hicieron así?» sin recorrer el documento. Los números de sección son los de este documento.
+
+| Decisión | Se apoya en | Qué tan firme es |
+| --- | --- | --- |
+| Colores de los botones: principal, secundario, peligro (9.2) | Regla del equipo: eliminar, dar de baja y quitar un acceso van en peligro | Regla del proyecto |
+| Una acción principal por pantalla (9.2) | Preferencia propuesta | Preferencia |
+| Barra inferior con etiqueta visible (9.3) | Nielsen Norman Group sobre íconos de navegación (leído en resúmenes) y Material (resultados de búsqueda) | Guía externa |
+| Tamaño de los objetivos táctiles: 48 dp y 44 pt (9.3) | Material «Applying density» y la guía de Apple | Guía externa |
+| Ajustes en la pantalla «Cuenta» (8) | Material «Settings» y Apple «Settings» | Guía externa |
+| Enlace «Olvidé mi contraseña» bajo la contraseña (5) | Baymard, SitePoint y Nielsen Norman Group | Guía externa |
+| Teclado que no tapa el campo (issue #846) | web.dev, formularios de inicio de sesión | Guía externa |
+| No iniciar sesión con Google o Facebook (5.1) | Apple, regla 4.8 (leída en un foro) y el costo de mantenerlo | Preferencia con apoyo parcial |
+| Enlace a la política de privacidad dentro de la app (8.3) | Google Play, «Prepare your app for review»; Apple 5.1.1 sin leer el texto oficial | Guía externa, parcial |
+| Arranque con logo, rueda y desvanecido (3) | Preferencia del equipo; **contradice** la guía de Apple «Launching» | Decisión del equipo, a sabiendas |
+| Animaciones pequeñas y sus tiempos (9.7) | Material (sistema de movimiento, en resultados de búsqueda). Apple no tiene guía oficial para el cambio de pestaña | Guía parcial y preferencia |
+| Desvanecido en las pestañas internas (9.7) | Preferencia propuesta, sin fuente | Preferencia |
+| Ventanas de confirmación propias y la regla del rojo (9.5) | Preferencia propuesta | Preferencia |
+| Imagen adjunta y botón de descarga (9.6) | Preferencia propuesta y lo que ya hace el código | Preferencia |
+| Estados de carga, vacío y error (9.8) | Lo que ya hay en el código y preferencia propuesta | Preferencia |
+| Tarjetas y su forma (9.1) | Android «Card» y la preferencia del equipo por el estilo plano o suave | Guía y preferencia |
+| Inicio y fichas de cada rol (10, 11, 12, 13, 14, 15, 16) | Lo que el equipo describió de la app en un teléfono y el código real | Preferencia propuesta, elegida por el equipo o delegada |
+
+**Cómo leerla.**
+- **Regla del proyecto:** ya estaba acordada; solo se aplica.
+- **Guía externa:** hay una fuente pública que lo respalda; se cita en la sección 22 y se dice cuáles se leyeron completas y cuáles solo en resúmenes.
+- **Preferencia:** nadie lo exige; es una decisión de diseño con sus argumentos. Si el profesor o la práctica real dicen otra cosa, se cambia.
+- **Lo que no se pudo comprobar** está en la sección 19: sobre todo, cómo se ven el arranque, las animaciones y el modo oscuro en un teléfono real.
+
+**Hallazgo.** Casi todo el rediseño es preferencia propuesta, no regla ni guía. Eso no lo invalida, pero conviene decirlo: son decisiones argumentadas que se validan en un teléfono y con las personas que usan la app, no «lo que dice la industria».
+
+---
+
+## 22. Fuentes
 
 - Apple, Human Interface Guidelines: [Launching](https://developer.apple.com/design/human-interface-guidelines/launching.md) y [Managing accounts](https://developer-mdn.apple.com/design/human-interface-guidelines/patterns/managing-accounts). Las menciones a «Onboarding», «Sign in with Apple» y «Entering data» salen de las mismas páginas y de resúmenes; no se verificaron una por una.
 - Material, [sistema de movimiento](https://material.io/design/motion/the-motion-system.html) y [barra inferior](https://material.io/components/bottom-navigation) (leídas en resultados de búsqueda, no completas), y Apple, [barras de pestañas](https://developer.apple.com/design/human-interface-guidelines/tab-bars.md) y un [foro de desarrolladores](https://developer.apple.com/forums/thread/722475) (opinión de la comunidad). Usadas para el cambio de pestaña animado (sección 9.7).
