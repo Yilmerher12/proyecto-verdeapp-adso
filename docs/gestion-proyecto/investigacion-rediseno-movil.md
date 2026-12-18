@@ -1227,7 +1227,7 @@ Estas partes cubren las pantallas sin sesión, «Cuenta» con «Perfil», el len
 3. **Listas y fichas** que faltan (el punto de acopio está en la sección 11 y los comunicados, novedades y notificaciones en la 12 (el directorio de recicladores y el de puntos para el Residente y el Reciclador están en la sección 16); falta aplicar la regla de botones de la sección 9.2 a las demás pantallas): (los formularios y la pestaña Recicladores del Administrador de Conjunto están en la sección 10.15, la Agenda en la 10.11, el detalle de un usuario en la sección 10.9, las notas internas de los puntos en la 11.4 y el detalle de una novedad en la 12.4).
 4. **Modo oscuro.** En la prueba en teléfono, el rojo de los botones se ve rosado y el verde se ve fosforescente. Es lo bastante grande para tratarse con cuidado.
 5. **Ventanas de confirmación:** tratadas en la sección 9.5 (queda el issue de implementación 24). Las tres listas de elegir una foto pasan a una hoja inferior, junto con la foto de perfil (sección 8.2).
-6. **Comparación con la web:** hecha (sección 20). No se pierde ninguna función; queda por decidir el orden de los usuarios.
+6. **Comparación con la web:** hecha (sección 20). No se pierde ninguna función; el orden de los usuarios queda fuera por ahora.
 7. **De dónde sale cada decisión:** hecha (sección 21), en lugar de revisar apps de referencia, que no se pueden abrir desde aquí. Las guías de Material, Apple y otros sitios ya están en la sección 22.
 
 Otros hallazgos de las pruebas para esas partes: el modo claro con muchos botones en un mismo formulario, colores distintos de los botones de afuera de las ventanas, y que el login no ofrece las cuentas guardadas del teléfono en Expo Go (probablemente porque Expo Go no es la app de VerdeApp).
@@ -1322,7 +1322,7 @@ La web (`fe/`) y la app son el mismo producto con los mismos cuatro roles. Esta 
 | Aceptar la invitación de Administrador de Conjunto (HU-019) | Se completa en la web con el enlace del correo | Se queda en la web; la app no la necesita. |
 | Verificar el correo y restablecer la contraseña desde el enlace del correo | El enlace abre la web | Se queda así; el estado «Revisa tu correo» ya está en la sección 7. |
 | Notificaciones en el teléfono con la app cerrada (HU-031) | La app muestra las notificaciones al abrirla; `expo-notifications` no está instalada y el backend aún no las envía | Fuera del rediseño: es una tarjeta de backend y app. |
-| Ordenar las columnas de los listados de usuarios (HU-041) | En la web hay tabla con encabezados que ordenan; en la lista de la app no encontré cómo ordenar | Por verificar. Con tarjetas no hay columnas: se decide si hace falta un orden y dónde. |
+| Ordenar las columnas de los listados de usuarios (HU-041) | En la web hay tabla con encabezados que ordenan; en la lista de la app no encontré cómo ordenar | **Fuera por ahora:** con filtros y búsqueda se encuentra a cualquier usuario y en tarjetas no hay columnas que tocar. Queda como diferencia conocida; si más adelante hace falta, es una tarjeta aparte. *Decisión del equipo.* |
 | Página de inicio pública, cookies y contacto | Solo en la web; los términos y la privacidad se abren en la web desde la app (sección 8.3) | No se diseñan. |
 
 ### 20.3 Diferencias hechas a propósito
@@ -1332,7 +1332,7 @@ La web (`fe/`) y la app son el mismo producto con los mismos cuatro roles. Esta 
 - **Selectores y formularios.** Los filtros en fila de la web pasan a un selector a todo el ancho, y los formularios cortos pasan a una hoja inferior.
 - **Una sola acción principal por pantalla** (sección 9.2): la web a veces pone varias a la vez.
 
-**Hallazgo.** El rediseño no quita ninguna función que la app ya tenga. Lo único que queda por decidir es el orden de los usuarios (HU-041).
+**Hallazgo.** El rediseño no quita ninguna función que la app ya tenga. El orden de los usuarios (HU-041) queda fuera por ahora, por decisión del equipo.
 
 ---
 
