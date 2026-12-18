@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Inicio del Reciclador — prototipos que se tocan (móvil)</title>
+<!--
+  ¿Qué? Cuatro formas de organizar el Inicio del Reciclador. Se tocan: los avisos cambian el estado, igual que en la app.
+  ¿Para qué? Decidir cómo se ve el Inicio antes de implementarlo (issue #847, parte 5). No es código de la app.
+  ¿Impacto? Ninguno en la app. Mismos colores de theme.ts; solo cambia la forma. El selector de conjunto sigue siendo el de hoy
+            (fila que abre una hoja desde abajo). Los datos son de ejemplo.
+-->
+<style>
+  :root {
+    --background:#f4f8f7; --card:#fff; --inset:#e9f0ef; --border:#dbe5e2;
+    --text:#101828; --muted:#6a7282; --accent:#126749; --onAccent:#fff; --link:#126749;
+    --warnBg:#fef3c7; --warnTx:#78350f;
+    --bueno:#0f766e; --regular:#fbbf24; --malo:#dc2626;
+  }
+  body.dark {
+    --background:#050a08; --card:#1a2b22; --inset:#131f19; --border:#3a5a47;
+    --text:#e9f0ef; --muted:#99a1af; --accent:#86d6a6; --onAccent:#0a2018; --link:#5fbf86;
+    --warnBg:#3b2a0a; --warnTx:#fde68a;
+    --bueno:#2dd4bf; --regular:#fbbf24; --malo:#f87171;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:#e5e7eb; color:#111827; }
+  body.dark { background:#111; color:#e5e7eb; }
+  header.top { position:sticky; top:0; z-index:5; background:#111827; color:#fff; padding:10px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header.top h1 { font-size:16px; margin:0; font-weight:600; }
+  header.top button { background:#374151; color:#fff; border:0; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  main { max-width:1500px; margin:0 auto; padding:16px 20px 60px; }
+  h2 { margin:28px 0 4px; font-size:22px; }
+  p.intro { margin:0 0 16px; max-width:900px; color:#4b5563; }
+  body.dark p.intro { color:#9ca3af; }
+  .grid { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+  .proto { width:340px; background:#fff; border-radius:12px; padding:14px; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  body.dark .proto { background:#1f2937; }
+  .proto h3 { margin:0 0 2px; font-size:16px; }
+  .proto .sub { margin:0 0 10px; font-size:13px; color:#6b7280; }
+  .phone { width:300px; height:720px; border:6px solid #1f2937; border-radius:28px; overflow:hidden; background:var(--background); color:var(--text); display:flex; flex-direction:column; }
+  .status { height:22px; flex:none; background:var(--card); font-size:10px; display:flex; justify-content:space-between; padding:4px 12px 0; color:var(--muted); }
+  .bar { height:46px; flex:none; background:var(--card); display:flex; align-items:center; justify-content:space-between; padding:0 12px; font-weight:600; font-size:16px; }
+  .bar .ico { display:flex; gap:8px; align-items:center; font-size:18px; }
+  .avatar { width:28px; height:28px; border-radius:50%; background:var(--inset); color:var(--link); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .body { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px; }
+  .body > * { flex-shrink:0; }
+  .tabs { height:62px; flex:none; background:var(--card); display:flex; border-top:1px solid var(--border); }
+  .tabs div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-size:11px; color:var(--muted); }
+  .tabs div span { font-size:22px; line-height:1.1; }
+  .tabs div.on { color:var(--accent); font-weight:700; }
+  .hi { font-size:22px; font-weight:700; margin:2px 0 0; }
+  .card { background:var(--card); border-radius:16px; padding:14px; }
+  .card h4 { margin:0 0 4px; font-size:15px; }
+  .card p { margin:0; font-size:13px; color:var(--muted); }
+  .btn { min-height:44px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:15px; background:var(--accent); color:var(--onAccent); margin-top:10px; }
+  .btn.s { background:var(--inset); color:var(--text); }
+  .shut { background:var(--warnBg); color:var(--warnTx); }
+  .shut h4, .shut p { color:var(--warnTx); }
+  .shut .btn { background:var(--warnTx); color:var(--warnBg); }
+  .rowc { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .chev { color:var(--muted); font-size:20px; line-height:1; }
+  .big { font-size:26px; font-weight:800; line-height:1.1; margin:6px 0 2px; }
+  .big small { font-size:13px; font-weight:600; color:var(--muted); }
+  .bars { display:flex; align-items:flex-end; gap:6px; height:64px; margin:10px 0 4px; }
+  .bars.tall { height:96px; }
+  .col { flex:1; display:flex; flex-direction:column-reverse; border-radius:4px; overflow:hidden; background:var(--inset); min-height:4px; }
+  .seg.b { background:var(--bueno); } .seg.r { background:var(--regular); } .seg.m { background:var(--malo); }
+  .axis { display:flex; gap:6px; font-size:10px; color:var(--muted); }
+  .axis span { flex:1; text-align:center; }
+  .chip { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; color:#fff; background:var(--bueno); }
+  body.dark .chip { color:#042f2e; }
+  .legend { display:flex; gap:10px; font-size:11px; color:var(--muted); }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:3px; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tile { background:var(--card); border-radius:16px; padding:10px 12px; }
+  .tile b { display:block; font-size:19px; }
+  .tile span { font-size:11px; color:var(--muted); }
+  .seg-tabs { display:flex; gap:6px; }
+  .seg-tabs span { padding:6px 12px; border-radius:999px; background:var(--inset); font-size:12px; font-weight:600; }
+  .seg-tabs span.on { background:var(--accent); color:var(--onAccent); }
+  .line { display:flex; justify-content:space-between; font-size:13px; padding:9px 0; border-bottom:1px solid var(--border); }
+  .line:last-child { border-bottom:0; }
+  .args { margin-top:10px; font-size:12.5px; line-height:1.45; }
+  .args ul { margin:4px 0 0; padding-left:16px; }
+  .tag { display:inline-block; font-size:10px; font-weight:700; border-radius:4px; padding:1px 5px; margin-right:4px; background:#e5e7eb; color:#374151; }
+  .tag.h { background:#fde68a; } .tag.p { background:#c7d2fe; } .tag.v { background:#fecaca; } .tag.g { background:#bbf7d0; }
+  body.dark .tag { color:#111; }
+  .cp { color:#047857; } .cd { color:#b91c1c; }
+  body.dark .cp { color:#6ee7b7; } body.dark .cd { color:#fca5a5; }
+  .stack { display:flex; height:14px; border-radius:999px; overflow:hidden; margin:8px 0 4px; background:var(--inset); }
+  .stack i { display:block; }
+  .dots { display:flex; gap:6px; margin:10px 0 2px; }
+  .dots b { flex:1; height:26px; border-radius:50%; max-width:26px; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; }
+  .dots b.g { background:var(--inset); color:var(--muted); }
+  .dots b.r { color:#101828; }
+
+  .phone { position:relative; }
+  .field { border:1px solid var(--border); border-radius:8px; min-height:44px; padding:0 12px; display:flex; align-items:center; justify-content:space-between; font-size:15px; margin:6px 0; background:var(--card); cursor:pointer; }
+  .pill { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:600; background:var(--inset); }
+  .pill.on { background:var(--accent); color:var(--onAccent); }
+  .pill.w { background:var(--warnBg); color:var(--warnTx); }
+  .row2 { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .btn { cursor:pointer; } .btn.off { opacity:.45; cursor:default; }
+  .note { font-size:12px; color:var(--muted); margin:6px 2px 0; }
+  .big2 { display:flex; align-items:center; gap:12px; }
+  .big2 .ic { width:46px; height:46px; border-radius:50%; background:var(--inset); display:flex; align-items:center; justify-content:center; font-size:22px; flex:none; }
+  .big2 .ic.on { background:var(--accent); color:var(--onAccent); }
+  .big2 b { font-size:17px; display:block; } .big2 span { font-size:13px; color:var(--muted); }
+  .act { display:flex; align-items:center; gap:12px; border-radius:16px; padding:12px; margin-top:8px; background:var(--inset); cursor:pointer; }
+  .act .ai { font-size:22px; width:34px; text-align:center; flex:none; }
+  .act b { display:block; font-size:15px; } .act small { display:block; font-size:12px; color:var(--muted); }
+  .act.main { background:var(--accent); color:var(--onAccent); } .act.main small { color:var(--onAccent); opacity:.85; }
+  .act.off { opacity:.5; cursor:default; }
+  .tl { position:relative; padding-left:6px; }
+  .step { display:flex; gap:12px; padding-bottom:14px; position:relative; }
+  .step:not(:last-child)::before { content:""; position:absolute; left:14px; top:30px; bottom:0; width:2px; background:var(--border); }
+  .step .n { width:30px; height:30px; border-radius:50%; background:var(--inset); color:var(--muted); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex:none; }
+  .step.done .n { background:var(--accent); color:var(--onAccent); }
+  .step.cur .n { background:var(--accent); color:var(--onAccent); box-shadow:0 0 0 4px var(--inset); }
+  .step b { font-size:15px; display:block; } .step small { font-size:12px; color:var(--muted); display:block; margin-bottom:6px; }
+  .mos { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .mos div { background:var(--inset); border-radius:16px; padding:12px 10px; min-height:92px; font-size:13px; font-weight:700; display:flex; flex-direction:column; gap:4px; cursor:pointer; }
+  .mos div span.ai { font-size:22px; } .mos div small { font-weight:500; color:var(--muted); font-size:11px; }
+  .mos div.main { background:var(--accent); color:var(--onAccent); } .mos div.main small { color:var(--onAccent); }
+  .mos div.off { opacity:.5; cursor:default; }
+  .ov { position:absolute; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; z-index:9; }
+  .ov.c { align-items:center; justify-content:center; padding:20px; }
+  .sheet { background:var(--card); width:100%; border-radius:20px 20px 0 0; padding:16px; }
+  .dlg { background:var(--card); width:100%; border-radius:20px; padding:18px; }
+  .sheet h4, .dlg h4 { margin:0 0 6px; font-size:16px; } .dlg p { font-size:13px; color:var(--muted); margin:0 0 6px; }
+  .opt { padding:13px 4px; font-size:15px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; cursor:pointer; }
+  .opt:last-child { border-bottom:0; } .opt.sel { color:var(--accent); font-weight:700; }
+  .toast { position:absolute; left:12px; right:12px; bottom:74px; background:#1f2937; color:#fff; border-radius:12px; padding:10px 12px; font-size:12.5px; z-index:8; }
+  .ctl { display:flex; gap:8px; margin-top:8px; } .ctl button { font-size:12px; padding:5px 10px; border-radius:6px; border:0; background:#e5e7eb; cursor:pointer; }
+  body.dark .ctl button { background:#374151; color:#fff; }
+
+  .ic2 { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .tabs div .ic2 { width:24px; height:24px; }
+  .b2 { min-height:48px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; font-size:15px; cursor:pointer; margin-top:2px; }
+  .b2.main { background:var(--accent); color:var(--onAccent); }
+  .b2.amb { background:var(--warnTx); color:var(--warnBg); }
+  .b2.neu { background:var(--inset); color:var(--text); }
+  .b2.dark { background:var(--text); color:var(--background); }
+  .b2.off { opacity:.45; cursor:default; }
+  .chip2 { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; background:var(--inset); color:var(--text); vertical-align:middle; }
+  .chip2.lleno { background:var(--warnBg); color:var(--warnTx); }
+  .chip2.libre .ic2 { color:var(--bueno); }
+  .step.done .n .ic2 { width:16px; height:16px; stroke-width:3; }
+</style></head><body>
+<header class="top"><h1>Inicio del Reciclador — prototipos que se tocan</h1><button onclick="document.body.classList.toggle('dark')">Modo claro / oscuro</button></header>
+<main>
+<h2>Cómo funciona (reglas reales del código y del backend)</h2>
+<p class="intro"><b>1.</b> El Reciclador atiende un conjunto a la vez: el que elige arriba decide el estado y los avisos de toda la pantalla.<br>
+<b>2.</b> Al llegar toca «Llegué al conjunto». La app pregunta «¿Avisar que llegaste?»; al confirmar, los residentes y el administrador de ese conjunto reciben el aviso, y el estado pasa a «Estás en el conjunto».<br>
+<b>3.</b> Ya llegó: «Llegué» queda apagado («Ya llegaste») y se activan los otros tres. «SHUT está lleno» avisa que el cuarto de basuras se llenó; después queda apagado («Ya está reportado lleno») y se activa «SHUT ya está libre». Y al revés.<br>
+<b>4.</b> Al terminar toca «Finalicé separación»: avisa que ya se retiró y el estado vuelve a «No has llegado». Por 2 horas no puede volver a avisar su llegada («Avisaste hace menos de 2 h»).<br>
+<b>Pruébalo:</b> toca los avisos en cada teléfono, cambia de conjunto con la fila de arriba, y usa «Reiniciar» o «Pasaron 2 h» debajo de cada uno. Etiquetas: <span class="tag h">REGLA</span> del proyecto, <span class="tag g">GUÍA</span> externa, <span class="tag p">PREF</span> preferencia propuesta, <span class="tag v">VERIFICAR</span> sin comprobar.</p>
+<div class="grid" id="g"></div>
+</main>
+<script>
+const CONJ=[{n:'Torres del Sol',d:'Cra 80 # 12-20 · Kennedy',a:true},{n:'Villa Verde',d:'Calle 45 # 8-10 · Bosa',a:false},{n:'Alameda del Parque, Etapa 5',d:'Av. Ciudad de Cali # 60-10 · Bosa',a:false}];
+const ACC={ll:['📍','Llegué al conjunto','Llegué'],lle:['⚠️','SHUT está lleno','Lleno'],lib:['✅','SHUT ya está libre','Libre'],fin:['🏁','Finalicé separación','Fin']};
+const TIT={ll:'¿Avisar que llegaste?',lle:'¿Avisar que el SHUT está lleno?',lib:'¿Avisar que el SHUT está libre?',fin:'¿Avisar que terminaste?'};
+function razon(k,s){ if(k==='ll'){ if(s.p) return 'Ya llegaste'; if(s.rec) return 'Avisaste hace menos de 2 h'; return null;} if(!s.p) return 'Avisa tu llegada primero'; if(k==='lle'&&s.l) return 'Ya está reportado lleno'; if(k==='lib'&&!s.l) return 'Ya está reportado libre'; return null; }
+function proximo(s){ return !s.p ? 'll' : 'fin'; }
+function build(host,variant){
+  const st=CONJ.map(()=>({p:false,l:false,rec:false,aud:true})); let cur=0, modal=null, sheet=false, toast='';
+  const IC={pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',warn:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',ok:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',check:'<path d="M20 6 9 17l-5-5"/>',home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',clip:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'};
+const svg=n=>'<svg class="ic2" viewBox="0 0 24 24">'+IC[n]+'</svg>';
+const nv=variant==='V4';
+  const barra='<div class="status"><span>9:41</span><span>●●●</span></div><div class="bar"><span>Inicio</span><span class="ico">'+(nv?svg('bell'):'🔔')+'<span class="avatar">RP</span></span></div>';
+  const tabs=nv?'<div class="tabs"><div class="on">'+svg('home')+'Inicio</div><div>'+svg('clip')+'Auditorías</div><div>'+svg('mega')+'Avisos</div><div>'+svg('pin')+'Puntos</div></div>':'<div class="tabs"><div class="on"><span>🏠</span>Inicio</div><div><span>📋</span>Auditorías</div><div><span>📣</span>Avisos</div><div><span>📍</span>Puntos</div></div>';
+  function sel(){ const c=CONJ[cur]; return '<div class="field" data-a="sheet"><span>'+c.n+(c.a&&st[cur].aud?' <span style="color:var(--warnTx)">●</span>':'')+'</span><span>▾</span></div>'; }
+  function estado(s){ return '<div class="row2"><span class="pill'+(s.p?' on':'')+'">'+(s.p?'✓ Estás en el conjunto':'○ No has llegado')+'</span><span class="pill'+(s.l?' w':'')+'">'+(s.l?'⚠️ SHUT lleno':'✓ SHUT libre')+'</span></div>'; }
+  function body(){
+    const s=st[cur], c=CONJ[cur]; let h='';
+    if(c.a&&s.aud) h+='<div class="card shut"><h4>Auditoría pendiente · '+c.n+'</h4><p>Esta semana todavía no la haces.</p><div class="btn" data-a="aud">Auditar ahora</div></div>';
+    const keys=['ll','lle','lib','fin'];
+    if(variant==='A'){
+      h+='<div class="card"><h4>Mis conjuntos</h4>'+sel()+'<p>'+c.d+'</p>'+estado(s)+'</div><div class="card"><h4>Enviar notificación</h4><p>Avisa a los residentes y al administrador de '+c.n+'.</p>';
+      keys.forEach(k=>{const r=razon(k,s); h+='<div class="btn '+(k==='ll'||k==='fin'&&0?'':'s')+(r?' off':'')+'" '+(r?'':'data-a="'+k+'"')+'>'+ACC[k][1]+'</div>'+(r?'<p class="note">'+r+'</p>':'');}); h+='</div>';
+    }
+    if(variant==='V1'){
+      h+='<div class="card"><h4>Mis conjuntos</h4>'+sel()+'<p>'+c.d+'</p></div>';
+      h+='<div class="card"><div class="big2"><div class="ic'+(s.p?' on':'')+'">'+(s.p?'✓':'○')+'</div><div><b>'+(s.p?'Estás en el conjunto':'No has llegado')+'</b><span>'+(s.l?'⚠️ El SHUT está lleno':'El SHUT está libre')+'</span></div></div></div>';
+      h+='<div class="card"><h4>Avisar</h4>'; const pr=proximo(s);
+      keys.forEach(k=>{const r=razon(k,s); h+='<div class="act'+(r?' off':(k===pr?' main':''))+'" '+(r?'':'data-a="'+k+'"')+'><span class="ai">'+ACC[k][0]+'</span><div><b>'+ACC[k][1]+'</b>'+(r?'<small>'+r+'</small>':'')+'</div></div>';}); h+='</div>';
+    }
+    if(variant==='V2'){
+      h+='<div class="card"><h4>Mis conjuntos</h4>'+sel()+'<p>'+c.d+'</p></div><div class="card"><h4>Tu visita</h4><div class="tl" style="margin-top:10px">';
+      const r1=razon('ll',s), rs=s.l?razon('lib',s):razon('lle',s), rf=razon('fin',s);
+      h+='<div class="step '+(s.p?'done':'cur')+'"><span class="n">'+(s.p?'✓':'1')+'</span><div><b>Llegada</b><small>'+(s.p?'Ya avisaste tu llegada':'Avisa que llegaste al conjunto')+'</small>'+(s.p?'':'<div class="btn'+(r1?' off':'')+'" '+(r1?'':'data-a="ll"')+'>Llegué al conjunto</div>'+(r1?'<small>'+r1+'</small>':''))+'</div></div>';
+      h+='<div class="step '+(s.p?'cur':'')+'"><span class="n">2</span><div><b>Estado del SHUT: '+(s.l?'lleno':'libre')+'</b><small>'+(s.p?'Avisa si cambia':'Se activa cuando llegues')+'</small>'+(s.p?'<div class="btn s" data-a="'+(s.l?'lib':'lle')+'">'+(s.l?'SHUT ya está libre':'SHUT está lleno')+'</div>':'')+'</div></div>';
+      h+='<div class="step"><span class="n">3</span><div><b>Finalización</b><small>'+(s.p?'Cuando termines la separación':'Se activa cuando llegues')+'</small>'+(s.p?'<div class="btn" data-a="fin">Finalicé separación</div>':'')+'</div></div></div></div>';
+    }
+    if(variant==='V4'){
+      h+='<div class="card"><h4>Mis conjuntos</h4>'+sel()+'<p>'+c.d+'</p></div><div class="card"><h4>Tu visita a '+c.n+'</h4><div class="tl" style="margin-top:12px">';
+      const r1=razon('ll',s), rf=razon('fin',s);
+      h+='<div class="step '+(s.p?'done':'cur')+'"><span class="n">'+(s.p?svg('check'):'1')+'</span><div><b>Llegada</b><small>'+(s.p?'Ya avisaste tu llegada':'Avisa a los residentes y al administrador que ya llegaste')+'</small>'+(s.p?'':'<div class="b2 main'+(r1?' off':'')+'" '+(r1?'':'data-a="ll"')+'>'+svg('pin')+'Llegué al conjunto</div>'+(r1?'<small style="margin-top:4px">'+r1+'</small>':''))+'</div></div>';
+      h+='<div class="step '+(s.p?'cur':'')+'"><span class="n">2</span><div><b>Estado del SHUT '+(s.l?'<span class="chip2 lleno">'+svg('warn')+'Lleno</span>':'<span class="chip2 libre">'+svg('ok')+'Libre</span>')+'</b><small>'+(s.p?(s.l?'Cuando lo vacíen, avisa que ya está libre':'Si se llena, avísalo a los residentes'):'Se activa cuando llegues')+'</small>'+(s.p?(s.l?'<div class="b2 neu" data-a="lib">'+svg('ok')+'SHUT ya está libre</div>':'<div class="b2 amb" data-a="lle">'+svg('warn')+'SHUT está lleno</div>'):'')+'</div></div>';
+      h+='<div class="step"><span class="n">3</span><div><b>Final de la separación</b><small>'+(s.p?'Cuando termines, avisa que te retiras':'Se activa cuando llegues')+'</small>'+(s.p?'<div class="b2 dark" data-a="fin">'+svg('flag')+'Finalicé la separación</div>':'')+'</div></div></div></div>';
+    }
+    if(variant==='V3'){
+      h+='<div class="card"><div class="rowc"><div style="flex:1"><h4>Mis conjuntos</h4>'+sel()+'<p>'+c.d+'</p></div></div>'+estado(s)+'<div class="mos">'; const pr=proximo(s);
+      keys.forEach(k=>{const r=razon(k,s); h+='<div class="'+(r?'off':(k===pr?'main':''))+'" '+(r?'':'data-a="'+k+'"')+'><span class="ai">'+ACC[k][0]+'</span>'+ACC[k][1]+(r?'<small>'+r+'</small>':'')+'</div>';}); h+='</div></div>';
+    }
+    return h;
+  }
+  function overlay(){
+    if(sheet) return '<div class="ov" data-a="close"><div class="sheet"><h4>Elige un conjunto</h4>'+CONJ.map((c,i)=>'<div class="opt'+(i===cur?' sel':'')+'" data-a="pick'+i+'"><span>'+c.n+(c.a&&st[i].aud?' <span style="color:var(--warnTx)">●</span>':'')+'</span>'+(i===cur?'<span>✓</span>':'')+'</div>').join('')+'</div></div>';
+    if(modal) return '<div class="ov c" data-a="close"><div class="dlg"><h4>'+TIT[modal]+'</h4><p>Se lo diremos a los residentes y al administrador de '+CONJ[cur].n+'.</p><div class="btn" data-a="ok">Enviar aviso</div><div class="btn s" data-a="close">Cancelar</div></div></div>';
+    return '';
+  }
+  function draw(){
+    host.querySelector('.slot').innerHTML='<div class="phone">'+barra+'<div class="body">'+body()+'</div>'+tabs+overlay()+(toast?'<div class="toast">'+toast+'</div>':'')+'</div>';
+  }
+  host.addEventListener('click',e=>{
+    const t=e.target.closest('[data-a]'); const act=t&&t.dataset.a;
+    if(e.target.closest('[data-ctl]')){ const k=e.target.closest('[data-ctl]').dataset.ctl; if(k==='reset'){st.forEach(s=>{s.p=false;s.l=false;s.rec=false;s.aud=true});toast='';} if(k==='2h'){st.forEach(s=>s.rec=false);toast='';} draw(); return; }
+    if(!act) return; if(act==='sheet'){sheet=true;} else if(act==='close'){ if(e.target.closest('.sheet,.dlg')&&!e.target.closest('[data-a="close"]')&&e.target.closest('[data-a]')===t&&(t.classList.contains('ov'))){} sheet=false; modal=null; }
+    else if(act.startsWith('pick')){cur=+act.slice(4); sheet=false;}
+    else if(act==='ok'){ const s=st[cur]; if(modal==='ll'){s.p=true;s.rec=true;} if(modal==='lle')s.l=true; if(modal==='lib')s.l=false; if(modal==='fin'){s.p=false;} toast='Notificación enviada: «'+ACC[modal][1]+'»'; modal=null; }
+    else if(act==='aud'){ st[cur].aud=false; toast='Auditoría enviada (simulado)'; }
+    else { modal=act; toast=''; }
+    draw();
+  });
+  draw();
+}
+function proto(id,t,sub,args){ const d=document.createElement('div'); d.className='proto'; d.innerHTML='<h3>'+t+'</h3><p class="sub">'+sub+'</p><div class="slot"></div><div class="ctl"><button data-ctl="reset">Reiniciar</button><button data-ctl="2h">Pasaron 2 h</button></div><div class="args">'+args+'</div>'; document.getElementById('g').appendChild(d); build(d,id); }
+proto('A','A · Como está hoy','Cuatro botones del mismo peso; los que no aplican, apagados con una razón',
+ '<span class="cd">Contra:</span><ul><li>Los cuatro botones pesan igual y no dice cuál toca ahora.</li><li>Las burbujas de estado son pequeñas.</li><li>La razón de un botón apagado sale como nota suelta, lejos del botón.</li></ul><span class="cp">Pro:</span><ul><li>Ya funciona y está probado.</li></ul>');
+proto('V1','B · Estado grande y avisos como filas','El estado arriba; cada aviso es una fila con ícono y, si no aplica, su razón dentro de la fila',
+ '<span class="cp">Pro:</span><ul><li>El estado ocupa un bloque propio y se lee de un vistazo.</li><li>El aviso que toca ahora va resaltado en verde; los demás, suaves.</li><li>La razón de un aviso apagado queda dentro de su fila, no suelta. Mismos cuatro avisos de siempre. <span class="tag p">PREF</span></li></ul><span class="cd">Contra:</span><ul><li>Es una lista larga de cuatro filas.</li></ul>');
+proto('V2','C · Tu visita en tres pasos','Una línea de tiempo: llegada, estado del SHUT, finalización',
+ '<span class="cp">Pro:</span><ul><li>Cuenta la historia de la visita: se ve qué ya hiciste y qué sigue.</li><li>Los dos avisos del SHUT son un solo paso: muestra el estado y ofrece el cambio, y desaparece la pareja lleno / libre.</li></ul><span class="cd">Contra:</span><ul><li>Es la opción que más cambia el modelo. El SHUT puede cambiar varias veces durante la visita, y un «paso 2» da la idea de que ocurre una sola vez. <span class="tag v">VERIFICAR</span></li><li>Menos parecida a la web.</li></ul>');
+proto('V4','C refinada · tu visita en tres pasos','Íconos dibujados en vez de emojis, textos mejores y un color por función',
+ '<span class="cp">Qué cambia respecto a la C:</span><ul><li>Íconos de línea, sin emojis (los definitivos se deciden en la investigación de íconos).</li><li>El SHUT es un paso que cambia: el chip pasa de «Libre» a «Lleno» en ámbar, igual que ya pasa con el aviso del SHUT en el Inicio del Residente.</li><li>Colores por función: «Llegué» verde (principal), «SHUT está lleno» ámbar, «SHUT ya está libre» neutro, «Finalicé» oscuro. Salen de colores que ya tiene la app: no se agrega ninguno. <span class="tag p">PREF</span></li><li>Tras «Finalicé», el estado vuelve al paso 1 y sale «Avisaste hace menos de 2 h».</li></ul><span class="cd">Lo que no resuelve:</span><ul><li>El tono «muy WhatsApp» (fondo verde grisáceo y blanco) viene de la paleta base. La marca queda fuera de este issue: es del issue de colores.</li><li>Hoy la app tiene dos verdes muy parecidos (principal y éxito), por eso «ya está libre» va neutro y no verde.</li></ul>');
+proto('V3','D · Mosaicos con la razón dentro','Los cuatro avisos en una cuadrícula 2×2 con ícono; el siguiente, resaltado',
+ '<span class="cp">Pro:</span><ul><li>Se reconoce cada aviso por su ícono antes de leer.</li><li>El que aplica ahora va resaltado; la razón queda dentro del mosaico.</li></ul><span class="cd">Contra:</span><ul><li>«Finalicé separación» y las razones largas pueden no caber con letra grande. <span class="tag v">VERIFICAR</span></li><li>Tiene un estado de burbujas como el de hoy.</li></ul>');
+</script></body></html>
