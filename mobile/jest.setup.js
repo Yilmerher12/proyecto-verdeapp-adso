@@ -5,3 +5,46 @@
 jest.mock("react-native-zoom-toolkit", () => ({
   ResumableZoom: ({ children }) => children,
 }));
+
+// ¿Qué? Reemplazo de Reanimated en las pruebas, con solo lo que usa la app.
+// ¿Para qué? Reanimated y Worklets necesitan código nativo que no existe en Jest, y sus propios reemplazos (`/mock`) también cargan
+//           ese código: cualquier prueba que dibuje un componente animado fallaba al cargar (issue #860).
+// ¿Impacto? En las pruebas las animaciones terminan al instante: `withTiming(x)` es `x`, `entering` no hace nada y `useReducedMotion`
+//           dice `false`. Si la app empieza a usar otra función de Reanimated, se agrega aquí. Que algo se mueva de verdad se prueba
+//           en el teléfono.
+function mockDeReanimated() {
+  const { View } = require("react-native");
+  // Los constructores de animación (`FadeIn.duration(150).delay(60)`) se encadenan: cada llamada devuelve el mismo objeto.
+  const encadenable = new Proxy({}, { get: () => () => encadenable });
+  return {
+    __esModule: true,
+    default: { View, createAnimatedComponent: (componente) => componente },
+    useReducedMotion: () => false,
+    useSharedValue: (valor) => ({
+      value: valor,
+      get() {
+        return this.value;
+      },
+      set(nuevo) {
+        this.value = nuevo;
+      },
+    }),
+    useAnimatedStyle: (estilo) => estilo(),
+    withTiming: (valor) => valor,
+    withDelay: (_espera, valor) => valor,
+    Easing: { out: (f) => f, in: (f) => f, cubic: (x) => x },
+    FadeIn: encadenable,
+    FadeInDown: encadenable,
+    SlideInDown: encadenable,
+    SlideOutDown: encadenable,
+    FadeOut: encadenable,
+    Keyframe: function Keyframe() {
+      return encadenable;
+    },
+  };
+}
+
+// `expo-router/testing-library` (`renderRouter`) intenta cargar `react-native-reanimated/mock` y, si falla, deja la librería vacía: se le
+// da el mismo reemplazo para que las pruebas de pantallas completas también lo vean.
+jest.mock("react-native-reanimated", () => mockDeReanimated());
+jest.mock("react-native-reanimated/mock", () => mockDeReanimated());

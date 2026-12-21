@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { ConjuntoAdministrado } from "@/admin-conjunto/cobertura";
 import { AvisosConjuntoAdmin } from "@/components/AvisosConjuntoAdmin";
-import { Pestanas } from "@/components/Pestanas";
+import { ContenidoDePestana, Pestanas } from "@/components/Pestanas";
 import { RecicladoresConjuntoAdmin } from "@/components/RecicladoresConjuntoAdmin";
 import { ResumenConjuntoAdmin } from "@/components/ResumenConjuntoAdmin";
 import { useTheme } from "@/hooks/use-theme";
@@ -52,16 +52,18 @@ export function DetalleConjunto({
         alElegir={setPestana}
       />
 
-      {pestana === "resumen" ? (
-        <ResumenConjuntoAdmin conjunto={conjunto} alActualizado={alActualizado} />
-      ) : pestana === "avisos" ? (
-        <AvisosConjuntoAdmin
-          idConjunto={conjunto.id_conjunto_residencial}
-          alCambio={alActualizado}
-        />
-      ) : (
-        <RecicladoresConjuntoAdmin idConjunto={conjunto.id_conjunto_residencial} />
-      )}
+      <ContenidoDePestana clave={pestana} llenar={false}>
+        {pestana === "resumen" ? (
+          <ResumenConjuntoAdmin conjunto={conjunto} alActualizado={alActualizado} />
+        ) : pestana === "avisos" ? (
+          <AvisosConjuntoAdmin
+            idConjunto={conjunto.id_conjunto_residencial}
+            alCambio={alActualizado}
+          />
+        ) : (
+          <RecicladoresConjuntoAdmin idConjunto={conjunto.id_conjunto_residencial} />
+        )}
+      </ContenidoDePestana>
     </View>
   );
 }

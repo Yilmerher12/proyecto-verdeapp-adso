@@ -69,6 +69,10 @@ export function BarraDePestanas({
         headerTintColor: theme.text,
         headerRight: () => <EncabezadoAcciones />,
         sceneStyle: { backgroundColor: theme.inset },
+        // ¿Qué? Cambio de pestaña sin animación. Se probó `"fade"` (issue #860) y dejaba ver, mientras duraba el desvanecido, un rectángulo gris
+        //       con borde donde va el encabezado: cada pantalla trae su propio encabezado y al mezclarse dos se transparentaban.
+        // ¿Impacto? Para animarlo hay que sacar el encabezado de la escena; mientras tanto el contenido de las pestañas internas ya se desvanece.
+        animation: "none",
         tabBarStyle: { backgroundColor: theme.card, borderTopWidth: 0, elevation: 0 },
         tabBarActiveTintColor: theme.accent,
         tabBarInactiveTintColor: theme.textMuted,

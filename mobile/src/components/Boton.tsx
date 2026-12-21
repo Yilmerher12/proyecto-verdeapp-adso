@@ -8,8 +8,15 @@ import {
   type ViewStyle,
 } from "react-native";
 
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+
+import { Curvas, Escalas, Tiempos } from "@/constants/animaciones";
 import { Espacios, Medidas, Radios } from "@/constants/theme";
+import { useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
 import { useTheme } from "@/hooks/use-theme";
+
+// ¿Qué? El mismo `Pressable`, pero que Reanimated puede mover (achicarlo mientras se presiona).
+const PressableAnimado = Animated.createAnimatedComponent(Pressable);
 
 export type VarianteBoton = "principal" | "secundario" | "peligro";
 
@@ -21,7 +28,7 @@ export type VarianteBoton = "principal" | "secundario" | "peligro";
 //           (issue #826). Es el equivalente de `Button` de la web.
 // ¿Impacto? Es una píldora (esquinas totalmente redondeadas) y no lleva borde: cada variante se distingue por su relleno y su texto
 //           (rediseño #847, sección 9.2, issue #859). Mide al menos 48 px de alto (el mínimo táctil es 44). El color nunca es lo único que dice qué es: lleva siempre su
-//           texto. `cargando` apaga el botón y muestra el indicador, para acciones que esperan al servidor.
+//           texto. Mientras se presiona se achica un poco (100 ms; con «Reducir movimiento» no se mueve, issue #860). `cargando` apaga el botón y muestra el indicador, para acciones que esperan al servidor.
 export function Boton({
   etiqueta,
   alPresionar,
@@ -44,6 +51,14 @@ export function Boton({
   estilo?: StyleProp<ViewStyle>;
 }) {
   const theme = useTheme();
+  const sinMovimiento = useReducirMovimiento();
+  const escala = useSharedValue(1);
+  const estiloEscala = useAnimatedStyle(() => ({ transform: [{ scale: escala.get() }] }));
+  const moverA = (meta: number) => {
+    if (!sinMovimiento) {
+      escala.set(withTiming(meta, { duration: Tiempos.boton, easing: Curvas.salida }));
+    }
+  };
   const apagado = deshabilitado || cargando;
   const colores =
     variante === "peligro"
@@ -53,18 +68,25 @@ export function Boton({
         : { fondo: theme.accent, texto: theme.onAccent };
 
   return (
-    <Pressable
+    <PressableAnimado
       accessibilityLabel={accesibilidad}
       accessibilityRole="button"
       accessibilityState={{ disabled: apagado, busy: cargando }}
       disabled={apagado}
       onPress={alPresionar}
-      style={[styles.boton, { backgroundColor: colores.fondo, opacity: apagado ? 0.5 : 1 }, estilo]}
+      onPressIn={() => moverA(Escalas.boton)}
+      onPressOut={() => moverA(1)}
+      style={[
+        styles.boton,
+        { backgroundColor: colores.fondo, opacity: apagado ? 0.5 : 1 },
+        estilo,
+        estiloEscala,
+      ]}
     >
       {cargando ? <ActivityIndicator color={colores.texto} /> : null}
       {icono && !cargando ? <SymbolView name={icono} size={18} tintColor={colores.texto} /> : null}
       <Text style={[styles.texto, { color: colores.texto }]}>{etiqueta}</Text>
-    </Pressable>
+    </PressableAnimado>
   );
 }
 

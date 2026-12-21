@@ -1,16 +1,8 @@
 import { useState, type ReactNode } from "react";
-import {
-  FlatList,
-  KeyboardAvoidingView,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, TextInput } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { HojaInferior } from "@/components/HojaInferior";
 import { useTheme } from "@/hooks/use-theme";
 
 export interface OpcionConjunto {
@@ -102,80 +94,69 @@ export function SelectorConjunto({
         </Text>
       </Pressable>
 
-      <Modal transparent animationType="slide" visible={abierto} onRequestClose={cerrar}>
-        <KeyboardAvoidingView behavior="padding" style={styles.fondo}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("common.close")}
-            onPress={cerrar}
-            style={StyleSheet.absoluteFill}
+      <HojaInferior alCerrar={cerrar} alturaMaxima="75%" estiloHoja={styles.hoja} visible={abierto}>
+        <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
+          {textos?.elegir ?? t("selectorConjunto.elegir")}
+        </Text>
+
+        {conBuscador && (
+          <TextInput
+            accessibilityLabel={textos?.buscar ?? t("selectorConjunto.buscar")}
+            placeholder={textos?.buscar ?? t("selectorConjunto.buscar")}
+            placeholderTextColor={theme.textMuted}
+            value={consulta}
+            onChangeText={setConsulta}
+            autoCorrect={false}
+            style={[
+              styles.buscador,
+              {
+                backgroundColor: theme.field,
+                borderColor: theme.borderControl,
+                color: theme.text,
+              },
+            ]}
           />
-          <View style={[styles.hoja, { backgroundColor: theme.panel }]}>
-            <View style={[styles.asa, { backgroundColor: theme.border }]} />
-            <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
-              {textos?.elegir ?? t("selectorConjunto.elegir")}
-            </Text>
+        )}
 
-            {conBuscador && (
-              <TextInput
-                accessibilityLabel={textos?.buscar ?? t("selectorConjunto.buscar")}
-                placeholder={textos?.buscar ?? t("selectorConjunto.buscar")}
-                placeholderTextColor={theme.textMuted}
-                value={consulta}
-                onChangeText={setConsulta}
-                autoCorrect={false}
-                style={[
-                  styles.buscador,
-                  {
-                    backgroundColor: theme.field,
-                    borderColor: theme.borderControl,
-                    color: theme.text,
-                  },
-                ]}
-              />
-            )}
-
-            {visibles.length === 0 ? (
-              <Text style={[styles.vacio, { color: theme.textMuted }]}>
-                {textos?.sinResultados ?? t("selectorConjunto.sinResultados")}
-              </Text>
-            ) : (
-              <FlatList
-                data={visibles}
-                keyExtractor={(c) => c.id}
-                keyboardShouldPersistTaps="handled"
-                renderItem={({ item }) => {
-                  const seleccionado = item.id === elegido.id;
-                  return (
-                    <Pressable
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected: seleccionado }}
-                      accessibilityLabel={item.nombre}
-                      onPress={() => elegir(item.id)}
-                      style={[styles.opcion, { borderColor: theme.border }]}
-                    >
-                      <Text
-                        style={[
-                          styles.nombreOpcion,
-                          { color: theme.text, fontWeight: seleccionado ? "700" : "400" },
-                        ]}
-                      >
-                        {item.nombre}
-                      </Text>
-                      {item.marca}
-                      {seleccionado && (
-                        <Text accessible={false} style={{ color: theme.accent }}>
-                          ✓
-                        </Text>
-                      )}
-                    </Pressable>
-                  );
-                }}
-              />
-            )}
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+        {visibles.length === 0 ? (
+          <Text style={[styles.vacio, { color: theme.textMuted }]}>
+            {textos?.sinResultados ?? t("selectorConjunto.sinResultados")}
+          </Text>
+        ) : (
+          <FlatList
+            data={visibles}
+            keyExtractor={(c) => c.id}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item }) => {
+              const seleccionado = item.id === elegido.id;
+              return (
+                <Pressable
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: seleccionado }}
+                  accessibilityLabel={item.nombre}
+                  onPress={() => elegir(item.id)}
+                  style={[styles.opcion, { borderColor: theme.border }]}
+                >
+                  <Text
+                    style={[
+                      styles.nombreOpcion,
+                      { color: theme.text, fontWeight: seleccionado ? "700" : "400" },
+                    ]}
+                  >
+                    {item.nombre}
+                  </Text>
+                  {item.marca}
+                  {seleccionado && (
+                    <Text accessible={false} style={{ color: theme.accent }}>
+                      ✓
+                    </Text>
+                  )}
+                </Pressable>
+              );
+            }}
+          />
+        )}
+      </HojaInferior>
     </>
   );
 }
@@ -192,15 +173,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   nombreFila: { flex: 1, fontSize: 16, fontWeight: "600" },
-  fondo: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.5)" },
-  hoja: {
-    maxHeight: "75%",
-    paddingHorizontal: 16,
-    paddingBottom: 32,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-  },
-  asa: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, marginVertical: 10 },
+  hoja: { paddingHorizontal: 16, paddingBottom: 32 },
   titulo: { fontSize: 18, fontWeight: "700", marginBottom: 12 },
   buscador: {
     minHeight: 48,
