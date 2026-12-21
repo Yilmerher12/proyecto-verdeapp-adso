@@ -45,7 +45,11 @@ function FilaQueAparece({ indice, children }: { indice: number; children: ReactN
   })
     .duration(Tiempos.tarjeta)
     .delay(indice * Retrasos.tarjeta);
-  return <Animated.View entering={aparecer}>{children}</Animated.View>;
+  return (
+    <Animated.View entering={aparecer} testID="fila-animada">
+      {children}
+    </Animated.View>
+  );
 }
 
 type Props<T> = {

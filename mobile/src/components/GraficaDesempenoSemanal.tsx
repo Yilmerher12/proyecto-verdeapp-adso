@@ -68,6 +68,7 @@ function BarraQueCrece({ indice, children }: { indice: number; children: ReactNo
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={[styles.barras, estilo]}
+      testID="barra-semana"
     >
       {children}
     </Animated.View>
