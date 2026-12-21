@@ -12,7 +12,7 @@ jest.mock("react-native-zoom-toolkit", () => ({
 // ¿Impacto? En las pruebas las animaciones terminan al instante: `withTiming(x)` es `x`, `entering` no hace nada y `useReducedMotion`
 //           dice `false`. Si la app empieza a usar otra función de Reanimated, se agrega aquí. Que algo se mueva de verdad se prueba
 //           en el teléfono.
-jest.mock("react-native-reanimated", () => {
+function mockDeReanimated() {
   const { View } = require("react-native");
   // Los constructores de animación (`FadeIn.duration(150).delay(60)`) se encadenan: cada llamada devuelve el mismo objeto.
   const encadenable = new Proxy({}, { get: () => () => encadenable });
@@ -29,4 +29,9 @@ jest.mock("react-native-reanimated", () => {
     FadeInDown: encadenable,
     SlideInDown: encadenable,
   };
-});
+}
+
+// `expo-router/testing-library` (`renderRouter`) intenta cargar `react-native-reanimated/mock` y, si falla, deja la librería vacía: se le
+// da el mismo reemplazo para que las pruebas de pantallas completas también lo vean.
+jest.mock("react-native-reanimated", () => mockDeReanimated());
+jest.mock("react-native-reanimated/mock", () => mockDeReanimated());

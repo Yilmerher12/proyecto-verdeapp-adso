@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { archivoDelHistorial, contarHistorial, type ConteoDescarga } from "@/agenda/api";
@@ -14,6 +14,7 @@ import {
 } from "@/agenda/reglas";
 import { BotonDescargar } from "@/components/BotonDescargar";
 import { CampoDeFecha } from "@/components/CampoDeFecha";
+import { HojaInferior } from "@/components/HojaInferior";
 import { OpcionesDeUna } from "@/components/OpcionesDeUna";
 import { Boton } from "@/components/Boton";
 import { useTheme } from "@/hooks/use-theme";
@@ -44,25 +45,15 @@ export function HojaDescargarAgenda({
   nombreConjunto: string;
   estadoInicial: EstadoDescarga;
 }) {
-  const theme = useTheme();
   return (
-    <Modal animationType="slide" onRequestClose={alCerrar} transparent visible={abierta}>
-      <View style={styles.fondo}>
-        <Pressable accessibilityElementsHidden onPress={alCerrar} style={styles.cierre} />
-        <View
-          accessibilityViewIsModal
-          style={[styles.hoja, { backgroundColor: theme.card, borderColor: theme.border }]}
-        >
-          <View style={[styles.agarrador, { backgroundColor: theme.borderControl }]} />
-          <ContenidoDeLaHoja
-            alCerrar={alCerrar}
-            estadoInicial={estadoInicial}
-            idConjunto={idConjunto}
-            nombreConjunto={nombreConjunto}
-          />
-        </View>
-      </View>
-    </Modal>
+    <HojaInferior alCerrar={alCerrar} fondoAccesible={false} visible={abierta}>
+      <ContenidoDeLaHoja
+        alCerrar={alCerrar}
+        estadoInicial={estadoInicial}
+        idConjunto={idConjunto}
+        nombreConjunto={nombreConjunto}
+      />
+    </HojaInferior>
   );
 }
 
@@ -228,16 +219,6 @@ function ContenidoDeLaHoja({
 }
 
 const styles = StyleSheet.create({
-  fondo: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.4)" },
-  cierre: { flex: 1 },
-  hoja: {
-    maxHeight: "88%",
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderWidth: 1,
-    paddingTop: 8,
-  },
-  agarrador: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, marginBottom: 4 },
   contenido: { padding: 16, gap: 14 },
   titulo: { fontSize: 18, fontWeight: "700" },
   fechas: { gap: 8 },
