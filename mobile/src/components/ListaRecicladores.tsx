@@ -8,6 +8,7 @@ import { useSesion } from "@/auth/SesionProvider";
 import { enlaceDeLlamada } from "@/directorio/enlaces";
 import { InfoPlegable } from "@/components/InfoPlegable";
 import { ListaPaginada } from "@/components/ListaPaginada";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 type Reciclador = components["schemas"]["RecicladorDirectorioResponse"];
@@ -77,9 +78,7 @@ export function ListaRecicladores() {
         const detalle = [item.asociacion, item.nombre_localidad].filter(Boolean).join(" · ");
         return (
           <View style={styles.item}>
-            <View
-              style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}
-            >
+            <Tarjeta estilo={styles.tarjeta}>
               <Text style={[styles.nombre, { color: theme.text }]}>{nombre}</Text>
               {detalle ? <Text style={{ color: theme.textMuted }}>{detalle}</Text> : null}
               {llamada ? (
@@ -103,7 +102,7 @@ export function ListaRecicladores() {
                   {t("directorio.noPhone")}
                 </Text>
               )}
-            </View>
+            </Tarjeta>
           </View>
         );
       }}
@@ -115,7 +114,7 @@ const styles = StyleSheet.create({
   encabezado: { gap: 4, paddingTop: 12 },
   localidad: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16 },
   item: { paddingHorizontal: 16, paddingTop: 8 },
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 6 },
+  tarjeta: { padding: 12, gap: 6 },
   nombre: { fontSize: 16, fontWeight: "600" },
   menor: { fontSize: 12 },
   boton: {

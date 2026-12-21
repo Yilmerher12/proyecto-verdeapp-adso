@@ -1,7 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
+import { Boton } from "@/components/Boton";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { MOTIVO_OTROS } from "@/soporte/motivos";
 
@@ -41,10 +43,7 @@ export function AyudaMotivo({
   );
 
   return (
-    <View
-      accessibilityRole="summary"
-      style={[styles.tarjeta, { backgroundColor: theme.inset, borderColor: theme.accent }]}
-    >
+    <Tarjeta estilo={styles.tarjeta}>
       <View style={styles.titulo}>
         <SymbolView
           name={
@@ -70,39 +69,22 @@ export function AyudaMotivo({
           <Text style={{ color: theme.text, fontWeight: "700" }}>
             {t("soporte.ayuda.pregunta")}
           </Text>
-          <Boton texto={t("soporte.ayuda.si")} alTocar={alResolver} />
-          <Boton texto={t("soporte.ayuda.no")} alTocar={alNoResolver} />
+          <Boton etiqueta={t("soporte.ayuda.si")} alPresionar={alResolver} variante="secundario" />
+          <Boton
+            etiqueta={t("soporte.ayuda.no")}
+            alPresionar={alNoResolver}
+            variante="secundario"
+          />
         </>
       ) : (
         <Text style={{ color: theme.text, fontSize: 15 }}>{t("soporte.ayuda.persona")}</Text>
       )}
-    </View>
-  );
-}
-
-function Boton({ texto, alTocar }: { texto: string; alTocar: () => void }) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={alTocar}
-      style={[styles.boton, { backgroundColor: theme.card, borderColor: theme.borderControl }]}
-    >
-      <Text style={{ color: theme.text, fontWeight: "600" }}>{texto}</Text>
-    </Pressable>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { borderWidth: 2, borderRadius: 12, padding: 14, gap: 8 },
+  tarjeta: { padding: 14, gap: 8 },
   titulo: { flexDirection: "row", alignItems: "center", gap: 8 },
   textoTitulo: { fontSize: 16, fontWeight: "700", flex: 1 },
-  boton: {
-    minHeight: 44,
-    borderWidth: 1,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 12,
-  },
 });

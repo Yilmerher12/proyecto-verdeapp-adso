@@ -9,6 +9,7 @@ import { BuscadorDeConjuntos, type ConjuntoBuscado } from "@/components/Buscador
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { useLocalidades } from "@/hooks/use-localidades";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 const SIN_LOCALIDAD = "";
@@ -133,10 +134,7 @@ export function FormularioInvitarAdministrador({
           </Pressable>
         )}
         {elegidos.map((c) => (
-          <View
-            key={c.id_conjunto_residencial}
-            style={[styles.elegido, { backgroundColor: theme.card, borderColor: theme.border }]}
-          >
+          <Tarjeta key={c.id_conjunto_residencial} estilo={styles.elegido}>
             <View style={styles.textoElegido}>
               <Text style={{ color: theme.text, fontWeight: "600" }}>{c.nombre_conjunto}</Text>
               <Text style={{ color: theme.textMuted, fontSize: 12 }}>{c.nombre_localidad}</Text>
@@ -153,7 +151,7 @@ export function FormularioInvitarAdministrador({
             >
               <Text style={{ color: theme.text }}>✕</Text>
             </Pressable>
-          </View>
+          </Tarjeta>
         ))}
         {elegidos.length > 0 ? (
           <Text style={[styles.pista, { borderWidth: 0, color: theme.textMuted }]}>
@@ -233,8 +231,6 @@ const styles = StyleSheet.create({
   elegido: {
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 1,
-    borderRadius: 12,
     paddingLeft: 12,
     minHeight: 56,
   },

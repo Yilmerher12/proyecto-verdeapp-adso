@@ -90,3 +90,21 @@ const dark: ThemeColors = {
 };
 
 export const Colors = { light, dark };
+
+// ¿Qué? Las medidas de la app que no cambian con el modo claro u oscuro: la escala de espacios, los radios de las esquinas y los tamaños.
+// ¿Para qué? Que el espacio y la forma tengan una sola regla (rediseño #847, issue #859) y no un número suelto en cada pantalla.
+// ¿Impacto? Las piezas comunes (Tarjeta, Fila, Boton, BarraDePestanas) las usan. Una pantalla nueva pide `Espacios.m` en vez de escribir 12.
+export const Espacios = { xs: 4, s: 8, m: 12, l: 16, xl: 24 } as const;
+
+export const Radios = {
+  tarjeta: 16, // tarjeta rellena sin borde
+  campo: 8, // campos de formulario, que siguen con borde (el contorno es la señal de dónde se escribe)
+  pildora: 999, // botones y etiquetas
+} as const;
+
+export const Medidas = {
+  alturaTactil: 48, // alto mínimo de un botón (el mínimo táctil es 44)
+  iconoBarra: 28, // ícono de la barra inferior
+  iconoNivel: 24, // ícono de nivel (carita) en filas y leyendas
+  lineaFina: 1, // separador entre filas
+} as const;

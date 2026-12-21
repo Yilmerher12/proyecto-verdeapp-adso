@@ -15,6 +15,7 @@ import { OpcionesDeUna } from "@/components/OpcionesDeUna";
 import { Pantalla } from "@/components/Pantalla";
 import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { useLocalidades } from "@/hooks/use-localidades";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { CORREO_MAX_LENGTH } from "@/validacion/correo";
 import {
@@ -162,7 +163,7 @@ export default function Registro() {
       <Pantalla>
         <ScrollDeFormulario
           contentContainerStyle={styles.contenedor}
-          style={{ backgroundColor: theme.background }}
+          style={{ backgroundColor: theme.inset }}
         >
           <AvisoExito texto={t(`${k}.success.message`)} />
           <Text style={[styles.subtitulo, { color: theme.textMuted }]}>
@@ -182,20 +183,16 @@ export default function Registro() {
       <Pantalla>
         <ScrollDeFormulario
           contentContainerStyle={styles.contenedor}
-          style={{ backgroundColor: theme.background }}
+          style={{ backgroundColor: theme.inset }}
         >
           <Text style={[styles.subtitulo, { color: theme.textMuted }]}>
             {t(`${k}.chooseRoleSubtitle`)}
           </Text>
           {(["residente", "reciclador"] as const).map((opcion) => (
-            <Pressable
+            <Tarjeta
               key={opcion}
-              accessibilityRole="button"
-              onPress={() => router.push({ pathname: "/registro", params: { rol: opcion } })}
-              style={[
-                styles.tarjetaRol,
-                { backgroundColor: theme.card, borderColor: theme.border },
-              ]}
+              alPresionar={() => router.push({ pathname: "/registro", params: { rol: opcion } })}
+              estilo={styles.tarjetaRol}
             >
               <Text style={[styles.nombreRol, { color: theme.text }]}>
                 {t(opcion === "residente" ? `${k}.roleResident` : `${k}.roleRecycler`)}
@@ -203,7 +200,7 @@ export default function Registro() {
               <Text style={{ color: theme.textMuted }}>
                 {t(opcion === "residente" ? `${k}.roleResidentDesc` : `${k}.roleRecyclerDesc`)}
               </Text>
-            </Pressable>
+            </Tarjeta>
           ))}
         </ScrollDeFormulario>
       </Pantalla>
@@ -221,7 +218,7 @@ export default function Registro() {
       <ScrollDeFormulario
         contentContainerStyle={styles.contenedor}
         keyboardShouldPersistTaps="handled"
-        style={{ backgroundColor: theme.background }}
+        style={{ backgroundColor: theme.inset }}
       >
         <Text style={[styles.subtitulo, { color: theme.textMuted }]}>
           {t(rol === "residente" ? `${k}.roleResident` : `${k}.roleRecycler`)}
@@ -392,7 +389,7 @@ const styles = StyleSheet.create({
   contenedor: { padding: 20, gap: 14 },
   subtitulo: { fontSize: 15, textAlign: "center" },
   seccion: { fontSize: 17, fontWeight: "700", marginTop: 6 },
-  tarjetaRol: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 4 },
+  tarjetaRol: { padding: 16, gap: 4 },
   nombreRol: { fontSize: 18, fontWeight: "700" },
   terminos: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   casilla: { minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center" },

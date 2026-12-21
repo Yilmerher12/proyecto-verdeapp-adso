@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
@@ -7,6 +7,7 @@ import { cambiarContrasena, mensajeDelCambio } from "@/auth/contrasena";
 import { AvisoExito } from "@/components/AvisoExito";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { Pantalla } from "@/components/Pantalla";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { errorDeContrasena, type ErrorDeContrasena } from "@/validacion/contrasena";
 
@@ -88,7 +89,7 @@ export default function CambiarContrasena() {
       <ScrollDeFormulario
         contentContainerStyle={styles.contenedor}
         keyboardShouldPersistTaps="handled"
-        style={{ backgroundColor: theme.background }}
+        style={{ backgroundColor: theme.inset }}
       >
         <Text style={[styles.subtitulo, { color: theme.textMuted }]}>
           {t("auth.changePassword.subtitle")}
@@ -113,9 +114,9 @@ export default function CambiarContrasena() {
           valor={nueva}
         />
 
-        <View
-          accessibilityLabel={t("auth.changePassword.requirements.title")}
-          style={[styles.requisitos, { backgroundColor: theme.card, borderColor: theme.border }]}
+        <Tarjeta
+          accesibilidad={t("auth.changePassword.requirements.title")}
+          estilo={styles.requisitos}
         >
           <Text style={[styles.tituloRequisitos, { color: theme.text }]}>
             {t("auth.changePassword.requirements.title")}
@@ -126,7 +127,7 @@ export default function CambiarContrasena() {
               {r.texto}
             </Text>
           ))}
-        </View>
+        </Tarjeta>
 
         <CampoDeTexto
           alCambiar={cambiar(setConfirmacion)}
@@ -174,7 +175,7 @@ export default function CambiarContrasena() {
 const styles = StyleSheet.create({
   contenedor: { padding: 20, gap: 16 },
   subtitulo: { fontSize: 15 },
-  requisitos: { borderWidth: 1, borderRadius: 8, padding: 12, gap: 4 },
+  requisitos: { borderRadius: 8, padding: 12, gap: 4 },
   tituloRequisitos: { fontWeight: "600", marginBottom: 2 },
   aviso: { fontSize: 15 },
   boton: { alignItems: "center", justifyContent: "center", borderRadius: 8, minHeight: 48 },

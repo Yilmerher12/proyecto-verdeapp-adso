@@ -9,6 +9,7 @@ import { CambiarFoto } from "@/components/CambiarFoto";
 import { DatoDeLectura } from "@/components/DatoDeLectura";
 import { FormularioDePerfil } from "@/components/FormularioDePerfil";
 import { Pantalla } from "@/components/Pantalla";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { TEXTO_DEL_ROL } from "@/navegacion/barras";
 
@@ -53,14 +54,9 @@ export default function Perfil() {
         ? t("profile.managedConjuntoSingular")
         : t("profile.managedConjuntoPlural");
 
-  const tarjeta = [styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }];
-
   return (
     <Pantalla>
-      <ScrollView
-        contentContainerStyle={styles.contenido}
-        style={{ backgroundColor: theme.background }}
-      >
+      <ScrollView contentContainerStyle={styles.contenido} style={{ backgroundColor: theme.inset }}>
         <View style={styles.cabecera}>
           <Avatar perfil={perfil} tamano={96} />
           <CambiarFoto />
@@ -72,7 +68,7 @@ export default function Perfil() {
 
         {guardado && <AvisoExito texto={t("profile.updateSuccess")} />}
 
-        <View style={tarjeta}>
+        <Tarjeta estilo={styles.tarjeta}>
           <View style={styles.encabezadoTarjeta}>
             <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
               {t("profile.personalInfoSection.title")}
@@ -123,10 +119,10 @@ export default function Perfil() {
               <DatoDeLectura etiqueta={t("common.email")} valor={perfil.email} />
             </>
           )}
-        </View>
+        </Tarjeta>
 
         {hayDatosDeRol && (
-          <View style={tarjeta}>
+          <Tarjeta estilo={styles.tarjeta}>
             <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
               {tituloDatosDeRol}
             </Text>
@@ -162,7 +158,7 @@ export default function Perfil() {
                   valor={conjunto}
                 />
               ))}
-          </View>
+          </Tarjeta>
         )}
       </ScrollView>
     </Pantalla>
@@ -173,7 +169,7 @@ const styles = StyleSheet.create({
   contenido: { padding: 20, gap: 16 },
   cabecera: { alignItems: "center", gap: 6, paddingVertical: 8 },
   nombre: { fontSize: 22, fontWeight: "700", textAlign: "center" },
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 8 },
+  tarjeta: { padding: 16, gap: 8 },
   titulo: { fontSize: 15, fontWeight: "700", marginBottom: 4 },
   encabezadoTarjeta: {
     flexDirection: "row",

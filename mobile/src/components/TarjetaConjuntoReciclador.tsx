@@ -3,6 +3,7 @@ import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { SelectorConjunto, type OpcionConjunto } from "@/components/SelectorConjunto";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import {
   necesitaAuditoria,
@@ -46,7 +47,7 @@ export function TarjetaConjuntoReciclador({
   }));
 
   return (
-    <View style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}>
+    <Tarjeta estilo={styles.tarjeta}>
       <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
         {t("inicioReciclador.misConjuntos")}
       </Text>
@@ -87,7 +88,7 @@ export function TarjetaConjuntoReciclador({
           />
         </View>
       ) : null}
-    </View>
+    </Tarjeta>
   );
 }
 
@@ -114,7 +115,7 @@ function Etiqueta({
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 8 },
+  tarjeta: { padding: 12, gap: 8 },
   titulo: { fontSize: 18, fontWeight: "700" },
   nombre: { fontSize: 16, fontWeight: "600" },
   etiquetas: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

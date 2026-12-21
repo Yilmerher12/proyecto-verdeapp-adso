@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { formatearFecha } from "@/fechas/formato";
 import type { ResumenConjunto } from "@/hooks/use-resumen-conjunto";
 import { SEMANAS_DEL_RESUMEN } from "@/hooks/use-resumen-conjunto";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Tarjeta «Mi conjunto · últimas 8 semanas» del Inicio del Residente: cuántas auditorías salieron Bueno sobre el
@@ -28,11 +29,10 @@ export function TarjetaMiConjunto({
   const theme = useTheme();
   const { t } = useTranslation();
   const titulo = t("inicioResidente.conjunto.titulo", { semanas: SEMANAS_DEL_RESUMEN });
-  const marco = [styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }];
 
   if (error && !resumen) {
     return (
-      <View style={marco}>
+      <Tarjeta estilo={styles.tarjeta}>
         <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
           {titulo}
         </Text>
@@ -42,18 +42,18 @@ export function TarjetaMiConjunto({
         <Pressable accessibilityRole="button" onPress={alReintentar} style={styles.reintentar}>
           <Text style={{ color: theme.link, fontWeight: "700" }}>{t("estados.reintentar")}</Text>
         </Pressable>
-      </View>
+      </Tarjeta>
     );
   }
 
   if (cargando && !resumen) {
     return (
-      <View accessibilityLabel={t("common.loading")} style={marco}>
+      <Tarjeta accesibilidad={t("common.loading")} estilo={styles.tarjeta}>
         <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
           {titulo}
         </Text>
         <Text style={{ color: theme.textMuted }}>{t("common.loading")}</Text>
-      </View>
+      </Tarjeta>
     );
   }
 
@@ -67,12 +67,11 @@ export function TarjetaMiConjunto({
       }`;
 
   return (
-    <Pressable
-      accessibilityHint={t("inicioResidente.conjunto.pistaAbrir")}
-      accessibilityLabel={`${titulo}. ${resumenHablado}`}
-      accessibilityRole="button"
-      onPress={alAbrir}
-      style={marco}
+    <Tarjeta
+      accesibilidad={`${titulo}. ${resumenHablado}`}
+      alPresionar={alAbrir}
+      estilo={styles.tarjeta}
+      pista={t("inicioResidente.conjunto.pistaAbrir")}
     >
       <Text accessible={false} style={[styles.titulo, { color: theme.text }]}>
         {titulo}
@@ -103,12 +102,12 @@ export function TarjetaMiConjunto({
           tintColor={theme.link}
         />
       </View>
-    </Pressable>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 8, minHeight: 48 },
+  tarjeta: { padding: 16, gap: 8, minHeight: 48 },
   titulo: { fontSize: 18, fontWeight: "700" },
   fila: {
     flexDirection: "row",

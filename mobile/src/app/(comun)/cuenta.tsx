@@ -52,10 +52,7 @@ export default function Cuenta() {
 
   return (
     <Pantalla>
-      <ScrollView
-        style={{ backgroundColor: theme.background }}
-        contentContainerStyle={styles.contenido}
-      >
+      <ScrollView style={{ backgroundColor: theme.inset }} contentContainerStyle={styles.contenido}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("cuenta.verPerfil")}

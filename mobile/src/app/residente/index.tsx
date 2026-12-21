@@ -39,7 +39,7 @@ export default function InicioResidente() {
         refreshControl={
           <RefreshControl refreshing={refrescando} onRefresh={() => void refrescar()} />
         }
-        style={{ backgroundColor: theme.background }}
+        style={{ backgroundColor: theme.inset }}
       >
         <Text accessibilityRole="header" style={[styles.saludo, { color: theme.text }]}>
           {t("inicioResidente.saludo", { nombre: perfil?.first_name ?? "" })}

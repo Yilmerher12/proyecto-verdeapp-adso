@@ -4,6 +4,7 @@ import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import type { Notificacion } from "@/hooks/use-notificaciones";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Los dos avisos de arriba del Inicio del Administrador de Conjunto: «Nueva auditoría de tu conjunto» (con «Ver», que abre el
@@ -51,7 +52,7 @@ export function BannersInicioAdmin({
   return (
     <View style={styles.grupo}>
       {auditorias.length > 0 ? (
-        <View style={[styles.banner, { backgroundColor: theme.panel, borderColor: theme.accent }]}>
+        <Tarjeta color={theme.panel} estilo={styles.banner}>
           <View style={styles.titulo}>
             <SymbolView
               name={{ ios: "checklist", android: "fact_check" }}
@@ -84,11 +85,11 @@ export function BannersInicioAdmin({
               </Pressable>
             </View>
           ))}
-        </View>
+        </Tarjeta>
       ) : null}
 
       {desvinculaciones.length > 0 ? (
-        <View style={[styles.banner, { backgroundColor: theme.inset, borderColor: theme.border }]}>
+        <Tarjeta color={theme.inset} estilo={styles.banner}>
           <View style={styles.titulo}>
             <SymbolView
               name={{ ios: "link.badge.plus", android: "link_off" }}
@@ -113,7 +114,7 @@ export function BannersInicioAdmin({
               </Pressable>
             </View>
           ))}
-        </View>
+        </Tarjeta>
       ) : null}
 
       {falloAccion ? (
@@ -127,7 +128,7 @@ export function BannersInicioAdmin({
 
 const styles = StyleSheet.create({
   grupo: { gap: 12 },
-  banner: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 8 },
+  banner: { padding: 12, gap: 8 },
   titulo: { flexDirection: "row", alignItems: "center", gap: 8 },
   tituloTexto: { fontSize: 16, fontWeight: "700", flex: 1 },
   fila: { borderRadius: 10, padding: 12, gap: 10 },

@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import type { ConjuntoAdministrado } from "@/admin-conjunto/cobertura";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? «Datos del conjunto»: el NIT y la cantidad de apartamentos, con el botón «Editar datos del conjunto».
@@ -19,7 +20,7 @@ export function DatosConjuntoAdmin({ conjunto }: { conjunto: ConjuntoAdministrad
   const sinDefinir = t(`${k}.sinDefinir`);
 
   return (
-    <View style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}>
+    <Tarjeta estilo={styles.tarjeta}>
       <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
         {t(`${k}.title`)}
       </Text>
@@ -42,12 +43,12 @@ export function DatosConjuntoAdmin({ conjunto }: { conjunto: ConjuntoAdministrad
         <SymbolView name={{ ios: "pencil", android: "edit" }} size={18} tintColor={theme.link} />
         <Text style={[styles.textoBoton, { color: theme.link }]}>{t(`${k}.editButton`)}</Text>
       </Pressable>
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 8 },
+  tarjeta: { padding: 14, gap: 8 },
   titulo: { fontSize: 15, fontWeight: "700" },
   boton: {
     minHeight: 48,

@@ -1,10 +1,10 @@
 import "@testing-library/react-native/matchers";
 
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { useColorScheme } from "react-native";
+import { StyleSheet, useColorScheme } from "react-native";
 
 import { Boton } from "@/components/Boton";
-import { Colors } from "@/constants/theme";
+import { Colors, Radios } from "@/constants/theme";
 
 // ¿Qué? Pruebas del botón común: sus tres variantes, el estado apagado y el de cargando.
 // ¿Para qué? Si una variante pierde su color, el botón de peligro vuelve a verse igual que uno normal (el fallo que se vio en el
@@ -48,6 +48,23 @@ describe("Boton", () => {
     await render(<Boton etiqueta="Borrar" variante="peligro" alPresionar={() => {}} />);
 
     expect(fondoDe("Borrar")).toBe(Colors.dark.peligro);
+  });
+
+  it("es una píldora sin borde y mide al menos 48 de alto, en las tres variantes", async () => {
+    await render(
+      <>
+        <Boton etiqueta="Uno" alPresionar={() => {}} />
+        <Boton etiqueta="Dos" variante="secundario" alPresionar={() => {}} />
+        <Boton etiqueta="Tres" variante="peligro" alPresionar={() => {}} />
+      </>,
+    );
+
+    for (const texto of ["Uno", "Dos", "Tres"]) {
+      const estilo = StyleSheet.flatten(screen.getByRole("button", { name: texto }).props.style);
+      expect(estilo.borderRadius).toBe(Radios.pildora);
+      expect(estilo.borderWidth).toBeUndefined();
+      expect(estilo.minHeight).toBeGreaterThanOrEqual(48);
+    }
   });
 
   it("al tocarlo llama a la acción", async () => {

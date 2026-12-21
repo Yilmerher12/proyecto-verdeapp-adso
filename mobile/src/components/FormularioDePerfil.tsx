@@ -8,6 +8,7 @@ import type { components } from "@/api/esquema-api";
 import type { Perfil } from "@/auth/SesionProvider";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { DatoDeLectura } from "@/components/DatoDeLectura";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import {
   APELLIDOS_MAX_LENGTH,
@@ -153,12 +154,7 @@ export function FormularioDePerfil({
             placeholder={t("profile.associationPlaceholder")}
             valor={asociacion}
           />
-          <View
-            style={[
-              styles.consentimiento,
-              { borderColor: theme.border, backgroundColor: theme.card },
-            ]}
-          >
+          <Tarjeta estilo={styles.consentimiento}>
             <View style={styles.textoConsentimiento}>
               <Text style={[styles.tituloConsentimiento, { color: theme.text }]}>
                 {t("profile.fields.directoryConsent")}
@@ -175,7 +171,7 @@ export function FormularioDePerfil({
               }}
               value={mostrarContacto}
             />
-          </View>
+          </Tarjeta>
         </>
       )}
 
@@ -228,8 +224,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    borderWidth: 1,
-    borderRadius: 12,
     padding: 12,
   },
   textoConsentimiento: { flex: 1, gap: 2 },

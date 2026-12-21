@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { porcentajeRegistrado, type ConjuntoAdministrado } from "@/admin-conjunto/cobertura";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? La tarjeta de un conjunto en la lista del Inicio: nombre, dirección y localidad, el porcentaje de apartamentos
@@ -29,13 +30,12 @@ export function TarjetaConjuntoAdmin({
     sinLeer > 0 ? t("inicioAdminConjunto.avisosNuevos", { count: sinLeer }) : null;
   const direccion = `${conjunto.direccion} — ${conjunto.nombre_localidad}`;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[conjunto.nombre_conjunto, direccion, textoPorcentaje, textoAvisos]
+    <Tarjeta
+      accesibilidad={[conjunto.nombre_conjunto, direccion, textoPorcentaje, textoAvisos]
         .filter(Boolean)
         .join(", ")}
-      onPress={alAbrir}
-      style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}
+      alPresionar={alAbrir}
+      estilo={styles.tarjeta}
     >
       <View style={styles.texto}>
         <Text style={[styles.nombre, { color: theme.text }]}>{conjunto.nombre_conjunto}</Text>
@@ -65,7 +65,7 @@ export function TarjetaConjuntoAdmin({
         size={16}
         tintColor={theme.textMuted}
       />
-    </Pressable>
+    </Tarjeta>
   );
 }
 
@@ -74,8 +74,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    borderWidth: 1,
-    borderRadius: 12,
     padding: 14,
     minHeight: 72,
   },

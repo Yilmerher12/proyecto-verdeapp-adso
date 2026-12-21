@@ -1,10 +1,11 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { Comunicado } from "@/comunicados/organizar";
 import { EtiquetaTipo } from "@/components/EtiquetaTipo";
 import { barraDeTipoComunicado } from "@/components/tonos-de-chip";
 import { formatearFecha } from "@/fechas/formato";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? La tarjeta de un comunicado en el feed: etiqueta del tipo, conjunto, «Editado», fecha y el texto recortado a tres
@@ -24,12 +25,10 @@ export function TarjetaComunicado({
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const urgente = comunicado.tipo === "URGENTE";
   const fecha = formatearFecha(comunicado.created_at);
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[
+    <Tarjeta
+      accesibilidad={[
         t(`comunicados.tipos.${comunicado.tipo}`),
         comunicado.nombre_conjunto,
         fecha,
@@ -38,14 +37,9 @@ export function TarjetaComunicado({
       ]
         .filter(Boolean)
         .join(", ")}
-      onPress={alAbrir}
-      style={[
-        styles.tarjeta,
-        {
-          backgroundColor: fijado ? theme.errorSoft : theme.card,
-          borderColor: urgente ? theme.error : theme.border,
-        },
-      ]}
+      alPresionar={alAbrir}
+      color={fijado ? theme.errorSoft : theme.card}
+      estilo={styles.tarjeta}
     >
       <View
         style={[styles.barra, { backgroundColor: barraDeTipoComunicado(comunicado.tipo, theme) }]}
@@ -69,7 +63,7 @@ export function TarjetaComunicado({
           {comunicado.texto}
         </Text>
       </View>
-    </Pressable>
+    </Tarjeta>
   );
 }
 
@@ -77,8 +71,6 @@ const styles = StyleSheet.create({
   tarjeta: {
     flexDirection: "row",
     gap: 10,
-    borderWidth: 1,
-    borderRadius: 12,
     padding: 12,
     minHeight: 64,
   },

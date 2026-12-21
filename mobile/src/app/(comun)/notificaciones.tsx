@@ -81,7 +81,7 @@ export default function Notificaciones() {
   return (
     <Pantalla>
       {lista.items.length > 0 && (
-        <View style={[styles.acciones, { backgroundColor: theme.background }]}>
+        <View style={[styles.acciones, { backgroundColor: theme.inset }]}>
           <BotonDeAccion
             activo={hayNuevas}
             alTocar={() => void marcarTodas()}
@@ -119,7 +119,7 @@ export default function Notificaciones() {
             }
           />
         )}
-        style={{ backgroundColor: theme.background }}
+        style={{ backgroundColor: theme.inset }}
       />
     </Pantalla>
   );

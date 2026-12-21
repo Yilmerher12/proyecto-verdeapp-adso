@@ -119,7 +119,7 @@ export default function InicioReciclador() {
         refreshControl={
           <RefreshControl refreshing={refrescando} onRefresh={() => void refrescar()} />
         }
-        style={{ backgroundColor: theme.background }}
+        style={{ backgroundColor: theme.inset }}
       >
         {contenido()}
       </ScrollView>

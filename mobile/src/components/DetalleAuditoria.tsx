@@ -1,10 +1,10 @@
 import { isAxiosError } from "axios";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { urlDeArchivo } from "@/api/archivos";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import { IconoNivel } from "@/components/IconoNivel";
 import { NIVELES } from "@/desempeno/niveles";
 import { formatearFecha } from "@/fechas/formato";
 import { useAuditoria, type Auditoria } from "@/hooks/use-auditoria";
@@ -57,11 +57,7 @@ function Contenido({ auditoria }: { auditoria: Auditoria }) {
           },
         ]}
       >
-        <SymbolView
-          name={NIVELES[nivel].icono}
-          size={24}
-          tintColor={theme[NIVELES[nivel].numero]}
-        />
+        <IconoNivel nivel={nivel} variante="linea" color={theme[NIVELES[nivel].numero]} />
         <Text style={[styles.nivelTexto, { color: theme[NIVELES[nivel].numero] }]}>
           {t(`desempeno.niveles.${nivel}`)}
         </Text>

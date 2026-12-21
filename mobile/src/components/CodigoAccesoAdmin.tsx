@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? El código de acceso del conjunto, para compartirlo con los residentes: se copia con un toque y se puede regenerar.
@@ -69,7 +70,7 @@ export function CodigoAccesoAdmin({
   }
 
   return (
-    <View style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}>
+    <Tarjeta estilo={styles.tarjeta}>
       <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
         {t(`${k}.title`)}
       </Text>
@@ -133,12 +134,12 @@ export function CodigoAccesoAdmin({
           {error}
         </Text>
       ) : null}
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 10 },
+  tarjeta: { padding: 14, gap: 10 },
   titulo: { fontSize: 15, fontWeight: "700" },
   codigo: {
     fontFamily: "monospace",

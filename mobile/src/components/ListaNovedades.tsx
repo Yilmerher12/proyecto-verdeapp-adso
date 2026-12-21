@@ -10,6 +10,7 @@ import { enlaceDeVideo } from "@/api/youtube";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { formatearFecha } from "@/fechas/formato";
 import { MiniaturaImagen } from "@/components/MiniaturaImagen";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 type Novedad = components["schemas"]["NovedadResponse"];
@@ -32,7 +33,7 @@ function TarjetaNovedad({ novedad }: { novedad: Novedad }) {
   const [abierta, setAbierta] = useState(false);
   const hayVideo = enlaceDeVideo(novedad.url_video) !== null;
   return (
-    <View style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}>
+    <Tarjeta estilo={styles.tarjeta}>
       <View style={styles.fila}>
         <View style={[styles.alcance, { backgroundColor: theme.inset }]}>
           <Text style={[styles.menor, { color: theme.text, fontWeight: "600" }]}>
@@ -74,7 +75,7 @@ function TarjetaNovedad({ novedad }: { novedad: Novedad }) {
           <Text style={{ color: theme.link, fontWeight: "600" }}>{t("avisos.verVideo")}</Text>
         </Pressable>
       ) : null}
-    </View>
+    </Tarjeta>
   );
 }
 
@@ -102,7 +103,7 @@ export function ListaNovedades() {
 
 const styles = StyleSheet.create({
   item: { paddingHorizontal: 16, paddingTop: 12 },
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 8 },
+  tarjeta: { padding: 12, gap: 8 },
   fila: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   alcance: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   menor: { fontSize: 12 },
