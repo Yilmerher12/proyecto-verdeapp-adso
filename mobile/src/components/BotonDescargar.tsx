@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -9,6 +9,8 @@ import {
   type ArchivoADescargar,
 } from "@/api/descargas";
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { Boton } from "@/components/Boton";
+import { Espacios } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Un botón que descarga un archivo del backend y abre el menú de compartir del teléfono, con su estado («Generando PDF...») y el
@@ -16,7 +18,7 @@ import { useTheme } from "@/hooks/use-theme";
 // ¿Para qué? Es la parte visible de la descarga de la web (`descargarArchivo`): «Descargar PDF» de Desempeño y las descargas de la Agenda
 //           (issue #798) la comparten. La lógica está en `api/descargas.ts`.
 // ¿Impacto? Mientras genera, el botón se apaga y no se puede tocar otra vez. Si falla, se queda en pantalla el motivo (el que escribió el
-//           backend, «sin conexión» o el texto de respaldo) y el botón sigue disponible. Mide al menos 48 px. `secundario` lo dibuja con fondo suave y borde, para cuando no es la acción principal de la pantalla.
+//           backend, «sin conexión» o el texto de respaldo) y el botón sigue disponible. Es el `Boton` común (píldora, 48 px). Regla de una sola acción principal por pantalla (issue #862): es verde (principal) cuando descargar es lo único que se puede hacer en la pantalla (Desempeño) y `secundario` cuando la pantalla ya tiene otra acción principal.
 export function BotonDescargar({
   etiqueta,
   generando,
@@ -59,21 +61,15 @@ export function BotonDescargar({
     }
   }
 
-  const apagado = deshabilitado || bajando;
   return (
     <View style={styles.grupo}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: apagado, busy: bajando }}
-        disabled={apagado}
-        onPress={() => void descargar()}
-        style={[styles.boton, { backgroundColor: theme.accent, opacity: apagado ? 0.5 : 1 }]}
-      >
-        {bajando ? <ActivityIndicator color={theme.onAccent} /> : null}
-        <Text style={{ color: theme.onAccent, fontSize: 16, fontWeight: "600" }}>
-          {bajando ? generando : etiqueta}
-        </Text>
-      </Pressable>
+      <Boton
+        alPresionar={() => void descargar()}
+        cargando={bajando}
+        deshabilitado={deshabilitado}
+        etiqueta={bajando ? generando : etiqueta}
+        variante={secundario ? "secundario" : "principal"}
+      />
       {error ? (
         <Text accessibilityRole="alert" style={{ color: theme.error }}>
           {error}
@@ -84,14 +80,5 @@ export function BotonDescargar({
 }
 
 const styles = StyleSheet.create({
-  grupo: { gap: 8 },
-  boton: {
-    minHeight: 48,
-    borderRadius: 8,
-    flexDirection: "row",
-    gap: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-  },
+  grupo: { gap: Espacios.s },
 });
