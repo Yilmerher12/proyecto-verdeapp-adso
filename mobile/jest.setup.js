@@ -36,6 +36,9 @@ function mockDeReanimated() {
     FadeIn: encadenable,
     FadeInDown: encadenable,
     SlideInDown: encadenable,
+    Keyframe: function Keyframe() {
+      return encadenable;
+    },
   };
 }
 

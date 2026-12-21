@@ -10,10 +10,13 @@ import {
   View,
   type ListRenderItem,
 } from "react-native";
+import Animated, { Keyframe } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { PieDeLista } from "@/components/PieDeLista";
+import { Distancias, MAX_TARJETAS_ANIMADAS, Retrasos, Tiempos } from "@/constants/animaciones";
+import { useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
 import { useTheme } from "@/hooks/use-theme";
 import { usePaginado, type Bloque } from "@/hooks/use-paginado";
 
@@ -30,6 +33,21 @@ import { usePaginado, type Bloque } from "@/hooks/use-paginado";
 //           `cabecera` es otro caso: un bloque largo (resumen, gráfica, pestañas) que va ARRIBA de la lista y se desplaza
 //           con ella, porque una lista (FlatList) no puede ir dentro de otra pantalla con scroll. Se ve también cuando
 //           la lista está cargando, vacía o con error (entonces todo se desplaza junto en un ScrollView).
+// ¿Qué? Envuelve una fila de la lista: las primeras 6 aparecen subiendo 8 px y ganando opacidad, una tras otra (250 ms cada una).
+// ¿Para qué? Que la lista no «aparezca de golpe» al abrirse (issue #860). Las filas de más abajo ya salen quietas.
+// ¿Impacto? Con «Reducir movimiento» no se anima nada. No cambia el contenido de la fila ni lo que lee el lector de pantalla.
+function FilaQueAparece({ indice, children }: { indice: number; children: ReactNode }) {
+  const sinMovimiento = useReducirMovimiento();
+  if (sinMovimiento || indice >= MAX_TARJETAS_ANIMADAS) return <>{children}</>;
+  const aparecer = new Keyframe({
+    from: { opacity: 0, transform: [{ translateY: Distancias.tarjeta }] },
+    to: { opacity: 1, transform: [{ translateY: 0 }] },
+  })
+    .duration(Tiempos.tarjeta)
+    .delay(indice * Retrasos.tarjeta);
+  return <Animated.View entering={aparecer}>{children}</Animated.View>;
+}
+
 type Props<T> = {
   pedir: (limit: number, offset: number) => Promise<Bloque<T>>;
   clave: string;
@@ -94,7 +112,9 @@ export function ListaPaginada<T>({
         testID="lista-paginada"
         data={lista.items}
         ListHeaderComponent={cabecera === undefined ? undefined : <>{cabecera}</>}
-        renderItem={renderItem}
+        renderItem={(info) => (
+          <FilaQueAparece indice={info.index}>{renderItem(info)}</FilaQueAparece>
+        )}
         keyExtractor={keyExtractor}
         onEndReached={() => void lista.cargarMas()}
         onEndReachedThreshold={0.5}
