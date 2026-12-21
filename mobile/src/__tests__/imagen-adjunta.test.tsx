@@ -1,7 +1,6 @@
 import "@testing-library/react-native/matchers";
 
-import { render, screen, userEvent } from "@testing-library/react-native";
-import { Alert } from "react-native";
+import { render, screen, userEvent, waitFor } from "@testing-library/react-native";
 
 import { ImagenAdjunta } from "@/components/ImagenAdjunta";
 import type { useImagenAdjunta } from "@/hooks/use-imagen-adjunta";
@@ -34,17 +33,27 @@ describe("ImagenAdjunta", () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  it("sin foto muestra «Adjuntar imagen» y pregunta de dónde sacarla", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+  it("sin foto muestra «Adjuntar imagen» y abre la hoja con las dos opciones", async () => {
     const imagen = imagenDePrueba();
     await render(<ImagenAdjunta etiqueta="Imagen" imagen={imagen} />);
+    const usuario = userEvent.setup();
 
-    await userEvent.setup().press(screen.getByRole("button", { name: "Adjuntar imagen" }));
+    await usuario.press(screen.getByRole("button", { name: "Adjuntar imagen" }));
 
-    expect(alerta).toHaveBeenCalledTimes(1);
-    const botones = alerta.mock.calls[0]?.[2] ?? [];
-    botones.find((b) => b.text === "Elegir de la galería")?.onPress?.();
-    expect(imagen.elegir).toHaveBeenCalledWith("galeria");
+    expect(screen.getByRole("button", { name: "Tomar foto" })).toBeOnTheScreen();
+    await usuario.press(screen.getByRole("button", { name: "Elegir de la galería" }));
+    await waitFor(() => expect(imagen.elegir).toHaveBeenCalledWith("galeria"));
+  });
+
+  it("«Tomar foto» abre la cámara", async () => {
+    const imagen = imagenDePrueba();
+    await render(<ImagenAdjunta etiqueta="Imagen" imagen={imagen} />);
+    const usuario = userEvent.setup();
+
+    await usuario.press(screen.getByRole("button", { name: "Adjuntar imagen" }));
+    await usuario.press(screen.getByRole("button", { name: "Tomar foto" }));
+
+    await waitFor(() => expect(imagen.elegir).toHaveBeenCalledWith("camara"));
   });
 
   it("mientras una foto sube, no deja elegir otra y dice «Subiendo…» sin inventar un porcentaje", async () => {
@@ -68,17 +77,35 @@ describe("ImagenAdjunta", () => {
     expect(screen.getByText("Enviando… 40%")).toBeOnTheScreen();
   });
 
-  it("con una foto ya elegida deja cambiarla o quitarla", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+  it("con una foto ya elegida deja cambiarla o quitarla, sin pedir confirmación", async () => {
     const imagen = imagenDePrueba({ url: "/uploads/adjuntos/foto.png" });
     await render(<ImagenAdjunta etiqueta="Imagen" imagen={imagen} />);
     const usuario = userEvent.setup();
 
     await usuario.press(screen.getByRole("button", { name: "Cambiar imagen" }));
-    expect(alerta).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Elegir de la galería" })).toBeOnTheScreen();
 
     await usuario.press(screen.getByRole("button", { name: "Quitar imagen" }));
     expect(imagen.limpiar).toHaveBeenCalledTimes(1);
+  });
+
+  it("una imagen que el elemento ya tenía guardada se ve con los mismos dos botones, y quitarla avisa al formulario", async () => {
+    const alQuitarActual = jest.fn();
+    await render(
+      <ImagenAdjunta
+        actual="/uploads/adjuntos/foto.png"
+        alQuitarActual={alQuitarActual}
+        etiqueta="Imagen"
+        imagen={imagenDePrueba()}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Cambiar imagen" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Adjuntar imagen" })).not.toBeOnTheScreen();
+
+    await userEvent.setup().press(screen.getByRole("button", { name: "Quitar imagen" }));
+
+    expect(alQuitarActual).toHaveBeenCalledTimes(1);
   });
 
   it("mientras se sube el reemplazo, «Cambiar» y «Quitar» no se pueden usar", async () => {

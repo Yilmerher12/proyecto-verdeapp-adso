@@ -1,9 +1,8 @@
 import "@testing-library/react-native/matchers";
 
-import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import * as ImagePicker from "expo-image-picker";
 import { renderRouter } from "expo-router/testing-library";
-import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
@@ -382,13 +381,10 @@ describe("asistente «Prueba esto primero»", () => {
 
 const subidas = () => llamadas.filter((c) => c.method === "post" && esRuta(c, "uploads/adjunto"));
 
-// ¿Qué? Toca «Adjuntar imagen» y elige la opción de la ventana (la ventana nativa se simula).
+// ¿Qué? Toca «Adjuntar imagen» y elige la opción de la hoja inferior.
 async function adjuntar(usuario: ReturnType<typeof userEvent.setup>, opcion: string) {
-  const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
   await usuario.press(await screen.findByRole("button", { name: "Adjuntar imagen" }));
-  await act(async () => {
-    (alerta.mock.calls[0][2] ?? []).find((b) => b.text === opcion)?.onPress?.();
-  });
+  await usuario.press(screen.getByRole("button", { name: opcion }));
 }
 
 describe("imagen adjunta", () => {
