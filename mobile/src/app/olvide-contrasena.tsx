@@ -51,7 +51,7 @@ export default function OlvideContrasena() {
       <ScrollDeFormulario
         contentContainerStyle={styles.contenedor}
         keyboardShouldPersistTaps="handled"
-        style={{ backgroundColor: theme.background }}
+        style={{ backgroundColor: theme.inset }}
       >
         <Text style={[styles.subtitulo, { color: theme.textMuted }]}>
           {t("auth.forgotPassword.subtitle")}

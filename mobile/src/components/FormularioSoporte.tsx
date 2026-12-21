@@ -102,7 +102,7 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
       ref={scroll}
       contentContainerStyle={styles.contenido}
       keyboardShouldPersistTaps="handled"
-      style={{ backgroundColor: theme.background }}
+      style={{ backgroundColor: theme.inset }}
     >
       <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
         {t("soporte.formTitulo")}

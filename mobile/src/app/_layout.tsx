@@ -33,7 +33,7 @@ function Navegacion() {
           flex: 1,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: theme.background,
+          backgroundColor: theme.inset,
         }}
       >
         <ActivityIndicator color={theme.accent} />
@@ -49,7 +49,7 @@ function Navegacion() {
       screenOptions={{
         headerStyle: { backgroundColor: theme.card },
         headerTintColor: theme.text,
-        contentStyle: { backgroundColor: theme.background },
+        contentStyle: { backgroundColor: theme.inset },
       }}
     >
       {Object.values(GRUPO_POR_ROL).map((grupo) => (

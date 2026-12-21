@@ -58,7 +58,7 @@ export default function Login() {
       <ScrollDeFormulario
         contentContainerStyle={styles.contenedor}
         keyboardShouldPersistTaps="handled"
-        style={{ backgroundColor: theme.background }}
+        style={{ backgroundColor: theme.inset }}
       >
         <View style={styles.marca}>
           <LogoVerdeApp alto={72} />
