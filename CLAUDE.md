@@ -150,6 +150,7 @@ Esta subsección explica la decisión desde cero, sin suponer que se conoce el t
 - Cada pantalla llama a `useTheme()` y pide los colores por nombre (`theme.card`). No hay `dark:` ni ningún `if` en la pantalla.
 - Lo que no cambia con el modo (márgenes, esquinas) va en el `StyleSheet.create` de esa misma pantalla. Los colores **no** van ahí: `StyleSheet.create` se calcula una sola vez al cargar el archivo y no se enteraría de un cambio de modo.
 - Los nombres de los tokens de diseño van por función (`background`, `card`, `text`), no por tono (`green-600`).
+- **Piezas base del rediseño (issue #859):** la tarjeta es `<Tarjeta>` (`mobile/src/components/Tarjeta.tsx`): relleno `card`, esquinas de 16 y **sin borde**; no se arma una caja con `borderWidth` a mano. Las filas de un grupo se separan con `<Fila>` (línea fina) y el texto de lectura larga va plano sobre el fondo. El fondo de pantalla es `theme.inset`. El botón común (`Boton`) es una píldora sin borde. La barra inferior lleva íconos de 28 y etiqueta siempre visible, la activa en negrita y con el color de acento. La escala de espacios (`Espacios`: 4, 8, 12, 16, 24), los radios (`Radios`) y las medidas (`Medidas`) están en `theme.ts`, no sueltas en cada pantalla. Los campos de formulario sí conservan su borde (es la señal de dónde se escribe). Las caritas de nivel de auditoría (`IconoNivel`) se dibujan con `react-native-svg`.
 
 Los colores de este ejemplo son inventados, salvo `#1a2b22`, que es el `night-card` real de `fe/`:
 
