@@ -1,12 +1,13 @@
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useSesion } from "@/auth/SesionProvider";
 import { Avatar } from "@/components/Avatar";
 import { Pantalla } from "@/components/Pantalla";
+import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { useTheme } from "@/hooks/use-theme";
 import { IDIOMAS, type Idioma } from "@/i18n/idioma";
 import { TEXTO_DEL_ROL } from "@/navegacion/barras";
@@ -40,15 +41,14 @@ export default function Cuenta() {
 
   const nombre = `${perfil?.first_name ?? ""} ${perfil?.last_name ?? ""}`.trim();
 
+  const { pedirConfirmacion, ventana } = useConfirmar();
   const confirmarCierre = () =>
-    Alert.alert(t("appShell.confirmarLogout.titulo"), t("appShell.confirmarLogout.mensaje"), [
-      { text: t("common.cancel"), style: "cancel" },
-      {
-        text: t("appShell.confirmarLogout.confirmar"),
-        style: "destructive",
-        onPress: () => void cerrarSesion(),
-      },
-    ]);
+    pedirConfirmacion({
+      titulo: t("appShell.confirmarLogout.titulo"),
+      mensaje: t("appShell.confirmarLogout.mensaje"),
+      confirmar: t("appShell.confirmarLogout.confirmar"),
+      alConfirmar: () => void cerrarSesion(),
+    });
 
   return (
     <Pantalla>
@@ -132,6 +132,7 @@ export default function Cuenta() {
           </Text>
         </Pressable>
       </ScrollView>
+      {ventana}
     </Pantalla>
   );
 }
