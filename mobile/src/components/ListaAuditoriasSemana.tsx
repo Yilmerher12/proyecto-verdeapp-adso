@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { EsqueletoLista, EstadoVacio } from "@/components/EstadosComunes";
 import type { NivelDesempeno } from "@/desempeno/calculos";
-import { NIVELES } from "@/desempeno/niveles";
+import { IconoNivel } from "@/components/IconoNivel";
 import { formatearFecha } from "@/fechas/formato";
 import type { AuditoriaConjunto } from "@/hooks/use-auditorias-semana";
 import { useTheme } from "@/hooks/use-theme";
@@ -45,8 +45,7 @@ export function FilaAuditoria({
         <Text style={[styles.fecha, { color: theme.textMuted }]}>{detalle}</Text>
       </View>
       <View style={styles.nivel}>
-        <View style={[styles.punto, { backgroundColor: theme[NIVELES[nivel].relleno] }]} />
-        <SymbolView name={NIVELES[nivel].icono} size={18} tintColor={theme.text} />
+        <IconoNivel nivel={nivel} />
         <Text style={{ color: theme.text, fontWeight: "600" }}>{nombre}</Text>
         {alAbrir ? (
           <SymbolView
@@ -131,5 +130,4 @@ const styles = StyleSheet.create({
   texto: { flex: 1 },
   fecha: { fontSize: 12 },
   nivel: { flexDirection: "row", alignItems: "center", gap: 6 },
-  punto: { width: 10, height: 10, borderRadius: 3 },
 });

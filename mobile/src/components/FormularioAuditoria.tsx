@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
+
 import { useTranslation } from "react-i18next";
 
 import { etiquetaDeTema } from "@/auditoria/temas";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { SelectorConjunto } from "@/components/SelectorConjunto";
+import { IconoNivel } from "@/components/IconoNivel";
 import { NIVELES } from "@/desempeno/niveles";
 import type { NivelDesempeno } from "@/desempeno/calculos";
 import { useTheme } from "@/hooks/use-theme";
@@ -105,10 +106,11 @@ export function FormularioAuditoria({
                   },
                 ]}
               >
-                <SymbolView
-                  name={NIVELES[n].icono}
-                  size={22}
-                  tintColor={elegido ? theme[NIVELES[n].numero] : theme.text}
+                <IconoNivel
+                  nivel={n}
+                  tamano={22}
+                  variante="linea"
+                  color={elegido ? theme[NIVELES[n].numero] : theme.text}
                 />
                 <Text
                   style={{

@@ -4,29 +4,31 @@ import type { SymbolView } from "expo-symbols";
 import type { ThemeColors } from "@/constants/theme";
 import type { NivelDesempeno } from "@/desempeno/calculos";
 
-// ¿Qué? Lo que se ve de cada nivel (Bueno, Regular, Malo): su ícono y los colores del tramo y del número.
+// ¿Qué? Lo que se ve de cada nivel (Bueno, Regular, Malo): su carita y los colores del tramo y del número.
 // ¿Para qué? Es `config/nivelesDesempeno.ts` de la web. Una sola lista para la gráfica, la leyenda, la tabla, el
 //           ranking y las filas de auditorías.
-// ¿Impacto? El color nunca es la única señal: cada nivel tiene un ícono de forma distinta (visto bueno, menos, equis)
-//           y su nombre. Los colores son nombres del tema (`useTheme()`), no valores sueltos.
+// ¿Impacto? El color nunca es la única señal: cada nivel tiene una carita de forma distinta (sonrisa, neutra, triste; se dibujan
+//           en `IconoNivel`) y su nombre. Cambió de ✓ − ✕ a caritas en el rediseño #847 (issue #859). Los colores son nombres del tema (`useTheme()`), no valores sueltos.
 export type NombreDeIcono = ComponentProps<typeof SymbolView>["name"];
+
+export type CaraDeNivel = "sonrisa" | "neutra" | "triste";
 
 export const NIVELES: Record<
   NivelDesempeno,
-  { icono: NombreDeIcono; relleno: keyof ThemeColors; numero: keyof ThemeColors }
+  { cara: CaraDeNivel; relleno: keyof ThemeColors; numero: keyof ThemeColors }
 > = {
   BUENA: {
-    icono: { ios: "checkmark.circle", android: "check_circle" },
+    cara: "sonrisa",
     relleno: "nivelBueno",
     numero: "onNivelBueno",
   },
   REGULAR: {
-    icono: { ios: "minus.circle", android: "remove_circle" },
+    cara: "neutra",
     relleno: "nivelRegular",
     numero: "onNivelRegular",
   },
   DEFICIENTE: {
-    icono: { ios: "xmark.circle", android: "cancel" },
+    cara: "triste",
     relleno: "nivelMalo",
     numero: "onNivelMalo",
   },
