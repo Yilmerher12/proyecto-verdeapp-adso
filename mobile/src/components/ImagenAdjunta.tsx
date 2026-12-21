@@ -107,7 +107,11 @@ export function ImagenAdjunta({
         />
       )}
 
-      <HojaInferior alCerrar={() => setEligiendo(false)} visible={eligiendo}>
+      <HojaInferior
+        alCerrar={() => setEligiendo(false)}
+        estiloHoja={styles.hoja}
+        visible={eligiendo}
+      >
         <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
           {t("soporte.imagen.adjuntar")}
         </Text>
@@ -134,6 +138,7 @@ const styles = StyleSheet.create({
   foto: { width: "100%", aspectRatio: 16 / 9, borderRadius: Radios.tarjeta },
   botones: { flexDirection: "row", gap: Espacios.s },
   boton: { flex: 1 },
+  hoja: { paddingHorizontal: Espacios.l, paddingBottom: Espacios.xl },
   titulo: { fontSize: 17, fontWeight: "700", paddingBottom: Espacios.s },
   opciones: { gap: Espacios.s },
 });
