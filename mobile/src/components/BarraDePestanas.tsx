@@ -5,7 +5,9 @@ import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { EncabezadoAcciones } from "@/components/EncabezadoAcciones";
+import { Tiempos } from "@/constants/animaciones";
 import { Medidas } from "@/constants/theme";
+import { useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
 import { useTheme } from "@/hooks/use-theme";
 import type { Boton } from "@/navegacion/barras";
 
@@ -47,6 +49,7 @@ export function BarraDePestanas({
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const sinMovimiento = useReducirMovimiento();
 
   return (
     <Tabs
@@ -69,6 +72,11 @@ export function BarraDePestanas({
         headerTintColor: theme.text,
         headerRight: () => <EncabezadoAcciones />,
         sceneStyle: { backgroundColor: theme.inset },
+        // ¿Qué? Al cambiar de pestaña la pantalla se desvanece en 150 ms (antes el cambio era instantáneo). Con «Reducir movimiento», sin animar.
+        // ¿Para qué? Un desvanecido corto se siente más fluido que el corte seco y, a diferencia del deslizamiento, no marea (issue #860).
+        // ¿Impacto? Afecta a las cuatro barras. Si al probar se ve un «fantasma» de la pantalla anterior, volver a `"none"`.
+        animation: sinMovimiento ? "none" : "fade",
+        transitionSpec: { animation: "timing", config: { duration: Tiempos.desvanecido } },
         tabBarStyle: { backgroundColor: theme.card, borderTopWidth: 0, elevation: 0 },
         tabBarActiveTintColor: theme.accent,
         tabBarInactiveTintColor: theme.textMuted,
