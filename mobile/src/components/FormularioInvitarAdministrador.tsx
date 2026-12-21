@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { CORREO_MAX_LENGTH, correoValido } from "@/admin-conjunto/correo";
@@ -10,6 +10,7 @@ import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { useLocalidades } from "@/hooks/use-localidades";
 import { Tarjeta } from "@/components/Tarjeta";
+import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { useTheme } from "@/hooks/use-theme";
 
 const SIN_LOCALIDAD = "";
@@ -52,17 +53,16 @@ export function FormularioInvitarAdministrador({
     ...localidades.map((l) => ({ id: String(l.id_localidad), nombre: l.nombre_localidad })),
   ];
 
+  const { pedirConfirmacion: pedir, ventana } = useConfirmar();
   function pedirConfirmacion() {
     setTocado(true);
     if (errorCorreo || errorConjuntos) return;
-    Alert.alert(
-      t(`${k}.confirmarTitulo`),
-      t(`${k}.confirmarCuerpo`, { correo: correo.trim(), count: elegidos.length }),
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        { text: t(`${k}.confirmarSi`), onPress: () => void invitar() },
-      ],
-    );
+    pedir({
+      titulo: t(`${k}.confirmarTitulo`),
+      mensaje: t(`${k}.confirmarCuerpo`, { correo: correo.trim(), count: elegidos.length }),
+      confirmar: t(`${k}.confirmarSi`),
+      alConfirmar: () => void invitar(),
+    });
   }
 
   async function invitar() {
@@ -206,6 +206,7 @@ export function FormularioInvitarAdministrador({
         multiple
         visible={buscando}
       />
+      {ventana}
     </View>
   );
 }
