@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
@@ -9,7 +9,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import Animated, { FadeIn, SlideInDown } from "react-native-reanimated";
+import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 
 import { Curvas, Tiempos } from "@/constants/animaciones";
@@ -22,8 +22,9 @@ import { useTheme } from "@/hooks/use-theme";
 //           sistema, distinto en Android y en iPhone. Ahora las tres usan esta (issue #860) y la de «Tomar foto / Elegir de la galería»
 //           de #862 también.
 // ¿Impacto? Se cierra con un toque en el fondo y con el botón de atrás de Android (`onRequestClose`), igual que antes. Sube en 280 ms
-//           y, con «Reducir movimiento» activo, aparece de golpe. Al cerrarse desaparece sin movimiento. El contenido solo existe mientras
-//           está abierta: cada apertura empieza limpia. `estiloHoja` ajusta el espacio interno de cada uso.
+//           y, con «Reducir movimiento» activo, aparece y desaparece de golpe. El contenido solo existe mientras
+//           está abierta: cada apertura empieza limpia. `estiloHoja` ajusta el espacio interno de cada uso. Al cerrarse baja en 280 ms
+//           y el `Modal` se mantiene abierto hasta que termina, para que la bajada se vea.
 export function HojaInferior({
   visible,
   alCerrar,
@@ -43,38 +44,63 @@ export function HojaInferior({
   const theme = useTheme();
   const { t } = useTranslation();
   const sinMovimiento = useReducirMovimiento();
+  // ¿Qué? El `Modal` sigue abierto mientras la hoja baja: `visible` ya es false, pero `modalAbierto` espera a que termine la animación.
+  const [modalAbierto, setModalAbierto] = useState(visible);
+
+  if (visible && !modalAbierto) setModalAbierto(true);
+
+  useEffect(() => {
+    if (visible) return;
+    const espera = setTimeout(() => setModalAbierto(false), Tiempos.hoja);
+    return () => clearTimeout(espera);
+  }, [visible]);
 
   return (
-    <Modal animationType="none" onRequestClose={alCerrar} transparent visible={visible}>
+    <Modal
+      animationType="none"
+      onRequestClose={alCerrar}
+      transparent
+      visible={visible || (modalAbierto && !sinMovimiento)}
+    >
       <KeyboardAvoidingView behavior="padding" style={styles.contenedor}>
-        <Animated.View
-          entering={sinMovimiento ? undefined : FadeIn.duration(Tiempos.hoja)}
-          pointerEvents="none"
-          testID="hoja-fondo"
-          style={[StyleSheet.absoluteFill, styles.fondo]}
-        />
-        <Pressable
-          accessibilityElementsHidden={!fondoAccesible}
-          accessibilityLabel={t("common.close")}
-          accessibilityRole="button"
-          importantForAccessibility={fondoAccesible ? "auto" : "no-hide-descendants"}
-          onPress={alCerrar}
-          style={StyleSheet.absoluteFill}
-        />
-        <Animated.View
-          testID="hoja-panel"
-          entering={
-            sinMovimiento ? undefined : SlideInDown.duration(Tiempos.hoja).easing(Curvas.salida)
-          }
-          style={[
-            styles.hoja,
-            { backgroundColor: theme.panel, maxHeight: alturaMaxima },
-            estiloHoja,
-          ]}
-        >
-          <View style={[styles.asa, { backgroundColor: theme.border }]} />
-          {children}
-        </Animated.View>
+        {visible && (
+          <>
+            <Animated.View
+              entering={sinMovimiento ? undefined : FadeIn.duration(Tiempos.hoja)}
+              exiting={sinMovimiento ? undefined : FadeOut.duration(Tiempos.hoja)}
+              pointerEvents="none"
+              testID="hoja-fondo"
+              style={[StyleSheet.absoluteFill, styles.fondo]}
+            />
+            <Pressable
+              accessibilityElementsHidden={!fondoAccesible}
+              accessibilityLabel={t("common.close")}
+              accessibilityRole="button"
+              importantForAccessibility={fondoAccesible ? "auto" : "no-hide-descendants"}
+              onPress={alCerrar}
+              style={StyleSheet.absoluteFill}
+            />
+            <Animated.View
+              testID="hoja-panel"
+              entering={
+                sinMovimiento ? undefined : SlideInDown.duration(Tiempos.hoja).easing(Curvas.salida)
+              }
+              exiting={
+                sinMovimiento
+                  ? undefined
+                  : SlideOutDown.duration(Tiempos.hoja).easing(Curvas.entrada)
+              }
+              style={[
+                styles.hoja,
+                { backgroundColor: theme.panel, maxHeight: alturaMaxima },
+                estiloHoja,
+              ]}
+            >
+              <View style={[styles.asa, { backgroundColor: theme.border }]} />
+              {children}
+            </Animated.View>
+          </>
+        )}
       </KeyboardAvoidingView>
     </Modal>
   );
