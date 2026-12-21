@@ -14,6 +14,7 @@ import {
   type InvitacionEnviada,
   type RecicladorAutorizado,
 } from "@/hooks/use-recicladores-conjunto";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Pestaña «Recicladores» del detalle de un conjunto: los recicladores autorizados (con el botón de revocar su acceso) y las
@@ -151,7 +152,7 @@ function FilaAutorizado({
   const nombre = `${r.nombre} ${r.apellidos}`;
 
   return (
-    <View style={[styles.fila, { backgroundColor: theme.card, borderColor: theme.border }]}>
+    <Tarjeta estilo={styles.fila}>
       <View style={styles.datos}>
         <Text style={{ color: theme.text, fontWeight: "600" }}>{nombre}</Text>
         <Text style={{ color: theme.textMuted }}>{r.correo_electronico}</Text>
@@ -177,7 +178,7 @@ function FilaAutorizado({
           />
         )}
       </Pressable>
-    </View>
+    </Tarjeta>
   );
 }
 
@@ -209,10 +210,9 @@ function FilaInvitacion({ invitacion: inv }: { invitacion: InvitacionEnviada }) 
   const nombre = `${inv.nombre_reciclador} ${inv.apellidos_reciclador}`;
 
   return (
-    <View
-      accessible
-      accessibilityLabel={`${nombre}. ${inv.correo_reciclador}. ${estado.texto}`}
-      style={[styles.fila, { backgroundColor: theme.card, borderColor: theme.border }]}
+    <Tarjeta
+      accesibilidad={`${nombre}. ${inv.correo_reciclador}. ${estado.texto}`}
+      estilo={styles.fila}
     >
       <View style={styles.datos}>
         <Text style={{ color: theme.text, fontWeight: "600" }}>{nombre}</Text>
@@ -222,7 +222,7 @@ function FilaInvitacion({ invitacion: inv }: { invitacion: InvitacionEnviada }) 
         <SymbolView name={estado.icono as never} size={14} tintColor={estado.color} />
         <Text style={{ color: estado.color, fontWeight: "700", fontSize: 12 }}>{estado.texto}</Text>
       </View>
-    </View>
+    </Tarjeta>
   );
 }
 
@@ -234,8 +234,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
-    borderWidth: 1,
-    borderRadius: 12,
     padding: 12,
     minHeight: 64,
   },

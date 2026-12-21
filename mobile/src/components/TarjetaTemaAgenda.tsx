@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { ItemAgenda } from "@/agenda/reglas";
 import { formatearFecha } from "@/fechas/formato";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? La tarjeta de un tema de la agenda: las primeras líneas del texto y «Creado 28/11/2026» (o «Archivado ...» si ya se resolvió).
@@ -17,12 +18,11 @@ export function TarjetaTemaAgenda({ tema, alAbrir }: { tema: ItemAgenda; alAbrir
     : t("agenda.createdOn", { fecha: formatearFecha(tema.created_at) });
 
   return (
-    <Pressable
-      accessibilityLabel={`${tema.texto}, ${fecha}`}
-      accessibilityRole={alAbrir ? "button" : undefined}
-      disabled={!alAbrir}
-      onPress={alAbrir}
-      style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}
+    <Tarjeta
+      accesibilidad={`${tema.texto}, ${fecha}`}
+      deshabilitado={!alAbrir}
+      alPresionar={alAbrir}
+      estilo={styles.tarjeta}
     >
       <Text numberOfLines={3} style={{ color: theme.text }}>
         {tema.texto}
@@ -30,12 +30,12 @@ export function TarjetaTemaAgenda({ tema, alAbrir }: { tema: ItemAgenda; alAbrir
       <View style={styles.pie}>
         <Text style={[styles.menor, { color: theme.textMuted }]}>{fecha}</Text>
       </View>
-    </Pressable>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 8, minHeight: 64 },
+  tarjeta: { padding: 12, gap: 8, minHeight: 64 },
   pie: { flexDirection: "row", alignItems: "center", gap: 8 },
   menor: { fontSize: 12 },
 });

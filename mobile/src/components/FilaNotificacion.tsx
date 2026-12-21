@@ -1,8 +1,9 @@
 import { SymbolView } from "expo-symbols";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { Notificacion } from "@/hooks/use-notificaciones";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { tiempoRelativo } from "@/notificaciones/tiempo";
 
@@ -26,25 +27,17 @@ export function FilaNotificacion({
   const detalle = [n.nombre_conjunto, tiempo].filter(Boolean).join(" · ");
 
   return (
-    <Pressable
-      accessibilityHint={
+    <Tarjeta
+      accesibilidad={`${n.leida ? t("notificaciones.leida") : t("notificaciones.nueva")}. ${n.mensaje}. ${detalle}`}
+      alPresionar={alTocar}
+      estilo={styles.fila}
+      pista={
         tieneDestino
           ? t("notificaciones.pistaAbrir")
           : n.leida
             ? undefined
             : t("notificaciones.pistaMarcarLeida")
       }
-      accessibilityLabel={`${n.leida ? t("notificaciones.leida") : t("notificaciones.nueva")}. ${n.mensaje}. ${detalle}`}
-      accessibilityRole="button"
-      onPress={alTocar}
-      style={[
-        styles.fila,
-        {
-          backgroundColor: theme.card,
-          borderColor: n.leida ? theme.border : theme.accent,
-          borderWidth: n.leida ? 1 : 2,
-        },
-      ]}
     >
       <View style={styles.cabecera}>
         <Text
@@ -66,12 +59,12 @@ export function FilaNotificacion({
           />
         )}
       </View>
-    </Pressable>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  fila: { borderRadius: 12, padding: 14, gap: 6, minHeight: 64 },
+  fila: { padding: 14, gap: 6, minHeight: 64 },
   cabecera: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
   cuerpo: { flexDirection: "row", alignItems: "center", gap: 8 },
   mensaje: { flex: 1, fontSize: 15 },

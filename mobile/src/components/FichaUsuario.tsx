@@ -7,6 +7,7 @@ import type { PerfilUsuario } from "@/admin-sistema/api";
 import { Avatar } from "@/components/Avatar";
 import { DatoDeLectura } from "@/components/DatoDeLectura";
 import { formatearFecha } from "@/fechas/formato";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { TEXTO_DEL_ROL } from "@/navegacion/barras";
 
@@ -135,12 +136,12 @@ export function FichaUsuario({ perfil }: { perfil: PerfilUsuario }) {
 function Bloque({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   const theme = useTheme();
   return (
-    <View style={[styles.bloque, { backgroundColor: theme.card, borderColor: theme.border }]}>
+    <Tarjeta estilo={styles.bloque}>
       <Text accessibilityRole="header" style={[styles.tituloBloque, { color: theme.text }]}>
         {titulo}
       </Text>
       {children}
-    </View>
+    </Tarjeta>
   );
 }
 
@@ -149,6 +150,6 @@ const styles = StyleSheet.create({
   encabezado: { alignItems: "center", gap: 4 },
   nombre: { fontSize: 20, fontWeight: "700", textAlign: "center" },
   estado: { flexDirection: "row", alignItems: "center", gap: 4 },
-  bloque: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 8 },
+  bloque: { padding: 16, gap: 8 },
   tituloBloque: { fontSize: 16, fontWeight: "700" },
 });
