@@ -1,8 +1,7 @@
 import "@testing-library/react-native/matchers";
 
-import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
-import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
@@ -61,12 +60,8 @@ async function abrirDetalle(botonEliminar = "Eliminar comunicado") {
   return usuario;
 }
 
-async function responderAlerta(alerta: jest.SpyInstance, texto: string) {
-  const botones = (alerta.mock.calls.at(-1)?.[2] ?? []) as {
-    text?: string;
-    onPress?: () => void;
-  }[];
-  await act(async () => botones.find((b) => b.text === texto)?.onPress?.());
+async function responderAlerta(texto: string) {
+  await userEvent.setup().press(screen.getByRole("button", { name: texto }));
 }
 
 describe("Comunicados del administrador · detalle", () => {
@@ -113,38 +108,36 @@ describe("Comunicados del administrador · detalle", () => {
   });
 
   it("eliminar pide confirmación y dice quién deja de verlo; cancelar no hace nada", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const usuario = await abrirDetalle();
 
     await usuario.press(screen.getByRole("button", { name: "Eliminar comunicado" }));
 
-    expect(alerta).toHaveBeenCalledTimes(1);
-    expect(alerta.mock.calls[0][0]).toBe("¿Eliminar este comunicado?");
-    expect(alerta.mock.calls[0][1]).toBe(
-      "Los residentes dejarán de verlo. Esta acción no se puede deshacer.",
-    );
-    await responderAlerta(alerta, "Cancelar");
+    expect(screen.getByText("¿Eliminar este comunicado?")).toBeOnTheScreen();
+    expect(
+      screen.getByText("Los residentes dejarán de verlo. Esta acción no se puede deshacer."),
+    ).toBeOnTheScreen();
+    await responderAlerta("Cancelar");
     expect(llamadas.some((c) => c.method === "delete")).toBe(false);
   });
 
   it("para Ambos dice que residentes y recicladores dejarán de verlo", async () => {
     lista = [comunicado({ destinatarios: "AMBOS" })];
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const usuario = await abrirDetalle();
 
     await usuario.press(screen.getByRole("button", { name: "Eliminar comunicado" }));
 
-    expect(alerta.mock.calls[0][1]).toBe(
-      "Los residentes y recicladores dejarán de verlo. Esta acción no se puede deshacer.",
-    );
+    expect(
+      screen.getByText(
+        "Los residentes y recicladores dejarán de verlo. Esta acción no se puede deshacer.",
+      ),
+    ).toBeOnTheScreen();
   });
 
   it("al confirmar, elimina, vuelve a la lista y la lista queda sin él con el aviso", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const usuario = await abrirDetalle();
 
     await usuario.press(screen.getByRole("button", { name: "Eliminar comunicado" }));
-    await responderAlerta(alerta, "Sí, eliminar");
+    await responderAlerta("Sí, eliminar");
 
     await waitFor(() => expect(screen).toHavePathname("/admin-conjunto/comunicados"));
     // ¿Qué? Se buscan también los elementos ocultos por si queda algo montado debajo.
@@ -163,11 +156,10 @@ describe("Comunicados del administrador · detalle", () => {
 
   it("si eliminar falla, se queda en el detalle y dice el motivo", async () => {
     respuestaEliminar = { status: 403, data: { detail: "No administras este conjunto." } };
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const usuario = await abrirDetalle();
 
     await usuario.press(screen.getByRole("button", { name: "Eliminar comunicado" }));
-    await responderAlerta(alerta, "Sí, eliminar");
+    await responderAlerta("Sí, eliminar");
 
     expect(await screen.findByText("No administras este conjunto.")).toBeOnTheScreen();
     expect(screen.getByText("Reunión del viernes en el salón comunal")).toBeOnTheScreen();

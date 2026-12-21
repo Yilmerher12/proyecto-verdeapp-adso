@@ -1,13 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -18,6 +10,7 @@ import {
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { BuscadorDeConjuntos, type ConjuntoBuscado } from "@/components/BuscadorDeConjuntos";
 import { SelectorConjunto } from "@/components/SelectorConjunto";
+import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { useLocalidades } from "@/hooks/use-localidades";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -103,19 +96,18 @@ export function FormularioAsignarConjunto({
     ...localidades.map((l) => ({ id: String(l.id_localidad), nombre: l.nombre_localidad })),
   ];
 
+  const { pedirConfirmacion: pedir, ventana } = useConfirmar();
   function pedirConfirmacion() {
     if (!elegido || !conjunto) return;
-    Alert.alert(
-      t(`${k}.confirmarTitulo`),
-      t(`${k}.confirmarCuerpo`, {
+    pedir({
+      titulo: t(`${k}.confirmarTitulo`),
+      mensaje: t(`${k}.confirmarCuerpo`, {
         conjunto: conjunto.nombre_conjunto,
         nombre: `${elegido.nombre} ${elegido.apellidos}`.trim(),
       }),
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        { text: t(`${k}.confirmarSi`), onPress: () => void asignar() },
-      ],
-    );
+      confirmar: t(`${k}.confirmarSi`),
+      alConfirmar: () => void asignar(),
+    });
   }
 
   async function asignar() {
@@ -287,6 +279,7 @@ export function FormularioAsignarConjunto({
         titulo={t(`${k}.tituloBuscador`)}
         visible={buscandoConjunto}
       />
+      {ventana}
     </View>
   );
 }

@@ -1,7 +1,7 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useCallback, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
@@ -15,12 +15,13 @@ import {
   type RecicladorAutorizado,
 } from "@/hooks/use-recicladores-conjunto";
 import { Tarjeta } from "@/components/Tarjeta";
+import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Pestaña «Recicladores» del detalle de un conjunto: los recicladores autorizados (con el botón de revocar su acceso) y las
 //       invitaciones enviadas con su estado (Pendiente, Aceptada o Rechazada).
 // ¿Para qué? Es la pestaña «Recicladores» de la web (RecicladoresConjunto.tsx), sección 3.1 del prototipo.
-// ¿Impacto? «+ Invitar reciclador» abre la pantalla `invitar-reciclador`. Revocar siempre pide confirmación (`Alert.alert`) y avisa al reciclador desde el backend. El estado de cada invitación se
+// ¿Impacto? «+ Invitar reciclador» abre la pantalla `invitar-reciclador`. Revocar siempre pide confirmación (`useConfirmar`) y avisa al reciclador desde el backend. El estado de cada invitación se
 //           dice con texto e ícono además del color. Al volver a esta pantalla (por ejemplo desde «Invitar reciclador») se piden
 //           las listas de nuevo; la primera vez no, porque ya se están cargando.
 export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }) {
@@ -45,20 +46,15 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
     }, [recargar]),
   );
 
+  const { pedirConfirmacion, ventana } = useConfirmar();
   function confirmarRevocar(r: RecicladorAutorizado) {
     const nombre = `${r.nombre} ${r.apellidos}`;
-    Alert.alert(
-      t("adminConjunto.recicladores.revocarTitulo", { nombre }),
-      t("adminConjunto.recicladores.revocarAviso"),
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        {
-          text: t("adminConjunto.recicladores.revocarConfirmar"),
-          style: "destructive",
-          onPress: () => void revocar(r),
-        },
-      ],
-    );
+    pedirConfirmacion({
+      titulo: t("adminConjunto.recicladores.revocarTitulo", { nombre }),
+      mensaje: t("adminConjunto.recicladores.revocarAviso"),
+      confirmar: t("adminConjunto.recicladores.revocarConfirmar"),
+      alConfirmar: () => void revocar(r),
+    });
   }
 
   async function revocar(r: RecicladorAutorizado) {
@@ -134,6 +130,7 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
       ) : (
         datos.invitaciones.map((inv) => <FilaInvitacion key={inv.id} invitacion={inv} />)
       )}
+      {ventana}
     </View>
   );
 }

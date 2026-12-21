@@ -1,8 +1,7 @@
 import "@testing-library/react-native/matchers";
 
-import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { screen, userEvent, within, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
-import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
@@ -95,8 +94,10 @@ async function elegirConjunto(usuario: ReturnType<typeof userEvent.setup>) {
 const asignaciones = () => llamadas.filter((c) => esRuta(c, "asignar-conjunto-adicional"));
 
 async function confirmarAlerta(indice = 1) {
-  const botones = jest.mocked(Alert.alert).mock.calls.at(-1)?.[2];
-  await act(async () => botones?.[indice].onPress?.());
+  const nombre = indice === 0 ? "Cancelar" : "Sí, asignar";
+  // El formulario también tiene su propio «Cancelar»: se busca solo dentro de la ventana.
+  const ventana = within(screen.getByTestId("ventana-confirmacion"));
+  await userEvent.setup().press(ventana.getByRole("button", { name: nombre }));
 }
 
 describe("Asignar conjunto (Administrador del Sistema)", () => {
@@ -107,7 +108,6 @@ describe("Asignar conjunto (Administrador del Sistema)", () => {
     await borrarTokens();
     respuesta = { status: 200, data: {} };
     administradores = [ANA, LUIS];
-    jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -186,11 +186,8 @@ describe("Asignar conjunto (Administrador del Sistema)", () => {
 
     await usuario.press(screen.getByRole("button", { name: "Asignar conjunto" }));
 
-    expect(Alert.alert).toHaveBeenCalledWith(
-      "¿Asignar este conjunto?",
-      "Parques del Sur quedará a cargo de Ana Pérez.",
-      expect.any(Array),
-    );
+    expect(screen.getByText("¿Asignar este conjunto?")).toBeOnTheScreen();
+    expect(screen.getByText("Parques del Sur quedará a cargo de Ana Pérez.")).toBeOnTheScreen();
     await confirmarAlerta(0);
     expect(asignaciones()).toHaveLength(0);
   });

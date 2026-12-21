@@ -1,14 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
@@ -18,6 +10,7 @@ import { estaVencido } from "@/comunicados/reglas";
 import { EtiquetaTipo } from "@/components/EtiquetaTipo";
 import { formatearDiaMes, formatearFecha } from "@/fechas/formato";
 import { MiniaturaImagen } from "@/components/MiniaturaImagen";
+import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? El comunicado completo del administrador: tipo, destinatarios, conjunto, fechas, el texto sin recortar, «Ver adjunto» y, abajo,
@@ -35,19 +28,14 @@ export function DetalleComunicadoAdmin({ comunicado: c }: { comunicado: Comunica
   const vencido = estaVencido(c.fecha_expiracion);
   const k = "comunicados.admin";
 
+  const { pedirConfirmacion, ventana } = useConfirmar();
   function confirmarEliminar() {
-    Alert.alert(
-      t(`${k}.deleteConfirm.title`),
-      `${t(`${k}.deleteConfirm.dejaranDeVerlo.${c.destinatarios}`)} ${t(`${k}.deleteConfirm.warning`)}`,
-      [
-        { text: t("common.cancel"), style: "cancel" },
-        {
-          text: t(`${k}.deleteConfirm.confirm`),
-          style: "destructive",
-          onPress: () => void eliminar(),
-        },
-      ],
-    );
+    pedirConfirmacion({
+      titulo: t(`${k}.deleteConfirm.title`),
+      mensaje: `${t(`${k}.deleteConfirm.dejaranDeVerlo.${c.destinatarios}`)} ${t(`${k}.deleteConfirm.warning`)}`,
+      confirmar: t(`${k}.deleteConfirm.confirm`),
+      alConfirmar: () => void eliminar(),
+    });
   }
 
   async function eliminar() {
@@ -141,6 +129,7 @@ export function DetalleComunicadoAdmin({ comunicado: c }: { comunicado: Comunica
           </Text>
         )}
       </Pressable>
+      {ventana}
     </ScrollView>
   );
 }

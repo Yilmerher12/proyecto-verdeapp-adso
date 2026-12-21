@@ -3,7 +3,7 @@ import "@testing-library/react-native/matchers";
 import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import * as SecureStore from "expo-secure-store";
-import { Alert, Appearance } from "react-native";
+import { Appearance } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens, leerTokens } from "@/auth/tokens";
@@ -97,26 +97,24 @@ describe("pantalla Cuenta", () => {
   });
 
   it("Cerrar sesión pide confirmación y no cierra si se cancela", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
     await abrirCuenta();
+    const usuario = userEvent.setup();
 
-    await userEvent.setup().press(screen.getByRole("button", { name: "Cerrar sesión" }));
+    await usuario.press(screen.getByRole("button", { name: "Cerrar sesión" }));
 
-    expect(alerta).toHaveBeenCalledWith(
-      "¿Cerrar sesión?",
-      expect.any(String),
-      expect.arrayContaining([expect.objectContaining({ style: "cancel" })]),
-    );
+    expect(screen.getByText("¿Cerrar sesión?")).toBeOnTheScreen();
+    await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
+
+    expect(screen.queryByText("¿Cerrar sesión?")).not.toBeOnTheScreen();
     expect(await leerTokens()).not.toBeNull();
   });
 
   it("confirmar el cierre borra la sesión guardada", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
     await abrirCuenta();
-    await userEvent.setup().press(screen.getByRole("button", { name: "Cerrar sesión" }));
+    const usuario = userEvent.setup();
+    await usuario.press(screen.getByRole("button", { name: "Cerrar sesión" }));
 
-    const botones = alerta.mock.calls[0][2] ?? [];
-    botones.find((boton) => boton.style === "destructive")?.onPress?.();
+    await usuario.press(screen.getByRole("button", { name: "Sí, cerrar sesión" }));
 
     await waitFor(async () => expect(await leerTokens()).toBeNull());
   });

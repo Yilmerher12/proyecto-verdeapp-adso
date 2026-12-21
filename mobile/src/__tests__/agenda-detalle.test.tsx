@@ -3,7 +3,6 @@ import "@testing-library/react-native/matchers";
 import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import * as WebBrowser from "expo-web-browser";
-import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
@@ -69,12 +68,8 @@ async function abrirTema(usuario: ReturnType<typeof userEvent.setup>, texto: str
   return screen.findByRole("button", { name: /Eliminar tema/ });
 }
 
-async function responderAlerta(alerta: jest.SpyInstance, texto: string) {
-  const botones = (alerta.mock.calls.at(-1)?.[2] ?? []) as {
-    text?: string;
-    onPress?: () => void;
-  }[];
-  await act(async () => botones.find((b) => b.text === texto)?.onPress?.());
+async function responderAlerta(texto: string) {
+  await userEvent.setup().press(screen.getByRole("button", { name: texto }));
 }
 
 const cambios = () => llamadas.filter((c) => c.method === "patch" || c.method === "delete");
@@ -125,14 +120,13 @@ describe("Detalle de un tema de la agenda", () => {
   });
 
   it("archivar no pide confirmación: archiva, vuelve a la lista y ofrece «Deshacer»", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const usuario = await abrir();
     await abrirTema(usuario, "Arreglar la puerta");
     pendientes = [tema("t2", "Pintar el pasillo")];
 
     await usuario.press(screen.getByRole("button", { name: "Archivar" }));
 
-    expect(alerta).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("ventana-confirmacion")).not.toBeOnTheScreen();
     expect(
       await screen.findByText("Tema archivado. Lo encuentras en Archivadas."),
     ).toBeOnTheScreen();
@@ -206,40 +200,34 @@ describe("Detalle de un tema de la agenda", () => {
   });
 
   it("eliminar pide confirmación y dice que se borra para siempre", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const usuario = await abrir();
     await abrirTema(usuario, "Pintar el pasillo");
 
     await usuario.press(screen.getByRole("button", { name: "Eliminar tema" }));
 
-    expect(alerta).toHaveBeenCalledWith(
-      "¿Eliminar este tema?",
-      expect.stringContaining("Se borra para siempre"),
-      expect.any(Array),
-    );
+    expect(screen.getByText("¿Eliminar este tema?")).toBeOnTheScreen();
+    expect(screen.getByText(/Se borra para siempre/)).toBeOnTheScreen();
     expect(cambios().length).toBe(0);
   });
 
   it("cancelar no elimina nada", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const usuario = await abrir();
     await abrirTema(usuario, "Pintar el pasillo");
     await usuario.press(screen.getByRole("button", { name: "Eliminar tema" }));
 
-    await responderAlerta(alerta, "Cancelar");
+    await responderAlerta("Cancelar");
 
     expect(cambios().length).toBe(0);
     expect(screen.getByRole("button", { name: "Eliminar tema" })).toBeOnTheScreen();
   });
 
   it("confirmar elimina, vuelve a la lista y avisa", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const usuario = await abrir();
     await abrirTema(usuario, "Pintar el pasillo");
     await usuario.press(screen.getByRole("button", { name: "Eliminar tema" }));
     pendientes = [pendientes[0]];
 
-    await responderAlerta(alerta, "Sí, eliminar");
+    await responderAlerta("Sí, eliminar");
 
     expect(await screen.findByText("Tema eliminado.")).toBeOnTheScreen();
     expect(cambios()[0].method).toBe("delete");
@@ -260,13 +248,12 @@ describe("Detalle de un tema de la agenda", () => {
   });
 
   it("si falla al eliminar, dice que no se pudo y no cierra la pantalla", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     respuestaCambio = { status: 500 };
     const usuario = await abrir();
     await abrirTema(usuario, "Pintar el pasillo");
     await usuario.press(screen.getByRole("button", { name: "Eliminar tema" }));
 
-    await responderAlerta(alerta, "Sí, eliminar");
+    await responderAlerta("Sí, eliminar");
 
     expect(await screen.findByRole("alert")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Eliminar tema" })).toBeEnabled();
