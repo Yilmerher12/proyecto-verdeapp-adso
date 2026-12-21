@@ -1,40 +1,34 @@
-import { act, renderHook, waitFor } from "@testing-library/react-native";
-import { AccessibilityInfo } from "react-native";
+import { act, renderHook } from "@testing-library/react-native";
 
 import { Curvas, MAX_TARJETAS_ANIMADAS, Tiempos } from "@/constants/animaciones";
-import { useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
+import { fijarReducirMovimiento, useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
 
 // ¿Qué? Pruebas del hook de «Reducir movimiento» y del archivo de tiempos.
 // ¿Para qué? Si el hook dejara de leer el ajuste del teléfono, quien lo tiene activado vería animaciones que pidió no ver (issue #860).
-// ¿Impacto? Se finge el ajuste del teléfono con `AccessibilityInfo`; el valor de arranque de Reanimated en Jest es `false`.
+// ¿Impacto? El hook pregunta al teléfono una sola vez al cargar el archivo; aquí se finge que el teléfono avisa un cambio con
+//           `fijarReducirMovimiento`, que es lo mismo que hace el aviso real.
 describe("useReducirMovimiento", () => {
-  afterEach(() => jest.restoreAllMocks());
-
-  it("dice false cuando el teléfono no pidió reducir el movimiento", async () => {
-    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
-    const { result } = await renderHook(() => useReducirMovimiento());
-
-    await waitFor(() => expect(result.current).toBe(false));
+  afterEach(async () => {
+    await act(async () => fijarReducirMovimiento(false));
   });
 
-  it("dice true cuando el teléfono lo tiene activado", async () => {
-    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+  it("dice false mientras el teléfono no pida reducir el movimiento", async () => {
     const { result } = await renderHook(() => useReducirMovimiento());
 
-    await waitFor(() => expect(result.current).toBe(true));
+    expect(result.current).toBe(false);
+  });
+
+  it("dice true si el teléfono lo tiene activado, ya resuelto para quien se monte después", async () => {
+    await act(async () => fijarReducirMovimiento(true));
+    const { result } = await renderHook(() => useReducirMovimiento());
+
+    expect(result.current).toBe(true);
   });
 
   it("se actualiza si la persona cambia el ajuste con la app abierta", async () => {
-    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(false);
-    let avisar: (valor: boolean) => void = () => {};
-    jest.spyOn(AccessibilityInfo, "addEventListener").mockImplementation((_evento, alCambiar) => {
-      avisar = alCambiar as (valor: boolean) => void;
-      return { remove: jest.fn() };
-    });
     const { result } = await renderHook(() => useReducirMovimiento());
-    await waitFor(() => expect(result.current).toBe(false));
 
-    await act(async () => avisar(true));
+    await act(async () => fijarReducirMovimiento(true));
 
     expect(result.current).toBe(true);
   });
