@@ -89,7 +89,7 @@ describe("ImagenAdjunta", () => {
     expect(imagen.limpiar).toHaveBeenCalledTimes(1);
   });
 
-  it("una imagen que el elemento ya tenía guardada se ve con los mismos dos botones, y quitarla avisa al formulario", async () => {
+  it("una imagen que el elemento ya tenía guardada se ve con los mismos dos botones de la esquina, y quitarla avisa al formulario", async () => {
     const alQuitarActual = jest.fn();
     await render(
       <ImagenAdjunta
