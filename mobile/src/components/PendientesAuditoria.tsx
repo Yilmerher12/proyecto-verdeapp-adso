@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { EstadoDeError, EstadoVacio, EsqueletoLista } from "@/components/EstadosComunes";
 import { formatearFecha } from "@/fechas/formato";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { necesitaAuditoria, type ConjuntoAutorizado } from "@/reciclador/reglas";
 
@@ -89,11 +90,7 @@ export function PendientesAuditoria({
             </Pressable>
           </View>
         ) : (
-          <View
-            key={id}
-            accessible
-            style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}
-          >
+          <Tarjeta key={id} estilo={styles.tarjeta}>
             <View style={styles.linea}>
               <Text style={[styles.nombre, { color: theme.text }]}>{c.nombre_conjunto}</Text>
               <View style={styles.etiqueta}>
@@ -110,7 +107,7 @@ export function PendientesAuditoria({
             <Text style={{ color: theme.textMuted }}>
               {t("auditorias.alDia", { fecha: formatearFecha(ultimas[id]) })}
             </Text>
-          </View>
+          </Tarjeta>
         );
       })}
     </View>
@@ -120,7 +117,7 @@ export function PendientesAuditoria({
 const styles = StyleSheet.create({
   bloque: { gap: 8 },
   titulo: { fontSize: 17, fontWeight: "700" },
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 8 },
+  tarjeta: { padding: 12, gap: 8 },
   linea: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   nombre: { fontSize: 16, fontWeight: "700", flexShrink: 1 },
   etiqueta: { flexDirection: "row", alignItems: "center", gap: 4 },

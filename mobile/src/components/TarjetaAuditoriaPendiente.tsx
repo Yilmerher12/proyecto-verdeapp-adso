@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? La tarjeta compacta «Auditoría semanal pendiente» con el botón «Auditar ahora».
@@ -19,9 +20,7 @@ export function TarjetaAuditoriaPendiente({
   const theme = useTheme();
   const { t } = useTranslation();
   return (
-    <View
-      style={[styles.tarjeta, { backgroundColor: theme.warningSoft, borderColor: theme.warning }]}
-    >
+    <Tarjeta color={theme.warningSoft} estilo={styles.tarjeta}>
       <View style={styles.titulo}>
         <SymbolView
           name={{ ios: "checklist", android: "checklist" }}
@@ -47,12 +46,12 @@ export function TarjetaAuditoriaPendiente({
           {t("inicioReciclador.auditarAhora")}
         </Text>
       </Pressable>
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 8 },
+  tarjeta: { padding: 12, gap: 8 },
   titulo: { flexDirection: "row", alignItems: "center", gap: 8 },
   textoTitulo: { fontSize: 16, fontWeight: "700", flexShrink: 1 },
   boton: {

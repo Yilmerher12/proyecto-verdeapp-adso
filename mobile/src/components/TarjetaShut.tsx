@@ -7,6 +7,7 @@ import { Boton } from "@/components/Boton";
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { tiempoRelativo } from "@/notificaciones/tiempo";
 
@@ -65,15 +66,7 @@ export function TarjetaShut({
   const colorDelTitulo = yaReportado ? theme.onWarningSoft : theme.text;
 
   return (
-    <View
-      style={[
-        styles.tarjeta,
-        {
-          backgroundColor: yaReportado ? theme.warningSoft : theme.card,
-          borderColor: yaReportado ? theme.warning : theme.border,
-        },
-      ]}
-    >
+    <Tarjeta color={yaReportado ? theme.warningSoft : theme.card} estilo={styles.tarjeta}>
       <Text accessibilityRole="header" style={[styles.titulo, { color: colorDelTitulo }]}>
         {yaReportado ? t("inicioResidente.shut.tituloLleno") : t("inicioResidente.shut.titulo")}
       </Text>
@@ -173,12 +166,12 @@ export function TarjetaShut({
           </View>
         </View>
       </Modal>
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 10 },
+  tarjeta: { padding: 16, gap: 10 },
   titulo: { fontSize: 18, fontWeight: "700" },
   filaError: { flexDirection: "row", alignItems: "center", gap: 8 },
   reintentar: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },

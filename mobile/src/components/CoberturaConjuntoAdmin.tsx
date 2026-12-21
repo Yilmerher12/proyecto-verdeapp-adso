@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { porcentajeRegistrado, type ConjuntoAdministrado } from "@/admin-conjunto/cobertura";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? «Apartamentos registrados en VerdeApp»: cuántos de los apartamentos del conjunto ya tienen un residente con cuenta, con una
@@ -23,7 +24,7 @@ export function CoberturaConjuntoAdmin({ conjunto }: { conjunto: ConjuntoAdminis
   const faltan = total ? Math.max(0, total - registrados) : 0;
 
   return (
-    <View style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}>
+    <Tarjeta estilo={styles.tarjeta}>
       <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
         {t(`${k}.title`)}
       </Text>
@@ -71,12 +72,12 @@ export function CoberturaConjuntoAdmin({ conjunto }: { conjunto: ConjuntoAdminis
           {t(`${k}.noTotal`)}
         </Text>
       )}
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 10 },
+  tarjeta: { padding: 14, gap: 10 },
   titulo: { fontSize: 15, fontWeight: "700" },
   cifra: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", gap: 8 },
   numero: { fontSize: 32, fontWeight: "700" },
