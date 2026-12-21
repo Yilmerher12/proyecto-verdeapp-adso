@@ -35,7 +35,7 @@ describe("BotonDescargar", () => {
     await render(<BotonDescargar {...propiedades} secundario />);
 
     expect(screen.getByRole("button", { name: "Descargar PDF" })).toHaveStyle({
-      backgroundColor: Colors.light.inset,
+      backgroundColor: Colors.light.secundario,
     });
   });
 });

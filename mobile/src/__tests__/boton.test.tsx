@@ -38,7 +38,7 @@ describe("Boton", () => {
       </>,
     );
 
-    expect(fondoDe("Editar")).toBe(Colors.light.inset);
+    expect(fondoDe("Editar")).toBe(Colors.light.secundario);
     expect(fondoDe("Dejar de administrar")).toBe(Colors.light.peligro);
     expect(fondoDe("Editar")).not.toBe(fondoDe("Dejar de administrar"));
   });

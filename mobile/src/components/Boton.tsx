@@ -21,7 +21,7 @@ const PressableAnimado = Animated.createAnimatedComponent(Pressable);
 export type VarianteBoton = "principal" | "secundario" | "peligro";
 
 // ¿Qué? El botón común de la app, con tres variantes: «principal» (la acción de la pantalla, color de acento), «secundario»
-//       (una acción más, fondo suave) y «peligro» (una acción que borra o quita, rojo). Apagado (`deshabilitado`) se ve
+//       (una acción más, relleno `secundario`: se distingue del fondo de pantalla y de una tarjeta) y «peligro» (una acción que borra o quita, rojo). Apagado (`deshabilitado`) se ve
 //       desvanecido, no responde al toque y se anuncia como desactivado.
 // ¿Para qué? Antes casi todos los botones eran un `Pressable` armado a mano y los secundarios se veían iguales entre sí
 //           (Editar, Reactivar, Obtener direcciones, Dejar de administrar): no se notaba cuál era la acción principal ni cuál peligrosa
@@ -64,7 +64,7 @@ export function Boton({
     variante === "peligro"
       ? { fondo: theme.peligro, texto: theme.onPeligro }
       : variante === "secundario"
-        ? { fondo: theme.inset, texto: theme.text }
+        ? { fondo: theme.secundario, texto: theme.text }
         : { fondo: theme.accent, texto: theme.onAccent };
 
   return (
