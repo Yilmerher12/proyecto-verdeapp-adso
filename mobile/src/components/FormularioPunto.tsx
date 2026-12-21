@@ -153,25 +153,13 @@ export function FormularioPunto({
         valor={datos.telefono}
       />
       <Text style={{ color: theme.textMuted, fontSize: 13 }}>{t(`${k}.datosPersonales`)}</Text>
-      {fotoActual && !imagen.url ? (
-        <View style={styles.fijo}>
-          <Text style={{ color: theme.text, fontSize: 14, fontWeight: "700" }}>
-            {t(`${k}.foto`)}
-          </Text>
-          <Text style={{ color: theme.textMuted }}>{t(`${k}.fotoActual`)}</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setFotoActual("")}
-            style={styles.quitar}
-          >
-            <Text style={{ color: theme.error, fontWeight: "600" }}>
-              {t("soporte.imagen.quitar")}
-            </Text>
-          </Pressable>
-        </View>
-      ) : (
-        <ImagenAdjunta etiqueta={t(`${k}.foto`)} imagen={imagen} />
-      )}
+      <ImagenAdjunta
+        actual={fotoActual}
+        alQuitarActual={() => setFotoActual("")}
+        etiqueta={t(`${k}.foto`)}
+        etiquetaActual={t(`${k}.fotoActual`)}
+        imagen={imagen}
+      />
       {editando ? (
         <CampoDeTexto
           alCambiar={(v) => poner("motivo", v)}
@@ -227,7 +215,6 @@ export function FormularioPunto({
 const styles = StyleSheet.create({
   formulario: { gap: 16 },
   fijo: { gap: 8 },
-  quitar: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },
   botones: { flexDirection: "row", gap: 12 },
   boton: {
     flex: 1,

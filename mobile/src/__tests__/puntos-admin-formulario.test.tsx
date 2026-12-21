@@ -169,7 +169,7 @@ describe("Formulario de puntos de acopio", () => {
     expect(screen.getByLabelText("Teléfono de contacto (opcional)")).toHaveDisplayValue(
       "3001234567",
     );
-    expect(screen.getByText("Foto actual del punto")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Cambiar imagen" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeOnTheScreen();
   });
 

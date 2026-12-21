@@ -81,7 +81,6 @@ export default function Desempeno() {
             />
             <BotonDescargar
               deshabilitado={hayAuditorias !== true}
-              secundario
               archivo={() => ({
                 ruta: "/api/v1/auditorias-conjunto/desempeno/pdf",
                 params: { id_conjunto: idConjunto, semanas },

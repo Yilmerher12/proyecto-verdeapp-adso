@@ -36,7 +36,7 @@ describe("botones de las ventanas de confirmación", () => {
       backgroundColor: claro.peligro,
     });
     expect(screen.getByRole("button", { name: "Cancelar" })).toHaveStyle({
-      backgroundColor: claro.inset,
+      backgroundColor: claro.secundario,
     });
   });
 
