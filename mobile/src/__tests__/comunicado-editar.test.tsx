@@ -136,7 +136,8 @@ describe("Editar comunicado", () => {
   it("la imagen que ya tenía se conserva, y «Quitar imagen» la borra", async () => {
     vigentes = [comunicado({ url_adjunto: "/uploads/adjuntos/foto.png" })];
     const usuario = await abrir();
-    expect(screen.getByText("Este comunicado ya tiene una imagen adjunta.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Cambiar imagen" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Quitar imagen" })).toBeOnTheScreen();
 
     await usuario.press(screen.getByRole("button", { name: "Guardar cambios" }));
     await waitFor(() => expect(peticion()).toBeDefined());
