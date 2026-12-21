@@ -20,7 +20,7 @@ function mockDeReanimated() {
     __esModule: true,
     default: { View, createAnimatedComponent: (componente) => componente },
     useReducedMotion: () => false,
-    useSharedValue: (valor) => ({ value: valor }),
+    useSharedValue: (valor) => ({ value: valor, get: () => valor, set: () => {} }),
     useAnimatedStyle: (estilo) => estilo(),
     withTiming: (valor) => valor,
     withDelay: (_espera, valor) => valor,
