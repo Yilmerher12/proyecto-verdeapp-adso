@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { api } from "@/api/cliente";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { Tarjeta } from "@/components/Tarjeta";
+import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? El código de acceso del conjunto, para compartirlo con los residentes: se copia con un toque y se puede regenerar.
@@ -62,11 +63,14 @@ export function CodigoAccesoAdmin({
     }
   }
 
+  const { pedirConfirmacion, ventana } = useConfirmar();
   function confirmar() {
-    Alert.alert(t(`${k}.confirmTitle`), t(`${k}.confirmWarning`), [
-      { text: t("common.cancel"), style: "cancel" },
-      { text: t(`${k}.confirmButton`), style: "destructive", onPress: () => void regenerar() },
-    ]);
+    pedirConfirmacion({
+      titulo: t(`${k}.confirmTitle`),
+      mensaje: t(`${k}.confirmWarning`),
+      confirmar: t(`${k}.confirmButton`),
+      alConfirmar: () => void regenerar(),
+    });
   }
 
   return (
@@ -134,6 +138,7 @@ export function CodigoAccesoAdmin({
           {error}
         </Text>
       ) : null}
+      {ventana}
     </Tarjeta>
   );
 }
