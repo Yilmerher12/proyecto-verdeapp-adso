@@ -227,6 +227,8 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 ### 8.1 Cuenta
 
+> **Hecho** en el issue #879: lista agrupada con idioma y tema en hoja inferior (`mobile/src/app/(comun)/cuenta.tsx`).
+
 | Opción | Qué es | Veredicto |
 | --- | --- | --- |
 | Actual | Lo descrito arriba. | Para comparar. |
