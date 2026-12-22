@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import type { Notificacion } from "@/hooks/use-notificaciones";
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
+import { Link2Off, ListChecks } from "lucide-react-native";
 
 // ¿Qué? Los dos avisos de arriba del Inicio del Administrador de Conjunto: «Nueva auditoría de tu conjunto» (con «Ver», que abre el
 //       resultado) y «Desvinculación aprobada» (con «Entendido»). Cada uno se quita al marcarlo como leído.
@@ -54,11 +54,7 @@ export function BannersInicioAdmin({
       {auditorias.length > 0 ? (
         <Tarjeta color={theme.panel} estilo={styles.banner}>
           <View style={styles.titulo}>
-            <SymbolView
-              name={{ ios: "checklist", android: "fact_check" }}
-              size={20}
-              tintColor={theme.accent}
-            />
+            <ListChecks size={20} color={theme.accent} />
             <Text accessibilityRole="header" style={[styles.tituloTexto, { color: theme.text }]}>
               {t("inicioAdminConjunto.auditoriaTitulo")}
             </Text>
@@ -91,11 +87,7 @@ export function BannersInicioAdmin({
       {desvinculaciones.length > 0 ? (
         <Tarjeta color={theme.inset} estilo={styles.banner}>
           <View style={styles.titulo}>
-            <SymbolView
-              name={{ ios: "link.badge.plus", android: "link_off" }}
-              size={20}
-              tintColor={theme.textMuted}
-            />
+            <Link2Off size={20} color={theme.textMuted} />
             <Text accessibilityRole="header" style={[styles.tituloTexto, { color: theme.text }]}>
               {t("inicioAdminConjunto.desvinculacionTitulo")}
             </Text>

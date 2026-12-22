@@ -1,11 +1,11 @@
 import { Pressable, StyleSheet, Text } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import type { ConjuntoAdministrado } from "@/admin-conjunto/cobertura";
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
+import { Pencil } from "lucide-react-native";
 
 // ¿Qué? «Datos del conjunto»: el NIT y la cantidad de apartamentos, con el botón «Editar datos del conjunto».
 // ¿Para qué? Son los dos datos que el administrador sí puede cambiar (el nombre y la dirección vienen del dataset oficial de Bogotá). La
@@ -40,7 +40,7 @@ export function DatosConjuntoAdmin({ conjunto }: { conjunto: ConjuntoAdministrad
         }
         style={[styles.boton, { borderColor: theme.borderControl, borderWidth: 1 }]}
       >
-        <SymbolView name={{ ios: "pencil", android: "edit" }} size={18} tintColor={theme.link} />
+        <Pencil size={18} color={theme.link} />
         <Text style={[styles.textoBoton, { color: theme.link }]}>{t(`${k}.editButton`)}</Text>
       </Pressable>
     </Tarjeta>
