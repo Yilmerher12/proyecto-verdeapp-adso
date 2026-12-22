@@ -40,17 +40,19 @@ La app usa español (por defecto) e inglés, según el idioma del teléfono (`ex
 ## Sesión y conexión con el backend
 
 - **Login:** `src/app/login.tsx`. Sirve para los 4 roles. Después de entrar, la app pide `GET /users/me` y lleva a la persona a la carpeta de su rol (ver «Navegación por rol»).
-- **Tokens:** `src/auth/tokens.ts` los guarda en `expo-secure-store`. La sesión **solo funciona en Android e iPhone**: en la web ese almacén no existe y se muestra siempre el login.
+- **Tokens:** `src/auth/tokens.ts` los guarda en `expo-secure-store`. La sesión **solo funciona en Android e iPhone**: en la web ese almacén no existe y se muestra siempre la bienvenida.
 - **Cliente de peticiones:** `src/api/cliente.ts`. Manda `X-Client: mobile` siempre y `Authorization: Bearer <token de acceso>` cuando hay sesión. Si el backend responde 401, renueva la sesión una sola vez (aunque fallen varias peticiones juntas) y repite la petición; si no puede renovar, borra los tokens y vuelve al login.
 - **Estado de la sesión:** `src/auth/SesionProvider.tsx`, usado con `useSesion()`. La navegación (`src/app/_layout.tsx`) cambia sola entre login y pantalla inicial con `Stack.Protected`.
 - **Dirección del backend:** variable `EXPO_PUBLIC_API_URL` (por defecto `http://localhost:8000`). En un teléfono `localhost` es el propio teléfono: para probar contra el backend local hay que poner la IP del computador, por ejemplo en PowerShell `$env:EXPO_PUBLIC_API_URL = "http://192.168.20.22:8000"` antes de `pnpm start`. Sin barra al final. Con un backend desplegado en un servidor, la app solo necesita su URL en esta variable. Para probar contra el backend local en un teléfono real, ver "Probar en un teléfono real" más abajo.
 - **Dirección de la web:** variable `EXPO_PUBLIC_WEB_URL` (por defecto `http://localhost:5173`, la web de desarrollo). La app solo la usa para abrir los **términos de uso** y la **política de privacidad** del registro (ver «Pantallas sin sesión»). Igual que con el backend, en un teléfono `localhost` es el propio teléfono: para probar hay que poner la IP del computador, por ejemplo `$env:EXPO_PUBLIC_WEB_URL = "http://192.168.20.22:5173"`, y arrancar la web abierta a la red con `pnpm dev --host` en `fe/`. Sin barra al final. Cuando la web sea pública, solo cambia esta variable.
 - **Pruebas:** `src/test-utils/adaptador-falso.ts` hace que el cliente responda lo que cada prueba necesita, sin backend.
 
-## Pantallas sin sesión (login, recuperar contraseña y registro)
+## Pantallas sin sesión (bienvenida, login, recuperar contraseña y registro)
 
 Son las únicas pantallas que se ven sin haber iniciado sesión (en `_layout.tsx` están dentro del grupo «sin sesión» de `Stack.Protected`). Todas usan el backend que ya existía (`be/app/routers/auth.py`) y no se cambió nada allá.
 
+
+- **Bienvenida** (`src/app/bienvenida.tsx`, issue #876): la primera pantalla sin sesión (`unstable_settings.initialRouteName` en `_layout.tsx`). Marca de VerdeApp (`LogoVerdeApp`, dibujada con `react-native-svg` a partir de `fe/public/logos/logo-mark.svg`), la frase, «Unirme a VerdeApp» (abre `/registro`), «Ya tengo una cuenta» (abre `/login`) y, al pie, «Términos de uso» y «Política de privacidad» (`abrirDocumentoLegal`). Quien tiene la sesión guardada no la ve.
 - **Login** (`src/app/login.tsx`): marca de VerdeApp arriba (`LogoVerdeApp`, dibujada con `react-native-svg` a partir de `fe/public/logos/logo-mark.svg`), correo y contraseña, y dos enlaces: «¿Olvidaste tu contraseña?» y «¿No tienes cuenta? Regístrate». El login **no** muestra errores de formato a propósito (solo «credenciales incorrectas»): así no da pistas sobre qué correos existen. El aviso de error se borra al escribir y al ir a otra pantalla.
 - **Olvidé mi contraseña** (`src/app/olvide-contrasena.tsx`): un campo de correo que llama a `POST /auth/forgot-password`. Al enviar, **la misma pantalla** (no es otra ruta) cambia a «Revisa tu correo» con el correo escrito, «Volver a iniciar sesión» (botón) y «¿No llegó? Usar otro correo» (enlace); el botón de enviar desaparece y no se puede mandar dos veces. El texto es **siempre el mismo**, exista o no la cuenta, igual que el backend. El correo trae un enlace que abre la **web**, y allí se escribe la contraseña nueva: la app no tiene esa pantalla ni enlaces profundos (necesitan una versión instalada de la app y no funcionan en Expo Go). Un 429 (límite de 5 intentos por minuto) y la falta de conexión tienen su propio texto.
 - **Registro** (`src/app/registro.tsx`): primero se elige el rol (Residente o Reciclador) y luego se piden los datos de ese rol. El rol viaja en la dirección (`/registro?rol=residente`) y se elige con `push`, así «volver» va del formulario a la elección de rol y de ahí al login.
@@ -276,7 +278,7 @@ Por diseño el backend solo acepta conexiones del propio computador (`docker-com
 5. Cerrar Expo Go por completo y escanear el QR otra vez.
 6. **Al terminar, volver a arrancar el backend con el comando normal** (sin `--host 0.0.0.0`): solo mientras corre así queda abierto a la Wi-Fi. Las reglas de `python.exe` que permiten también la red pública deberían limitarse a privada, para que un `--host 0.0.0.0` en un sitio público no deje el backend abierto.
 
-Si la app dice "No se pudo conectar con el servidor", casi siempre es la dirección (`EXPO_PUBLIC_API_URL` sin definir, que usa `localhost`, es decir, el propio teléfono) o el backend sin `--host 0.0.0.0`. Las cuentas de prueba están en el `README.md` de la raíz. En la web (`http://localhost:8081`) solo se ve el login: el almacén seguro de los tokens no existe en el navegador.
+Si la app dice "No se pudo conectar con el servidor", casi siempre es la dirección (`EXPO_PUBLIC_API_URL` sin definir, que usa `localhost`, es decir, el propio teléfono) o el backend sin `--host 0.0.0.0`. Las cuentas de prueba están en el `README.md` de la raíz. En la web (`http://localhost:8081`) solo se ve la bienvenida y el login: el almacén seguro de los tokens no existe en el navegador.
 
 ## Reglas clave
 

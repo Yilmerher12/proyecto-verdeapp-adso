@@ -97,6 +97,8 @@ Cada argumento lleva una de estas etiquetas, para no mezclar lo que dice una gu�
 
 ## 4. Pantalla de bienvenida (nueva)
 
+> **Hecho** en el issue #876: la bienvenida con dos botones es la primera pantalla sin sesión (`mobile/src/app/bienvenida.tsx`) y el login quedó solo con el formulario (sección 5).
+
 **Por qué.** Hoy la app abre directo en el login. Residente y Reciclador se registran solos en la app, así que registrarse es una de las dos entradas principales, y la web ya lo resuelve así: el hero de la portada ofrece «Ya tengo cuenta» y «Unirse». Duolingo, Facebook y YouTube abren primero en una pantalla con esos dos caminos. *Observación del equipo, no una guía.*
 
 **Quién la ve.** Solo quien es nuevo o cerró sesión. La sesión se guarda (`expo-secure-store`), así que quien ya entró no la ve al abrir la app. Por eso el costo de «un toque más» para quien ya tiene cuenta es pequeño. Las apps de dinero (Nequi, Nu) piden entrar cada vez por seguridad financiera; no es comparable.
