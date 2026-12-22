@@ -7,11 +7,12 @@ import i18n from "@/i18n";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { correoValido } from "@/validacion/correo";
 
-// ¿Qué? Pruebas de «Olvidé mi contraseña»: la regla del correo y lo que pasa al pedir el enlace.
+// ¿Qué? Pruebas de «Olvidé mi contraseña»: la regla del correo, el cambio a «Revisa tu correo» y lo que pasa si falla.
 // ¿Para qué? Que el botón no se active con un correo mal escrito, que el mensaje de éxito sea siempre el mismo y que el
 //           límite de intentos y la falta de conexión se digan con su texto.
 // ¿Impacto? La pantalla se prueba sola, sin la navegación. El idioma se fija en español para leer los textos.
-const MENSAJE = "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.";
+const MENSAJE =
+  "Si ana@correo.com está registrado, te enviamos un enlace para restablecer tu contraseña. El enlace se abre en el navegador.";
 
 async function abrir() {
   await render(<OlvideContrasena />);
@@ -55,17 +56,51 @@ describe("pantalla olvidé mi contraseña", () => {
     expect(screen.getByRole("button", { name: "Enviar enlace" })).toBeEnabled();
   });
 
-  it("manda el correo y muestra siempre el mismo mensaje", async () => {
+  it("manda el correo y la misma pantalla cambia a «Revisa tu correo» con el correo escrito", async () => {
     simular(() => ({ status: 200, data: { message: "cualquier cosa del backend" } }));
     const { usuario, campo, boton } = await abrir();
 
     await usuario.type(campo, " ana@correo.com ");
     await usuario.press(boton);
 
-    await waitFor(() => expect(screen.getByText(MENSAJE)).toBeTruthy());
+    expect(await screen.findByText("Revisa tu correo")).toBeTruthy();
+    expect(screen.getByText(MENSAJE)).toBeTruthy();
     const pedido = llamadas.find((c) => esRuta(c, "/auth/forgot-password"));
     expect(JSON.parse(pedido?.data as string)).toEqual({ email: "ana@correo.com" });
+  });
+
+  it("al mostrar el resultado ya no hay campo ni botón de enviar, así no se manda dos veces", async () => {
+    simular(() => ({ status: 200, data: {} }));
+    const { usuario, campo, boton } = await abrir();
+    await usuario.type(campo, "ana@correo.com");
+    await usuario.press(boton);
+    await screen.findByText("Revisa tu correo");
+
+    expect(screen.queryByRole("button", { name: "Enviar enlace" })).toBeNull();
+    expect(screen.queryByLabelText("Correo electrónico")).toBeNull();
+    expect(llamadas.filter((c) => esRuta(c, "/auth/forgot-password"))).toHaveLength(1);
+  });
+
+  it("el mensaje es el mismo si el backend responde igual para una cuenta que no existe", async () => {
+    simular(() => ({ status: 200, data: { message: "no existe" } }));
+    const { usuario, campo, boton } = await abrir();
+    await usuario.type(campo, "nadie@correo.com");
+    await usuario.press(boton);
+    expect(
+      await screen.findByText(MENSAJE.replace("ana@correo.com", "nadie@correo.com")),
+    ).toBeTruthy();
+  });
+
+  it("«¿No llegó? Usar otro correo» vuelve al campo, vacío y con el botón apagado", async () => {
+    simular(() => ({ status: 200, data: {} }));
+    const { usuario, campo, boton } = await abrir();
+    await usuario.type(campo, "ana@correo.com");
+    await usuario.press(boton);
+    await usuario.press(await screen.findByRole("button", { name: "¿No llegó? Usar otro correo" }));
+
     expect(screen.getByLabelText("Correo electrónico").props.value).toBe("");
+    expect(screen.getByRole("button", { name: "Enviar enlace" })).toBeDisabled();
+    expect(screen.queryByText("Revisa tu correo")).toBeNull();
   });
 
   it("dice «demasiados intentos» si el backend responde 429", async () => {
@@ -76,7 +111,8 @@ describe("pantalla olvidé mi contraseña", () => {
     await waitFor(() =>
       expect(screen.getByRole("alert")).toHaveTextContent(/demasiadas peticiones/),
     );
-    expect(screen.queryByText(MENSAJE)).toBeNull();
+    expect(screen.queryByText("Revisa tu correo")).toBeNull();
+    expect(screen.getByRole("button", { name: "Enviar enlace" })).toBeEnabled();
   });
 
   it("dice que no hay conexión si el servidor no responde", async () => {
@@ -85,5 +121,6 @@ describe("pantalla olvidé mi contraseña", () => {
     await usuario.type(campo, "ana@correo.com");
     await usuario.press(boton);
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/No se pudo conectar/));
+    expect(screen.getByRole("button", { name: "Enviar enlace" })).toBeEnabled();
   });
 });
