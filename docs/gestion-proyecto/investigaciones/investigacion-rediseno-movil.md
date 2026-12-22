@@ -185,6 +185,8 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 ## 7. Olvidé mi contraseña
 
+> **Hecho** en el issue #877: la pantalla cambia a «Revisa tu correo» (`mobile/src/app/olvide-contrasena.tsx`).
+
 **Cómo funciona.** Un solo campo, el correo. La app le pide al backend que envíe el enlace (`POST /auth/forgot-password`, máximo 5 intentos por minuto) y el backend responde con el mismo mensaje exista o no la cuenta, para no revelar qué correos están registrados. El enlace se abre en el navegador del teléfono, donde se escribe la contraseña nueva. No hay código de verificación como en Duolingo: este flujo no lo tiene. *Regla del proyecto.*
 
 **Hoy.** Texto, campo y botón pegados arriba; el resto queda vacío. Al enviar aparece una franja pequeña con el aviso, el botón sigue activo (se puede enviar dos veces) y no hay un siguiente paso claro.

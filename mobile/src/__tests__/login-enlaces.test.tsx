@@ -45,6 +45,17 @@ describe("enlaces del login", () => {
     expect(screen.queryByRole("button", { name: "Iniciar Sesión" })).toBeNull();
   });
 
+  it("tras pedir el enlace, «Volver a iniciar sesión» regresa al login", async () => {
+    const usuario = await abrirLogin();
+    await usuario.press(screen.getByRole("link", { name: "¿Olvidaste tu contraseña?" }));
+    await usuario.type(await screen.findByLabelText("Correo electrónico"), "ana@correo.com");
+    await usuario.press(screen.getByRole("button", { name: "Enviar enlace" }));
+    await usuario.press(await screen.findByRole("button", { name: "Volver a iniciar sesión" }));
+
+    expect(await screen.findByRole("button", { name: "Iniciar Sesión" })).toBeTruthy();
+    expect(screen).toHavePathname("/login");
+  });
+
   it("«Regístrate» abre el registro, que empieza pidiendo el rol", async () => {
     const usuario = await abrirLogin();
     await usuario.press(screen.getByRole("link", { name: "Regístrate" }));
