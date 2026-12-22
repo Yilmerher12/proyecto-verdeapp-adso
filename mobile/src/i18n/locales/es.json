@@ -543,7 +543,7 @@
         "vigentes": "Vigentes",
         "vencidos": "Vencidos"
       },
-      "emptyVigentes": "Todavía no tienes comunicados vigentes. Los que ya vencieron están en la pestaña «Vencidos».",
+      "emptyVigentes": "Todavía no tienes comunicados vigentes. Crea uno con «+ Nuevo comunicado»; los que ya vencieron están en la pestaña «Vencidos».",
       "emptyVencidos": "Todavía no tienes comunicados vencidos.",
       "vacioTitulo": "Sin comunicados",
       "creadoEl": "Creado el {{fecha}}",
@@ -626,7 +626,7 @@
       "todas": "Todas",
       "verArchivadas": "Ver archivadas",
       "vacioTitulo": "Todavía no has publicado ninguna novedad.",
-      "vacioMensaje": "Cuando publiques un aviso para la plataforma, aparecerá aquí.",
+      "vacioMensaje": "Crea la primera con «+ Nueva novedad». Cuando la publiques, aparecerá aquí.",
       "vacioFiltroTitulo": "Ninguna novedad coincide con esos filtros.",
       "vacioFiltroMensaje": "Prueba con otra búsqueda u otro rol.",
       "destino": {
@@ -972,7 +972,7 @@
   "agenda": {
     "pendingTitle": "Por tratar",
     "archivedTitle": "Archivadas",
-    "emptyPending": "Todavía no hay temas por tratar en este conjunto.",
+    "emptyPending": "Todavía no hay temas por tratar en este conjunto. Agrega uno con «+ Agregar tema».",
     "emptyArchived": "Todavía no has archivado ningún tema en este conjunto.",
     "archivedHint": "Aquí quedan los temas que ya se resolvieron. Sirven como historial del comité.",
     "noConjuntos": "Todavía no tienes ningún conjunto asignado. Contacta al equipo de VerdeApp.",
@@ -1297,7 +1297,7 @@
     "sinTelefono": "Sin teléfono",
     "sinEncargado": "Sin encargado",
     "vacioTitulo": "Todavía no hay puntos de acopio registrados.",
-    "vacioMensaje": "Cuando registres un punto, aparecerá aquí.",
+    "vacioMensaje": "Registra el primero con «+ Nuevo punto». Aparecerá aquí.",
     "vacioBajaTitulo": "Todavía no hay puntos de acopio de baja.",
     "vacioBajaMensaje": "Cuando des de baja un punto, aparecerá aquí.",
     "vacioFiltroTitulo": "Ningún punto coincide con tu búsqueda.",
