@@ -10,7 +10,7 @@ import { BARRAS, GRUPO_POR_ROL } from "@/navegacion/barras";
 import { esRuta, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { perfilDePrueba } from "@/test-utils/perfil";
 
-// ¿Qué? Pruebas de la navegación por rol: cada rol ve solo la barra de su carpeta, y sin sesión solo el login.
+// ¿Qué? Pruebas de la navegación por rol: cada rol ve solo la barra de su carpeta, y sin sesión solo la bienvenida.
 // ¿Para qué? Un rol que viera los botones de otro, o una persona sin sesión que entrara a una pantalla, sería
 //           un fallo de seguridad en la app. Se prueba con el router real sobre la carpeta src/app.
 // ¿Impacto? Se entra con una sesión ya guardada; el perfil sale del backend simulado. Los textos se leen en español.
@@ -92,10 +92,10 @@ describe("navegación por rol", () => {
     },
   );
 
-  it("sin sesión solo se ve el login y ninguna barra", async () => {
+  it("sin sesión solo se ve la bienvenida y ninguna barra", async () => {
     await abrirApp(null);
 
-    expect(await screen.findByRole("button", { name: "Iniciar Sesión" })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Unirme a VerdeApp" })).toBeOnTheScreen();
     expect(botonesDeLaBarra()).toHaveLength(0);
   });
 });

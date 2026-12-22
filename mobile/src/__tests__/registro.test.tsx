@@ -35,7 +35,7 @@ function backend(registro: { status: number } = { status: 201 }) {
 // ¿Qué? Abre el login y entra a «Regístrate», como lo haría una persona: así el login queda debajo en el historial.
 async function abrir() {
   await borrarTokens();
-  await renderRouter("./src/app", { initialUrl: "/" });
+  await renderRouter("./src/app", { initialUrl: "/login" });
   const usuario = userEvent.setup();
   await usuario.press(await screen.findByRole("link", { name: "Regístrate" }));
   await screen.findByRole("button", { name: /Residente/ });

@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
@@ -8,16 +8,17 @@ import { mensajeDelLogin } from "@/auth/errores";
 import { useSesion } from "@/auth/SesionProvider";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { EvitarTeclado } from "@/components/EvitarTeclado";
-import { LogoVerdeApp } from "@/components/LogoVerdeApp";
+import { Boton } from "@/components/Boton";
+import { Espacios } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Pantalla de login: correo, contraseña y botón para entrar.
-// ¿Para qué? Es la única pantalla que se ve sin sesión. Es la versión móvil del login de la web.
+// ¿Para qué? Se llega desde «Ya tengo una cuenta» de la bienvenida. Es la versión móvil del login de la web.
 // ¿Impacto? Al entrar bien, SesionProvider cambia el estado a "con-sesion" y la navegación (_layout.tsx)
 //           lleva sola a la pantalla inicial: aquí no hay ninguna redirección escrita a mano.
-//           El botón queda deshabilitado mientras falte el correo o la contraseña. Arriba va la marca de VerdeApp; debajo
-//           de la contraseña, «¿Olvidaste tu contraseña?» (abre /olvide-contrasena) y al final «¿No tienes cuenta? Regístrate»
-//           (abre /registro). Las dos pantallas existen solo sin sesión, igual que esta. Va dentro de <EvitarTeclado> porque no usa
+//           El botón queda deshabilitado mientras falte el correo o la contraseña. Es solo el formulario, arriba (así el teclado casi
+//           nunca lo tapa): sin logo ni título, que viven en la bienvenida (issue #876). A la derecha de la contraseña, pegado a ella,
+//           «¿Olvidaste tu contraseña?» (abre /olvide-contrasena) y bajo el botón «¿No tienes cuenta? Regístrate» (abre /registro). Las dos pantallas existen solo sin sesión, igual que esta. Va dentro de <EvitarTeclado> porque no usa
 //           <Pantalla>: sin eso el teclado tapaba la contraseña (issue #844).
 export default function Login() {
   const theme = useTheme();
@@ -60,14 +61,6 @@ export default function Login() {
         keyboardShouldPersistTaps="handled"
         style={{ backgroundColor: theme.inset }}
       >
-        <View style={styles.marca}>
-          <LogoVerdeApp alto={72} />
-        </View>
-        <Text style={[styles.titulo, { color: theme.text }]}>{t("auth.login.title")}</Text>
-        <Text style={[styles.subtitulo, { color: theme.textMuted }]}>
-          {t("auth.login.subtitle")}
-        </Text>
-
         <CampoDeTexto
           alCambiar={(texto) => {
             setCorreo(texto);
@@ -106,24 +99,12 @@ export default function Login() {
           </Text>
         )}
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !completo || enviando }}
-          disabled={!completo || enviando}
-          onPress={enviar}
-          style={[
-            styles.boton,
-            { backgroundColor: theme.accent, opacity: !completo || enviando ? 0.5 : 1 },
-          ]}
-        >
-          {enviando ? (
-            <ActivityIndicator color={theme.onAccent} />
-          ) : (
-            <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
-              {t("auth.login.submit")}
-            </Text>
-          )}
-        </Pressable>
+        <Boton
+          alPresionar={enviar}
+          cargando={enviando}
+          deshabilitado={!completo}
+          etiqueta={t("auth.login.submit")}
+        />
 
         <View style={styles.registro}>
           <Text style={{ color: theme.textMuted }}>{t("auth.login.noAccount")}</Text>
@@ -139,9 +120,13 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
-  contenedor: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 12 },
-  marca: { alignItems: "center", marginBottom: 4 },
-  enlaceDerecha: { alignSelf: "flex-end", minHeight: 44, justifyContent: "center" },
+  contenedor: { flexGrow: 1, padding: Espacios.xl, gap: Espacios.m },
+  enlaceDerecha: {
+    alignSelf: "flex-end",
+    minHeight: 44,
+    justifyContent: "center",
+    marginTop: -Espacios.s,
+  },
   registro: {
     flexDirection: "row",
     justifyContent: "center",
@@ -149,9 +134,5 @@ const styles = StyleSheet.create({
     gap: 6,
     minHeight: 44,
   },
-  titulo: { fontSize: 24, fontWeight: "700", textAlign: "center" },
-  subtitulo: { textAlign: "center", marginBottom: 12 },
   aviso: { textAlign: "center" },
-  boton: { alignItems: "center", justifyContent: "center", borderRadius: 8, minHeight: 48 },
-  textoBoton: { fontSize: 16, fontWeight: "600" },
 });
