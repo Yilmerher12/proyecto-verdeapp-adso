@@ -1,9 +1,8 @@
 import "@testing-library/react-native/matchers";
 
-import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 import * as ImagePicker from "expo-image-picker";
-import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import type { Perfil } from "@/auth/SesionProvider";
@@ -51,14 +50,11 @@ async function abrir(cambios: Partial<Perfil> = {}, subida: { status: number } =
   return userEvent.setup();
 }
 
-// ¿Qué? Toca «Cambiar foto de perfil» y elige la opción de la ventana (la ventana nativa se simula).
+// ¿Qué? Toca la foto («Cambiar foto de perfil») y elige una fila de la hoja inferior. El selector se abre cuando la hoja termina de
+//       bajar, así que cada prueba espera lo que necesita con `waitFor`.
 async function elegirOpcion(usuario: ReturnType<typeof userEvent.setup>, opcion: string) {
-  const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
   await usuario.press(screen.getByRole("button", { name: "Cambiar foto de perfil" }));
-  const botones = alerta.mock.calls[0][2] ?? [];
-  await act(async () => {
-    botones.find((b) => b.text === opcion)?.onPress?.();
-  });
+  await usuario.press(await screen.findByRole("button", { name: opcion }));
 }
 
 describe("cambiar la foto de perfil", () => {
@@ -153,6 +149,17 @@ describe("cambiar la foto de perfil", () => {
 
     expect(await screen.findByText("El archivo no es una imagen válida.")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
+  });
+
+  it("la foto es el botón: sube una hoja con «Tomar foto» y «Elegir de la galería», sin botón suelto", async () => {
+    const usuario = await abrir();
+
+    expect(screen.queryByText("Cambiar foto de perfil")).toBeNull();
+    await usuario.press(screen.getByRole("button", { name: "Cambiar foto de perfil" }));
+
+    expect(await screen.findByRole("button", { name: "Tomar foto" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Elegir de la galería" })).toBeOnTheScreen();
+    expect(screen.queryByText("Quitar foto")).toBeNull();
   });
 
   it("el Administrador del Sistema también puede cambiar su foto", async () => {
