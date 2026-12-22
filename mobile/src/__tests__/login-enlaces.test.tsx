@@ -16,7 +16,7 @@ import { esRuta, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso
 async function abrirLogin() {
   await borrarTokens();
   simular(() => ({ status: 200, data: [] }));
-  await renderRouter("./src/app", { initialUrl: "/" });
+  await renderRouter("./src/app", { initialUrl: "/login" });
   await screen.findByRole("button", { name: "Iniciar Sesión" });
   return userEvent.setup();
 }
