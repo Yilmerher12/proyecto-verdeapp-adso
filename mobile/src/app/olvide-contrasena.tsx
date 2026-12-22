@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { Mail } from "lucide-react-native";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Animated, { FadeIn } from "react-native-reanimated";
 
@@ -81,11 +81,15 @@ export default function OlvideContrasena() {
           </Text>
           <View style={styles.botones}>
             <Boton alPresionar={volverAlLogin} etiqueta={t("auth.forgotPassword.volverLogin")} />
-            <Boton
-              alPresionar={() => setEnviadoA(null)}
-              etiqueta={t("auth.forgotPassword.otroCorreo")}
-              variante="secundario"
-            />
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => setEnviadoA(null)}
+              style={styles.enlace}
+            >
+              <Text style={[styles.textoEnlace, { color: theme.link }]}>
+                {t("auth.forgotPassword.otroCorreo")}
+              </Text>
+            </Pressable>
           </View>
         </Animated.View>
       </Pantalla>
@@ -142,7 +146,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: Espacios.xl,
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "flex-end",
     gap: Espacios.m,
   },
   circulo: {
@@ -155,4 +159,6 @@ const styles = StyleSheet.create({
   titulo: { fontSize: 22, fontWeight: "700", textAlign: "center" },
   texto: { fontSize: 16, textAlign: "center" },
   botones: { alignSelf: "stretch", gap: Espacios.s, marginTop: Espacios.m },
+  enlace: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  textoEnlace: { fontWeight: "600" },
 });

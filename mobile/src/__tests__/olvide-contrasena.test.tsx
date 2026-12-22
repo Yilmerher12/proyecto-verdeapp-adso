@@ -96,7 +96,7 @@ describe("pantalla olvidé mi contraseña", () => {
     const { usuario, campo, boton } = await abrir();
     await usuario.type(campo, "ana@correo.com");
     await usuario.press(boton);
-    await usuario.press(await screen.findByRole("button", { name: "¿No llegó? Usar otro correo" }));
+    await usuario.press(await screen.findByRole("link", { name: "¿No llegó? Usar otro correo" }));
 
     expect(screen.getByLabelText("Correo electrónico").props.value).toBe("");
     expect(screen.getByRole("button", { name: "Enviar enlace" })).toBeDisabled();
