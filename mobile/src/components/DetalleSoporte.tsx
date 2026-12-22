@@ -24,6 +24,7 @@ import {
   type PrioridadSoporte,
   type SoporteItem,
 } from "@/solicitudes/reglas";
+import { Flag } from "lucide-react-native";
 
 type Ventana = "responder" | "prioridad" | CambioDeEstado;
 
@@ -109,11 +110,7 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
     <ScrollDeFormulario contentContainerStyle={styles.contenido}>
       <View style={styles.fila}>
         <Chip texto={estado} tono={tonoDeEstadoSoporte(item.estado)} />
-        <Chip
-          icono={{ ios: "flag", android: "flag" }}
-          texto={nivel}
-          tono={tonoDePrioridad(item.prioridad)}
-        />
+        <Chip icono={Flag} texto={nivel} tono={tonoDePrioridad(item.prioridad)} />
       </View>
       <Text style={{ color: theme.text, fontWeight: "700", fontSize: 16 }}>
         {t("solicitudes.deAutor", { nombre: autor })}

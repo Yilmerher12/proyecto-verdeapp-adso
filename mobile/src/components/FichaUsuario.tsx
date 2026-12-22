@@ -1,4 +1,3 @@
-import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -10,6 +9,7 @@ import { formatearFecha } from "@/fechas/formato";
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { TEXTO_DEL_ROL } from "@/navegacion/barras";
+import { CircleCheck, CircleMinus } from "lucide-react-native";
 
 // ¿Qué? La ficha de un usuario para el Administrador del Sistema: foto, nombre, rol y estado arriba, y tres bloques de datos de solo
 //       lectura: «Datos personales», «Cuenta» y, si la cuenta está desactivada, «Cuenta desactivada» con desde cuándo y por qué.
@@ -68,15 +68,11 @@ export function FichaUsuario({ perfil }: { perfil: PerfilUsuario }) {
         </Text>
         <Text style={{ color: theme.textMuted }}>{t(TEXTO_DEL_ROL[perfil.role_id])}</Text>
         <View style={styles.estado}>
-          <SymbolView
-            name={
-              perfil.habilitado
-                ? { ios: "checkmark.circle", android: "check_circle" }
-                : { ios: "minus.circle", android: "do_not_disturb_on" }
-            }
-            size={18}
-            tintColor={perfil.habilitado ? theme.link : theme.textMuted}
-          />
+          {perfil.habilitado ? (
+            <CircleCheck size={18} color={perfil.habilitado ? theme.link : theme.textMuted} />
+          ) : (
+            <CircleMinus size={18} color={perfil.habilitado ? theme.link : theme.textMuted} />
+          )}
           <Text
             style={{ color: perfil.habilitado ? theme.link : theme.textMuted, fontWeight: "600" }}
           >

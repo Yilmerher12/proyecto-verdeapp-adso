@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { abrirVideo } from "@/api/abrir-archivo";
@@ -12,6 +11,7 @@ import { formatearFecha } from "@/fechas/formato";
 import { MiniaturaImagen } from "@/components/MiniaturaImagen";
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
+import { SquarePlay } from "lucide-react-native";
 
 type Novedad = components["schemas"]["NovedadResponse"];
 type Pagina = components["schemas"]["PaginaDeNovedadesResponse"];
@@ -67,11 +67,7 @@ function TarjetaNovedad({ novedad }: { novedad: Novedad }) {
           onPress={() => void abrirVideo(novedad.url_video)}
           style={[styles.boton, { borderColor: theme.borderControl }]}
         >
-          <SymbolView
-            name={{ ios: "play.rectangle", android: "play_circle" }}
-            size={18}
-            tintColor={theme.link}
-          />
+          <SquarePlay size={18} color={theme.link} />
           <Text style={{ color: theme.link, fontWeight: "600" }}>{t("avisos.verVideo")}</Text>
         </Pressable>
       ) : null}

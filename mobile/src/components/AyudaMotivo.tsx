@@ -1,11 +1,11 @@
 import { StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { Boton } from "@/components/Boton";
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { MOTIVO_OTROS } from "@/soporte/motivos";
+import { Info, Lightbulb } from "lucide-react-native";
 
 // ¿Qué? Cuántos pasos de ayuda tiene cada motivo. Los que no están aquí los revisa una persona.
 // ¿Para qué? Es el `AyudaMotivo` de la web: antes de enviar, la persona prueba una solución sencilla y puede evitar la
@@ -45,15 +45,11 @@ export function AyudaMotivo({
   return (
     <Tarjeta estilo={styles.tarjeta}>
       <View style={styles.titulo}>
-        <SymbolView
-          name={
-            conPasos
-              ? { ios: "lightbulb", android: "lightbulb" }
-              : { ios: "info.circle", android: "info" }
-          }
-          size={20}
-          tintColor={theme.accent}
-        />
+        {conPasos ? (
+          <Lightbulb size={20} color={theme.accent} />
+        ) : (
+          <Info size={20} color={theme.accent} />
+        )}
         <Text accessibilityRole="header" style={[styles.textoTitulo, { color: theme.text }]}>
           {t(conPasos ? "soporte.ayuda.titulo" : "soporte.ayuda.personaTitulo")}
         </Text>

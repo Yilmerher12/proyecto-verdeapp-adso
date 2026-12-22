@@ -1,10 +1,10 @@
 import { StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { porcentajeRegistrado, type ConjuntoAdministrado } from "@/admin-conjunto/cobertura";
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
+import { Bell, ChevronRight } from "lucide-react-native";
 
 // ¿Qué? La tarjeta de un conjunto en la lista del Inicio: nombre, dirección y localidad, el porcentaje de apartamentos
 //       registrados y cuántos avisos nuevos tiene. Toda la tarjeta es un botón que abre el detalle.
@@ -48,11 +48,7 @@ export function TarjetaConjuntoAdmin({
           ) : null}
           {textoAvisos ? (
             <View style={[styles.pastilla, styles.avisos, { backgroundColor: theme.warningSoft }]}>
-              <SymbolView
-                name={{ ios: "bell.fill", android: "notifications" }}
-                size={12}
-                tintColor={theme.onWarningSoft}
-              />
+              <Bell size={12} color={theme.onWarningSoft} />
               <Text style={{ color: theme.onWarningSoft, fontSize: 12, fontWeight: "700" }}>
                 {textoAvisos}
               </Text>
@@ -60,11 +56,7 @@ export function TarjetaConjuntoAdmin({
           ) : null}
         </View>
       </View>
-      <SymbolView
-        name={{ ios: "chevron.right", android: "chevron_right" }}
-        size={16}
-        tintColor={theme.textMuted}
-      />
+      <ChevronRight size={16} color={theme.textMuted} />
     </Tarjeta>
   );
 }

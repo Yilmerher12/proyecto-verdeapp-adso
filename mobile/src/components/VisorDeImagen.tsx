@@ -1,5 +1,4 @@
 import { Image } from "expo-image";
-import { SymbolView } from "expo-symbols";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { Modal, Pressable, StyleSheet, useWindowDimensions } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -9,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { abrirArchivo } from "@/api/abrir-archivo";
 import { esImagen, urlDeArchivo } from "@/api/archivos";
 import { useTheme } from "@/hooks/use-theme";
+import { X } from "lucide-react-native";
 
 // ¿Qué? El visor de imágenes de la app: una pantalla negra con la imagen completa (sin recortar) y un botón para cerrar.
 // ¿Para qué? Antes, tocar un adjunto o una foto de evidencia abría el navegador del teléfono y la persona salía de la app
@@ -73,11 +73,7 @@ export function VisorDeImagenProvider({ children }: { children: ReactNode }) {
             onPress={() => setUrl(null)}
             style={[styles.cerrar, { backgroundColor: theme.visorControl }]}
           >
-            <SymbolView
-              name={{ ios: "xmark", android: "close" }}
-              size={22}
-              tintColor={theme.onVisor}
-            />
+            <X size={22} color={theme.onVisor} />
           </Pressable>
         </GestureHandlerRootView>
       </Modal>

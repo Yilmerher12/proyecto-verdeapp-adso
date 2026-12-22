@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -11,6 +10,7 @@ import { Tiempos } from "@/constants/animaciones";
 import { Espacios, Medidas, Radios } from "@/constants/theme";
 import type { useImagenAdjunta } from "@/hooks/use-imagen-adjunta";
 import { useTheme } from "@/hooks/use-theme";
+import { Camera, ImageIcon, Pencil, Plus, Trash2, type LucideIcon } from "lucide-react-native";
 
 // ¿Qué? Campo «Imagen adjunta (opcional)»: sin imagen, un recuadro punteado con un «+» que se toca para adjuntar; con imagen, la miniatura a todo el
 //       ancho con dos botones redondos en la esquina (lápiz para cambiar, papelera para quitar). «Adjuntar» y «Cambiar» abren una hoja inferior con
@@ -23,14 +23,14 @@ import { useTheme } from "@/hooks/use-theme";
 //           avisa con `alQuitarActual` para que el formulario deje de enviarla. «Quitar imagen» no pide confirmación: no borra nada guardado hasta
 //           enviar el formulario y se puede volver a adjuntar. La miniatura se arma con `urlDeArchivo` (solo direcciones propias de `/uploads/`) y se
 //           toca para verla ampliada. Los botones de la esquina llevan nombre para los lectores de pantalla («Cambiar imagen» y «Quitar imagen»). El progreso y los errores se anuncian a los lectores de pantalla.
-type Simbolo = SymbolViewProps["name"];
+type Simbolo = LucideIcon;
 
 const SIMBOLOS: Record<"mas" | "camara" | "galeria" | "lapiz" | "papelera", Simbolo> = {
-  mas: { ios: "plus", android: "add" },
-  camara: { ios: "camera", android: "photo_camera" },
-  galeria: { ios: "photo", android: "image" },
-  lapiz: { ios: "pencil", android: "edit" },
-  papelera: { ios: "trash", android: "delete" },
+  mas: Plus,
+  camara: Camera,
+  galeria: ImageIcon,
+  lapiz: Pencil,
+  papelera: Trash2,
 };
 
 export function ImagenAdjunta({
@@ -93,7 +93,7 @@ export function ImagenAdjunta({
                   alPresionar: quitar,
                 },
               ] as const
-            ).map(({ simbolo, texto, alPresionar }) => (
+            ).map(({ simbolo: Simbolo, texto, alPresionar }) => (
               <Pressable
                 key={texto}
                 accessibilityLabel={texto}
@@ -106,7 +106,7 @@ export function ImagenAdjunta({
                   { backgroundColor: theme.visorControl, opacity: imagen.subiendo ? 0.5 : 1 },
                 ]}
               >
-                <SymbolView name={simbolo} size={20} tintColor={theme.onVisor} />
+                <Simbolo size={20} color={theme.onVisor} />
               </Pressable>
             ))}
           </View>
@@ -125,7 +125,7 @@ export function ImagenAdjunta({
           {imagen.subiendo ? (
             <ActivityIndicator color={theme.textMuted} />
           ) : (
-            <SymbolView name={SIMBOLOS.mas} size={28} tintColor={theme.textMuted} />
+            <SIMBOLOS.mas size={28} color={theme.textMuted} />
           )}
           <Text style={{ color: theme.textMuted }}>{t("soporte.imagen.adjuntar")}</Text>
         </Pressable>
@@ -157,7 +157,7 @@ export function ImagenAdjunta({
         <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
           {t("soporte.imagen.adjuntar")}
         </Text>
-        {opciones.map(({ origen, simbolo, texto }, i) => (
+        {opciones.map(({ origen, simbolo: Simbolo, texto }, i) => (
           <Pressable
             key={origen}
             accessibilityRole="button"
@@ -170,7 +170,7 @@ export function ImagenAdjunta({
               },
             ]}
           >
-            <SymbolView name={simbolo} size={24} tintColor={theme.text} />
+            <Simbolo size={24} color={theme.text} />
             <Text style={[styles.textoFila, { color: theme.text }]}>{texto}</Text>
           </Pressable>
         ))}

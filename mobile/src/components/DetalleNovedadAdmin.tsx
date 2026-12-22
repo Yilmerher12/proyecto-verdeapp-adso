@@ -1,5 +1,4 @@
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -14,6 +13,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { enlaceDeVideo } from "@/api/youtube";
 import { archivarNovedad, avisarCambioDeNovedades } from "@/novedades/admin";
 import { diasParaExpirar, type NovedadAdmin } from "@/novedades/reglas";
+import { Archive, Clock, SquarePlay } from "lucide-react-native";
 
 // ¿Qué? La novedad completa, en su propia pantalla: a qué rol y a qué conjuntos llega, el texto sin recortar, «Ver adjunto» y
 //       «Ver video», las fechas y las acciones «Editar novedad» y «Archivar novedad» (esta siempre pide confirmación).
@@ -54,11 +54,7 @@ export function DetalleNovedadAdmin({ novedad: n }: { novedad: NovedadAdmin }) {
         </View>
         {dias !== null ? (
           <View style={[styles.chip, styles.conIcono, { backgroundColor: theme.warningSoft }]}>
-            <SymbolView
-              name={{ ios: "clock", android: "schedule" }}
-              size={12}
-              tintColor={theme.onWarningSoft}
-            />
+            <Clock size={12} color={theme.onWarningSoft} />
             <Text style={[styles.menor, { color: theme.onWarningSoft, fontWeight: "600" }]}>
               {t("novedades.admin.expiraPronto", { count: dias })}
             </Text>
@@ -66,11 +62,7 @@ export function DetalleNovedadAdmin({ novedad: n }: { novedad: NovedadAdmin }) {
         ) : null}
         {n.archivada ? (
           <View style={[styles.chip, styles.conIcono, { backgroundColor: theme.inset }]}>
-            <SymbolView
-              name={{ ios: "archivebox", android: "archive" }}
-              size={12}
-              tintColor={theme.textMuted}
-            />
+            <Archive size={12} color={theme.textMuted} />
             <Text style={[styles.menor, { color: theme.textMuted, fontWeight: "600" }]}>
               {t("novedades.admin.archivada")}
             </Text>
@@ -105,11 +97,7 @@ export function DetalleNovedadAdmin({ novedad: n }: { novedad: NovedadAdmin }) {
           onPress={() => void abrirVideo(n.url_video)}
           style={[styles.enlace, { borderColor: theme.borderControl }]}
         >
-          <SymbolView
-            name={{ ios: "play.rectangle", android: "play_circle" }}
-            size={18}
-            tintColor={theme.link}
-          />
+          <SquarePlay size={18} color={theme.link} />
           <Text style={{ color: theme.link, fontWeight: "600" }}>{t("avisos.verVideo")}</Text>
         </Pressable>
       ) : null}

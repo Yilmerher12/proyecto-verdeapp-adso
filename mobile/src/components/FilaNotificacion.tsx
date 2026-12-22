@@ -1,4 +1,3 @@
-import { SymbolView } from "expo-symbols";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -6,6 +5,7 @@ import type { Notificacion } from "@/hooks/use-notificaciones";
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { tiempoRelativo } from "@/notificaciones/tiempo";
+import { ChevronRight } from "lucide-react-native";
 
 // ¿Qué? Una fila de notificación: «Nueva» o «Leída», el mensaje, el conjunto y cuánto hace.
 // ¿Para qué? La usan la pantalla «Notificaciones» de la campana y la pestaña «Avisos» del detalle de un conjunto
@@ -51,13 +51,7 @@ export function FilaNotificacion({
         <Text style={[styles.mensaje, { color: n.leida ? theme.textMuted : theme.text }]}>
           {n.mensaje}
         </Text>
-        {tieneDestino && (
-          <SymbolView
-            name={{ ios: "chevron.right", android: "chevron_right" }}
-            size={18}
-            tintColor={theme.textMuted}
-          />
-        )}
+        {tieneDestino && <ChevronRight size={18} color={theme.textMuted} />}
       </View>
     </Tarjeta>
   );

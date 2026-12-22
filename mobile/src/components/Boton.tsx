@@ -1,4 +1,3 @@
-import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import {
   ActivityIndicator,
   Pressable,
@@ -14,6 +13,7 @@ import { Curvas, Escalas, Tiempos } from "@/constants/animaciones";
 import { Espacios, Medidas, Radios } from "@/constants/theme";
 import { useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
 import { useTheme } from "@/hooks/use-theme";
+import { type LucideIcon } from "lucide-react-native";
 
 // ¿Qué? El mismo `Pressable`, pero que Reanimated puede mover (achicarlo mientras se presiona).
 const PressableAnimado = Animated.createAnimatedComponent(Pressable);
@@ -35,7 +35,7 @@ export function Boton({
   variante = "principal",
   deshabilitado = false,
   cargando = false,
-  icono,
+  icono: Icono,
   accesibilidad,
   estilo,
 }: {
@@ -44,8 +44,8 @@ export function Boton({
   variante?: VarianteBoton;
   deshabilitado?: boolean;
   cargando?: boolean;
-  // Ícono a la izquierda del texto (el mismo par ios/android que usa `SymbolView` en el resto de la app).
-  icono?: SymbolViewProps["name"];
+  // Ícono a la izquierda del texto: un componente de `lucide-react-native` (por ejemplo `Flag`).
+  icono?: LucideIcon;
   // Texto para lectores de pantalla cuando la etiqueta sola no alcanza («Editar», «Editar punto Eca Norte»).
   accesibilidad?: string;
   estilo?: StyleProp<ViewStyle>;
@@ -84,7 +84,7 @@ export function Boton({
       ]}
     >
       {cargando ? <ActivityIndicator color={colores.texto} /> : null}
-      {icono && !cargando ? <SymbolView name={icono} size={18} tintColor={colores.texto} /> : null}
+      {Icono && !cargando ? <Icono size={18} color={colores.texto} /> : null}
       <Text style={[styles.texto, { color: colores.texto }]}>{etiqueta}</Text>
     </PressableAnimado>
   );

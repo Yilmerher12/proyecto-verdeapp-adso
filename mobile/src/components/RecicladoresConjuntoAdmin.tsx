@@ -1,5 +1,4 @@
 import { useFocusEffect, useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -17,6 +16,7 @@ import {
 import { Tarjeta } from "@/components/Tarjeta";
 import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { useTheme } from "@/hooks/use-theme";
+import { CircleCheck, CircleX, Clock, UserMinus } from "lucide-react-native";
 
 // ¿Qué? Pestaña «Recicladores» del detalle de un conjunto: los recicladores autorizados (con el botón de revocar su acceso) y las
 //       invitaciones enviadas con su estado (Pendiente, Aceptada o Rechazada).
@@ -168,11 +168,7 @@ function FilaAutorizado({
         {revocando ? (
           <ActivityIndicator color={theme.error} />
         ) : (
-          <SymbolView
-            name={{ ios: "person.badge.minus", android: "person_remove" }}
-            size={22}
-            tintColor={theme.error}
-          />
+          <UserMinus size={22} color={theme.error} />
         )}
       </Pressable>
     </Tarjeta>
@@ -189,20 +185,20 @@ function FilaInvitacion({ invitacion: inv }: { invitacion: InvitacionEnviada }) 
           texto: t("adminConjunto.recicladores.estado.aceptada"),
           fondo: theme.inset,
           color: theme.link,
-          icono: { ios: "checkmark.circle", android: "check_circle" },
+          icono: CircleCheck,
         }
       : inv.estado === "RECHAZADA"
         ? {
             texto: t("adminConjunto.recicladores.estado.rechazada"),
             fondo: theme.errorSoft,
             color: theme.error,
-            icono: { ios: "xmark.circle", android: "cancel" },
+            icono: CircleX,
           }
         : {
             texto: t("adminConjunto.recicladores.estado.pendiente"),
             fondo: theme.warningSoft,
             color: theme.onWarningSoft,
-            icono: { ios: "clock", android: "schedule" },
+            icono: Clock,
           };
   const nombre = `${inv.nombre_reciclador} ${inv.apellidos_reciclador}`;
 
@@ -216,7 +212,7 @@ function FilaInvitacion({ invitacion: inv }: { invitacion: InvitacionEnviada }) 
         <Text style={{ color: theme.textMuted }}>{inv.correo_reciclador}</Text>
       </View>
       <View style={[styles.estado, { backgroundColor: estado.fondo }]}>
-        <SymbolView name={estado.icono as never} size={14} tintColor={estado.color} />
+        <estado.icono size={14} color={estado.color} />
         <Text style={{ color: estado.color, fontWeight: "700", fontSize: 12 }}>{estado.texto}</Text>
       </View>
     </Tarjeta>

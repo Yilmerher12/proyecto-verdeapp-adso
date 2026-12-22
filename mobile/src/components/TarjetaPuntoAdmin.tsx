@@ -1,10 +1,10 @@
-import { SymbolView } from "expo-symbols";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import type { PuntoAdmin } from "@/puntos/reglas";
+import { Archive, CircleCheck } from "lucide-react-native";
 
 // ¿Qué? La tarjeta de un punto de acopio en la lista del Administrador del Sistema: nombre, dirección, localidad y estado (Activo o De
 //       baja, con ícono y palabra).
@@ -33,15 +33,11 @@ export function TarjetaPuntoAdmin({
       <View style={styles.fila}>
         <Text style={[styles.nombre, { color: theme.text }]}>{p.nombre}</Text>
         <View style={[styles.chip, styles.conIcono, { backgroundColor: theme.inset }]}>
-          <SymbolView
-            name={
-              p.activo
-                ? { ios: "checkmark.circle", android: "check_circle" }
-                : { ios: "archivebox", android: "archive" }
-            }
-            size={12}
-            tintColor={p.activo ? theme.link : theme.textMuted}
-          />
+          {p.activo ? (
+            <CircleCheck size={12} color={p.activo ? theme.link : theme.textMuted} />
+          ) : (
+            <Archive size={12} color={p.activo ? theme.link : theme.textMuted} />
+          )}
           <Text
             style={[
               styles.menor,

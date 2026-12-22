@@ -1,5 +1,4 @@
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
@@ -10,6 +9,7 @@ import { InfoPlegable } from "@/components/InfoPlegable";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
+import { MapPin, Phone } from "lucide-react-native";
 
 type Reciclador = components["schemas"]["RecicladorDirectorioResponse"];
 
@@ -41,11 +41,7 @@ export function ListaRecicladores() {
   const encabezado = (
     <View style={styles.encabezado}>
       <View style={styles.localidad}>
-        <SymbolView
-          name={{ ios: "mappin.and.ellipse", android: "location_on" }}
-          size={18}
-          tintColor={theme.textMuted}
-        />
+        <MapPin size={18} color={theme.textMuted} />
         <Text style={{ color: theme.text, fontWeight: "600" }}>
           {localidad
             ? t("directorio.ownLocality", { localidad })
@@ -88,11 +84,7 @@ export function ListaRecicladores() {
                   onPress={() => void Linking.openURL(llamada)}
                   style={[styles.boton, { backgroundColor: theme.accent }]}
                 >
-                  <SymbolView
-                    name={{ ios: "phone.fill", android: "call" }}
-                    size={18}
-                    tintColor={theme.onAccent}
-                  />
+                  <Phone size={18} color={theme.onAccent} />
                   <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
                     {t("directorio.call")}
                   </Text>

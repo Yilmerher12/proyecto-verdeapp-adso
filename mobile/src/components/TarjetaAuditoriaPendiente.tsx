@@ -1,9 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
+import { ListChecks } from "lucide-react-native";
 
 // ¿Qué? La tarjeta compacta «Auditoría semanal pendiente» con el botón «Auditar ahora».
 // ¿Para qué? Avisa al Reciclador que el conjunto que está atendiendo necesita su auditoría de la semana (prototipo, sección 3) y lo
@@ -22,11 +22,7 @@ export function TarjetaAuditoriaPendiente({
   return (
     <Tarjeta color={theme.warningSoft} estilo={styles.tarjeta}>
       <View style={styles.titulo}>
-        <SymbolView
-          name={{ ios: "checklist", android: "checklist" }}
-          size={20}
-          tintColor={theme.onWarningSoft}
-        />
+        <ListChecks size={20} color={theme.onWarningSoft} />
         <Text
           accessibilityRole="header"
           style={[styles.textoTitulo, { color: theme.onWarningSoft }]}

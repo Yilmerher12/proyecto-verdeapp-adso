@@ -1,5 +1,4 @@
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -16,6 +15,7 @@ import {
   reactivarPunto,
 } from "@/puntos/admin";
 import type { PuntoAdmin } from "@/puntos/reglas";
+import { Archive, ChevronRight, CircleCheck } from "lucide-react-native";
 
 type Accion = "baja" | "reactivar" | "eliminar";
 
@@ -80,15 +80,11 @@ export function DetallePuntoAdmin({ punto: p }: { punto: PuntoAdmin }) {
   return (
     <ScrollView contentContainerStyle={styles.contenido}>
       <View style={[styles.chip, styles.conIcono, { backgroundColor: theme.inset }]}>
-        <SymbolView
-          name={
-            p.activo
-              ? { ios: "checkmark.circle", android: "check_circle" }
-              : { ios: "archivebox", android: "archive" }
-          }
-          size={14}
-          tintColor={p.activo ? theme.link : theme.textMuted}
-        />
+        {p.activo ? (
+          <CircleCheck size={14} color={p.activo ? theme.link : theme.textMuted} />
+        ) : (
+          <Archive size={14} color={p.activo ? theme.link : theme.textMuted} />
+        )}
         <Text style={{ color: p.activo ? theme.text : theme.textMuted, fontWeight: "600" }}>
           {t(p.activo ? `${k}.activo` : `${k}.deBaja`)}
         </Text>
@@ -109,11 +105,7 @@ export function DetallePuntoAdmin({ punto: p }: { punto: PuntoAdmin }) {
         <Text style={{ color: theme.link, fontSize: 16, fontWeight: "600" }}>
           {t(`${k}.comentarios.ver`)}
         </Text>
-        <SymbolView
-          name={{ ios: "chevron.right", android: "chevron_right" }}
-          size={16}
-          tintColor={theme.link}
-        />
+        <ChevronRight size={16} color={theme.link} />
       </Pressable>
 
       <View style={styles.acciones}>

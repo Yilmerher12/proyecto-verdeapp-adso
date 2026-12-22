@@ -1,12 +1,12 @@
 import { Image } from "expo-image";
 import { useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { problemaDeImagen, type ArchivoParaSubir } from "@/api/subida";
 import { useTheme } from "@/hooks/use-theme";
 import { elegirImagen } from "@/imagenes/selector";
+import { Plus, X } from "lucide-react-native";
 
 // ¿Qué? De 1 a 3 fotos por auditoría (la web también las limita a 3).
 export const MAXIMO_FOTOS = 3;
@@ -73,11 +73,7 @@ export function FotosEvidencia({
               onPress={() => alCambiar(fotos.filter((_, j) => j !== i))}
               style={[styles.quitar, { backgroundColor: theme.panel, borderColor: theme.border }]}
             >
-              <SymbolView
-                name={{ ios: "xmark", android: "close" }}
-                size={14}
-                tintColor={theme.text}
-              />
+              <X size={14} color={theme.text} />
             </Pressable>
           </View>
         ))}
@@ -97,7 +93,7 @@ export function FotosEvidencia({
               { borderColor: theme.borderControl, backgroundColor: theme.inset },
             ]}
           >
-            <SymbolView name={{ ios: "plus", android: "add" }} size={24} tintColor={theme.text} />
+            <Plus size={24} color={theme.text} />
           </Pressable>
         ) : null}
       </View>

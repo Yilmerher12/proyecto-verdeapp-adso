@@ -1,5 +1,4 @@
 import { Image } from "expo-image";
-import { SymbolView } from "expo-symbols";
 import {
   Pressable,
   StyleSheet,
@@ -13,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { esImagen, urlDeArchivo } from "@/api/archivos";
 import { useAbrirImagen } from "@/components/VisorDeImagen";
 import { useTheme } from "@/hooks/use-theme";
+import { Paperclip } from "lucide-react-native";
 
 // ¿Qué? La forma única de mostrar una imagen ya publicada (adjunto de un comunicado o de una novedad, foto de soporte, de agenda,
 //       de un punto de acopio o de una auditoría): una miniatura que se toca y abre el visor con zoom.
@@ -48,11 +48,7 @@ export function MiniaturaImagen({
         onPress={() => void abrirImagen(ruta)}
         style={[styles.adjunto, { borderColor: theme.borderControl }, estilo]}
       >
-        <SymbolView
-          name={{ ios: "paperclip", android: "attach_file" }}
-          size={18}
-          tintColor={theme.link}
-        />
+        <Paperclip size={18} color={theme.link} />
         <Text style={{ color: theme.link, fontWeight: "600" }}>{t("visor.verAdjunto")}</Text>
       </Pressable>
     );
