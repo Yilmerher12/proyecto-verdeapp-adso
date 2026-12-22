@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { abrirDocumentoLegal } from "@/api/documentos-legales";
@@ -40,20 +40,24 @@ export default function Bienvenida() {
       </View>
 
       <View style={styles.legales}>
-        <Text
+        <Pressable
           accessibilityRole="link"
           onPress={() => void abrirDocumentoLegal("terminos-de-uso")}
-          style={[styles.enlace, { color: theme.link }]}
+          style={styles.enlace}
         >
-          {t("auth.bienvenida.terminos")}
-        </Text>
-        <Text
+          <Text style={[styles.textoEnlace, { color: theme.link }]}>
+            {t("auth.bienvenida.terminos")}
+          </Text>
+        </Pressable>
+        <Pressable
           accessibilityRole="link"
           onPress={() => void abrirDocumentoLegal("privacidad")}
-          style={[styles.enlace, { color: theme.link }]}
+          style={styles.enlace}
         >
-          {t("auth.bienvenida.privacidad")}
-        </Text>
+          <Text style={[styles.textoEnlace, { color: theme.link }]}>
+            {t("auth.bienvenida.privacidad")}
+          </Text>
+        </Pressable>
       </View>
     </View>
   );
@@ -66,5 +70,6 @@ const styles = StyleSheet.create({
   frase: { fontSize: 16, textAlign: "center" },
   botones: { gap: Espacios.s },
   legales: { flexDirection: "row", justifyContent: "center", gap: Espacios.xl },
-  enlace: { minHeight: 44, textAlignVertical: "center", textDecorationLine: "underline" },
+  enlace: { minHeight: 44, justifyContent: "center" },
+  textoEnlace: { textDecorationLine: "underline" },
 });
