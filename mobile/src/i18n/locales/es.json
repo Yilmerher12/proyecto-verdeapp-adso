@@ -46,7 +46,10 @@
       "title": "Recuperar contraseña",
       "subtitle": "Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva. El enlace se abre en el navegador.",
       "submit": "Enviar enlace",
-      "successMessage": "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña."
+      "revisaTitulo": "Revisa tu correo",
+      "revisaTexto": "Si {{correo}} está registrado, te enviamos un enlace para restablecer tu contraseña. El enlace se abre en el navegador.",
+      "volverLogin": "Volver a iniciar sesión",
+      "otroCorreo": "¿No llegó? Usar otro correo"
     },
     "changePassword": {
       "title": "Cambiar contraseña",
