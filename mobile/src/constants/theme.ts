@@ -109,4 +109,5 @@ export const Medidas = {
   iconoBarra: 28, // ícono de la barra inferior
   iconoNivel: 24, // ícono de nivel (carita) en filas y leyendas
   lineaFina: 1, // separador entre filas
+  circuloVacio: 72, // círculo suave detrás del ícono de un estado vacío
 } as const;

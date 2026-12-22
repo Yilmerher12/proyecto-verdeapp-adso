@@ -202,7 +202,16 @@ export function PanelDesempeno({
 
   if (cargando)
     return (
-      <ListaDelPanel cabecera={arriba(null)} items={[]} pie={abajo(<EsqueletoLista filas={6} />)} />
+      <ListaDelPanel
+        cabecera={arriba(null)}
+        items={[]}
+        pie={abajo(
+          <>
+            <EsqueletoLista forma="grafica" />
+            <EsqueletoLista forma="fila" filas={4} />
+          </>,
+        )}
+      />
     );
   if (!datos) {
     return (
@@ -221,7 +230,7 @@ export function PanelDesempeno({
   // ¿Qué? Lo de abajo cuando se ve el historial completo: el esqueleto, el error, el vacío o el pie de la lista (cargando más,
   //       reintentar y el contador del final).
   const pieHistorial = historial.cargandoInicial ? (
-    abajo(<EsqueletoLista compacto filas={8} />)
+    abajo(<EsqueletoLista forma="fila" filas={8} />)
   ) : historial.items.length === 0 && historial.errorInicial ? (
     abajo(
       <EstadoDeError error={historial.errorInicial} alReintentar={() => historial.recargar()} />,

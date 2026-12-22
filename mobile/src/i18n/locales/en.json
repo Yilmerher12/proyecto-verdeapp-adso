@@ -543,7 +543,7 @@
         "vigentes": "Active",
         "vencidos": "Expired"
       },
-      "emptyVigentes": "You don't have any active announcements yet. The ones that already expired are in the “Expired” tab.",
+      "emptyVigentes": "You don't have any active announcements yet. Create one with “+ New announcement”; the ones that already expired are in the “Expired” tab.",
       "emptyVencidos": "You don't have any expired announcements yet.",
       "vacioTitulo": "No notices",
       "creadoEl": "Created on {{fecha}}",
@@ -626,7 +626,7 @@
       "todas": "All",
       "verArchivadas": "Show archived",
       "vacioTitulo": "You haven't posted any news item yet.",
-      "vacioMensaje": "When you post a notice for the platform, it will show up here.",
+      "vacioMensaje": "Create the first one with “+ New news item”. When you post it, it will show up here.",
       "vacioFiltroTitulo": "No news matches those filters.",
       "vacioFiltroMensaje": "Try another search or another role.",
       "destino": {
@@ -972,7 +972,7 @@
   "agenda": {
     "pendingTitle": "To discuss",
     "archivedTitle": "Archived",
-    "emptyPending": "There are no topics to discuss in this building yet.",
+    "emptyPending": "There are no topics to discuss in this building yet. Add one with “+ Add topic”.",
     "emptyArchived": "You haven't archived any topic in this building yet.",
     "archivedHint": "Topics that have already been resolved stay here. They work as the committee's history.",
     "noConjuntos": "You don't have any building assigned yet. Contact the VerdeApp team.",
@@ -1297,7 +1297,7 @@
     "sinTelefono": "No phone",
     "sinEncargado": "No manager",
     "vacioTitulo": "No collection points registered yet.",
-    "vacioMensaje": "When you register a point, it will show up here.",
+    "vacioMensaje": "Register the first one with “+ New point”. It will show up here.",
     "vacioBajaTitulo": "There are no deactivated collection points yet.",
     "vacioBajaMensaje": "When you deactivate a point, it will appear here.",
     "vacioFiltroTitulo": "No point matches your search.",

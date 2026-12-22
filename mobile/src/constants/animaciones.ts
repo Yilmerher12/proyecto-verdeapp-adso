@@ -19,6 +19,16 @@ export const Retrasos = {
   barra: 80,
 } as const;
 
+// ¿Qué? Lo que dura un ciclo completo de algo que se repite sin parar, en ms. Va aparte de `Tiempos` porque no es una transición corta (esas van de 100 a 600).
+export const Ciclos = {
+  pulso: 1200, // un latido completo del esqueleto de carga (se apaga y se enciende)
+} as const;
+
+// ¿Qué? Qué tan transparente queda el esqueleto en lo más bajo de su latido (1 = sólido).
+export const Opacidades = {
+  esqueleto: 0.45,
+} as const;
+
 export const Escalas = {
   boton: 0.97, // tamaño del botón mientras se presiona (1 = normal)
 } as const;

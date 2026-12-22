@@ -32,6 +32,8 @@ function mockDeReanimated() {
     useAnimatedStyle: (estilo) => estilo(),
     withTiming: (valor) => valor,
     withDelay: (_espera, valor) => valor,
+    withRepeat: (valor) => valor,
+    withSequence: (...valores) => valores[valores.length - 1],
     Easing: { out: (f) => f, in: (f) => f, cubic: (x) => x },
     FadeIn: encadenable,
     FadeInDown: encadenable,

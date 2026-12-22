@@ -148,8 +148,8 @@ Tocar una notificación lleva a la pantalla que le corresponde (como hace `rutaD
 | **Sin conexión** | La petición no recibió respuesta | Franja roja **justo debajo del encabezado**, empujando el contenido (no tapando la hora ni la muesca de la cámara). Se quita sola cuando una petición vuelve a funcionar | Seguir viendo lo que ya cargó |
 | **Error del servidor** | El servidor respondió con un 5xx | Mensaje claro en el lugar del contenido, sin franja roja | Botón «Reintentar» |
 | **Sin permiso** | El servidor respondió 403 | Mensaje de que no tiene acceso a esa pantalla | Volver |
-| **Sin datos** | Una lista llega vacía (no es un error) | Mensaje amable que dice qué irá ahí, sin «Nada por aquí» | Según la pantalla |
-| **Cargando** | Primera carga | Silueta de la lista (como el `Esqueleto` de la web) y, en recargas, el contenido anterior atenuado | Esperar |
+| **Sin datos** | Una lista llega vacía (no es un error) | El ícono dentro de un círculo suave del verde de la app, un título y un mensaje que dice qué irá ahí, sin «Nada por aquí» y **sin botón**. Solo quien puede crear algo ve la pista «+ Nuevo…» (issue #863) | Según la pantalla |
+| **Cargando** | Primera carga | Esqueleto con la forma de lo que va a aparecer (tarjeta, fila o gráfica) que late suave cada 1,2 s, y quieto con «Reducir movimiento»; en recargas, el contenido anterior atenuado (issue #863) | Esperar |
 | **Sesión vencida** | La renovación del token falló | La app lleva al **login** y ahí aparece el aviso «Tu sesión venció». Ya funciona hoy | Entrar de nuevo |
 
 **Cómo se detecta «sin conexión»:** igual que la web. Cuando una petición no recibe respuesta se muestra la franja; cuando una petición vuelve a funcionar, se quita. No se agrega una librería para leer el estado de la red.
