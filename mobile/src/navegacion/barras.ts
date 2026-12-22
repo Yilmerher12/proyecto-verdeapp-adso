@@ -1,4 +1,16 @@
-import { BookOpen, Calendar, ChartColumn, House, Inbox, ListChecks, MapPin, Megaphone, Newspaper, Users, type LucideIcon } from "lucide-react-native";
+import {
+  BookOpen,
+  Calendar,
+  ChartColumn,
+  House,
+  Inbox,
+  ListChecks,
+  MapPin,
+  Megaphone,
+  Newspaper,
+  Users,
+  type LucideIcon,
+} from "lucide-react-native";
 
 // ¿Qué? Qué carpeta de rutas (src/app/residente, reciclador, admin-conjunto o admin-sistema) le corresponde a
 //       cada rol, y los botones de la barra de pestañas de cada carpeta.

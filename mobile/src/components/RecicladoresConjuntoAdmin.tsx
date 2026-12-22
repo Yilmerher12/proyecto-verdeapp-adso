@@ -168,10 +168,7 @@ function FilaAutorizado({
         {revocando ? (
           <ActivityIndicator color={theme.error} />
         ) : (
-          <UserMinus
-            size={22}
-            color={theme.error}
-          />
+          <UserMinus size={22} color={theme.error} />
         )}
       </Pressable>
     </Tarjeta>

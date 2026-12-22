@@ -95,11 +95,7 @@ export function FichaPuntoAcopio({
         <Boton
           alPresionar={() => void copiarDireccion()}
           etiqueta={copiada ? t(`${k}.addressCopied`) : t("directorio.copyAddress")}
-          icono={
-            copiada
-              ? Check
-              : Copy
-          }
+          icono={copiada ? Check : Copy}
           variante="secundario"
         />
         {/* ¿Qué? Aviso de que ya se copió, para quien usa lector de pantalla (el texto del botón cambia pero no se anuncia solo). */}

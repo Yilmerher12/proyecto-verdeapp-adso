@@ -99,9 +99,7 @@ export function BarraDePestanas({
                 {children}
               </Text>
             ),
-            tabBarIcon: ({ color }) => (
-              <boton.icono color={color} size={Medidas.iconoBarra} />
-            ),
+            tabBarIcon: ({ color }) => <boton.icono color={color} size={Medidas.iconoBarra} />,
           }}
         />
       ))}
@@ -120,10 +118,7 @@ export function BarraDePestanas({
                 onPress={() => navigation.goBack()}
                 style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
               >
-                <ChevronLeft
-                  color={theme.text}
-                  size={22}
-                />
+                <ChevronLeft color={theme.text} size={22} />
               </Pressable>
             ),
           })}

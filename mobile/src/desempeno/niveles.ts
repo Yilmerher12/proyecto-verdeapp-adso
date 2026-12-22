@@ -1,4 +1,3 @@
-
 import type { ThemeColors } from "@/constants/theme";
 import type { NivelDesempeno } from "@/desempeno/calculos";
 

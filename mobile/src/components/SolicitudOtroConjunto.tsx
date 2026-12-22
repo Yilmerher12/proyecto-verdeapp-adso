@@ -64,21 +64,16 @@ export function SolicitudOtroConjunto() {
             onPress={() => void copiar()}
             style={[styles.copiar, { borderColor: theme.borderControl }]}
           >
-            {copiado ? <Check
-              size={20}
-              color={theme.link}
-            /> : <Copy
-              size={20}
-              color={theme.link}
-            />}
+            {copiado ? (
+              <Check size={20} color={theme.link} />
+            ) : (
+              <Copy size={20} color={theme.link} />
+            )}
           </Pressable>
         </View>
         <Text style={{ color: theme.textMuted }}>{t(`${k}.paso1Campos`)}</Text>
         <Documento icono={FileText} texto={t(`${k}.doc1`)} />
-        <Documento
-          icono={Contact}
-          texto={t(`${k}.doc2`)}
-        />
+        <Documento icono={Contact} texto={t(`${k}.doc2`)} />
       </Paso>
 
       <Paso numero={2} titulo={t(`${k}.paso2Titulo`)}>

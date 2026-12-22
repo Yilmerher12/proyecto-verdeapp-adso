@@ -67,20 +67,12 @@ export function TarjetaConjuntoReciclador({
       {estado ? (
         <View style={styles.etiquetas}>
           <Etiqueta
-            icono={
-              estado.presente
-                ? CircleCheck
-                : Circle
-            }
+            icono={estado.presente ? CircleCheck : Circle}
             texto={t(estado.presente ? "inicioReciclador.presente" : "inicioReciclador.ausente")}
             resaltada={estado.presente}
           />
           <Etiqueta
-            icono={
-              estado.shut_lleno
-                ? TriangleAlert
-                : CircleCheck
-            }
+            icono={estado.shut_lleno ? TriangleAlert : CircleCheck}
             texto={t(
               estado.shut_lleno ? "inicioReciclador.shutLleno" : "inicioReciclador.shutLibre",
             )}

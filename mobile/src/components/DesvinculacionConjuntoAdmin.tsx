@@ -71,10 +71,7 @@ export function DesvinculacionConjuntoAdmin({
 
       {tieneSolicitudPendiente ? (
         <View style={[styles.pendiente, { backgroundColor: theme.warningSoft }]}>
-          <Clock
-            size={16}
-            color={theme.onWarningSoft}
-          />
+          <Clock size={16} color={theme.onWarningSoft} />
           <Text style={{ color: theme.onWarningSoft, fontWeight: "700", flexShrink: 1 }}>
             {t(`${k}.pendingBadge`)}
           </Text>
