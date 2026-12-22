@@ -40,8 +40,6 @@
       "privacidad": "Política de privacidad"
     },
     "login": {
-      "title": "Ingresa a VerdeApp",
-      "subtitle": "Gestiona el reciclaje y los reportes de tu comunidad.",
       "submit": "Iniciar Sesión",
       "forgotPassword": "¿Olvidaste tu contraseña?",
       "noAccount": "¿No tienes cuenta?",

@@ -29,7 +29,7 @@ describe("pantalla de bienvenida", () => {
     reiniciarLlamadas();
     registrarAlExpirarSesion(null);
     await borrarTokens();
-    jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    jest.spyOn(Linking, "openURL").mockResolvedValue(undefined as never);
   });
 
   it("sin sesión es la primera pantalla: marca, frase, dos botones y dos enlaces", async () => {
