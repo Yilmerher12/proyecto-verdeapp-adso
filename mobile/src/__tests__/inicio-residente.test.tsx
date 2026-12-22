@@ -4,7 +4,6 @@ import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { AppState } from "react-native";
 import { renderRouter } from "expo-router/testing-library";
 
-import { formatearFecha } from "@/fechas/formato";
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
 import i18n from "@/i18n";
@@ -22,11 +21,16 @@ async function abrir(
   shut: EstadoShut = { lleno: false },
   respuestaEnvio: { status: number; detail?: string } = { status: 201 },
   errorAlCargar = false,
-  conjunto: { total: number; buenas: number; ultima: string | "error" } = {
+  conjunto: { total: number; buenas: number; ultima: "BUENA" | "REGULAR" | "error" } = {
     total: 12,
     buenas: 9,
-    ultima: "2026-12-10T15:00:00Z",
+    ultima: "BUENA",
   },
+  avisos: { mensaje: string }[] | "error" = [
+    { mensaje: "Corte de agua el jueves" },
+    { mensaje: "Nueva auditoría" },
+    { mensaje: "Aviso antiguo" },
+  ],
 ) {
   let estado = shut;
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
@@ -38,25 +42,44 @@ async function abrir(
     if (esRuta(config, "desempeno/semana")) return { status: 200, data: [] };
     if (esRuta(config, "auditorias-conjunto/desempeno")) {
       if (conjunto.ultima === "error") return { status: 500 };
-      // ¿Qué? Las buenas se reparten en dos semanas para comprobar que la tarjeta las suma.
+      // ¿Qué? Las buenas se reparten en dos semanas; hay una semana mixta (sale Regular) y una sin auditorías.
       const primera = Math.floor(conjunto.buenas / 2);
+      const semanas = [
+        { lunes: "2026-11-17", bueno: primera, regular: 0, malo: 0 },
+        { lunes: "2026-11-24", bueno: conjunto.buenas - primera, regular: 1, malo: 0 },
+        { lunes: "2026-12-01", bueno: 0, regular: 0, malo: 0 },
+        { lunes: "2026-12-08", bueno: 0, regular: 1, malo: 1 },
+      ];
       return {
         status: 200,
         data: {
           id_conjunto_residencial: "c-1",
           total: conjunto.total,
-          semanas: [
-            { lunes: "2026-12-01", bueno: primera, regular: 0, malo: 0 },
-            { lunes: "2026-12-08", bueno: conjunto.buenas - primera, regular: 0, malo: 0 },
-          ],
-          temas: [],
+          semanas,
+          temas: [{ tema: "Papel", bueno: 1, regular: 2, malo: 0 }],
         },
+      };
+    }
+    // La pestaña Avisos, al abrirse, pide la lista de comunicados.
+    if (esRuta(config, "comunicados")) return { status: 200, data: [] };
+    if (esRuta(config, "mis-notificaciones")) {
+      if (avisos === "error") return { status: 500 };
+      return {
+        status: 200,
+        data: avisos.map((n, i) => ({
+          id: `n-${i}`,
+          tipo: "COMUNICADO_NUEVO",
+          mensaje: n.mensaje,
+          nombre_conjunto: "Conjunto Prueba",
+          leida: false,
+          created_at: new Date().toISOString(),
+        })),
       };
     }
     if (esRuta(config, "auditorias-conjunto/historial")) {
       const items =
         conjunto.total > 0 && conjunto.ultima !== "error"
-          ? [{ id: "a-1", created_at: conjunto.ultima }]
+          ? [{ id: "a-1", nivel_desempeno: conjunto.ultima }]
           : [];
       return { status: 200, data: { items, total: conjunto.total } };
     }
@@ -214,15 +237,20 @@ describe("Inicio del Residente", () => {
     });
   });
 
-  describe("tarjeta «Mi conjunto»", () => {
-    it("muestra cuántas auditorías salieron Bueno, el total y la fecha de la última", async () => {
+  describe("tarjeta de desempeño", () => {
+    it("muestra el conjunto, las buenas, la última, el tema y el peor nivel de cada semana", async () => {
       await abrir();
 
       expect(await screen.findByText("9 de 12 Bueno")).toBeOnTheScreen();
+      expect(screen.getByText("Conjunto Prueba")).toBeOnTheScreen();
+      expect(screen.getByText("Última: Bueno")).toBeOnTheScreen();
+      expect(screen.getByText("Tema a reforzar: Papel")).toBeOnTheScreen();
+      expect(screen.getByText("–")).toBeOnTheScreen();
       expect(
-        screen.getByText(`Última: ${formatearFecha("2026-12-10T15:00:00Z")}`),
+        screen.getByRole("button", {
+          name: /de la más antigua a la actual: Bueno, Regular, sin auditorías, Malo/,
+        }),
       ).toBeOnTheScreen();
-      expect(screen.getByText("Ver desempeño completo")).toBeOnTheScreen();
     });
 
     it("pide las últimas 8 semanas y la auditoría más reciente", async () => {
@@ -235,39 +263,28 @@ describe("Inicio del Residente", () => {
       expect(historial?.params).toEqual({ limit: 1, offset: 0 });
     });
 
-    it("sin auditorías dice «Aún no hay auditorías en tu conjunto»", async () => {
+    it("sin auditorías lo dice y no dibuja puntos", async () => {
       await abrir({ lleno: false }, { status: 201 }, false, {
         total: 0,
         buenas: 0,
-        ultima: "2026-12-10T15:00:00Z",
+        ultima: "BUENA",
       });
 
       expect(await screen.findByText("Aún no hay auditorías en tu conjunto")).toBeOnTheScreen();
       expect(screen.queryByText(/Última:/)).toBeNull();
+      expect(screen.queryByText("–")).toBeNull();
     });
 
     it("al tocarla abre Desempeño", async () => {
       await abrir();
       const usuario = userEvent.setup();
 
-      await usuario.press(
-        await screen.findByRole("button", { name: /^Mi conjunto · últimas 8 semanas/ }),
-      );
+      await usuario.press(await screen.findByRole("button", { name: /^Conjunto Prueba\. / }));
 
       await waitFor(() => expect(screen).toHavePathname("/residente/desempeno"));
     });
 
-    it("la tarjeta se lee entera con el lector de pantalla", async () => {
-      await abrir();
-
-      expect(
-        await screen.findByRole("button", {
-          name: `Mi conjunto · últimas 8 semanas. 9 de 12 Bueno. Última: ${formatearFecha("2026-12-10T15:00:00Z")}`,
-        }),
-      ).toBeOnTheScreen();
-    });
-
-    it("si falla cargar el resumen avisa y «Reintentar» lo vuelve a pedir", async () => {
+    it("si falla avisa, «Reintentar» lo vuelve a pedir y los avisos siguen", async () => {
       await abrir({ lleno: false }, { status: 201 }, false, {
         total: 12,
         buenas: 9,
@@ -278,6 +295,7 @@ describe("Inicio del Residente", () => {
       expect(
         await screen.findByText("No se pudo cargar el resumen de tu conjunto."),
       ).toBeOnTheScreen();
+      expect(screen.getByText("Corte de agua el jueves")).toBeOnTheScreen();
       const antes = llamadas.filter((c) => esRuta(c, "auditorias-conjunto/desempeno")).length;
 
       await usuario.press(screen.getByRole("button", { name: "Reintentar" }));
@@ -287,6 +305,41 @@ describe("Inicio del Residente", () => {
           llamadas.filter((c) => esRuta(c, "auditorias-conjunto/desempeno")).length,
         ).toBeGreaterThan(antes),
       );
+    });
+  });
+
+  describe("tarjeta «Avisos recientes»", () => {
+    it("muestra solo los dos últimos y al tocarla abre Avisos", async () => {
+      await abrir();
+      const usuario = userEvent.setup();
+
+      expect(await screen.findByText("Corte de agua el jueves")).toBeOnTheScreen();
+      expect(screen.getByText("Nueva auditoría")).toBeOnTheScreen();
+      expect(screen.queryByText("Aviso antiguo")).toBeNull();
+
+      await usuario.press(screen.getByRole("button", { name: /^Avisos recientes/ }));
+
+      await waitFor(() => expect(screen).toHavePathname("/residente/avisos"));
+    });
+
+    it("sin avisos muestra el estado vacío", async () => {
+      await abrir(undefined, undefined, undefined, undefined, []);
+
+      expect(await screen.findByText("Aún no hay avisos")).toBeOnTheScreen();
+    });
+
+    it("si falla muestra «Reintentar» y la tarjeta de desempeño sigue funcionando", async () => {
+      await abrir(undefined, undefined, undefined, undefined, "error");
+      const usuario = userEvent.setup();
+
+      expect(await screen.findByText("No se pudieron cargar los avisos.")).toBeOnTheScreen();
+      expect(screen.getByText("9 de 12 Bueno")).toBeOnTheScreen();
+      const cuantas = () => llamadas.filter((c) => esRuta(c, "mis-notificaciones")).length;
+      const antes = cuantas();
+
+      await usuario.press(screen.getByRole("button", { name: "Reintentar" }));
+
+      await waitFor(() => expect(cuantas()).toBeGreaterThan(antes));
     });
   });
 });
