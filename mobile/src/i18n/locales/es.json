@@ -32,6 +32,13 @@
     "en": "English"
   },
   "auth": {
+    "bienvenida": {
+      "frase": "Gestiona el reciclaje y los reportes de tu comunidad.",
+      "unirme": "Unirme a VerdeApp",
+      "yaTengoCuenta": "Ya tengo una cuenta",
+      "terminos": "Términos de uso",
+      "privacidad": "Política de privacidad"
+    },
     "login": {
       "title": "Ingresa a VerdeApp",
       "subtitle": "Gestiona el reciclaje y los reportes de tu comunidad.",
