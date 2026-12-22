@@ -304,6 +304,11 @@
     "phonePlaceholder": "Ej: 3001234567",
     "associationPlaceholder": "Ej: INDEPENDIENTE",
     "saveChanges": "Guardar cambios",
+    "discard": {
+      "title": "¿Descartar los cambios?",
+      "message": "Lo que cambiaste no se guardará.",
+      "confirm": "Sí, descartar"
+    },
     "validation": {
       "firstNameRequired": "El nombre es obligatorio.",
       "lastNameRequired": "Los apellidos son obligatorios.",

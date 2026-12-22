@@ -4,17 +4,16 @@ import { useTranslation } from "react-i18next";
 
 import { textoDeProgreso } from "@/api/subida";
 import { Boton } from "@/components/Boton";
-import { HojaInferior } from "@/components/HojaInferior";
+import { HojaDeFoto } from "@/components/HojaDeFoto";
 import { MiniaturaImagen } from "@/components/MiniaturaImagen";
-import { Tiempos } from "@/constants/animaciones";
-import { Espacios, Medidas, Radios } from "@/constants/theme";
+import { Espacios, Radios } from "@/constants/theme";
 import type { useImagenAdjunta } from "@/hooks/use-imagen-adjunta";
 import { useTheme } from "@/hooks/use-theme";
-import { Camera, ImageIcon, Pencil, Plus, Trash2, type LucideIcon } from "lucide-react-native";
+import { Pencil, Plus, Trash2, type LucideIcon } from "lucide-react-native";
 
 // ¿Qué? Campo «Imagen adjunta (opcional)»: sin imagen, un recuadro punteado con un «+» que se toca para adjuntar; con imagen, la miniatura a todo el
-//       ancho con dos botones redondos en la esquina (lápiz para cambiar, papelera para quitar). «Adjuntar» y «Cambiar» abren una hoja inferior con
-//       dos filas, «Tomar foto» y «Elegir de la galería». También muestra el progreso de la subida y, si falla, el motivo con «Reintentar».
+//       ancho con dos botones redondos en la esquina (lápiz para cambiar, papelera para quitar). «Adjuntar» y «Cambiar» abren `HojaDeFoto` (una hoja inferior con
+//       dos filas, «Tomar foto» y «Elegir de la galería»). También muestra el progreso de la subida y, si falla, el motivo con «Reintentar».
 // ¿Para qué? Es la parte visible de `ImagenAdjuntaField` de la web y la usan los cinco formularios con una imagen opcional (comunicados, novedades, puntos
 //           de acopio, soporte y agenda). Antes era una miniatura de 72 px con dos enlaces de texto pegados (el de quitar, en rojo) que se tocaban sin querer;
 //           al editar un comunicado o una novedad solo salía el texto «Imagen actual», sin la imagen (rediseño #847, sección 9.6, issue #862). La primera versión usaba botones
@@ -25,10 +24,8 @@ import { Camera, ImageIcon, Pencil, Plus, Trash2, type LucideIcon } from "lucide
 //           toca para verla ampliada. Los botones de la esquina llevan nombre para los lectores de pantalla («Cambiar imagen» y «Quitar imagen»). El progreso y los errores se anuncian a los lectores de pantalla.
 type Simbolo = LucideIcon;
 
-const SIMBOLOS: Record<"mas" | "camara" | "galeria" | "lapiz" | "papelera", Simbolo> = {
+const SIMBOLOS: Record<"mas" | "lapiz" | "papelera", Simbolo> = {
   mas: Plus,
-  camara: Camera,
-  galeria: ImageIcon,
   lapiz: Pencil,
   papelera: Trash2,
 };
@@ -51,22 +48,10 @@ export function ImagenAdjunta({
   const [eligiendo, setEligiendo] = useState(false);
   const ruta = imagen.url || actual || "";
 
-  // ¿Qué? Cierra la hoja y, cuando ya terminó de bajar, abre la cámara o la galería.
-  // ¿Para qué? En iPhone no se puede abrir el selector de fotos mientras otra ventana sigue en pantalla.
-  function elegir(origen: "camara" | "galeria") {
-    setEligiendo(false);
-    setTimeout(() => void imagen.elegir(origen), Tiempos.hoja + 50);
-  }
-
   function quitar() {
     imagen.limpiar();
     alQuitarActual?.();
   }
-
-  const opciones = [
-    { origen: "camara", simbolo: SIMBOLOS.camara, texto: t("profile.photo.takePhoto") },
-    { origen: "galeria", simbolo: SIMBOLOS.galeria, texto: t("profile.photo.chooseFromGallery") },
-  ] as const;
 
   return (
     <View style={styles.grupo}>
@@ -149,32 +134,12 @@ export function ImagenAdjunta({
         />
       )}
 
-      <HojaInferior
+      <HojaDeFoto
         alCerrar={() => setEligiendo(false)}
-        estiloHoja={styles.hoja}
+        alElegir={(origen) => void imagen.elegir(origen)}
+        titulo={t("soporte.imagen.adjuntar")}
         visible={eligiendo}
-      >
-        <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
-          {t("soporte.imagen.adjuntar")}
-        </Text>
-        {opciones.map(({ origen, simbolo: Simbolo, texto }, i) => (
-          <Pressable
-            key={origen}
-            accessibilityRole="button"
-            onPress={() => elegir(origen)}
-            style={[
-              styles.fila,
-              i < opciones.length - 1 && {
-                borderBottomWidth: Medidas.lineaFina,
-                borderBottomColor: theme.border,
-              },
-            ]}
-          >
-            <Simbolo size={24} color={theme.text} />
-            <Text style={[styles.textoFila, { color: theme.text }]}>{texto}</Text>
-          </Pressable>
-        ))}
-      </HojaInferior>
+      />
     </View>
   );
 }
@@ -206,14 +171,4 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  hoja: { paddingHorizontal: Espacios.l, paddingBottom: Espacios.xl },
-  titulo: { fontSize: 17, fontWeight: "700", paddingBottom: Espacios.s },
-  fila: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Espacios.m,
-    minHeight: Medidas.alturaTactil,
-    paddingVertical: Espacios.s,
-  },
-  textoFila: { fontSize: 16 },
 });

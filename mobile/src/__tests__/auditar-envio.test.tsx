@@ -4,7 +4,6 @@ import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 import * as ImagePicker from "expo-image-picker";
 import { renderRouter } from "expo-router/testing-library";
 import { router } from "expo-router";
-import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
@@ -91,14 +90,13 @@ const envios = () =>
 const campos = (i = 0) => envios()[i].data as FormData;
 
 async function agregarFoto(usuario: ReturnType<typeof userEvent.setup>, nombre: string) {
-  const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+  const antes = picker.launchImageLibraryAsync.mock.calls.length;
   await usuario.press(screen.getByRole("button", { name: nombre }));
-  await act(async () => {
-    (alerta.mock.calls[0][2] ?? [])
-      .find((b) => b.text === i18n.t("profile.photo.chooseFromGallery"))
-      ?.onPress?.();
-  });
-  alerta.mockRestore();
+  await usuario.press(
+    await screen.findByRole("button", { name: i18n.t("profile.photo.chooseFromGallery") }),
+  );
+  await waitFor(() => expect(picker.launchImageLibraryAsync.mock.calls.length).toBe(antes + 1));
+  await act(async () => {});
 }
 
 // ¿Qué? Llena lo obligatorio: nivel Regular, un tema y una foto (más la descripción si se pide).
