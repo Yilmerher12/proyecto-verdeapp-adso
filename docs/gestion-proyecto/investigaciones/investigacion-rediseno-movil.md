@@ -149,6 +149,8 @@ Cada argumento lleva una de estas etiquetas, para no mezclar lo que dice una gu�
 
 **Quién se registra.** Solo Residente y Reciclador se registran solos en la app. El Administrador de Conjunto y el Administrador del Sistema reciben una invitación al correo. *Regla del proyecto.*
 
+> **Hecho** en el issue #878: elegir rol con filas con ícono y aviso (`EleccionDeRol`) y formulario por pasos con barra de avance (`mobile/src/app/registro.tsx`).
+
 ### 6.1 Elegir rol
 
 Hoy son dos tarjetas simples con solo el nombre del rol. No hay nada que le diga a un administrador que su cuenta no se crea aquí.
