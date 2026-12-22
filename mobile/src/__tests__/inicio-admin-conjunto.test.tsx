@@ -208,6 +208,25 @@ describe("Inicio del Administrador de Conjunto · lista", () => {
 
     await waitFor(() => expect(pedidas()).toBe(2));
   });
+
+  it("si falla al volver a pedir los conjuntos, conserva la lista y avisa que no se actualizó", async () => {
+    await abrir({ conjuntos: [CONJUNTO_A, CONJUNTO_B] });
+    await screen.findByText("Torres del Sol");
+    expect(screen.queryByText(/No se pudo actualizar/)).toBeNull();
+    simular((config) => {
+      if (esRuta(config, "conjunto-panel/mis-conjuntos")) return { status: 500 };
+      if (esRuta(config, "comunicados/mis-comunicados")) {
+        return { status: 200, data: { items: [], total: 0 } };
+      }
+      return { status: 200, data: [] };
+    });
+
+    await act(async () => router.navigate("/admin-conjunto/comunicados"));
+    await act(async () => router.navigate("/admin-conjunto"));
+
+    expect(await screen.findByText(/No se pudo actualizar/)).toBeOnTheScreen();
+    expect(screen.getByText("Torres del Sol")).toBeOnTheScreen();
+  });
 });
 
 describe("Inicio del Administrador de Conjunto · banners", () => {

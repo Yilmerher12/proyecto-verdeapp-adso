@@ -5,7 +5,12 @@ import { useTranslation } from "react-i18next";
 
 import { BannersInicioAdmin } from "@/components/BannersInicioAdmin";
 import { DetalleConjunto } from "@/components/DetalleConjunto";
-import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import {
+  AvisoDeActualizacion,
+  EsqueletoLista,
+  EstadoDeError,
+  EstadoVacio,
+} from "@/components/EstadosComunes";
 import { Pantalla } from "@/components/Pantalla";
 import { TarjetaConjuntoAdmin } from "@/components/TarjetaConjuntoAdmin";
 import { useConjuntosAdministrados } from "@/hooks/use-conjuntos-administrados";
@@ -115,6 +120,9 @@ export default function InicioAdminConjunto() {
           <Text accessibilityRole="alert" style={{ color: theme.error }}>
             {t("inicioAdminConjunto.errorAvisos")}
           </Text>
+        ) : null}
+        {!datos.cargando && datos.error && datos.conjuntos.length > 0 ? (
+          <AvisoDeActualizacion />
         ) : null}
         {contenido()}
         {!datos.cargando && datos.conjuntos.length > 0 ? (
