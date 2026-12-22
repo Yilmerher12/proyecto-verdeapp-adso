@@ -230,7 +230,14 @@
       "claro": "Light",
       "oscuro": "Dark"
     },
-    "soporte": "Technical support"
+    "soporte": "Technical support",
+    "grupos": {
+      "cuenta": "Account",
+      "preferencias": "Preferences",
+      "ayuda": "Help and legal"
+    },
+    "terminos": "Terms of use",
+    "privacidad": "Privacy policy"
   },
   "estados": {
     "sinConexion": "No connection to the server",

@@ -230,7 +230,14 @@
       "claro": "Claro",
       "oscuro": "Oscuro"
     },
-    "soporte": "Soporte técnico"
+    "soporte": "Soporte técnico",
+    "grupos": {
+      "cuenta": "Cuenta",
+      "preferencias": "Preferencias",
+      "ayuda": "Ayuda y legal"
+    },
+    "terminos": "Términos de uso",
+    "privacidad": "Política de privacidad"
   },
   "estados": {
     "sinConexion": "Sin conexión con el servidor",
