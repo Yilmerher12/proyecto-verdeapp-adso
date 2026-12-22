@@ -7,7 +7,7 @@ import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? La carita de un nivel de auditoría: sonrisa (Bueno), neutra (Regular) o triste (Malo), de línea, no un emoji.
 // ¿Para qué? Es el mismo ícono en toda la app: gráfica, leyenda, filas de auditorías, detalle y formulario (rediseño #847, issue #859).
-//           Se dibuja con `react-native-svg` y no con `expo-symbols`, que no tiene las mismas caritas en Android y en iPhone.
+//           Se dibuja con `react-native-svg` y no con `lucide`, que no tiene caritas de nivel.
 // ¿Impacto? `relleno` (por defecto) dibuja un círculo del color del nivel con la carita encima. `linea` dibuja solo el contorno y la
 //           carita en `color`, para ponerla sobre un fondo que ya tiene el color del nivel. El color no es la única señal: cada nivel
 //           tiene su forma, y el nombre siempre se escribe al lado. Es decorativo para el lector de pantalla.

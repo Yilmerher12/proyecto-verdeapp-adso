@@ -1,4 +1,3 @@
-import { SymbolView } from "expo-symbols";
 import { useRef, useState, type ReactElement, type ReactNode } from "react";
 import {
   FlatList,
@@ -24,6 +23,7 @@ import { Distancias, MAX_TARJETAS_ANIMADAS, Retrasos, Tiempos } from "@/constant
 import { useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
 import { useTheme } from "@/hooks/use-theme";
 import { usePaginado, type Bloque } from "@/hooks/use-paginado";
+import { ArrowUp } from "lucide-react-native";
 
 // ¿Qué? Lista con scroll infinito: pide el primer bloque de 20, y al acercarse al final pide el siguiente.
 // ¿Para qué? Es la lista de la app para feeds, historiales y directorios (regla de la sección 5 de
@@ -182,11 +182,7 @@ export function ListaPaginada<T>({
           onPress={() => referencia.current?.scrollToOffset({ offset: 0, animated: true })}
           style={[styles.arriba, { backgroundColor: theme.accent }]}
         >
-          <SymbolView
-            name={{ ios: "arrow.up", android: "arrow_upward" }}
-            size={24}
-            tintColor={theme.onAccent}
-          />
+          <ArrowUp size={24} color={theme.onAccent} />
         </Pressable>
       )}
     </View>

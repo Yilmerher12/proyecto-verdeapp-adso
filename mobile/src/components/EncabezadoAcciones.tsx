@@ -1,6 +1,5 @@
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -8,6 +7,7 @@ import { urlDeArchivo } from "@/api/archivos";
 import { useSesion } from "@/auth/SesionProvider";
 import { useNoLeidas } from "@/hooks/use-no-leidas";
 import { useTheme } from "@/hooks/use-theme";
+import { Bell } from "lucide-react-native";
 
 // ¿Qué? Lo que va a la derecha del encabezado en todas las pantallas con barra: la campana de notificaciones
 //       (con el número de sin leer) y la foto de la persona (o sus iniciales), que abre «Cuenta».
@@ -39,11 +39,7 @@ export function EncabezadoAcciones() {
         onPress={() => router.push("/notificaciones")}
         style={styles.boton}
       >
-        <SymbolView
-          name={{ ios: "bell", android: "notifications" }}
-          tintColor={theme.text}
-          size={24}
-        />
+        <Bell color={theme.text} size={24} />
         {noLeidas > 0 && (
           <View style={[styles.insignia, { backgroundColor: theme.error }]}>
             <Text style={[styles.textoInsignia, { color: theme.onAccent }]}>

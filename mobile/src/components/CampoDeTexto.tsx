@@ -1,10 +1,10 @@
-import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { avisarFocoDeCampo } from "@/components/foco-de-campo";
 import { useTheme } from "@/hooks/use-theme";
+import { Eye, EyeOff } from "lucide-react-native";
 
 type Props = Pick<
   TextInputProps,
@@ -80,15 +80,11 @@ export function CampoDeTexto({
             onPress={() => setVisible((v) => !v)}
             style={styles.ojo}
           >
-            <SymbolView
-              name={
-                visible
-                  ? { ios: "eye", android: "visibility" }
-                  : { ios: "eye.slash", android: "visibility_off" }
-              }
-              size={22}
-              tintColor={theme.link}
-            />
+            {visible ? (
+              <Eye size={22} color={theme.link} />
+            ) : (
+              <EyeOff size={22} color={theme.link} />
+            )}
           </Pressable>
         )}
       </View>

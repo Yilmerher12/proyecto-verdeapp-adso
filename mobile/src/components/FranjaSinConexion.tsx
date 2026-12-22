@@ -1,9 +1,9 @@
-import { SymbolView } from "expo-symbols";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { useSinConexion } from "@/api/conexion";
 import { useTheme } from "@/hooks/use-theme";
+import { WifiOff } from "lucide-react-native";
 
 // ¿Qué? Franja roja «Sin conexión con el servidor» que se ve mientras las peticiones no reciben respuesta.
 // ¿Para qué? Avisar sin esconder lo que ya se cargó: la franja empuja el contenido hacia abajo, no lo tapa, y
@@ -23,11 +23,7 @@ export function FranjaSinConexion() {
       accessibilityLiveRegion="polite"
       style={[styles.franja, { backgroundColor: theme.error }]}
     >
-      <SymbolView
-        name={{ ios: "wifi.slash", android: "wifi_off" }}
-        tintColor={theme.onAccent}
-        size={18}
-      />
+      <WifiOff color={theme.onAccent} size={18} />
       <Text style={[styles.texto, { color: theme.onAccent }]}>{t("estados.sinConexion")}</Text>
     </View>
   );
