@@ -1,6 +1,6 @@
 import "@testing-library/react-native/matchers";
 
-import { fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { FlatList } from "react-native";
 
 import type { AuditoriaConjunto } from "@/hooks/use-auditorias-semana";
@@ -194,6 +194,25 @@ describe("PanelDesempeno", () => {
 
     const primera = llamadas.find((c) => esRuta(c, "auditorias-conjunto/desempeno"));
     expect(primera?.params).toEqual({ semanas: 12, id_conjunto: "c-9" });
+  });
+
+  it("si falla al deslizar en «Todas las auditorías», conserva la lista y avisa que no se actualizó (issue #873)", async () => {
+    simularPanel();
+    const cargar = jest
+      .fn<Promise<Bloque<AuditoriaConjunto>>, [number, number]>()
+      .mockResolvedValueOnce({ items: [auditoria("h-0", "Tema 0", "BUENA")], total: 1 })
+      .mockRejectedValueOnce(new Error("sin red"));
+    await render(<PanelDesempeno semanas={8} cargarHistorial={cargar} />);
+    await userEvent.press(await screen.findByRole("tab", { name: "Todas las auditorías" }));
+    await screen.findByText("Tema 0");
+    expect(screen.queryByText(/No se pudo actualizar/)).toBeNull();
+
+    await act(async () => {
+      screen.getByTestId("panel-desempeno").props.refreshControl.props.onRefresh();
+    });
+
+    expect(await screen.findByText(/No se pudo actualizar/)).toBeOnTheScreen();
+    expect(screen.getByText("Tema 0")).toBeOnTheScreen();
   });
 
   it("el control de «deslizar para recargar» está siempre, aunque la pestaña no recargue (issue #843)", async () => {

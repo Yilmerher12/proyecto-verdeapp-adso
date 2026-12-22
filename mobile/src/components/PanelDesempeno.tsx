@@ -4,7 +4,12 @@ import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
-import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import {
+  AvisoDeActualizacion,
+  EsqueletoLista,
+  EstadoDeError,
+  EstadoVacio,
+} from "@/components/EstadosComunes";
 import { Boton } from "@/components/Boton";
 import { GraficaDesempenoSemanal } from "@/components/GraficaDesempenoSemanal";
 import { LeyendaNiveles } from "@/components/LeyendaNiveles";
@@ -66,6 +71,7 @@ function ListaDelPanel({
   alLlegarAlFinal,
   alRefrescar,
   refrescando = false,
+  falloAlActualizar = false,
 }: {
   cabecera: ReactNode;
   pie: ReactNode;
@@ -73,6 +79,7 @@ function ListaDelPanel({
   alLlegarAlFinal?: () => void;
   alRefrescar?: () => void;
   refrescando?: boolean;
+  falloAlActualizar?: boolean;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -90,7 +97,12 @@ function ListaDelPanel({
         data={items}
         keyExtractor={(a) => a.id_auditoria}
         ListFooterComponent={<>{pie}</>}
-        ListHeaderComponent={<>{cabecera}</>}
+        ListHeaderComponent={
+          <>
+            {cabecera}
+            {falloAlActualizar ? <AvisoDeActualizacion /> : null}
+          </>
+        }
         onEndReached={alLlegarAlFinal}
         onEndReachedThreshold={0.5}
         onMomentumScrollEnd={(evento) => actualizarLejos(evento.nativeEvent.contentOffset.y)}
@@ -257,6 +269,7 @@ export function PanelDesempeno({
     alLlegarAlFinal: () => void historial.cargarMas(),
     alRefrescar: () => historial.recargar(true),
     refrescando: historial.refrescando,
+    falloAlActualizar: historial.items.length > 0 && !!historial.errorInicial,
   };
 
   if (pocosDatos) {
