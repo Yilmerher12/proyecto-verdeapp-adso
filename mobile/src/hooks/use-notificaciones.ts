@@ -48,16 +48,20 @@ export function useNotificaciones() {
     setIntento((n) => n + 1);
   }
 
-  // ¿Qué? Recarga con el dedo. Si falla se queda lo que ya se veía, sin mostrar el error de pantalla completa.
+  // ¿Qué? Recarga con el dedo. Si falla se queda lo que ya se veía, sin mostrar el error de pantalla completa, y
+  //       devuelve false para que la pantalla pueda avisar. Si sale bien, también quita el error de la primera carga.
   // ¿Impacto? Es la misma función en cada dibujo (solo usa `setState` y `api`), para poder usarla como dependencia de
-  //           `useFocusEffect` sin que se ejecute sin parar (la usa el Inicio del Administrador de Conjunto).
+  //           `useFocusEffect` sin que se ejecute sin parar (la usan el Inicio del Residente y el del Administrador de Conjunto).
   const recargar = useCallback(async () => {
     setRecargando(true);
     try {
       const { data } = await api.get<Notificacion[]>("/api/v1/notificaciones/mis-notificaciones");
       setItems(data);
+      setError(null);
+      setEstado("listo");
+      return true;
     } catch {
-      // Se ignora a propósito: ver arriba.
+      return false;
     } finally {
       setRecargando(false);
     }
