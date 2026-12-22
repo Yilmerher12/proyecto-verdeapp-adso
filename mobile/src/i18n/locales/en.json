@@ -80,13 +80,19 @@
       "chooseRoleSubtitle": "Choose your role so we show you what you need",
       "roleResident": "Resident",
       "roleRecycler": "Recycler",
-      "roleResidentDesc": "I live in a complex and want to sort my waste better",
-      "roleRecyclerDesc": "I collect material and want to join a complex",
+      "adminAviso": "Do you manage a residential complex? Your account is created with an invitation sent to your email.",
+      "steps": {
+        "datos": "Your details",
+        "conjunto": "Your complex",
+        "cuenta": "Your account",
+        "progress": "Step {{actual}} of {{total}}",
+        "back": "Back",
+        "next": "Next"
+      },
       "fields": {
         "firstName": "First name",
         "lastName": "Last name",
         "phone": "Phone (optional)",
-        "residenceHeading": "Where you live",
         "operativeHeading": "Where you work",
         "locality": "District",
         "selectLocality": "Select your district",

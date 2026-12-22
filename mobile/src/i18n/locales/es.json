@@ -80,13 +80,19 @@
       "chooseRoleSubtitle": "Elige tu rol para mostrarte lo que necesitas",
       "roleResident": "Residente",
       "roleRecycler": "Reciclador",
-      "roleResidentDesc": "Vivo en un conjunto y quiero separar mejor mis residuos",
-      "roleRecyclerDesc": "Recojo material y quiero unirme a un conjunto",
+      "adminAviso": "¿Administras un conjunto? Tu cuenta se crea con una invitación que llega a tu correo.",
+      "steps": {
+        "datos": "Tus datos",
+        "conjunto": "Tu conjunto",
+        "cuenta": "Tu cuenta",
+        "progress": "Paso {{actual}} de {{total}}",
+        "back": "Atrás",
+        "next": "Siguiente"
+      },
       "fields": {
         "firstName": "Nombres",
         "lastName": "Apellidos",
         "phone": "Teléfono (opcional)",
-        "residenceHeading": "Dónde vives",
         "operativeHeading": "Dónde trabajas",
         "locality": "Localidad",
         "selectLocality": "Selecciona tu localidad",
