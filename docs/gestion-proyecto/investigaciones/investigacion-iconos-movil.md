@@ -91,6 +91,8 @@ La app usa 46 archivos con `expo-symbols`, 69 usos de `SymbolView` y 65 con `tin
 
 ## Recomendación
 
+> **Decisión del equipo (2026-12-22, issue #872):** se eligió la **alternativa A** (instalar `lucide-react-native`) en vez de la recomendación de abajo. Se aceptó el peso extra del empaquetado, que midió +1,6 MB (de 5,76 a 7,36 MB). El texto que sigue se conserva como el análisis que se tuvo a la vista al decidir.
+
 **Migrar a los dibujos de `lucide`, con la alternativa B**: un componente `Icono` propio sobre `react-native-svg`, con solo los dibujos que usa la app. El estilo de línea fue visto y aceptado por el equipo con la lámina de los 54 íconos.
 
 Por qué se descartan las otras:

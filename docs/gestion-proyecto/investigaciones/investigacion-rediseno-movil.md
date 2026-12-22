@@ -335,7 +335,8 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 - **Hoy:** el conjunto del sistema en cada teléfono (ver arriba).
 - **Opción:** un solo conjunto para toda la app, el mismo de la web (`lucide`), para que queden iguales en Android, iPhone y la web. *Preferencia propuesta.*
-- **Verificado el 2026-12-21 (issue #864):** `lucide-react-native` funciona con React 19 y `react-native-svg`, y `pnpm audit` sale limpio, pero instalado de la forma normal suma 1,7 MB (+30 %) al empaquetado de Android. La recomendación es dibujar los 54 íconos que usa la app con `react-native-svg`, sin dependencia nueva. Detalle, alternativas y horas de migración en [`investigacion-iconos-movil.md`](investigacion-iconos-movil.md). La decisión final es del equipo.
+- **Verificado el 2026-12-21 (issue #864):** `lucide-react-native` funciona con React 19 y `react-native-svg`, y `pnpm audit` sale limpio, pero instalado de la forma normal suma 1,7 MB (+30 %) al empaquetado de Android. La investigación recomendó dibujar los 54 íconos que usa la app con `react-native-svg`, sin dependencia nueva. Detalle, alternativas y horas de migración en [`investigacion-iconos-movil.md`](investigacion-iconos-movil.md).
+- **Decidido el 2026-12-22 (issue #872):** el equipo eligió instalar `lucide-react-native` 0.577.0, la misma versión que usa la web, y que cada pantalla importe el ícono que necesita (`import { Inbox } from "lucide-react-native"`). Se aceptó el peso: con la librería el empaquetado de Android pasó de 5,76 a 7,36 MB (+1,6 MB). No se crea una tabla de dibujos propia. `expo-symbols` se quitó del proyecto. Los íconos rellenos de iPhone pasaron a línea, porque `lucide` no tiene versión rellena.
 
 ### 9.5 Ventanas de confirmación
 
