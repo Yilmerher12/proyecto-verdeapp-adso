@@ -230,6 +230,7 @@
     "errorServidorMensaje": "Intenta de nuevo en un momento.",
     "reintentar": "Reintentar",
     "noSePudoCargar": "No se pudo cargar",
+    "noSePudoActualizar": "No se pudo actualizar. Lo que ves puede estar desactualizado.",
     "sinPermisoTitulo": "No tienes acceso a esta pantalla",
     "sinPermisoMensaje": "Si crees que es un error, escribe al equipo de soporte."
   },
