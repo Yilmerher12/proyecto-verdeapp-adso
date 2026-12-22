@@ -40,8 +40,6 @@
       "privacidad": "Privacy policy"
     },
     "login": {
-      "title": "Log in to VerdeApp",
-      "subtitle": "Manage recycling and reports for your community.",
       "submit": "Log In",
       "forgotPassword": "Forgot your password?",
       "noAccount": "Don't have an account?",
