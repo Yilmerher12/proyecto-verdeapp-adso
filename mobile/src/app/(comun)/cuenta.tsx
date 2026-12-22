@@ -1,5 +1,4 @@
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -18,6 +17,7 @@ import {
   TEMAS,
   type Tema,
 } from "@/preferencias/preferencias";
+import { Check, ChevronRight } from "lucide-react-native";
 
 // ¿Qué? Pantalla «Cuenta» (la abre la foto del encabezado): tarjeta con foto, nombre y rol que abre el perfil,
 //       cambiar contraseña, idioma, tema y «Cerrar sesión» en rojo con confirmación.
@@ -67,11 +67,7 @@ export default function Cuenta() {
             <Text style={{ color: theme.textMuted }}>{t(TEXTO_DEL_ROL[perfil.role_id])}</Text>
           )}
           <View style={styles.flecha}>
-            <SymbolView
-              name={{ ios: "chevron.right", android: "chevron_right" }}
-              tintColor={theme.textMuted}
-              size={18}
-            />
+            <ChevronRight color={theme.textMuted} size={18} />
           </View>
         </Pressable>
 
@@ -83,11 +79,7 @@ export default function Cuenta() {
           <Text style={[styles.etiqueta, { color: theme.text }]}>
             {t("cuenta.cambiarContrasena")}
           </Text>
-          <SymbolView
-            name={{ ios: "chevron.right", android: "chevron_right" }}
-            tintColor={theme.textMuted}
-            size={18}
-          />
+          <ChevronRight color={theme.textMuted} size={18} />
         </Pressable>
 
         {perfil && perfil.role_id !== 1 && (
@@ -97,11 +89,7 @@ export default function Cuenta() {
             style={[styles.tarjeta, styles.fila, { backgroundColor: theme.card }]}
           >
             <Text style={[styles.etiqueta, { color: theme.text }]}>{t("cuenta.soporte")}</Text>
-            <SymbolView
-              name={{ ios: "chevron.right", android: "chevron_right" }}
-              tintColor={theme.textMuted}
-              size={18}
-            />
+            <ChevronRight color={theme.textMuted} size={18} />
           </Pressable>
         )}
 
@@ -166,13 +154,7 @@ function Opciones({
             style={styles.fila}
           >
             <Text style={[styles.etiqueta, { color: theme.text }]}>{opcion.texto}</Text>
-            {activa && (
-              <SymbolView
-                name={{ ios: "checkmark", android: "check" }}
-                tintColor={theme.accent}
-                size={20}
-              />
-            )}
+            {activa && <Check color={theme.accent} size={20} />}
           </Pressable>
         );
       })}

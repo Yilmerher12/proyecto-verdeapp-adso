@@ -1,5 +1,4 @@
 import { useFocusEffect, useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -23,6 +22,7 @@ import { Pestanas } from "@/components/Pestanas";
 import { TarjetaUsuario } from "@/components/TarjetaUsuario";
 import { useTheme } from "@/hooks/use-theme";
 import { useTotalesAdmin } from "@/hooks/use-totales-admin";
+import { BellDot } from "lucide-react-native";
 
 // ¿Qué? Inicio del Administrador del Sistema: un aviso si hay solicitudes pendientes, las tres pestañas de usuarios (Residentes,
 //       Recicladores y Administradores, cada una con su total) y la lista de la pestaña elegida, de a 20.
@@ -78,11 +78,7 @@ export default function InicioAdminSistema() {
                 accessibilityRole="summary"
                 style={[styles.aviso, { backgroundColor: theme.warningSoft }]}
               >
-                <SymbolView
-                  name={{ ios: "bell.badge", android: "notifications_active" }}
-                  size={20}
-                  tintColor={theme.onWarningSoft}
-                />
+                <BellDot size={20} color={theme.onWarningSoft} />
                 <Text style={[styles.textoAviso, { color: theme.onWarningSoft }]}>
                   {t("adminSistema.pendientes", { count: pendientes })}
                 </Text>
