@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import { Tabs, useIsFocused } from "expo-router";
 import { Pressable, Text } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { EncabezadoAcciones } from "@/components/EncabezadoAcciones";
 import { Medidas } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import type { Boton } from "@/navegacion/barras";
+import { ChevronLeft } from "lucide-react-native";
 
 // ¿Qué? Barra de pestañas de abajo con los botones que se le pasen, con los colores del tema.
 // ¿Para qué? Las cuatro carpetas de rol (residente, reciclador, admin-conjunto, admin-sistema) dibujan la
@@ -100,7 +100,7 @@ export function BarraDePestanas({
               </Text>
             ),
             tabBarIcon: ({ color }) => (
-              <SymbolView name={boton.icono} tintColor={color} size={Medidas.iconoBarra} />
+              <boton.icono color={color} size={Medidas.iconoBarra} />
             ),
           }}
         />
@@ -120,9 +120,8 @@ export function BarraDePestanas({
                 onPress={() => navigation.goBack()}
                 style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
               >
-                <SymbolView
-                  name={{ ios: "chevron.left", android: "arrow_back" }}
-                  tintColor={theme.text}
+                <ChevronLeft
+                  color={theme.text}
                   size={22}
                 />
               </Pressable>

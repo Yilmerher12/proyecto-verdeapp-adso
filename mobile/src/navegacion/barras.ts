@@ -1,4 +1,4 @@
-import type { SymbolViewProps } from "expo-symbols";
+import { BookOpen, Calendar, ChartColumn, House, Inbox, ListChecks, MapPin, Megaphone, Newspaper, Users, type LucideIcon } from "lucide-react-native";
 
 // ¿Qué? Qué carpeta de rutas (src/app/residente, reciclador, admin-conjunto o admin-sistema) le corresponde a
 //       cada rol, y los botones de la barra de pestañas de cada carpeta.
@@ -19,14 +19,14 @@ export const GRUPO_POR_ROL: Record<number, Grupo> = {
 export type Boton = {
   ruta: string;
   texto: string;
-  // ¿Qué? Ícono en iPhone (SF Symbols) y en Android (Material Symbols).
-  icono: SymbolViewProps["name"];
+  // ¿Qué? El ícono de la opción: un componente de `lucide-react-native` (el mismo conjunto que la web).
+  icono: LucideIcon;
 };
 
 const INICIO: Boton = {
   ruta: "index",
   texto: "navegacion.inicio",
-  icono: { ios: "house", android: "home" },
+  icono: House,
 };
 
 export const BARRAS: Record<Grupo, Boton[]> = {
@@ -35,17 +35,17 @@ export const BARRAS: Record<Grupo, Boton[]> = {
     {
       ruta: "avisos",
       texto: "navegacion.avisos",
-      icono: { ios: "megaphone", android: "campaign" },
+      icono: Megaphone,
     },
     {
       ruta: "directorio",
       texto: "navegacion.directorio",
-      icono: { ios: "person.2", android: "groups" },
+      icono: Users,
     },
     {
       ruta: "aprender",
       texto: "navegacion.aprender",
-      icono: { ios: "book", android: "menu_book" },
+      icono: BookOpen,
     },
   ],
   reciclador: [
@@ -53,17 +53,17 @@ export const BARRAS: Record<Grupo, Boton[]> = {
     {
       ruta: "auditorias",
       texto: "navegacion.auditorias",
-      icono: { ios: "checklist", android: "checklist" },
+      icono: ListChecks,
     },
     {
       ruta: "avisos",
       texto: "navegacion.avisos",
-      icono: { ios: "megaphone", android: "campaign" },
+      icono: Megaphone,
     },
     {
       ruta: "puntos",
       texto: "navegacion.puntos",
-      icono: { ios: "mappin.and.ellipse", android: "location_on" },
+      icono: MapPin,
     },
   ],
   "admin-conjunto": [
@@ -71,22 +71,22 @@ export const BARRAS: Record<Grupo, Boton[]> = {
     {
       ruta: "comunicados",
       texto: "navegacion.comunicados",
-      icono: { ios: "megaphone", android: "campaign" },
+      icono: Megaphone,
     },
     {
       ruta: "agenda",
       texto: "navegacion.agenda",
-      icono: { ios: "calendar", android: "calendar_month" },
+      icono: Calendar,
     },
     {
       ruta: "desempeno",
       texto: "navegacion.desempeno",
-      icono: { ios: "chart.bar", android: "bar_chart" },
+      icono: ChartColumn,
     },
     {
       ruta: "novedades",
       texto: "navegacion.novedades",
-      icono: { ios: "newspaper", android: "newsmode" },
+      icono: Newspaper,
     },
   ],
   "admin-sistema": [
@@ -94,22 +94,22 @@ export const BARRAS: Record<Grupo, Boton[]> = {
     {
       ruta: "solicitudes",
       texto: "navegacion.solicitudes",
-      icono: { ios: "tray", android: "inbox" },
+      icono: Inbox,
     },
     {
       ruta: "novedades",
       texto: "navegacion.novedades",
-      icono: { ios: "newspaper", android: "newsmode" },
+      icono: Newspaper,
     },
     {
       ruta: "contenido",
       texto: "navegacion.contenido",
-      icono: { ios: "book", android: "menu_book" },
+      icono: BookOpen,
     },
     {
       ruta: "puntos",
       texto: "navegacion.puntos",
-      icono: { ios: "mappin.and.ellipse", android: "location_on" },
+      icono: MapPin,
     },
   ],
 };
