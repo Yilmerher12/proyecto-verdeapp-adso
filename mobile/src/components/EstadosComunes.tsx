@@ -1,10 +1,21 @@
 import { useRouter } from "expo-router";
 import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import type { ReactNode } from "react";
+import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 
 import { tipoDeError } from "@/api/tipo-de-error";
+import { Ciclos, Opacidades } from "@/constants/animaciones";
+import { Espacios, Radios } from "@/constants/theme";
+import { useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Los estados que comparten todas las pantallas cuando no hay nada que mostrar (docs/gestion-proyecto/
@@ -107,35 +118,86 @@ export function EstadoDeError({
   );
 }
 
-// ¿Qué? Silueta de una lista mientras carga por primera vez. Sin animación, para no molestar a quien la
-//       desactiva en su teléfono.
-// ¿Para qué? Que la pantalla no pegue un salto cuando llegan los datos: la silueta debe medir parecido a lo que va a mostrar.
-// ¿Impacto? Con `compacto` cada barra mide 44 px más 12 de espacio (56 px por fila, lo mismo que una fila de auditoría) y no
-//           lleva margen propio, para usarla dentro de una pantalla que ya tiene el suyo (issue #843). Sin `compacto` son
-//           barras de 72 px con 16 de margen, como siempre.
+// ¿Qué? Silueta de lo que va a aparecer mientras carga por primera vez, con tres formas: `tarjeta` (por defecto: una tarjeta con un título y dos
+//       líneas), `fila` (una barra de 44 px, como una fila de auditoría) y `grafica` (una tarjeta con barras de distinta altura). Late despacio
+//       (un ciclo cada 1,2 s) y, con «Reducir movimiento» activado, se queda quieta.
+// ¿Para qué? Antes eran siempre cuatro barras lisas de 72 px, sin movimiento: al terminar de cargar, las tarjetas reales medían otra cosa y el contenido
+//           «saltaba», y quietas parecían una pantalla congelada (rediseño #847, sección 9.8, issue #863).
+// ¿Impacto? Con `fila` cada barra mide 44 px más 12 de espacio (56 px por fila, lo mismo que una fila de auditoría) y no lleva margen propio, para usarla
+//           dentro de una pantalla que ya tiene el suyo (issue #843). `tarjeta` y `grafica` llevan 16 de margen. El latido es uno solo para todo el bloque,
+//           así que todas las piezas se encienden y se apagan juntas. `filas` no cuenta en `grafica` (es una sola tarjeta).
+const ALTURAS_BARRAS = [0.5, 0.8, 0.65, 0.95, 0.7, 0.55, 0.85, 0.75];
+
 export function EsqueletoLista({
   filas = 4,
-  compacto = false,
+  forma = "tarjeta",
 }: {
   filas?: number;
-  compacto?: boolean;
+  forma?: "tarjeta" | "fila" | "grafica";
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const quieto = useReducirMovimiento();
+  const opacidad = useSharedValue(1);
+  const estiloLatido = useAnimatedStyle(() => ({ opacity: opacidad.get() }));
+
+  useEffect(() => {
+    if (quieto) {
+      opacidad.set(1);
+      return;
+    }
+    const medio = Ciclos.pulso / 2;
+    opacidad.set(
+      withRepeat(
+        withSequence(
+          withTiming(Opacidades.esqueleto, { duration: medio }),
+          withTiming(1, { duration: medio }),
+        ),
+        -1,
+      ),
+    );
+  }, [quieto, opacidad]);
+
+  const linea = (ancho: `${number}%`, alto: number) => (
+    <View style={{ width: ancho, height: alto, borderRadius: 6, backgroundColor: theme.inset }} />
+  );
+
   return (
-    <View
+    <Animated.View
       accessible
       accessibilityLabel={t("common.loading")}
       accessibilityRole="progressbar"
-      style={[styles.lista, compacto && styles.listaCompacta]}
+      style={[styles.lista, forma === "fila" && styles.listaCompacta, estiloLatido]}
     >
-      {Array.from({ length: filas }, (_, i) => (
-        <View
-          key={i}
-          style={[styles.fila, compacto && styles.filaCompacta, { backgroundColor: theme.inset }]}
-        />
-      ))}
-    </View>
+      {forma === "grafica" ? (
+        <View style={[styles.tarjeta, { backgroundColor: theme.card }]}>
+          {linea("45%", 14)}
+          <View style={styles.barras}>
+            {ALTURAS_BARRAS.map((altura, i) => (
+              <View
+                key={i}
+                style={[styles.barra, { height: `${altura * 100}%`, backgroundColor: theme.inset }]}
+              />
+            ))}
+          </View>
+        </View>
+      ) : (
+        Array.from({ length: filas }, (_, i) =>
+          forma === "fila" ? (
+            <View
+              key={i}
+              style={[styles.fila, styles.filaCompacta, { backgroundColor: theme.inset }]}
+            />
+          ) : (
+            <View key={i} style={[styles.tarjeta, { backgroundColor: theme.card }]}>
+              {linea("60%", 14)}
+              {linea("90%", 10)}
+              {linea("35%", 10)}
+            </View>
+          ),
+        )
+      )}
+    </Animated.View>
   );
 }
 
@@ -154,7 +216,10 @@ const styles = StyleSheet.create({
   },
   textoBoton: { fontSize: 16, fontWeight: "600" },
   lista: { padding: 16, gap: 12 },
-  fila: { height: 72, borderRadius: 12 },
+  fila: { borderRadius: 12 },
   listaCompacta: { padding: 0 },
   filaCompacta: { height: 44 },
+  tarjeta: { borderRadius: Radios.tarjeta, padding: Espacios.l, gap: Espacios.s },
+  barras: { height: 120, flexDirection: "row", alignItems: "flex-end", gap: Espacios.s },
+  barra: { flex: 1, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
 });
