@@ -122,15 +122,22 @@ jobs:
         #           docs/gestion-proyecto/auditorias/auditoria-dependencias.md) — una
         #           dependencia nueva con un CVE podía colarse en un PR sin
         #           que nadie se enterara hasta la próxima revisión manual.
-        # ¿Impacto? Sin excepciones: antes se ignoraba PYSEC-2026-1325
-        #           (paquete `ecdsa`, que arrastraba python-jose). Desde el
-        #           issue #312 los JWT se firman con PyJWT y `ecdsa` ya no
-        #           está instalado, así que cualquier alerta hace fallar el paso.
+        # ¿Impacto? Una sola excepción, temporal (2026-12-22): GHSA-rr9w-vmjp-9cg9,
+        #           de Pillow (`ImageMath`: dividir o sacar el módulo de un píxel
+        #           `INT32_MIN` entre `-1` tumba el proceso). Se ignora porque
+        #           todavía no existe una versión corregida (la 13.0.0 es la última
+        #           y la alerta cubre hasta ella) y porque la app no usa `ImageMath`:
+        #           solo abre y valida imágenes con `Image.open`
+        #           (`be/app/utils/imagenes.py`). QUITAR `--ignore-vuln` y subir
+        #           Pillow en cuanto salga la versión corregida. Antes se ignoraba
+        #           PYSEC-2026-1325 (paquete `ecdsa`, que arrastraba python-jose);
+        #           desde el issue #312 ya no está instalado. Cualquier otra alerta
+        #           hace fallar el paso.
         #           "pip-audit@2.10.1": versión exacta de la herramienta
         #           (issue #316, CN-029) — antes uvx bajaba la más nueva del día.
         run: |
           uv export --no-hashes --no-dev > requirements-ci.txt
-          uvx pip-audit@2.10.1 --requirement requirements-ci.txt -s osv
+          uvx pip-audit@2.10.1 --requirement requirements-ci.txt -s osv --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
   frontend:
     name: Frontend (tsc + eslint + vitest)
