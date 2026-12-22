@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: Espacios.xl,
     alignItems: "center",
-    justifyContent: "flex-end",
+    justifyContent: "center",
     gap: Espacios.m,
   },
   circulo: {
