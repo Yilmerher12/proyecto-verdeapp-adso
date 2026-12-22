@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 
 import { tipoDeError } from "@/api/tipo-de-error";
 import { Ciclos, Opacidades } from "@/constants/animaciones";
-import { Espacios, Radios } from "@/constants/theme";
+import { Espacios, Medidas, Radios } from "@/constants/theme";
 import { useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -59,9 +59,23 @@ function Boton({ texto, alTocar }: { texto: string; alTocar: () => void }) {
   );
 }
 
-// ¿Qué? Lista o pantalla sin datos. Ejemplo: titulo «Aún no hay avisos», mensaje «Cuando tu conjunto publique uno, lo verás aquí.»
+// ¿Qué? Lista o pantalla sin datos: el ícono dentro de un círculo suave del verde de la app, el título y el mensaje. Sin botón.
+//       Ejemplo: titulo «Aún no hay avisos», mensaje «Cuando tu conjunto publique uno, lo verás aquí.»
+// ¿Para qué? Antes era un ícono y dos textos en gris que se veían apagados, como deshabilitados (rediseño #847, sección 9.8, issue #863).
+//           No lleva botón porque repetiría el «+ Nuevo» de la barra de arriba: una sola acción principal por pantalla.
+// ¿Impacto? El círculo es el color de acento con poca opacidad (`#RRGGBB` más `24` = 14 %), igual que el prototipo. Si la lista deja
+//           crear algo, el mensaje de esa pantalla lo dice; si solo se puede leer, no habla de crear.
 export function EstadoVacio({ titulo, mensaje }: { titulo: string; mensaje: string }) {
-  return <Mensaje icono={{ ios: "tray", android: "inbox" }} titulo={titulo} mensaje={mensaje} />;
+  const theme = useTheme();
+  return (
+    <View style={styles.centro}>
+      <View style={[styles.circulo, { backgroundColor: `${theme.accent}24` }]}>
+        <SymbolView name={{ ios: "tray", android: "inbox" }} tintColor={theme.accent} size={32} />
+      </View>
+      <Text style={[styles.titulo, { color: theme.text }]}>{titulo}</Text>
+      <Text style={[styles.mensaje, { color: theme.textMuted }]}>{mensaje}</Text>
+    </View>
+  );
 }
 
 // ¿Qué? El servidor respondió 5xx: mensaje y botón «Reintentar».
@@ -203,6 +217,14 @@ export function EsqueletoLista({
 
 const styles = StyleSheet.create({
   centro: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 8 },
+  circulo: {
+    width: Medidas.circuloVacio,
+    height: Medidas.circuloVacio,
+    borderRadius: Radios.pildora,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: Espacios.xs,
+  },
   titulo: { fontSize: 18, fontWeight: "600", textAlign: "center" },
   mensaje: { textAlign: "center" },
   boton: {
