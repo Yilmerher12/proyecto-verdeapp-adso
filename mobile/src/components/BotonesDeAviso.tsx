@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { Boton } from "@/components/Boton";
@@ -13,11 +12,12 @@ import {
   type EstadoRecicladorConjunto,
   type TipoAviso,
 } from "@/reciclador/reglas";
+import { CircleCheck, DoorOpen, TriangleAlert, Truck, type LucideIcon } from "lucide-react-native";
 
 type Accion = {
   tipo: TipoAviso;
   clave: "llegada" | "shutLleno" | "shutLibre" | "finalizacion";
-  icono: SymbolViewProps["name"];
+  icono: LucideIcon;
   // ¿Qué? El color cuenta algo: verde = lo positivo y disponible (llegar, SHUT libre), ámbar = la alerta (SHUT lleno) y neutro
   //       = el cierre (finalizar). El ícono y el texto siempre acompañan al color: el significado no depende solo de él.
   color: "accent" | "warning" | "neutro";
@@ -27,25 +27,25 @@ const ACCIONES: Accion[] = [
   {
     tipo: "LLEGADA_RECICLADOR",
     clave: "llegada",
-    icono: { ios: "box.truck.fill", android: "local_shipping" },
+    icono: Truck,
     color: "accent",
   },
   {
     tipo: "SHUT_LLENO",
     clave: "shutLleno",
-    icono: { ios: "exclamationmark.triangle.fill", android: "warning" },
+    icono: TriangleAlert,
     color: "warning",
   },
   {
     tipo: "SHUT_LIBRE",
     clave: "shutLibre",
-    icono: { ios: "checkmark.circle.fill", android: "check_circle" },
+    icono: CircleCheck,
     color: "accent",
   },
   {
     tipo: "FINALIZACION_RECICLADOR",
     clave: "finalizacion",
-    icono: { ios: "door.left.hand.open", android: "logout" },
+    icono: DoorOpen,
     color: "neutro",
   },
 ];
@@ -167,11 +167,7 @@ export function BotonesDeAviso({
                   : { backgroundColor: c.fondo },
               ]}
             >
-              <SymbolView
-                name={accion.icono}
-                size={22}
-                tintColor={apagado ? theme.textMuted : c.texto}
-              />
+              <accion.icono size={22} color={apagado ? theme.textMuted : c.texto} />
               <Text style={[styles.textoBoton, { color: apagado ? theme.textMuted : c.texto }]}>
                 {texto}
               </Text>

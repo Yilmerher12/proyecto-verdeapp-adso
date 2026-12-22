@@ -1,11 +1,11 @@
 import * as Clipboard from "expo-clipboard";
-import { SymbolView } from "expo-symbols";
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { enlaceDeSolicitud, SOLICITUD_ADMIN_EMAIL } from "@/admin-conjunto/solicitud";
 import { useTheme } from "@/hooks/use-theme";
+import { Check, Contact, Copy, FileText, type LucideIcon } from "lucide-react-native";
 
 // ¿Qué? El contenido de «Solicitar otro conjunto»: por qué se verifica el cargo, los dos pasos (enviar el correo con los documentos;
 //       recibir la confirmación), el correo con «Copiar» y el botón que abre la app de correo con el asunto ya escrito.
@@ -64,21 +64,19 @@ export function SolicitudOtroConjunto() {
             onPress={() => void copiar()}
             style={[styles.copiar, { borderColor: theme.borderControl }]}
           >
-            <SymbolView
-              name={
-                copiado
-                  ? { ios: "checkmark", android: "check" }
-                  : { ios: "doc.on.doc", android: "content_copy" }
-              }
+            {copiado ? <Check
               size={20}
-              tintColor={theme.link}
-            />
+              color={theme.link}
+            /> : <Copy
+              size={20}
+              color={theme.link}
+            />}
           </Pressable>
         </View>
         <Text style={{ color: theme.textMuted }}>{t(`${k}.paso1Campos`)}</Text>
-        <Documento icono={{ ios: "doc.text", android: "description" }} texto={t(`${k}.doc1`)} />
+        <Documento icono={FileText} texto={t(`${k}.doc1`)} />
         <Documento
-          icono={{ ios: "person.text.rectangle", android: "badge" }}
+          icono={Contact}
           texto={t(`${k}.doc2`)}
         />
       </Paso>
@@ -129,11 +127,11 @@ function Paso({
   );
 }
 
-function Documento({ icono, texto }: { icono: { ios: string; android: string }; texto: string }) {
+function Documento({ icono: Icono, texto }: { icono: LucideIcon; texto: string }) {
   const theme = useTheme();
   return (
     <View style={styles.documento}>
-      <SymbolView name={icono as never} size={18} tintColor={theme.link} />
+      <Icono size={18} color={theme.link} />
       <Text style={{ color: theme.textMuted, flex: 1 }}>{texto}</Text>
     </View>
   );

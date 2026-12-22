@@ -1,5 +1,4 @@
 import { StyleSheet, Text, View } from "react-native";
-import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { SelectorConjunto, type OpcionConjunto } from "@/components/SelectorConjunto";
@@ -10,6 +9,7 @@ import {
   type ConjuntoAutorizado,
   type EstadoRecicladorConjunto,
 } from "@/reciclador/reglas";
+import { Circle, CircleCheck, TriangleAlert, type LucideIcon } from "lucide-react-native";
 
 // ¿Qué? «Mis conjuntos»: el selector del conjunto que está atendiendo, su dirección y localidad, y su estado («Estás en el
 //       conjunto» o «No has llegado», «SHUT lleno» o «SHUT libre»).
@@ -69,8 +69,8 @@ export function TarjetaConjuntoReciclador({
           <Etiqueta
             icono={
               estado.presente
-                ? { ios: "checkmark.circle.fill", android: "check_circle" }
-                : { ios: "circle", android: "radio_button_unchecked" }
+                ? CircleCheck
+                : Circle
             }
             texto={t(estado.presente ? "inicioReciclador.presente" : "inicioReciclador.ausente")}
             resaltada={estado.presente}
@@ -78,8 +78,8 @@ export function TarjetaConjuntoReciclador({
           <Etiqueta
             icono={
               estado.shut_lleno
-                ? { ios: "exclamationmark.triangle.fill", android: "warning" }
-                : { ios: "checkmark.circle", android: "check_circle" }
+                ? TriangleAlert
+                : CircleCheck
             }
             texto={t(
               estado.shut_lleno ? "inicioReciclador.shutLleno" : "inicioReciclador.shutLibre",
@@ -93,12 +93,12 @@ export function TarjetaConjuntoReciclador({
 }
 
 function Etiqueta({
-  icono,
+  icono: Icono,
   texto,
   resaltada = false,
   aviso = false,
 }: {
-  icono: SymbolViewProps["name"];
+  icono: LucideIcon;
   texto: string;
   resaltada?: boolean;
   aviso?: boolean;
@@ -108,7 +108,7 @@ function Etiqueta({
   const color = aviso ? theme.onWarningSoft : resaltada ? theme.onAccent : theme.text;
   return (
     <View style={[styles.etiqueta, { backgroundColor: fondo }]}>
-      <SymbolView name={icono} size={16} tintColor={color} />
+      <Icono size={16} color={color} />
       <Text style={{ color, fontWeight: "600" }}>{texto}</Text>
     </View>
   );
