@@ -78,6 +78,25 @@ export function EstadoVacio({ titulo, mensaje }: { titulo: string; mensaje: stri
   );
 }
 
+// ¿Qué? Franja corta que avisa que actualizar falló aunque la lista ya tenía datos, y que lo que se ve puede estar desactualizado.
+// ¿Para qué? Al deslizar hacia abajo sin conexión, la lista conservaba lo anterior y no decía nada: parecía actualizada y no lo estaba
+//           (issue #873). La pantalla de error de pantalla completa solo sirve cuando no hay nada que mostrar.
+// ¿Impacto? No quita la lista ni pide reintentar: deslizar de nuevo ya es el reintento. Se va sola cuando una actualización sale bien.
+//           El lector de pantalla la anuncia sin interrumpir (`accessibilityLiveRegion="polite"`).
+export function AvisoDeActualizacion() {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  return (
+    <View
+      accessibilityLiveRegion="polite"
+      accessibilityRole="alert"
+      style={[styles.avisoActualizar, { backgroundColor: theme.errorSoft }]}
+    >
+      <Text style={{ color: theme.error }}>{t("estados.noSePudoActualizar")}</Text>
+    </View>
+  );
+}
+
 // ¿Qué? El servidor respondió 5xx: mensaje y botón «Reintentar».
 export function EstadoErrorServidor({ alReintentar }: { alReintentar: () => void }) {
   const { t } = useTranslation();
@@ -224,6 +243,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: Espacios.xs,
+  },
+  avisoActualizar: {
+    borderRadius: Radios.campo,
+    padding: Espacios.m,
+    marginHorizontal: Espacios.l,
+    marginVertical: Espacios.s,
   },
   titulo: { fontSize: 18, fontWeight: "600", textAlign: "center" },
   mensaje: { textAlign: "center" },

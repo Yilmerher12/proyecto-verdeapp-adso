@@ -13,7 +13,12 @@ import {
 import Animated, { Keyframe } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 
-import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import {
+  AvisoDeActualizacion,
+  EsqueletoLista,
+  EstadoDeError,
+  EstadoVacio,
+} from "@/components/EstadosComunes";
 import { PieDeLista } from "@/components/PieDeLista";
 import { Distancias, MAX_TARJETAS_ANIMADAS, Retrasos, Tiempos } from "@/constants/animaciones";
 import { useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
@@ -166,6 +171,9 @@ export function ListaPaginada<T>({
       {directorio && lista.items.length > 0 && (
         <Text style={[styles.contador, { color: theme.textMuted }]}>{mostrando}</Text>
       )}
+      {lista.items.length > 0 && lista.errorInicial && !lista.cargandoInicial ? (
+        <AvisoDeActualizacion />
+      ) : null}
       <View style={styles.todo}>{contenido()}</View>
       {lejos && (
         <Pressable

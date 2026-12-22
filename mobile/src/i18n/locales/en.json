@@ -230,6 +230,7 @@
     "errorServidorMensaje": "Try again in a moment.",
     "reintentar": "Retry",
     "noSePudoCargar": "Could not load",
+    "noSePudoActualizar": "Could not update. What you see may be out of date.",
     "sinPermisoTitulo": "You do not have access to this screen",
     "sinPermisoMensaje": "If you think this is a mistake, write to the support team."
   },

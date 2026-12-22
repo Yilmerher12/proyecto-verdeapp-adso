@@ -5,7 +5,12 @@ import { useTranslation } from "react-i18next";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { ConfirmarSolicitud } from "@/components/ConfirmarSolicitud";
-import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import {
+  AvisoDeActualizacion,
+  EsqueletoLista,
+  EstadoDeError,
+  EstadoVacio,
+} from "@/components/EstadosComunes";
 import { TarjetaDesvinculacion } from "@/components/TarjetaDesvinculacion";
 import { useDesvinculaciones } from "@/hooks/use-desvinculaciones";
 import { useTheme } from "@/hooks/use-theme";
@@ -84,6 +89,7 @@ export function ListaDesvinculaciones({
   return (
     <>
       <FlatList
+        testID="lista-desvinculaciones"
         contentContainerStyle={styles.contenido}
         data={items ?? []}
         keyExtractor={(s) => s.id}
@@ -104,6 +110,7 @@ export function ListaDesvinculaciones({
         ListHeaderComponent={
           <>
             {arriba}
+            {items !== null && error ? <AvisoDeActualizacion /> : null}
             {aviso ? (
               <Text
                 accessibilityLiveRegion="polite"
