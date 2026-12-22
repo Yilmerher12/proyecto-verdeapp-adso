@@ -250,6 +250,8 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 
 ### 8.2 Perfil
 
+> **Hecho** en el issue #880: foto tocable con `HojaDeFoto`, «Editar», «Cancelar» y «Guardar» en la barra (`mobile/src/app/(comun)/perfil.tsx`), datos en dos grupos y la misma hoja en `FotosEvidencia` (`mobile/src/components/HojaDeFoto.tsx`).
+
 | Opción | Qué es | Veredicto |
 | --- | --- | --- |
 | Actual | Lo descrito arriba. | Para comparar. |
