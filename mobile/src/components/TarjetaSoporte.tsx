@@ -9,13 +9,14 @@ import { bandaDePrioridad, tonoDeEstadoSoporte, tonoDePrioridad } from "@/compon
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import type { SoporteItem } from "@/solicitudes/reglas";
+import { Circle, CircleCheck, Eye, Flag } from "lucide-react-native";
 
-const ICONO_PRIORIDAD = { ios: "flag", android: "flag" } as const;
+const ICONO_PRIORIDAD = Flag;
 
 const ICONO_DEL_ESTADO = {
-  NUEVA: { ios: "circle.fill", android: "fiber_manual_record" },
-  EN_REVISION: { ios: "eye", android: "visibility" },
-  RESUELTA: { ios: "checkmark.circle", android: "check_circle" },
+  NUEVA: Circle,
+  EN_REVISION: Eye,
+  RESUELTA: CircleCheck,
 } as const;
 
 // ¿Qué? La tarjeta de una consulta de soporte en la lista del Administrador del Sistema: quién escribió, de qué conjunto, cuándo,

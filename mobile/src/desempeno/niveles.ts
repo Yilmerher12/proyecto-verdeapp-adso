@@ -1,5 +1,3 @@
-import type { ComponentProps } from "react";
-import type { SymbolView } from "expo-symbols";
 
 import type { ThemeColors } from "@/constants/theme";
 import type { NivelDesempeno } from "@/desempeno/calculos";
@@ -9,8 +7,6 @@ import type { NivelDesempeno } from "@/desempeno/calculos";
 //           ranking y las filas de auditorías.
 // ¿Impacto? El color nunca es la única señal: cada nivel tiene una carita de forma distinta (sonrisa, neutra, triste; se dibujan
 //           en `IconoNivel`) y su nombre. Cambió de ✓ − ✕ a caritas en el rediseño #847 (issue #859). Los colores son nombres del tema (`useTheme()`), no valores sueltos.
-export type NombreDeIcono = ComponentProps<typeof SymbolView>["name"];
-
 export type CaraDeNivel = "sonrisa" | "neutra" | "triste";
 
 export const NIVELES: Record<

@@ -1,7 +1,7 @@
-import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useTheme } from "@/hooks/use-theme";
+import { type LucideIcon } from "lucide-react-native";
 
 export type TonoChip = "neutro" | "exito" | "aviso" | "info" | "morado" | "peligro";
 
@@ -15,11 +15,11 @@ export type TonoChip = "neutro" | "exito" | "aviso" | "info" | "morado" | "pelig
 export function Chip({
   texto,
   tono = "neutro",
-  icono,
+  icono: Icono,
 }: {
   texto: string;
   tono?: TonoChip;
-  icono?: SymbolViewProps["name"];
+  icono?: LucideIcon;
 }) {
   const theme = useTheme();
   const colores =
@@ -37,7 +37,7 @@ export function Chip({
 
   return (
     <View style={[styles.chip, { backgroundColor: colores.fondo, borderColor: colores.borde }]}>
-      {icono ? <SymbolView name={icono} size={12} tintColor={colores.texto} /> : null}
+      {Icono ? <Icono size={12} color={colores.texto} /> : null}
       <Text style={[styles.texto, { color: colores.texto }]}>{texto}</Text>
     </View>
   );

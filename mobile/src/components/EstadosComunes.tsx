@@ -1,5 +1,4 @@
 import { useRouter } from "expo-router";
-import { SymbolView, type SymbolViewProps } from "expo-symbols";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -17,6 +16,7 @@ import { Ciclos, Opacidades } from "@/constants/animaciones";
 import { Espacios, Medidas, Radios } from "@/constants/theme";
 import { useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
 import { useTheme } from "@/hooks/use-theme";
+import { Inbox, Lock, TriangleAlert, type LucideIcon } from "lucide-react-native";
 
 // ¿Qué? Los estados que comparten todas las pantallas cuando no hay nada que mostrar (docs/gestion-proyecto/
 //       prototipo-navegacion-base-movil.md, sección 5): vacío, error del servidor con «Reintentar», sin permiso
@@ -25,12 +25,12 @@ import { useTheme } from "@/hooks/use-theme";
 //           vacía NO es un error: EstadoVacio explica qué irá ahí.
 // ¿Impacto? Los textos de «vacío» los pone cada pantalla (ya traducidos), porque dependen de lo que falte.
 function Mensaje({
-  icono,
+  icono: Icono,
   titulo,
   mensaje,
   children,
 }: {
-  icono: SymbolViewProps["name"];
+  icono: LucideIcon;
   titulo: string;
   mensaje: string;
   children?: ReactNode;
@@ -38,7 +38,7 @@ function Mensaje({
   const theme = useTheme();
   return (
     <View style={styles.centro}>
-      <SymbolView name={icono} tintColor={theme.textMuted} size={40} />
+      <Icono color={theme.textMuted} size={40} />
       <Text style={[styles.titulo, { color: theme.text }]}>{titulo}</Text>
       <Text style={[styles.mensaje, { color: theme.textMuted }]}>{mensaje}</Text>
       {children}
@@ -70,7 +70,7 @@ export function EstadoVacio({ titulo, mensaje }: { titulo: string; mensaje: stri
   return (
     <View style={styles.centro}>
       <View style={[styles.circulo, { backgroundColor: `${theme.accent}24` }]}>
-        <SymbolView name={{ ios: "tray", android: "inbox" }} tintColor={theme.accent} size={32} />
+        <Inbox color={theme.accent} size={32} />
       </View>
       <Text style={[styles.titulo, { color: theme.text }]}>{titulo}</Text>
       <Text style={[styles.mensaje, { color: theme.textMuted }]}>{mensaje}</Text>
@@ -102,7 +102,7 @@ export function EstadoErrorServidor({ alReintentar }: { alReintentar: () => void
   const { t } = useTranslation();
   return (
     <Mensaje
-      icono={{ ios: "exclamationmark.triangle", android: "warning" }}
+      icono={TriangleAlert}
       titulo={t("estados.errorServidorTitulo")}
       mensaje={t("estados.errorServidorMensaje")}
     >
@@ -117,7 +117,7 @@ export function EstadoSinPermiso() {
   const router = useRouter();
   return (
     <Mensaje
-      icono={{ ios: "lock", android: "lock" }}
+      icono={Lock}
       titulo={t("estados.sinPermisoTitulo")}
       mensaje={t("estados.sinPermisoMensaje")}
     >
@@ -142,7 +142,7 @@ export function EstadoDeError({
   if (tipo === "servidor") return <EstadoErrorServidor alReintentar={alReintentar} />;
   return (
     <Mensaje
-      icono={{ ios: "exclamationmark.triangle", android: "warning" }}
+      icono={TriangleAlert}
       titulo={t("estados.noSePudoCargar")}
       mensaje={t("common.loadError")}
     >

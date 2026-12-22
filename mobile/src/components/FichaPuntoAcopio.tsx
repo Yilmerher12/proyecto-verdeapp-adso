@@ -14,6 +14,7 @@ import {
 } from "@/directorio/enlaces";
 import { Boton } from "@/components/Boton";
 import { useTheme } from "@/hooks/use-theme";
+import { Check, Copy, Navigation } from "lucide-react-native";
 
 export type PuntoFicha = Pick<
   components["schemas"]["PuntoAcopioDirectorioResponse"],
@@ -89,15 +90,15 @@ export function FichaPuntoAcopio({
             void Linking.openURL(enlaceDeMapas(punto.direccion, punto.nombre_localidad))
           }
           etiqueta={t(`${k}.howToGetThere`)}
-          icono={{ ios: "location.fill", android: "navigation" }}
+          icono={Navigation}
         />
         <Boton
           alPresionar={() => void copiarDireccion()}
           etiqueta={copiada ? t(`${k}.addressCopied`) : t("directorio.copyAddress")}
           icono={
             copiada
-              ? { ios: "checkmark", android: "check" }
-              : { ios: "doc.on.doc", android: "content_copy" }
+              ? Check
+              : Copy
           }
           variante="secundario"
         />

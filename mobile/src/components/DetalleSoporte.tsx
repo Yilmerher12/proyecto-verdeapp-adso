@@ -24,6 +24,7 @@ import {
   type PrioridadSoporte,
   type SoporteItem,
 } from "@/solicitudes/reglas";
+import { Flag } from "lucide-react-native";
 
 type Ventana = "responder" | "prioridad" | CambioDeEstado;
 
@@ -110,7 +111,7 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
       <View style={styles.fila}>
         <Chip texto={estado} tono={tonoDeEstadoSoporte(item.estado)} />
         <Chip
-          icono={{ ios: "flag", android: "flag" }}
+          icono={Flag}
           texto={nivel}
           tono={tonoDePrioridad(item.prioridad)}
         />

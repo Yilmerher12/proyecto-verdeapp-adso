@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { AccessibilityInfo, Modal, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
@@ -10,6 +9,7 @@ import { Boton } from "@/components/Boton";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { EvitarTeclado } from "@/components/EvitarTeclado";
 import { useTheme } from "@/hooks/use-theme";
+import { Clock, UserMinus } from "lucide-react-native";
 
 // ¿Qué? Máximo de caracteres del motivo. Es `DESVINCULACION_MOTIVO_MAX_LENGTH` de la web y del backend (`be/app/schemas/desvinculacion.py`).
 const MOTIVO_MAX = 1000;
@@ -71,10 +71,9 @@ export function DesvinculacionConjuntoAdmin({
 
       {tieneSolicitudPendiente ? (
         <View style={[styles.pendiente, { backgroundColor: theme.warningSoft }]}>
-          <SymbolView
-            name={{ ios: "clock", android: "schedule" }}
+          <Clock
             size={16}
-            tintColor={theme.onWarningSoft}
+            color={theme.onWarningSoft}
           />
           <Text style={{ color: theme.onWarningSoft, fontWeight: "700", flexShrink: 1 }}>
             {t(`${k}.pendingBadge`)}
@@ -85,7 +84,7 @@ export function DesvinculacionConjuntoAdmin({
           <Boton
             alPresionar={() => setAbierta(true)}
             etiqueta={t(`${k}.solicitarButton`)}
-            icono={{ ios: "person.badge.minus", android: "person_remove" }}
+            icono={UserMinus}
             variante="peligro"
           />
           <Text style={{ color: theme.textMuted, fontSize: 13 }}>{t(`${k}.clarification`)}</Text>
