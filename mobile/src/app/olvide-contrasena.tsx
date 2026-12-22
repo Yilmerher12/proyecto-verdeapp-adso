@@ -3,6 +3,7 @@ import { Mail } from "lucide-react-native";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import Animated, { FadeIn } from "react-native-reanimated";
 
 import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { api } from "@/api/cliente";
@@ -10,7 +11,9 @@ import { mensajeDelCambio } from "@/auth/contrasena";
 import { Boton } from "@/components/Boton";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { Pantalla } from "@/components/Pantalla";
+import { Tiempos } from "@/constants/animaciones";
 import { Espacios, Medidas, Radios } from "@/constants/theme";
+import { useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
 import { useTheme } from "@/hooks/use-theme";
 import { CORREO_MAX_LENGTH, correoValido } from "@/validacion/correo";
 
@@ -26,6 +29,7 @@ export default function OlvideContrasena() {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
+  const sinMovimiento = useReducirMovimiento();
 
   const [correo, setCorreo] = useState("");
   const [tocado, setTocado] = useState(false);
@@ -62,7 +66,10 @@ export default function OlvideContrasena() {
   if (enviadoA !== null) {
     return (
       <Pantalla>
-        <View style={styles.resultado}>
+        <Animated.View
+          entering={sinMovimiento ? undefined : FadeIn.duration(Tiempos.hoja)}
+          style={styles.resultado}
+        >
           <View style={[styles.circulo, { backgroundColor: `${theme.accent}24` }]}>
             <Mail size={32} color={theme.accent} />
           </View>
@@ -80,7 +87,7 @@ export default function OlvideContrasena() {
               variante="secundario"
             />
           </View>
-        </View>
+        </Animated.View>
       </Pantalla>
     );
   }
