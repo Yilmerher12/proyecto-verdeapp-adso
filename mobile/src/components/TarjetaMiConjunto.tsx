@@ -1,5 +1,4 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { formatearFecha } from "@/fechas/formato";
@@ -7,6 +6,7 @@ import type { ResumenConjunto } from "@/hooks/use-resumen-conjunto";
 import { SEMANAS_DEL_RESUMEN } from "@/hooks/use-resumen-conjunto";
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
+import { ChevronRight } from "lucide-react-native";
 
 // ¿Qué? Tarjeta «Mi conjunto · últimas 8 semanas» del Inicio del Residente: cuántas auditorías salieron Bueno sobre el
 //       total («9 de 12 Bueno») y la fecha de la última. Toda la tarjeta es un botón que abre Desempeño.
@@ -96,11 +96,7 @@ export function TarjetaMiConjunto({
         <Text style={{ color: theme.link, fontWeight: "700" }}>
           {t("inicioResidente.conjunto.ver")}
         </Text>
-        <SymbolView
-          name={{ ios: "chevron.right", android: "chevron_right" }}
-          size={16}
-          tintColor={theme.link}
-        />
+        <ChevronRight size={16} color={theme.link} />
       </View>
     </Tarjeta>
   );

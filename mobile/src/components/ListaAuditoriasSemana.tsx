@@ -1,6 +1,5 @@
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { EsqueletoLista, EstadoVacio } from "@/components/EstadosComunes";
@@ -9,6 +8,7 @@ import { IconoNivel } from "@/components/IconoNivel";
 import { formatearFecha } from "@/fechas/formato";
 import type { AuditoriaConjunto } from "@/hooks/use-auditorias-semana";
 import { useTheme } from "@/hooks/use-theme";
+import { ChevronRight } from "lucide-react-native";
 
 // ¿Qué? Una fila de auditoría: el tema, la fecha y su calificación (ícono + nombre + color suave).
 // ¿Para qué? La usan la pestaña «Semana elegida», la lista del período con pocos datos, el historial completo (pestaña
@@ -47,13 +47,7 @@ export function FilaAuditoria({
       <View style={styles.nivel}>
         <IconoNivel nivel={nivel} />
         <Text style={{ color: theme.text, fontWeight: "600" }}>{nombre}</Text>
-        {alAbrir ? (
-          <SymbolView
-            name={{ ios: "chevron.right", android: "chevron_right" }}
-            size={14}
-            tintColor={theme.textMuted}
-          />
-        ) : null}
+        {alAbrir ? <ChevronRight size={14} color={theme.textMuted} /> : null}
       </View>
     </Pressable>
   );

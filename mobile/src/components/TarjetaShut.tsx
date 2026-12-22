@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { Boton } from "@/components/Boton";
@@ -10,6 +9,7 @@ import { mensajeDeError } from "@/api/mensaje-de-error";
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { tiempoRelativo } from "@/notificaciones/tiempo";
+import { BadgeCheck, Bell } from "lucide-react-native";
 
 type EstadoShut = components["schemas"]["EstadoShutResponse"];
 
@@ -114,15 +114,11 @@ export function TarjetaShut({
           },
         ]}
       >
-        <SymbolView
-          name={
-            yaReportado
-              ? { ios: "checkmark.seal", android: "verified" }
-              : { ios: "bell", android: "notifications" }
-          }
-          size={20}
-          tintColor={yaReportado ? theme.onWarningSoft : theme.onWarning}
-        />
+        {yaReportado ? (
+          <BadgeCheck size={20} color={yaReportado ? theme.onWarningSoft : theme.onWarning} />
+        ) : (
+          <Bell size={20} color={yaReportado ? theme.onWarningSoft : theme.onWarning} />
+        )}
         <Text
           style={[
             styles.textoBoton,
