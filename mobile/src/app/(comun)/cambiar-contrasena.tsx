@@ -7,7 +7,7 @@ import { cambiarContrasena, mensajeDelCambio } from "@/auth/contrasena";
 import { AvisoExito } from "@/components/AvisoExito";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { Pantalla } from "@/components/Pantalla";
-import { Tarjeta } from "@/components/Tarjeta";
+import { RequisitosDeContrasena } from "@/components/RequisitosDeContrasena";
 import { useTheme } from "@/hooks/use-theme";
 import { errorDeContrasena, type ErrorDeContrasena } from "@/validacion/contrasena";
 
@@ -77,13 +77,6 @@ export default function CambiarContrasena() {
     }
   }
 
-  const requisitos: { texto: string; cumple: boolean }[] = [
-    { texto: t("auth.changePassword.requirements.minLength"), cumple: nueva.length >= 8 },
-    { texto: t("auth.changePassword.requirements.uppercase"), cumple: /[A-Z]/.test(nueva) },
-    { texto: t("auth.changePassword.requirements.lowercase"), cumple: /[a-z]/.test(nueva) },
-    { texto: t("auth.changePassword.requirements.number"), cumple: /\d/.test(nueva) },
-  ];
-
   return (
     <Pantalla>
       <ScrollDeFormulario
@@ -114,20 +107,7 @@ export default function CambiarContrasena() {
           valor={nueva}
         />
 
-        <Tarjeta
-          accesibilidad={t("auth.changePassword.requirements.title")}
-          estilo={styles.requisitos}
-        >
-          <Text style={[styles.tituloRequisitos, { color: theme.text }]}>
-            {t("auth.changePassword.requirements.title")}
-          </Text>
-          {requisitos.map((r) => (
-            <Text key={r.texto} style={{ color: r.cumple ? theme.link : theme.textMuted }}>
-              {r.cumple ? "✓ " : "○ "}
-              {r.texto}
-            </Text>
-          ))}
-        </Tarjeta>
+        <RequisitosDeContrasena password={nueva} />
 
         <CampoDeTexto
           alCambiar={cambiar(setConfirmacion)}
@@ -175,8 +155,6 @@ export default function CambiarContrasena() {
 const styles = StyleSheet.create({
   contenedor: { padding: 20, gap: 16 },
   subtitulo: { fontSize: 15 },
-  requisitos: { borderRadius: 8, padding: 12, gap: 4 },
-  tituloRequisitos: { fontWeight: "600", marginBottom: 2 },
   aviso: { fontSize: 15 },
   boton: { alignItems: "center", justifyContent: "center", borderRadius: 8, minHeight: 48 },
   textoBoton: { fontSize: 16, fontWeight: "600" },

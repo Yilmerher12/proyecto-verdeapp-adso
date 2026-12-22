@@ -109,9 +109,30 @@ export function errorDeCampo(campo: Campo, v: ValoresDeRegistro): ErrorDeCampo |
   }
 }
 
-// ¿Qué? true si ya se puede enviar: todos los campos del rol sin error, la localidad elegida y, para el Residente, el conjunto.
+// ¿Qué? Los pasos del formulario de cada rol, en orden: el Residente tiene 3 y el Reciclador 2. «cuenta» es siempre el último.
+// ¿Para qué? Partir el formulario en pantallas cortas (rediseño #847, sección 6.2, issue #878) sin cambiar los campos ni las reglas.
+export type PasoDeRegistro = "datos" | "conjunto" | "cuenta";
+
+export function pasosDe(rol: Rol): PasoDeRegistro[] {
+  return rol === "residente" ? ["datos", "conjunto", "cuenta"] : ["datos", "cuenta"];
+}
+
+// ¿Qué? Los campos de texto de cada paso (la localidad y el conjunto se eligen de una lista y se revisan aparte).
+const CAMPOS_DEL_PASO: Record<PasoDeRegistro, Campo[]> = {
+  datos: ["nombre", "apellidos", "telefono"],
+  conjunto: ["numeroUnidad", "apto", "codigoAcceso"],
+  cuenta: ["correo", "confirmarCorreo", "password", "confirmarPassword"],
+};
+
+// ¿Qué? true si todo lo obligatorio de ese paso está lleno y es válido: así se habilita «Siguiente» (o «Crear cuenta» en «cuenta»).
+// ¿Impacto? El Reciclador elige su localidad en «datos»; el Residente, en «conjunto» junto con el conjunto.
+export function pasoCompleto(rol: Rol, paso: PasoDeRegistro, v: ValoresDeRegistro): boolean {
+  if (paso === "datos" && rol === "reciclador" && v.localidadId === "") return false;
+  if (paso === "conjunto" && (v.localidadId === "" || v.conjuntoId === "")) return false;
+  return CAMPOS_DEL_PASO[paso].every((campo) => errorDeCampo(campo, v) === null);
+}
+
+// ¿Qué? true si ya se puede enviar: todos los pasos del rol completos.
 export function registroCompleto(rol: Rol, v: ValoresDeRegistro): boolean {
-  if (v.localidadId === "") return false;
-  if (rol === "residente" && v.conjuntoId === "") return false;
-  return camposDe(rol).every((campo) => errorDeCampo(campo, v) === null);
+  return pasosDe(rol).every((paso) => pasoCompleto(rol, paso, v));
 }

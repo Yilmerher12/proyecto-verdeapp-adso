@@ -1,6 +1,8 @@
 import {
   camposDe,
   errorDeCampo,
+  pasoCompleto,
+  pasosDe,
   registroCompleto,
   type ValoresDeRegistro,
 } from "@/validacion/registro";
@@ -73,5 +75,25 @@ describe("reglas del registro", () => {
     expect(registroCompleto("residente", con({ conjuntoId: "" }))).toBe(false);
     expect(registroCompleto("residente", con({ localidadId: "" }))).toBe(false);
     expect(registroCompleto("reciclador", con({ localidadId: "" }))).toBe(false);
+  });
+
+  it("el Residente tiene 3 pasos y el Reciclador 2, y «cuenta» es siempre el último", () => {
+    expect(pasosDe("residente")).toEqual(["datos", "conjunto", "cuenta"]);
+    expect(pasosDe("reciclador")).toEqual(["datos", "cuenta"]);
+  });
+
+  it("cada paso está completo solo con sus campos válidos", () => {
+    expect(pasoCompleto("residente", "datos", BUENOS)).toBe(true);
+    expect(pasoCompleto("residente", "datos", con({ nombre: "A" }))).toBe(false);
+    expect(pasoCompleto("residente", "conjunto", BUENOS)).toBe(true);
+    expect(pasoCompleto("residente", "conjunto", con({ conjuntoId: "" }))).toBe(false);
+    expect(pasoCompleto("residente", "conjunto", con({ codigoAcceso: "ABC" }))).toBe(false);
+    expect(pasoCompleto("residente", "cuenta", BUENOS)).toBe(true);
+    expect(pasoCompleto("residente", "cuenta", con({ confirmarPassword: "otra" }))).toBe(false);
+  });
+
+  it("el Reciclador pide su localidad ya en «datos»", () => {
+    expect(pasoCompleto("reciclador", "datos", BUENOS)).toBe(true);
+    expect(pasoCompleto("reciclador", "datos", con({ localidadId: "" }))).toBe(false);
   });
 });
