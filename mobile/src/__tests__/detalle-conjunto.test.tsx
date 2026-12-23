@@ -76,7 +76,7 @@ describe("Detalle del conjunto · Resumen", () => {
   it("muestra la cobertura: registrados, total, barra, faltan y residentes", async () => {
     await abrir();
 
-    expect(screen.getByText("Apartamentos registrados en VerdeApp")).toBeOnTheScreen();
+    expect(screen.getByText("Información del conjunto")).toBeOnTheScreen();
     expect(screen.getByText("58")).toBeOnTheScreen();
     expect(screen.getByText("de 100 apartamentos")).toBeOnTheScreen();
     expect(screen.getByLabelText("58 de 100 apartamentos registrados")).toBeOnTheScreen();
@@ -185,7 +185,7 @@ describe("Detalle del conjunto · Resumen", () => {
     await i18n.changeLanguage("en");
     await abrir();
 
-    expect(screen.getByText("Apartments registered on VerdeApp")).toBeOnTheScreen();
+    expect(screen.getByText("Building information")).toBeOnTheScreen();
     expect(screen.getByText("Access code")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Copy access code" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Regenerate" })).toBeOnTheScreen();

@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, Text } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -12,15 +12,14 @@ import {
   EstadoVacio,
 } from "@/components/EstadosComunes";
 import { Pantalla } from "@/components/Pantalla";
-import { TarjetaConjuntoAdmin } from "@/components/TarjetaConjuntoAdmin";
+import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { useConjuntosAdministrados } from "@/hooks/use-conjuntos-administrados";
 import { useNotificaciones } from "@/hooks/use-notificaciones";
 import { useTheme } from "@/hooks/use-theme";
 
-// ¿Qué? Inicio del Administrador de Conjunto: la lista de los conjuntos que administra, cada uno como tarjeta que abre su detalle.
-//       Con un solo conjunto no hay lista: se muestra directo su detalle.
-// ¿Para qué? Sección 3 del prototipo del Administrador de Conjunto. En la web es un panel con un selector de conjunto; en el
-//           teléfono cada conjunto abre su pantalla.
+// ¿Qué? Inicio del Administrador de Conjunto: un selector con los conjuntos que administra y debajo el detalle del elegido.
+//       Con un solo conjunto no hay selector.
+// ¿Para qué? Es el panel de la web. Al entrar queda elegido el primer conjunto con avisos sin leer (si no hay, el primero).
 // ¿Impacto? Es un ScrollView con «deslizar para actualizar». Al volver a esta pestaña se piden los datos de nuevo (los avisos
 //           sin leer cambian al leerlos en el detalle); la primera vez no, porque ya se están cargando. Sin conjuntos asignados
 //           dice que hay que hablar con el equipo de VerdeApp.
@@ -32,6 +31,7 @@ export default function InicioAdminConjunto() {
   const avisos = useNotificaciones();
   const [refrescando, setRefrescando] = useState(false);
   const primera = useRef(true);
+  const [elegido, setElegido] = useState<string | null>(null);
   const { recargar } = datos;
   const { recargar: recargarAvisos } = avisos;
 
@@ -57,6 +57,15 @@ export default function InicioAdminConjunto() {
   const idsConjuntos =
     datos.cargando || datos.error ? null : datos.conjuntos.map((c) => c.id_conjunto_residencial);
 
+  // ¿Qué? El conjunto que se muestra. La primera elección se guarda: si no, al leer sus avisos la pantalla saltaría a otro.
+  const activo =
+    datos.conjuntos.find((c) => c.id_conjunto_residencial === elegido) ??
+    datos.conjuntos.find((c) => (datos.sinLeer[c.id_conjunto_residencial] ?? 0) > 0) ??
+    datos.conjuntos[0];
+  if (activo && elegido !== activo.id_conjunto_residencial) {
+    setElegido(activo.id_conjunto_residencial);
+  }
+
   function contenido() {
     if (datos.cargando) return <EsqueletoLista filas={3} />;
     if (datos.error && datos.conjuntos.length === 0) {
@@ -70,34 +79,30 @@ export default function InicioAdminConjunto() {
         />
       );
     }
-    if (datos.conjuntos.length === 1) {
-      const unico = datos.conjuntos[0];
-      return (
-        <DetalleConjunto
-          conjunto={unico}
-          avisosSinLeer={datos.sinLeer[unico.id_conjunto_residencial] ?? 0}
-          alActualizado={recargar}
-        />
-      );
-    }
     return (
       <>
-        <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
-          {t("inicioAdminConjunto.titulo")}
-        </Text>
-        {datos.conjuntos.map((c) => (
-          <TarjetaConjuntoAdmin
-            key={c.id_conjunto_residencial}
-            conjunto={c}
-            sinLeer={datos.sinLeer[c.id_conjunto_residencial] ?? 0}
-            alAbrir={() =>
-              router.push({
-                pathname: "/admin-conjunto/conjunto",
-                params: { id: c.id_conjunto_residencial },
-              })
-            }
-          />
-        ))}
+        <SelectorConjunto
+          activo={activo.id_conjunto_residencial}
+          conjuntos={datos.conjuntos.map((c) => {
+            const sinLeer = (datos.sinLeer[c.id_conjunto_residencial] ?? 0) > 0;
+            return {
+              id: c.id_conjunto_residencial,
+              nombre: c.nombre_conjunto,
+              marca: sinLeer ? <Text style={{ color: theme.warning }}>●</Text> : undefined,
+              marcaTexto: sinLeer ? t("inicioAdminConjunto.conAvisos") : undefined,
+            };
+          })}
+          etiqueta={t("inicioAdminConjunto.selector")}
+          onCambiar={setElegido}
+        />
+        {/* ¿Qué? `key` por conjunto: al cambiar, las pestañas y sus listas empiezan de cero y no muestran datos del anterior. */}
+        <DetalleConjunto
+          key={activo.id_conjunto_residencial}
+          conjunto={activo}
+          conSelector={datos.conjuntos.length > 1}
+          avisosSinLeer={datos.sinLeer[activo.id_conjunto_residencial] ?? 0}
+          alActualizado={recargar}
+        />
       </>
     );
   }
@@ -125,33 +130,9 @@ export default function InicioAdminConjunto() {
           <AvisoDeActualizacion />
         ) : null}
         {contenido()}
-        {!datos.cargando && datos.conjuntos.length > 0 ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push("/admin-conjunto/solicitar-otro-conjunto")}
-            style={[
-              styles.otroConjunto,
-              { backgroundColor: theme.inset, borderColor: theme.borderControl },
-            ]}
-          >
-            <Text style={{ color: theme.text, fontSize: 16, fontWeight: "600" }}>
-              {t("inicioAdminConjunto.solicitarOtro")}
-            </Text>
-          </Pressable>
-        ) : null}
       </ScrollView>
     </Pantalla>
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 12 },
-  titulo: { fontSize: 17, fontWeight: "700" },
-  otroConjunto: {
-    minHeight: 48,
-    borderWidth: 1,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
+const styles = StyleSheet.create({ contenido: { padding: 16, gap: 12 } });

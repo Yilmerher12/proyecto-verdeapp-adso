@@ -202,7 +202,6 @@
     "puntoAcopio": "Collection point",
     "auditar": "Audit building",
     "auditoria": "Audit",
-    "conjunto": "Building",
     "editarConjunto": "Edit building details",
     "invitarReciclador": "Invite recycler",
     "solicitarOtroConjunto": "Request another complex",
@@ -866,21 +865,19 @@
     "enviada": "Audit submitted."
   },
   "inicioAdminConjunto": {
-    "titulo": "Buildings you administer",
     "vacio": "You don't have any building assigned yet. Contact the VerdeApp team.",
-    "registrado": "{{pct}}% registered",
-    "avisosNuevos_one": "{{count}} new notice",
-    "avisosNuevos_other": "{{count}} new notices",
     "vacioTitulo": "No buildings",
-    "noDisponibleTitulo": "This building isn't available",
-    "noDisponible": "You may no longer administer it.",
     "auditoriaTitulo": "New audit of your building",
     "verAuditoria": "View",
     "desvinculacionTitulo": "Unlink request approved",
     "entendido": "Got it",
     "errorAccion": "The action couldn't be completed. Please try again.",
     "errorAvisos": "We couldn't load this information. Please try again later.",
-    "solicitarOtro": "+ Request another complex"
+    "solicitarOtro": "Request another complex",
+    "selector": "Building",
+    "conAvisos": "has unread notices",
+    "noDisponibleTitulo": "This building isn't available",
+    "noDisponible": "You may no longer administer it."
   },
   "adminConjunto": {
     "tabs": {
@@ -889,14 +886,18 @@
       "recicladores": "Recyclers"
     },
     "cobertura": {
-      "title": "Apartments registered on VerdeApp",
+      "title": "Building information",
       "ofTotal": "of {{total}} apartments",
       "alreadyHaveResidents": "apartments already have residents",
       "barAria": "{{registrados}} of {{total}} apartments registered",
       "missing": "apartments still to register",
       "residents": "residents with an account",
       "explain": "An apartment counts as registered if it has at least one resident with an account.",
-      "noTotal": "Set the building's apartments with «Edit building details» to see how many are missing."
+      "noTotal": "Set the building's apartments with “Edit” to see how many are missing.",
+      "edit": "Edit",
+      "editAria": "Edit building details",
+      "nit": "Tax ID: {{valor}}",
+      "sinDefinir": "not set"
     },
     "codigo": {
       "title": "Access code",
@@ -912,13 +913,6 @@
       "copy": "Copy",
       "copied": "Copied",
       "codigoAria": "Access code: {{codigo}}"
-    },
-    "datos": {
-      "title": "Building details",
-      "nit": "Tax ID: {{valor}}",
-      "apartamentos": "Apartments in the building: {{valor}}",
-      "sinDefinir": "not set",
-      "editButton": "Edit building details"
     },
     "editForm": {
       "nit": "Tax ID (optional)",
