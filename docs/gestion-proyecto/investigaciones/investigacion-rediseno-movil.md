@@ -657,7 +657,9 @@ Es la pantalla que se abre al tocar un usuario en la lista de Usuarios del Inici
 - **Desaparece la tarjeta «Cuenta» y el idioma.** El correo verificado y el bloqueo pasan a la línea de estado; el idioma no le sirve a quien administra, y sigue visible para la persona en su propia pantalla «Cuenta».
 - **Los datos personales son los del rol,** como hoy.
 - **«Desactivar cuenta» es un botón secundario al final de la ficha**, o «Activar cuenta» si está desactivada. Sin «Editar» ni menú «⋯»: todavía no hay edición. Cuando llegue (por ejemplo, cambiar a un residente de conjunto), se decide dónde va.
-- **La confirmación de desactivar** conserva el motivo opcional y usa el botón principal («Desactivar») y no el rojo: la regla de la sección 9.2 reserva el rojo para «Eliminar», «Dar de baja», «Dejar de administrar este conjunto» y «Revocar acceso», y una cuenta desactivada se vuelve a activar con «Activar cuenta».
+- **La confirmación de desactivar** conserva el motivo opcional y confirma con «Desactivar» **en rojo**: sale de un botón secundario y quita el acceso, que es cuando la regla de las ventanas (sección 9.5) pide el rojo. Activar confirma en verde. *Ajuste del 2026-12-22 tras verlo en el teléfono: antes confirmaba en verde, y un botón gris seguido de uno verde para quitar el acceso se veía raro.*
+
+> **Hecho** en el issue #891. Si una cuenta tiene varias razones para no entrar, la línea de estado muestra una, en este orden: desactivada (solo el administrador la reactiva), correo sin verificar (la persona tiene que hacer algo) y bloqueada por intentos (se libera sola).
 
 ### 10.10 Lo que no se pudo comprobar (Administrador del Sistema)
 - Cómo se ven las dos columnas de localidad y conjunto en un teléfono pequeño. Si quedan angostas, se apilan.

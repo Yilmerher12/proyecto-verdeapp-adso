@@ -7,17 +7,19 @@ import { Avatar } from "@/components/Avatar";
 import { DatoDeLectura } from "@/components/DatoDeLectura";
 import { formatearFecha } from "@/fechas/formato";
 import { Tarjeta } from "@/components/Tarjeta";
+import { Fila } from "@/components/Fila";
 import { useTheme } from "@/hooks/use-theme";
 import { TEXTO_DEL_ROL } from "@/navegacion/barras";
-import { CircleCheck, CircleMinus } from "lucide-react-native";
+import { CircleCheck, CircleMinus, Lock, MailWarning } from "lucide-react-native";
 
-// ¿Qué? La ficha de un usuario para el Administrador del Sistema: foto, nombre, rol y estado arriba, y tres bloques de datos de solo
-//       lectura: «Datos personales», «Cuenta» y, si la cuenta está desactivada, «Cuenta desactivada» con desde cuándo y por qué.
-// ¿Para qué? Es el `profilePanel` de `AdminDashboard.tsx` de la web (sección 4 del prototipo). Los datos propios de cada rol cambian: el
-//           residente muestra conjunto y unidad, el reciclador su asociación y si su teléfono es visible, el administrador de conjunto
-//           los conjuntos que administra.
-// ¿Impacto? Solo dibuja lo que recibe; los botones de activar y desactivar van en la pantalla que la usa. El estado va con ícono y con
-//           palabra, no solo con color. Un dato vacío no se dibuja.
+// ¿Qué? La ficha de un usuario para el Administrador del Sistema: una tarjeta con foto, nombre, rol y la línea que responde
+//       «¿puede entrar?», y debajo «Datos personales».
+// ¿Para qué? Es el `profilePanel` de `AdminDashboard.tsx` de la web. Los datos propios de cada rol cambian: el residente muestra
+//           conjunto y unidad, el reciclador su asociación y si su teléfono es visible, el administrador de conjunto los conjuntos que
+//           administra (issue #891).
+// ¿Impacto? La línea de estado muestra UNA razón, en este orden: desactivada (solo el administrador la reactiva), correo sin verificar
+//           (la persona tiene que hacer algo) y bloqueada por intentos (se libera sola). Va con ícono y palabra, sin rojo. Un dato
+//           vacío no se dibuja. El botón de activar o desactivar va en la pantalla que la usa.
 export function FichaUsuario({ perfil }: { perfil: PerfilUsuario }) {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -28,8 +30,51 @@ export function FichaUsuario({ perfil }: { perfil: PerfilUsuario }) {
     [perfil.nombre, perfil.apellidos].filter(Boolean).join(" ") || perfil.correo_electronico;
   const bloqueadoHasta = perfil.bloqueado_hasta ? new Date(perfil.bloqueado_hasta) : null;
   const bloqueada = bloqueadoHasta !== null && bloqueadoHasta.getTime() > ahora;
-  const si = t("adminSistema.ficha.si");
-  const no = t("adminSistema.ficha.no");
+  const k = "adminSistema.ficha.estado";
+
+  function estadoDeAcceso() {
+    if (!perfil.habilitado) {
+      const desde = perfil.fecha_desactivacion
+        ? t(`${k}.desde`, { fecha: formatearFecha(perfil.fecha_desactivacion) })
+        : null;
+      const motivo = perfil.motivo_desactivacion
+        ? t(`${k}.motivo`, { motivo: perfil.motivo_desactivacion })
+        : t("adminSistema.ficha.sinMotivo");
+      return {
+        Icono: CircleMinus,
+        color: theme.textMuted,
+        titulo: t(`${k}.desactivada`),
+        detalle: [desde, motivo].filter(Boolean).join(" · "),
+      };
+    }
+    if (!perfil.correo_verificado) {
+      return {
+        Icono: MailWarning,
+        color: theme.warning,
+        titulo: t(`${k}.sinVerificar`),
+        detalle: t(`${k}.sinVerificarDetalle`),
+      };
+    }
+    if (bloqueada && bloqueadoHasta) {
+      const hora = bloqueadoHasta.toLocaleTimeString(i18n.language, {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      return {
+        Icono: Lock,
+        color: theme.warning,
+        titulo: t(`${k}.bloqueada`),
+        detalle: t(`${k}.bloqueadaDetalle`, { hora }),
+      };
+    }
+    return {
+      Icono: CircleCheck,
+      color: theme.link,
+      titulo: t(`${k}.puedeEntrar`),
+      detalle: t(`${k}.puedeEntrarDetalle`),
+    };
+  }
+  const { Icono, color, titulo, detalle } = estadoDeAcceso();
 
   const personales: [string, string | null | undefined][] = [
     [t("adminSistema.ficha.campos.correo"), perfil.correo_electronico],
@@ -54,77 +99,37 @@ export function FichaUsuario({ perfil }: { perfil: PerfilUsuario }) {
 
   return (
     <View style={styles.todo}>
-      <View style={styles.encabezado}>
-        <Avatar
-          perfil={{
-            first_name: perfil.nombre ?? "",
-            last_name: perfil.apellidos ?? "",
-            foto_perfil_url: perfil.foto_perfil_url ?? null,
-          }}
-          tamano={72}
-        />
-        <Text accessibilityRole="header" style={[styles.nombre, { color: theme.text }]}>
-          {nombre}
-        </Text>
-        <Text style={{ color: theme.textMuted }}>{t(TEXTO_DEL_ROL[perfil.role_id])}</Text>
-        <View style={styles.estado}>
-          {perfil.habilitado ? (
-            <CircleCheck size={18} color={perfil.habilitado ? theme.link : theme.textMuted} />
-          ) : (
-            <CircleMinus size={18} color={perfil.habilitado ? theme.link : theme.textMuted} />
-          )}
-          <Text
-            style={{ color: perfil.habilitado ? theme.link : theme.textMuted, fontWeight: "600" }}
-          >
-            {t(`adminSistema.estado.${perfil.habilitado ? "activo" : "inactivo"}`)}
+      <Tarjeta>
+        <View style={styles.encabezado}>
+          <Avatar
+            perfil={{
+              first_name: perfil.nombre ?? "",
+              last_name: perfil.apellidos ?? "",
+              foto_perfil_url: perfil.foto_perfil_url ?? null,
+            }}
+            tamano={72}
+          />
+          <Text accessibilityRole="header" style={[styles.nombre, { color: theme.text }]}>
+            {nombre}
           </Text>
+          <Text style={{ color: theme.textMuted }}>{t(TEXTO_DEL_ROL[perfil.role_id])}</Text>
         </View>
-      </View>
+        <Fila>
+          <View accessible accessibilityLabel={`${titulo}, ${detalle}`} style={styles.estado}>
+            <View style={styles.tituloEstado}>
+              <Icono size={20} color={color} />
+              <Text style={{ color, fontWeight: "700" }}>{titulo}</Text>
+            </View>
+            <Text style={[styles.detalle, { color: theme.textMuted }]}>{detalle}</Text>
+          </View>
+        </Fila>
+      </Tarjeta>
 
       <Bloque titulo={t("adminSistema.ficha.secciones.personal")}>
         {personales.map(([etiqueta, valor]) =>
           valor ? <DatoDeLectura key={etiqueta} etiqueta={etiqueta} valor={valor} /> : null,
         )}
       </Bloque>
-
-      <Bloque titulo={t("adminSistema.ficha.secciones.cuenta")}>
-        <DatoDeLectura
-          etiqueta={t("adminSistema.ficha.campos.correoVerificado")}
-          valor={perfil.correo_verificado ? si : no}
-        />
-        <DatoDeLectura
-          etiqueta={t("adminSistema.ficha.campos.idioma")}
-          valor={perfil.idioma === "en" ? t("language.en") : t("language.es")}
-        />
-        <DatoDeLectura
-          etiqueta={t("adminSistema.ficha.campos.bloqueo")}
-          valor={
-            bloqueada && bloqueadoHasta
-              ? t("adminSistema.ficha.bloqueadaHasta", {
-                  hora: bloqueadoHasta.toLocaleTimeString(i18n.language, {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }),
-                })
-              : t("adminSistema.ficha.sinBloqueo")
-          }
-        />
-      </Bloque>
-
-      {!perfil.habilitado ? (
-        <Bloque titulo={t("adminSistema.ficha.secciones.desactivada")}>
-          {perfil.fecha_desactivacion ? (
-            <DatoDeLectura
-              etiqueta={t("adminSistema.ficha.campos.desde")}
-              valor={formatearFecha(perfil.fecha_desactivacion)}
-            />
-          ) : null}
-          <DatoDeLectura
-            etiqueta={t("adminSistema.ficha.campos.motivo")}
-            valor={perfil.motivo_desactivacion || t("adminSistema.ficha.sinMotivo")}
-          />
-        </Bloque>
-      ) : null}
     </View>
   );
 }
@@ -145,7 +150,10 @@ const styles = StyleSheet.create({
   todo: { gap: 16 },
   encabezado: { alignItems: "center", gap: 4 },
   nombre: { fontSize: 20, fontWeight: "700", textAlign: "center" },
-  estado: { flexDirection: "row", alignItems: "center", gap: 4 },
+  // Centrada como la foto y el nombre de arriba.
+  estado: { alignItems: "center", gap: 4 },
+  tituloEstado: { flexDirection: "row", alignItems: "center", gap: 6 },
+  detalle: { fontSize: 13, textAlign: "center" },
   bloque: { padding: 16, gap: 8 },
   tituloBloque: { fontSize: 16, fontWeight: "700" },
 });

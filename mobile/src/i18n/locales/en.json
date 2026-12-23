@@ -1093,9 +1093,7 @@
     },
     "ficha": {
       "secciones": {
-        "personal": "Personal details",
-        "cuenta": "Account",
-        "desactivada": "Deactivated account"
+        "personal": "Personal details"
       },
       "campos": {
         "correo": "Email",
@@ -1105,22 +1103,13 @@
         "localidad": "District",
         "asociacion": "Association",
         "conjuntos": "Buildings",
-        "directorio": "Directory contact",
-        "correoVerificado": "Email verified",
-        "idioma": "Language",
-        "bloqueo": "Login lockout",
-        "desde": "Since",
-        "motivo": "Reason"
+        "directorio": "Directory contact"
       },
-      "si": "Yes",
-      "no": "No",
       "visible": "Visible",
       "oculto": "Hidden",
-      "sinBloqueo": "Not locked",
-      "bloqueadaHasta": "Locked until {{hora}}",
       "sinMotivo": "No reason recorded",
-      "desactivar": "Disable",
-      "activar": "Enable",
+      "desactivar": "Disable account",
+      "activar": "Enable account",
       "activada": "Account enabled.",
       "desactivada": "Account disabled.",
       "errorCambio": "Could not update the account's status.",
@@ -1129,9 +1118,21 @@
         "tituloActivar": "Enable this account?",
         "cuerpoDesactivar": "{{correo}} won't be able to log in until you enable it again.",
         "cuerpoActivar": "{{correo}} will be able to log in normally again.",
-        "si": "Yes, continue",
         "motivo": "Reason (optional)",
-        "motivoEjemplo": "For example: moved to another building, duplicate account..."
+        "motivoEjemplo": "For example: moved to another building, duplicate account...",
+        "desactivar": "Disable",
+        "activar": "Enable"
+      },
+      "estado": {
+        "puedeEntrar": "Can sign in",
+        "puedeEntrarDetalle": "Email verified and not locked",
+        "bloqueada": "Locked after failed attempts",
+        "bloqueadaDetalle": "It unlocks by itself at {{hora}}",
+        "sinVerificar": "Email not verified",
+        "sinVerificarDetalle": "Cannot sign in until it is verified",
+        "desactivada": "Account disabled",
+        "desde": "Since {{fecha}}",
+        "motivo": "Reason: {{motivo}}"
       }
     },
     "invitarBoton": "Invite administrator",

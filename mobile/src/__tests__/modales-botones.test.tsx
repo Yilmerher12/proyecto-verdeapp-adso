@@ -10,7 +10,8 @@ import i18n from "@/i18n";
 
 // ¿Qué? Pruebas de que las ventanas de confirmación usan el botón estándar (`Boton`) con sus variantes (issue #845).
 // ¿Para qué? Antes cada ventana armaba sus botones a mano, con colores distintos entre sí: la acción peligrosa en rosado, la
-//           principal en verde o ámbar. Ahora la acción que quita es roja, la principal es verde y «Cancelar» es secundario.
+//           principal en verde o ámbar. Ahora la acción que quita es roja, la principal es verde y «Cancelar» es secundario. Desactivar una cuenta confirma en rojo porque sale de
+//           un botón gris y quita el acceso (issue #891).
 // ¿Impacto? Se comprueba el color de fondo del botón (el del tema claro) y que, mientras se envía, el botón queda apagado y
 //           ocupado, sin cambiar qué hace cada botón.
 const claro = Colors.light;
@@ -20,7 +21,7 @@ describe("botones de las ventanas de confirmación", () => {
     await i18n.changeLanguage("es");
   });
 
-  it("suspender una cuenta usa el botón de peligro y «Cancelar» el secundario", async () => {
+  it("desactivar una cuenta confirma con el botón de peligro y «Cancelar» con el secundario", async () => {
     await render(
       <ConfirmarCuenta
         accion="desactivar"
@@ -32,7 +33,7 @@ describe("botones de las ventanas de confirmación", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "Sí, continuar" })).toHaveStyle({
+    expect(screen.getByRole("button", { name: "Desactivar" })).toHaveStyle({
       backgroundColor: claro.peligro,
     });
     expect(screen.getByRole("button", { name: "Cancelar" })).toHaveStyle({
@@ -52,7 +53,7 @@ describe("botones de las ventanas de confirmación", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "Sí, continuar" })).toHaveStyle({
+    expect(screen.getByRole("button", { name: "Activar" })).toHaveStyle({
       backgroundColor: claro.accent,
     });
   });
