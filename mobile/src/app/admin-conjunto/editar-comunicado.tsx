@@ -1,5 +1,4 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { avisarCambioDeComunicados, comunicadoElegido } from "@/comunicados/admin";
@@ -7,7 +6,6 @@ import { estaVencido } from "@/comunicados/reglas";
 import { EstadoVacio } from "@/components/EstadosComunes";
 import { FormularioComunicado } from "@/components/FormularioComunicado";
 import { Pantalla } from "@/components/Pantalla";
-import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 
 // ¿Qué? Pantalla «Editar comunicado» (`/admin-conjunto/editar-comunicado?id=...`): el mismo formulario de publicar, con los datos puestos.
 // ¿Para qué? Corregir un comunicado ya publicado (sección 4 del prototipo). El conjunto y los destinatarios no se pueden cambiar.
@@ -22,23 +20,18 @@ export default function EditarComunicado() {
   return (
     <Pantalla>
       {comunicado ? (
-        <ScrollDeFormulario
-          contentContainerStyle={styles.contenido}
-          keyboardShouldPersistTaps="handled"
-        >
-          <FormularioComunicado
-            alCancelar={() => router.back()}
-            alPublicado={() => {
-              avisarCambioDeComunicados(
-                t("comunicados.admin.actualizado"),
-                estaVencido(comunicado.fecha_expiracion),
-              );
-              router.navigate("/admin-conjunto/comunicados");
-            }}
-            comunicado={comunicado}
-            conjuntos={[]}
-          />
-        </ScrollDeFormulario>
+        <FormularioComunicado
+          alCancelar={() => router.back()}
+          alPublicado={() => {
+            avisarCambioDeComunicados(
+              t("comunicados.admin.actualizado"),
+              estaVencido(comunicado.fecha_expiracion),
+            );
+            router.navigate("/admin-conjunto/comunicados");
+          }}
+          comunicado={comunicado}
+          conjuntos={[]}
+        />
       ) : (
         <EstadoVacio
           titulo={t("comunicados.admin.noDisponibleTitulo")}
@@ -48,5 +41,3 @@ export default function EditarComunicado() {
     </Pantalla>
   );
 }
-
-const styles = StyleSheet.create({ contenido: { padding: 16 } });

@@ -74,16 +74,16 @@ describe("Comunicados del administrador · lista", () => {
     pedidos = [];
   });
 
-  it("muestra los vigentes con tipo, destinatarios, conjunto y fechas", async () => {
+  it("muestra los vigentes con tipo, vencimiento, destinatarios y conjunto", async () => {
     await abrir();
 
     expect(await screen.findByText("Texto del comunicado 1")).toBeOnTheScreen();
     expect(screen.getByText("Texto del comunicado 2")).toBeOnTheScreen();
     expect(screen.getByText("Urgente")).toBeOnTheScreen();
-    expect(screen.getByText("Residentes")).toBeOnTheScreen();
-    expect(screen.getByText("Ambos")).toBeOnTheScreen();
-    expect(screen.getAllByText("Torres del Sol")).toHaveLength(2);
-    expect(screen.getAllByText(/Expira el 31 de dic/)).toHaveLength(2);
+    expect(screen.getByText("Residentes · Torres del Sol")).toBeOnTheScreen();
+    expect(screen.getByText("Ambos · Torres del Sol")).toBeOnTheScreen();
+    expect(screen.getAllByText(/Vence el 31 de dic/)).toHaveLength(2);
+    expect(screen.queryByText(/Creado el/)).not.toBeOnTheScreen();
     expect(screen.getByRole("tab", { name: "Vigentes" })).toBeSelected();
     expect(pedidos[0]).toMatchObject({ vigencia: "VIGENTES", limit: 20, offset: 0 });
   });
@@ -101,11 +101,12 @@ describe("Comunicados del administrador · lista", () => {
     expect(pedidos.at(-1)).toMatchObject({ vigencia: "VENCIDOS" });
   });
 
-  it("una Convocatoria muestra la fecha del evento", async () => {
+  it("la tarjeta de una Convocatoria no repite la fecha del evento", async () => {
     vigentes = [comunicado(1, { tipo: "CONVOCATORIA", fecha_evento: "2026-12-12" })];
     await abrir();
 
-    expect(await screen.findByText(/Evento el 12 de dic/)).toBeOnTheScreen();
+    expect(await screen.findByText("Convocatoria")).toBeOnTheScreen();
+    expect(screen.queryByText(/Evento/)).not.toBeOnTheScreen();
   });
 
   it("sin vigentes ni vencidos, lo explica en cada pestaña", async () => {
@@ -157,7 +158,7 @@ describe("Comunicados del administrador · lista", () => {
     vigentes = [comunicado(1, { destinatarios: "RECICLADORES" })];
     await abrir();
 
-    expect(await screen.findByText("Recyclers")).toBeOnTheScreen();
+    expect(await screen.findByText("Recyclers · Torres del Sol")).toBeOnTheScreen();
     expect(screen.getByRole("tab", { name: "Active" })).toBeOnTheScreen();
   });
 });

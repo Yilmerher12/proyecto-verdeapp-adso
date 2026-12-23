@@ -1,42 +1,40 @@
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Trash2 } from "lucide-react-native";
 
 import { api } from "@/api/cliente";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { avisarCambioDeComunicados, type ComunicadoAdmin } from "@/comunicados/admin";
 import { estaVencido } from "@/comunicados/reglas";
+import { Chip } from "@/components/Chip";
 import { EtiquetaTipo } from "@/components/EtiquetaTipo";
-import { formatearDiaMes, formatearFecha } from "@/fechas/formato";
+import { Fila } from "@/components/Fila";
 import { MiniaturaImagen } from "@/components/MiniaturaImagen";
-import { useConfirmar } from "@/components/VentanaConfirmacion";
+import { Tarjeta } from "@/components/Tarjeta";
+import { VentanaConfirmacion } from "@/components/VentanaConfirmacion";
+import { Espacios } from "@/constants/theme";
+import { formatearDiaMes, formatearFecha } from "@/fechas/formato";
 import { useTheme } from "@/hooks/use-theme";
 
-// ¿Qué? El comunicado completo del administrador: tipo, destinatarios, conjunto, fechas, el texto sin recortar, «Ver adjunto» y, abajo,
-//       el botón «Eliminar» (rojo, a ancho completo y separado).
-// ¿Para qué? Es la pantalla de detalle de la sección 4 del prototipo. En la web el texto y los botones están en la fila de la lista; en
-//           el teléfono se abre una pantalla aparte, y los botones de abajo van apilados para no tocar «Eliminar» sin querer.
-// ¿Impacto? Eliminar siempre pide confirmación y dice quién dejará de verlo según los destinatarios. Al eliminar bien se avisa a la
-//           lista («Comunicado eliminado.») y se vuelve a ella; si falla, se queda aquí con el motivo.
+// ¿Qué? El comunicado completo del administrador en dos tarjetas: una con el tipo, el estado («Vigente» o «Vencido»), el texto y la
+//       imagen; otra, «Detalles», con para quién, conjunto, creado, evento (solo Convocatoria) y vence. En la barra de arriba van
+//       «Editar» y la papelera roja de eliminar (issue #904).
+// ¿Para qué? Es la pantalla de detalle de la sección 12 de la investigación del rediseño. Eliminar es la única otra acción, por eso es
+//           un ícono directo y no un menú «⋯» con una sola opción.
+// ¿Impacto? Eliminar siempre pide confirmación y dice quién dejará de verlo. El botón de confirmar es verde porque el rojo ya salió en
+//           la papelera (sección 9.5). Al eliminar bien se avisa a la lista y se vuelve a ella; si falla, el motivo sale dentro de la
+//           ventana, que no se cierra, para reintentar.
 export function DetalleComunicadoAdmin({ comunicado: c }: { comunicado: ComunicadoAdmin }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
+  const [confirmando, setConfirmando] = useState(false);
   const [eliminando, setEliminando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const vencido = estaVencido(c.fecha_expiracion);
   const k = "comunicados.admin";
-
-  const { pedirConfirmacion, ventana } = useConfirmar();
-  function confirmarEliminar() {
-    pedirConfirmacion({
-      titulo: t(`${k}.deleteConfirm.title`),
-      mensaje: `${t(`${k}.deleteConfirm.dejaranDeVerlo.${c.destinatarios}`)} ${t(`${k}.deleteConfirm.warning`)}`,
-      confirmar: t(`${k}.deleteConfirm.confirm`),
-      alConfirmar: () => void eliminar(),
-    });
-  }
 
   async function eliminar() {
     setEliminando(true);
@@ -51,109 +49,117 @@ export function DetalleComunicadoAdmin({ comunicado: c }: { comunicado: Comunica
     }
   }
 
+  const filas = [
+    [t(`${k}.detalle.para`), t(`comunicados.destinatarios.${c.destinatarios}`)],
+    [t(`${k}.detalle.conjunto`), c.nombre_conjunto],
+    [t(`${k}.detalle.creado`), formatearFecha(c.created_at)],
+    ...(c.tipo === "CONVOCATORIA" && c.fecha_evento
+      ? [[t(`${k}.detalle.evento`), formatearDiaMes(c.fecha_evento)]]
+      : []),
+    [
+      t(vencido ? `${k}.detalle.vencio` : `${k}.detalle.vence`),
+      formatearDiaMes(c.fecha_expiracion.slice(0, 10)),
+    ],
+  ];
+
   return (
     <ScrollView contentContainerStyle={styles.contenido}>
-      <View style={styles.fila}>
-        <EtiquetaTipo tipo={c.tipo} />
-        <View style={[styles.chip, { backgroundColor: theme.inset }]}>
-          <Text style={[styles.menor, { color: theme.text, fontWeight: "600" }]}>
-            {t(`comunicados.destinatarios.${c.destinatarios}`)}
-          </Text>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <View style={styles.barra}>
+              <Pressable
+                accessibilityLabel={t(`${k}.editar`)}
+                accessibilityRole="button"
+                onPress={() =>
+                  router.push({
+                    pathname: "/admin-conjunto/editar-comunicado",
+                    params: { id: c.id_comunicado },
+                  })
+                }
+                style={styles.botonBarra}
+              >
+                <Text style={[styles.editar, { color: theme.link }]}>{t(`${k}.editarCorto`)}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityLabel={t(`${k}.eliminar`)}
+                accessibilityRole="button"
+                onPress={() => {
+                  setError(null);
+                  setConfirmando(true);
+                }}
+                style={styles.botonBarra}
+              >
+                <Trash2 color={theme.peligro} size={22} />
+              </Pressable>
+            </View>
+          ),
+        }}
+      />
+
+      <Tarjeta>
+        <View style={styles.chips}>
+          <EtiquetaTipo tipo={c.tipo} />
+          <Chip texto={t(vencido ? `${k}.detalle.vencido` : `${k}.detalle.vigente`)} />
+          {c.editado ? (
+            <Text style={[styles.editado, { color: theme.textMuted }]}>
+              {t("comunicados.editedBadge")}
+            </Text>
+          ) : null}
         </View>
-        <View style={[styles.chip, { backgroundColor: theme.inset }]}>
-          <Text style={[styles.menor, { color: theme.text }]}>{c.nombre_conjunto}</Text>
-        </View>
-        {c.editado ? (
-          <Text style={[styles.menor, { color: theme.textMuted, fontStyle: "italic" }]}>
-            {t("comunicados.editedBadge")}
-          </Text>
-        ) : null}
-      </View>
-
-      <View style={styles.fechas}>
-        <Text style={[styles.menor, { color: theme.textMuted }]}>
-          {t(`${k}.creadoEl`, { fecha: formatearFecha(c.created_at) })}
+        <Text selectable style={[styles.texto, { color: theme.text }]}>
+          {c.texto}
         </Text>
-        {c.tipo === "CONVOCATORIA" && c.fecha_evento ? (
-          <Text style={[styles.menor, { color: theme.textMuted }]}>
-            {t(`${k}.eventoEl`, { fecha: formatearDiaMes(c.fecha_evento) })}
-          </Text>
-        ) : null}
-        <Text style={[styles.menor, { color: vencido ? theme.error : theme.textMuted }]}>
-          {t(vencido ? `${k}.vencioEl` : `${k}.expiraEl`, {
-            fecha: formatearDiaMes(c.fecha_expiracion.slice(0, 10)),
-          })}
+        <MiniaturaImagen ruta={c.url_adjunto} />
+      </Tarjeta>
+
+      <Tarjeta>
+        <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
+          {t(`${k}.detalle.titulo`)}
         </Text>
-      </View>
+        {filas.map(([nombre, valor], i) => (
+          <Fila key={nombre} primera={i === 0}>
+            <View style={styles.dato}>
+              <Text style={{ color: theme.textMuted }}>{nombre}</Text>
+              <Text style={[styles.valor, { color: theme.text }]}>{valor}</Text>
+            </View>
+          </Fila>
+        ))}
+      </Tarjeta>
 
-      <Text selectable style={[styles.texto, { color: theme.text }]}>
-        {c.texto}
-      </Text>
-
-      <MiniaturaImagen ruta={c.url_adjunto} />
-
-      {error ? (
-        <Text accessibilityRole="alert" style={{ color: theme.error }}>
-          {error}
-        </Text>
-      ) : null}
-
-      <Pressable
-        accessibilityRole="button"
-        disabled={eliminando}
-        onPress={() =>
-          router.push({
-            pathname: "/admin-conjunto/editar-comunicado",
-            params: { id: c.id_comunicado },
-          })
-        }
-        style={[styles.editar, { backgroundColor: theme.accent, opacity: eliminando ? 0.5 : 1 }]}
-      >
-        <Text style={{ color: theme.onAccent, fontSize: 16, fontWeight: "600" }}>
-          {t(`${k}.editar`)}
-        </Text>
-      </Pressable>
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: eliminando, busy: eliminando }}
-        disabled={eliminando}
-        onPress={confirmarEliminar}
-        style={[styles.eliminar, { borderColor: theme.error, opacity: eliminando ? 0.5 : 1 }]}
-      >
-        {eliminando ? (
-          <ActivityIndicator color={theme.error} />
-        ) : (
-          <Text style={{ color: theme.error, fontSize: 16, fontWeight: "600" }}>
-            {t(`${k}.eliminar`)}
-          </Text>
-        )}
-      </Pressable>
-      {ventana}
+      <VentanaConfirmacion
+        alCancelar={() => setConfirmando(false)}
+        alConfirmar={() => void eliminar()}
+        confirmar={t(`${k}.deleteConfirm.confirm`)}
+        enviando={eliminando}
+        error={error}
+        mensaje={`${t(`${k}.deleteConfirm.dejaranDeVerlo.${c.destinatarios}`)} ${t(`${k}.deleteConfirm.warning`)}`}
+        titulo={t(`${k}.deleteConfirm.title`)}
+        visible={confirmando}
+      />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 12 },
-  fila: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
-  chip: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  menor: { fontSize: 12 },
-  fechas: { gap: 2 },
+  contenido: { padding: Espacios.l, gap: Espacios.m },
+  barra: { flexDirection: "row", alignItems: "center", paddingRight: Espacios.s },
+  botonBarra: {
+    minWidth: 44,
+    minHeight: 44,
+    paddingHorizontal: Espacios.s,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  editar: { fontSize: 16, fontWeight: "600" },
+  chips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: Espacios.s },
+  editado: { fontSize: 12, fontStyle: "italic" },
   texto: { fontSize: 16, lineHeight: 24 },
-  editar: {
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 12,
+  titulo: { fontSize: 15, fontWeight: "700" },
+  dato: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: Espacios.m,
   },
-  eliminar: {
-    minHeight: 48,
-    borderWidth: 1,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 8,
-  },
+  valor: { flexShrink: 1, textAlign: "right", fontWeight: "600" },
 });

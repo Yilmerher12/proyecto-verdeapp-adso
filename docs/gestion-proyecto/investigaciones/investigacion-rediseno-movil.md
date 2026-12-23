@@ -935,9 +935,16 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 *Preferencia propuesta; el equipo delegó la elección de las notificaciones y falta revisar todo con el equipo.*
 
 **Comunicados.**
-- **Lista:** pestañas Activos y Vencidos con la línea debajo, «+ Nuevo» en la barra. Cada tarjeta lleva el tipo, la fecha de vencimiento, dos líneas del texto y una línea con para quién y el conjunto. La de un vencido es la misma tarjeta y solo dice «Venció…»: no se apaga el texto.
-- **Detalle:** la primera tarjeta lleva el tipo, el estado («Activo» o «Vencido») y el texto; la tarjeta «Detalles» lleva para quién, conjunto, creado y vence. El vencimiento aparece **una sola vez**: el equipo vio que se repetía y se quitó de la primera tarjeta. «Editar» y un menú «⋯» con «Eliminar», que pide confirmación con el botón de peligro.
-- **Edición:** el formulario agrupa los campos en tarjetas: destinatarios (conjunto y para quién), contenido (tipo y mensaje) y adjuntos y vencimiento.
+- **Lista:** pestañas Vigentes y Vencidos con la línea debajo, «+ Nuevo comunicado» a todo el ancho (como en Puntos de acopio). Cada tarjeta lleva el tipo, la fecha de vencimiento, dos líneas del texto y una línea con para quién y el conjunto. La de un vencido es la misma tarjeta y solo dice «Venció…»: no se apaga el texto.
+- **Detalle:** la primera tarjeta lleva el tipo, el estado («Vigente» o «Vencido») y el texto; la tarjeta «Detalles» lleva para quién, conjunto, creado y vence. El vencimiento aparece **una sola vez**: el equipo vio que se repetía y se quitó de la primera tarjeta. «Editar» y una papelera roja en la barra; al ser la única otra acción no hay menú «⋯». La confirmación va en verde (sección 9.5).
+- **Edición:** el formulario agrupa los campos en tarjetas: destinatarios (conjunto y para quién), contenido (tipo y mensaje) y adjuntos y vencimiento. «Para» y «Tipo» son listas que suben desde abajo, no burbujas.
+- *Implementado el 2026-12-23 (issue #904).* La papelera en lugar del menú «⋯» la decidió el equipo al ver el prototipo.
+- **Ajustes después de probarlo en el teléfono (2026-12-23, issue #904).**
+  - *Fecha completa* («sáb, 26 de dic de 2026») en los campos de fecha: «26 dic» no mostraba el año y un comunicado puede vencer hasta 365 días después.
+  - *Sin «Quitar fecha»:* la fecha se cambia tocando otra vez el campo. El enlace solo servía para volver al vencimiento automático después de elegir una fecha, un caso raro, y era un texto rojo suelto que el equipo rechazó; también se descartaron una ✕ dentro del campo y un interruptor por agregar controles para ese mismo caso. *Contra aceptada:* para volver al automático hay que cancelar y empezar de nuevo.
+  - *Preguntar antes de descartar* al salir con cambios («Cancelar», la flecha o el botón atrás), porque se perdía lo escrito sin avisar. Tocar otra pestaña de la barra de abajo no pregunta. Confirma en rojo (sección 9.5: «Cancelar» no es un botón de peligro). Guardar no pregunta: el botón ya es la confirmación.
+  - *Los botones siguen fijos abajo*, como en el formulario de puntos de acopio.
+  - *Pendiente de revisar:* un salto de la pantalla al tocar el mensaje con el teclado cerrado; no se reprodujo fuera del teléfono.
 
 **Formulario de novedad.**
 - **Tres tarjetas** y ningún campo suelto: Destinatarios («Para» y «Conjuntos»), Mensaje, y Adjuntos y vencimiento. Se pidió que no hubiera campos dentro y fuera de tarjetas a la vez.
