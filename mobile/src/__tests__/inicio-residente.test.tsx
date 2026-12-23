@@ -26,9 +26,9 @@ async function abrir(
     buenas: 9,
     ultima: "BUENA",
   },
-  avisos: { mensaje: string }[] | "error" = [
+  avisos: { mensaje: string; leida?: boolean }[] | "error" = [
     { mensaje: "Corte de agua el jueves" },
-    { mensaje: "Nueva auditoría" },
+    { mensaje: "Nueva auditoría", leida: true },
     { mensaje: "Aviso antiguo" },
   ],
 ) {
@@ -71,7 +71,7 @@ async function abrir(
           tipo: "COMUNICADO_NUEVO",
           mensaje: n.mensaje,
           nombre_conjunto: "Conjunto Prueba",
-          leida: false,
+          leida: n.leida ?? false,
           created_at: new Date().toISOString(),
         })),
       };
@@ -316,6 +316,8 @@ describe("Inicio del Residente", () => {
       expect(await screen.findByText("Corte de agua el jueves")).toBeOnTheScreen();
       expect(screen.getByText("Nueva auditoría")).toBeOnTheScreen();
       expect(screen.queryByText("Aviso antiguo")).toBeNull();
+      // Solo el aviso sin leer lleva «Nueva».
+      expect(screen.getAllByText("Nueva")).toHaveLength(1);
 
       await usuario.press(screen.getByRole("button", { name: /^Avisos recientes/ }));
 

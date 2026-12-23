@@ -8,7 +8,8 @@ import { useTheme } from "@/hooks/use-theme";
 import { tiempoRelativo } from "@/notificaciones/tiempo";
 import { ChevronRight } from "lucide-react-native";
 
-// ¿Qué? Tarjeta «Avisos recientes» del Inicio del Residente: las últimas notificaciones, con su conjunto y cuánto hace.
+// ¿Qué? Tarjeta «Avisos recientes» del Inicio del Residente: las últimas notificaciones, con «Nueva» si no se han leído, su conjunto y cuánto
+//       hace.
 //       Toda la tarjeta abre la pestaña Avisos.
 // ¿Para qué? Saber al abrir la app si pasó algo (rediseño #847, sección 10, issue #887).
 // ¿Impacto? La API no dice quién envió cada aviso: se muestra el conjunto, igual que en la campana. Tiene esqueleto,
@@ -51,6 +52,7 @@ export function TarjetaAvisosRecientes({
 
   const filas = avisos.map((n) => ({
     id: n.id,
+    nueva: n.leida ? null : t("notificaciones.nueva"),
     mensaje: n.mensaje,
     detalle: [n.nombre_conjunto, tiempoRelativo(n.created_at, t)].filter(Boolean).join(" · "),
   }));
@@ -62,7 +64,7 @@ export function TarjetaAvisosRecientes({
         titulo,
         ...(vacio
           ? [t("inicioResidente.avisos.vacioTitulo")]
-          : filas.map((f) => `${f.mensaje} ${f.detalle}`)),
+          : filas.map((f) => [f.nueva, f.mensaje, f.detalle].filter(Boolean).join(" "))),
       ].join(". ")}
       alPresionar={alAbrir}
       estilo={styles.tarjeta}
@@ -80,6 +82,9 @@ export function TarjetaAvisosRecientes({
       ) : (
         filas.map((f) => (
           <View key={f.id}>
+            {f.nueva && (
+              <Text style={{ color: theme.link, fontSize: 12, fontWeight: "700" }}>{f.nueva}</Text>
+            )}
             <Text numberOfLines={2} style={{ color: theme.text, fontSize: 15 }}>
               {f.mensaje}
             </Text>
