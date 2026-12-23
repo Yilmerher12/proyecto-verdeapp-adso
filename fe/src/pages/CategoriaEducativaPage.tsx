@@ -34,7 +34,7 @@ import {
  *       categorías para seguir aprendiendo.
  * ¿Para qué? Antes esta página apilaba todas las lecciones de la categoría y las marcaba como vistas al
  *           cargar. Ahora cada lección vive en su propia página (LeccionEducativaPage) y esta solo ayuda a
- *           elegir cuál abrir (issue #705, docs/gestion-proyecto/rediseno-aprende-a-reciclar.md).
+ *           elegir cuál abrir (issue #705, docs/gestion-proyecto/referencia/rediseno-aprende-a-reciclar.md).
  * ¿Impacto? Entrar aquí ya no marca nada como visto. El avance sale de las lecciones que el Residente abrió
  *           (listarVistos); si esa consulta falla, la lista se ve igual, sin marcas. El orden de las filas es
  *           el orden de lectura que guarda el servidor.

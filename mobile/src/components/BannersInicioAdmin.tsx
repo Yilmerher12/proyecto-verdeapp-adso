@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import type { Notificacion } from "@/hooks/use-notificaciones";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
+import { Link2Off, ListChecks } from "lucide-react-native";
 
 // ¿Qué? Los dos avisos de arriba del Inicio del Administrador de Conjunto: «Nueva auditoría de tu conjunto» (con «Ver», que abre el
 //       resultado) y «Desvinculación aprobada» (con «Entendido»). Cada uno se quita al marcarlo como leído.
@@ -51,13 +52,9 @@ export function BannersInicioAdmin({
   return (
     <View style={styles.grupo}>
       {auditorias.length > 0 ? (
-        <View style={[styles.banner, { backgroundColor: theme.panel, borderColor: theme.accent }]}>
+        <Tarjeta color={theme.panel} estilo={styles.banner}>
           <View style={styles.titulo}>
-            <SymbolView
-              name={{ ios: "checklist", android: "fact_check" }}
-              size={20}
-              tintColor={theme.accent}
-            />
+            <ListChecks size={20} color={theme.accent} />
             <Text accessibilityRole="header" style={[styles.tituloTexto, { color: theme.text }]}>
               {t("inicioAdminConjunto.auditoriaTitulo")}
             </Text>
@@ -84,17 +81,13 @@ export function BannersInicioAdmin({
               </Pressable>
             </View>
           ))}
-        </View>
+        </Tarjeta>
       ) : null}
 
       {desvinculaciones.length > 0 ? (
-        <View style={[styles.banner, { backgroundColor: theme.inset, borderColor: theme.border }]}>
+        <Tarjeta color={theme.inset} estilo={styles.banner}>
           <View style={styles.titulo}>
-            <SymbolView
-              name={{ ios: "link.badge.plus", android: "link_off" }}
-              size={20}
-              tintColor={theme.textMuted}
-            />
+            <Link2Off size={20} color={theme.textMuted} />
             <Text accessibilityRole="header" style={[styles.tituloTexto, { color: theme.text }]}>
               {t("inicioAdminConjunto.desvinculacionTitulo")}
             </Text>
@@ -113,7 +106,7 @@ export function BannersInicioAdmin({
               </Pressable>
             </View>
           ))}
-        </View>
+        </Tarjeta>
       ) : null}
 
       {falloAccion ? (
@@ -127,7 +120,7 @@ export function BannersInicioAdmin({
 
 const styles = StyleSheet.create({
   grupo: { gap: 12 },
-  banner: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 8 },
+  banner: { padding: 12, gap: 8 },
   titulo: { flexDirection: "row", alignItems: "center", gap: 8 },
   tituloTexto: { fontSize: 16, fontWeight: "700", flex: 1 },
   fila: { borderRadius: 10, padding: 12, gap: 10 },

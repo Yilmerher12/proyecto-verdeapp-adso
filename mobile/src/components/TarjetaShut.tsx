@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { Boton } from "@/components/Boton";
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { tiempoRelativo } from "@/notificaciones/tiempo";
+import { BadgeCheck, Bell } from "lucide-react-native";
 
 type EstadoShut = components["schemas"]["EstadoShutResponse"];
 
@@ -64,15 +66,7 @@ export function TarjetaShut({
   const colorDelTitulo = yaReportado ? theme.onWarningSoft : theme.text;
 
   return (
-    <View
-      style={[
-        styles.tarjeta,
-        {
-          backgroundColor: yaReportado ? theme.warningSoft : theme.card,
-          borderColor: yaReportado ? theme.warning : theme.border,
-        },
-      ]}
-    >
+    <Tarjeta color={yaReportado ? theme.warningSoft : theme.card} estilo={styles.tarjeta}>
       <Text accessibilityRole="header" style={[styles.titulo, { color: colorDelTitulo }]}>
         {yaReportado ? t("inicioResidente.shut.tituloLleno") : t("inicioResidente.shut.titulo")}
       </Text>
@@ -120,15 +114,11 @@ export function TarjetaShut({
           },
         ]}
       >
-        <SymbolView
-          name={
-            yaReportado
-              ? { ios: "checkmark.seal", android: "verified" }
-              : { ios: "bell", android: "notifications" }
-          }
-          size={20}
-          tintColor={yaReportado ? theme.onWarningSoft : theme.onWarning}
-        />
+        {yaReportado ? (
+          <BadgeCheck size={20} color={yaReportado ? theme.onWarningSoft : theme.onWarning} />
+        ) : (
+          <Bell size={20} color={yaReportado ? theme.onWarningSoft : theme.onWarning} />
+        )}
         <Text
           style={[
             styles.textoBoton,
@@ -158,44 +148,26 @@ export function TarjetaShut({
                 {errorDeEnvio}
               </Text>
             )}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: enviando }}
-              disabled={enviando}
-              onPress={() => void reportar()}
-              style={[
-                styles.botonVentana,
-                { backgroundColor: theme.warning, opacity: enviando ? 0.6 : 1 },
-              ]}
-            >
-              {enviando ? (
-                <ActivityIndicator color={theme.onWarning} />
-              ) : (
-                <Text style={[styles.textoBoton, { color: theme.onWarning }]}>
-                  {t("inicioResidente.shut.confirmar")}
-                </Text>
-              )}
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              disabled={enviando}
-              onPress={cerrar}
-              style={[
-                styles.botonVentana,
-                { backgroundColor: theme.inset, borderColor: theme.borderControl, borderWidth: 1 },
-              ]}
-            >
-              <Text style={[styles.textoBoton, { color: theme.text }]}>{t("common.cancel")}</Text>
-            </Pressable>
+            <Boton
+              alPresionar={() => void reportar()}
+              cargando={enviando}
+              etiqueta={t("inicioResidente.shut.confirmar")}
+            />
+            <Boton
+              alPresionar={cerrar}
+              deshabilitado={enviando}
+              etiqueta={t("common.cancel")}
+              variante="secundario"
+            />
           </View>
         </View>
       </Modal>
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 10 },
+  tarjeta: { padding: 16, gap: 10 },
   titulo: { fontSize: 18, fontWeight: "700" },
   filaError: { flexDirection: "row", alignItems: "center", gap: 8 },
   reintentar: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },
@@ -212,11 +184,4 @@ const styles = StyleSheet.create({
   fondo: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "center", padding: 24 },
   ventana: { borderRadius: 16, padding: 20, gap: 12 },
   tituloVentana: { fontSize: 18, fontWeight: "700" },
-  botonVentana: {
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-  },
 });

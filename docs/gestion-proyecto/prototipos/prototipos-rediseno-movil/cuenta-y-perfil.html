@@ -1,0 +1,207 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Prototipos — Cuenta y perfil (móvil)</title>
+<!--
+  ¿Qué? Prototipos en HTML de las pantallas «Cuenta» y «Perfil» de la app móvil (issue #847, parte 2).
+  ¿Para qué? Comparar opciones de estructura antes de implementar. No es código de la app; los colores salen de theme.ts.
+  ¿Impacto? Ninguno en la app.
+-->
+<style>
+  :root {
+    --background:#f4f8f7; --card:#fff; --field:#fff; --inset:#e9f0ef; --border:#dbe5e2; --borderControl:#7f8f8a;
+    --text:#101828; --muted:#6a7282; --accent:#126749; --onAccent:#fff; --link:#126749; --error:#9f0712;
+    --warning:#b45309;
+  }
+  body.dark {
+    --background:#050a08; --card:#1a2b22; --field:#223a2d; --inset:#131f19; --border:#3a5a47; --borderControl:#5a8f72;
+    --text:#e9f0ef; --muted:#99a1af; --accent:#86d6a6; --onAccent:#0a2018; --link:#5fbf86; --error:#ffa2a2;
+    --warning:#f59e0b;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:#e5e7eb; color:#111827; }
+  body.dark { background:#111; color:#e5e7eb; }
+  header.top { position:sticky; top:0; z-index:5; background:#111827; color:#fff; padding:10px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header.top h1 { font-size:16px; margin:0; font-weight:600; }
+  header.top button { background:#374151; color:#fff; border:0; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  header.top nav a { color:#d1d5db; margin-right:12px; font-size:13px; }
+  main { max-width:1500px; margin:0 auto; padding:16px 20px 60px; }
+  h2 { margin:32px 0 4px; font-size:22px; }
+  p.intro { margin:0 0 16px; max-width:900px; color:#4b5563; }
+  body.dark p.intro { color:#9ca3af; }
+  .grid { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+  .proto { width:340px; background:#fff; border-radius:12px; padding:14px; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  body.dark .proto { background:#1f2937; }
+  .proto h3 { margin:0 0 2px; font-size:16px; }
+  .proto .sub { margin:0 0 10px; font-size:13px; color:#6b7280; }
+  .minis { display:flex; gap:10px; }
+  .phone { width:300px; height:600px; border:6px solid #1f2937; border-radius:28px; overflow:hidden; background:var(--background); color:var(--text); display:flex; flex-direction:column; position:relative; flex:none; }
+  .minis .phone { width:235px; height:520px; border-radius:22px; }
+  .status { height:22px; flex:none; background:var(--card); font-size:10px; display:flex; justify-content:space-between; padding:4px 12px 0; color:var(--muted); }
+  .bar { height:44px; flex:none; background:var(--card); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; padding:0 12px; font-weight:600; font-size:16px; }
+  .bar .back { font-size:20px; line-height:1; }
+  .body { flex:1; overflow:hidden; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .center { justify-content:center; }
+  .space { flex:1; }
+  .logo { width:var(--s,72px); height:var(--s,72px); color:var(--link); display:block; }
+  .logo.c { margin:0 auto; }
+  .t1 { font-size:22px; font-weight:700; margin:0; }
+  .t1.c, .sub1.c { text-align:center; }
+  .sub1 { font-size:14px; color:var(--muted); margin:0; }
+  label.l { font-size:13px; font-weight:600; display:block; margin-bottom:4px; }
+  .field { border:1px solid var(--borderControl); background:var(--field); border-radius:8px; min-height:44px; padding:0 12px; display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:15px; }
+  .btn { min-height:48px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:16px; border:1px solid transparent; }
+  .btn.p { background:var(--accent); color:var(--onAccent); }
+  .btn.s { background:var(--inset); border-color:var(--borderControl); color:var(--text); }
+  .btn.off { opacity:.45; }
+  .link { color:var(--link); font-weight:600; font-size:14px; min-height:44px; display:flex; align-items:center; justify-content:center; }
+  .link.r { justify-content:flex-end; min-height:36px; }
+  .small { font-size:12px; color:var(--muted); text-align:center; }
+  .small b { color:var(--link); font-weight:600; }
+  .foot { display:flex; gap:14px; justify-content:center; font-size:12px; color:var(--link); font-weight:600; }
+  .row { display:flex; align-items:center; gap:10px; font-size:14px; }
+  .dot { width:34px; height:34px; border-radius:50%; background:var(--inset); display:flex; align-items:center; justify-content:center; color:var(--link); font-size:16px; flex:none; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:4px; }
+  .card b { font-size:16px; } .card span { font-size:13px; color:var(--muted); }
+  .check { display:flex; gap:8px; align-items:flex-start; font-size:12px; color:var(--text); }
+  .box { width:18px; height:18px; border:2px solid var(--borderControl); border-radius:4px; flex:none; }
+  .steps { display:flex; gap:4px; } .steps i { flex:1; height:4px; border-radius:2px; background:var(--border); } .steps i.on { background:var(--accent); }
+  .social { display:flex; flex-direction:column; gap:8px; }
+  .fade { height:34px; background:linear-gradient(transparent,var(--background)); margin-top:-34px; flex:none; position:relative; }
+  .more { text-align:center; color:var(--muted); font-size:12px; }
+  ul.arg { margin:12px 0 0; padding:0; list-style:none; font-size:13px; display:flex; flex-direction:column; gap:6px; }
+  ul.arg li { display:flex; gap:6px; align-items:flex-start; }
+  .tag { flex:none; font-size:10px; font-weight:700; border-radius:4px; padding:2px 5px; margin-top:1px; color:#fff; }
+  .tag.r { background:#1d4ed8; } .tag.g { background:#047857; } .tag.p { background:#7e22ce; } .tag.v { background:#b45309; } .tag.c { background:#b91c1c; }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; font-size:13px; margin:12px 0; }
+  .legend span { display:flex; gap:6px; align-items:center; }
+  .gap-note { background:#fef3c7; color:#78350f; border-radius:6px; font-size:11px; padding:3px 6px; text-align:center; }
+  .rec { outline:3px solid #7e22ce; }
+  .pick { background:#047857; color:#fff; font-size:11px; border-radius:4px; padding:2px 6px; margin-left:6px; vertical-align:middle; }
+  .big { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; }
+  .big .ic { font-size:40px; line-height:1; } .big b { font-size:17px; } .big span.d { font-size:13px; color:var(--muted); }
+  .item { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; align-items:center; gap:12px; min-height:72px; }
+  .item .ic { width:44px; height:44px; border-radius:50%; background:var(--inset); display:flex; align-items:center; justify-content:center; font-size:22px; flex:none; }
+  .item .tx { flex:1; display:flex; flex-direction:column; } .item .tx b { font-size:16px; } .item .tx span { font-size:12px; color:var(--muted); }
+  .item .ch { color:var(--muted); font-size:20px; }
+  .aviso { background:var(--inset); border-radius:10px; padding:10px 12px; font-size:12px; color:var(--text); }
+
+  .av { width:var(--s,56px); height:var(--s,56px); border-radius:50%; background:var(--inset); color:var(--link); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:calc(var(--s,56px)/2.6); flex:none; position:relative; border:1px solid var(--border); }
+  .av .cam { position:absolute; right:-4px; bottom:-4px; width:28px; height:28px; border-radius:50%; background:var(--accent); color:var(--onAccent); font-size:14px; display:flex; align-items:center; justify-content:center; border:2px solid var(--card); }
+  .grp { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin:6px 4px -4px; }
+  .list { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .li { min-height:48px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 14px; font-size:15px; border-top:1px solid var(--border); }
+  .li:first-child { border-top:0; } .li .v { color:var(--muted); font-size:14px; } .li .ch { color:var(--muted); }
+  .li.dato { flex-direction:column; align-items:flex-start; justify-content:center; padding:8px 14px; gap:0; } .li.dato small { color:var(--muted); font-size:12px; } .li.dato span { font-size:15px; }
+  .danger { color:var(--error); border:1px solid var(--error); border-radius:10px; min-height:48px; display:flex; align-items:center; justify-content:center; font-weight:600; }
+  .seg { display:flex; border:1px solid var(--borderControl); border-radius:8px; overflow:hidden; font-size:13px; } .seg span { padding:8px 10px; min-height:36px; display:flex; align-items:center; } .seg span.on { background:var(--accent); color:var(--onAccent); font-weight:600; }
+  .chip { display:inline-block; background:var(--inset); color:var(--text); border-radius:999px; font-size:12px; padding:3px 10px; font-weight:600; }
+  .edit { color:var(--link); font-weight:600; font-size:15px; margin-left:auto; }
+  .head { display:flex; align-items:center; gap:12px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; }
+  .head .tx { flex:1; display:flex; flex-direction:column; } .head .tx b { font-size:17px; } .head .tx span { font-size:13px; color:var(--muted); }
+  .body > * { flex-shrink:0; } .body { overflow-y:auto; }
+  .twice { background:#fef3c7; color:#78350f; border-radius:6px; font-size:11px; padding:2px 6px; }
+</style></head><body>
+<header class="top"><h1>Cuenta y perfil — prototipos para decidir</h1><button id="modo" type="button">Cambiar a modo oscuro</button></header>
+<main>
+<p class="intro">Datos de ejemplo del Residente. Dentro de cada teléfono se puede deslizar lo que no cabe. Cada opción dice de dónde sale su argumento. Es estructura, no diseño visual fino.</p>
+<div class="legend"><span><i class="tag r">REGLA</i> regla del proyecto</span><span><i class="tag g">GUÍA</i> guía externa</span><span><i class="tag p">PREF</i> preferencia propuesta</span><span><i class="tag v">VERIFICAR</i> sin confirmar</span><span><i class="tag c">CONTRA</i> desventaja</span></div>
+
+<h2>1. Pantalla «Cuenta» (la que abre la foto del encabezado)</h2>
+<div class="grid">
+
+<section class="proto"><h3>CA — Actual</h3><p class="sub">Tarjeta grande con foto, nombre y rol; luego filas y dos grupos de opciones a la vista.</p>
+<div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="back">←</span> Cuenta</div><div class="body" style="gap:10px;padding:12px"><div class="card" style="align-items:center;padding:16px;position:relative"><div class="av" style="--s:72px">JP</div><b style="font-size:18px">Juan Pérez</b><span>Residente</span><span style="position:absolute;right:14px;top:12px">›</span></div>
+<div class="list"><div class="li">Cambiar contraseña<span class="ch">›</span></div></div>
+<div class="list"><div class="li">Soporte técnico<span class="ch">›</span></div></div>
+<div class="list"><div class="li" style="font-size:12px;color:var(--muted);min-height:30px;padding-top:6px">Idioma</div><div class="li">Español<span>✓</span></div><div class="li">English</div></div>
+<div class="list"><div class="li" style="font-size:12px;color:var(--muted);min-height:30px;padding-top:6px">Tema</div><div class="li">Automático<span>✓</span></div><div class="li">Claro</div><div class="li">Oscuro</div></div>
+<div class="danger">Cerrar sesión</div></div></div>
+<ul class="arg">
+<li><i class="tag c">CONTRA</i> La tarjeta grande con foto, nombre y rol se repite igual al abrir el perfil: la misma información dos veces.</li>
+<li><i class="tag c">CONTRA</i> Mide más que la pantalla: idioma y tema ocupan 5 filas y empujan «Cerrar sesión» fuera de la vista.</li>
+<li><i class="tag c">CONTRA</i> Todo está suelto en tarjetas separadas, sin títulos de grupo.</li>
+<li><i class="tag c">CONTRA</i> No hay enlaces a términos ni política de privacidad.</li>
+</ul></section>
+
+<section class="proto"><h3>CB — Lista agrupada, preferencias en filas <span class="pick">RECOMENDADA</span></h3><p class="sub">Fila de perfil compacta arriba; grupos con título; idioma y tema abren una lista corta.</p>
+<div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="back">←</span> Cuenta</div><div class="body" style="gap:10px;padding:12px"><div class="head"><div class="av">JP</div><span class="tx"><b>Juan Pérez</b><span>Residente · Ver mi perfil</span></span><span class="ch" style="color:var(--muted)">›</span></div>
+<div class="grp">Cuenta</div><div class="list"><div class="li">Cambiar contraseña<span class="ch">›</span></div></div>
+<div class="grp">Preferencias</div><div class="list"><div class="li">Idioma<span class="v">Español ›</span></div><div class="li">Tema<span class="v">Automático ›</span></div></div>
+<div class="grp">Ayuda y legal</div><div class="list"><div class="li">Soporte técnico<span class="ch">›</span></div><div class="li">Términos de uso<span class="ch">›</span></div><div class="li">Política de privacidad<span class="ch">›</span></div></div>
+<div class="danger">Cerrar sesión</div></div></div>
+<ul class="arg">
+<li><i class="tag g">GUÍA</i> Android: una pantalla de cuenta aparte, con destinos como cuenta, ayuda y comentarios; y ajustes en lista con los valores a la vista (developer.android.com). Apple: los ajustes pueden ofrecerse desde una vista de perfil o cuenta (HIG, Settings).</li>
+<li><i class="tag p">PREF</i> La foto, el nombre y el rol ocupan una sola fila: el perfil completo está un toque más allá y no se repite.</li>
+<li><i class="tag p">PREF</i> Mide unos 110 px menos que la actual (570 contra 680 en el dibujo), así que «Cerrar sesión» queda más cerca de la vista. En un teléfono real puede caber sin deslizar; no lo comprobé.</li>
+<li><i class="tag g">GUÍA</i> Enlaces a la política de privacidad dentro de la app (Google Play; Apple 5.1.1 <i class="tag v">VERIFICAR</i>).</li>
+<li><i class="tag c">CONTRA</i> Cambiar idioma o tema cuesta dos toques (abrir y elegir) en vez de uno.</li>
+<li><i class="tag r">REGLA</i> «Soporte técnico» no sale para el Administrador del Sistema, que atiende las consultas en «Solicitudes».</li>
+</ul></section>
+
+<section class="proto"><h3>CC — Lista agrupada, preferencias a la vista</h3><p class="sub">Igual que CB, pero idioma y tema se eligen sin abrir nada.</p>
+<div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="back">←</span> Cuenta</div><div class="body" style="gap:10px;padding:12px"><div class="head"><div class="av">JP</div><span class="tx"><b>Juan Pérez</b><span>Residente · Ver mi perfil</span></span><span class="ch" style="color:var(--muted)">›</span></div>
+<div class="grp">Cuenta</div><div class="list"><div class="li">Cambiar contraseña<span class="ch">›</span></div></div>
+<div class="grp">Preferencias</div><div class="list"><div class="li">Idioma<span class="seg"><span class="on">ES</span><span>EN</span></span></div><div class="li">Tema<span class="seg"><span class="on">Auto</span><span>Claro</span><span>Oscuro</span></span></div></div>
+<div class="grp">Ayuda y legal</div><div class="list"><div class="li">Soporte técnico<span class="ch">›</span></div><div class="li">Términos de uso<span class="ch">›</span></div><div class="li">Política de privacidad<span class="ch">›</span></div></div>
+<div class="danger">Cerrar sesión</div></div></div>
+<ul class="arg">
+<li><i class="tag p">PREF</i> Un solo toque para cambiar idioma o tema, y se ve cuál está elegido.</li>
+<li><i class="tag c">CONTRA</i> Los selectores pequeños son más difíciles de tocar con el dedo y de leer con lectores de pantalla; cada opción debe medir 48 px (Material) <i class="tag g">GUÍA</i>.</li>
+<li><i class="tag c">CONTRA</i> En pantallas angostas, tres opciones de tema apretadas junto al título pueden no caber.</li>
+</ul></section>
+
+<section class="proto"><h3>CD — Una sola pantalla: perfil y ajustes juntos</h3><p class="sub">Desaparece «Perfil» como pantalla aparte: los datos y los ajustes van uno debajo del otro.</p>
+<div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="back">←</span> Cuenta</div><div class="body" style="gap:10px;padding:12px"><div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="av" style="--s:72px">JP<span class="cam">📷</span></div><b style="font-size:18px">Juan Pérez</b><span class="chip">Residente</span></div>
+<div class="list"><div class="li dato"><small>Teléfono</small><span>300 123 4567</span></div><div class="li dato"><small>Correo</small><span>juan@correo.com</span></div><div class="li dato"><small>Conjunto</small><span>Alameda del Parque Etapa 5</span></div></div>
+<div class="btn s">Editar mis datos</div>
+<div class="grp">Cuenta</div><div class="list"><div class="li">Cambiar contraseña<span class="ch">›</span></div><div class="li">Idioma<span class="v">Español ›</span></div><div class="li">Tema<span class="v">Automático ›</span></div></div>
+<div class="more">⋮ ayuda, legal y cerrar sesión más abajo</div></div></div>
+<ul class="arg">
+<li><i class="tag p">PREF</i> Cero repetición: la foto y el nombre aparecen una sola vez.</li>
+<li><i class="tag c">CONTRA</i> Mezcla dos tareas (ver mis datos y ajustar la app); la pantalla es larga, sobre todo para el Administrador de Conjunto, que puede tener varios conjuntos.</li>
+<li><i class="tag c">CONTRA</i> Material pide evitar la gestión de la cuenta dentro de los ajustes <i class="tag g">GUÍA</i>; aquí se mezclan.</li>
+<li><i class="tag c">CONTRA</i> Es el cambio más grande: reescribe las dos pantallas y sus pruebas.</li>
+</ul></section>
+</div>
+
+<h2>2. Pantalla «Perfil» (la que abre la fila del perfil)</h2>
+<div class="grid">
+
+<section class="proto"><h3>PA — Actual</h3><p class="sub">Foto con botón «Cambiar foto», nombre, rol y una tarjeta de datos con botón «Editar».</p>
+<div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="back">←</span> Perfil</div><div class="body" style="gap:10px;padding:12px"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="av" style="--s:84px">JP</div><div class="btn s" style="min-height:40px;padding:0 14px;font-size:14px">Cambiar foto</div><b style="font-size:20px">Juan Pérez</b><span style="color:var(--muted)">Residente</span></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Información personal</b><span class="btn s" style="min-height:40px;padding:0 14px;font-size:14px">Editar</span></div><span>Nombre completo</span><b style="font-weight:500">Juan Pérez</b><span>Teléfono</span><b style="font-weight:500">300 123 4567</b><span>Correo</span><b style="font-weight:500">juan@correo.com</b></div></div></div>
+<ul class="arg">
+<li><i class="tag c">CONTRA</i> El nombre aparece dos veces: arriba como título y otra vez en «Nombre completo».</li>
+<li><i class="tag c">CONTRA</i> Dos botones sueltos («Cambiar foto» y «Editar») que hacen cosas parecidas con la información propia.</li>
+<li><i class="tag r">REGLA</i> El Administrador del Sistema no edita sus datos, pero sí puede cambiar su foto.</li>
+</ul></section>
+
+<section class="proto"><h3>PB — Foto tocable y «Editar» arriba <span class="pick">RECOMENDADA</span></h3><p class="sub">La foto lleva una cámara y se toca para cambiarla; «Editar» pasa a la barra; datos en lista agrupada.</p>
+<div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="back">←</span> Perfil<span class="edit">Editar</span></div><div class="body" style="gap:10px;padding:12px"><div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="av" style="--s:84px">JP<span class="cam">📷</span></div><b style="font-size:20px">Juan Pérez</b><span class="chip">Residente</span></div>
+<div class="grp">Información personal</div><div class="list"><div class="li dato"><small>Teléfono</small><span>300 123 4567</span></div><div class="li dato"><small>Correo</small><span>juan@correo.com</span></div></div>
+<div class="grp">Mi conjunto</div><div class="list"><div class="li dato"><small>Conjunto</small><span>Alameda del Parque Etapa 5</span></div><div class="li dato"><small>Unidad</small><span>Torre 3 · Apto 402</span></div></div></div></div>
+<ul class="arg">
+<li><i class="tag g">GUÍA</i> Material: las acciones de una pantalla van en la barra superior; «Editar» ahí es un patrón conocido. <i class="tag v">VERIFICAR</i> no encontré una página de Material que lo exija; es un patrón de uso.</li>
+<li><i class="tag p">PREF</i> Se quita el botón «Cambiar foto» y la fila repetida del nombre: tocar la foto la cambia.</li>
+<li><i class="tag c">CONTRA</i> Una foto que se toca no se entiende por sí sola: el ícono de cámara lo avisa, pero no todos lo ven. El lector de pantalla debe decir «Cambiar foto».</li>
+<li><i class="tag r">REGLA</i> Para el Administrador del Sistema no aparece «Editar», pero sí la cámara.</li>
+</ul></section>
+
+<section class="proto"><h3>PC — Como hoy, sin la repetición</h3><p class="sub">Mismo orden que ahora, sin el nombre repetido y con «Editar» dentro de la lista.</p>
+<div class="phone"><div class="status"><span>9:41</span><span>●●● ▮</span></div><div class="bar"><span class="back">←</span> Perfil</div><div class="body" style="gap:10px;padding:12px"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="av" style="--s:84px">JP</div><div class="btn s" style="min-height:40px;padding:0 14px;font-size:14px">Cambiar foto</div><b style="font-size:20px">Juan Pérez</b><span style="color:var(--muted)">Residente</span></div>
+<div class="grp">Información personal</div><div class="list"><div class="li dato"><small>Teléfono</small><span>300 123 4567</span></div><div class="li dato"><small>Correo</small><span>juan@correo.com</span></div></div>
+<div class="btn s">Editar mis datos</div></div></div>
+<ul class="arg">
+<li><i class="tag p">PREF</i> El cambio más pequeño: casi todo el código se conserva.</li>
+<li><i class="tag c">CONTRA</i> Sigue habiendo dos botones separados para foto y datos.</li>
+</ul></section>
+</div>
+
+<h2>3. Cómo se combinan</h2>
+<ul class="arg" style="max-width:900px;font-size:14px">
+<li><b>CB + PB</b> (recomendado): «Cuenta» es una lista agrupada con una fila de perfil; «Perfil» muestra los datos con la foto tocable. Sin repetición.</li>
+<li><b>CC + PB</b>: igual, con idioma y tema a la vista.</li>
+<li><b>CD</b> (una sola pantalla): sustituye a las dos pantallas.</li>
+<li><b>CA + PC</b>: casi como hoy.</li>
+</ul>
+</main>
+<script>const b=document.getElementById("modo");b.addEventListener("click",()=>{document.body.classList.toggle("dark");b.textContent=document.body.classList.contains("dark")?"Cambiar a modo claro":"Cambiar a modo oscuro";});</script>
+</body></html>

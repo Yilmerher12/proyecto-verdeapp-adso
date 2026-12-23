@@ -1,17 +1,20 @@
 import type { ReactNode } from "react";
 import { Tabs, useIsFocused } from "expo-router";
-import { Pressable } from "react-native";
-import { SymbolView } from "expo-symbols";
+import { Pressable, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { EncabezadoAcciones } from "@/components/EncabezadoAcciones";
+import { Medidas } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import type { Boton } from "@/navegacion/barras";
+import { ChevronLeft } from "lucide-react-native";
 
 // ¿Qué? Barra de pestañas de abajo con los botones que se le pasen, con los colores del tema.
 // ¿Para qué? Las cuatro carpetas de rol (residente, reciclador, admin-conjunto, admin-sistema) dibujan la
 //           misma barra con distintos botones; así el aspecto se cambia en un solo lugar.
-// ¿Impacto? Lleva el encabezado de cada pantalla con su título, la campana y la foto (EncabezadoAcciones). `internas` son
+// ¿Impacto? Íconos de 28 y etiqueta siempre visible; la opción activa va en negrita y con el color de acento, así que no se
+//           distingue solo por el color (rediseño #847, sección 9.3, issue #859). Sin línea arriba: la barra se separa por su color.
+//           Lleva el encabezado de cada pantalla con su título, la campana y la foto (EncabezadoAcciones). `internas` son
 //           pantallas de la misma carpeta que no llevan botón en la barra (por ejemplo Desempeño, que se abre desde la
 //           tarjeta «Mi conjunto»): se pueden abrir, pero no se ven abajo.
 //           Se esconden con `tabBarButton: () => null` y no con `href: null`: en Expo Router 58 una pestaña con `href: null`
@@ -65,22 +68,38 @@ export function BarraDePestanas({
         headerStyle: { backgroundColor: theme.card },
         headerTintColor: theme.text,
         headerRight: () => <EncabezadoAcciones />,
-        sceneStyle: { backgroundColor: theme.background },
-        tabBarStyle: { backgroundColor: theme.card, borderTopColor: theme.border },
+        sceneStyle: { backgroundColor: theme.inset },
+        // ¿Qué? Cambio de pestaña sin animación. Se probó `"fade"` (issue #860) y dejaba ver, mientras duraba el desvanecido, un rectángulo gris
+        //       con borde donde va el encabezado: cada pantalla trae su propio encabezado y al mezclarse dos se transparentaban.
+        // ¿Impacto? Para animarlo hay que sacar el encabezado de la escena; mientras tanto el contenido de las pestañas internas ya se desvanece.
+        animation: "none",
+        tabBarStyle: { backgroundColor: theme.card, borderTopWidth: 0, elevation: 0 },
         tabBarActiveTintColor: theme.accent,
         tabBarInactiveTintColor: theme.textMuted,
       }}
     >
-      {botones.map((boton) => (
+      {botones.map((boton, indice) => (
         <Tabs.Screen
           key={boton.ruta}
           name={boton.ruta}
           options={{
             title: t(boton.texto),
+            // ¿Qué? La etiqueta de lectura que la librería pone sola cuando `tabBarLabel` es texto («Inicio, tab, 1 of 4», solo en iPhone).
+            // ¿Para qué? Con una etiqueta propia (negrita en la activa) la librería ya no la calcula; se repite aquí para no cambiar lo que lee VoiceOver.
+            tabBarAccessibilityLabel:
+              process.env.EXPO_OS === "ios"
+                ? `${t(boton.texto)}, tab, ${indice + 1} of ${botones.length}`
+                : undefined,
             tabBarBadge: insignias[boton.ruta] ? insignias[boton.ruta]! : undefined,
-            tabBarIcon: ({ color, size }) => (
-              <SymbolView name={boton.icono} tintColor={color} size={size} />
+            tabBarLabel: ({ color, focused, children }) => (
+              <Text
+                numberOfLines={1}
+                style={{ color, fontSize: 12, fontWeight: focused ? "700" : "400" }}
+              >
+                {children}
+              </Text>
             ),
+            tabBarIcon: ({ color }) => <boton.icono color={color} size={Medidas.iconoBarra} />,
           }}
         />
       ))}
@@ -99,11 +118,7 @@ export function BarraDePestanas({
                 onPress={() => navigation.goBack()}
                 style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
               >
-                <SymbolView
-                  name={{ ios: "chevron.left", android: "arrow_back" }}
-                  tintColor={theme.text}
-                  size={22}
-                />
+                <ChevronLeft color={theme.text} size={22} />
               </Pressable>
             ),
           })}

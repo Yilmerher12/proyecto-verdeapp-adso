@@ -187,25 +187,13 @@ export function FormularioComunicado({
         multiline
         valor={texto}
       />
-      {imagenActual && !imagen.url ? (
-        <View style={styles.fijo}>
-          <Text style={{ color: theme.text, fontSize: 14, fontWeight: "700" }}>
-            {t(`${k}.fields.urlAdjunto`)}
-          </Text>
-          <Text style={{ color: theme.textMuted }}>{t(`${k}.imagenActual`)}</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setImagenActual("")}
-            style={styles.quitar}
-          >
-            <Text style={{ color: theme.error, fontWeight: "600" }}>
-              {t("soporte.imagen.quitar")}
-            </Text>
-          </Pressable>
-        </View>
-      ) : (
-        <ImagenAdjunta etiqueta={t(`${k}.fields.urlAdjunto`)} imagen={imagen} />
-      )}
+      <ImagenAdjunta
+        actual={imagenActual}
+        alQuitarActual={() => setImagenActual("")}
+        etiqueta={t(`${k}.fields.urlAdjunto`)}
+        etiquetaActual={t(`${k}.imagenActual`)}
+        imagen={imagen}
+      />
       <CampoDeFecha
         alCambiar={setFechaExpiracion}
         ayuda={
@@ -269,7 +257,6 @@ export function FormularioComunicado({
 const styles = StyleSheet.create({
   formulario: { gap: 16 },
   fijo: { gap: 4 },
-  quitar: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },
   botones: { flexDirection: "row", gap: 12 },
   boton: {
     flex: 1,

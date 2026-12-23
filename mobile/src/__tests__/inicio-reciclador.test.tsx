@@ -75,15 +75,15 @@ describe("Inicio del Reciclador · conjuntos y estado", () => {
 
     expect(await screen.findByText("Torres del Sol")).toBeOnTheScreen();
     expect(screen.getByText("Cra 80 # 12-20 · Kennedy")).toBeOnTheScreen();
-    expect(screen.getByText("Estás en el conjunto")).toBeOnTheScreen();
-    expect(screen.getByText("SHUT lleno")).toBeOnTheScreen();
+    expect(screen.getByText("Ya avisaste tu llegada")).toBeOnTheScreen();
+    expect(screen.getByText("Lleno")).toBeOnTheScreen();
   });
 
   it("sin llegar y con el SHUT libre lo dice con texto", async () => {
     await abrir({ conjuntos: [CONJUNTO_A], estados: [estado("c-a")] });
 
-    expect(await screen.findByText("No has llegado")).toBeOnTheScreen();
-    expect(screen.getByText("SHUT libre")).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Llegué al conjunto" })).toBeEnabled();
+    expect(screen.getByText("Libre")).toBeOnTheScreen();
   });
 
   it("con un solo conjunto no dibuja el selector", async () => {
@@ -100,7 +100,7 @@ describe("Inicio del Reciclador · conjuntos y estado", () => {
     });
 
     expect(await screen.findByText("Calle 40 # 5-10 · Engativá")).toBeOnTheScreen();
-    expect(screen.getByText("Estás en el conjunto")).toBeOnTheScreen();
+    expect(screen.getByText("Ya avisaste tu llegada")).toBeOnTheScreen();
 
     await userEvent.press(
       screen.getByRole("button", { name: "Elige el conjunto que estás atendiendo: Villa Verde" }),
@@ -108,7 +108,7 @@ describe("Inicio del Reciclador · conjuntos y estado", () => {
     await userEvent.press(await screen.findByText("Torres del Sol"));
 
     expect(await screen.findByText("Cra 80 # 12-20 · Kennedy")).toBeOnTheScreen();
-    expect(screen.getByText("No has llegado")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Llegué al conjunto" })).toBeEnabled();
   });
 
   it("marca en el selector el conjunto que necesita auditoría", async () => {
@@ -149,19 +149,19 @@ describe("Inicio del Reciclador · conjuntos y estado", () => {
     expect(pedidas.length).toBeGreaterThanOrEqual(2);
   });
 
-  it("si falla solo el estado muestra el conjunto sin etiquetas y avisa", async () => {
+  it("si falla solo el estado muestra la visita sin estado y avisa", async () => {
     await abrir({ conjuntos: [CONJUNTO_A], estados: "error" });
 
     expect(await screen.findByText("Torres del Sol")).toBeOnTheScreen();
     expect(screen.getByText("No se pudo cargar")).toBeOnTheScreen();
-    expect(screen.queryByText("No has llegado")).toBeNull();
+    expect(screen.queryByText("Libre")).toBeNull();
   });
 
   it("en inglés usa los textos en inglés", async () => {
     await i18n.changeLanguage("en");
     await abrir({ conjuntos: [CONJUNTO_A], estados: [estado("c-a")] });
 
-    expect(await screen.findByText("You have not arrived")).toBeOnTheScreen();
+    expect(await screen.findByText("Your visit to Torres del Sol")).toBeOnTheScreen();
   });
 });
 

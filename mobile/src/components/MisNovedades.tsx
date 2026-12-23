@@ -7,6 +7,7 @@ import type { components } from "@/api/esquema-api";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { Chip } from "@/components/Chip";
 import { tonoDeEstadoSoporte, tonoDePrioridad } from "@/components/tonos-de-chip";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { formatearFecha } from "@/fechas/formato";
 
@@ -32,20 +33,20 @@ export function MisNovedades({ version }: { version: number }) {
       clave={`mias-${version}`}
       keyExtractor={(n) => n.id}
       pedir={pedirNovedades}
-      renderItem={({ item }) => <Tarjeta novedad={item} />}
+      renderItem={({ item }) => <TarjetaEnviada novedad={item} />}
       vacio={{ titulo: t("soporte.vaciaTitulo"), mensaje: t("soporte.vaciaMensaje") }}
     />
   );
 }
 
-function Tarjeta({ novedad: n }: { novedad: NovedadEnviada }) {
+function TarjetaEnviada({ novedad: n }: { novedad: NovedadEnviada }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const estado = t(`soporte.estado.${n.estado}`, { defaultValue: n.estado });
   const prioridad = t(`soporte.prioridad.${n.prioridad}`, { defaultValue: n.prioridad });
 
   return (
-    <View style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}>
+    <Tarjeta estilo={styles.tarjeta}>
       {/* ¿Qué? Solo la cabecera y el texto se leen juntos. ¿Para qué? Un grupo accesible esconde sus hijos al lector de pantalla:
           la foto va fuera para que se pueda tocar y ampliar. */}
       <View
@@ -73,14 +74,12 @@ function Tarjeta({ novedad: n }: { novedad: NovedadEnviada }) {
           <Text style={{ color: theme.text, fontSize: 15 }}>{n.respuesta}</Text>
         </View>
       )}
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
   tarjeta: {
-    borderWidth: 1,
-    borderRadius: 12,
     padding: 14,
     gap: 8,
     marginHorizontal: 16,

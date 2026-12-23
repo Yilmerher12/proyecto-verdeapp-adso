@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { FormularioSoporte } from "@/components/FormularioSoporte";
 import { MisNovedades } from "@/components/MisNovedades";
 import { Pantalla } from "@/components/Pantalla";
-import { Pestanas } from "@/components/Pestanas";
+import { ContenidoDePestana, Pestanas } from "@/components/Pestanas";
 
 type Vista = "escribir" | "mias";
 
@@ -31,11 +31,13 @@ export default function Soporte() {
           { id: "mias", texto: t("soporte.tabMias") },
         ]}
       />
-      {vista === "mias" ? (
-        <MisNovedades version={version} />
-      ) : (
-        <FormularioSoporte alEnviar={() => setVersion((v) => v + 1)} />
-      )}
+      <ContenidoDePestana clave={vista}>
+        {vista === "mias" ? (
+          <MisNovedades version={version} />
+        ) : (
+          <FormularioSoporte alEnviar={() => setVersion((v) => v + 1)} />
+        )}
+      </ContenidoDePestana>
     </Pantalla>
   );
 }

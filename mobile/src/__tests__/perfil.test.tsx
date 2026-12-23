@@ -160,7 +160,7 @@ describe("editar el perfil", () => {
     const telefono = screen.getByLabelText("Teléfono");
     await usuario.clear(telefono);
     await usuario.type(telefono, "310-555 1234");
-    await usuario.press(screen.getByRole("button", { name: "Guardar cambios" }));
+    await usuario.press(screen.getByRole("button", { name: "Guardar" }));
 
     expect(await screen.findByText(/Perfil actualizado correctamente/)).toBeOnTheScreen();
     expect(JSON.parse(pedidoPut()?.data as string)).toEqual({
@@ -170,7 +170,7 @@ describe("editar el perfil", () => {
       asociacion: null,
       mostrar_contacto_directorio: false,
     });
-    expect(screen.getByLabelText("Nombre completo, María Pérez")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "María Pérez" })).toBeOnTheScreen();
     expect(screen.queryByLabelText("Nombre")).toBeNull();
   });
 
@@ -183,7 +183,7 @@ describe("editar el perfil", () => {
     await usuario.type(screen.getByLabelText("Apellidos"), "Pérez9");
     await usuario.clear(screen.getByLabelText("Teléfono"));
     await usuario.type(screen.getByLabelText("Teléfono"), "123");
-    await usuario.press(screen.getByRole("button", { name: "Guardar cambios" }));
+    await usuario.press(screen.getByRole("button", { name: "Guardar" }));
 
     expect(await screen.findByText("El nombre es obligatorio.")).toBeOnTheScreen();
     expect(
@@ -198,7 +198,7 @@ describe("editar el perfil", () => {
     await editar();
 
     await usuario.clear(screen.getByLabelText("Teléfono"));
-    await usuario.press(screen.getByRole("button", { name: "Guardar cambios" }));
+    await usuario.press(screen.getByRole("button", { name: "Guardar" }));
 
     await screen.findByText(/Perfil actualizado correctamente/);
     expect(JSON.parse(pedidoPut()?.data as string).numero_telefonico).toBeNull();
@@ -215,7 +215,7 @@ describe("editar el perfil", () => {
 
     await usuario.type(screen.getByLabelText("Asociación"), "Recicladores del Sur");
     fireEvent(screen.getByRole("switch"), "valueChange", true);
-    await usuario.press(screen.getByRole("button", { name: "Guardar cambios" }));
+    await usuario.press(screen.getByRole("button", { name: "Guardar" }));
 
     await screen.findByText(/Perfil actualizado correctamente/);
     const cuerpo = JSON.parse(pedidoPut()?.data as string);
@@ -231,7 +231,7 @@ describe("editar el perfil", () => {
     const nombre = screen.getByLabelText("Nombre");
     await usuario.clear(nombre);
     await usuario.type(nombre, "María");
-    await usuario.press(screen.getByRole("button", { name: "Guardar cambios" }));
+    await usuario.press(screen.getByRole("button", { name: "Guardar" }));
 
     expect(await screen.findByText("No se pudo guardar. Intenta de nuevo.")).toBeOnTheScreen();
     expect(screen.getByLabelText("Nombre")).toHaveDisplayValue("María");
@@ -244,7 +244,44 @@ describe("editar el perfil", () => {
     await usuario.clear(screen.getByLabelText("Nombre"));
     await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
 
-    expect(screen.getByLabelText("Nombre completo, Ana Pérez")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Ana Pérez" })).toBeOnTheScreen();
     expect(pedidoPut()).toBeUndefined();
+  });
+
+  it("cancelar con cambios pregunta antes de descartarlos; el «Cancelar» de la ventana conserva lo escrito", async () => {
+    const { usuario, editar } = await abrirParaEditar({ role_id: 2 });
+    await editar();
+
+    await usuario.clear(screen.getByLabelText("Nombre"));
+    await usuario.type(screen.getByLabelText("Nombre"), "María");
+    await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
+
+    expect(await screen.findByText("¿Descartar los cambios?")).toBeOnTheScreen();
+    // La barra y la ventana tienen un «Cancelar»; el de la ventana es el último.
+    await usuario.press(screen.getAllByRole("button", { name: "Cancelar" }).at(-1)!);
+    expect(screen.getByLabelText("Nombre")).toHaveDisplayValue("María");
+  });
+
+  it("cancelar con cambios y confirmar descarta lo escrito sin guardar", async () => {
+    const { usuario, editar } = await abrirParaEditar({ role_id: 2 });
+    await editar();
+
+    await usuario.clear(screen.getByLabelText("Nombre"));
+    await usuario.type(screen.getByLabelText("Nombre"), "María");
+    await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
+    await usuario.press(await screen.findByRole("button", { name: "Sí, descartar" }));
+
+    expect(await screen.findByRole("header", { name: "Ana Pérez" })).toBeOnTheScreen();
+    expect(screen.queryByLabelText("Nombre")).toBeNull();
+    expect(pedidoPut()).toBeUndefined();
+  });
+
+  it("no hay botones «Guardar cambios» ni «Editar» dentro de la tarjeta, y el nombre no se repite", async () => {
+    const { editar } = await abrirParaEditar({ role_id: 2 });
+
+    expect(screen.queryByLabelText(/^Nombre completo/)).toBeNull();
+    expect(screen.getAllByText("Ana Pérez")).toHaveLength(1);
+    await editar();
+    expect(screen.queryByRole("button", { name: "Guardar cambios" })).toBeNull();
   });
 });

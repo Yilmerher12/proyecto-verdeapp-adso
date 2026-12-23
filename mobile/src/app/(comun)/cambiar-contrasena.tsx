@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
@@ -7,6 +7,7 @@ import { cambiarContrasena, mensajeDelCambio } from "@/auth/contrasena";
 import { AvisoExito } from "@/components/AvisoExito";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { Pantalla } from "@/components/Pantalla";
+import { RequisitosDeContrasena } from "@/components/RequisitosDeContrasena";
 import { useTheme } from "@/hooks/use-theme";
 import { errorDeContrasena, type ErrorDeContrasena } from "@/validacion/contrasena";
 
@@ -76,19 +77,12 @@ export default function CambiarContrasena() {
     }
   }
 
-  const requisitos: { texto: string; cumple: boolean }[] = [
-    { texto: t("auth.changePassword.requirements.minLength"), cumple: nueva.length >= 8 },
-    { texto: t("auth.changePassword.requirements.uppercase"), cumple: /[A-Z]/.test(nueva) },
-    { texto: t("auth.changePassword.requirements.lowercase"), cumple: /[a-z]/.test(nueva) },
-    { texto: t("auth.changePassword.requirements.number"), cumple: /\d/.test(nueva) },
-  ];
-
   return (
     <Pantalla>
       <ScrollDeFormulario
         contentContainerStyle={styles.contenedor}
         keyboardShouldPersistTaps="handled"
-        style={{ backgroundColor: theme.background }}
+        style={{ backgroundColor: theme.inset }}
       >
         <Text style={[styles.subtitulo, { color: theme.textMuted }]}>
           {t("auth.changePassword.subtitle")}
@@ -113,20 +107,7 @@ export default function CambiarContrasena() {
           valor={nueva}
         />
 
-        <View
-          accessibilityLabel={t("auth.changePassword.requirements.title")}
-          style={[styles.requisitos, { backgroundColor: theme.card, borderColor: theme.border }]}
-        >
-          <Text style={[styles.tituloRequisitos, { color: theme.text }]}>
-            {t("auth.changePassword.requirements.title")}
-          </Text>
-          {requisitos.map((r) => (
-            <Text key={r.texto} style={{ color: r.cumple ? theme.link : theme.textMuted }}>
-              {r.cumple ? "✓ " : "○ "}
-              {r.texto}
-            </Text>
-          ))}
-        </View>
+        <RequisitosDeContrasena password={nueva} />
 
         <CampoDeTexto
           alCambiar={cambiar(setConfirmacion)}
@@ -174,8 +155,6 @@ export default function CambiarContrasena() {
 const styles = StyleSheet.create({
   contenedor: { padding: 20, gap: 16 },
   subtitulo: { fontSize: 15 },
-  requisitos: { borderWidth: 1, borderRadius: 8, padding: 12, gap: 4 },
-  tituloRequisitos: { fontWeight: "600", marginBottom: 2 },
   aviso: { fontSize: 15 },
   boton: { alignItems: "center", justifyContent: "center", borderRadius: 8, minHeight: 48 },
   textoBoton: { fontSize: 16, fontWeight: "600" },

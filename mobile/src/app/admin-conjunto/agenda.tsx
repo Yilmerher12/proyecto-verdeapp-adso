@@ -1,5 +1,4 @@
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -18,6 +17,7 @@ import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { TarjetaTemaAgenda } from "@/components/TarjetaTemaAgenda";
 import { useConjuntosAdministrados } from "@/hooks/use-conjuntos-administrados";
 import { useTheme } from "@/hooks/use-theme";
+import { Download } from "lucide-react-native";
 
 type Vista = "pendientes" | "archivadas";
 const TIEMPO_DESHACER_MS = 6000;
@@ -144,11 +144,7 @@ export default function Agenda() {
                   { backgroundColor: theme.inset, borderColor: theme.borderControl },
                 ]}
               >
-                <SymbolView
-                  name={{ ios: "square.and.arrow.down", android: "download" }}
-                  size={18}
-                  tintColor={theme.text}
-                />
+                <Download size={18} color={theme.text} />
                 <Text style={{ color: theme.text, fontSize: 16, fontWeight: "600" }}>
                   {t("agenda.download.short")}
                 </Text>

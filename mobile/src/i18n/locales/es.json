@@ -32,9 +32,14 @@
     "en": "English"
   },
   "auth": {
+    "bienvenida": {
+      "frase": "Gestiona el reciclaje y los reportes de tu comunidad.",
+      "unirme": "Unirme a VerdeApp",
+      "yaTengoCuenta": "Ya tengo una cuenta",
+      "terminos": "Términos de uso",
+      "privacidad": "Política de privacidad"
+    },
     "login": {
-      "title": "Ingresa a VerdeApp",
-      "subtitle": "Gestiona el reciclaje y los reportes de tu comunidad.",
       "submit": "Iniciar Sesión",
       "forgotPassword": "¿Olvidaste tu contraseña?",
       "noAccount": "¿No tienes cuenta?",
@@ -46,7 +51,10 @@
       "title": "Recuperar contraseña",
       "subtitle": "Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva. El enlace se abre en el navegador.",
       "submit": "Enviar enlace",
-      "successMessage": "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña."
+      "revisaTitulo": "Revisa tu correo",
+      "revisaTexto": "Si {{correo}} está registrado, te enviamos un enlace para restablecer tu contraseña. El enlace se abre en el navegador.",
+      "volverLogin": "Volver a iniciar sesión",
+      "otroCorreo": "¿No llegó? Usar otro correo"
     },
     "changePassword": {
       "title": "Cambiar contraseña",
@@ -72,13 +80,19 @@
       "chooseRoleSubtitle": "Elige tu rol para mostrarte lo que necesitas",
       "roleResident": "Residente",
       "roleRecycler": "Reciclador",
-      "roleResidentDesc": "Vivo en un conjunto y quiero separar mejor mis residuos",
-      "roleRecyclerDesc": "Recojo material y quiero unirme a un conjunto",
+      "adminAviso": "¿Administras un conjunto? Tu cuenta se crea con una invitación que llega a tu correo.",
+      "steps": {
+        "datos": "Tus datos",
+        "conjunto": "Tu conjunto",
+        "cuenta": "Tu cuenta",
+        "progress": "Paso {{actual}} de {{total}}",
+        "back": "Atrás",
+        "next": "Siguiente"
+      },
       "fields": {
         "firstName": "Nombres",
         "lastName": "Apellidos",
         "phone": "Teléfono (opcional)",
-        "residenceHeading": "Dónde vives",
         "operativeHeading": "Dónde trabajas",
         "locality": "Localidad",
         "selectLocality": "Selecciona tu localidad",
@@ -188,7 +202,6 @@
     "puntoAcopio": "Punto de acopio",
     "auditar": "Auditar conjunto",
     "auditoria": "Auditoría",
-    "conjunto": "Conjunto",
     "editarConjunto": "Editar datos del conjunto",
     "invitarReciclador": "Invitar reciclador",
     "solicitarOtroConjunto": "Solicitar otro conjunto",
@@ -222,7 +235,14 @@
       "claro": "Claro",
       "oscuro": "Oscuro"
     },
-    "soporte": "Soporte técnico"
+    "soporte": "Soporte técnico",
+    "grupos": {
+      "cuenta": "Cuenta",
+      "preferencias": "Preferencias",
+      "ayuda": "Ayuda y legal"
+    },
+    "terminos": "Términos de uso",
+    "privacidad": "Política de privacidad"
   },
   "estados": {
     "sinConexion": "Sin conexión con el servidor",
@@ -230,6 +250,7 @@
     "errorServidorMensaje": "Intenta de nuevo en un momento.",
     "reintentar": "Reintentar",
     "noSePudoCargar": "No se pudo cargar",
+    "noSePudoActualizar": "No se pudo actualizar. Lo que ves puede estar desactualizado.",
     "sinPermisoTitulo": "No tienes acceso a esta pantalla",
     "sinPermisoMensaje": "Si crees que es un error, escribe al equipo de soporte."
   },
@@ -282,6 +303,11 @@
     "phonePlaceholder": "Ej: 3001234567",
     "associationPlaceholder": "Ej: INDEPENDIENTE",
     "saveChanges": "Guardar cambios",
+    "discard": {
+      "title": "¿Descartar los cambios?",
+      "message": "Lo que cambiaste no se guardará.",
+      "confirm": "Sí, descartar"
+    },
     "validation": {
       "firstNameRequired": "El nombre es obligatorio.",
       "lastNameRequired": "Los apellidos son obligatorios.",
@@ -423,13 +449,23 @@
       "errorDeCarga": "No se pudo cargar el estado del SHUT."
     },
     "conjunto": {
-      "titulo": "Mi conjunto · últimas {{semanas}} semanas",
+      "titulo": "Mi conjunto",
+      "periodo": "Últimas {{semanas}} semanas",
       "buenas": "{{buenas}} de {{total}} Bueno",
-      "ultima": "Última: {{fecha}}",
+      "ultima": "Última: {{nivel}}",
+      "puntos": "Por semana, de la más antigua a la actual: {{niveles}}",
+      "sinAuditoriasSemana": "sin auditorías",
+      "temaAReforzar": "Tema a reforzar: {{tema}}",
       "sinAuditorias": "Aún no hay auditorías en tu conjunto",
-      "ver": "Ver desempeño completo",
       "pistaAbrir": "Presiona para ver el desempeño completo",
       "errorDeCarga": "No se pudo cargar el resumen de tu conjunto."
+    },
+    "avisos": {
+      "titulo": "Avisos recientes",
+      "vacioTitulo": "Aún no hay avisos",
+      "vacio": "Cuando haya uno, lo verás aquí.",
+      "errorDeCarga": "No se pudieron cargar los avisos.",
+      "pistaAbrir": "Presiona para ir a Avisos"
     }
   },
   "desempeno": {
@@ -543,7 +579,7 @@
         "vigentes": "Vigentes",
         "vencidos": "Vencidos"
       },
-      "emptyVigentes": "Todavía no tienes comunicados vigentes. Los que ya vencieron están en la pestaña «Vencidos».",
+      "emptyVigentes": "Todavía no tienes comunicados vigentes. Crea uno con «+ Nuevo comunicado»; los que ya vencieron están en la pestaña «Vencidos».",
       "emptyVencidos": "Todavía no tienes comunicados vencidos.",
       "vacioTitulo": "Sin comunicados",
       "creadoEl": "Creado el {{fecha}}",
@@ -626,7 +662,7 @@
       "todas": "Todas",
       "verArchivadas": "Ver archivadas",
       "vacioTitulo": "Todavía no has publicado ninguna novedad.",
-      "vacioMensaje": "Cuando publiques un aviso para la plataforma, aparecerá aquí.",
+      "vacioMensaje": "Crea la primera con «+ Nueva novedad». Cuando la publiques, aparecerá aquí.",
       "vacioFiltroTitulo": "Ninguna novedad coincide con esos filtros.",
       "vacioFiltroMensaje": "Prueba con otra búsqueda u otro rol.",
       "destino": {
@@ -689,7 +725,7 @@
     "ficha": {
       "ariaLabel": "Ficha de {{nombre}}",
       "photoAlt": "Foto de {{nombre}}",
-      "location": "Ubicación",
+      "location": "Dirección",
       "contact": "Contacto",
       "howToGetThere": "Cómo llegar",
       "howToGetThereAria": "Cómo llegar a {{nombre}} en Google Maps",
@@ -747,36 +783,23 @@
     "necesitaAuditoria": "Necesita auditoría",
     "sinConjuntosTitulo": "Sin conjuntos autorizados",
     "sinConjuntos": "Todavía no tienes ningún conjunto autorizado. Cuando un administrador te invite y aceptes, aparecerá aquí.",
-    "presente": "Estás en el conjunto",
-    "ausente": "No has llegado",
-    "shutLleno": "SHUT lleno",
-    "shutLibre": "SHUT libre",
     "invitadoPor": "Invitado por {{nombre}}",
     "aceptar": "Aceptar",
     "rechazar": "Rechazar",
     "aceptarAria": "Aceptar la invitación a {{conjunto}}",
     "rechazarAria": "Rechazar la invitación a {{conjunto}}",
-    "enviarTitulo": "Enviar notificación",
-    "enviarSubtitulo": "Avisa a los residentes y al administrador de {{conjunto}}.",
     "acciones": {
       "llegada": "Llegué al conjunto",
       "shutLleno": "SHUT está lleno",
       "shutLibre": "SHUT ya está libre",
-      "finalizacion": "Finalicé separación"
+      "finalizacion": "Finalicé la separación"
     },
     "razon": {
       "yaPresente": "Ya llegaste",
-      "avisoLlegadaReciente": "Avisaste hace menos de 2 h",
+      "avisoLlegadaReciente": "Ya avisaste hace poco. Podrás avisar de nuevo cuando pasen 2 horas desde tu llegada.",
       "debesLlegarPrimero": "Avisa tu llegada primero",
       "yaEstaLleno": "Ya está reportado lleno",
       "yaEstaLibre": "Ya está reportado libre"
-    },
-    "motivo": {
-      "yaPresente": "Ya avisaste tu llegada a este conjunto — avisa que ya te vas antes de volver a llegar.",
-      "avisoLlegadaReciente": "Ya reportaste tu llegada a este conjunto hace menos de 2 horas.",
-      "debesLlegarPrimero": "Debes avisar tu llegada a este conjunto antes de usar esta notificación.",
-      "yaEstaLleno": "El SHUT de este conjunto ya está reportado como lleno.",
-      "yaEstaLibre": "El SHUT de este conjunto ya está reportado como libre."
     },
     "confirmTitulos": {
       "llegada": "¿Avisar que llegaste?",
@@ -789,7 +812,16 @@
     "avisoEnviado": "Notificación enviada: \"{{label}}\"",
     "auditoriaPendienteTitulo": "Auditoría semanal pendiente",
     "auditoriaPendienteSubtitulo": "Califica cómo separan el material en {{conjunto}} esta semana.",
-    "auditarAhora": "Auditar ahora"
+    "auditarAhora": "Auditar ahora",
+    "visita": {
+      "titulo": "Tu visita a {{conjunto}}",
+      "llegada": "Llegada",
+      "yaAvisaste": "Ya avisaste tu llegada",
+      "shut": "Estado del SHUT",
+      "lleno": "Lleno",
+      "libre": "Libre",
+      "final": "Final de la separación"
+    }
   },
   "auditorias": {
     "pendienteTitulo": "Pendiente esta semana",
@@ -839,21 +871,19 @@
     "enviada": "Auditoría enviada."
   },
   "inicioAdminConjunto": {
-    "titulo": "Conjuntos que administras",
     "vacio": "Todavía no tienes ningún conjunto asignado. Contacta al equipo de VerdeApp.",
-    "registrado": "{{pct}}% registrado",
-    "avisosNuevos_one": "{{count}} aviso nuevo",
-    "avisosNuevos_other": "{{count}} avisos nuevos",
     "vacioTitulo": "Sin conjuntos",
-    "noDisponibleTitulo": "Este conjunto no está disponible",
-    "noDisponible": "Puede que ya no lo administres.",
     "auditoriaTitulo": "Nueva auditoría de tu conjunto",
     "verAuditoria": "Ver",
     "desvinculacionTitulo": "Desvinculación aprobada",
     "entendido": "Entendido",
     "errorAccion": "No se pudo completar la acción. Inténtalo de nuevo.",
     "errorAvisos": "No se pudo cargar la información. Intenta de nuevo más tarde.",
-    "solicitarOtro": "+ Solicitar otro conjunto"
+    "solicitarOtro": "Solicitar otro conjunto",
+    "selector": "Conjunto",
+    "conAvisos": "con avisos sin leer",
+    "noDisponibleTitulo": "Este conjunto no está disponible",
+    "noDisponible": "Puede que ya no lo administres."
   },
   "adminConjunto": {
     "tabs": {
@@ -862,14 +892,18 @@
       "recicladores": "Recicladores"
     },
     "cobertura": {
-      "title": "Apartamentos registrados en VerdeApp",
+      "title": "Información del conjunto",
       "ofTotal": "de {{total}} apartamentos",
       "alreadyHaveResidents": "apartamentos ya tienen residentes",
       "barAria": "{{registrados}} de {{total}} apartamentos registrados",
       "missing": "apartamentos por registrar",
       "residents": "residentes con cuenta",
       "explain": "Un apartamento cuenta como registrado si tiene al menos un residente con cuenta.",
-      "noTotal": "Define los apartamentos del conjunto con «Editar datos del conjunto» para ver cuántos faltan."
+      "noTotal": "Define los apartamentos del conjunto con «Editar» para ver cuántos faltan.",
+      "edit": "Editar",
+      "editAria": "Editar datos del conjunto",
+      "nit": "NIT: {{valor}}",
+      "sinDefinir": "sin definir"
     },
     "codigo": {
       "title": "Código de acceso",
@@ -886,13 +920,6 @@
       "copied": "Copiado",
       "codigoAria": "Código de acceso: {{codigo}}"
     },
-    "datos": {
-      "title": "Datos del conjunto",
-      "nit": "NIT: {{valor}}",
-      "apartamentos": "Apartamentos del conjunto: {{valor}}",
-      "sinDefinir": "sin definir",
-      "editButton": "Editar datos del conjunto"
-    },
     "editForm": {
       "nit": "NIT (opcional)",
       "totalApartments": "Cantidad de apartamentos (opcional)",
@@ -905,7 +932,7 @@
     "desvinculacion": {
       "sectionTitle": "Tu rol como administrador",
       "solicitarButton": "Dejar de administrar este conjunto",
-      "clarification": "Esto envía una solicitud al equipo de VerdeApp. Ellos la revisan y te avisamos la respuesta; mientras tanto sigues administrando el conjunto.",
+      "clarification": "Esto envía una solicitud al equipo de VerdeApp. Mientras la revisan, sigues administrando.",
       "pendingBadge": "Solicitud de desvinculación pendiente",
       "motivoLabel": "Motivo (opcional)",
       "motivoPlaceholder": "Ej: Fin de contrato",
@@ -972,7 +999,7 @@
   "agenda": {
     "pendingTitle": "Por tratar",
     "archivedTitle": "Archivadas",
-    "emptyPending": "Todavía no hay temas por tratar en este conjunto.",
+    "emptyPending": "Todavía no hay temas por tratar en este conjunto. Agrega uno con «+ Agregar tema».",
     "emptyArchived": "Todavía no has archivado ningún tema en este conjunto.",
     "archivedHint": "Aquí quedan los temas que ya se resolvieron. Sirven como historial del comité.",
     "noConjuntos": "Todavía no tienes ningún conjunto asignado. Contacta al equipo de VerdeApp.",
@@ -1039,7 +1066,6 @@
   "adminSistema": {
     "pendientes_one": "{{count}} solicitud pendiente por resolver.",
     "pendientes_other": "{{count}} solicitudes pendientes por resolver.",
-    "verSolicitudes": "Ver solicitudes",
     "estado": {
       "activo": "Activo",
       "inactivo": "Inactivo"
@@ -1056,20 +1082,18 @@
       "buscarLocalidad": "Buscar localidad",
       "sinLocalidades": "Ninguna localidad coincide con tu búsqueda.",
       "conjunto": "Conjunto",
-      "filtrarConjunto": "Filtrar por conjunto",
       "todosConjuntos": "Todos los conjuntos",
+      "elegirLocalidadPrimero": "Elige primero una localidad",
       "quitarConjunto": "Quitar el filtro de conjunto",
       "buscar": "Buscar por nombre o correo...",
       "localidad": "Filtrar por localidad",
       "todasLocalidades": "Todas las localidades",
-      "inactivos": "Inactivos {{count}}",
-      "sinInactivos": "No hay cuentas inactivas en esta pestaña."
+      "sinInactivos": "No hay cuentas inactivas en esta pestaña.",
+      "soloInactivos": "Solo inactivos ({{count}})"
     },
     "ficha": {
       "secciones": {
-        "personal": "Datos personales",
-        "cuenta": "Cuenta",
-        "desactivada": "Cuenta desactivada"
+        "personal": "Datos personales"
       },
       "campos": {
         "correo": "Correo electrónico",
@@ -1079,22 +1103,13 @@
         "localidad": "Localidad",
         "asociacion": "Asociación",
         "conjuntos": "Conjuntos",
-        "directorio": "Contacto en el Directorio",
-        "correoVerificado": "Correo verificado",
-        "idioma": "Idioma",
-        "bloqueo": "Bloqueo por intentos",
-        "desde": "Desde",
-        "motivo": "Motivo"
+        "directorio": "Contacto en el Directorio"
       },
-      "si": "Sí",
-      "no": "No",
       "visible": "Visible",
       "oculto": "Oculto",
-      "sinBloqueo": "Sin bloqueo",
-      "bloqueadaHasta": "Bloqueada hasta las {{hora}}",
       "sinMotivo": "Sin motivo registrado",
-      "desactivar": "Desactivar",
-      "activar": "Activar",
+      "desactivar": "Desactivar cuenta",
+      "activar": "Activar cuenta",
       "activada": "Cuenta activada.",
       "desactivada": "Cuenta desactivada.",
       "errorCambio": "No se pudo actualizar el estado de la cuenta.",
@@ -1103,19 +1118,30 @@
         "tituloActivar": "¿Activar esta cuenta?",
         "cuerpoDesactivar": "{{correo}} no podrá iniciar sesión hasta que la vuelvas a activar.",
         "cuerpoActivar": "{{correo}} podrá volver a iniciar sesión con normalidad.",
-        "si": "Sí, continuar",
         "motivo": "Motivo (opcional)",
-        "motivoEjemplo": "Por ejemplo: se mudó de conjunto, cuenta duplicada..."
+        "motivoEjemplo": "Por ejemplo: se mudó de conjunto, cuenta duplicada...",
+        "desactivar": "Desactivar",
+        "activar": "Activar"
+      },
+      "estado": {
+        "puedeEntrar": "Puede entrar",
+        "puedeEntrarDetalle": "Correo verificado y sin bloqueo",
+        "bloqueada": "Bloqueada por intentos",
+        "bloqueadaDetalle": "Se libera sola a las {{hora}}",
+        "sinVerificar": "Correo sin verificar",
+        "sinVerificarDetalle": "No puede entrar hasta que lo verifique",
+        "desactivada": "Cuenta desactivada",
+        "desde": "Desde el {{fecha}}",
+        "motivo": "Motivo: {{motivo}}"
       }
     },
-    "invitarBoton": "+ Invitar administrador",
+    "invitarBoton": "Invitar administrador",
     "invitar": {
       "descripcion": "Solo necesitas su correo. La persona invitada definirá su propia contraseña y completará sus datos al aceptar la invitación.",
       "correo": "Correo del administrador a invitar",
       "correoRequerido": "Escribe el correo de la persona a invitar.",
       "localidad": "Localidad",
       "elegirLocalidad": "Selecciona una localidad...",
-      "primeroLocalidad": "Selecciona una localidad para poder buscar el conjunto.",
       "conjuntos": "Conjuntos a asignar",
       "buscarConjuntos": "Buscar conjuntos",
       "quitar": "Quitar {{nombre}}",
@@ -1130,11 +1156,9 @@
       "exito": "Invitación enviada a {{correo}}. Cuando la acepte, quedará asignado a los conjuntos seleccionados.",
       "errorPorDefecto": "No se pudo enviar la invitación. Verifica los datos e intenta de nuevo."
     },
-    "asignarBoton": "+ Asignar conjunto",
+    "asignarBoton": "Asignar conjuntos",
     "asignar": {
       "descripcion": "Vincula un conjunto sin administrador a alguien que ya es Administrador de Conjunto.",
-      "paso1": "1. Busca al administrador",
-      "paso2": "2. Elige la localidad y el conjunto",
       "buscar": "Buscar administrador",
       "placeholder": "Nombre, apellidos o correo",
       "pista": "Escribe para buscar. Los resultados salen mientras escribes.",
@@ -1143,7 +1167,6 @@
       "ningunConjunto": "Ningún conjunto todavía",
       "localidad": "Localidad",
       "elegirLocalidad": "Selecciona una localidad...",
-      "primeroLocalidad": "Selecciona una localidad para poder buscar el conjunto.",
       "buscarConjunto": "Buscar conjunto sin administrador",
       "tituloBuscador": "Conjuntos sin administrador",
       "asignar": "Asignar conjunto",
@@ -1152,8 +1175,21 @@
       "confirmarSi": "Sí, asignar",
       "exito": "Conjunto asignado correctamente.",
       "errorPorDefecto": "No se pudo asignar el conjunto.",
-      "errorBusqueda": "No se pudo buscar a los administradores."
-    }
+      "errorBusqueda": "No se pudo buscar a los administradores.",
+      "cambiar": "Cambiar",
+      "conjunto": "Conjunto",
+      "cuantos_one": "{{count}} conjunto",
+      "cuantos_other": "{{count}} conjuntos",
+      "yMas": "y {{count}} más"
+    },
+    "campoConjunto": {
+      "primeroLocalidad": "Elige primero una localidad",
+      "ayuda": "Se muestran los conjuntos de la localidad elegida."
+    },
+    "invitarDetalle": "Alguien que aún no tiene cuenta",
+    "asignarDetalle": "A un administrador que ya existe",
+    "invitarOAsignar": "Invitar o asignar",
+    "queHacer": "¿Qué quieres hacer?"
   },
   "buscadorConjuntos": {
     "titulo": "Elige un conjunto",
@@ -1271,7 +1307,6 @@
   "puntosAdmin": {
     "titulo": "Puntos de acopio",
     "buscar": "Buscar por nombre o dirección",
-    "estado": "Estado",
     "estados": {
       "todos": "Todos",
       "activos": "Activos",
@@ -1284,24 +1319,23 @@
       "buscar": "Buscar localidad",
       "sinResultados": "Ninguna localidad coincide con tu búsqueda."
     },
-    "resumen": {
-      "puntos_one": "{{count}} punto",
-      "puntos_other": "{{count}} puntos",
-      "localidades_one": "{{count}} localidad",
-      "localidades_other": "{{count}} localidades",
-      "en": "{{puntos}} en {{localidades}}"
-    },
     "activo": "Activo",
     "deBaja": "De baja",
     "sinTelefono": "Sin teléfono",
     "sinEncargado": "Sin encargado",
     "vacioTitulo": "Todavía no hay puntos de acopio registrados.",
-    "vacioMensaje": "Cuando registres un punto, aparecerá aquí.",
+    "vacioMensaje": "Registra el primero con «+ Nuevo punto». Aparecerá aquí.",
+    "vacioActivosTitulo": "Todavía no hay puntos de acopio activos.",
+    "vacioActivosMensaje": "Reactiva un punto de baja o registra uno con «+ Nuevo punto».",
     "vacioBajaTitulo": "Todavía no hay puntos de acopio de baja.",
     "vacioBajaMensaje": "Cuando des de baja un punto, aparecerá aquí.",
     "vacioFiltroTitulo": "Ningún punto coincide con tu búsqueda.",
     "vacioFiltroMensaje": "Prueba con otro nombre, otro estado u otra localidad.",
     "acciones": {
+      "bajaDetalle": "Deja de verse en el directorio",
+      "reactivarDetalle": "Vuelve a verse en el directorio",
+      "eliminarDetalle": "Se borra y no se puede deshacer",
+      "mas": "Más acciones",
       "darDeBaja": "Dar de baja",
       "reactivar": "Reactivar",
       "eliminar": "Eliminar definitivamente",
@@ -1340,8 +1374,10 @@
       "direccionPlaceholder": "Ej: Carrera 84 # 11A-34",
       "localidad": "Localidad",
       "localidadElegir": "Selecciona una localidad",
-      "encargado": "Nombre del encargado (opcional)",
-      "telefono": "Teléfono de contacto (opcional)",
+      "contacto": "Contacto (opcional)",
+      "errorLocalidades": "No se pudieron cargar las localidades.",
+      "encargado": "Nombre del encargado",
+      "telefono": "Teléfono de contacto",
       "foto": "Foto del punto (opcional)",
       "fotoActual": "Foto actual del punto",
       "motivo": "Motivo del cambio (opcional, queda en los comentarios)",

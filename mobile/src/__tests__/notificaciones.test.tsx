@@ -2,7 +2,6 @@ import "@testing-library/react-native/matchers";
 
 import { act, renderHook, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
-import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
@@ -191,37 +190,29 @@ describe("acciones sobre toda la lista", () => {
   });
 
   it("«Limpiar leídas» pide confirmación y, al confirmar, quita solo las leídas", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
     await abrir(dos);
     const usuario = userEvent.setup();
     await screen.findByText("Primera.");
 
     await usuario.press(screen.getByRole("button", { name: "Limpiar leídas" }));
 
-    expect(alerta).toHaveBeenCalledWith(
-      "¿Limpiar las notificaciones leídas?",
-      "Se quitan de tu lista y no se pueden recuperar.",
-      expect.any(Array),
-    );
+    expect(screen.getByText("¿Limpiar las notificaciones leídas?")).toBeOnTheScreen();
+    expect(screen.getByText("Se quitan de tu lista y no se pueden recuperar.")).toBeOnTheScreen();
     expect(llamadas.some((c) => c.method === "delete")).toBe(false);
 
-    await act(async () => {
-      alerta.mock.calls[0][2]?.find((b) => b.text === "Sí, limpiar")?.onPress?.();
-    });
+    await usuario.press(screen.getByRole("button", { name: "Sí, limpiar" }));
 
     await waitFor(() => expect(screen.queryByText("Segunda.")).toBeNull());
     expect(screen.getByText("Primera.")).toBeOnTheScreen();
   });
 
   it("si cancela la confirmación no se borra nada", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
     await abrir(dos);
+    const usuario = userEvent.setup();
     await screen.findByText("Primera.");
 
-    await userEvent.setup().press(screen.getByRole("button", { name: "Limpiar leídas" }));
-    await act(async () => {
-      alerta.mock.calls[0][2]?.find((b) => b.text === "Cancelar")?.onPress?.();
-    });
+    await usuario.press(screen.getByRole("button", { name: "Limpiar leídas" }));
+    await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
 
     expect(screen.getByText("Segunda.")).toBeOnTheScreen();
     expect(llamadas.some((c) => c.method === "delete")).toBe(false);

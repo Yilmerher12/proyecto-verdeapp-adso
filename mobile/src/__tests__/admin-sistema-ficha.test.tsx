@@ -116,13 +116,14 @@ describe("Ficha de un usuario (Administrador del Sistema)", () => {
 
     expect(await screen.findByText("Laura Gómez")).toBeOnTheScreen();
     expect(screen.getByText("Residente")).toBeOnTheScreen();
-    expect(screen.getByText("Activo")).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText("Puede entrar, Correo verificado y sin bloqueo"),
+    ).toBeOnTheScreen();
     expect(screen.getByLabelText("Conjunto, Torres del Sol")).toBeOnTheScreen();
     expect(screen.getByLabelText("Torre y apartamento, 2 · Apto 301")).toBeOnTheScreen();
     expect(screen.getByLabelText("Teléfono, 3001234567")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Correo verificado, Sí")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Bloqueo por intentos, Sin bloqueo")).toBeOnTheScreen();
     expect(screen.queryByText("Cuenta desactivada")).not.toBeOnTheScreen();
+    expect(screen.queryByText("Idioma")).not.toBeOnTheScreen();
   });
 
   it("el reciclador muestra su asociación y si su teléfono es visible", async () => {
@@ -151,18 +152,30 @@ describe("Ficha de un usuario (Administrador del Sistema)", () => {
     await abrir();
 
     expect(
-      await screen.findByLabelText(/^Bloqueo por intentos, Bloqueada hasta las/),
+      await screen.findByLabelText(/^Bloqueada por intentos, Se libera sola a las/),
     ).toBeOnTheScreen();
+  });
+
+  it("con el correo sin verificar lo dice, aunque además esté bloqueada", async () => {
+    ficha = {
+      ...base,
+      correo_verificado: false,
+      bloqueado_hasta: new Date(Date.now() + 3_600_000).toISOString(),
+    };
+    await abrir();
+
+    expect(await screen.findByText("Correo sin verificar")).toBeOnTheScreen();
+    expect(screen.queryByText("Bloqueada por intentos")).not.toBeOnTheScreen();
   });
 
   it("desactivar pide confirmación, manda el motivo sin espacios y muestra qué pasó", async () => {
     const usuario = await abrir();
-    await usuario.press(await screen.findByRole("button", { name: "Desactivar" }));
+    await usuario.press(await screen.findByRole("button", { name: "Desactivar cuenta" }));
 
     expect(await screen.findByText("¿Desactivar esta cuenta?")).toBeOnTheScreen();
     expect(parchesDe()).toHaveLength(0);
     await usuario.type(screen.getByLabelText("Motivo (opcional)"), "  Cuenta duplicada ");
-    await usuario.press(screen.getByRole("button", { name: "Sí, continuar" }));
+    await usuario.press(screen.getByRole("button", { name: "Desactivar" }));
 
     await waitFor(() => expect(parchesDe()).toHaveLength(1));
     expect(JSON.parse(parchesDe()[0].data)).toEqual({
@@ -170,8 +183,8 @@ describe("Ficha de un usuario (Administrador del Sistema)", () => {
       motivo: "Cuenta duplicada",
     });
     expect(await screen.findByText("Cuenta desactivada.")).toBeOnTheScreen();
-    expect(screen.getByText("Inactivo")).toBeOnTheScreen();
-    expect(await screen.findByRole("button", { name: "Activar" })).toBeOnTheScreen();
+    expect(screen.getByText("Cuenta desactivada")).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Activar cuenta" })).toBeOnTheScreen();
   });
 
   it("una cuenta inactiva muestra desde cuándo y por qué, y se puede activar sin motivo", async () => {
@@ -184,11 +197,13 @@ describe("Ficha de un usuario (Administrador del Sistema)", () => {
     const usuario = await abrir();
 
     expect(await screen.findByText("Cuenta desactivada")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Motivo, Se mudó")).toBeOnTheScreen();
-    await usuario.press(screen.getByRole("button", { name: "Activar" }));
+    expect(
+      screen.getByLabelText(/Cuenta desactivada, Desde el .+ · Motivo: Se mudó/),
+    ).toBeOnTheScreen();
+    await usuario.press(screen.getByRole("button", { name: "Activar cuenta" }));
     expect(await screen.findByText("¿Activar esta cuenta?")).toBeOnTheScreen();
     expect(screen.queryByLabelText("Motivo (opcional)")).not.toBeOnTheScreen();
-    await usuario.press(screen.getByRole("button", { name: "Sí, continuar" }));
+    await usuario.press(screen.getByRole("button", { name: "Activar" }));
 
     await waitFor(() => expect(parchesDe()).toHaveLength(1));
     expect(JSON.parse(parchesDe()[0].data)).toEqual({ habilitado: true });
@@ -199,12 +214,14 @@ describe("Ficha de un usuario (Administrador del Sistema)", () => {
     ficha = { ...base, habilitado: false, motivo_desactivacion: null };
     await abrir();
 
-    expect(await screen.findByLabelText("Motivo, Sin motivo registrado")).toBeOnTheScreen();
+    expect(
+      await screen.findByLabelText("Cuenta desactivada, Sin motivo registrado"),
+    ).toBeOnTheScreen();
   });
 
   it("cancelar no cambia nada", async () => {
     const usuario = await abrir();
-    await usuario.press(await screen.findByRole("button", { name: "Desactivar" }));
+    await usuario.press(await screen.findByRole("button", { name: "Desactivar cuenta" }));
 
     await usuario.press(await screen.findByRole("button", { name: "Cancelar" }));
 
@@ -215,9 +232,9 @@ describe("Ficha de un usuario (Administrador del Sistema)", () => {
   it("si el servidor rechaza, el motivo sale en la ventana y se puede reintentar", async () => {
     respuestaCambio = { status: 400, data: { detail: "No puedes desactivar tu propia cuenta." } };
     const usuario = await abrir();
-    await usuario.press(await screen.findByRole("button", { name: "Desactivar" }));
+    await usuario.press(await screen.findByRole("button", { name: "Desactivar cuenta" }));
     await usuario.type(screen.getByLabelText("Motivo (opcional)"), "Prueba");
-    await usuario.press(screen.getByRole("button", { name: "Sí, continuar" }));
+    await usuario.press(screen.getByRole("button", { name: "Desactivar" }));
 
     expect(await screen.findByText("No puedes desactivar tu propia cuenta.")).toBeOnTheScreen();
     expect(screen.getByLabelText("Motivo (opcional)")).toHaveDisplayValue("Prueba");
@@ -257,7 +274,7 @@ describe("Ficha de un usuario (Administrador del Sistema)", () => {
     await i18n.changeLanguage("en");
     const usuario = await abrir();
 
-    await usuario.press(await screen.findByRole("button", { name: "Disable" }));
+    await usuario.press(await screen.findByRole("button", { name: "Disable account" }));
 
     expect(await screen.findByText("Disable this account?")).toBeOnTheScreen();
   });

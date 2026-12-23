@@ -65,7 +65,7 @@ const ESPERA_CONTEO_MS = 400;
 //           las demás cambiaban de color, y esos colores significan otra cosa en el resto de la app (el ámbar es
 //           "pendiente", el morado "Convocatoria"). Un color sin significado confunde más de lo que ayuda.
 // ¿Impacto? Las notas se distinguen por su texto y su fecha. La idea de teñir la que lleva mucho tiempo sin tratar quedó
-//           documentada para más adelante (docs/gestion-proyecto/idea-color-por-antiguedad-agenda.md).
+//           documentada para más adelante (docs/gestion-proyecto/ideas/idea-color-por-antiguedad-agenda.md).
 const NOTA_NEUTRA = "border-gray-200 bg-white dark:border-night-line dark:bg-night-card";
 
 type Vista = "porTratar" | "archivadas";

@@ -1,10 +1,11 @@
-import { SymbolView } from "expo-symbols";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { formatearDiaMes, formatearFecha } from "@/fechas/formato";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { diasParaExpirar, type NovedadAdmin } from "@/novedades/reglas";
+import { Archive, Clock } from "lucide-react-native";
 
 // ¿Qué? La tarjeta de una novedad en la lista del Administrador del Sistema: a qué rol va, a qué conjuntos, las etiquetas «Expira
 //       pronto», «Archivada» y «Editado», las primeras líneas del mensaje y las fechas (creada y expiración).
@@ -39,19 +40,11 @@ export function TarjetaNovedadAdmin({
   ].filter(Boolean);
 
   return (
-    <Pressable
-      accessibilityLabel={[alcance, destino, ...etiquetas, n.texto, fechas].join(", ")}
-      accessibilityRole={alAbrir ? "button" : undefined}
-      disabled={!alAbrir}
-      onPress={alAbrir ? () => alAbrir(n) : undefined}
-      style={[
-        styles.tarjeta,
-        {
-          backgroundColor: theme.card,
-          borderColor: n.archivada ? theme.border : theme.borderControl,
-        },
-        n.archivada && styles.archivada,
-      ]}
+    <Tarjeta
+      accesibilidad={[alcance, destino, ...etiquetas, n.texto, fechas].join(", ")}
+      deshabilitado={!alAbrir}
+      alPresionar={alAbrir ? () => alAbrir(n) : undefined}
+      estilo={[styles.tarjeta, n.archivada && styles.archivada]}
     >
       <View style={styles.fila}>
         <View style={[styles.chip, { backgroundColor: theme.inset }]}>
@@ -62,11 +55,7 @@ export function TarjetaNovedadAdmin({
         </View>
         {dias !== null ? (
           <View style={[styles.chip, styles.conIcono, { backgroundColor: theme.warningSoft }]}>
-            <SymbolView
-              name={{ ios: "clock", android: "schedule" }}
-              size={12}
-              tintColor={theme.onWarningSoft}
-            />
+            <Clock size={12} color={theme.onWarningSoft} />
             <Text style={[styles.menor, { color: theme.onWarningSoft, fontWeight: "600" }]}>
               {t("novedades.admin.expiraPronto", { count: dias })}
             </Text>
@@ -74,11 +63,7 @@ export function TarjetaNovedadAdmin({
         ) : null}
         {n.archivada ? (
           <View style={[styles.chip, styles.conIcono, { backgroundColor: theme.inset }]}>
-            <SymbolView
-              name={{ ios: "archivebox", android: "archive" }}
-              size={12}
-              tintColor={theme.textMuted}
-            />
+            <Archive size={12} color={theme.textMuted} />
             <Text style={[styles.menor, { color: theme.textMuted, fontWeight: "600" }]}>
               {t("novedades.admin.archivada")}
             </Text>
@@ -94,14 +79,12 @@ export function TarjetaNovedadAdmin({
         {n.texto}
       </Text>
       <Text style={[styles.menor, { color: theme.textMuted }]}>{fechas}</Text>
-    </Pressable>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
   tarjeta: {
-    borderWidth: 1,
-    borderRadius: 12,
     padding: 12,
     gap: 8,
     minHeight: 64,

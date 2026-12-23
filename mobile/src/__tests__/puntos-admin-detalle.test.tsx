@@ -54,8 +54,13 @@ async function abrir() {
   await renderRouter("./src/app", { initialUrl: "/admin-sistema/puntos" });
   const usuario = userEvent.setup();
   await usuario.press(await screen.findByLabelText(/^ECA Kennedy, /));
-  await screen.findByText("Ubicación");
+  await screen.findByText("Dirección");
   return usuario;
+}
+
+async function elegirDelMenu(usuario: Awaited<ReturnType<typeof abrir>>, opcion: string) {
+  await usuario.press(screen.getByRole("button", { name: "Más acciones" }));
+  await usuario.press(await screen.findByRole("button", { name: opcion }));
 }
 
 const cambios = () => llamadas.filter((c) => c.method !== "get" && esRuta(c, "puntos-acopio/p-1"));
@@ -70,15 +75,19 @@ describe("Detalle de un punto de acopio del Administrador del Sistema", () => {
     rechazo = null;
   });
 
-  it("al tocar la tarjeta abre la ficha con su estado y las acciones", async () => {
-    await abrir();
+  it("al tocar la tarjeta abre la ficha con su estado, «Editar» y el menú de gestión", async () => {
+    const usuario = await abrir();
 
     expect(screen).toHavePathname("/admin-sistema/punto");
     expect(screen.getByText("Carrera 84 # 11A-34")).toBeOnTheScreen();
     expect(screen.getByText("Activo")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Dar de baja" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Editar" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /Cómo llegar/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Copiar dirección" })).toBeNull();
+    await usuario.press(screen.getByRole("button", { name: "Más acciones" }));
+    expect(await screen.findByRole("button", { name: "Dar de baja" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Eliminar definitivamente" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Reactivar" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Reactivar" })).toBeNull();
   });
 
   it("sin teléfono ni encargado usa los textos de gestión, sin la línea de la UAESP", async () => {
@@ -92,9 +101,9 @@ describe("Detalle de un punto de acopio del Administrador del Sistema", () => {
   it("dar de baja pide confirmación, y cancelar no envía nada", async () => {
     const usuario = await abrir();
 
-    await usuario.press(screen.getByRole("button", { name: "Dar de baja" }));
+    await elegirDelMenu(usuario, "Dar de baja");
 
-    expect(screen.getByText("¿Dar de baja «ECA Kennedy»?")).toBeOnTheScreen();
+    expect(await screen.findByText("¿Dar de baja «ECA Kennedy»?")).toBeOnTheScreen();
     expect(screen.getByText(/Dejará de aparecer en el directorio/)).toBeOnTheScreen();
     await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
 
@@ -105,8 +114,8 @@ describe("Detalle de un punto de acopio del Administrador del Sistema", () => {
   it("confirmar la baja usa DELETE, vuelve a la lista y la lista dice qué pasó", async () => {
     const usuario = await abrir();
 
-    await usuario.press(screen.getByRole("button", { name: "Dar de baja" }));
-    await usuario.press(screen.getByRole("button", { name: "Sí, dar de baja" }));
+    await elegirDelMenu(usuario, "Dar de baja");
+    await usuario.press(await screen.findByRole("button", { name: "Sí, dar de baja" }));
 
     await waitFor(() => expect(screen).toHavePathname("/admin-sistema/puntos"));
     expect(cambios()).toHaveLength(1);
@@ -123,9 +132,9 @@ describe("Detalle de un punto de acopio del Administrador del Sistema", () => {
 
     expect(screen.getByText("De baja")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Dar de baja" })).not.toBeOnTheScreen();
-    await usuario.press(screen.getByRole("button", { name: "Reactivar" }));
-    expect(screen.getByText("¿Reactivar «ECA Kennedy»?")).toBeOnTheScreen();
-    await usuario.press(screen.getByRole("button", { name: "Sí, reactivar" }));
+    await elegirDelMenu(usuario, "Reactivar");
+    expect(await screen.findByText("¿Reactivar «ECA Kennedy»?")).toBeOnTheScreen();
+    await usuario.press(await screen.findByRole("button", { name: "Sí, reactivar" }));
 
     await waitFor(() => expect(screen).toHavePathname("/admin-sistema/puntos"));
     expect(cambios()[0].method).toBe("post");
@@ -135,12 +144,12 @@ describe("Detalle de un punto de acopio del Administrador del Sistema", () => {
   it("eliminar avisa que no se puede deshacer, sugiere dar de baja y usa /definitivo", async () => {
     const usuario = await abrir();
 
-    await usuario.press(screen.getByRole("button", { name: "Eliminar definitivamente" }));
+    await elegirDelMenu(usuario, "Eliminar definitivamente");
 
-    expect(screen.getByText("¿Eliminar «ECA Kennedy» definitivamente?")).toBeOnTheScreen();
+    expect(await screen.findByText("¿Eliminar «ECA Kennedy» definitivamente?")).toBeOnTheScreen();
     expect(screen.getByText(/no se puede deshacer/)).toBeOnTheScreen();
     expect(screen.getByText(/mejor dalo de baja/)).toBeOnTheScreen();
-    await usuario.press(screen.getByRole("button", { name: "Sí, eliminar" }));
+    await usuario.press(await screen.findByRole("button", { name: "Sí, eliminar" }));
 
     await waitFor(() => expect(screen).toHavePathname("/admin-sistema/puntos"));
     expect(cambios()[0].method).toBe("delete");
@@ -154,8 +163,8 @@ describe("Detalle de un punto de acopio del Administrador del Sistema", () => {
     rechazo = { status: 400, data: { detail: "El punto ya fue eliminado." } };
     const usuario = await abrir();
 
-    await usuario.press(screen.getByRole("button", { name: "Dar de baja" }));
-    await usuario.press(screen.getByRole("button", { name: "Sí, dar de baja" }));
+    await elegirDelMenu(usuario, "Dar de baja");
+    await usuario.press(await screen.findByRole("button", { name: "Sí, dar de baja" }));
 
     expect(await screen.findByText("El punto ya fue eliminado.")).toBeOnTheScreen();
     expect(screen).toHavePathname("/admin-sistema/punto");

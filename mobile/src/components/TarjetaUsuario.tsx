@@ -1,9 +1,10 @@
-import { SymbolView } from "expo-symbols";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { ResumenDeUsuario } from "@/admin-sistema/reglas";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
+import { CircleCheck, CircleMinus } from "lucide-react-native";
 
 // ¿Qué? La tarjeta de un usuario en la lista del Administrador del Sistema: su nombre, el detalle (conjunto, asociación o conjuntos) y si
 //       está activo o inactivo.
@@ -21,12 +22,11 @@ export function TarjetaUsuario({
   const estado = t(`adminSistema.estado.${usuario.habilitado ? "activo" : "inactivo"}`);
 
   return (
-    <Pressable
-      accessibilityLabel={`${usuario.nombre}, ${usuario.detalle ? `${usuario.detalle}, ` : ""}${estado}`}
-      accessibilityRole={alAbrir ? "button" : undefined}
-      disabled={!alAbrir}
-      onPress={alAbrir}
-      style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}
+    <Tarjeta
+      accesibilidad={`${usuario.nombre}, ${usuario.detalle ? `${usuario.detalle}, ` : ""}${estado}`}
+      deshabilitado={!alAbrir}
+      alPresionar={alAbrir}
+      estilo={styles.tarjeta}
     >
       <View style={styles.texto}>
         <Text numberOfLines={1} style={{ color: theme.text, fontWeight: "600" }}>
@@ -42,20 +42,16 @@ export function TarjetaUsuario({
         </Text>
       </View>
       <View style={styles.estado}>
-        <SymbolView
-          name={
-            usuario.habilitado
-              ? { ios: "checkmark.circle", android: "check_circle" }
-              : { ios: "minus.circle", android: "do_not_disturb_on" }
-          }
-          size={16}
-          tintColor={usuario.habilitado ? theme.link : theme.textMuted}
-        />
+        {usuario.habilitado ? (
+          <CircleCheck size={16} color={usuario.habilitado ? theme.link : theme.textMuted} />
+        ) : (
+          <CircleMinus size={16} color={usuario.habilitado ? theme.link : theme.textMuted} />
+        )}
         <Text style={[styles.menor, { color: usuario.habilitado ? theme.link : theme.textMuted }]}>
           {estado}
         </Text>
       </View>
-    </Pressable>
+    </Tarjeta>
   );
 }
 
@@ -64,8 +60,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    borderWidth: 1,
-    borderRadius: 12,
     padding: 12,
     minHeight: 64,
     marginHorizontal: 16,

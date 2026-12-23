@@ -22,7 +22,7 @@ from app import seed
 from app.models.contenido_educativo import ContenidoEducativo
 from app.schemas.contenido_educativo import CUERPO_MAX_LENGTH, MODULO_MAX_LENGTH, TITULO_MAX_LENGTH
 
-# ¿Qué? Las 8 categorías de docs/gestion-proyecto/estructura-contenido-educativo.md.
+# ¿Qué? Las 8 categorías de docs/gestion-proyecto/referencia/estructura-contenido-educativo.md.
 CATEGORIAS = {
     "Separación en la fuente y código de colores",
     "Tipos de residuos y su preparación",

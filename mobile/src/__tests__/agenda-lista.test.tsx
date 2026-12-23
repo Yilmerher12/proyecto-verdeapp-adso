@@ -138,7 +138,9 @@ describe("Lista de la Agenda del Administrador de Conjunto", () => {
     await abrir();
 
     expect(
-      await screen.findByText("Todavía no hay temas por tratar en este conjunto."),
+      await screen.findByText(
+        "Todavía no hay temas por tratar en este conjunto. Agrega uno con «+ Agregar tema».",
+      ),
     ).toBeOnTheScreen();
   });
 
@@ -202,7 +204,9 @@ describe("Lista de la Agenda del Administrador de Conjunto", () => {
     await abrir();
 
     expect(
-      await screen.findByText("There are no topics to discuss in this building yet."),
+      await screen.findByText(
+        "There are no topics to discuss in this building yet. Add one with “+ Add topic”.",
+      ),
     ).toBeOnTheScreen();
   });
 });

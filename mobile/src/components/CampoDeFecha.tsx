@@ -1,5 +1,4 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -7,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { fechaASelector, fechaDeSelector } from "@/comunicados/reglas";
 import { formatearDiaMes } from "@/fechas/formato";
 import { useTheme } from "@/hooks/use-theme";
+import { Calendar } from "lucide-react-native";
 
 // ¿Qué? Un campo de fecha: un botón que muestra la fecha elegida («6 dic») o «Elegir fecha» y, al tocarlo, abre el calendario del teléfono.
 //       El valor es el texto «AAAA-MM-DD». Con `limpiable` aparece «Quitar fecha» cuando hay una.
@@ -54,11 +54,7 @@ export function CampoDeFecha({
         <Text style={{ color: valor ? theme.text : theme.textMuted, fontSize: 16 }}>
           {valor ? formatearDiaMes(valor) : t("comunicados.admin.fecha.elegir")}
         </Text>
-        <SymbolView
-          name={{ ios: "calendar", android: "calendar_today" }}
-          size={20}
-          tintColor={theme.textMuted}
-        />
+        <Calendar size={20} color={theme.textMuted} />
       </Pressable>
 
       {abierto ? (

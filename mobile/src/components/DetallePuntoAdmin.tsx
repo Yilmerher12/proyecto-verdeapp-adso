@@ -1,13 +1,16 @@
-import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
+import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { mensajeDeError } from "@/api/mensaje-de-error";
-import { Boton } from "@/components/Boton";
-import { ConfirmarSolicitud } from "@/components/ConfirmarSolicitud";
+import { Fila } from "@/components/Fila";
 import { FichaPuntoAcopio } from "@/components/FichaPuntoAcopio";
+import { HojaInferior } from "@/components/HojaInferior";
+import { Tarjeta } from "@/components/Tarjeta";
+import { VentanaConfirmacion } from "@/components/VentanaConfirmacion";
+import { Tiempos } from "@/constants/animaciones";
+import { Espacios, Medidas } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import {
   avisarCambioDePuntos,
@@ -16,12 +19,20 @@ import {
   reactivarPunto,
 } from "@/puntos/admin";
 import type { PuntoAdmin } from "@/puntos/reglas";
+import {
+  Archive,
+  ArchiveRestore,
+  ChevronRight,
+  CircleCheck,
+  EllipsisVertical,
+  Trash2,
+} from "lucide-react-native";
 
 type Accion = "baja" | "reactivar" | "eliminar";
 
-// ¿Qué? El punto de acopio completo, en su propia pantalla: la ficha del Directorio (foto, dirección con «Cómo llegar», contacto), su estado
-//       y las acciones apiladas de ancho completo: «Editar» (la principal), «Dar de baja» (o «Reactivar» si ya está de baja) y «Eliminar definitivamente», en rojo
-//       y separado de las demás.
+// ¿Qué? El punto de acopio completo, en su propia pantalla: la ficha del Directorio en tarjetas con su estado, sin «Cómo llegar», y la
+//       gestión en la barra de arriba: «Editar» como enlace y un menú «⋯» que abre una hoja con «Dar de baja» (o «Reactivar») y
+//       «Eliminar definitivamente» (issue #898).
 // ¿Para qué? Es la fila abierta de `AdminPuntosAcopioPage.tsx` de la web, en pantalla aparte (sección 8.2 del prototipo). Las tres acciones
 //           cambian lo que ven los demás roles, así que SIEMPRE piden confirmación. Eliminar avisa que no se puede deshacer y sugiere dar
 //           de baja.
@@ -34,6 +45,7 @@ export function DetallePuntoAdmin({ punto: p }: { punto: PuntoAdmin }) {
   const [accion, setAccion] = useState<Accion | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [menu, setMenu] = useState(false);
   const k = "puntosAdmin";
 
   async function confirmar() {
@@ -72,86 +84,120 @@ export function DetallePuntoAdmin({ punto: p }: { punto: PuntoAdmin }) {
     eliminar: t(`${k}.confirmar.eliminarSi`),
   };
 
+  // ¿Qué? La ventana se abre cuando la hoja ya bajó: iPhone no muestra dos ventanas a la vez.
   function pedir(a: Accion) {
+    setMenu(false);
     setError(null);
-    setAccion(a);
+    setTimeout(() => setAccion(a), Tiempos.hoja + 50);
   }
+
+  const opciones = [
+    p.activo
+      ? { id: "baja" as const, Icono: Archive, texto: t(`${k}.acciones.darDeBaja`) }
+      : { id: "reactivar" as const, Icono: ArchiveRestore, texto: t(`${k}.acciones.reactivar`) },
+    { id: "eliminar" as const, Icono: Trash2, texto: t(`${k}.acciones.eliminar`) },
+  ];
 
   return (
     <ScrollView contentContainerStyle={styles.contenido}>
-      <View style={[styles.chip, styles.conIcono, { backgroundColor: theme.inset }]}>
-        <SymbolView
-          name={
-            p.activo
-              ? { ios: "checkmark.circle", android: "check_circle" }
-              : { ios: "archivebox", android: "archive" }
-          }
-          size={14}
-          tintColor={p.activo ? theme.link : theme.textMuted}
-        />
-        <Text style={{ color: p.activo ? theme.text : theme.textMuted, fontWeight: "600" }}>
-          {t(p.activo ? `${k}.activo` : `${k}.deBaja`)}
-        </Text>
-      </View>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <View style={styles.barra}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() =>
+                  router.push({
+                    pathname: "/admin-sistema/editar-punto",
+                    params: { id: p.id_punto_acopio },
+                  })
+                }
+                style={styles.botonBarra}
+              >
+                <Text style={[styles.editar, { color: theme.link }]}>
+                  {t(`${k}.acciones.editar`)}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityLabel={t(`${k}.acciones.mas`)}
+                accessibilityRole="button"
+                onPress={() => setMenu(true)}
+                style={styles.botonBarra}
+              >
+                <EllipsisVertical color={theme.text} size={22} />
+              </Pressable>
+            </View>
+          ),
+        }}
+      />
 
-      <FichaPuntoAcopio gestion punto={p} />
+      <FichaPuntoAcopio
+        estado={
+          <View style={[styles.chip, styles.conIcono, { backgroundColor: theme.inset }]}>
+            {p.activo ? (
+              <CircleCheck size={14} color={theme.link} />
+            ) : (
+              <Archive size={14} color={theme.textMuted} />
+            )}
+            <Text style={{ color: p.activo ? theme.text : theme.textMuted, fontWeight: "600" }}>
+              {t(p.activo ? `${k}.activo` : `${k}.deBaja`)}
+            </Text>
+          </View>
+        }
+        gestion
+        punto={p}
+      />
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={() =>
+      <Tarjeta
+        accesibilidad={t(`${k}.comentarios.ver`)}
+        alPresionar={() =>
           router.push({
             pathname: "/admin-sistema/comentarios-punto",
             params: { id: p.id_punto_acopio },
           })
         }
-        style={[styles.comentarios, { borderColor: theme.borderControl }]}
+        estilo={styles.comentarios}
       >
-        <Text style={{ color: theme.link, fontSize: 16, fontWeight: "600" }}>
-          {t(`${k}.comentarios.ver`)}
+        <Text style={[styles.tituloFila, { color: theme.text }]}>{t(`${k}.comentarios.ver`)}</Text>
+        <ChevronRight size={18} color={theme.textMuted} />
+      </Tarjeta>
+
+      <HojaInferior alCerrar={() => setMenu(false)} estiloHoja={styles.hoja} visible={menu}>
+        <Text accessibilityRole="header" style={[styles.tituloHoja, { color: theme.text }]}>
+          {p.nombre}
         </Text>
-        <SymbolView
-          name={{ ios: "chevron.right", android: "chevron_right" }}
-          size={16}
-          tintColor={theme.link}
-        />
-      </Pressable>
+        {opciones.map(({ id, Icono, texto }, i) => (
+          <Fila key={id} primera={i === 0}>
+            <Pressable
+              accessibilityHint={t(`${k}.acciones.${id}Detalle`)}
+              accessibilityLabel={texto}
+              accessibilityRole="button"
+              onPress={() => pedir(id)}
+              style={styles.opcion}
+            >
+              <View style={[styles.icono, { backgroundColor: theme.inset }]}>
+                <Icono size={18} color={theme.link} />
+              </View>
+              <View style={styles.textos}>
+                <Text style={[styles.tituloFila, { color: theme.text }]}>{texto}</Text>
+                <Text style={[styles.detalle, { color: theme.textMuted }]}>
+                  {t(`${k}.acciones.${id}Detalle`)}
+                </Text>
+              </View>
+              <ChevronRight size={18} color={theme.textMuted} />
+            </Pressable>
+          </Fila>
+        ))}
+      </HojaInferior>
 
-      <View style={styles.acciones}>
-        <Boton
-          alPresionar={() =>
-            router.push({
-              pathname: "/admin-sistema/editar-punto",
-              params: { id: p.id_punto_acopio },
-            })
-          }
-          etiqueta={t(`${k}.acciones.editar`)}
-          variante={p.activo ? "principal" : "secundario"}
-        />
-        {p.activo ? (
-          <Boton
-            alPresionar={() => pedir("baja")}
-            etiqueta={t(`${k}.acciones.darDeBaja`)}
-            variante="secundario"
-          />
-        ) : (
-          <Boton alPresionar={() => pedir("reactivar")} etiqueta={t(`${k}.acciones.reactivar`)} />
-        )}
-        <View style={[styles.separador, { borderColor: theme.border }]} />
-        <Boton
-          alPresionar={() => pedir("eliminar")}
-          etiqueta={t(`${k}.acciones.eliminar`)}
-          variante="peligro"
-        />
-      </View>
-
-      <ConfirmarSolicitud
+      <VentanaConfirmacion
         alCancelar={() => setAccion(null)}
         alConfirmar={() => void confirmar()}
+        color={accion === "reactivar" ? "verde" : "rojo"}
+        confirmar={accion ? textos[accion] : ""}
         enviando={enviando}
         error={error}
         mensaje={accion ? cuerpos[accion] : undefined}
-        peligro={accion !== "reactivar"}
-        textoConfirmar={accion ? textos[accion] : ""}
         titulo={accion ? titulos[accion] : ""}
         visible={accion !== null}
       />
@@ -160,18 +206,36 @@ export function DetallePuntoAdmin({ punto: p }: { punto: PuntoAdmin }) {
 }
 
 const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 16 },
+  contenido: { padding: 16, gap: 12 },
   chip: { alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   conIcono: { flexDirection: "row", alignItems: "center", gap: 6 },
-  comentarios: {
+  comentarios: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  barra: { flexDirection: "row", alignItems: "center", paddingRight: Espacios.s },
+  botonBarra: {
+    minWidth: 44,
+    minHeight: 44,
+    paddingHorizontal: Espacios.s,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  editar: { fontSize: 16, fontWeight: "600" },
+  hoja: { paddingHorizontal: Espacios.l, paddingBottom: Espacios.xl },
+  tituloHoja: { fontSize: 17, fontWeight: "700", paddingBottom: Espacios.s },
+  opcion: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    minHeight: 48,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 16,
+    gap: Espacios.m,
+    minHeight: Medidas.alturaTactil,
+    paddingVertical: Espacios.s,
   },
-  acciones: { gap: 10, marginTop: 4 },
-  separador: { borderTopWidth: 1, marginVertical: 6 },
+  icono: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  textos: { flex: 1 },
+  tituloFila: { fontSize: 15, fontWeight: "600" },
+  detalle: { fontSize: 12 },
 });

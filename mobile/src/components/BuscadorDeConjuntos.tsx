@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
-  KeyboardAvoidingView,
-  Modal,
   Pressable,
   StyleSheet,
   Text,
@@ -14,6 +12,7 @@ import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
+import { HojaInferior } from "@/components/HojaInferior";
 import { useTheme } from "@/hooks/use-theme";
 
 export type ConjuntoBuscado = components["schemas"]["ConjuntoVerificadoResponse"];
@@ -114,114 +113,93 @@ export function BuscadorDeConjuntos({
   }
 
   return (
-    <Modal transparent animationType="slide" visible={visible} onRequestClose={cerrar}>
-      <KeyboardAvoidingView behavior="padding" style={styles.fondo}>
+    <HojaInferior alCerrar={cerrar} alturaMaxima="80%" estiloHoja={styles.hoja} visible={visible}>
+      <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
+        {titulo ?? t("buscadorConjuntos.titulo")}
+      </Text>
+      <TextInput
+        accessibilityLabel={t("buscadorConjuntos.buscar")}
+        autoCorrect={false}
+        onChangeText={(texto) => {
+          setEscrita(texto);
+          setCargando(true);
+        }}
+        placeholder={t("buscadorConjuntos.buscar")}
+        placeholderTextColor={theme.textMuted}
+        value={escrita}
+        style={[
+          styles.buscador,
+          { backgroundColor: theme.field, borderColor: theme.borderControl, color: theme.text },
+        ]}
+      />
+      {cargando ? <ActivityIndicator color={theme.accent} /> : null}
+      {fallo ? (
+        <Text accessibilityRole="alert" style={{ color: theme.error }}>
+          {t("buscadorConjuntos.error")}
+        </Text>
+      ) : null}
+      <FlatList
+        data={resultados}
+        keyboardShouldPersistTaps="handled"
+        keyExtractor={(c) => c.id_conjunto_residencial}
+        ListEmptyComponent={
+          <Text style={[styles.vacio, { color: theme.textMuted }]}>
+            {cargando || fallo ? "" : t("buscadorConjuntos.sinResultados")}
+          </Text>
+        }
+        renderItem={({ item }) => {
+          const marcado = marcados.some(
+            (c) => c.id_conjunto_residencial === item.id_conjunto_residencial,
+          );
+          return (
+            <Pressable
+              accessibilityLabel={
+                item.nombre_localidad
+                  ? `${item.nombre_conjunto}, ${item.nombre_localidad}`
+                  : item.nombre_conjunto
+              }
+              accessibilityRole={multiple ? "checkbox" : "button"}
+              accessibilityState={multiple ? { checked: marcado } : undefined}
+              onPress={() => tocar(item)}
+              style={[styles.fila, { borderBottomColor: theme.border }]}
+            >
+              {multiple ? (
+                <Text accessible={false} style={{ color: theme.link, fontSize: 18 }}>
+                  {marcado ? "☑" : "☐"}
+                </Text>
+              ) : null}
+              <View style={styles.textoFila}>
+                <Text style={{ color: theme.text, fontWeight: "600" }}>{item.nombre_conjunto}</Text>
+                {item.nombre_localidad ? (
+                  <Text style={{ color: theme.textMuted, fontSize: 12 }}>
+                    {item.nombre_localidad}
+                  </Text>
+                ) : null}
+              </View>
+            </Pressable>
+          );
+        }}
+      />
+      {multiple ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t("common.close")}
-          onPress={cerrar}
-          style={StyleSheet.absoluteFill}
-        />
-        <View style={[styles.hoja, { backgroundColor: theme.panel }]}>
-          <View style={[styles.asa, { backgroundColor: theme.border }]} />
-          <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
-            {titulo ?? t("buscadorConjuntos.titulo")}
+          onPress={() => {
+            alAceptar(marcados);
+            cerrar();
+          }}
+          style={[styles.listo, { backgroundColor: theme.accent }]}
+        >
+          <Text style={{ color: theme.onAccent, fontWeight: "600" }}>
+            {t("buscadorConjuntos.listo", { count: marcados.length })}
           </Text>
-          <TextInput
-            accessibilityLabel={t("buscadorConjuntos.buscar")}
-            autoCorrect={false}
-            onChangeText={(texto) => {
-              setEscrita(texto);
-              setCargando(true);
-            }}
-            placeholder={t("buscadorConjuntos.buscar")}
-            placeholderTextColor={theme.textMuted}
-            value={escrita}
-            style={[
-              styles.buscador,
-              { backgroundColor: theme.field, borderColor: theme.borderControl, color: theme.text },
-            ]}
-          />
-          {cargando ? <ActivityIndicator color={theme.accent} /> : null}
-          {fallo ? (
-            <Text accessibilityRole="alert" style={{ color: theme.error }}>
-              {t("buscadorConjuntos.error")}
-            </Text>
-          ) : null}
-          <FlatList
-            data={resultados}
-            keyboardShouldPersistTaps="handled"
-            keyExtractor={(c) => c.id_conjunto_residencial}
-            ListEmptyComponent={
-              <Text style={[styles.vacio, { color: theme.textMuted }]}>
-                {cargando || fallo ? "" : t("buscadorConjuntos.sinResultados")}
-              </Text>
-            }
-            renderItem={({ item }) => {
-              const marcado = marcados.some(
-                (c) => c.id_conjunto_residencial === item.id_conjunto_residencial,
-              );
-              return (
-                <Pressable
-                  accessibilityLabel={
-                    item.nombre_localidad
-                      ? `${item.nombre_conjunto}, ${item.nombre_localidad}`
-                      : item.nombre_conjunto
-                  }
-                  accessibilityRole={multiple ? "checkbox" : "button"}
-                  accessibilityState={multiple ? { checked: marcado } : undefined}
-                  onPress={() => tocar(item)}
-                  style={[styles.fila, { borderBottomColor: theme.border }]}
-                >
-                  {multiple ? (
-                    <Text accessible={false} style={{ color: theme.link, fontSize: 18 }}>
-                      {marcado ? "☑" : "☐"}
-                    </Text>
-                  ) : null}
-                  <View style={styles.textoFila}>
-                    <Text style={{ color: theme.text, fontWeight: "600" }}>
-                      {item.nombre_conjunto}
-                    </Text>
-                    {item.nombre_localidad ? (
-                      <Text style={{ color: theme.textMuted, fontSize: 12 }}>
-                        {item.nombre_localidad}
-                      </Text>
-                    ) : null}
-                  </View>
-                </Pressable>
-              );
-            }}
-          />
-          {multiple ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                alAceptar(marcados);
-                cerrar();
-              }}
-              style={[styles.listo, { backgroundColor: theme.accent }]}
-            >
-              <Text style={{ color: theme.onAccent, fontWeight: "600" }}>
-                {t("buscadorConjuntos.listo", { count: marcados.length })}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+        </Pressable>
+      ) : null}
+    </HojaInferior>
   );
 }
 
 const styles = StyleSheet.create({
-  fondo: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.4)" },
-  hoja: {
-    maxHeight: "80%",
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    padding: 16,
-    gap: 8,
-  },
-  asa: { alignSelf: "center", width: 40, height: 4, borderRadius: 2 },
+  hoja: { paddingHorizontal: 16, paddingBottom: 16, gap: 8 },
   titulo: { fontSize: 18, fontWeight: "700" },
   buscador: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, minHeight: 44 },
   vacio: { textAlign: "center", paddingVertical: 16 },

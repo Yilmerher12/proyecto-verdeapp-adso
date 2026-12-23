@@ -1,0 +1,228 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ficha de usuario (Administrador del Sistema) — prototipos (móvil)</title>
+<!--
+  ¿Qué? La ficha de un usuario que abre el Administrador del Sistema desde la lista de Usuarios, con dónde va «Desactivar».
+  ¿Para qué? Decidir cómo se ve antes de implementarlo (issue #847). No es código de la app.
+-->
+<style>
+  :root {
+    --background:#f4f8f7; --card:#fff; --inset:#e9f0ef; --border:#dbe5e2;
+    --text:#101828; --muted:#6a7282; --accent:#126749; --onAccent:#fff; --link:#126749;
+    --warnBg:#fef3c7; --warnTx:#78350f;
+    --bueno:#0f766e; --regular:#fbbf24; --malo:#dc2626;
+  }
+  body.dark {
+    --background:#050a08; --card:#1a2b22; --inset:#131f19; --border:#3a5a47;
+    --text:#e9f0ef; --muted:#99a1af; --accent:#86d6a6; --onAccent:#0a2018; --link:#5fbf86;
+    --warnBg:#3b2a0a; --warnTx:#fde68a;
+    --bueno:#2dd4bf; --regular:#fbbf24; --malo:#f87171;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:#e5e7eb; color:#111827; }
+  body.dark { background:#111; color:#e5e7eb; }
+  header.top { position:sticky; top:0; z-index:5; background:#111827; color:#fff; padding:10px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header.top h1 { font-size:16px; margin:0; font-weight:600; }
+  header.top button { background:#374151; color:#fff; border:0; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  main { max-width:1500px; margin:0 auto; padding:16px 20px 60px; }
+  h2 { margin:28px 0 4px; font-size:22px; }
+  p.intro { margin:0 0 16px; max-width:900px; color:#4b5563; }
+  body.dark p.intro { color:#9ca3af; }
+  .grid { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+  .proto { width:340px; background:#fff; border-radius:12px; padding:14px; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  body.dark .proto { background:#1f2937; }
+  .proto h3 { margin:0 0 2px; font-size:16px; }
+  .proto .sub { margin:0 0 10px; font-size:13px; color:#6b7280; }
+  .phone { width:300px; height:720px; border:6px solid #1f2937; border-radius:28px; overflow:hidden; background:var(--background); color:var(--text); display:flex; flex-direction:column; }
+  .status { height:22px; flex:none; background:var(--card); font-size:10px; display:flex; justify-content:space-between; padding:4px 12px 0; color:var(--muted); }
+  .bar { height:46px; flex:none; background:var(--card); display:flex; align-items:center; justify-content:space-between; padding:0 12px; font-weight:600; font-size:16px; }
+  .bar .ico { display:flex; gap:8px; align-items:center; font-size:18px; }
+  .avatar { width:28px; height:28px; border-radius:50%; background:var(--inset); color:var(--link); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .body { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px; }
+  .body > * { flex-shrink:0; }
+  .tabs { height:62px; flex:none; background:var(--card); display:flex; border-top:1px solid var(--border); }
+  .tabs div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-size:11px; color:var(--muted); }
+  .tabs div span { font-size:22px; line-height:1.1; }
+  .tabs div.on { color:var(--accent); font-weight:700; }
+  .hi { font-size:22px; font-weight:700; margin:2px 0 0; }
+  .card { background:var(--card); border-radius:16px; padding:14px; }
+  .card h4 { margin:0 0 4px; font-size:15px; }
+  .card p { margin:0; font-size:13px; color:var(--muted); }
+  .btn { min-height:44px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:15px; background:var(--accent); color:var(--onAccent); margin-top:10px; }
+  .btn.s { background:var(--inset); color:var(--text); }
+  .shut { background:var(--warnBg); color:var(--warnTx); }
+  .shut h4, .shut p { color:var(--warnTx); }
+  .shut .btn { background:var(--warnTx); color:var(--warnBg); }
+  .rowc { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .chev { color:var(--muted); font-size:20px; line-height:1; }
+  .big { font-size:26px; font-weight:800; line-height:1.1; margin:6px 0 2px; }
+  .big small { font-size:13px; font-weight:600; color:var(--muted); }
+  .bars { display:flex; align-items:flex-end; gap:6px; height:64px; margin:10px 0 4px; }
+  .bars.tall { height:96px; }
+  .col { flex:1; display:flex; flex-direction:column-reverse; border-radius:4px; overflow:hidden; background:var(--inset); min-height:4px; }
+  .seg.b { background:var(--bueno); } .seg.r { background:var(--regular); } .seg.m { background:var(--malo); }
+  .axis { display:flex; gap:6px; font-size:10px; color:var(--muted); }
+  .axis span { flex:1; text-align:center; }
+  .chip { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; color:#fff; background:var(--bueno); }
+  body.dark .chip { color:#042f2e; }
+  .legend { display:flex; gap:10px; font-size:11px; color:var(--muted); }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:3px; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tile { background:var(--card); border-radius:16px; padding:10px 12px; }
+  .tile b { display:block; font-size:19px; }
+  .tile span { font-size:11px; color:var(--muted); }
+  .seg-tabs { display:flex; gap:6px; }
+  .seg-tabs span { padding:6px 12px; border-radius:999px; background:var(--inset); font-size:12px; font-weight:600; }
+  .seg-tabs span.on { background:var(--accent); color:var(--onAccent); }
+  .line { display:flex; justify-content:space-between; font-size:13px; padding:9px 0; border-bottom:1px solid var(--border); }
+  .line:last-child { border-bottom:0; }
+  .args { margin-top:10px; font-size:12.5px; line-height:1.45; }
+  .args ul { margin:4px 0 0; padding-left:16px; }
+  .tag { display:inline-block; font-size:10px; font-weight:700; border-radius:4px; padding:1px 5px; margin-right:4px; background:#e5e7eb; color:#374151; }
+  .tag.h { background:#fde68a; } .tag.p { background:#c7d2fe; } .tag.v { background:#fecaca; } .tag.g { background:#bbf7d0; }
+  body.dark .tag { color:#111; }
+  .cp { color:#047857; } .cd { color:#b91c1c; }
+  body.dark .cp { color:#6ee7b7; } body.dark .cd { color:#fca5a5; }
+  .stack { display:flex; height:14px; border-radius:999px; overflow:hidden; margin:8px 0 4px; background:var(--inset); }
+  .stack i { display:block; }
+  .dots { display:flex; gap:6px; margin:10px 0 2px; }
+  .dots b { flex:1; height:26px; border-radius:50%; max-width:26px; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; }
+  .dots b.g { background:var(--inset); color:var(--muted); }
+  .dots b.r { color:#101828; }
+
+  .phone { position:relative; }
+  .field { border:1px solid var(--border); border-radius:8px; min-height:44px; padding:0 12px; display:flex; align-items:center; justify-content:space-between; font-size:15px; margin:6px 0; background:var(--card); cursor:pointer; }
+  .pill { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:600; background:var(--inset); }
+  .pill.on { background:var(--accent); color:var(--onAccent); }
+  .pill.w { background:var(--warnBg); color:var(--warnTx); }
+  .row2 { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .btn { cursor:pointer; } .btn.off { opacity:.45; cursor:default; }
+  .note { font-size:12px; color:var(--muted); margin:6px 2px 0; }
+  .big2 { display:flex; align-items:center; gap:12px; }
+  .big2 .ic { width:46px; height:46px; border-radius:50%; background:var(--inset); display:flex; align-items:center; justify-content:center; font-size:22px; flex:none; }
+  .big2 .ic.on { background:var(--accent); color:var(--onAccent); }
+  .big2 b { font-size:17px; display:block; } .big2 span { font-size:13px; color:var(--muted); }
+  .act { display:flex; align-items:center; gap:12px; border-radius:16px; padding:12px; margin-top:8px; background:var(--inset); cursor:pointer; }
+  .act .ai { font-size:22px; width:34px; text-align:center; flex:none; }
+  .act b { display:block; font-size:15px; } .act small { display:block; font-size:12px; color:var(--muted); }
+  .act.main { background:var(--accent); color:var(--onAccent); } .act.main small { color:var(--onAccent); opacity:.85; }
+  .act.off { opacity:.5; cursor:default; }
+  .tl { position:relative; padding-left:6px; }
+  .step { display:flex; gap:12px; padding-bottom:14px; position:relative; }
+  .step:not(:last-child)::before { content:""; position:absolute; left:14px; top:30px; bottom:0; width:2px; background:var(--border); }
+  .step .n { width:30px; height:30px; border-radius:50%; background:var(--inset); color:var(--muted); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex:none; }
+  .step.done .n { background:var(--accent); color:var(--onAccent); }
+  .step.cur .n { background:var(--accent); color:var(--onAccent); box-shadow:0 0 0 4px var(--inset); }
+  .step b { font-size:15px; display:block; } .step small { font-size:12px; color:var(--muted); display:block; margin-bottom:6px; }
+  .mos { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .mos div { background:var(--inset); border-radius:16px; padding:12px 10px; min-height:92px; font-size:13px; font-weight:700; display:flex; flex-direction:column; gap:4px; cursor:pointer; }
+  .mos div span.ai { font-size:22px; } .mos div small { font-weight:500; color:var(--muted); font-size:11px; }
+  .mos div.main { background:var(--accent); color:var(--onAccent); } .mos div.main small { color:var(--onAccent); }
+  .mos div.off { opacity:.5; cursor:default; }
+  .ov { position:absolute; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; z-index:9; }
+  .ov.c { align-items:center; justify-content:center; padding:20px; }
+  .sheet { background:var(--card); width:100%; border-radius:20px 20px 0 0; padding:16px; }
+  .dlg { background:var(--card); width:100%; border-radius:20px; padding:18px; }
+  .sheet h4, .dlg h4 { margin:0 0 6px; font-size:16px; } .dlg p { font-size:13px; color:var(--muted); margin:0 0 6px; }
+  .opt { padding:13px 4px; font-size:15px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; cursor:pointer; }
+  .opt:last-child { border-bottom:0; } .opt.sel { color:var(--accent); font-weight:700; }
+  .toast { position:absolute; left:12px; right:12px; bottom:74px; background:#1f2937; color:#fff; border-radius:12px; padding:10px 12px; font-size:12.5px; z-index:8; }
+  .ctl { display:flex; gap:8px; margin-top:8px; } .ctl button { font-size:12px; padding:5px 10px; border-radius:6px; border:0; background:#e5e7eb; cursor:pointer; }
+  body.dark .ctl button { background:#374151; color:#fff; }
+
+  .ic2 { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .tabs div .ic2 { width:24px; height:24px; }
+  .b2 { min-height:48px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; font-size:15px; cursor:pointer; margin-top:2px; }
+  .b2.main { background:var(--accent); color:var(--onAccent); }
+  .b2.amb { background:var(--warnTx); color:var(--warnBg); }
+  .b2.neu { background:var(--inset); color:var(--text); }
+  .b2.dark { background:var(--text); color:var(--background); }
+  .b2.off { opacity:.45; cursor:default; }
+  .chip2 { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; background:var(--inset); color:var(--text); vertical-align:middle; }
+  .chip2.lleno { background:var(--warnBg); color:var(--warnTx); }
+  .chip2.libre .ic2 { color:var(--bueno); }
+  .step.done .n .ic2 { width:16px; height:16px; stroke-width:3; }
+
+  .tabs div { font-size:10px; } .tabs div .ic2 { width:22px; height:22px; }
+  .seg { display:flex; border-bottom:1px solid var(--border); }
+  .seg span { flex:1; text-align:center; font-size:12px; font-weight:500; padding:10px 4px; cursor:pointer; color:var(--muted); border-bottom:3px solid transparent; }
+  .seg span.on { color:var(--text); font-weight:700; border-bottom-color:var(--accent); }
+  .prog { height:10px; border-radius:999px; background:var(--inset); overflow:hidden; margin:8px 0 4px; } .prog i { display:block; height:100%; background:var(--accent); border-radius:999px; }
+  .tiles3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .t3 { background:var(--card); border-radius:16px; padding:10px 8px; text-align:center; cursor:pointer; } .t3 b { display:block; font-size:19px; } .t3 span { font-size:11px; color:var(--muted); }
+  .t3.w { background:var(--warnBg); } .t3.w b, .t3.w span { color:var(--warnTx); }
+  .lst { display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:10px 0; border-bottom:1px solid var(--border); } .lst:last-child { border-bottom:0; } .lst small { color:var(--muted); display:block; font-size:11px; }
+  .badge { background:var(--warnBg); color:var(--warnTx); border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
+  .back { font-size:15px; font-weight:600; cursor:pointer; color:var(--link); }
+  .sec { background:var(--inset); color:var(--text); }
+  .btn.danger { background:var(--peligro); color:var(--onPeligro); margin-top:6px; }
+  :root { --peligro:#b91c1c; --onPeligro:#fff; } body.dark { --peligro:#f87171; --onPeligro:#2a0a0a; }
+
+  .inp { border:1px solid var(--border); background:var(--card); border-radius:8px; min-height:44px; padding:0 12px; display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted); }
+  .inp.dis { opacity:.55; }
+  .lbl { font-size:13px; font-weight:600; margin:10px 0 4px; display:block; }
+  .hlp { font-size:12px; color:var(--muted); margin:4px 2px 0; }
+  .urow { background:var(--card); border-radius:16px; padding:12px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; cursor:pointer; }
+  .urow b { display:block; font-size:14px; } .urow small { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+  .ina { background:var(--inset); color:var(--muted); border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
+  .sw { display:flex; justify-content:space-between; align-items:center; font-size:14px; padding:8px 2px; } .sw i { width:42px; height:24px; border-radius:999px; background:var(--inset); position:relative; display:block; cursor:pointer; } .sw i.on { background:var(--accent); } .sw i::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; } .sw i.on::after { left:21px; }
+  .fab { position:absolute; right:14px; bottom:78px; background:var(--accent); color:var(--onAccent); border-radius:999px; padding:12px 16px; font-weight:700; font-size:14px; display:flex; gap:6px; align-items:center; z-index:4; cursor:pointer; }
+  .fbar { display:flex; gap:8px; padding:10px 14px; background:var(--card); border-top:1px solid var(--border); flex:none; } .fbar .btn { flex:1; margin:0; }
+  .banner { display:flex; align-items:center; gap:10px; background:var(--warnBg); color:var(--warnTx); border-radius:16px; padding:10px 14px; font-size:13px; font-weight:700; cursor:pointer; } .banner span:nth-child(2) { flex:1; }
+  .two { display:flex; gap:8px; } .two .btn { flex:1; margin:0; min-height:40px; font-size:13px; }
+  .chips2 { display:flex; gap:8px; } .chips2 > * { flex:1; }
+  h2 { margin:30px 0 4px; }
+</style></head><body>
+<header class="top"><h1>Ficha de usuario — prototipos</h1><button onclick="document.body.classList.toggle('dark')">Modo claro / oscuro</button></header>
+<main>
+<h2>Cómo se lee esto</h2>
+<p class="intro">Es la pantalla que abre el <b>Administrador del Sistema</b> al tocar un usuario en la lista de Usuarios del Inicio. Hoy solo permite desactivar o activar la cuenta, pero se quiere sumar la edición (por ejemplo, cambiar a un residente de conjunto). Arriba de cada teléfono cambia el <b>rol</b> y el <b>estado</b> de la cuenta; los datos que se muestran son los que ya entrega la app para cada rol. La cuenta <b>no puede entrar</b> si está desactivada, si su correo no está verificado o si está bloqueada por intentos (5 contraseñas incorrectas seguidas la bloquean 15 minutos y se libera sola). Todo se toca. Etiquetas: <span class="tag h">REGLA</span> del proyecto, <span class="tag g">GUÍA</span> externa, <span class="tag p">PREF</span> preferencia propuesta, <span class="tag v">VERIFICAR</span> por comprobar.</p>
+<h2>1. La ficha de un usuario</h2><div class="grid" id="s1"></div>
+</main>
+<script>
+const IC={pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',warn:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',ok:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',check:'<path d="M20 6 9 17l-5-5"/>',home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',clip:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',chart:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',news:'<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'};
+const svg=n=>'<svg class="ic2" viewBox="0 0 24 24">'+IC[n]+'</svg>';
+Object.assign(IC,{plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',nav:'<path d="m3 11 19-9-9 19-2-8z"/>',copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 5L2 7"/>',user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',img:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',back:'<path d="m15 18-6-6 6-6"/>',chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'});
+Object.assign(IC,{eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-10-8-10-8a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="m2 2 20 20"/>',circle:'<circle cx="12" cy="12" r="9"/>'});
+const adminTabs=(on)=>'<div class="tabs">'+[['home','Inicio'],['clip','Solicitudes'],['news','Novedades'],['mega','Contenido'],['pin','Puntos']].map(x=>'<div class="'+(x[1]===on?'on':'')+'">'+svg(x[0])+x[1]+'</div>').join('')+'</div>';
+const sheet=(title,body)=>'<div class="ov" data-a="close"><div class="sheet" data-a="noop"><h4>'+title+'</h4>'+body+'</div></div>';
+const dlg=(title,msg,btns,extra)=>'<div class="ov c" data-a="close"><div class="dlg" data-a="noop"><h4>'+title+'</h4><p>'+msg+'</p>'+(extra||'')+btns+'</div></div>';
+const optSheet=(title,key,vals,cur)=>sheet(title,vals.map(v=>'<div class="opt'+(cur===v?' sel':'')+'" data-a="'+key+':'+v+'"><span>'+v+'</span>'+(cur===v?'<span>✓</span>':'')+'</div>').join(''));
+const campo=(a,v,mut)=>'<div class="inp" data-a="'+a+'" style="color:'+(mut?'var(--muted)':'var(--text)')+';justify-content:space-between;cursor:pointer">'+v+'<span>▾</span></div>';
+function ph(inner,o){o=o||{};return '<div class="phone"><div class="status"><span>9:41</span><span>●●●</span></div><div class="bar"><span class="back" style="display:flex;align-items:center;gap:2px;font-weight:600">'+(o.back?'<span data-a="'+(o.backA||'noop')+'" style="display:flex;align-items:center;gap:2px;cursor:pointer">'+svg('back')+'<span style="color:var(--text)">'+o.title+'</span></span>':'<span style="color:var(--text)">'+o.title+'</span>')+'</span><span style="display:flex;gap:12px;align-items:center">'+(o.right||'')+'</span></div><div class="body">'+inner+'</div>'+(o.fbar||'')+(o.tabsHtml||'')+(o.over||'')+(o.toast?'<div class="toast">'+o.toast+'</div>':'')+'</div>';}
+function proto(sec,t,sub,args,st0,draw,hooks){hooks=hooks||{};const d=document.createElement('div');d.className='proto';d.innerHTML='<h3>'+t+'</h3><p class="sub">'+sub+'</p><div class="slot"></div><div class="ctl"><button data-ctl="reset">Reiniciar</button></div><div class="args">'+args+'</div>';document.getElementById(sec).appendChild(d);let st=JSON.parse(JSON.stringify(st0));const r=()=>{d.querySelector('.slot').innerHTML=draw(st);if(hooks.after)hooks.after(d,st);};
+d.addEventListener('input',e=>{if(hooks.input)hooks.input(e,st,d);});
+d.addEventListener('click',e=>{if(e.target.closest('[data-ctl]')){st=JSON.parse(JSON.stringify(st0));r();return;}const ey=e.target.closest('[data-eye]');if(ey){const i=ey.parentElement.querySelector('input');const show=i.type==='password';i.type=show?'text':'password';ey.innerHTML=svg(show?'eyeoff':'eye');return;}const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;st.toast='';if(a==='noop')return;if(hooks.click&&hooks.click(a,st)){r();return;}const m=a.match(/^([a-z0-9]+):(.*)$/);if(m){if(m[2]==='!')st[m[1]]=!st[m[1]];else st[m[1]]=m[2];if((hooks.closes||[]).includes(m[1]))st.over='';}else if(a==='close')st.over='';else st.over=a;r();});r();}
+const U=(t)=>'<div class="seg">'+t+'</div>';
+
+const ROLES={res:{n:'Ana Torres',r:'Residente',c:'ana.torres@correo.test',d:[['Correo electrónico','ana.torres@correo.test'],['Teléfono','300 555 0101'],['Conjunto','Agrupación Quintas de Aranjuez'],['Torre y apartamento','Torre 3 · Apto 402'],['Localidad','Usaquén']]},
+rec:{n:'Carlos Ruiz',r:'Reciclador',c:'carlos.ruiz@correo.test',d:[['Correo electrónico','carlos.ruiz@correo.test'],['Teléfono','311 555 0102'],['Asociación','Asociación Recicladores Unidos'],['Contacto en el Directorio','Visible'],['Conjuntos','Quintas de Aranjuez, Parque Surapán']]},
+adm:{n:'Laura Gómez',r:'Administrador de conjunto',c:'laura.gomez@correo.test',d:[['Correo electrónico','laura.gomez@correo.test'],['Teléfono','312 555 0103'],['Conjuntos','Quintas de Aranjuez, Parque Surapán, Torres del Parque, Los Almendros, Villa Verde']]}};
+const pills=(st)=>'<div class="row2" style="margin:0 0 6px"><span class="pill'+(st.rol==='res'?' on':'')+'" data-a="rol:res">Residente</span><span class="pill'+(st.rol==='rec'?' on':'')+'" data-a="rol:rec">Reciclador</span><span class="pill'+(st.rol==='adm'?' on':'')+'" data-a="rol:adm">Admin. de conjunto</span></div><div class="row2" style="margin:0 0 6px"><span class="pill'+(st.est==='ok'?' on':'')+'" data-a="est:ok">Puede entrar</span><span class="pill'+(st.est==='blk'?' on':'')+'" data-a="est:blk">Bloqueada</span><span class="pill'+(st.est==='unv'?' on':'')+'" data-a="est:unv">Sin verificar</span><span class="pill'+(st.est==='des'?' on':'')+'" data-a="est:des">Desactivada</span></div>';
+const ini=(n)=>n.split(' ').map(x=>x[0]).join('');
+const avatar=(n,sz)=>'<div style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:var(--inset);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:'+Math.round(sz/2.6)+'px;flex:none">'+ini(n)+'</div>';
+const fila=(e,v)=>'<div class="lst"><span>'+e+'</span><b style="text-align:right;max-width:62%">'+v+'</b></div>';
+const datos=(st)=>ROLES[st.rol].d.map(x=>fila(x[0],x[1])).join('');
+const motivo='<div style="font-size:12px;color:var(--muted);margin:8px 0 4px;text-align:left">Motivo (opcional)</div><textarea rows="3" placeholder="Por ejemplo: se mudó de conjunto, cuenta duplicada…" style="width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;resize:none;display:block"></textarea>';
+const dialogo=(st,hoy)=>{const R=ROLES[st.rol];if(st.over==='des')return dlg('¿Desactivar esta cuenta?',R.c+' no podrá iniciar sesión hasta que la vuelvas a activar.','<div class="btn" data-a="doDes" style="margin-top:12px">'+(hoy?'Sí, continuar':'Desactivar')+'</div><div class="btn s" data-a="close">Cancelar</div>',motivo);if(st.over==='act')return dlg('¿Activar esta cuenta?',R.c+' podrá volver a iniciar sesión con normalidad.','<div class="btn" data-a="doAct" style="margin-top:12px">'+(hoy?'Sí, continuar':'Activar')+'</div><div class="btn s" data-a="close">Cancelar</div>');return '';};
+const aplica=(st)=>{if(st.over==='doDes'){st.est='des';st.over='';st.toast='Cuenta desactivada.';}if(st.over==='doAct'){st.est='ok';st.over='';st.toast='Cuenta activada.';}};
+// --- como está hoy
+const hoy=(st)=>{aplica(st);const R=ROLES[st.rol];const des=st.est==='des';
+ const enc='<div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0">'+avatar(R.n,72)+'<div style="font-size:20px;font-weight:700;text-align:center">'+R.n+'</div><div style="color:var(--muted)">'+R.r+'</div><div style="display:flex;gap:4px;align-items:center;font-weight:600;color:'+(des?'var(--muted)':'var(--accent)')+'">'+svg(des?'circle':'ok')+(des?'Inactivo':'Activo')+'</div></div>';
+ const cu='<div class="card"><h4>Cuenta</h4>'+fila('Correo verificado',st.est==='unv'?'No':'Sí')+fila('Idioma','Español')+fila('Bloqueo por intentos',st.est==='blk'?'Bloqueada hasta las 3:40 p. m.':'Sin bloqueo')+'</div>';
+ const dd=des?'<div class="card"><h4>Cuenta desactivada</h4>'+fila('Desde','12 mar 2026')+fila('Motivo','Se mudó de conjunto')+'</div>':'';
+ const bt=des?'<div class="btn" data-a="act" style="margin-top:0">Activar</div>':'<div style="min-height:48px;border-radius:8px;border:1px solid var(--peligro);color:var(--peligro);display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer" data-a="des">Desactivar</div>';
+ return pills(st)+ph(enc+'<div class="card"><h4>Datos personales</h4>'+datos(st)+'</div>'+cu+dd+bt,{title:'Inicio',back:1,toast:st.toast,over:dialogo(st,1)});};
+// --- ficha nueva
+const estado=(st)=>{const E={ok:['ok','Puede entrar','Correo verificado y sin bloqueo.','var(--accent)'],blk:['warn','Bloqueada por intentos','Hasta las 3:40 p. m. Se libera sola tras 5 contraseñas incorrectas seguidas.','var(--warnTx)'],unv:['warn','Correo sin verificar','No puede entrar hasta verificar su correo.','var(--warnTx)'],des:['circle','Cuenta desactivada','Desde 12 mar 2026 · Motivo: se mudó de conjunto. No puede entrar.','var(--muted)']}[st.est];return '<div style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)"><span style="display:flex;color:'+E[3]+';margin-top:1px">'+svg(E[0])+'</span><div><div style="font-weight:700;color:'+E[3]+'">'+E[1]+'</div><div style="font-size:13px;color:var(--muted);margin-top:2px">'+E[2]+'</div></div></div>';};
+const fichaNueva=(st,pie)=>{const R=ROLES[st.rol];return '<div class="card"><div style="display:flex;gap:12px;align-items:center">'+avatar(R.n,56)+'<div style="min-width:0"><h4 style="font-size:18px">'+R.n+'</h4><p style="margin-top:2px">'+R.r+'</p></div></div>'+estado(st)+'</div><div class="card"><h4>Datos personales</h4>'+datos(st)+'</div>'+(pie||'');};
+const accion=(st)=>st.est==='des'?'act':'des';
+const menu=(st)=>st.over==='menu'?sheet(ROLES[st.rol].n,'<div class="opt" data-a="'+accion(st)+'"><span>'+(st.est==='des'?'Activar cuenta':'Desactivar cuenta')+'</span></div>'):'';
+const hook={click:(a,st)=>{if(a==='editar'){st.toast='Abre el formulario de edición (a futuro)';return true;}return false;}};
+const H0={rol:'res',est:'ok',over:'',toast:''};
+proto('s1','Como está hoy','Encabezado suelto, tres tarjetas con datos sueltos y un botón rojo con borde',
+ '<span class="cd">Contra:</span><ul><li>El encabezado queda suelto sobre el fondo.</li><li>La tarjeta «Cuenta» enumera tres datos (correo verificado, idioma, bloqueo) y obliga a deducir si la persona puede entrar. El idioma no le sirve al administrador.</li><li>«Desactivar» es un botón con borde rojo, pero la regla (sección 9.2) reserva el rojo para «Eliminar» y «Dar de baja».</li><li>Cuando exista «Editar» no hay un lugar pensado para él.</li></ul>',
+ H0,hoy,{click:hook.click});
+proto('s1','Ficha ordenada con «Desactivar cuenta» al final','Encabezado en tarjeta, una línea de estado y la acción como botón secundario',
+ '<span class="cp">Qué cambia:</span><ul><li><b>El encabezado va dentro de una tarjeta</b> con la foto, el nombre y el rol.</li><li><b>Una línea de estado responde «¿puede entrar?»</b>: «Puede entrar», «Bloqueada por intentos» (con la hora), «Correo sin verificar» o «Cuenta desactivada» (con la fecha y el motivo). Reemplaza la tarjeta «Cuenta» y el idioma desaparece. Cambia el estado con los botones de arriba.</li><li><b>Los datos son los del rol</b> (cambia de rol arriba).</li><li><b>«Desactivar cuenta» es un botón secundario</b> al final (o «Activar cuenta» si está desactivada), sin «Editar» ni menú porque todavía no hay edición. Pide confirmación con un motivo opcional y el botón principal, no el rojo.</li></ul><span class="cp">Por qué secundario:</span><ul><li>Decisión del equipo: el rojo queda para «Eliminar» y «Dar de baja» (sección 9.2), y desactivar una cuenta se revierte con «Activar cuenta». <span class="tag h">REGLA</span></li></ul><span class="cd">Contra:</span><ul><li>Cuando llegue «Editar» habrá que decidir dónde va, y la ficha repite el botón ancho al final.</li></ul>',
+ H0,st=>{aplica(st);return pills(st)+ph(fichaNueva(st,'<div class="btn s" data-a="'+accion(st)+'" style="margin-top:0">'+(st.est==='des'?'Activar cuenta':'Desactivar cuenta')+'</div>'),{title:'Inicio',back:1,toast:st.toast,over:dialogo(st)});});
+
+</script></body></html>

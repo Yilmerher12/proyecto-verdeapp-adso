@@ -1,30 +1,36 @@
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { AvisoExito } from "@/components/AvisoExito";
+import { Boton } from "@/components/Boton";
 import { FiltrosPuntos } from "@/components/FiltrosPuntos";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { Pantalla } from "@/components/Pantalla";
+import { Pestanas } from "@/components/Pestanas";
 import { TarjetaPuntoAdmin } from "@/components/TarjetaPuntoAdmin";
 import { useResumenPuntos } from "@/hooks/use-resumen-puntos";
-import { useTheme } from "@/hooks/use-theme";
 import { alCambiarPuntos, elegirPunto, pedirPuntos } from "@/puntos/admin";
-import type { FiltroEstadoPunto, PuntoAdmin } from "@/puntos/reglas";
+import {
+  FILTROS_DE_ESTADO,
+  conteoDeEstado,
+  type FiltroEstadoPunto,
+  type PuntoAdmin,
+} from "@/puntos/reglas";
+import { Espacios } from "@/constants/theme";
 
-// ¿Qué? Pantalla «Puntos» del Administrador del Sistema: los puntos de acopio (ECA) que ven los demás roles. Resumen arriba, buscador,
-//       pastillas de estado, filtro de localidad y la lista, de a 20.
+// ¿Qué? Pantalla «Puntos» del Administrador del Sistema: los puntos de acopio (ECA) que ven los demás roles. Pestañas de estado (abre en
+//       «Activos»), «+ Nuevo punto», buscador, filtro de localidad y la lista, de a 20.
 // ¿Para qué? Es `AdminPuntosAcopioPage.tsx` de la web (sección 8 del prototipo), con tarjetas en lugar de tabla.
-// ¿Impacto? Los filtros viajan al servidor. Cambiar cualquiera reinicia la lista. Los números del resumen y de las pastillas no dependen
-//           de los filtros. Al crear, editar, dar de baja, reactivar o eliminar (ver `puntos/admin.ts`) la lista y el resumen vuelven a
+// ¿Impacto? Los filtros viajan al servidor. Cambiar cualquiera reinicia la lista. Los números de las pestañas no dependen
+//           de los filtros. Al crear, editar, dar de baja, reactivar o eliminar (ver `puntos/admin.ts`) la lista y los números vuelven a
 //           pedirse y se muestra arriba el aviso de lo que pasó.
 export default function Puntos() {
-  const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const resumen = useResumenPuntos();
-  const [estado, setEstado] = useState<FiltroEstadoPunto>("todos");
+  const [estado, setEstado] = useState<FiltroEstadoPunto>("activos");
   const [idLocalidad, setIdLocalidad] = useState<number | null>(null);
   const [busqueda, setBusqueda] = useState("");
   const [version, setVersion] = useState(0);
@@ -40,52 +46,52 @@ export default function Puntos() {
     [],
   );
 
-  const conFiltros = estado !== "todos" || idLocalidad !== null || busqueda !== "";
-  // «De baja» sin ningún otro filtro: no hay puntos de baja, que es distinto a «ningún punto coincide con tu búsqueda».
-  const soloBaja = estado === "baja" && idLocalidad === null && busqueda === "";
-  const total = resumen?.total ?? 0;
-  const localidades = resumen?.localidades.length ?? 0;
+  // ¿Qué? La pestaña de estado no cuenta como filtro: una pestaña vacía no es «nada coincide con tu búsqueda».
+  const conFiltros = idLocalidad !== null || busqueda !== "";
+  const clavesVacio = conFiltros
+    ? "vacioFiltro"
+    : estado === "baja"
+      ? "vacioBaja"
+      : estado === "activos" && resumen?.total
+        ? "vacioActivos"
+        : "vacio";
 
   return (
     <Pantalla>
       <ListaPaginada<PuntoAdmin>
         clave={JSON.stringify({ estado, idLocalidad, busqueda, version })}
         encabezado={
-          <View>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push("/admin-sistema/nuevo-punto")}
-              style={[styles.nuevo, { backgroundColor: theme.accent }]}
-            >
-              <Text style={{ color: theme.onAccent, fontSize: 16, fontWeight: "600" }}>
-                {`+ ${t("puntosAdmin.form.nuevoBoton")}`}
-              </Text>
-            </Pressable>
-            {resumen ? (
-              <Text style={[styles.resumen, { color: theme.textMuted }]}>
-                {t("puntosAdmin.resumen.en", {
-                  puntos: t("puntosAdmin.resumen.puntos", { count: total }),
-                  localidades: t("puntosAdmin.resumen.localidades", { count: localidades }),
-                })}
-              </Text>
-            ) : null}
-            {aviso ? (
-              <View style={styles.aviso}>
-                <AvisoExito texto={aviso} />
-              </View>
-            ) : null}
-            <FiltrosPuntos
-              alCambiarBusqueda={cambiarBusqueda}
-              alCambiarEstado={(id) => {
+          <View style={styles.encabezado}>
+            <Pestanas
+              activa={estado}
+              alElegir={(id) => {
                 setAviso(null);
                 setEstado(id);
               }}
+              pestanas={FILTROS_DE_ESTADO.map((id) => ({
+                id,
+                texto: resumen
+                  ? `${t(`puntosAdmin.estados.${id}`)} ${conteoDeEstado(resumen, id)}`
+                  : t(`puntosAdmin.estados.${id}`),
+              }))}
+            />
+            {aviso ? (
+              <View style={styles.margen}>
+                <AvisoExito texto={aviso} />
+              </View>
+            ) : null}
+            <Boton
+              alPresionar={() => router.push("/admin-sistema/nuevo-punto")}
+              estilo={styles.margen}
+              etiqueta={`+ ${t("puntosAdmin.form.nuevoBoton")}`}
+            />
+            <FiltrosPuntos
+              alCambiarBusqueda={cambiarBusqueda}
               alCambiarLocalidad={(id) => {
                 setAviso(null);
                 setIdLocalidad(id);
               }}
               busqueda={busqueda}
-              estado={estado}
               idLocalidad={idLocalidad}
               resumen={resumen}
             />
@@ -102,36 +108,20 @@ export default function Puntos() {
                 params: { id: item.id_punto_acopio },
               });
             }}
+            ocultarActivo={estado === "activos"}
             punto={item}
           />
         )}
-        vacio={
-          soloBaja
-            ? {
-                titulo: t("puntosAdmin.vacioBajaTitulo"),
-                mensaje: t("puntosAdmin.vacioBajaMensaje"),
-              }
-            : conFiltros
-              ? {
-                  titulo: t("puntosAdmin.vacioFiltroTitulo"),
-                  mensaje: t("puntosAdmin.vacioFiltroMensaje"),
-                }
-              : { titulo: t("puntosAdmin.vacioTitulo"), mensaje: t("puntosAdmin.vacioMensaje") }
-        }
+        vacio={{
+          titulo: t(`puntosAdmin.${clavesVacio}Titulo`),
+          mensaje: t(`puntosAdmin.${clavesVacio}Mensaje`),
+        }}
       />
     </Pantalla>
   );
 }
 
 const styles = StyleSheet.create({
-  nuevo: {
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    marginHorizontal: 16,
-    marginTop: 16,
-  },
-  resumen: { paddingHorizontal: 16, paddingTop: 12 },
-  aviso: { paddingHorizontal: 16, paddingTop: 12 },
+  encabezado: { gap: Espacios.s },
+  margen: { marginHorizontal: Espacios.l },
 });

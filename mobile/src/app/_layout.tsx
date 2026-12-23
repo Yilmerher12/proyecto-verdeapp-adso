@@ -12,7 +12,7 @@ import { GRUPO_POR_ROL } from "@/navegacion/barras";
 import { aplicarPreferenciasGuardadas } from "@/preferencias/preferencias";
 
 // ¿Qué? Navegación de la app: decide qué pantallas se pueden ver según haya sesión y según el rol.
-// ¿Para qué? Sin sesión solo se ve el login; con sesión, solo la carpeta de rutas del rol de la persona
+// ¿Para qué? Sin sesión se ve primero la bienvenida (después el login, el registro y olvidé mi contraseña); con sesión, solo la carpeta de rutas del rol de la persona
 //           (residente, reciclador, admin-conjunto o admin-sistema). Stack.Protected hace esa redirección sola
 //           cuando el estado de la sesión cambia (al entrar, al cerrar sesión o al vencer): no hay ningún
 //           router.replace escrito a mano.
@@ -21,6 +21,10 @@ import { aplicarPreferenciasGuardadas } from "@/preferencias/preferencias";
 //           del rol. Una carpeta de otro rol no existe para la persona: no puede abrir sus rutas. Mientras se leen los
 //           tokens guardados (estado "cargando") se muestra una rueda de carga, para no parpadear el login ante
 //           alguien que sí tiene sesión. Cada carpeta dibuja su propio encabezado y barra (BarraDePestanas).
+// ¿Qué? Pantalla donde cae la app cuando la dirección «/» no está permitida (sin sesión, «/» manda a la raíz con sesión).
+// ¿Para qué? Sin sesión, la primera pantalla tiene que ser la bienvenida y no el login (issue #876).
+export const unstable_settings = { initialRouteName: "bienvenida" };
+
 function Navegacion() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -33,7 +37,7 @@ function Navegacion() {
           flex: 1,
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: theme.background,
+          backgroundColor: theme.inset,
         }}
       >
         <ActivityIndicator color={theme.accent} />
@@ -49,7 +53,7 @@ function Navegacion() {
       screenOptions={{
         headerStyle: { backgroundColor: theme.card },
         headerTintColor: theme.text,
-        contentStyle: { backgroundColor: theme.background },
+        contentStyle: { backgroundColor: theme.inset },
       }}
     >
       {Object.values(GRUPO_POR_ROL).map((grupo) => (
@@ -78,6 +82,7 @@ function Navegacion() {
         />
       </Stack.Protected>
       <Stack.Protected guard={!haySesion}>
+        <Stack.Screen name="bienvenida" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ title: t("auth.login.submit") }} />
         <Stack.Screen name="registro" options={{ title: t("navegacion.registro") }} />
         <Stack.Screen

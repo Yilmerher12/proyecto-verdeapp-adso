@@ -9,14 +9,14 @@ import { borrarTokens } from "@/auth/tokens";
 import i18n from "@/i18n";
 import { esRuta, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 
-// ¿Qué? Pruebas de los enlaces del login: «¿Olvidaste tu contraseña?» y «¿No tienes cuenta? Regístrate», y de la marca.
+// ¿Qué? Pruebas de los enlaces del login: «¿Olvidaste tu contraseña?» y «¿No tienes cuenta? Regístrate», y de que sea solo el formulario.
 // ¿Para qué? Que las dos pantallas nuevas se alcancen desde el login SIN sesión, con el router real sobre src/app, y que se
 //           pueda volver. Si alguien las dejara fuera del grupo «sin sesión» de _layout.tsx, estas pruebas fallarían.
 // ¿Impacto? No hay tokens guardados, así que la app abre el login. El idioma se fija en español para leer los textos.
 async function abrirLogin() {
   await borrarTokens();
   simular(() => ({ status: 200, data: [] }));
-  await renderRouter("./src/app", { initialUrl: "/" });
+  await renderRouter("./src/app", { initialUrl: "/login" });
   await screen.findByRole("button", { name: "Iniciar Sesión" });
   return userEvent.setup();
 }
@@ -30,9 +30,12 @@ describe("enlaces del login", () => {
     registrarAlExpirarSesion(null);
   });
 
-  it("muestra la marca de VerdeApp", async () => {
+  it("es solo el formulario: sin logo, título ni frase, y sin enlaces legales", async () => {
     await abrirLogin();
-    expect(screen.getByLabelText("VerdeApp")).toBeTruthy();
+    expect(screen.queryByLabelText("VerdeApp")).toBeNull();
+    expect(screen.queryByText("Ingresa a VerdeApp")).toBeNull();
+    expect(screen.queryByText("Gestiona el reciclaje y los reportes de tu comunidad.")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Términos de uso" })).toBeNull();
   });
 
   it("«¿Olvidaste tu contraseña?» abre la pantalla de recuperación", async () => {
@@ -40,6 +43,17 @@ describe("enlaces del login", () => {
     await usuario.press(screen.getByRole("link", { name: "¿Olvidaste tu contraseña?" }));
     expect(await screen.findByRole("button", { name: "Enviar enlace" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Iniciar Sesión" })).toBeNull();
+  });
+
+  it("tras pedir el enlace, «Volver a iniciar sesión» regresa al login", async () => {
+    const usuario = await abrirLogin();
+    await usuario.press(screen.getByRole("link", { name: "¿Olvidaste tu contraseña?" }));
+    await usuario.type(await screen.findByLabelText("Correo electrónico"), "ana@correo.com");
+    await usuario.press(screen.getByRole("button", { name: "Enviar enlace" }));
+    await usuario.press(await screen.findByRole("button", { name: "Volver a iniciar sesión" }));
+
+    expect(await screen.findByRole("button", { name: "Iniciar Sesión" })).toBeTruthy();
+    expect(screen).toHavePathname("/login");
   });
 
   it("«Regístrate» abre el registro, que empieza pidiendo el rol", async () => {

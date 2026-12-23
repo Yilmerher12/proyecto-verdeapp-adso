@@ -5,7 +5,7 @@ Descripción: Borra las fotos de evidencia de las auditorías que ya pasaron el 
 ¿Para qué? Issue #587: las fotos son de los cuartos de basuras de los residentes. Guardarlas
           para siempre llena el disco y no hace falta: el historial y las gráficas salen del
           resultado, la fecha y el tema, no de la foto. Política completa en
-          docs/gestion-proyecto/politica-retencion-fotos-evidencia.md.
+          docs/gestion-proyecto/referencia/politica-retencion-fotos-evidencia.md.
 ¿Impacto? Es un comando manual (nada lo corre solo). Trabaja sobre la carpeta de la máquina
           donde se ejecuta (be/app/uploads/evidencias-auditoria): en Docker hay que correrlo
           dentro del contenedor del backend. Si algún día las fotos se guardan en otro

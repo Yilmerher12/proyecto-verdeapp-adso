@@ -1,8 +1,7 @@
 import "@testing-library/react-native/matchers";
 
-import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
-import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
@@ -79,12 +78,8 @@ async function abrir() {
   return usuario;
 }
 
-async function responderAlerta(alerta: jest.SpyInstance, texto: string) {
-  const botones = (alerta.mock.calls.at(-1)?.[2] ?? []) as {
-    text?: string;
-    onPress?: () => void;
-  }[];
-  await act(async () => botones.find((b) => b.text === texto)?.onPress?.());
+async function responderAlerta(texto: string) {
+  await userEvent.setup().press(screen.getByRole("button", { name: texto }));
 }
 
 describe("Detalle del conjunto · Recicladores", () => {
@@ -130,26 +125,23 @@ describe("Detalle del conjunto · Recicladores", () => {
   });
 
   it("revocar siempre pide confirmación y no actúa si se cancela", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const usuario = await abrir();
 
     await usuario.press(await screen.findByLabelText("Revocar acceso de Ana Ruiz"));
 
-    expect(alerta).toHaveBeenCalledTimes(1);
-    expect(alerta.mock.calls[0][0]).toBe("¿Revocar el acceso de Ana Ruiz?");
+    expect(screen.getByText("¿Revocar el acceso de Ana Ruiz?")).toBeOnTheScreen();
     expect(llamadas.some((c) => c.method === "delete")).toBe(false);
 
-    await responderAlerta(alerta, "Cancelar");
+    await responderAlerta("Cancelar");
     expect(llamadas.some((c) => c.method === "delete")).toBe(false);
     expect(screen.getByText("Ana Ruiz")).toBeOnTheScreen();
   });
 
   it("al confirmar, revoca y la lista se actualiza", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const usuario = await abrir();
 
     await usuario.press(await screen.findByLabelText("Revocar acceso de Ana Ruiz"));
-    await responderAlerta(alerta, "Sí, revocar");
+    await responderAlerta("Sí, revocar");
 
     await waitFor(() => expect(screen.queryByText("Asoreciclar")).not.toBeOnTheScreen());
     expect(
@@ -159,11 +151,10 @@ describe("Detalle del conjunto · Recicladores", () => {
 
   it("si revocar falla, muestra el motivo del servidor y conserva al reciclador", async () => {
     respuestaRevocar = { status: 400, data: { detail: "El reciclador ya no está autorizado." } };
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => {});
     const usuario = await abrir();
 
     await usuario.press(await screen.findByLabelText("Revocar acceso de Ana Ruiz"));
-    await responderAlerta(alerta, "Sí, revocar");
+    await responderAlerta("Sí, revocar");
 
     expect(await screen.findByText("El reciclador ya no está autorizado.")).toBeOnTheScreen();
     expect(screen.getByText("Ana Ruiz")).toBeOnTheScreen();

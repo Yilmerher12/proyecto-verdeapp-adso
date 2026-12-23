@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useTranslation } from "react-i18next";
@@ -13,7 +13,9 @@ import {
   enlaceDeMapas,
 } from "@/directorio/enlaces";
 import { Boton } from "@/components/Boton";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
+import { Check, Copy, Navigation } from "lucide-react-native";
 
 export type PuntoFicha = Pick<
   components["schemas"]["PuntoAcopioDirectorioResponse"],
@@ -27,19 +29,23 @@ export type PuntoFicha = Pick<
   | "correo_contacto"
 >;
 
-// ¿Qué? La ficha de un punto de acopio: foto (si tiene), dirección con «Cómo llegar» y «Copiar dirección», y el contacto.
+// ¿Qué? La ficha de un punto de acopio en tres tarjetas: foto (si tiene) y nombre; dirección y localidad; y el contacto.
 // ¿Para qué? Es `FichaPuntoAcopio.tsx` de la web, pero en el teléfono va en una pantalla aparte (prototipo del Residente,
 //           sección 6.2). El Residente y el Reciclador la ven igual; el Administrador del Sistema la reutiliza en #803.
 // ¿Impacto? Sin teléfono dice «Sin teléfono publicado» y ofrece la línea general de la UAESP, aclarando que no es la del punto.
 //           La foto solo se dibuja si la ruta pasa `urlDeArchivo`. Los botones miden 44 px. Esta versión es la de lectura: la
 //           variante de gestión (`gestion`, issue #803) la usa el Administrador del Sistema: si falta el teléfono dice «Sin teléfono»
 //           (sin ofrecer la línea de la UAESP, que es para quien busca un punto) y si falta el encargado dice «Sin encargado».
+//           La gestión tampoco lleva «Cómo llegar» ni «Copiar dirección» (la dirección se puede seleccionar) y recibe en `estado` la
+//           etiqueta Activo o De baja, que va bajo el nombre (issue #898).
 export function FichaPuntoAcopio({
   punto,
   gestion = false,
+  estado,
 }: {
   punto: PuntoFicha;
   gestion?: boolean;
+  estado?: ReactNode;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -65,50 +71,64 @@ export function FichaPuntoAcopio({
 
   return (
     <View accessibilityLabel={t(`${k}.ariaLabel`, { nombre: punto.nombre })} style={styles.ficha}>
-      <MiniaturaImagen
-        estiloImagen={styles.foto}
-        etiqueta={t(`${k}.photoAlt`, { nombre: punto.nombre })}
-        ruta={punto.url_foto}
-      />
+      <Tarjeta>
+        <MiniaturaImagen
+          estiloImagen={styles.foto}
+          etiqueta={t(`${k}.photoAlt`, { nombre: punto.nombre })}
+          ruta={punto.url_foto}
+        />
+        <Text accessibilityRole="header" style={[styles.nombre, { color: theme.text }]}>
+          {punto.nombre}
+        </Text>
+        {estado}
+      </Tarjeta>
 
-      <Text accessibilityRole="header" style={[styles.nombre, { color: theme.text }]}>
-        {punto.nombre}
-      </Text>
-
-      <View style={styles.bloque}>
-        <Text accessibilityRole="header" style={[styles.titulo, { color: theme.textMuted }]}>
+      <Tarjeta>
+        <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
           {t(`${k}.location`)}
         </Text>
-        <Text selectable style={[styles.valor, { color: theme.text }]}>
-          {punto.direccion}
-        </Text>
-        <Text style={{ color: theme.textMuted }}>{punto.nombre_localidad}</Text>
-        <Boton
-          accesibilidad={t(`${k}.howToGetThereAria`, { nombre: punto.nombre })}
-          alPresionar={() =>
-            void Linking.openURL(enlaceDeMapas(punto.direccion, punto.nombre_localidad))
-          }
-          etiqueta={t(`${k}.howToGetThere`)}
-          icono={{ ios: "location.fill", android: "navigation" }}
-        />
-        <Boton
-          alPresionar={() => void copiarDireccion()}
-          etiqueta={copiada ? t(`${k}.addressCopied`) : t("directorio.copyAddress")}
-          icono={
-            copiada
-              ? { ios: "checkmark", android: "check" }
-              : { ios: "doc.on.doc", android: "content_copy" }
-          }
-          variante="secundario"
-        />
-        {/* ¿Qué? Aviso de que ya se copió, para quien usa lector de pantalla (el texto del botón cambia pero no se anuncia solo). */}
-        <Text accessibilityLiveRegion="polite" style={styles.oculto}>
-          {copiada ? t(`${k}.addressCopied`) : ""}
-        </Text>
-      </View>
+        <View style={styles.filaDireccion}>
+          <View style={styles.textos}>
+            <Text selectable style={[styles.valor, { color: theme.text }]}>
+              {punto.direccion}
+            </Text>
+            <Text style={{ color: theme.textMuted }}>{punto.nombre_localidad}</Text>
+          </View>
+          {gestion ? null : (
+            <Pressable
+              accessibilityLabel={t("directorio.copyAddress")}
+              accessibilityRole="button"
+              onPress={() => void copiarDireccion()}
+              style={styles.copiar}
+            >
+              {copiada ? (
+                <Check size={22} color={theme.link} />
+              ) : (
+                <Copy size={22} color={theme.link} />
+              )}
+            </Pressable>
+          )}
+        </View>
+        {gestion ? null : (
+          <>
+            {/* ¿Qué? A la vista basta el ícono que cambia a ✓; este texto oculto es para el lector de pantalla, que no lo anuncia solo. */}
+            <Text accessibilityLiveRegion="polite" style={styles.oculto}>
+              {copiada ? t(`${k}.addressCopied`) : ""}
+            </Text>
+            <Boton
+              accesibilidad={t(`${k}.howToGetThereAria`, { nombre: punto.nombre })}
+              alPresionar={() =>
+                void Linking.openURL(enlaceDeMapas(punto.direccion, punto.nombre_localidad))
+              }
+              etiqueta={t(`${k}.howToGetThere`)}
+              icono={Navigation}
+            />
+          </>
+        )}
+      </Tarjeta>
 
-      <View style={styles.bloque}>
-        <Text accessibilityRole="header" style={[styles.titulo, { color: theme.textMuted }]}>
+      <Tarjeta>
+        <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
           {t(`${k}.contact`)}
         </Text>
 
@@ -156,19 +176,21 @@ export function FichaPuntoAcopio({
           {punto.nombre_encargado ||
             t(gestion ? "puntosAdmin.sinEncargado" : `${k}.managerOrganization`)}
         </Text>
-      </View>
+      </Tarjeta>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  ficha: { gap: 20 },
+  ficha: { gap: 12 },
   foto: { aspectRatio: 16 / 9 },
   nombre: { fontSize: 22, fontWeight: "700" },
-  bloque: { gap: 6 },
-  titulo: { fontSize: 12, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.5 },
+  titulo: { fontSize: 15, fontWeight: "700" },
   valor: { fontSize: 16, fontWeight: "500" },
   menor: { fontSize: 12 },
   enlace: { minHeight: 44, justifyContent: "center" },
+  filaDireccion: { flexDirection: "row", alignItems: "center", gap: 8 },
+  textos: { flex: 1 },
+  copiar: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   oculto: { position: "absolute", width: 1, height: 1, opacity: 0 },
 });

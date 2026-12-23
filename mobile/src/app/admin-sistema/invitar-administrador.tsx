@@ -1,11 +1,10 @@
 import { useRouter } from "expo-router";
-import { AccessibilityInfo, StyleSheet } from "react-native";
+import { AccessibilityInfo } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { avisarCambioDeUsuario } from "@/admin-sistema/estado";
 import { FormularioInvitarAdministrador } from "@/components/FormularioInvitarAdministrador";
 import { Pantalla } from "@/components/Pantalla";
-import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 
 // ¿Qué? Pantalla «Invitar administrador» (`/admin-sistema/invitar-administrador`): el correo y los conjuntos de la persona a invitar.
 // ¿Para qué? Es el formulario de la sección 4 del prototipo del Administrador del Sistema, con el mismo patrón de los otros formularios.
@@ -17,22 +16,15 @@ export default function InvitarAdministrador() {
 
   return (
     <Pantalla>
-      <ScrollDeFormulario
-        contentContainerStyle={styles.contenido}
-        keyboardShouldPersistTaps="handled"
-      >
-        <FormularioInvitarAdministrador
-          alCancelar={() => router.back()}
-          alInvitado={(correo) => {
-            const mensaje = t("adminSistema.invitar.exito", { correo });
-            AccessibilityInfo.announceForAccessibility(mensaje);
-            router.back();
-            avisarCambioDeUsuario(mensaje, "administradores");
-          }}
-        />
-      </ScrollDeFormulario>
+      <FormularioInvitarAdministrador
+        alCancelar={() => router.back()}
+        alInvitado={(correo) => {
+          const mensaje = t("adminSistema.invitar.exito", { correo });
+          AccessibilityInfo.announceForAccessibility(mensaje);
+          router.back();
+          avisarCambioDeUsuario(mensaje, "administradores");
+        }}
+      />
     </Pantalla>
   );
 }
-
-const styles = StyleSheet.create({ contenido: { padding: 16 } });

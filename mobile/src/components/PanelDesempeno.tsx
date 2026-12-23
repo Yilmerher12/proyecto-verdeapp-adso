@@ -1,10 +1,14 @@
 import { useRef, useState, type ReactNode } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
-import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import {
+  AvisoDeActualizacion,
+  EsqueletoLista,
+  EstadoDeError,
+  EstadoVacio,
+} from "@/components/EstadosComunes";
 import { Boton } from "@/components/Boton";
 import { GraficaDesempenoSemanal } from "@/components/GraficaDesempenoSemanal";
 import { LeyendaNiveles } from "@/components/LeyendaNiveles";
@@ -24,6 +28,7 @@ import { useAuditoriasPorSemana, type AuditoriaConjunto } from "@/hooks/use-audi
 import { useDesempeno } from "@/hooks/use-desempeno";
 import { usePaginado, type Bloque } from "@/hooks/use-paginado";
 import { useTheme } from "@/hooks/use-theme";
+import { ArrowUp } from "lucide-react-native";
 
 // ¿Qué? El panel de Desempeño de un conjunto: los cuatro números, la gráfica de barras por semana (o su tabla) y, debajo,
 //       las pestañas «Semana elegida», «Todas las auditorías» (si hay historial) y «Por tema».
@@ -66,6 +71,7 @@ function ListaDelPanel({
   alLlegarAlFinal,
   alRefrescar,
   refrescando = false,
+  falloAlActualizar = false,
 }: {
   cabecera: ReactNode;
   pie: ReactNode;
@@ -73,6 +79,7 @@ function ListaDelPanel({
   alLlegarAlFinal?: () => void;
   alRefrescar?: () => void;
   refrescando?: boolean;
+  falloAlActualizar?: boolean;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -90,7 +97,12 @@ function ListaDelPanel({
         data={items}
         keyExtractor={(a) => a.id_auditoria}
         ListFooterComponent={<>{pie}</>}
-        ListHeaderComponent={<>{cabecera}</>}
+        ListHeaderComponent={
+          <>
+            {cabecera}
+            {falloAlActualizar ? <AvisoDeActualizacion /> : null}
+          </>
+        }
         onEndReached={alLlegarAlFinal}
         onEndReachedThreshold={0.5}
         onMomentumScrollEnd={(evento) => actualizarLejos(evento.nativeEvent.contentOffset.y)}
@@ -128,11 +140,7 @@ function ListaDelPanel({
           onPress={() => referencia.current?.scrollToOffset({ offset: 0, animated: true })}
           style={[styles.arriba, { backgroundColor: theme.accent }]}
         >
-          <SymbolView
-            name={{ ios: "arrow.up", android: "arrow_upward" }}
-            size={24}
-            tintColor={theme.onAccent}
-          />
+          <ArrowUp size={24} color={theme.onAccent} />
         </Pressable>
       )}
     </View>
@@ -202,7 +210,16 @@ export function PanelDesempeno({
 
   if (cargando)
     return (
-      <ListaDelPanel cabecera={arriba(null)} items={[]} pie={abajo(<EsqueletoLista filas={6} />)} />
+      <ListaDelPanel
+        cabecera={arriba(null)}
+        items={[]}
+        pie={abajo(
+          <>
+            <EsqueletoLista forma="grafica" />
+            <EsqueletoLista forma="fila" filas={4} />
+          </>,
+        )}
+      />
     );
   if (!datos) {
     return (
@@ -221,7 +238,7 @@ export function PanelDesempeno({
   // ¿Qué? Lo de abajo cuando se ve el historial completo: el esqueleto, el error, el vacío o el pie de la lista (cargando más,
   //       reintentar y el contador del final).
   const pieHistorial = historial.cargandoInicial ? (
-    abajo(<EsqueletoLista compacto filas={8} />)
+    abajo(<EsqueletoLista forma="fila" filas={8} />)
   ) : historial.items.length === 0 && historial.errorInicial ? (
     abajo(
       <EstadoDeError error={historial.errorInicial} alReintentar={() => historial.recargar()} />,
@@ -248,6 +265,7 @@ export function PanelDesempeno({
     alLlegarAlFinal: () => void historial.cargarMas(),
     alRefrescar: () => historial.recargar(true),
     refrescando: historial.refrescando,
+    falloAlActualizar: historial.items.length > 0 && !!historial.errorInicial,
   };
 
   if (pocosDatos) {

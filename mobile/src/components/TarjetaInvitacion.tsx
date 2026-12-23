@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import type { Invitacion } from "@/hooks/use-inicio-reciclador";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Una invitación de un Administrador de Conjunto al Reciclador: el conjunto, quién lo invita y «Aceptar» / «Rechazar».
@@ -38,7 +39,7 @@ export function TarjetaInvitacion({
   }
 
   return (
-    <View style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}>
+    <Tarjeta estilo={styles.tarjeta}>
       <Text style={[styles.nombre, { color: theme.text }]}>{invitacion.nombre_conjunto}</Text>
       <Text style={{ color: theme.textMuted }}>{invitacion.direccion_conjunto}</Text>
       <Text style={{ color: theme.text }}>
@@ -86,12 +87,12 @@ export function TarjetaInvitacion({
           </Text>
         </Pressable>
       </View>
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 6 },
+  tarjeta: { padding: 12, gap: 6 },
   nombre: { fontSize: 16, fontWeight: "700" },
   botones: { flexDirection: "row", gap: 8, marginTop: 4 },
   boton: {

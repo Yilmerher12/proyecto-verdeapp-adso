@@ -1,32 +1,49 @@
-import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Stack } from "expo-router";
+import { useState, type ReactNode } from "react";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { useSesion } from "@/auth/SesionProvider";
+import { useSesion, type Perfil as PerfilDeSesion } from "@/auth/SesionProvider";
 import { AvisoExito } from "@/components/AvisoExito";
-import { Avatar } from "@/components/Avatar";
 import { CambiarFoto } from "@/components/CambiarFoto";
 import { DatoDeLectura } from "@/components/DatoDeLectura";
+import { Fila } from "@/components/Fila";
 import { FormularioDePerfil } from "@/components/FormularioDePerfil";
 import { Pantalla } from "@/components/Pantalla";
+import { Tarjeta } from "@/components/Tarjeta";
+import { useConfirmar } from "@/components/VentanaConfirmacion";
+import { Espacios, Medidas } from "@/constants/theme";
+import { useFormularioPerfil } from "@/hooks/use-formulario-perfil";
 import { useTheme } from "@/hooks/use-theme";
 import { TEXTO_DEL_ROL } from "@/navegacion/barras";
 
-// ¿Qué? Pantalla «Perfil»: foto, nombre y rol arriba, luego «Información personal» y, según el rol, un
-//       bloque con sus datos propios (Residente: conjunto y unidad; Reciclador: localidad y asociación;
-//       Administrador de Conjunto: sus conjuntos; Administrador del Sistema: ninguno).
-// ¿Para qué? Es el perfil de la web (ProfilePage) para los 4 roles. En la web los dos bloques van lado a
-//           lado; en el celular van uno debajo del otro.
-// ¿Impacto? «Editar» cambia «Información personal» por el formulario (nombre, apellidos, teléfono y, en el Reciclador,
-//           asociación y visibilidad). El Administrador del Sistema no edita esos datos, igual que en la web, pero los 4
-//           roles pueden cambiar su foto (CambiarFoto).
+// ¿Qué? Pantalla «Perfil»: la foto (que se toca para cambiarla), el nombre y el rol en una tarjeta arriba, y luego dos grupos con título:
+//       «Información personal» y, según el rol, un grupo con sus datos propios (Residente: conjunto y unidad; Reciclador: localidad y
+//       asociación; Administrador de Conjunto: sus conjuntos; Administrador del Sistema: ninguno).
+// ¿Para qué? Es el perfil de la web (ProfilePage) para los 4 roles. En el celular los dos grupos van uno debajo del otro. Se rehízo
+//           para quitar el botón suelto «Cambiar foto», el botón «Editar» dentro de la tarjeta y el nombre repetido (rediseño #847,
+//           sección 8.2, issue #880).
+// ¿Impacto? «Editar» está en la barra de arriba, a la derecha. Al tocarlo, la misma pantalla pasa a formulario (nombre, apellidos,
+//           teléfono y, en el Reciclador, asociación y visibilidad) con «Cancelar» a la izquierda de la barra y «Guardar» a la derecha.
+//           «Cancelar» con cambios pregunta antes de perderlos. El Administrador del Sistema no edita esos datos (sin «Editar»), igual
+//           que en la web, pero los 4 roles pueden cambiar su foto (CambiarFoto).
 export default function Perfil() {
+  const { perfil } = useSesion();
+  return perfil ? <PerfilCargado perfil={perfil} /> : null;
+}
+
+function PerfilCargado({ perfil }: { perfil: PerfilDeSesion }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const { perfil, recargarPerfil } = useSesion();
+  const { recargarPerfil } = useSesion();
+  const { pedirConfirmacion, ventana } = useConfirmar();
   const [editando, setEditando] = useState(false);
   const [guardado, setGuardado] = useState(false);
-  if (!perfil) return null;
+  const f = useFormularioPerfil(perfil, async () => {
+    await recargarPerfil();
+    setEditando(false);
+    setGuardado(true);
+  });
 
   const nombre = `${perfil.first_name} ${perfil.last_name}`.trim();
   // ¿Qué? El backend manda «No registrado» o «N/A» cuando no hay teléfono; se muestra el texto traducido.
@@ -53,139 +70,207 @@ export default function Perfil() {
         ? t("profile.managedConjuntoSingular")
         : t("profile.managedConjuntoPlural");
 
-  const tarjeta = [styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }];
+  // ¿Qué? «Cancelar»: sin cambios cierra el formulario; con cambios pregunta antes de perderlos.
+  function cancelar() {
+    if (!f.hayCambios) {
+      setEditando(false);
+      return;
+    }
+    pedirConfirmacion({
+      titulo: t("profile.discard.title"),
+      mensaje: t("profile.discard.message"),
+      confirmar: t("profile.discard.confirm"),
+      color: "rojo",
+      alConfirmar: () => setEditando(false),
+    });
+  }
+
+  // ¿Qué? Los botones de la barra: «Editar» a la derecha; en modo edición, «Cancelar» a la izquierda y «Guardar» a la derecha.
+  const opcionesDeBarra = editando
+    ? {
+        headerBackVisible: false,
+        headerLeft: () => <BotonDeBarra alPresionar={cancelar} texto={t("common.cancel")} />,
+        headerRight: () => (
+          <BotonDeBarra
+            alPresionar={() => void f.guardar()}
+            cargando={f.guardando}
+            fuerte
+            texto={t("common.save")}
+          />
+        ),
+      }
+    : {
+        headerRight: puedeEditar
+          ? () => (
+              <BotonDeBarra
+                alPresionar={() => {
+                  setGuardado(false);
+                  setEditando(true);
+                }}
+                texto={t("common.edit")}
+              />
+            )
+          : undefined,
+      };
 
   return (
     <Pantalla>
+      <Stack.Screen options={opcionesDeBarra} />
       <ScrollView
         contentContainerStyle={styles.contenido}
-        style={{ backgroundColor: theme.background }}
+        keyboardShouldPersistTaps="handled"
+        style={{ backgroundColor: theme.inset }}
       >
-        <View style={styles.cabecera}>
-          <Avatar perfil={perfil} tamano={96} />
+        <Tarjeta estilo={styles.cabecera}>
           <CambiarFoto />
           <Text accessibilityRole="header" style={[styles.nombre, { color: theme.text }]}>
             {nombre}
           </Text>
           <Text style={{ color: theme.textMuted }}>{t(TEXTO_DEL_ROL[perfil.role_id])}</Text>
-        </View>
+        </Tarjeta>
 
         {guardado && <AvisoExito texto={t("profile.updateSuccess")} />}
 
-        <View style={tarjeta}>
-          <View style={styles.encabezadoTarjeta}>
-            <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
-              {t("profile.personalInfoSection.title")}
-            </Text>
-            {puedeEditar && !editando && (
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  setGuardado(false);
-                  setEditando(true);
-                }}
-                style={[
-                  styles.botonEditar,
-                  { backgroundColor: theme.inset, borderColor: theme.borderControl },
-                ]}
-              >
-                <Text style={{ color: theme.text, fontWeight: "600" }}>{t("common.edit")}</Text>
-              </Pressable>
-            )}
-          </View>
+        <Grupo titulo={t("profile.personalInfoSection.title")}>
           {editando ? (
-            <FormularioDePerfil
-              alCancelar={() => setEditando(false)}
-              alGuardar={async () => {
-                await recargarPerfil();
-                setEditando(false);
-                setGuardado(true);
-              }}
-              perfil={perfil}
-            />
+            <FormularioDePerfil f={f} perfil={perfil} />
           ) : (
             <>
-              <DatoDeLectura etiqueta={t("profile.fields.fullName")} valor={nombre} />
-              <DatoDeLectura
-                etiqueta={t("common.phone")}
-                valor={hayTelefono ? perfil.numero_telefonico : t("profile.notRegistered")}
-              />
-              {esReciclador && (
+              <Fila primera>
                 <DatoDeLectura
-                  etiqueta={t("profile.fields.directoryVisibility")}
-                  valor={
-                    perfil.mostrar_contacto_directorio
-                      ? t("profile.fields.directoryVisibilityOn")
-                      : t("profile.fields.directoryVisibilityOff")
-                  }
+                  etiqueta={t("common.phone")}
+                  valor={hayTelefono ? perfil.numero_telefonico : t("profile.notRegistered")}
                 />
+              </Fila>
+              {esReciclador && (
+                <Fila>
+                  <DatoDeLectura
+                    etiqueta={t("profile.fields.directoryVisibility")}
+                    valor={
+                      perfil.mostrar_contacto_directorio
+                        ? t("profile.fields.directoryVisibilityOn")
+                        : t("profile.fields.directoryVisibilityOff")
+                    }
+                  />
+                </Fila>
               )}
-              <DatoDeLectura etiqueta={t("common.email")} valor={perfil.email} />
+              <Fila>
+                <DatoDeLectura etiqueta={t("common.email")} valor={perfil.email} />
+              </Fila>
             </>
           )}
-        </View>
+        </Grupo>
 
         {hayDatosDeRol && (
-          <View style={tarjeta}>
-            <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
-              {tituloDatosDeRol}
-            </Text>
+          <Grupo titulo={tituloDatosDeRol}>
             {esResidente && !!perfil.nombre_conjunto && (
-              <DatoDeLectura
-                etiqueta={t("profile.fields.conjunto")}
-                valor={perfil.nombre_conjunto}
-              />
+              <Fila primera>
+                <DatoDeLectura
+                  etiqueta={t("profile.fields.conjunto")}
+                  valor={perfil.nombre_conjunto}
+                />
+              </Fila>
             )}
             {esResidente && !!(perfil.torre || perfil.apto) && (
-              <DatoDeLectura
-                etiqueta={t("profile.fields.unit")}
-                valor={t("profile.fields.unitFormat", {
-                  torre: perfil.torre ?? "",
-                  apto: perfil.apto ?? "",
-                })}
-              />
+              <Fila primera={!perfil.nombre_conjunto}>
+                <DatoDeLectura
+                  etiqueta={t("profile.fields.unit")}
+                  valor={t("profile.fields.unitFormat", {
+                    torre: perfil.torre ?? "",
+                    apto: perfil.apto ?? "",
+                  })}
+                />
+              </Fila>
             )}
             {esReciclador && !!perfil.nombre_localidad && (
-              <DatoDeLectura
-                etiqueta={t("profile.fields.baseLocality")}
-                valor={perfil.nombre_localidad}
-              />
+              <Fila primera>
+                <DatoDeLectura
+                  etiqueta={t("profile.fields.baseLocality")}
+                  valor={perfil.nombre_localidad}
+                />
+              </Fila>
             )}
             {esReciclador && !!perfil.asociacion && (
-              <DatoDeLectura etiqueta={t("profile.fields.association")} valor={perfil.asociacion} />
+              <Fila primera={!perfil.nombre_localidad}>
+                <DatoDeLectura
+                  etiqueta={t("profile.fields.association")}
+                  valor={perfil.asociacion}
+                />
+              </Fila>
             )}
             {esAdminConjunto &&
-              conjuntos.map((conjunto) => (
-                <DatoDeLectura
-                  key={conjunto}
-                  etiqueta={t("profile.fields.conjunto")}
-                  valor={conjunto}
-                />
+              conjuntos.map((conjunto, i) => (
+                <Fila key={conjunto} primera={i === 0}>
+                  <DatoDeLectura etiqueta={t("profile.fields.conjunto")} valor={conjunto} />
+                </Fila>
               ))}
-          </View>
+          </Grupo>
         )}
       </ScrollView>
+      {ventana}
     </Pantalla>
   );
 }
 
+// ¿Qué? Un grupo de datos: su título pequeño arriba y el contenido dentro de una tarjeta.
+function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.grupo}>
+      <Text accessibilityRole="header" style={[styles.tituloGrupo, { color: theme.textMuted }]}>
+        {titulo}
+      </Text>
+      <Tarjeta>{children}</Tarjeta>
+    </View>
+  );
+}
+
+// ¿Qué? Un botón de texto de la barra de arriba («Editar», «Cancelar», «Guardar»), de al menos 44 px de alto. `fuerte` lo pone en negrita
+//       (la acción que confirma) y `cargando` cambia el texto por una rueda mientras se guarda.
+function BotonDeBarra({
+  texto,
+  alPresionar,
+  fuerte = false,
+  cargando = false,
+}: {
+  texto: string;
+  alPresionar: () => void;
+  fuerte?: boolean;
+  cargando?: boolean;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      accessibilityLabel={texto}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: cargando, busy: cargando }}
+      disabled={cargando}
+      hitSlop={Espacios.xs}
+      onPress={alPresionar}
+      style={styles.botonDeBarra}
+    >
+      {cargando ? (
+        <ActivityIndicator color={theme.link} />
+      ) : (
+        <Text style={{ color: theme.link, fontSize: 16, fontWeight: fuerte ? "700" : "500" }}>
+          {texto}
+        </Text>
+      )}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  contenido: { padding: 20, gap: 16 },
-  cabecera: { alignItems: "center", gap: 6, paddingVertical: 8 },
+  contenido: { padding: Espacios.l, gap: Espacios.l },
+  cabecera: { alignItems: "center", gap: Espacios.xs, padding: Espacios.l },
   nombre: { fontSize: 22, fontWeight: "700", textAlign: "center" },
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 8 },
-  titulo: { fontSize: 15, fontWeight: "700", marginBottom: 4 },
-  encabezadoTarjeta: {
-    flexDirection: "row",
+  grupo: { gap: Espacios.s },
+  tituloGrupo: { fontSize: 13, fontWeight: "600", paddingHorizontal: Espacios.xs },
+  botonDeBarra: {
+    minHeight: Medidas.alturaTactil,
+    minWidth: 44,
+    paddingHorizontal: Espacios.s,
     alignItems: "center",
-    justifyContent: "space-between",
-  },
-  botonEditar: {
-    borderWidth: 1,
-    borderRadius: 8,
-    minHeight: 44,
-    paddingHorizontal: 16,
     justifyContent: "center",
   },
-  exito: { fontSize: 15 },
 });

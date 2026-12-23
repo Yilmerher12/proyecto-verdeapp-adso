@@ -1,9 +1,8 @@
 import "@testing-library/react-native/matchers";
 
-import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import * as ImagePicker from "expo-image-picker";
 import { renderRouter } from "expo-router/testing-library";
-import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
@@ -101,11 +100,8 @@ const envios = () =>
   llamadas.filter((c) => c.method === "post" && esRuta(c, "/agenda") && !esRuta(c, "uploads"));
 
 async function adjuntar(usuario: ReturnType<typeof userEvent.setup>) {
-  const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
   await usuario.press(await screen.findByRole("button", { name: "Adjuntar imagen" }));
-  await act(async () => {
-    (alerta.mock.calls[0][2] ?? []).find((b) => b.text === "Elegir de la galería")?.onPress?.();
-  });
+  await usuario.press(screen.getByRole("button", { name: "Elegir de la galería" }));
 }
 
 describe("Agregar tema a la agenda", () => {

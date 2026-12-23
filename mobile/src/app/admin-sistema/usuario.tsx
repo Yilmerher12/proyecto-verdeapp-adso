@@ -1,12 +1,13 @@
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { cambiarHabilitado, pedirPerfil, type PerfilUsuario } from "@/admin-sistema/api";
 import { avisarCambioDeUsuario } from "@/admin-sistema/estado";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { AvisoExito } from "@/components/AvisoExito";
+import { Boton } from "@/components/Boton";
 import { ConfirmarCuenta } from "@/components/ConfirmarCuenta";
 import { EsqueletoLista, EstadoDeError } from "@/components/EstadosComunes";
 import { FichaUsuario } from "@/components/FichaUsuario";
@@ -14,7 +15,7 @@ import { Pantalla } from "@/components/Pantalla";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Pantalla de UN usuario (`/admin-sistema/usuario?correo=...`), la que se abre al tocar su tarjeta en la lista del Inicio: su ficha
-//       y un solo botón de ancho completo, «Desactivar» (rojo) o «Activar», siempre con confirmación y un motivo opcional al desactivar.
+//       y un solo botón secundario de ancho completo, «Desactivar cuenta» o «Activar cuenta», siempre con confirmación y un motivo opcional al desactivar.
 // ¿Para qué? Es la ficha y las acciones de `AdminDashboard.tsx` de la web (sección 4 del prototipo). La única acción sobre un usuario es
 //           cambiar si puede entrar a la app.
 // ¿Impacto? Si el cambio sale bien, la ficha se vuelve a pedir, aparece el aviso «Cuenta desactivada.» y se avisa a la lista del Inicio
@@ -97,23 +98,14 @@ export default function Usuario() {
           <>
             {aviso ? <AvisoExito texto={aviso} /> : null}
             <FichaUsuario perfil={perfil} />
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
+            <Boton
+              alPresionar={() => {
                 setErrorCambio(null);
                 setAccion(activa ? "desactivar" : "activar");
               }}
-              style={[
-                styles.boton,
-                activa
-                  ? { borderColor: theme.error, borderWidth: 1 }
-                  : { backgroundColor: theme.accent },
-              ]}
-            >
-              <Text style={[styles.textoBoton, { color: activa ? theme.error : theme.onAccent }]}>
-                {t(`adminSistema.ficha.${activa ? "desactivar" : "activar"}`)}
-              </Text>
-            </Pressable>
+              etiqueta={t(`adminSistema.ficha.${activa ? "desactivar" : "activar"}`)}
+              variante="secundario"
+            />
           </>
         )}
         {enviando && !accion ? <ActivityIndicator color={theme.accent} /> : null}
@@ -130,14 +122,4 @@ export default function Usuario() {
   );
 }
 
-const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 16 },
-  boton: {
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-  },
-  textoBoton: { fontSize: 16, fontWeight: "700" },
-});
+const styles = StyleSheet.create({ contenido: { padding: 16, gap: 16 } });

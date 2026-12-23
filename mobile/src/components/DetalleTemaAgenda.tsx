@@ -1,14 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { mensajeDeError } from "@/api/mensaje-de-error";
@@ -16,6 +8,7 @@ import { cambiarEstadoTema, eliminarTema } from "@/agenda/api";
 import { avisarCambioDeAgenda, type TemaElegido } from "@/agenda/estado";
 import { formatearFecha } from "@/fechas/formato";
 import { MiniaturaImagen } from "@/components/MiniaturaImagen";
+import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? El tema completo: su texto sin recortar, la fecha, «Ver foto» y, abajo, los botones apilados: «Archivar» (o «Volver a por
@@ -56,11 +49,14 @@ export function DetalleTemaAgenda({ elegido }: { elegido: TemaElegido }) {
     }
   }
 
+  const { pedirConfirmacion, ventana } = useConfirmar();
   function confirmarEliminar() {
-    Alert.alert(t("agenda.deleteTitle"), t("agenda.deleteWarning"), [
-      { text: t("common.cancel"), style: "cancel" },
-      { text: t("agenda.deleteConfirm"), style: "destructive", onPress: () => void eliminar() },
-    ]);
+    pedirConfirmacion({
+      titulo: t("agenda.deleteTitle"),
+      mensaje: t("agenda.deleteWarning"),
+      confirmar: t("agenda.deleteConfirm"),
+      alConfirmar: () => void eliminar(),
+    });
   }
 
   async function eliminar() {
@@ -128,6 +124,7 @@ export function DetalleTemaAgenda({ elegido }: { elegido: TemaElegido }) {
           )}
         </Pressable>
       </View>
+      {ventana}
     </ScrollView>
   );
 }

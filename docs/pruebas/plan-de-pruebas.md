@@ -45,7 +45,7 @@ Comprobar que VerdeApp cumple los requisitos funcionales (`docs/requisitos/RFs/`
 
 ### Está fuera del alcance
 
-- **Hardware e IoT** (cámaras y sensores en el SHUT): el proyecto lo declara fuera de alcance (`docs/gestion-proyecto/propuesta-tecnica.md`).
+- **Hardware e IoT** (cámaras y sensores en el SHUT): el proyecto lo declara fuera de alcance (`docs/gestion-proyecto/planeacion/propuesta-tecnica.md`).
 - **Pruebas de carga y de rendimiento:** no hay una herramienta ni un escenario definido; se corrigieron consultas lentas puntuales (por ejemplo las consultas N+1) sin una prueba de carga.
 - **Pruebas con usuarios reales:** no están cubiertas por este plan.
 
@@ -60,7 +60,7 @@ Comprobar que VerdeApp cumple los requisitos funcionales (`docs/requisitos/RFs/`
 | 3 | De extremo a extremo (E2E) | Flujos completos en un navegador real, contra el frontend y el backend levantados. | `Playwright` (Chromium) | `e2e/tests/` | `pnpm test` desde `e2e/` |
 | 4 | Estáticas | Errores de estilo, de tipos y de lint sin ejecutar el código. | `ruff`, `tsc`, `eslint` | `be/`, `fe/` | `uv run ruff check .`, `npx tsc -b --noEmit`, `pnpm lint` |
 | 5 | Seguridad | Pruebas automáticas de seguridad (límite de peticiones, enlaces, logs) y auditoría de dependencias con vulnerabilidades conocidas. | `pytest`, `pip-audit`, `pnpm audit` | `be/app/tests/`, CI | CI en cada PR |
-| 6 | Calidad visual y accesibilidad | Contraste (WCAG AA), pantallas medianas, tableta, adaptación a celular y navegadores, con revisión manual. Más una prueba automática que impide enlaces o botones sin identificar. | Revisión manual + `Vitest` (`elementosClicables.test.ts`) | `docs/gestion-proyecto/auditoria-rnf-003-*.md` | Manual por auditoría; la prueba automática corre con `pnpm test` |
+| 6 | Calidad visual y accesibilidad | Contraste (WCAG AA), pantallas medianas, tableta, adaptación a celular y navegadores, con revisión manual. Más una prueba automática que impide enlaces o botones sin identificar. | Revisión manual + `Vitest` (`elementosClicables.test.ts`) | `docs/gestion-proyecto/auditorias/auditoria-rnf-003-*.md` | Manual por auditoría; la prueba automática corre con `pnpm test` |
 
 **Tipos de caso que se escriben en cada nivel:** camino feliz, datos inválidos, valores límite (por ejemplo, 100 ids como máximo en una petición), permisos por rol (cada rol permitido y al menos uno prohibido) y seguridad (enlaces externos, rutas con `..`, reintentos).
 
@@ -133,7 +133,7 @@ Los umbrales de cobertura **solo suben, nunca bajan**: al cerrar cada semana del
 ## 7. Responsables y calendario
 
 - **Equipo:** cuatro integrantes. Cada semana de la rotación del bootcamp de testing uno prueba una capa distinta (Front, API, BD o E2E), y quien revisa el PR trabajó en otra capa esa semana. La matriz está en `docs/matriz-rotacion.md`.
-- **Scrum Master rotativo:** hace seguimiento y deja los informes semanales (`docs/gestion-proyecto/informes-scrum/`).
+- **Scrum Master rotativo:** hace seguimiento y deja los informes semanales (`docs/gestion-proyecto/planeacion/informes-scrum/`).
 - **Cobertura registrada por semana:** S1 (6 de octubre de 2026): frontend 78.2 %, backend 96.69 %. S2 (3 de noviembre): frontend 86.4 %, backend 97.17 %. S3 (10 de noviembre): frontend 89.36 %, backend 97.24 %.
 
 ---
