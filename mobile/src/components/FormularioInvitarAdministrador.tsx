@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { CORREO_MAX_LENGTH, correoValido } from "@/admin-conjunto/correo";
@@ -7,6 +7,9 @@ import { invitarAdministrador } from "@/admin-sistema/api";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { BuscadorDeConjuntos, type ConjuntoBuscado } from "@/components/BuscadorDeConjuntos";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
+import { Boton } from "@/components/Boton";
+import { CampoConjunto } from "@/components/CampoConjunto";
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { useLocalidades } from "@/hooks/use-localidades";
 import { Tarjeta } from "@/components/Tarjeta";
@@ -82,120 +85,104 @@ export function FormularioInvitarAdministrador({
   }
 
   return (
-    <View style={styles.formulario}>
-      <Text style={{ color: theme.textMuted }}>{t(`${k}.descripcion`)}</Text>
-      <CampoDeTexto
-        alCambiar={(texto) => {
-          setCorreo(texto);
-          setError(null);
-        }}
-        autoComplete="email"
-        error={tocado ? errorCorreo : undefined}
-        etiqueta={t(`${k}.correo`)}
-        keyboardType="email-address"
-        maxLength={CORREO_MAX_LENGTH}
-        onBlur={() => setTocado(true)}
-        placeholder={t("common.emailPlaceholder")}
-        valor={correo}
-      />
-
-      <View style={styles.grupo}>
-        <Text style={[styles.etiqueta, { color: theme.text }]}>{t(`${k}.localidad`)}</Text>
-        <SelectorConjunto
-          sinBuscador
-          activo={localidad}
-          conjuntos={opciones}
-          etiqueta={t(`${k}.localidad`)}
-          onCambiar={setLocalidad}
-          textos={{
-            elegir: t("adminSistema.filtros.elegirLocalidad"),
-            buscar: t("adminSistema.filtros.buscarLocalidad"),
-            sinResultados: t("adminSistema.filtros.sinLocalidades"),
+    <>
+      <ScrollDeFormulario
+        contentContainerStyle={styles.formulario}
+        keyboardShouldPersistTaps="handled"
+        style={styles.llenar}
+      >
+        <Text style={{ color: theme.textMuted }}>{t(`${k}.descripcion`)}</Text>
+        <CampoDeTexto
+          alCambiar={(texto) => {
+            setCorreo(texto);
+            setError(null);
           }}
+          autoComplete="email"
+          error={tocado ? errorCorreo : undefined}
+          etiqueta={t(`${k}.correo`)}
+          keyboardType="email-address"
+          maxLength={CORREO_MAX_LENGTH}
+          onBlur={() => setTocado(true)}
+          placeholder={t("common.emailPlaceholder")}
+          valor={correo}
         />
-      </View>
 
-      <View style={styles.grupo}>
-        <Text style={[styles.etiqueta, { color: theme.text }]}>{t(`${k}.conjuntos`)}</Text>
-        {localidad === SIN_LOCALIDAD ? (
-          <Text style={[styles.pista, { borderColor: theme.border, color: theme.textMuted }]}>
-            {t(`${k}.primeroLocalidad`)}
-          </Text>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setBuscando(true)}
-            style={[
-              styles.buscar,
-              { backgroundColor: theme.field, borderColor: theme.borderControl },
-            ]}
-          >
-            <Text style={{ color: theme.text }}>{t(`${k}.buscarConjuntos`)}</Text>
-          </Pressable>
-        )}
-        {elegidos.map((c) => (
-          <Tarjeta key={c.id_conjunto_residencial} estilo={styles.elegido}>
-            <View style={styles.textoElegido}>
-              <Text style={{ color: theme.text, fontWeight: "600" }}>{c.nombre_conjunto}</Text>
-              <Text style={{ color: theme.textMuted, fontSize: 12 }}>{c.nombre_localidad}</Text>
-            </View>
-            <Pressable
-              accessibilityLabel={t(`${k}.quitar`, { nombre: c.nombre_conjunto })}
-              accessibilityRole="button"
-              onPress={() =>
-                setElegidos((actual) =>
-                  actual.filter((o) => o.id_conjunto_residencial !== c.id_conjunto_residencial),
-                )
-              }
-              style={styles.quitar}
-            >
-              <Text style={{ color: theme.text }}>✕</Text>
-            </Pressable>
-          </Tarjeta>
-        ))}
-        {elegidos.length > 0 ? (
-          <Text style={[styles.pista, { borderWidth: 0, color: theme.textMuted }]}>
-            {t(`${k}.seleccionados`, { count: elegidos.length })}
-          </Text>
-        ) : null}
-        {tocado && errorConjuntos ? (
+        <View style={styles.grupo}>
+          <Text style={[styles.etiqueta, { color: theme.text }]}>{t(`${k}.localidad`)}</Text>
+          <SelectorConjunto
+            sinBuscador
+            activo={localidad}
+            conjuntos={opciones}
+            etiqueta={t(`${k}.localidad`)}
+            onCambiar={setLocalidad}
+            textos={{
+              elegir: t("adminSistema.filtros.elegirLocalidad"),
+              buscar: t("adminSistema.filtros.buscarLocalidad"),
+              sinResultados: t("adminSistema.filtros.sinLocalidades"),
+            }}
+          />
+        </View>
+
+        <View style={styles.grupo}>
+          <CampoConjunto
+            alAbrir={() => setBuscando(true)}
+            etiqueta={t(`${k}.conjuntos`)}
+            sinLocalidad={localidad === SIN_LOCALIDAD}
+            texto={t(`${k}.buscarConjuntos`)}
+          />
+          {elegidos.map((c) => (
+            <Tarjeta key={c.id_conjunto_residencial} estilo={styles.elegido}>
+              <View style={styles.textoElegido}>
+                <Text style={{ color: theme.text, fontWeight: "600" }}>{c.nombre_conjunto}</Text>
+                <Text style={{ color: theme.textMuted, fontSize: 12 }}>{c.nombre_localidad}</Text>
+              </View>
+              <Pressable
+                accessibilityLabel={t(`${k}.quitar`, { nombre: c.nombre_conjunto })}
+                accessibilityRole="button"
+                onPress={() =>
+                  setElegidos((actual) =>
+                    actual.filter((o) => o.id_conjunto_residencial !== c.id_conjunto_residencial),
+                  )
+                }
+                style={styles.quitar}
+              >
+                <Text style={{ color: theme.text }}>✕</Text>
+              </Pressable>
+            </Tarjeta>
+          ))}
+          {elegidos.length > 0 ? (
+            <Text style={[styles.pista, { color: theme.textMuted }]}>
+              {t(`${k}.seleccionados`, { count: elegidos.length })}
+            </Text>
+          ) : null}
+          {tocado && errorConjuntos ? (
+            <Text accessibilityRole="alert" style={{ color: theme.error }}>
+              {errorConjuntos}
+            </Text>
+          ) : null}
+        </View>
+
+        {error ? (
           <Text accessibilityRole="alert" style={{ color: theme.error }}>
-            {errorConjuntos}
+            {error}
           </Text>
         ) : null}
-      </View>
+      </ScrollDeFormulario>
 
-      {error ? (
-        <Text accessibilityRole="alert" style={{ color: theme.error }}>
-          {error}
-        </Text>
-      ) : null}
-
-      <View style={styles.botones}>
-        <Pressable
-          accessibilityRole="button"
-          disabled={enviando}
-          onPress={alCancelar}
-          style={[
-            styles.boton,
-            { backgroundColor: theme.inset, borderColor: theme.borderControl, borderWidth: 1 },
-          ]}
-        >
-          <Text style={[styles.textoBoton, { color: theme.text }]}>{t("common.cancel")}</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: enviando, busy: enviando }}
-          disabled={enviando}
-          onPress={pedirConfirmacion}
-          style={[styles.boton, { backgroundColor: theme.accent, opacity: enviando ? 0.5 : 1 }]}
-        >
-          {enviando ? (
-            <ActivityIndicator color={theme.onAccent} />
-          ) : (
-            <Text style={[styles.textoBoton, { color: theme.onAccent }]}>{t(`${k}.enviar`)}</Text>
-          )}
-        </Pressable>
+      <View style={[styles.botones, { borderTopColor: theme.border }]}>
+        <Boton
+          alPresionar={alCancelar}
+          deshabilitado={enviando}
+          estilo={styles.boton}
+          etiqueta={t("common.cancel")}
+          variante="secundario"
+        />
+        <Boton
+          alPresionar={pedirConfirmacion}
+          cargando={enviando}
+          estilo={styles.boton}
+          etiqueta={t(`${k}.enviar`)}
+        />
       </View>
 
       <BuscadorDeConjuntos
@@ -207,28 +194,18 @@ export function FormularioInvitarAdministrador({
         visible={buscando}
       />
       {ventana}
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  formulario: { gap: 16 },
+  llenar: { flex: 1 },
+  formulario: { gap: 16, padding: 16 },
   grupo: { gap: 8 },
+  botones: { flexDirection: "row", gap: 12, padding: 16, borderTopWidth: 1 },
+  boton: { flex: 1 },
   etiqueta: { fontSize: 14, fontWeight: "600" },
-  pista: {
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderRadius: 12,
-    padding: 12,
-    fontSize: 13,
-  },
-  buscar: {
-    borderWidth: 1,
-    borderRadius: 8,
-    minHeight: 48,
-    justifyContent: "center",
-    paddingHorizontal: 12,
-  },
+  pista: { fontSize: 13 },
   elegido: {
     flexDirection: "row",
     alignItems: "center",
@@ -237,13 +214,4 @@ const styles = StyleSheet.create({
   },
   textoElegido: { flex: 1 },
   quitar: { minWidth: 48, minHeight: 48, alignItems: "center", justifyContent: "center" },
-  botones: { flexDirection: "row", gap: 12 },
-  boton: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 8,
-    minHeight: 48,
-  },
-  textoBoton: { fontSize: 16, fontWeight: "600" },
 });

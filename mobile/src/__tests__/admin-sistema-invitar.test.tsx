@@ -59,7 +59,8 @@ async function abrirFormulario() {
   await renderRouter("./src/app", { initialUrl: "/admin-sistema" });
   const usuario = userEvent.setup();
   await usuario.press(await screen.findByRole("tab", { name: "Administradores 9" }));
-  await usuario.press(await screen.findByRole("button", { name: "+ Invitar administrador" }));
+  await usuario.press(await screen.findByRole("button", { name: "Invitar o asignar" }));
+  await usuario.press(await screen.findByRole("button", { name: "Invitar administrador" }));
   await screen.findByLabelText("Correo del administrador a invitar");
   return usuario;
 }
@@ -113,22 +114,21 @@ describe("Invitar administrador (Administrador del Sistema)", () => {
     const usuario = userEvent.setup();
     await renderRouter("./src/app", { initialUrl: "/admin-sistema" });
     await screen.findByRole("tab", { name: /^Residentes/ });
-    expect(screen.queryByRole("button", { name: "+ Invitar administrador" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Invitar o asignar" })).not.toBeOnTheScreen();
 
     await usuario.press(screen.getByRole("tab", { name: /^Administradores/ }));
 
-    expect(
-      await screen.findByRole("button", { name: "+ Invitar administrador" }),
-    ).toBeOnTheScreen();
+    await usuario.press(await screen.findByRole("button", { name: "Invitar o asignar" }));
+
+    expect(screen.getByRole("button", { name: "Invitar administrador" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Asignar conjuntos" })).toBeOnTheScreen();
   });
 
   it("pide primero la localidad para poder buscar conjuntos", async () => {
     await abrirFormulario();
 
-    expect(
-      screen.getByText("Selecciona una localidad para poder buscar el conjunto."),
-    ).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Buscar conjuntos" })).not.toBeOnTheScreen();
+    expect(screen.getByText("Elige primero una localidad")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Buscar conjuntos" })).toBeDisabled();
   });
 
   it("elige varios conjuntos, los muestra con su cuenta y se pueden quitar", async () => {

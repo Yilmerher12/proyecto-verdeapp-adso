@@ -618,6 +618,8 @@ Prototipo: [`estados.html`](../prototipos/prototipos-rediseno-movil/estados.html
 - El texto de ayuda debajo del conjunto es el mismo en los dos formularios: hoy cambia a «Selecciona el conjunto sin administrador» en uno de ellos.
 - Al elegir a un administrador, su resumen queda arriba, con un enlace «Cambiar», y debajo los dos selectores.
 
+> **Hecho** en el issue #890: aviso en una fila, filtros ordenados con «Solo inactivos» como interruptor, un solo botón «Invitar o asignar» que abre una hoja con las dos acciones (en el teléfono, dos botones en una línea se veían como etiquetas y dos filas fijas no hacían juego), la línea de las pestañas corta y deslizante en toda la app, y los dos formularios con botones fijos. En la lista del Inicio los conjuntos de un administrador siguen como texto: el servidor los entrega unidos por comas y algunos nombres llevan coma, así que no se pueden contar; el resumen «N conjuntos» quedó en «Asignar conjunto».
+
 **Lo que queda para otras partes.**
 - El detalle de un usuario y su botón de desactivar, que hoy es un borde rojo: se trata en la sección 10.9.
 - Las pestañas Solicitudes, Novedades, Contenido y Puntos: son listas y formularios.
