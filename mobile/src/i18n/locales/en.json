@@ -568,15 +568,14 @@
     "editedBadge": "Edited",
     "feed": {
       "empty": "There are no active announcements yet.",
-      "filtroLabel": "Filter by type",
-      "filtroTodos": "All",
-      "estaSemana": "This week",
-      "anteriores": "Earlier",
-      "vacioTitulo": "No announcements yet"
+      "filtroTodos": "All types",
+      "vacioTitulo": "No announcements yet",
+      "tipo": "Type"
     },
     "detalle": {
       "noDisponibleTitulo": "This announcement is no longer available",
-      "noDisponibleMensaje": "It may have expired or been removed. See the active ones in «Notices»."
+      "noDisponibleMensaje": "It may have expired or been removed. See the active ones in «Notices».",
+      "publicado": "Published"
     },
     "destinatarios": {
       "RESIDENTES": "Residents",

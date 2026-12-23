@@ -35,15 +35,15 @@ const comunicado = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-async function abrir(feed: unknown[] | "error", url = "/comunicado?id=c-1") {
+async function abrir(feed: unknown[] | "error", rol: 2 | 3 = 2) {
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
   simular((config) => {
     if (esRuta(config, "comunicados/feed")) {
       return feed === "error" ? { status: 500 } : { status: 200, data: feed };
     }
-    return { status: 200, data: perfilDePrueba({ role_id: 2 }) };
+    return { status: 200, data: perfilDePrueba({ role_id: rol }) };
   });
-  await renderRouter("./src/app", { initialUrl: url });
+  await renderRouter("./src/app", { initialUrl: "/comunicado?id=c-1" });
 }
 
 describe("Detalle de un comunicado", () => {
@@ -55,14 +55,25 @@ describe("Detalle de un comunicado", () => {
     await borrarTokens();
   });
 
-  it("muestra el tipo, el conjunto, la fecha, «Editado» y el texto completo", async () => {
+  it("muestra el tipo, «Editado», el texto completo, cuándo se publicó y cuándo vence", async () => {
     await abrir([comunicado()]);
 
     expect(await screen.findByText(/Reunión de residentes el viernes/)).toBeOnTheScreen();
     expect(screen.getByText("Convocatoria")).toBeOnTheScreen();
-    expect(screen.getByText("Torres del Sol")).toBeOnTheScreen();
+    expect(screen.queryByText("Torres del Sol")).toBeNull();
+    expect(screen.getByText("Vence")).toBeOnTheScreen();
+    expect(screen.getByText("31 de dic")).toBeOnTheScreen();
+    expect(screen.queryByText("Evento")).toBeNull();
     expect(screen.getByText("Editado")).toBeOnTheScreen();
     expect(screen.getByText(formatearFecha("2026-12-10T15:00:00Z"))).toBeOnTheScreen();
+  });
+
+  it("al Reciclador le muestra el conjunto, y en una convocatoria el día del evento", async () => {
+    await abrir([comunicado({ fecha_evento: "2026-12-28" })], 3);
+
+    expect(await screen.findByText("Torres del Sol")).toBeOnTheScreen();
+    expect(screen.getByText("Evento")).toBeOnTheScreen();
+    expect(screen.getByText("28 de dic")).toBeOnTheScreen();
   });
 
   it("«Ver adjunto» abre el archivo con el visor del teléfono", async () => {

@@ -4,18 +4,22 @@ import { useTranslation } from "react-i18next";
 import type { Comunicado } from "@/comunicados/organizar";
 import { EtiquetaTipo } from "@/components/EtiquetaTipo";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
-import { formatearFecha } from "@/fechas/formato";
+import { Tarjeta } from "@/components/Tarjeta";
+import { TarjetaDeDetalles } from "@/components/TarjetaDeDetalles";
+import { useSesion } from "@/auth/SesionProvider";
+import { Espacios } from "@/constants/theme";
+import { formatearDiaMes, formatearFecha } from "@/fechas/formato";
 import { useComunicados } from "@/hooks/use-comunicados";
 import { MiniaturaImagen } from "@/components/MiniaturaImagen";
 import { useTheme } from "@/hooks/use-theme";
 
-// ¿Qué? El comunicado completo, en su propia pantalla: tipo, conjunto, fecha, «Editado», el texto sin recortar y «Ver adjunto».
-// ¿Para qué? En la web el texto se expande dentro de la tarjeta; en el teléfono se abre una pantalla aparte (prototipo del
-//           Residente, sección 5.1). Se busca por `id` entre los comunicados activos, así también sirve si llegara por un aviso.
+// ¿Qué? El comunicado completo en dos tarjetas: el aviso (tipo, texto, imagen) y «Detalles» (publicado, vence, fecha del evento
+//       en una convocatoria y, para el Reciclador, el conjunto) (issue #907).
+// ¿Para qué? Que se sepa hasta cuándo vale el aviso. Se busca por `id` entre los comunicados activos, así también sirve si
+//           llegara por una notificación.
 // ¿Impacto? Si el comunicado ya no está (venció o lo quitaron) dice que no está disponible. «Ver adjunto» solo aparece si la
-//           ruta es segura (`urlDeArchivo`) y mide 44 px. El texto se puede seleccionar para copiarlo.
+//           ruta es segura (`urlDeArchivo`). El evento no tiene hora: el servidor solo guarda el día. El texto se puede copiar.
 export function DetalleComunicado({ id }: { id: string }) {
-  const theme = useTheme();
   const { t } = useTranslation();
   const { cargando, comunicados, error, recargar } = useComunicados();
 
@@ -31,48 +35,48 @@ export function DetalleComunicado({ id }: { id: string }) {
       />
     );
   }
-  return <Contenido comunicado={comunicado} color={theme} />;
+  return <Contenido comunicado={comunicado} />;
 }
 
-function Contenido({
-  comunicado,
-  color,
-}: {
-  comunicado: Comunicado;
-  color: ReturnType<typeof useTheme>;
-}) {
+function Contenido({ comunicado: c }: { comunicado: Comunicado }) {
+  const theme = useTheme();
   const { t } = useTranslation();
+  const { perfil } = useSesion();
+  const filas = [
+    ...(perfil?.role_id === 3
+      ? [[t("comunicados.admin.detalle.conjunto"), c.nombre_conjunto]]
+      : []),
+    [t("comunicados.detalle.publicado"), formatearFecha(c.created_at)],
+    [t("comunicados.admin.detalle.vence"), formatearDiaMes(c.fecha_expiracion.slice(0, 10))],
+    ...(c.tipo === "CONVOCATORIA" && c.fecha_evento
+      ? [[t("comunicados.admin.detalle.evento"), formatearDiaMes(c.fecha_evento)]]
+      : []),
+  ];
   return (
     <ScrollView contentContainerStyle={styles.contenido}>
-      <View style={styles.fila}>
-        <EtiquetaTipo tipo={comunicado.tipo} />
-        <View style={[styles.conjunto, { backgroundColor: color.inset }]}>
-          <Text style={[styles.conjuntoTexto, { color: color.text }]}>
-            {comunicado.nombre_conjunto}
-          </Text>
+      <Tarjeta>
+        <View style={styles.fila}>
+          <EtiquetaTipo tipo={c.tipo} />
+          {c.editado ? (
+            <Text style={[styles.editado, { color: theme.textMuted }]}>
+              {t("comunicados.editedBadge")}
+            </Text>
+          ) : null}
         </View>
-        {comunicado.editado ? (
-          <Text style={[styles.menor, { color: color.textMuted, fontStyle: "italic" }]}>
-            {t("comunicados.editedBadge")}
-          </Text>
-        ) : null}
-      </View>
-      <Text style={[styles.menor, { color: color.textMuted }]}>
-        {formatearFecha(comunicado.created_at)}
-      </Text>
-      <Text selectable style={[styles.texto, { color: color.text }]}>
-        {comunicado.texto}
-      </Text>
-      <MiniaturaImagen ruta={comunicado.url_adjunto} />
+        <Text selectable style={[styles.texto, { color: theme.text }]}>
+          {c.texto}
+        </Text>
+        <MiniaturaImagen ruta={c.url_adjunto} />
+      </Tarjeta>
+
+      <TarjetaDeDetalles titulo={t("comunicados.admin.detalle.titulo")} filas={filas} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 12 },
-  fila: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
-  conjunto: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  conjuntoTexto: { fontSize: 12, fontWeight: "600" },
-  menor: { fontSize: 12 },
+  contenido: { padding: Espacios.l, gap: Espacios.m },
+  fila: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: Espacios.s },
+  editado: { fontSize: 12, fontStyle: "italic" },
   texto: { fontSize: 16, lineHeight: 24 },
 });

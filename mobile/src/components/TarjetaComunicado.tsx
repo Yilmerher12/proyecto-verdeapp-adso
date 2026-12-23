@@ -1,83 +1,89 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import type { Comunicado } from "@/comunicados/organizar";
-import { EtiquetaTipo } from "@/components/EtiquetaTipo";
-import { barraDeTipoComunicado } from "@/components/tonos-de-chip";
-import { formatearFecha } from "@/fechas/formato";
+import type { Comunicado, TipoComunicado } from "@/comunicados/organizar";
+import { ICONO_TIPO } from "@/comunicados/presentacion";
 import { Tarjeta } from "@/components/Tarjeta";
+import { formatearDiaMes } from "@/fechas/formato";
 import { useTheme } from "@/hooks/use-theme";
 
-// ¿Qué? La tarjeta de un comunicado en el feed: etiqueta del tipo, conjunto, «Editado», fecha y el texto recortado a tres
-//       líneas. Toda la tarjeta es un botón que abre el comunicado completo.
-// ¿Para qué? Es `TarjetaComunicado` de la web. El Reciclador puede estar en varios conjuntos, por eso cada tarjeta dice a cuál
-//           pertenece.
-// ¿Impacto? Un urgente fijado va con fondo y borde rojos; además lleva la palabra «Urgente» y su ícono, así que el color no es
-//           la única señal. La tarjeta se lee entera y mide más de 44 px.
+// ¿Qué? La tarjeta de un comunicado para quien lo lee: tipo con su ícono, «Vence el…», dos líneas del texto y, solo para el
+//       Reciclador, el conjunto. Toda la tarjeta es un botón que abre el comunicado completo (issue #907).
+// ¿Para qué? El Reciclador puede estar en varios conjuntos; el Residente tiene uno solo y no necesita verlo.
+// ¿Impacto? El tipo se reconoce por el ícono del círculo y el nombre, no solo por el color. El urgente lleva el círculo
+//           lleno en el color de peligro; los demás, un círculo suave.
 export function TarjetaComunicado({
   comunicado,
-  fijado,
+  conConjunto,
   alAbrir,
 }: {
   comunicado: Comunicado;
-  fijado: boolean;
+  conConjunto: boolean;
   alAbrir: () => void;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const fecha = formatearFecha(comunicado.created_at);
+  // Color del nombre del tipo y del círculo con su ícono.
+  const colores: Record<TipoComunicado, { texto: string; circulo: string; icono: string }> = {
+    URGENTE: { texto: theme.peligro, circulo: theme.peligro, icono: theme.onPeligro },
+    INFORMATIVO: { texto: theme.info, circulo: theme.infoSoft, icono: theme.info },
+    CONVOCATORIA: { texto: theme.morado, circulo: theme.moradoSoft, icono: theme.morado },
+    MANTENIMIENTO: {
+      texto: theme.onWarningSoft,
+      circulo: theme.warningSoft,
+      icono: theme.onWarningSoft,
+    },
+    RECICLAJE: { texto: theme.onExitoSoft, circulo: theme.exitoSoft, icono: theme.onExitoSoft },
+  };
+  const color = colores[comunicado.tipo];
+  const Icono = ICONO_TIPO[comunicado.tipo];
+  const tipo = t(`comunicados.tipos.${comunicado.tipo}`);
+  const vence = t("comunicados.admin.expiraEl", {
+    fecha: formatearDiaMes(comunicado.fecha_expiracion.slice(0, 10)),
+  });
+  const conjunto = conConjunto ? comunicado.nombre_conjunto : null;
   return (
     <Tarjeta
-      accesibilidad={[
-        t(`comunicados.tipos.${comunicado.tipo}`),
-        comunicado.nombre_conjunto,
-        fecha,
-        comunicado.editado ? t("comunicados.editedBadge") : null,
-        comunicado.texto,
-      ]
-        .filter(Boolean)
-        .join(", ")}
+      accesibilidad={[tipo, vence, conjunto, comunicado.texto].filter(Boolean).join(", ")}
       alPresionar={alAbrir}
-      color={fijado ? theme.errorSoft : theme.card}
       estilo={styles.tarjeta}
     >
-      <View
-        style={[styles.barra, { backgroundColor: barraDeTipoComunicado(comunicado.tipo, theme) }]}
-      />
+      <View style={[styles.circulo, { backgroundColor: color.circulo }]}>
+        <Icono size={20} color={color.icono} />
+      </View>
       <View style={styles.contenido}>
         <View style={styles.fila}>
-          <EtiquetaTipo tipo={comunicado.tipo} />
-          <View style={[styles.conjunto, { backgroundColor: theme.inset }]}>
-            <Text style={[styles.menor, { color: theme.text, fontWeight: "600" }]}>
-              {comunicado.nombre_conjunto}
-            </Text>
-          </View>
-          {comunicado.editado ? (
-            <Text style={[styles.menor, { color: theme.textMuted, fontStyle: "italic" }]}>
-              {t("comunicados.editedBadge")}
-            </Text>
-          ) : null}
-          <Text style={[styles.menor, styles.fecha, { color: theme.textMuted }]}>{fecha}</Text>
+          <Text style={[styles.nombreTipo, { color: color.texto }]}>{tipo}</Text>
+          <Text style={[styles.menor, { color: theme.textMuted }]}>{vence}</Text>
         </View>
-        <Text numberOfLines={3} style={{ color: theme.text }}>
+        <Text numberOfLines={2} style={{ color: theme.text }}>
           {comunicado.texto}
         </Text>
+        {conjunto ? (
+          <Text style={[styles.menor, { color: theme.textMuted }]}>{conjunto}</Text>
+        ) : null}
       </View>
     </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: {
-    flexDirection: "row",
-    gap: 10,
-    padding: 12,
-    minHeight: 64,
+  tarjeta: { flexDirection: "row", gap: 12, padding: 12, minHeight: 64 },
+  circulo: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  barra: { width: 3, borderRadius: 2 },
-  contenido: { flex: 1, gap: 8 },
-  fila: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
-  conjunto: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  contenido: { flex: 1, gap: 4 },
+  fila: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  nombreTipo: { fontSize: 13, fontWeight: "700" },
   menor: { fontSize: 12 },
-  fecha: { marginLeft: "auto" },
 });

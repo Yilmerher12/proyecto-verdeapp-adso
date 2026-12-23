@@ -17,6 +17,7 @@ export default function Directorio() {
   return (
     <Pantalla>
       <Pestanas
+        bajoElTitulo
         activa={vista}
         alElegir={setVista}
         pestanas={[

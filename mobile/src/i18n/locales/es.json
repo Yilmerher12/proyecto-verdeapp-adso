@@ -568,15 +568,14 @@
     "editedBadge": "Editado",
     "feed": {
       "empty": "Todavía no hay comunicados activos.",
-      "filtroLabel": "Filtrar por tipo",
-      "filtroTodos": "Todos",
-      "estaSemana": "Esta semana",
-      "anteriores": "Anteriores",
-      "vacioTitulo": "Aún no hay comunicados"
+      "filtroTodos": "Todos los tipos",
+      "vacioTitulo": "Aún no hay comunicados",
+      "tipo": "Tipo"
     },
     "detalle": {
       "noDisponibleTitulo": "Este comunicado ya no está disponible",
-      "noDisponibleMensaje": "Puede que haya vencido o que lo hayan quitado. Mira los avisos activos en «Avisos»."
+      "noDisponibleMensaje": "Puede que haya vencido o que lo hayan quitado. Mira los avisos activos en «Avisos».",
+      "publicado": "Publicado"
     },
     "destinatarios": {
       "RESIDENTES": "Residentes",
