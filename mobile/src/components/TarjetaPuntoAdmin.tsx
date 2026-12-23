@@ -15,9 +15,12 @@ import { Archive, CircleCheck } from "lucide-react-native";
 export function TarjetaPuntoAdmin({
   punto: p,
   alAbrir,
+  ocultarActivo = false,
 }: {
   punto: PuntoAdmin;
   alAbrir?: (punto: PuntoAdmin) => void;
+  // En la pestaña «Activos» todos lo están: repetir la etiqueta no dice nada. El lector de pantalla la sigue leyendo.
+  ocultarActivo?: boolean;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -32,21 +35,23 @@ export function TarjetaPuntoAdmin({
     >
       <View style={styles.fila}>
         <Text style={[styles.nombre, { color: theme.text }]}>{p.nombre}</Text>
-        <View style={[styles.chip, styles.conIcono, { backgroundColor: theme.inset }]}>
-          {p.activo ? (
-            <CircleCheck size={12} color={p.activo ? theme.link : theme.textMuted} />
-          ) : (
-            <Archive size={12} color={p.activo ? theme.link : theme.textMuted} />
-          )}
-          <Text
-            style={[
-              styles.menor,
-              { color: p.activo ? theme.text : theme.textMuted, fontWeight: "600" },
-            ]}
-          >
-            {estado}
-          </Text>
-        </View>
+        {ocultarActivo && p.activo ? null : (
+          <View style={[styles.chip, styles.conIcono, { backgroundColor: theme.inset }]}>
+            {p.activo ? (
+              <CircleCheck size={12} color={p.activo ? theme.link : theme.textMuted} />
+            ) : (
+              <Archive size={12} color={p.activo ? theme.link : theme.textMuted} />
+            )}
+            <Text
+              style={[
+                styles.menor,
+                { color: p.activo ? theme.text : theme.textMuted, fontWeight: "600" },
+              ]}
+            >
+              {estado}
+            </Text>
+          </View>
+        )}
       </View>
       <Text style={{ color: theme.text }}>{p.direccion}</Text>
       <Text style={[styles.menor, { color: theme.textMuted }]}>{p.nombre_localidad}</Text>

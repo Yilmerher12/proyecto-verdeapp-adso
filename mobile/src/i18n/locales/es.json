@@ -725,7 +725,7 @@
     "ficha": {
       "ariaLabel": "Ficha de {{nombre}}",
       "photoAlt": "Foto de {{nombre}}",
-      "location": "Ubicación",
+      "location": "Dirección",
       "contact": "Contacto",
       "howToGetThere": "Cómo llegar",
       "howToGetThereAria": "Cómo llegar a {{nombre}} en Google Maps",
@@ -1307,7 +1307,6 @@
   "puntosAdmin": {
     "titulo": "Puntos de acopio",
     "buscar": "Buscar por nombre o dirección",
-    "estado": "Estado",
     "estados": {
       "todos": "Todos",
       "activos": "Activos",
@@ -1320,24 +1319,23 @@
       "buscar": "Buscar localidad",
       "sinResultados": "Ninguna localidad coincide con tu búsqueda."
     },
-    "resumen": {
-      "puntos_one": "{{count}} punto",
-      "puntos_other": "{{count}} puntos",
-      "localidades_one": "{{count}} localidad",
-      "localidades_other": "{{count}} localidades",
-      "en": "{{puntos}} en {{localidades}}"
-    },
     "activo": "Activo",
     "deBaja": "De baja",
     "sinTelefono": "Sin teléfono",
     "sinEncargado": "Sin encargado",
     "vacioTitulo": "Todavía no hay puntos de acopio registrados.",
     "vacioMensaje": "Registra el primero con «+ Nuevo punto». Aparecerá aquí.",
+    "vacioActivosTitulo": "Todavía no hay puntos de acopio activos.",
+    "vacioActivosMensaje": "Reactiva un punto de baja o registra uno con «+ Nuevo punto».",
     "vacioBajaTitulo": "Todavía no hay puntos de acopio de baja.",
     "vacioBajaMensaje": "Cuando des de baja un punto, aparecerá aquí.",
     "vacioFiltroTitulo": "Ningún punto coincide con tu búsqueda.",
     "vacioFiltroMensaje": "Prueba con otro nombre, otro estado u otra localidad.",
     "acciones": {
+      "bajaDetalle": "Deja de verse en el directorio",
+      "reactivarDetalle": "Vuelve a verse en el directorio",
+      "eliminarDetalle": "Se borra y no se puede deshacer",
+      "mas": "Más acciones",
       "darDeBaja": "Dar de baja",
       "reactivar": "Reactivar",
       "eliminar": "Eliminar definitivamente",
