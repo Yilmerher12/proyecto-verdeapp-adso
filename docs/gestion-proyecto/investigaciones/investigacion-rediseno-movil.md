@@ -958,7 +958,8 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 - **La nueva se ve nueva y la leída se ve normal.** Todas son la misma tarjeta rellena; la nueva lleva un punto verde y el texto en negrita, y la leída pierde el punto y el peso, pero se lee igual. Así no parece deshabilitada.
 - **Las dos acciones, escritas, en una fila debajo de la barra:** «Marcar todas como leídas» en verde y «Borrar leídas» en rojo. Cada una se apaga si no hay nada que hacer (sin nuevas, sin leídas).
 - **Por qué esta y no las otras.** La papelera es un ícono solo y el menú «⋯» esconde las dos acciones; con la fila, cada acción tiene su nombre completo a la vista. El costo es una fila encima de la lista. *Se eligió entre tres opciones que el equipo no pudo separar: cada una tiene sus pros y sus contras.*
-- **Borrar leídas** abre una ventana propia con el número de notificaciones que se borran; confirma en verde porque su enlace ya es rojo (regla de la sección 9.5). Tocar una notificación la marca como leída y abre su destino, según el equipo; no se verificó en el código.
+- **Borrar leídas** abre una ventana propia; confirma en verde porque su enlace ya es rojo (regla de la sección 9.5). Dice cuántas se borran **solo si la app recibió menos de 30**: el backend entrega las últimas 30 pero borra todas las leídas, así que con la lista llena el número sería falso y se avisa que también se borran las más antiguas. Tocar una notificación la marca como leída y abre su destino.
+- *Implementado el 2026-12-23 (issue #906).* La web conserva «Marcar leídas» y «Limpiar leídas».
 
 **Lo que queda para otras partes.**
 - Lo que lee quien recibe estos avisos (la pestaña «Avisos» del Residente y del Reciclador y la pestaña «Novedades» del Administrador de Conjunto) está en la sección 15, con la idea del carrusel de imágenes.
