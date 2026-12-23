@@ -2109,12 +2109,18 @@ export interface components {
     };
     /** Body_subir_adjunto_api_v1_uploads_adjunto_post */
     Body_subir_adjunto_api_v1_uploads_adjunto_post: {
-      /** Archivo */
+      /**
+       * Archivo
+       * Format: binary
+       */
       archivo: string;
     };
     /** Body_subir_foto_perfil_api_v1_users_me_foto_perfil_post */
     Body_subir_foto_perfil_api_v1_users_me_foto_perfil_post: {
-      /** Archivo */
+      /**
+       * Archivo
+       * Format: binary
+       */
       archivo: string;
     };
     /** CambiarEstadoAgendaRequest */
