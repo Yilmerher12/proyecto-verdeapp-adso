@@ -49,6 +49,16 @@ const CONJUNTOS = [
 
 let respuestaPublicar: { status: number; data?: unknown } = { status: 201, data: {} };
 
+// Elige en una lista que sube desde abajo.
+async function elegir(usuario: ReturnType<typeof userEvent.setup>, campo: RegExp, opcion: string) {
+  await usuario.press(screen.getByRole("button", { name: campo }));
+  await usuario.press(await screen.findByRole("radio", { name: opcion }));
+}
+
+async function escribirMensaje(usuario: ReturnType<typeof userEvent.setup>, texto: string) {
+  await usuario.type(screen.getByLabelText("Mensaje"), texto, { skipBlur: true });
+}
+
 async function abrir() {
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
   simular((config) => {
@@ -59,7 +69,9 @@ async function abrir() {
       return { status: 200, data: { items: [], total: 0 } };
     }
     if (esRuta(config, "solicitudes-desvinculacion")) return { status: 200, data: [] };
-    if (esRuta(config, "geography/localidades")) return { status: 200, data: [] };
+    if (esRuta(config, "geography/localidades")) {
+      return { status: 200, data: [{ id_localidad: 8, nombre_localidad: "Kennedy" }] };
+    }
     if (esRuta(config, "admin/")) return { status: 200, data: { items: [], total: 0 } };
     if (esRuta(config, "no-leidas-count")) return { status: 200, data: { count: 0 } };
     return { status: 200, data: perfilDePrueba({ role_id: 1 }) };
@@ -117,53 +129,92 @@ describe("Nueva novedad", () => {
   it("manda el rol elegido", async () => {
     const usuario = await abrir();
 
-    await usuario.press(screen.getByRole("radio", { name: "Recicladores" }));
-    await usuario.type(screen.getByLabelText("Mensaje"), "Para recicladores", { skipBlur: true });
+    await elegir(usuario, /^Para:/, "Recicladores");
+    await escribirMensaje(usuario, "Para recicladores");
     await usuario.press(screen.getByRole("button", { name: "Publicar" }));
 
     await waitFor(() => expect(publicaciones()).toHaveLength(1));
     expect(cuerpoJson().alcance).toBe("RECICLADORES");
   });
 
-  it("elige conjuntos con el buscador y manda solo sus ids", async () => {
+  const campoConjuntos = () => screen.getByRole("button", { name: /^Conjuntos:/ });
+
+  async function entrarAKennedy(usuario: ReturnType<typeof userEvent.setup>) {
+    await usuario.press(campoConjuntos());
+    await usuario.press(await screen.findByRole("button", { name: "Elegir conjuntos" }));
+    await usuario.press(await screen.findByRole("button", { name: /^Kennedy/ }));
+  }
+
+  it("elige conjuntos entrando a su localidad y manda solo sus ids", async () => {
     const usuario = await abrir();
 
-    await usuario.press(screen.getByRole("radio", { name: "Elegir conjuntos" }));
-    await usuario.press(screen.getByRole("button", { name: "Elegir uno o varios" }));
-    await usuario.press(await screen.findByRole("checkbox", { name: /Torres del Sol/ }));
-    await usuario.press(screen.getByRole("checkbox", { name: /Villa Verde/ }));
-    await usuario.press(screen.getByRole("button", { name: "Listo, 2 conjuntos" }));
-    expect(screen.getByText("Torres del Sol · Villa Verde")).toBeOnTheScreen();
+    await entrarAKennedy(usuario);
+    await usuario.press(await screen.findByRole("checkbox", { name: "Torres del Sol" }));
+    await usuario.press(screen.getByRole("checkbox", { name: "Villa Verde" }));
+    await usuario.press(screen.getByRole("button", { name: "Localidades" }));
+    expect(screen.getByRole("button", { name: "Kennedy, 2 elegidos" })).toBeOnTheScreen();
+    await usuario.press(screen.getByRole("button", { name: "Listo (2 de 100)" }));
 
-    await usuario.type(screen.getByLabelText("Mensaje"), "Reunión en dos conjuntos", {
-      skipBlur: true,
-    });
+    expect(campoConjuntos()).toHaveAccessibleName("Conjuntos: 2 conjuntos de Kennedy");
+    await escribirMensaje(usuario, "Reunión en dos conjuntos");
     await usuario.press(screen.getByRole("button", { name: "Publicar" }));
 
     await waitFor(() => expect(publicaciones()).toHaveLength(1));
     expect(cuerpoJson().conjuntos).toEqual(["c-a", "c-b"]);
-  });
-
-  it("«Elegir conjuntos» sin elegir ninguno no envía y lo dice", async () => {
-    const usuario = await abrir();
-
-    await usuario.press(screen.getByRole("radio", { name: "Elegir conjuntos" }));
-    await usuario.type(screen.getByLabelText("Mensaje"), "Sin conjuntos", { skipBlur: true });
-    await usuario.press(screen.getByRole("button", { name: "Publicar" }));
-
     expect(
-      await screen.findByText("Elige al menos un conjunto, o marca «Todos los conjuntos»."),
-    ).toBeOnTheScreen();
-    expect(publicaciones()).toHaveLength(0);
+      llamadas.some(
+        (c) =>
+          esRuta(c, "conjuntos/todos") && c.params?.id_localidad === 8 && c.params.limit === 50,
+      ),
+    ).toBe(true);
   });
 
-  it("sin mensaje no envía y dice qué falta", async () => {
+  it("con un solo conjunto el campo dice su nombre", async () => {
     const usuario = await abrir();
 
-    await usuario.press(screen.getByRole("button", { name: "Publicar" }));
+    await entrarAKennedy(usuario);
+    await usuario.press(await screen.findByRole("checkbox", { name: "Villa Verde" }));
+    await usuario.press(screen.getByRole("button", { name: "Listo (1 de 100)" }));
+
+    expect(campoConjuntos()).toHaveAccessibleName("Conjuntos: Villa Verde");
+  });
+
+  it("dentro de una localidad busca por nombre solo en ella", async () => {
+    const usuario = await abrir();
+
+    await entrarAKennedy(usuario);
+    await usuario.type(screen.getByLabelText("Buscar en Kennedy"), "torres");
+
+    await waitFor(() =>
+      expect(
+        llamadas.some((c) => c.params?.search === "torres" && c.params.id_localidad === 8),
+      ).toBe(true),
+    );
+  });
+
+  it("entrar a elegir sin marcar ninguno deja «Publicar» apagado; elegir «Todos» lo arregla", async () => {
+    const usuario = await abrir();
+    await escribirMensaje(usuario, "Sin conjuntos");
+
+    await usuario.press(campoConjuntos());
+    await usuario.press(await screen.findByRole("button", { name: "Elegir conjuntos" }));
+    await usuario.press(await screen.findByRole("button", { name: "Listo (0 de 100)" }));
+
+    expect(campoConjuntos()).toHaveAccessibleName("Conjuntos: Elige uno o más");
+    expect(screen.getByRole("button", { name: "Publicar" })).toBeDisabled();
+
+    await usuario.press(campoConjuntos());
+    await usuario.press(await screen.findByRole("radio", { name: "Todos los conjuntos" }));
+    expect(screen.getByRole("button", { name: "Publicar" })).toBeEnabled();
+  });
+
+  it("sin mensaje «Publicar» está apagado y al salir del campo dice qué falta", async () => {
+    const usuario = await abrir();
+
+    expect(screen.getByRole("button", { name: "Publicar" })).toBeDisabled();
+    await usuario.type(screen.getByLabelText("Mensaje"), "   ");
 
     expect(await screen.findByText("El texto de la novedad es obligatorio.")).toBeOnTheScreen();
-    expect(publicaciones()).toHaveLength(0);
   });
 
   it("un video que no es de YouTube no envía y explica por qué", async () => {
@@ -173,9 +224,8 @@ describe("Nueva novedad", () => {
     await usuario.type(
       screen.getByLabelText("Enlace de video de YouTube (opcional)"),
       "https://vimeo.com/123456789",
-      { skipBlur: true },
     );
-    await usuario.press(screen.getByRole("button", { name: "Publicar" }));
+    expect(screen.getByRole("button", { name: "Publicar" })).toBeDisabled();
 
     expect(await screen.findByText(/El video debe ser un enlace de YouTube/)).toBeOnTheScreen();
     expect(publicaciones()).toHaveLength(0);
@@ -224,11 +274,24 @@ describe("Nueva novedad", () => {
     await waitFor(() => expect(screen).toHavePathname("/admin-sistema/novedades"));
   });
 
-  it("cancelar vuelve a la lista sin enviar nada", async () => {
+  it("cancelar sin cambios vuelve a la lista sin preguntar", async () => {
     const usuario = await abrir();
 
     await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
 
+    await waitFor(() => expect(screen).toHavePathname("/admin-sistema/novedades"));
+    expect(publicaciones()).toHaveLength(0);
+  });
+
+  it("con algo escrito, volver pregunta antes de descartarlo", async () => {
+    const usuario = await abrir();
+
+    await escribirMensaje(usuario, "Borrador");
+    await usuario.press(screen.getByRole("button", { name: "Volver" }));
+
+    expect(screen.getByText("¿Descartar los cambios?")).toBeOnTheScreen();
+    expect(screen).toHavePathname("/admin-sistema/nueva-novedad");
+    await usuario.press(screen.getByRole("button", { name: "Sí, descartar" }));
     await waitFor(() => expect(screen).toHavePathname("/admin-sistema/novedades"));
     expect(publicaciones()).toHaveLength(0);
   });

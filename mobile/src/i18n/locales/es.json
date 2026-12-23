@@ -24,7 +24,13 @@
     "phone": "Teléfono",
     "saving": "Guardando...",
     "saveError": "No se pudo guardar. Intenta de nuevo.",
-    "charCount": "{{actual}}/{{max}} caracteres"
+    "charCount": "{{actual}}/{{max}} caracteres",
+    "descartar": {
+      "titulo": "¿Descartar los cambios?",
+      "mensaje": "Lo que cambiaste no se guardará.",
+      "si": "Sí, descartar",
+      "no": "Seguir editando"
+    }
   },
   "language": {
     "selector": "Idioma",
@@ -626,8 +632,7 @@
       "expiraSugerida": "Expira: sugerida {{fecha}}. Puedes elegir otra.",
       "fecha": {
         "elegir": "Elegir fecha",
-        "listo": "Listo",
-        "quitar": "Quitar fecha"
+        "listo": "Listo"
       },
       "editar": "Editar comunicado",
       "guardar": "Guardar cambios",
@@ -654,13 +659,7 @@
       },
       "editarCorto": "Editar",
       "elegirPara": "Elige a quién va dirigido",
-      "elegirTipo": "Elige el tipo",
-      "descartar": {
-        "titulo": "¿Descartar los cambios?",
-        "mensaje": "Lo que cambiaste no se guardará.",
-        "si": "Sí, descartar",
-        "no": "Seguir editando"
-      }
+      "elegirTipo": "Elige el tipo"
     }
   },
   "avisos": {
@@ -684,7 +683,7 @@
     "admin": {
       "buscar": "Buscar en el texto de la novedad…",
       "filtroRol": "Dirigidas a",
-      "todas": "Todas",
+      "todas": "Todas las novedades",
       "verArchivadas": "Ver archivadas",
       "vacioTitulo": "Todavía no has publicado ninguna novedad.",
       "vacioMensaje": "Crea la primera con «+ Nueva novedad». Cuando la publiques, aparecerá aquí.",
@@ -720,18 +719,18 @@
         "publicarError": "No se pudo publicar la novedad. Inténtalo de nuevo.",
         "actualizarError": "No se pudo guardar la novedad. Inténtalo de nuevo.",
         "campos": {
-          "alcance": "¿Quién la recibe?",
-          "destino": "¿A qué conjuntos llega?",
+          "alcance": "Para",
+          "destino": "Conjuntos",
           "texto": "Mensaje",
           "imagen": "Imagen adjunta (opcional)",
           "video": "Enlace de video de YouTube (opcional)",
           "expiracion": "Fecha de expiración (opcional)",
           "expiracionAyuda": "Si la dejas vacía, se usa una fecha sugerida por el sistema."
         },
+        "paraTodos": "Todos los roles",
         "destinoTodos": "Todos los conjuntos",
         "destinoElegir": "Elegir conjuntos",
-        "elegirBoton": "Elegir uno o varios",
-        "cambiarElegidos": "Cambiar la selección",
+        "elegirBoton": "Elige uno o más",
         "avisoMasivo": "Es un aviso masivo: le llegará a todos los conjuntos de la plataforma.",
         "noEditableAlcance": "El alcance y los conjuntos no se pueden cambiar después de publicar. Si te equivocaste, archívala y crea una nueva.",
         "expiraSugerida": "Expira: sugerida {{fecha}}",
@@ -740,9 +739,35 @@
           "textoRequerido": "El texto de la novedad es obligatorio.",
           "conjuntoRequerido": "Elige al menos un conjunto, o marca «Todos los conjuntos».",
           "videoNoYoutube": "El video debe ser un enlace de YouTube que empiece por https:// (por ejemplo https://youtu.be/...)."
-        }
+        },
+        "secciones": {
+          "destinatarios": "Destinatarios",
+          "contenido": "Contenido",
+          "adjuntos": "Adjuntos y vencimiento"
+        },
+        "elegirPara": "Elige a quién va dirigida",
+        "elegirDestino": "¿A qué conjuntos llega?",
+        "deLocalidad": "{{total}} conjuntos de {{localidad}}",
+        "deVarias": "{{total}} conjuntos de {{localidades}} localidades"
       },
-      "editar": "Editar novedad"
+      "editar": "Editar novedad",
+      "selector": {
+        "listo": "Listo ({{count}} de {{maximo}})",
+        "marcados_one": "{{count}} elegido",
+        "marcados_other": "{{count}} elegidos",
+        "hayMas": "Hay más conjuntos. Escribe el nombre para encontrarlos.",
+        "falloLocalidades": "No se pudieron cargar las localidades.",
+        "elegirLocalidad": "Elige la localidad",
+        "localidades": "Localidades",
+        "buscarEn": "Buscar en {{localidad}}"
+      },
+      "detalle": {
+        "aQuien": "A quién llega",
+        "fechas": "Fechas",
+        "creada": "Creada",
+        "expira": "Expira"
+      },
+      "editarCorto": "Editar"
     }
   },
   "directorio": {

@@ -85,7 +85,7 @@ describe("Editar novedad", () => {
     mockFecha = new Date(Date.now() + 10 * DIA);
   });
 
-  it("llega con los datos puestos y con el rol y los conjuntos apagados", async () => {
+  it("llega con los datos puestos y con el rol y los conjuntos como texto", async () => {
     await abrir();
 
     expect(screen).toHavePathname("/admin-sistema/editar-novedad");
@@ -94,10 +94,9 @@ describe("Editar novedad", () => {
       "https://youtu.be/dQw4w9WgXcQ",
     );
     expect(screen.getByRole("button", { name: "Cambiar imagen" })).toBeOnTheScreen();
-    expect(screen.getByRole("radio", { name: /Residentes/ })).toBeSelected();
-    expect(screen.getByRole("radio", { name: /Residentes/ })).toBeDisabled();
-    expect(screen.getByRole("radio", { name: /Elegir conjuntos/ })).toBeSelected();
-    expect(screen.getByRole("radio", { name: /Elegir conjuntos/ })).toBeDisabled();
+    expect(screen.getByText("Residentes")).toBeOnTheScreen();
+    expect(screen.getByText("Torres del Sol")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Para:/ })).not.toBeOnTheScreen();
     expect(screen.getByText(/no se pueden cambiar después de publicar/)).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeOnTheScreen();
   });
@@ -141,9 +140,8 @@ describe("Editar novedad", () => {
     const usuario = await abrir();
 
     await usuario.clear(screen.getByLabelText("Mensaje"));
-    await usuario.press(screen.getByRole("button", { name: "Guardar cambios" }));
 
-    expect(await screen.findByText("El texto de la novedad es obligatorio.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeDisabled();
     expect(ediciones()).toHaveLength(0);
   });
 

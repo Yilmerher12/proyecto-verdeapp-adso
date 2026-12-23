@@ -9,7 +9,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { Calendar } from "lucide-react-native";
 
 // ¿Qué? Un campo de fecha: un botón que muestra la fecha elegida («6 dic») o «Elegir fecha» y, al tocarlo, abre el calendario del teléfono.
-//       El valor es el texto «AAAA-MM-DD». Con `limpiable` aparece «Quitar fecha» cuando hay una.
+//       El valor es el texto «AAAA-MM-DD».
 // ¿Para qué? El formulario de comunicados tiene dos fechas (evento y expiración) y escribirlas a mano («2026-12-06») se presta a errores.
 //           El campo lleva un ícono de calendario para que no parezca un campo de texto, y usa los eventos nuevos de la librería (`onValueChange`
 //           y `onDismiss`; `onChange` está marcado como obsoleto). El calendario del sistema solo deja elegir entre `minimo` y `maximo`, las mismas fechas que acepta el backend.
@@ -23,7 +23,6 @@ export function CampoDeFecha({
   maximo,
   error,
   ayuda,
-  limpiable = false,
   alCerrar,
 }: {
   etiqueta: string;
@@ -33,7 +32,6 @@ export function CampoDeFecha({
   maximo: string;
   error?: string;
   ayuda?: string;
-  limpiable?: boolean;
   // Se llama al cerrar el calendario, haya o no fecha: es el «salir del campo» para validarlo.
   alCerrar?: () => void;
 }) {
@@ -88,13 +86,6 @@ export function CampoDeFecha({
         </>
       ) : null}
 
-      {limpiable && valor ? (
-        <Pressable onPress={() => alCambiar("")} style={styles.accion}>
-          <Text style={{ color: theme.error, fontWeight: "600" }}>
-            {t("comunicados.admin.fecha.quitar")}
-          </Text>
-        </Pressable>
-      ) : null}
       {ayuda ? <Text style={{ color: theme.textMuted, fontSize: 13 }}>{ayuda}</Text> : null}
       {error ? (
         <Text accessibilityRole="alert" style={{ color: theme.error, fontSize: 13 }}>

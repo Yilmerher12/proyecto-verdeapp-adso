@@ -28,6 +28,7 @@ import { useTheme } from "@/hooks/use-theme";
 export function HojaInferior({
   visible,
   alCerrar,
+  alVolver = alCerrar,
   children,
   alturaMaxima = "85%",
   estiloHoja,
@@ -35,6 +36,8 @@ export function HojaInferior({
 }: {
   visible: boolean;
   alCerrar: () => void;
+  // Botón atrás de Android, si la hoja tiene pantallas internas y debe volver en vez de cerrarse.
+  alVolver?: () => void;
   children: ReactNode;
   alturaMaxima?: DimensionValue;
   estiloHoja?: StyleProp<ViewStyle>;
@@ -58,7 +61,7 @@ export function HojaInferior({
   return (
     <Modal
       animationType="none"
-      onRequestClose={alCerrar}
+      onRequestClose={alVolver}
       transparent
       visible={visible || (modalAbierto && !sinMovimiento)}
     >
