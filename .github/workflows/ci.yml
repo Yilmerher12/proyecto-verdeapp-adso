@@ -96,7 +96,7 @@ jobs:
 
       - name: Instalar uv
         # astral-sh/setup-uv@v10.0.1
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         # ¿Qué? Issue #316 (CN-029): versión exacta de uv, en vez de "la más
         #       nueva del día" — misma regla de versiones fijas que el resto
         #       del proyecto. Dependabot no la actualiza sola: subirla a mano.
@@ -161,7 +161,7 @@ jobs:
 
       - name: Instalar Node.js
         # actions/setup-node@v7.0.0
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "22"
           cache: "pnpm"
@@ -265,7 +265,7 @@ jobs:
 
       - name: Instalar Node.js
         # actions/setup-node@v7.0.0
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "22"
           cache: "pnpm"
