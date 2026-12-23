@@ -1066,7 +1066,6 @@
   "adminSistema": {
     "pendientes_one": "{{count}} pending request to resolve.",
     "pendientes_other": "{{count}} pending requests to resolve.",
-    "verSolicitudes": "View requests",
     "estado": {
       "activo": "Active",
       "inactivo": "Inactive"
@@ -1083,15 +1082,14 @@
       "buscarLocalidad": "Search district",
       "sinLocalidades": "No district matches your search.",
       "conjunto": "Building",
-      "filtrarConjunto": "Filter by building",
       "todosConjuntos": "All buildings",
       "elegirLocalidadPrimero": "Choose a district first",
       "quitarConjunto": "Clear the building filter",
       "buscar": "Search by name or email...",
       "localidad": "Filter by district",
       "todasLocalidades": "All districts",
-      "inactivos": "Inactive {{count}}",
-      "sinInactivos": "There are no inactive accounts in this tab."
+      "sinInactivos": "There are no inactive accounts in this tab.",
+      "soloInactivos": "Inactive only ({{count}})"
     },
     "ficha": {
       "secciones": {
@@ -1136,14 +1134,13 @@
         "motivoEjemplo": "For example: moved to another building, duplicate account..."
       }
     },
-    "invitarBoton": "+ Invite administrator",
+    "invitarBoton": "Invite administrator",
     "invitar": {
       "descripcion": "You only need their email. The invited person will set their own password and complete their details when accepting the invitation.",
       "correo": "Email of the administrator to invite",
       "correoRequerido": "Type the email of the person to invite.",
       "localidad": "District",
       "elegirLocalidad": "Select a district...",
-      "primeroLocalidad": "Select a district first to search for the building.",
       "conjuntos": "Buildings to assign",
       "buscarConjuntos": "Search buildings",
       "quitar": "Remove {{nombre}}",
@@ -1158,11 +1155,9 @@
       "exito": "Invitation sent to {{correo}}. Once accepted, they will be assigned to the selected buildings.",
       "errorPorDefecto": "The invitation could not be sent. Check the details and try again."
     },
-    "asignarBoton": "+ Assign building",
+    "asignarBoton": "Assign buildings",
     "asignar": {
       "descripcion": "Link a building with no administrator to someone who is already a Building Administrator.",
-      "paso1": "1. Find the administrator",
-      "paso2": "2. Choose the district and the building",
       "buscar": "Search administrator",
       "placeholder": "Name, last name, or email",
       "pista": "Type to search. Results appear as you type.",
@@ -1171,7 +1166,6 @@
       "ningunConjunto": "No buildings yet",
       "localidad": "District",
       "elegirLocalidad": "Select a district...",
-      "primeroLocalidad": "Select a district first to search for the building.",
       "buscarConjunto": "Search building without administrator",
       "tituloBuscador": "Buildings without administrator",
       "asignar": "Assign building",
@@ -1180,8 +1174,21 @@
       "confirmarSi": "Yes, assign",
       "exito": "Building assigned successfully.",
       "errorPorDefecto": "The building could not be assigned.",
-      "errorBusqueda": "Could not search for administrators."
-    }
+      "errorBusqueda": "Could not search for administrators.",
+      "cambiar": "Change",
+      "conjunto": "Building",
+      "cuantos_one": "{{count}} building",
+      "cuantos_other": "{{count}} buildings",
+      "yMas": "and {{count}} more"
+    },
+    "campoConjunto": {
+      "primeroLocalidad": "Choose a district first",
+      "ayuda": "Buildings from the chosen district are shown."
+    },
+    "invitarDetalle": "Someone who has no account yet",
+    "asignarDetalle": "To an existing administrator",
+    "invitarOAsignar": "Invite or assign",
+    "queHacer": "What do you want to do?"
   },
   "buscadorConjuntos": {
     "titulo": "Choose a building",
