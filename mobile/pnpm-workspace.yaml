@@ -51,9 +51,21 @@ allowBuilds:
 #           en las pruebas y plist solo en herramientas de compilación; ninguno viaja dentro de la app.
 # ¿Impacto? Las dos suben de versión mayor (parse5 7 a 8, plist 3 a 5, que es solo ESM). Si `pnpm test` o `expo export`
 #           fallan por ellas, quitar la regla y sacar `pnpm audit` del job mobile de ci.yml hasta que se corrijan arriba.
+#
+# ¿Qué? Sexta regla (2026-12-22), porque `pnpm audit` volvió a fallar en CI con seis alertas (2 altas y 4 moderadas).
+#       - domutils (denegación de servicio con documentos muy anidados): la trae react-native-svg por dentro (css-select 5)
+#         con la 3.2.2. La corrección está desde la 4.0.3; la primera publicada así es la 4.1.0. Las alertas son
+#         GHSA-42h4-gpjh-8xhf, GHSA-5pwf-qwq7-cwxj, GHSA-67qx-9g9r-35qr,
+#         GHSA-f3vc-4w2g-4762, GHSA-pvqx-4ghw-x6gp, GHSA-qx47-vpjg-465w.
+# ¿Para qué? Dejar `pnpm audit` en 0 sin esperar a react-native-svg, que sigue en css-select 5. Igual que css-what, solo
+#           se usa para leer estilos CSS dentro de un SVG; la app no lo hace. react-native-svg le pasa a css-select su propio
+#           adaptador, así que las funciones de domutils no se llaman.
+# ¿Impacto? Sube domutils de versión mayor (la 4 es solo ESM). Si `pnpm test` o `expo export` fallan por domutils, quitar
+#           la regla (también si algo más empieza a usar css-select sin adaptador propio: con domutils 4 falla) y sacar `pnpm audit` del job mobile de ci.yml hasta que react-native-svg lo corrija.
 overrides:
   minimatch@<11.0.10: 11.0.10
   "glob@<14.0.6": 14.0.6
   "css-what@<8.1.0": 8.1.0
   "parse5@<8.1.1": 8.1.1
   "plist@<5.0.1": 5.0.1
+  "domutils@<4.0.3": 4.1.2
