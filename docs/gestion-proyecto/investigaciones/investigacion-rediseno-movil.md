@@ -564,6 +564,8 @@ Prototipo: [`estados.html`](../prototipos/prototipos-rediseno-movil/estados.html
 - **«Dejar de administrar este conjunto»** usa el botón de peligro (rojo suave) que la app ya tiene, al final y separado. El equipo pidió que se siguiera el estándar de botones y que no se escogiera un rojo propio; si ese rojo se siente muy fuerte, es una decisión del issue de colores. La sección 10.15 explica por qué se agregó a la regla de peligro.
 - **Pestañas y píldoras.** Las tres pestañas (Resumen, Avisos y Recicladores) sirven para cambiar de vista dentro de un mismo conjunto, con la línea de color debajo de la activa: es el mismo componente que usa la app en nueve pantallas, y no se cambia a «burbujas». Las píldoras se reservan para estados («Libre», «Lleno», «Nuevo»). *Preferencia propuesta; no se verificó la guía de Material para pestañas.*
 
+> **Hecho** en el issue #889: selector de conjunto en el Inicio con ● en los que tienen avisos sin leer (al entrar queda elegido el primero con avisos sin leer), Resumen con «Información del conjunto» y «Código de acceso», y «Solicitar otro conjunto» como fila con flecha (`mobile/src/app/admin-conjunto/index.tsx`, `ResumenConjuntoAdmin.tsx`).
+
 **Lo que queda para otras partes.**
 - La pasarela de imágenes que el equipo vio en otra app para anunciar funcionalidades nuevas: es un tema de cómo se presentan las Novedades, y se trata con las listas.
 - El ícono de Agenda, que se ve como un calendario: se decide en la investigación de íconos.
@@ -788,6 +790,8 @@ Desempeño es la pantalla que dice **cómo va la separación de residuos de un c
 **Invitar reciclador.** Se compararon una pantalla con botones fijos y una **hoja inferior**; el equipo eligió la hoja, el mismo patrón de las notas internas (sección 11.4). Lleva el texto de ayuda, el campo de correo y «Cancelar» e «Invitar» lado a lado; «Invitar» se apaga hasta que el correo sea válido. Si el servidor falla, el error sale bajo el campo («No se pudo enviar la invitación. Verifica el correo.»). Al enviar, la hoja se cierra, la invitación aparece como «Pendiente» y sale el aviso «Invitación enviada. Cuando la acepte, podrá auditar este conjunto.».
 
 **Editar los datos del conjunto.** Se compararon una pantalla y una **hoja inferior**; el equipo eligió la hoja, por el mismo criterio. «Editar» es un enlace en el encabezado de la tarjeta del conjunto (sección 10.6) y reemplaza al botón ancho. La hoja trae el NIT (hasta 50 caracteres) y la cantidad de apartamentos, los dos opcionales y con la aclaración «Apartamentos del conjunto, no residentes». «Guardar» se apaga si la cantidad no es un número entero entre 1 y 20 000. Al guardar, la hoja se cierra y la barra de cobertura se actualiza detrás.
+
+> **Hecho** en el issue #889 el acceso a «Solicitar otro conjunto» (fila al final del Resumen). Lo demás de esta sección sigue pendiente.
 
 **Solicitar otro conjunto: dónde está el acceso.** Pedir otro conjunto no depende de ningún conjunto, y el Inicio muestra uno a la vez. Por eso todo lugar dentro del Inicio se repite en cada conjunto, y los lugares de fuera se esconden o llenan la barra.
 
