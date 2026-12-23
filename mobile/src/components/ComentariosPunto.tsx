@@ -1,23 +1,29 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { Keyboard, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { Boton } from "@/components/Boton";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
-import { EsqueletoLista, EstadoDeError } from "@/components/EstadosComunes";
-import { formatearFecha } from "@/fechas/formato";
+import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import { HojaInferior } from "@/components/HojaInferior";
 import { Tarjeta } from "@/components/Tarjeta";
+import { VentanaConfirmacion } from "@/components/VentanaConfirmacion";
+import { Tiempos } from "@/constants/animaciones";
+import { Espacios } from "@/constants/theme";
+import { formatearFechaHora } from "@/fechas/formato";
 import { useTheme } from "@/hooks/use-theme";
 import { agregarComentario, pedirComentarios } from "@/puntos/admin";
 import { COMENTARIO_MAX_LENGTH, type ComentarioPunto } from "@/puntos/reglas";
 
-// ¿Qué? Los comentarios internos de un punto de acopio: la lista (del más reciente al más antiguo, con autor y fecha) y un campo para
-//       agregar uno nuevo.
-// ¿Para qué? Es `ComentariosPunto.tsx` de la web (sección 8.4 del prototipo). Dejan constancia de por qué cambió un punto (el «motivo
-//           del cambio» de la edición queda aquí también). Solo se agregan: no se editan ni se borran, y solo los ve el Administrador
-//           del Sistema.
-// ¿Impacto? Se piden al abrir y con «Reintentar». Si agregar falla, el comentario escrito se conserva y sale el motivo. El nuevo
-//           comentario aparece arriba sin volver a pedir la lista. Un comentario de una cuenta ya eliminada dice «Cuenta eliminada».
+// ¿Qué? Las notas internas de un punto de acopio: un aviso corto, «+ Nueva nota» y una tarjeta por nota (autor, fecha, hora y texto) de la
+//       más nueva a la más vieja. Se escribe en una hoja inferior con contador. En el backend y en la web se llaman «comentarios».
+// ¿Para qué? Es `ComentariosPunto.tsx` de la web (sección 11.4 de la investigación, issue #900). Dejan constancia de por qué cambió un punto
+//           (el «motivo del cambio» de la edición queda aquí también). Solo se agregan: no se editan ni se borran, y solo las ve el
+//           Administrador del Sistema.
+// ¿Impacto? Se piden al abrir y con «Reintentar». «Guardar» pide confirmación; si falla, el texto se conserva y sale el motivo. La nota nueva aparece arriba sin
+//           volver a pedir la lista. Cerrar la hoja con texto escrito pregunta antes de descartarlo. Una nota de una cuenta ya eliminada
+//           dice «Cuenta eliminada».
 export function ComentariosPunto({ idPunto }: { idPunto: string }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -28,6 +34,10 @@ export function ComentariosPunto({ idPunto }: { idPunto: string }) {
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [escribiendo, setEscribiendo] = useState(false);
+  const [pregunta, setPregunta] = useState<"guardar" | "descartar" | null>(null);
+  // ¿Qué? La última pregunta mostrada, para que la ventana no cambie de texto mientras se desvanece.
+  const [ultima, setUltima] = useState<"guardar" | "descartar">("guardar");
 
   // ¿Qué? Primera carga y «Reintentar»: cada vez que `intento` sube se vuelve a pedir la lista.
   useEffect(() => {
@@ -46,7 +56,51 @@ export function ComentariosPunto({ idPunto }: { idPunto: string }) {
     };
   }, [idPunto, intento]);
 
-  async function agregar() {
+  // ¿Qué? Abre la ventana cuando el teclado ya bajó; si no está abierto, de una vez.
+  // ¿Impacto? Abrirla mientras la hoja bajaba con el teclado se veía como un fallo. El plazo de 400 ms cubre el caso en que Android no
+  //           avisa que el teclado se cerró.
+  function preguntar(cual: "guardar" | "descartar") {
+    setError(null);
+    setUltima(cual);
+    if (!Keyboard.isVisible()) return setPregunta(cual);
+    let plazo: ReturnType<typeof setTimeout> | undefined = undefined;
+    const abrir = () => {
+      clearTimeout(plazo);
+      oyente.remove();
+      setPregunta(cual);
+    };
+    const oyente = Keyboard.addListener("keyboardDidHide", abrir);
+    plazo = setTimeout(abrir, 400);
+    Keyboard.dismiss();
+  }
+
+  // ¿Qué? Cierra en orden: primero la ventana y, cuando ya se fue, la hoja.
+  // ¿Impacto? Cerrar las dos a la vez se veía a tirones. Hasta que la hoja baja, `enviando` sigue puesto para que no se guarde dos veces.
+  function cerrarTodo() {
+    setPregunta(null);
+    setTimeout(() => {
+      setEscribiendo(false);
+      setTexto("");
+      setEnviando(false);
+    }, Tiempos.hoja + 50);
+  }
+
+  // ¿Qué? Toque en el fondo o botón atrás de Android. Mientras se guarda no se cierra. El teclado se baja antes que lo demás.
+  function cerrar() {
+    if (enviando) return;
+    if (texto.trim()) return preguntar("descartar");
+    Keyboard.dismiss();
+    setTexto("");
+    setError(null);
+    setEscribiendo(false);
+  }
+
+  // ¿Qué? «Guardar» pregunta antes: una nota guardada no se puede editar ni borrar.
+  function pedirGuardar() {
+    preguntar("guardar");
+  }
+
+  async function guardar() {
     const limpio = texto.trim();
     if (!limpio) return;
     setEnviando(true);
@@ -54,10 +108,9 @@ export function ComentariosPunto({ idPunto }: { idPunto: string }) {
     try {
       const creado = await agregarComentario(idPunto, limpio);
       setComentarios((previos) => [creado, ...(previos ?? [])]);
-      setTexto("");
+      cerrarTodo();
     } catch (fallo) {
       setError(mensajeDeError(fallo, t(`${k}.errorAgregar`), t));
-    } finally {
       setEnviando(false);
     }
   }
@@ -78,74 +131,87 @@ export function ComentariosPunto({ idPunto }: { idPunto: string }) {
     <View style={styles.contenedor}>
       <Text style={{ color: theme.textMuted, fontSize: 13 }}>{t(`${k}.nota`)}</Text>
 
-      <CampoDeTexto
-        alCambiar={(valor) => {
-          setTexto(valor);
-          setError(null);
-        }}
-        etiqueta={t(`${k}.etiqueta`)}
-        maxLength={COMENTARIO_MAX_LENGTH}
-        multiline
-        placeholder={t(`${k}.placeholder`)}
-        valor={texto}
-      />
-      {error ? (
-        <Text accessibilityRole="alert" style={{ color: theme.error }}>
-          {error}
-        </Text>
-      ) : null}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: enviando || !texto.trim(), busy: enviando }}
-        disabled={enviando || !texto.trim()}
-        onPress={() => void agregar()}
-        style={[
-          styles.boton,
-          { backgroundColor: theme.accent, opacity: enviando || !texto.trim() ? 0.5 : 1 },
-        ]}
-      >
-        {enviando ? (
-          <ActivityIndicator color={theme.onAccent} />
-        ) : (
-          <Text style={[styles.textoBoton, { color: theme.onAccent }]}>{t(`${k}.agregar`)}</Text>
-        )}
-      </Pressable>
-
       {comentarios === null ? (
         <EsqueletoLista filas={3} />
-      ) : comentarios.length === 0 ? (
-        <Text style={{ color: theme.textMuted }}>{t(`${k}.vacio`)}</Text>
       ) : (
-        <View style={styles.lista}>
-          {comentarios.map((c) => {
-            const quien = c.autor || t(`${k}.autorEliminado`);
-            const cuando = formatearFecha(c.created_at);
-            return (
-              <Tarjeta
-                key={c.id_comentario}
-                accesibilidad={`${quien}, ${cuando}. ${c.texto}`}
-                estilo={styles.comentario}
-              >
-                <Text style={[styles.menor, { color: theme.textMuted }]}>
-                  {t(`${k}.de`, { autor: quien, fecha: cuando })}
-                </Text>
-                <Text selectable style={{ color: theme.text }}>
-                  {c.texto}
-                </Text>
-              </Tarjeta>
-            );
-          })}
-        </View>
+        <>
+          <Boton alPresionar={() => setEscribiendo(true)} etiqueta={t(`${k}.nueva`)} />
+          {comentarios.length === 0 ? (
+            <EstadoVacio titulo={t(`${k}.vacioTitulo`)} mensaje={t(`${k}.vacio`)} />
+          ) : (
+            comentarios.map((c) => {
+              const quien = c.autor || t(`${k}.autorEliminado`);
+              const cuando = formatearFechaHora(c.created_at);
+              return (
+                <Tarjeta
+                  key={c.id_comentario}
+                  accesibilidad={`${quien}, ${cuando}. ${c.texto}`}
+                  estilo={styles.comentario}
+                >
+                  <Text style={[styles.menor, { color: theme.textMuted }]}>
+                    {t(`${k}.de`, { autor: quien, fecha: cuando })}
+                  </Text>
+                  <Text selectable style={{ color: theme.text }}>
+                    {c.texto}
+                  </Text>
+                </Tarjeta>
+              );
+            })
+          )}
+        </>
       )}
+
+      <HojaInferior alCerrar={cerrar} visible={escribiendo}>
+        <ScrollView contentContainerStyle={styles.hoja} keyboardShouldPersistTaps="handled">
+          <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
+            {t(`${k}.tituloNueva`)}
+          </Text>
+          <CampoDeTexto
+            alCambiar={(valor) => {
+              setTexto(valor);
+              setError(null);
+            }}
+            ayuda={`${texto.length} / ${COMENTARIO_MAX_LENGTH}`}
+            etiqueta={t(`${k}.etiqueta`)}
+            maxLength={COMENTARIO_MAX_LENGTH}
+            multiline
+            placeholder={t(`${k}.placeholder`)}
+            valor={texto}
+          />
+          <Boton
+            alPresionar={pedirGuardar}
+            cargando={enviando}
+            deshabilitado={!texto.trim()}
+            etiqueta={t(`${k}.guardar`)}
+          />
+        </ScrollView>
+        <VentanaConfirmacion
+          alCancelar={() => {
+            setPregunta(null);
+            setError(null);
+          }}
+          alConfirmar={() => {
+            if (pregunta === "guardar") void guardar();
+            else cerrarTodo();
+          }}
+          cancelar={t(`${k}.seguir`)}
+          color={ultima === "guardar" ? "verde" : "rojo"}
+          confirmar={t(ultima === "guardar" ? `${k}.guardarSi` : `${k}.descartar`)}
+          enviando={enviando}
+          error={error}
+          mensaje={ultima === "guardar" ? t(`${k}.guardarCuerpo`) : undefined}
+          titulo={t(ultima === "guardar" ? `${k}.guardarTitulo` : `${k}.descartarTitulo`)}
+          visible={pregunta !== null}
+        />
+      </HojaInferior>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  contenedor: { gap: 12 },
-  boton: { minHeight: 48, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  textoBoton: { fontSize: 16, fontWeight: "600" },
-  lista: { gap: 10 },
-  comentario: { padding: 12, gap: 4 },
+  contenedor: { gap: Espacios.m },
+  comentario: { padding: Espacios.m, gap: Espacios.xs },
   menor: { fontSize: 12 },
+  hoja: { paddingHorizontal: Espacios.l, paddingBottom: Espacios.xl, gap: Espacios.m },
+  titulo: { fontSize: 17, fontWeight: "700" },
 });

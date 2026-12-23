@@ -10,6 +10,19 @@ export function formatearFecha(iso: string, idioma: string = i18n.language): str
   return new Date(iso).toLocaleDateString(locale);
 }
 
+// ¿Qué? Como `formatearFecha`, con la hora y los minutos: «5/12/2026, 10:00 a. m.».
+// ¿Para qué? Las notas internas de un punto: dos notas del mismo día se distinguen por la hora (issue #900).
+export function formatearFechaHora(iso: string, idioma: string = i18n.language): string {
+  const locale = idioma.toLowerCase().startsWith("en") ? "en-US" : "es-CO";
+  return new Date(iso).toLocaleString(locale, {
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 // ¿Qué? El domingo que le corresponde a un lunes dado («2026-12-07» → 13 de diciembre), en UTC.
 // ¿Para qué? Rotular las semanas del desempeño («7 dic al 13 dic»). El lunes viene como fecha de calendario (la semana de
 //           Bogotá que contó el backend), no como un instante: no se convierte de zona horaria.

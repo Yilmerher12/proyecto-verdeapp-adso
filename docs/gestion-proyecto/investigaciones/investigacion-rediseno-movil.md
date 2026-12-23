@@ -887,14 +887,14 @@ Hoy se llaman «Comentarios» y se llega a ellas con un botón blanco con borde 
 | Cómo se escribe | **Hoja inferior abierta con «+ Nueva»** | **Elegida** |
 
 **Qué queda decidido**
-*Preferencia propuesta; falta revisarla con el equipo.*
-- **Nombre «Notas internas»**, el mismo en la ficha, en la pantalla y en los mensajes (por ejemplo, la confirmación de eliminar un punto dice «Se borra el punto y sus notas internas»).
+*Hecho en el issue #900.*
+- **Nombre «Notas internas»**, el mismo en la ficha, en la pantalla y en los mensajes (por ejemplo, la confirmación de eliminar un punto avisa que se borran el registro y sus notas internas).
 - **Una fila «Notas internas ›» en la ficha del Administrador del Sistema**, que reemplaza el botón con flecha. Sin contador ni adelanto de la última nota: mostrarlos obligaría a pedir las notas al abrir la ficha.
 - **Pantalla propia.** Arriba, un aviso corto: «Solo las ven los administradores del sistema. No se pueden editar ni borrar». Después, una tarjeta por nota con el correo del autor, la fecha con la hora y el texto, de la más nueva a la más vieja. Sin notas: «Todavía no hay notas sobre este punto.»
-- **«+ Nueva» arriba a la derecha**, igual que «+ Nuevo» en las listas (sección 11.3).
-- **Se escribe en una hoja inferior** con un campo de varias líneas, un contador de hasta 1000 caracteres y «Guardar» como botón principal, apagado mientras no haya texto. Con el teclado abierto, la hoja sube encima del teclado. Al guardar se cierra y la nota aparece primera; tocar afuera también la cierra. **Si ya hay texto escrito, antes de cerrar pregunta «¿Descartar la nota?» con «Seguir escribiendo» y «Descartar»** (decisión del equipo); con la hoja vacía se cierra sin preguntar. Una nota es corta (un motivo, un aviso) y las ventanas con texto ya funcionaron bien en la prueba del #843. *Preferencia propuesta.*
+- **«+ Nueva nota» a todo el ancho**, encima de las notas, igual que «+ Nuevo punto» en la lista (issue #898). La idea anterior de ponerlo arriba a la derecha quedó sin efecto en el issue #900.
+- **Se escribe en una hoja inferior** con un campo de varias líneas, un contador de hasta 1000 caracteres y «Guardar» como botón principal, apagado mientras no haya texto. Con el teclado abierto, la hoja sube encima del teclado. «Guardar» pregunta «¿Guardar la nota?» porque no se puede editar ni borrar después; al confirmar, la hoja se cierra y la nota aparece primera; tocar afuera también la cierra. **Si ya hay texto escrito, antes de cerrar pregunta «¿Descartar la nota?» con «Seguir escribiendo» y «Descartar»** (decisión del equipo); con la hoja vacía se cierra sin preguntar. Una nota es corta (un motivo, un aviso) y las ventanas con texto ya funcionaron bien en la prueba del #843.
 - **Con muchas notas, la lista sigue hacia abajo con scroll y sin «Ver más».** El backend las entrega todas y un punto tiene pocas. Paginar sería un cambio del backend: se abre un issue aparte si algún día crece.
-- **Para el issue de implementación:** cambiar el nombre «Comentarios del administrador» y sus textos en la app (hoy están en el archivo de traducciones), y avisar que el backend y la web siguen llamándolos «comentarios».
+- **Nombre fuera de la app:** el backend y la web siguen llamándolas «comentarios».
 
 ### 11.5 Lo que no se pudo comprobar
 - Que el equipo encuentre «Desactivar» y «Eliminar» dentro del menú «⋯»: un ícono sin etiqueta puede esconderlas. NN/g pide etiqueta en la navegación; no se verificó la guía para menús de acciones.

@@ -219,7 +219,7 @@
     "punto": "Punto de acopio",
     "nuevoPunto": "Nuevo punto de acopio",
     "editarPunto": "Editar punto de acopio",
-    "comentariosPunto": "Comentarios del administrador"
+    "comentariosPunto": "Notas internas"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -1349,7 +1349,7 @@
       "reactivarCuerpo": "Volverá a aparecer en el directorio de residentes y recicladores.",
       "reactivarSi": "Sí, reactivar",
       "eliminarTitulo": "¿Eliminar «{{nombre}}» definitivamente?",
-      "eliminarCuerpo": "Esta acción no se puede deshacer: el registro se borra por completo y ya no lo verás ni aquí. Si solo quieres que deje de verse, mejor dalo de baja.",
+      "eliminarCuerpo": "Esta acción no se puede deshacer: el registro y sus notas internas se borran por completo y ya no los verás ni aquí. Si solo quieres que deje de verse, mejor dalo de baja.",
       "eliminarSi": "Sí, eliminar"
     },
     "avisos": {
@@ -1380,7 +1380,7 @@
       "telefono": "Teléfono de contacto",
       "foto": "Foto del punto (opcional)",
       "fotoActual": "Foto actual del punto",
-      "motivo": "Motivo del cambio (opcional, queda en los comentarios)",
+      "motivo": "Motivo del cambio (opcional, queda en las notas internas)",
       "motivoPlaceholder": "Ej: el encargado anterior dejó el cargo.",
       "datosPersonales": "No registres datos personales de una persona sin su autorización.",
       "guardar": "Guardar punto",
@@ -1396,14 +1396,23 @@
       }
     },
     "comentarios": {
-      "ver": "Ver comentarios",
-      "titulo": "Comentarios del administrador",
-      "nota": "Solo los ve el Administrador del Sistema y no se pueden editar ni borrar.",
-      "vacio": "Todavía no hay comentarios sobre este punto.",
-      "placeholder": "Escribe un comentario sobre este punto…",
-      "etiqueta": "Nuevo comentario",
-      "agregar": "Agregar comentario",
-      "errorAgregar": "No se pudo guardar el comentario. Inténtalo de nuevo.",
+      "ver": "Notas internas",
+      "titulo": "Notas internas",
+      "nota": "Solo las ven los administradores del sistema. No se pueden editar ni borrar.",
+      "vacioTitulo": "Sin notas",
+      "vacio": "Todavía no hay notas sobre este punto.",
+      "nueva": "+ Nueva nota",
+      "tituloNueva": "Nueva nota",
+      "etiqueta": "Nota",
+      "placeholder": "Escribe una nota sobre este punto…",
+      "guardar": "Guardar",
+      "guardarTitulo": "¿Guardar la nota?",
+      "guardarCuerpo": "Después no se puede editar ni borrar.",
+      "guardarSi": "Sí, guardar",
+      "errorAgregar": "No se pudo guardar la nota. Inténtalo de nuevo.",
+      "descartarTitulo": "¿Descartar la nota?",
+      "seguir": "Seguir escribiendo",
+      "descartar": "Descartar",
       "autorEliminado": "Cuenta eliminada",
       "de": "{{autor}} · {{fecha}}"
     }
