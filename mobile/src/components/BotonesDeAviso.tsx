@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
 import { mensajeDeError } from "@/api/mensaje-de-error";
-import { Chip } from "@/components/Chip";
+import { AvisoExito } from "@/components/AvisoExito";
 import { Tarjeta } from "@/components/Tarjeta";
 import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { useTheme } from "@/hooks/use-theme";
@@ -17,7 +17,9 @@ import {
 import {
   Check,
   CircleCheck,
+  Clock,
   DoorOpen,
+  Lock,
   TriangleAlert,
   Truck,
   type LucideIcon,
@@ -37,7 +39,8 @@ const ACCIONES = {
 // ¿Para qué? Los avisos llegan a los residentes y al administrador del conjunto elegido; la tarjeta cuenta el orden de la
 //           visita (rediseño #847, sección 10.4, issue #888).
 // ¿Impacto? Las reglas son las del backend (`claveBloqueo`). Cada aviso pide confirmación y se manda al conjunto que había
-//           al abrir la ventana. Si el servidor rechaza, el motivo sale en la tarjeta y se vuelven a pedir los datos. Sin el
+//           al abrir la ventana. El envío sale en `AvisoExito` y el rechazo en una franja roja, arriba de la tarjeta, y se vuelven
+//           a pedir los datos. Si ya avisó la llegada hace poco, en vez de un botón apagado sale una franja con el porqué. Sin el
 //           estado del conjunto (falló la carga) se ofrecen todos los avisos y decide el servidor.
 export function BotonesDeAviso({
   conjunto,
@@ -136,9 +139,9 @@ export function BotonesDeAviso({
     );
   }
 
-  const bloqueadoHastaLlegar = (
-    <Text style={{ color: theme.textMuted }}>{t("inicioReciclador.razon.debesLlegarPrimero")}</Text>
-  );
+  const IconoShut = estado?.shut_lleno ? TriangleAlert : CircleCheck;
+  // ¿Qué? Ámbar solo cuando está lleno; el ícono y la palabra lo dicen además del color.
+  const colorShut = estado?.shut_lleno ? theme.warning : theme.textMuted;
 
   return (
     <Tarjeta estilo={styles.tarjeta}>
@@ -146,9 +149,28 @@ export function BotonesDeAviso({
         {t("inicioReciclador.visita.titulo", { conjunto: conjunto.nombre_conjunto })}
       </Text>
 
+      {aviso ? <AvisoExito texto={aviso} /> : null}
+      {error ? (
+        <View
+          accessibilityRole="alert"
+          accessible
+          style={[styles.franja, { backgroundColor: theme.errorSoft }]}
+        >
+          <TriangleAlert size={20} color={theme.error} />
+          <Text style={[styles.textoFranja, { color: theme.error }]}>{error}</Text>
+        </View>
+      ) : null}
+
       <Paso numero={1} hecho={estado?.presente} titulo={t("inicioReciclador.visita.llegada")}>
         {estado?.presente ? (
           <Text style={{ color: theme.textMuted }}>{t("inicioReciclador.visita.yaAvisaste")}</Text>
+        ) : claveBloqueo("LLEGADA_RECICLADOR", estado) === "avisoLlegadaReciente" ? (
+          <View accessible style={[styles.franja, { backgroundColor: theme.inset }]}>
+            <Clock size={20} color={theme.textMuted} />
+            <Text style={[styles.textoFranja, { color: theme.text }]}>
+              {t("inicioReciclador.razon.avisoLlegadaReciente")}
+            </Text>
+          </View>
         ) : (
           boton("LLEGADA_RECICLADOR")
         )}
@@ -160,16 +182,22 @@ export function BotonesDeAviso({
         titulo={t("inicioReciclador.visita.shut")}
         etiqueta={
           estado ? (
-            <Chip
-              icono={estado.shut_lleno ? TriangleAlert : CircleCheck}
-              texto={t(`inicioReciclador.visita.${estado.shut_lleno ? "lleno" : "libre"}`)}
-              tono={estado.shut_lleno ? "aviso" : "neutro"}
-            />
+            <View style={styles.estadoShut}>
+              <IconoShut size={18} color={colorShut} />
+              <Text style={{ color: colorShut, fontSize: 15, fontWeight: "600" }}>
+                {t(`inicioReciclador.visita.${estado.shut_lleno ? "lleno" : "libre"}`)}
+              </Text>
+            </View>
           ) : null
         }
       >
         {porLlegar ? (
-          bloqueadoHastaLlegar
+          <View style={styles.bloqueado}>
+            <Lock size={16} color={theme.textMuted} />
+            <Text style={[styles.textoFranja, { color: theme.textMuted }]}>
+              {t("inicioReciclador.razon.debesLlegarPrimero")}
+            </Text>
+          </View>
         ) : (
           <>
             {!estado?.shut_lleno && boton("SHUT_LLENO")}
@@ -179,17 +207,9 @@ export function BotonesDeAviso({
       </Paso>
 
       <Paso numero={3} apagado={porLlegar} titulo={t("inicioReciclador.visita.final")}>
-        {porLlegar ? bloqueadoHastaLlegar : boton("FINALIZACION_RECICLADOR")}
+        {porLlegar ? null : boton("FINALIZACION_RECICLADOR")}
       </Paso>
 
-      {error ? (
-        <Text accessibilityRole="alert" style={{ color: theme.error }}>
-          {error}
-        </Text>
-      ) : null}
-      <Text accessibilityLiveRegion="polite" style={{ color: theme.accent, fontWeight: "600" }}>
-        {aviso ?? ""}
-      </Text>
       {ventana}
     </Tarjeta>
   );
@@ -258,6 +278,10 @@ const styles = StyleSheet.create({
   },
   tituloPaso: { fontSize: 16, fontWeight: "700" },
   accion: { gap: 4 },
+  franja: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 8, padding: 12 },
+  textoFranja: { flex: 1, fontSize: 14 },
+  bloqueado: { flexDirection: "row", alignItems: "center", gap: 8 },
+  estadoShut: { flexDirection: "row", alignItems: "center", gap: 4 },
   boton: {
     flexDirection: "row",
     alignItems: "center",

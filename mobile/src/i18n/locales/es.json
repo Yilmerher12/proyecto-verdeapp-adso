@@ -787,7 +787,7 @@
     },
     "razon": {
       "yaPresente": "Ya llegaste",
-      "avisoLlegadaReciente": "Avisaste hace menos de 2 h",
+      "avisoLlegadaReciente": "Ya avisaste hace poco. Podrás avisar de nuevo cuando pasen 2 horas desde tu llegada.",
       "debesLlegarPrimero": "Avisa tu llegada primero",
       "yaEstaLleno": "Ya está reportado lleno",
       "yaEstaLibre": "Ya está reportado libre"

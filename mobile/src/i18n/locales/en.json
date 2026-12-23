@@ -787,7 +787,7 @@
     },
     "razon": {
       "yaPresente": "You've already arrived",
-      "avisoLlegadaReciente": "You notified less than 2 h ago",
+      "avisoLlegadaReciente": "You reported recently. You can report again 2 hours after your arrival.",
       "debesLlegarPrimero": "Notify your arrival first",
       "yaEstaLleno": "Already reported as full",
       "yaEstaLibre": "Already reported as free"

@@ -37,6 +37,9 @@ const estado = (id: string, extra: Partial<Estado> = {}): Estado => ({
   ...extra,
 });
 
+const AVISO_RECIENTE =
+  "Ya avisaste hace poco. Podrás avisar de nuevo cuando pasen 2 horas desde tu llegada.";
+
 async function abrir(
   conjuntos: ReturnType<typeof conjunto>[],
   estados: Estado[],
@@ -87,7 +90,7 @@ describe("Inicio del Reciclador · tu visita", () => {
     for (const nombre of ["SHUT está lleno", "SHUT ya está libre", "Finalicé la separación"]) {
       sinBoton(nombre);
     }
-    expect(screen.getAllByText("Avisa tu llegada primero")).toHaveLength(2);
+    expect(screen.getByText("Avisa tu llegada primero")).toBeOnTheScreen();
     expect(screen.getByText("Libre")).toBeOnTheScreen();
   });
 
@@ -111,15 +114,12 @@ describe("Inicio del Reciclador · tu visita", () => {
     expect(boton("SHUT ya está libre")).toBeEnabled();
   });
 
-  it("si avisó la llegada hace menos de 2 horas no la deja repetir ni abre la confirmación", async () => {
+  it("si avisó la llegada hace menos de 2 horas no ofrece el botón y explica por qué", async () => {
     await abrir([A], [estado("c-a", { puede_avisar_llegada: false })]);
     await visita();
 
-    expect(boton("Llegué al conjunto")).toBeDisabled();
-    expect(screen.getByText("Avisaste hace menos de 2 h")).toBeOnTheScreen();
-    await userEvent.press(boton("Llegué al conjunto"));
-    expect(screen.queryByText("¿Avisar que llegaste?")).toBeNull();
-    expect(envios()).toHaveLength(0);
+    sinBoton("Llegué al conjunto");
+    expect(screen.getByText(AVISO_RECIENTE)).toBeOnTheScreen();
   });
 
   it("finalizar avisa y deja la tarjeta otra vez en el primer paso", async () => {
@@ -127,7 +127,7 @@ describe("Inicio del Reciclador · tu visita", () => {
     await userEvent.press(await screen.findByRole("button", { name: "Finalicé la separación" }));
     await userEvent.press(await screen.findByRole("button", { name: "Enviar aviso" }));
 
-    expect(await screen.findByText("Avisaste hace menos de 2 h")).toBeOnTheScreen();
+    expect(await screen.findByText(AVISO_RECIENTE)).toBeOnTheScreen();
     expect(JSON.parse(String(envios()[0].data)).tipo).toBe("FINALIZACION_RECICLADOR");
     sinBoton("Finalicé la separación");
   });
@@ -207,7 +207,7 @@ describe("Inicio del Reciclador · tu visita", () => {
     await abrir([A], [estado("c-a")]);
 
     expect(await screen.findByRole("button", { name: "I arrived at the building" })).toBeEnabled();
-    expect(screen.getAllByText("Notify your arrival first")).toHaveLength(2);
+    expect(screen.getByText("Notify your arrival first")).toBeOnTheScreen();
   });
 });
 
