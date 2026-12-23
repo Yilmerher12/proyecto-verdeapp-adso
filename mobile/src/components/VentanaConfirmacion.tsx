@@ -24,6 +24,8 @@ export type OpcionesConfirmacion = {
   confirmar: string;
   alConfirmar: () => void;
   color?: ColorConfirmacion;
+  // Texto del botón que no hace nada; «Cancelar» si no se pasa.
+  cancelar?: string;
 };
 
 export function VentanaConfirmacion({
@@ -32,6 +34,7 @@ export function VentanaConfirmacion({
   mensaje,
   confirmar,
   color = "verde",
+  cancelar,
   alConfirmar,
   alCancelar,
   enviando = false,
@@ -81,7 +84,7 @@ export function VentanaConfirmacion({
               alPresionar={alCancelar}
               deshabilitado={enviando}
               estilo={styles.cancelar}
-              etiqueta={t("common.cancel")}
+              etiqueta={cancelar ?? t("common.cancel")}
               variante="secundario"
             />
             <Boton
@@ -121,6 +124,7 @@ export function useConfirmar(): {
       }}
       confirmar={mostrada?.confirmar ?? ""}
       color={mostrada?.color}
+      cancelar={mostrada?.cancelar}
       mensaje={mostrada?.mensaje}
       titulo={mostrada?.titulo ?? ""}
       visible={pedida !== null}

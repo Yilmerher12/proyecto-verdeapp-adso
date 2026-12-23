@@ -219,7 +219,7 @@
     "punto": "Collection point",
     "nuevoPunto": "New collection point",
     "editarPunto": "Edit collection point",
-    "comentariosPunto": "Administrator comments"
+    "comentariosPunto": "Internal notes"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -1349,7 +1349,7 @@
       "reactivarCuerpo": "It will appear again in the residents' and recyclers' directory.",
       "reactivarSi": "Yes, reactivate",
       "eliminarTitulo": "Permanently delete «{{nombre}}»?",
-      "eliminarCuerpo": "This action cannot be undone: the record is fully erased and you won't see it even here. If you only want it hidden, deactivate it instead.",
+      "eliminarCuerpo": "This action cannot be undone: the record and its internal notes are fully erased and you won't see them even here. If you only want it hidden, deactivate it instead.",
       "eliminarSi": "Yes, delete"
     },
     "avisos": {
@@ -1380,7 +1380,7 @@
       "telefono": "Contact phone",
       "foto": "Point photo (optional)",
       "fotoActual": "Current point photo",
-      "motivo": "Reason for the change (optional, saved in the comments)",
+      "motivo": "Reason for the change (optional, saved in the internal notes)",
       "motivoPlaceholder": "E.g. the previous manager left the position.",
       "datosPersonales": "Do not enter a person's personal data without their authorization.",
       "guardar": "Save point",
@@ -1396,14 +1396,23 @@
       }
     },
     "comentarios": {
-      "ver": "View comments",
-      "titulo": "Administrator comments",
-      "nota": "Only the System Administrator sees them, and they cannot be edited or deleted.",
-      "vacio": "There are no comments about this point yet.",
-      "placeholder": "Write a comment about this point…",
-      "etiqueta": "New comment",
-      "agregar": "Add comment",
-      "errorAgregar": "Could not save the comment. Please try again.",
+      "ver": "Internal notes",
+      "titulo": "Internal notes",
+      "nota": "Only system administrators see them. They cannot be edited or deleted.",
+      "vacioTitulo": "No notes",
+      "vacio": "There are no notes about this point yet.",
+      "nueva": "+ New note",
+      "tituloNueva": "New note",
+      "etiqueta": "Note",
+      "placeholder": "Write a note about this point…",
+      "guardar": "Save",
+      "guardarTitulo": "Save the note?",
+      "guardarCuerpo": "It cannot be edited or deleted afterwards.",
+      "guardarSi": "Yes, save",
+      "errorAgregar": "Could not save the note. Please try again.",
+      "descartarTitulo": "Discard the note?",
+      "seguir": "Keep writing",
+      "descartar": "Discard",
       "autorEliminado": "Deleted account",
       "de": "{{autor}} · {{fecha}}"
     }
