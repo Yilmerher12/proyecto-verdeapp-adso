@@ -10,8 +10,8 @@ import { claveBloqueo, type TipoAviso } from "@/reciclador/reglas";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { perfilDePrueba } from "@/test-utils/perfil";
 
-// ¿Qué? Pruebas de los 4 botones de aviso del Inicio del Reciclador: se apagan con su razón según el estado, no responden al toque
-//       cuando están apagados, piden confirmación, envían al conjunto elegido y explican el rechazo del servidor.
+// ¿Qué? Pruebas de la visita en tres pasos del Inicio del Reciclador: cada paso ofrece solo el aviso que aplica o dice por
+//       qué no, piden confirmación, envían al conjunto elegido y explican el rechazo del servidor.
 // ¿Para qué? Un aviso mal enviado (a otro conjunto o fuera de regla) llega a todos los residentes: las reglas deben ser las del backend.
 // ¿Impacto? El backend simulado tiene estado: enviar un aviso cambia el estado del conjunto y el Inicio vuelve a cargarlo.
 const conjunto = (id: string, nombre: string) => ({
@@ -36,6 +36,9 @@ const estado = (id: string, extra: Partial<Estado> = {}): Estado => ({
   puede_avisar_llegada: true,
   ...extra,
 });
+
+const AVISO_RECIENTE =
+  "Ya avisaste hace poco. Podrás avisar de nuevo cuando pasen 2 horas desde tu llegada.";
 
 async function abrir(
   conjuntos: ReturnType<typeof conjunto>[],
@@ -67,7 +70,7 @@ async function abrir(
 const envios = () => llamadas.filter((c) => esRuta(c, "notificaciones/enviar"));
 const boton = (nombre: string) => screen.getByRole("button", { name: nombre });
 
-describe("Inicio del Reciclador · botones de aviso", () => {
+describe("Inicio del Reciclador · tu visita", () => {
   beforeEach(async () => {
     await i18n.changeLanguage("es");
     reiniciarLlamadas();
@@ -75,54 +78,58 @@ describe("Inicio del Reciclador · botones de aviso", () => {
     await borrarTokens();
   });
 
-  it("antes de llegar solo se puede avisar la llegada y los demás dicen por qué no", async () => {
+  const visita = () => screen.findByText("Tu visita a Torres del Sol");
+  const sinBoton = (nombre: string) =>
+    expect(screen.queryByRole("button", { name: nombre })).toBeNull();
+
+  it("antes de llegar solo ofrece la llegada; los otros pasos dicen por qué", async () => {
     await abrir([A], [estado("c-a")]);
-    await screen.findByText("Enviar notificación");
+    await visita();
 
     expect(boton("Llegué al conjunto")).toBeEnabled();
-    for (const nombre of ["SHUT está lleno", "SHUT ya está libre", "Finalicé separación"]) {
-      expect(boton(nombre)).toBeDisabled();
+    for (const nombre of ["SHUT está lleno", "SHUT ya está libre", "Finalicé la separación"]) {
+      sinBoton(nombre);
     }
-    expect(screen.getAllByText("Avisa tu llegada primero")).toHaveLength(3);
+    expect(screen.getByText("Avisa tu llegada primero")).toBeOnTheScreen();
+    expect(screen.getByText("Libre")).toBeOnTheScreen();
   });
 
-  it("ya en el conjunto con el SHUT libre: no repite la llegada ni el «libre»", async () => {
+  it("al llegar quedan dos activos: el cambio del SHUT que aplica y finalizar", async () => {
     await abrir([A], [estado("c-a", { presente: true })]);
-    await screen.findByText("Enviar notificación");
+    await visita();
 
-    expect(boton("Llegué al conjunto")).toBeDisabled();
-    expect(screen.getByText("Ya llegaste")).toBeOnTheScreen();
+    expect(screen.getByText("Ya avisaste tu llegada")).toBeOnTheScreen();
+    sinBoton("Llegué al conjunto");
     expect(boton("SHUT está lleno")).toBeEnabled();
-    expect(boton("SHUT ya está libre")).toBeDisabled();
-    expect(screen.getByText("Ya está reportado libre")).toBeOnTheScreen();
-    expect(boton("Finalicé separación")).toBeEnabled();
+    sinBoton("SHUT ya está libre");
+    expect(boton("Finalicé la separación")).toBeEnabled();
   });
 
-  it("con el SHUT ya lleno no se puede reportar lleno otra vez, pero sí libre", async () => {
+  it("con el SHUT lleno solo ofrece avisar que ya está libre", async () => {
     await abrir([A], [estado("c-a", { presente: true, shut_lleno: true })]);
-    await screen.findByText("Enviar notificación");
+    await visita();
 
-    expect(boton("SHUT está lleno")).toBeDisabled();
-    expect(screen.getByText("Ya está reportado lleno")).toBeOnTheScreen();
+    expect(screen.getByText("Lleno")).toBeOnTheScreen();
+    sinBoton("SHUT está lleno");
     expect(boton("SHUT ya está libre")).toBeEnabled();
   });
 
-  it("si avisó la llegada hace menos de 2 horas no la deja repetir", async () => {
+  it("si avisó la llegada hace menos de 2 horas no ofrece el botón y explica por qué", async () => {
     await abrir([A], [estado("c-a", { puede_avisar_llegada: false })]);
-    await screen.findByText("Enviar notificación");
+    await visita();
 
-    expect(boton("Llegué al conjunto")).toBeDisabled();
-    expect(screen.getByText("Avisaste hace menos de 2 h")).toBeOnTheScreen();
+    sinBoton("Llegué al conjunto");
+    expect(screen.getByText(AVISO_RECIENTE)).toBeOnTheScreen();
   });
 
-  it("un botón apagado no abre la confirmación al tocarlo", async () => {
-    await abrir([A], [estado("c-a")]);
-    await screen.findByText("Enviar notificación");
+  it("finalizar avisa y deja la tarjeta otra vez en el primer paso", async () => {
+    await abrir([A], [estado("c-a", { presente: true, puede_avisar_llegada: false })]);
+    await userEvent.press(await screen.findByRole("button", { name: "Finalicé la separación" }));
+    await userEvent.press(await screen.findByRole("button", { name: "Enviar aviso" }));
 
-    await userEvent.press(boton("SHUT está lleno"));
-
-    expect(screen.queryByText("¿Avisar que el SHUT está lleno?")).toBeNull();
-    expect(envios()).toHaveLength(0);
+    expect(await screen.findByText(AVISO_RECIENTE)).toBeOnTheScreen();
+    expect(JSON.parse(String(envios()[0].data)).tipo).toBe("FINALIZACION_RECICLADOR");
+    sinBoton("Finalicé la separación");
   });
 
   it("pide confirmación con el nombre del conjunto y «Cancelar» no envía nada", async () => {
@@ -139,7 +146,7 @@ describe("Inicio del Reciclador · botones de aviso", () => {
     expect(envios()).toHaveLength(0);
   });
 
-  it("«Enviar aviso» manda el tipo y el conjunto, avisa y los botones cambian con el nuevo estado", async () => {
+  it("«Enviar aviso» manda el tipo y el conjunto, avisa y la visita pasa al siguiente paso", async () => {
     await abrir([A], [estado("c-a")]);
     await userEvent.press(await screen.findByRole("button", { name: "Llegué al conjunto" }));
 
@@ -150,12 +157,11 @@ describe("Inicio del Reciclador · botones de aviso", () => {
       tipo: "LLEGADA_RECICLADOR",
       id_conjunto_residencial: "c-a",
     });
-    await waitFor(() => expect(boton("Llegué al conjunto")).toBeDisabled());
+    expect(await screen.findByText("Ya avisaste tu llegada")).toBeOnTheScreen();
     expect(boton("SHUT está lleno")).toBeEnabled();
-    expect(screen.getByText("Estás en el conjunto")).toBeOnTheScreen();
   });
 
-  it("si el servidor rechaza, el motivo sale dentro de la ventana y no se cierra", async () => {
+  it("si el servidor rechaza, el motivo sale en la tarjeta", async () => {
     await abrir([A], [estado("c-a", { presente: true })], {
       status: 400,
       detail: "El SHUT de este conjunto ya está reportado como lleno.",
@@ -167,8 +173,7 @@ describe("Inicio del Reciclador · botones de aviso", () => {
     expect(
       await screen.findByText("El SHUT de este conjunto ya está reportado como lleno."),
     ).toBeOnTheScreen();
-    expect(screen.getByText("¿Avisar que el SHUT está lleno?")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Enviar aviso" })).toBeEnabled();
+    expect(boton("SHUT está lleno")).toBeEnabled();
   });
 
   it("con varios conjuntos el aviso va al que está elegido", async () => {
@@ -194,7 +199,7 @@ describe("Inicio del Reciclador · botones de aviso", () => {
     await abrir([], []);
     await screen.findByText("Sin conjuntos autorizados");
 
-    expect(screen.queryByText("Enviar notificación")).toBeNull();
+    expect(screen.queryByText(/Tu visita/)).toBeNull();
   });
 
   it("en inglés usa los textos en inglés", async () => {
@@ -202,7 +207,7 @@ describe("Inicio del Reciclador · botones de aviso", () => {
     await abrir([A], [estado("c-a")]);
 
     expect(await screen.findByRole("button", { name: "I arrived at the building" })).toBeEnabled();
-    expect(screen.getAllByText("Notify your arrival first")).toHaveLength(3);
+    expect(screen.getByText("Notify your arrival first")).toBeOnTheScreen();
   });
 });
 

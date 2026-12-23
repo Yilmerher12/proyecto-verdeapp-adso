@@ -1,11 +1,12 @@
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
 import { BotonesDeAviso } from "@/components/BotonesDeAviso";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import { MensajeFlotante, type Mensaje } from "@/components/MensajeFlotante";
 import { Pantalla } from "@/components/Pantalla";
 import { TarjetaConjuntoReciclador } from "@/components/TarjetaConjuntoReciclador";
 import { TarjetaAuditoriaPendiente } from "@/components/TarjetaAuditoriaPendiente";
@@ -14,10 +15,10 @@ import { useInicioReciclador } from "@/hooks/use-inicio-reciclador";
 import { useTheme } from "@/hooks/use-theme";
 import { conjuntoActivo, necesitaAuditoria } from "@/reciclador/reglas";
 
-// ¿Qué? Inicio del Reciclador: sus invitaciones pendientes, la auditoría pendiente, el conjunto que está atendiendo con su estado y
-//       los 4 botones de aviso.
+// ¿Qué? Inicio del Reciclador: sus invitaciones pendientes, la auditoría pendiente, el conjunto que está atendiendo y su
+//       visita en tres pasos.
 // ¿Para qué? Es `RecicladorDashboard` de la web adaptado al celular (prototipo-pantallas-reciclador-movil.md, sección 3). Un
-//           conjunto a la vez: lo que elige en el selector decide el estado, los botones y la auditoría de todo el Inicio.
+//           conjunto a la vez: lo que elige en el selector decide la visita y la auditoría de todo el Inicio.
 // ¿Impacto? Es un ScrollView para que con letra grande o en un teléfono pequeño nada quede fuera de alcance. Deslizar hacia abajo
 //           vuelve a pedir todo. Si una de las cuatro cargas falla pero hay datos, se ve lo que llegó y un aviso con «Reintentar».
 export default function InicioReciclador() {
@@ -27,6 +28,7 @@ export default function InicioReciclador() {
   const datos = useInicioReciclador();
   const [elegido, setElegido] = useState<string | null>(null);
   const [refrescando, setRefrescando] = useState(false);
+  const [mensaje, setMensaje] = useState<Mensaje | null>(null);
   const primera = useRef(true);
   const { recargar } = datos;
 
@@ -42,6 +44,13 @@ export default function InicioReciclador() {
       void recargar();
     }, [recargar]),
   );
+
+  // ¿Qué? El mensaje de un aviso se quita solo: a los 5 segundos si salió bien y a los 8 si es un rechazo, que hay que leer.
+  useEffect(() => {
+    if (!mensaje) return;
+    const reloj = setTimeout(() => setMensaje(null), mensaje.error ? 8000 : 5000);
+    return () => clearTimeout(reloj);
+  }, [mensaje]);
 
   async function refrescar() {
     setRefrescando(true);
@@ -94,13 +103,15 @@ export default function InicioReciclador() {
             <TarjetaConjuntoReciclador
               conjuntos={datos.conjuntos}
               activo={activo}
-              estado={datos.estados.find(
-                (e) => e.id_conjunto_residencial === activo.id_conjunto_residencial,
-              )}
               ultimas={datos.ultimas}
               alElegir={setElegido}
             />
-            <BotonesDeAviso conjunto={activo} estados={datos.estados} alCambiar={datos.recargar} />
+            <BotonesDeAviso
+              conjunto={activo}
+              estados={datos.estados}
+              alCambiar={datos.recargar}
+              alResultado={setMensaje}
+            />
           </>
         ) : (
           <EstadoVacio
@@ -123,11 +134,13 @@ export default function InicioReciclador() {
       >
         {contenido()}
       </ScrollView>
+      <MensajeFlotante mensaje={mensaje} />
     </Pantalla>
   );
 }
 
 const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 14 },
+  // El espacio de abajo deja subir el último botón por encima del mensaje flotante.
+  contenido: { padding: 16, gap: 14, paddingBottom: 96 },
   aviso: { borderRadius: 8, padding: 12 },
 });

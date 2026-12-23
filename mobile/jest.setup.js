@@ -37,6 +37,8 @@ function mockDeReanimated() {
     Easing: { out: (f) => f, in: (f) => f, cubic: (x) => x },
     FadeIn: encadenable,
     FadeInDown: encadenable,
+    FadeOutDown: encadenable,
+    LinearTransition: encadenable,
     SlideInDown: encadenable,
     SlideOutDown: encadenable,
     FadeOut: encadenable,
