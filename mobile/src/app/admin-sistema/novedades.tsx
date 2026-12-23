@@ -1,14 +1,14 @@
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { AvisoExito } from "@/components/AvisoExito";
+import { Boton } from "@/components/Boton";
 import { FiltrosNovedades } from "@/components/FiltrosNovedades";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { Pantalla } from "@/components/Pantalla";
 import { TarjetaNovedadAdmin } from "@/components/TarjetaNovedadAdmin";
-import { useTheme } from "@/hooks/use-theme";
 import { alCambiarNovedades, elegirNovedad, pedirNovedadesAdmin } from "@/novedades/admin";
 import type { FiltroAlcance, NovedadAdmin } from "@/novedades/reglas";
 
@@ -18,7 +18,6 @@ import type { FiltroAlcance, NovedadAdmin } from "@/novedades/reglas";
 // ¿Impacto? Los filtros viajan al servidor. Cambiar cualquiera reinicia la lista. Al publicar, editar o archivar (ver `novedades/admin.ts`)
 //           la lista vuelve a pedir desde el principio y muestra arriba el aviso de lo que pasó.
 export default function Novedades() {
-  const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const [alcance, setAlcance] = useState<FiltroAlcance>("TODAS");
@@ -45,15 +44,11 @@ export default function Novedades() {
         clave={JSON.stringify({ alcance, verArchivadas, busqueda, version })}
         encabezado={
           <View>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => router.push("/admin-sistema/nueva-novedad")}
-              style={[styles.nueva, { backgroundColor: theme.accent }]}
-            >
-              <Text style={{ color: theme.onAccent, fontSize: 16, fontWeight: "600" }}>
-                {`+ ${t("novedades.admin.form.nueva")}`}
-              </Text>
-            </Pressable>
+            <Boton
+              alPresionar={() => router.push("/admin-sistema/nueva-novedad")}
+              estilo={styles.nueva}
+              etiqueta={`+ ${t("novedades.admin.form.nueva")}`}
+            />
             {aviso ? (
               <View style={styles.aviso}>
                 <AvisoExito texto={aviso} />
@@ -104,12 +99,5 @@ export default function Novedades() {
 
 const styles = StyleSheet.create({
   aviso: { paddingHorizontal: 16, paddingTop: 12 },
-  nueva: {
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    marginHorizontal: 16,
-    marginTop: 16,
-  },
+  nueva: { marginHorizontal: 16, marginTop: 16 },
 });
