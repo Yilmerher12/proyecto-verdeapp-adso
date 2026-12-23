@@ -1,12 +1,11 @@
 import { useRouter } from "expo-router";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { avisarCambioDeComunicados } from "@/comunicados/admin";
 import { EsqueletoLista, EstadoDeError } from "@/components/EstadosComunes";
 import { FormularioComunicado } from "@/components/FormularioComunicado";
 import { Pantalla } from "@/components/Pantalla";
-import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { useConjuntosAdministrados } from "@/hooks/use-conjuntos-administrados";
 
 // ¿Qué? Pantalla «Nuevo comunicado» (`/admin-conjunto/nuevo-comunicado`): el formulario para publicar.
@@ -19,25 +18,22 @@ export default function NuevoComunicado() {
 
   return (
     <Pantalla>
-      <ScrollDeFormulario
-        contentContainerStyle={styles.contenido}
-        keyboardShouldPersistTaps="handled"
-      >
-        {datos.cargando ? (
+      {datos.cargando ? (
+        <View style={styles.contenido}>
           <EsqueletoLista filas={3} />
-        ) : datos.error ? (
-          <EstadoDeError error={datos.error} alReintentar={() => void datos.recargar()} />
-        ) : (
-          <FormularioComunicado
-            alCancelar={() => router.back()}
-            alPublicado={() => {
-              avisarCambioDeComunicados(t("comunicados.admin.publicado"), true);
-              router.back();
-            }}
-            conjuntos={datos.conjuntos}
-          />
-        )}
-      </ScrollDeFormulario>
+        </View>
+      ) : datos.error ? (
+        <EstadoDeError error={datos.error} alReintentar={() => void datos.recargar()} />
+      ) : (
+        <FormularioComunicado
+          alCancelar={() => router.back()}
+          alPublicado={() => {
+            avisarCambioDeComunicados(t("comunicados.admin.publicado"), true);
+            router.back();
+          }}
+          conjuntos={datos.conjuntos}
+        />
+      )}
     </Pantalla>
   );
 }

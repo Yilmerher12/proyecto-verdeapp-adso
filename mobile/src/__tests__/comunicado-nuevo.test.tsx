@@ -128,10 +128,11 @@ describe("Nuevo comunicado", () => {
     expect(screen.queryByText("Torres del Sol")).not.toBeOnTheScreen();
   });
 
-  it("sin mensaje no envía y dice qué falta", async () => {
+  it("sin mensaje, «Publicar» está apagado y al salir del campo dice qué falta", async () => {
     const usuario = await abrir();
 
-    await usuario.press(screen.getByRole("button", { name: "Publicar" }));
+    expect(screen.getByRole("button", { name: "Publicar" })).toBeDisabled();
+    await usuario.type(screen.getByLabelText("Mensaje"), " ");
 
     expect(await screen.findByText("El texto del comunicado es obligatorio.")).toBeOnTheScreen();
     expect(cuerpo()).toBeUndefined();
@@ -141,8 +142,12 @@ describe("Nuevo comunicado", () => {
     const usuario = await abrir();
     await usuario.type(screen.getByLabelText("Mensaje"), "Asamblea", { skipBlur: true });
 
-    await usuario.press(screen.getByRole("radio", { name: /Convocatoria/ }));
-    await usuario.press(screen.getByRole("button", { name: "Publicar" }));
+    await usuario.press(screen.getByRole("button", { name: /^Tipo de comunicado:/ }));
+    await usuario.press(screen.getByRole("radio", { name: "Convocatoria" }));
+    expect(screen.getByRole("button", { name: "Publicar" })).toBeDisabled();
+    // ¿Qué? Abrir y cerrar el calendario sin elegir es «salir del campo»: ahí sale el error.
+    await usuario.press(screen.getByRole("button", { name: /Fecha del evento/ }));
+    await usuario.press(screen.getByText("Listo"));
     expect(
       await screen.findByText(
         "Los comunicados de tipo Convocatoria necesitan la fecha del evento.",
@@ -163,18 +168,15 @@ describe("Nuevo comunicado", () => {
     });
   });
 
-  it("una expiración elegida se manda como el final de ese día y se puede quitar", async () => {
+  it("una expiración elegida se ve completa y se manda como el final de ese día", async () => {
     const usuario = await abrir();
     await usuario.type(screen.getByLabelText("Mensaje"), "Aviso", { skipBlur: true });
 
     await usuario.press(screen.getByRole("button", { name: /Fecha de expiración/ }));
     await usuario.press(screen.getByLabelText("Calendario"));
     expect(screen.queryByText(/Expira: sugerida/)).not.toBeOnTheScreen();
-    await usuario.press(screen.getByText("Quitar fecha"));
-    expect(screen.getByText(/Expira: sugerida/)).toBeOnTheScreen();
-
-    // ¿Qué? En Jest la plataforma es iPhone: el calendario queda abierto hasta tocar «Listo», así que se vuelve a elegir sin reabrirlo.
-    await usuario.press(screen.getByLabelText("Calendario"));
+    expect(screen.queryByText("Quitar fecha")).not.toBeOnTheScreen();
+    expect(screen.getByText(new RegExp(String(mockFecha.getFullYear())))).toBeOnTheScreen();
     await usuario.press(screen.getByRole("button", { name: "Publicar" }));
 
     await waitFor(() => expect(cuerpo()).toBeDefined());
@@ -190,9 +192,9 @@ describe("Nuevo comunicado", () => {
 
     await usuario.press(screen.getByRole("button", { name: /Fecha de expiración/ }));
     await usuario.press(screen.getByLabelText("Calendario"));
-    await usuario.press(screen.getByRole("button", { name: "Publicar" }));
 
     expect(await screen.findByText(/no puede superar 365 días/)).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Publicar" })).toBeDisabled();
     expect(cuerpo()).toBeUndefined();
   });
 
@@ -200,6 +202,7 @@ describe("Nuevo comunicado", () => {
     const usuario = await abrir();
     await usuario.type(screen.getByLabelText("Mensaje"), "Aviso", { skipBlur: true });
 
+    await usuario.press(screen.getByRole("button", { name: /^Para:/ }));
     await usuario.press(screen.getByRole("radio", { name: "Recicladores" }));
     await usuario.press(screen.getByRole("button", { name: "Publicar" }));
 
@@ -238,6 +241,21 @@ describe("Nuevo comunicado", () => {
 
     await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
 
+    await waitFor(() => expect(screen).toHavePathname("/admin-conjunto/comunicados"));
+    expect(cuerpo()).toBeUndefined();
+  });
+
+  it("«Cancelar» con algo escrito pregunta antes: «Seguir editando» se queda y «Sí, descartar» sale", async () => {
+    const usuario = await abrir();
+    await usuario.type(screen.getByLabelText("Mensaje"), "A medias", { skipBlur: true });
+
+    await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.getByText("¿Descartar los cambios?")).toBeOnTheScreen();
+    await usuario.press(screen.getByRole("button", { name: "Seguir editando" }));
+    expect(screen.getByDisplayValue("A medias")).toBeOnTheScreen();
+
+    await usuario.press(screen.getByRole("button", { name: "Volver" }));
+    await usuario.press(screen.getByRole("button", { name: "Sí, descartar" }));
     await waitFor(() => expect(screen).toHavePathname("/admin-conjunto/comunicados"));
     expect(cuerpo()).toBeUndefined();
   });

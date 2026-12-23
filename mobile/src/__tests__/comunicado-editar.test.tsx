@@ -105,8 +105,8 @@ describe("Editar comunicado", () => {
 
     expect(screen.getByDisplayValue("Corte de agua el sábado")).toBeOnTheScreen();
     expect(screen.getByText("Torres del Sol")).toBeOnTheScreen();
-    expect(screen.getByRole("radio", { name: /Residentes/ })).toBeSelected();
-    expect(screen.getByRole("radio", { name: /Residentes/ })).toBeDisabled();
+    expect(screen.getByText("Residentes")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Para:/ })).not.toBeOnTheScreen();
     expect(screen.getByText(/no se pueden cambiar después de publicar/)).toBeOnTheScreen();
   });
 
@@ -160,9 +160,8 @@ describe("Editar comunicado", () => {
     const usuario = await abrir("VENCIDOS");
     expect(screen.getByText(/Este comunicado ya venció/)).toBeOnTheScreen();
 
-    await usuario.press(screen.getByRole("button", { name: "Guardar cambios" }));
-    expect(await screen.findByText(/hoy o una fecha futura/)).toBeOnTheScreen();
-    expect(peticion()).toBeUndefined();
+    expect(screen.getByText(/hoy o una fecha futura/)).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeDisabled();
 
     await usuario.press(screen.getByRole("button", { name: /Fecha de expiración/ }));
     await usuario.press(screen.getByLabelText("Calendario"));

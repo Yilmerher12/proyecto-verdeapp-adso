@@ -4,7 +4,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { fechaASelector, fechaDeSelector } from "@/comunicados/reglas";
-import { formatearDiaMes } from "@/fechas/formato";
+import { formatearFechaCompleta } from "@/fechas/formato";
 import { useTheme } from "@/hooks/use-theme";
 import { Calendar } from "lucide-react-native";
 
@@ -24,6 +24,7 @@ export function CampoDeFecha({
   error,
   ayuda,
   limpiable = false,
+  alCerrar,
 }: {
   etiqueta: string;
   valor: string;
@@ -33,26 +34,32 @@ export function CampoDeFecha({
   error?: string;
   ayuda?: string;
   limpiable?: boolean;
+  // Se llama al cerrar el calendario, haya o no fecha: es el «salir del campo» para validarlo.
+  alCerrar?: () => void;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const [abierto, setAbierto] = useState(false);
   const ios = Platform.OS === "ios";
+  const cerrar = () => {
+    setAbierto(false);
+    alCerrar?.();
+  };
 
   return (
     <View style={styles.grupo}>
       <Text style={[styles.etiqueta, { color: theme.text }]}>{etiqueta}</Text>
       <Pressable
-        accessibilityLabel={`${etiqueta}, ${valor ? formatearDiaMes(valor) : t("comunicados.admin.fecha.elegir")}`}
+        accessibilityLabel={`${etiqueta}, ${valor ? formatearFechaCompleta(valor) : t("comunicados.admin.fecha.elegir")}`}
         accessibilityRole="button"
-        onPress={() => setAbierto((a) => !a)}
+        onPress={() => (abierto ? cerrar() : setAbierto(true))}
         style={[
           styles.boton,
           { backgroundColor: theme.field, borderColor: error ? theme.error : theme.borderControl },
         ]}
       >
         <Text style={{ color: valor ? theme.text : theme.textMuted, fontSize: 16 }}>
-          {valor ? formatearDiaMes(valor) : t("comunicados.admin.fecha.elegir")}
+          {valor ? formatearFechaCompleta(valor) : t("comunicados.admin.fecha.elegir")}
         </Text>
         <Calendar size={20} color={theme.textMuted} />
       </Pressable>
@@ -64,15 +71,15 @@ export function CampoDeFecha({
             maximumDate={fechaASelector(maximo)}
             minimumDate={fechaASelector(minimo)}
             mode="date"
-            onDismiss={() => setAbierto(false)}
+            onDismiss={cerrar}
             onValueChange={(_evento, fecha) => {
-              if (!ios) setAbierto(false);
+              if (!ios) cerrar();
               alCambiar(fechaDeSelector(fecha));
             }}
             value={fechaASelector(valor || minimo)}
           />
           {ios ? (
-            <Pressable onPress={() => setAbierto(false)} style={styles.accion}>
+            <Pressable onPress={cerrar} style={styles.accion}>
               <Text style={{ color: theme.link, fontWeight: "600" }}>
                 {t("comunicados.admin.fecha.listo")}
               </Text>

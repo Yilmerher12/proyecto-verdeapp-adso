@@ -42,3 +42,17 @@ export function formatearDiaMes(fechaIso: string, idioma: string = i18n.language
     timeZone: "UTC",
   });
 }
+
+// ¿Qué? Una fecha «AAAA-MM-DD» elegida en un calendario, completa: «sáb, 26 de dic de 2026».
+// ¿Para qué? En un campo de formulario «26 dic» no deja ver el año, y un comunicado puede vencer hasta 365 días después (issue #904).
+export function formatearFechaCompleta(fechaIso: string, idioma: string = i18n.language): string {
+  const locale = idioma.toLowerCase().startsWith("en") ? "en-US" : "es-CO";
+  const [y, m, d] = fechaIso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
