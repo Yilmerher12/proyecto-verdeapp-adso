@@ -14,10 +14,10 @@ import { useInicioReciclador } from "@/hooks/use-inicio-reciclador";
 import { useTheme } from "@/hooks/use-theme";
 import { conjuntoActivo, necesitaAuditoria } from "@/reciclador/reglas";
 
-// ¿Qué? Inicio del Reciclador: sus invitaciones pendientes, la auditoría pendiente, el conjunto que está atendiendo con su estado y
-//       los 4 botones de aviso.
+// ¿Qué? Inicio del Reciclador: sus invitaciones pendientes, la auditoría pendiente, el conjunto que está atendiendo y su
+//       visita en tres pasos.
 // ¿Para qué? Es `RecicladorDashboard` de la web adaptado al celular (prototipo-pantallas-reciclador-movil.md, sección 3). Un
-//           conjunto a la vez: lo que elige en el selector decide el estado, los botones y la auditoría de todo el Inicio.
+//           conjunto a la vez: lo que elige en el selector decide la visita y la auditoría de todo el Inicio.
 // ¿Impacto? Es un ScrollView para que con letra grande o en un teléfono pequeño nada quede fuera de alcance. Deslizar hacia abajo
 //           vuelve a pedir todo. Si una de las cuatro cargas falla pero hay datos, se ve lo que llegó y un aviso con «Reintentar».
 export default function InicioReciclador() {
@@ -94,9 +94,6 @@ export default function InicioReciclador() {
             <TarjetaConjuntoReciclador
               conjuntos={datos.conjuntos}
               activo={activo}
-              estado={datos.estados.find(
-                (e) => e.id_conjunto_residencial === activo.id_conjunto_residencial,
-              )}
               ultimas={datos.ultimas}
               alElegir={setElegido}
             />
