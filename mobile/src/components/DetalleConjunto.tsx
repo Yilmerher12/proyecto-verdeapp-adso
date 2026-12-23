@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -7,6 +7,7 @@ import { AvisosConjuntoAdmin } from "@/components/AvisosConjuntoAdmin";
 import { ContenidoDePestana, Pestanas } from "@/components/Pestanas";
 import { RecicladoresConjuntoAdmin } from "@/components/RecicladoresConjuntoAdmin";
 import { ResumenConjuntoAdmin } from "@/components/ResumenConjuntoAdmin";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 type PestanaConjunto = "resumen" | "avisos" | "recicladores";
@@ -22,13 +23,13 @@ export function DetalleConjunto({
   conjunto,
   avisosSinLeer,
   alActualizado,
-  conSelector,
+  selector,
 }: {
   conjunto: ConjuntoAdministrado;
   avisosSinLeer: number;
   alActualizado: () => Promise<void> | void;
-  // ¿Qué? Con selector el nombre ya se lee en él: no se repite.
-  conSelector: boolean;
+  // ¿Qué? El selector de conjunto, o `null` si solo administra uno (entonces la tarjeta muestra el nombre).
+  selector: ReactNode;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -37,14 +38,16 @@ export function DetalleConjunto({
 
   return (
     <View style={styles.contenido}>
-      {conSelector ? null : (
-        <Text accessibilityRole="header" style={[styles.nombre, { color: theme.text }]}>
-          {conjunto.nombre_conjunto}
+      <Tarjeta>
+        {selector ?? (
+          <Text accessibilityRole="header" style={[styles.nombre, { color: theme.text }]}>
+            {conjunto.nombre_conjunto}
+          </Text>
+        )}
+        <Text style={{ color: theme.textMuted }}>
+          {conjunto.direccion} — {conjunto.nombre_localidad}
         </Text>
-      )}
-      <Text style={{ color: theme.textMuted }}>
-        {conjunto.direccion} — {conjunto.nombre_localidad}
-      </Text>
+      </Tarjeta>
 
       <Pestanas
         pestanas={[
@@ -56,7 +59,8 @@ export function DetalleConjunto({
         alElegir={setPestana}
       />
 
-      <ContenidoDePestana clave={pestana} llenar={false}>
+      {/* ¿Qué? La clave lleva el conjunto: al cambiarlo, las listas empiezan de cero y no muestran datos del anterior. */}
+      <ContenidoDePestana clave={`${conjunto.id_conjunto_residencial}-${pestana}`} llenar={false}>
         {pestana === "resumen" ? (
           <ResumenConjuntoAdmin conjunto={conjunto} alActualizado={alActualizado} />
         ) : pestana === "avisos" ? (

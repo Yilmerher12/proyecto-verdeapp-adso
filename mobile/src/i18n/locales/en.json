@@ -926,7 +926,7 @@
     "desvinculacion": {
       "sectionTitle": "Your role as administrator",
       "solicitarButton": "Stop administering this building",
-      "clarification": "This sends a request to the VerdeApp team. They review it and we'll let you know the answer; until then you keep administering the building.",
+      "clarification": "This sends a request to the VerdeApp team. You keep administering while they review it.",
       "pendingBadge": "Unlink request pending",
       "motivoLabel": "Reason (optional)",
       "motivoPlaceholder": "E.g.: Contract ended",

@@ -79,8 +79,8 @@ export default function InicioAdminConjunto() {
         />
       );
     }
-    return (
-      <>
+    const selector =
+      datos.conjuntos.length > 1 ? (
         <SelectorConjunto
           activo={activo.id_conjunto_residencial}
           conjuntos={datos.conjuntos.map((c) => {
@@ -95,15 +95,14 @@ export default function InicioAdminConjunto() {
           etiqueta={t("inicioAdminConjunto.selector")}
           onCambiar={setElegido}
         />
-        {/* ¿Qué? `key` por conjunto: al cambiar, las pestañas y sus listas empiezan de cero y no muestran datos del anterior. */}
-        <DetalleConjunto
-          key={activo.id_conjunto_residencial}
-          conjunto={activo}
-          conSelector={datos.conjuntos.length > 1}
-          avisosSinLeer={datos.sinLeer[activo.id_conjunto_residencial] ?? 0}
-          alActualizado={recargar}
-        />
-      </>
+      ) : null;
+    return (
+      <DetalleConjunto
+        conjunto={activo}
+        selector={selector}
+        avisosSinLeer={datos.sinLeer[activo.id_conjunto_residencial] ?? 0}
+        alActualizado={recargar}
+      />
     );
   }
 

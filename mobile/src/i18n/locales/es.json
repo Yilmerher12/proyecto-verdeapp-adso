@@ -926,7 +926,7 @@
     "desvinculacion": {
       "sectionTitle": "Tu rol como administrador",
       "solicitarButton": "Dejar de administrar este conjunto",
-      "clarification": "Esto envía una solicitud al equipo de VerdeApp. Ellos la revisan y te avisamos la respuesta; mientras tanto sigues administrando el conjunto.",
+      "clarification": "Esto envía una solicitud al equipo de VerdeApp. Mientras la revisan, sigues administrando.",
       "pendingBadge": "Solicitud de desvinculación pendiente",
       "motivoLabel": "Motivo (opcional)",
       "motivoPlaceholder": "Ej: Fin de contrato",

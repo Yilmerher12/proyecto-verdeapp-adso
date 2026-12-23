@@ -54,10 +54,7 @@ export function Pestanas<T extends string>({
 }) {
   const theme = useTheme();
   return (
-    <View
-      accessibilityRole="tablist"
-      style={[styles.fila, { backgroundColor: theme.background, borderBottomColor: theme.border }]}
-    >
+    <View accessibilityRole="tablist" style={[styles.fila, { borderBottomColor: theme.border }]}>
       {pestanas.map(({ id, texto }) => {
         const elegida = id === activa;
         return (

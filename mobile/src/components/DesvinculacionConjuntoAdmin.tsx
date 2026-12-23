@@ -8,6 +8,7 @@ import { mensajeDeError } from "@/api/mensaje-de-error";
 import { Boton } from "@/components/Boton";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { EvitarTeclado } from "@/components/EvitarTeclado";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { Clock, UserMinus } from "lucide-react-native";
 
@@ -64,8 +65,8 @@ export function DesvinculacionConjuntoAdmin({
   }
 
   return (
-    <View style={[styles.seccion, { borderTopColor: theme.border }]}>
-      <Text accessibilityRole="header" style={[styles.titulo, { color: theme.textMuted }]}>
+    <Tarjeta>
+      <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
         {t(`${k}.sectionTitle`)}
       </Text>
 
@@ -146,13 +147,12 @@ export function DesvinculacionConjuntoAdmin({
           </View>
         </EvitarTeclado>
       </Modal>
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  seccion: { borderTopWidth: 1, paddingTop: 14, gap: 8, marginTop: 8 },
-  titulo: { fontSize: 12, fontWeight: "700", textTransform: "uppercase", letterSpacing: 0.5 },
+  titulo: { fontSize: 15, fontWeight: "700" },
   pendiente: {
     flexDirection: "row",
     alignItems: "center",
