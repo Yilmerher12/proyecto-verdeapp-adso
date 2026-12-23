@@ -657,6 +657,8 @@ Es la pantalla que se abre al tocar un usuario en la lista de Usuarios del Inici
 - **«Desactivar cuenta» es un botón secundario al final de la ficha**, o «Activar cuenta» si está desactivada. Sin «Editar» ni menú «⋯»: todavía no hay edición. Cuando llegue (por ejemplo, cambiar a un residente de conjunto), se decide dónde va.
 - **La confirmación de desactivar** conserva el motivo opcional y usa el botón principal («Desactivar») y no el rojo: la regla de la sección 9.2 reserva el rojo para «Eliminar», «Dar de baja», «Dejar de administrar este conjunto» y «Revocar acceso», y una cuenta desactivada se vuelve a activar con «Activar cuenta».
 
+> **Hecho** en el issue #891. Si una cuenta tiene varias razones para no entrar, la línea de estado muestra una, en este orden: desactivada (solo el administrador la reactiva), correo sin verificar (la persona tiene que hacer algo) y bloqueada por intentos (se libera sola).
+
 ### 10.10 Lo que no se pudo comprobar (Administrador del Sistema)
 - Cómo se ven las dos columnas de localidad y conjunto en un teléfono pequeño. Si quedan angostas, se apilan.
 - Cuántos usuarios y conjuntos reales hay: con muchos, los selectores necesitan el buscador que hoy tienen los de conjuntos.
