@@ -526,6 +526,8 @@ Prototipo: [`estados.html`](../prototipos/prototipos-rediseno-movil/estados.html
 - **Lo que se conserva:** el selector con la hoja inferior, las tarjetas de invitación y de auditoría pendiente (que solo salen cuando hay algo), y las confirmaciones antes de cada aviso.
 - **Lo que queda fuera de este issue:** el tono general de la app, que el equipo describe como «muy WhatsApp» (fondo verde grisáceo y blanco), viene de la paleta base. La marca, el logo y los colores base se tratan en el issue de colores.
 
+**Hecho (issue #888).** «Tu visita» en tres pasos está en la app. Al llegar quedan dos botones activos (el cambio del SHUT y finalizar): las reglas de los avisos no cambiaron. Las dos etiquetas de estado se quitaron de «Mis conjuntos»: la llegada y el SHUT se ven en los pasos.
+
 ### 10.5 Lo que no se pudo comprobar (Reciclador)
 - Cómo se ve en un teléfono real, con letra grande y en modo oscuro (sobre todo el botón oscuro de «Finalicé»).
 - Si el estado del SHUT debe seguir visible tras finalizar: se dejó así porque el SHUT es del conjunto y no de la visita, pero no se verificó con el backend.
