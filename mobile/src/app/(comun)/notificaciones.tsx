@@ -13,12 +13,14 @@ import { useTheme } from "@/hooks/use-theme";
 import { rutaDeNotificacion } from "@/notificaciones/ruta";
 
 // ¿Qué? Pantalla «Notificaciones» (la abre la campana del encabezado): las últimas 30 notificaciones de la persona,
-//       las nuevas marcadas con «Nueva».
+//       las nuevas con un punto verde.
 // ¿Para qué? Es la lista de notificaciones de la web (NotificationBell y NotificationFeed) en una pantalla propia,
 //           común a los cuatro roles. Tocar una la marca como leída.
 // ¿Impacto? El backend no pagina esta lista (devuelve las últimas 30). Si no se puede marcar como leída, se avisa y la
 //           fila vuelve a «Nueva». Si el aviso tiene una pantalla propia (ver notificaciones/ruta.ts), tocarlo lleva
-//           ahí sin esperar a la respuesta del servidor. «Marcar todas leídas» y «Limpiar leídas» van arriba de la lista.
+//           ahí sin esperar a la respuesta del servidor. «Marcar todas como leídas» (verde) y «Borrar leídas» (rojo)
+//           van como texto arriba de la lista. La ventana de borrar dice cuántas son solo si la app las tiene todas; si el servidor
+//           llegó a su tope de 30, avisa que también se borran las más antiguas.
 export default function Notificaciones() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -45,12 +47,16 @@ export default function Notificaciones() {
     if (!(await lista.marcarTodasLeidas())) setAviso(t("common.actionError"));
   }
 
-  // ¿Qué? Limpiar quita las leídas de la lista y no se puede deshacer: siempre pide confirmación.
+  const cuantasLeidas = lista.items.filter((n) => n.leida).length;
+
+  // ¿Qué? Borrar quita las leídas de la lista y no se puede deshacer: siempre pide confirmación.
   const { pedirConfirmacion, ventana } = useConfirmar();
   const confirmarLimpieza = () =>
     pedirConfirmacion({
-      titulo: t("notificaciones.limpiarTitulo"),
-      mensaje: t("notificaciones.limpiarMensaje"),
+      titulo: lista.completa
+        ? t("notificaciones.limpiarTitulo", { count: cuantasLeidas })
+        : t("notificaciones.limpiarTituloSinNumero"),
+      mensaje: t(`notificaciones.${lista.completa ? "limpiarMensaje" : "limpiarMensajeAntiguas"}`),
       confirmar: t("notificaciones.limpiarConfirmar"),
       alConfirmar: () => {
         setAviso(null);
@@ -61,7 +67,7 @@ export default function Notificaciones() {
     });
 
   const hayNuevas = lista.items.some((n) => !n.leida);
-  const hayLeidas = lista.items.some((n) => n.leida);
+  const hayLeidas = cuantasLeidas > 0;
 
   if (lista.estado === "cargando") {
     return (
@@ -85,11 +91,13 @@ export default function Notificaciones() {
           <BotonDeAccion
             activo={hayNuevas}
             alTocar={() => void marcarTodas()}
+            color={theme.link}
             texto={t("notificaciones.marcarTodas")}
           />
           <BotonDeAccion
             activo={hayLeidas}
             alTocar={confirmarLimpieza}
+            color={theme.error}
             texto={t("notificaciones.limpiarLeidas")}
           />
         </View>
@@ -128,47 +136,41 @@ export default function Notificaciones() {
   );
 }
 
+// ¿Qué? Una acción de la fila, como texto de color y sin borde (issue #906). Apagada si no hay nada que hacer.
 function BotonDeAccion({
   texto,
+  color,
   activo,
   alTocar,
 }: {
   texto: string;
+  color: string;
   activo: boolean;
   alTocar: () => void;
 }) {
-  const theme = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: !activo }}
       disabled={!activo}
       onPress={alTocar}
-      style={[
-        styles.botonAccion,
-        {
-          backgroundColor: theme.inset,
-          borderColor: theme.borderControl,
-          opacity: activo ? 1 : 0.5,
-        },
-      ]}
+      style={[styles.botonAccion, { opacity: activo ? 1 : 0.4 }]}
     >
-      <Text style={{ color: theme.text, fontWeight: "600" }}>{texto}</Text>
+      <Text style={{ color, fontWeight: "700" }}>{texto}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   contenido: { padding: 16, gap: 10, flexGrow: 1 },
-  acciones: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingTop: 12 },
-  botonAccion: {
-    flex: 1,
-    minHeight: 44,
-    borderWidth: 1,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 8,
+  acciones: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    columnGap: 16,
+    paddingHorizontal: 20,
+    paddingTop: 8,
   },
+  botonAccion: { minHeight: 44, justifyContent: "center" },
   aviso: { paddingHorizontal: 16, paddingTop: 12 },
 });

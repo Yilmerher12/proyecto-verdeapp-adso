@@ -340,11 +340,14 @@
     "vaciaMensaje": "The notices that reach your account will show up here.",
     "errorAlMarcar": "Could not mark it as read. Try again.",
     "pistaAbrir": "Press to open",
-    "marcarTodas": "Mark all read",
-    "limpiarLeidas": "Clear read",
-    "limpiarTitulo": "Clear read notifications?",
-    "limpiarMensaje": "They are removed from your list and cannot be recovered.",
-    "limpiarConfirmar": "Yes, clear"
+    "marcarTodas": "Mark all as read",
+    "limpiarLeidas": "Delete read",
+    "limpiarMensaje": "They can't be recovered.",
+    "limpiarConfirmar": "Yes, delete",
+    "limpiarTitulo_one": "Delete {{count}} read notification?",
+    "limpiarTitulo_other": "Delete {{count}} read notifications?",
+    "limpiarTituloSinNumero": "Delete read notifications?",
+    "limpiarMensajeAntiguas": "All read notifications are deleted, including older ones not shown here. They can't be recovered."
   },
   "soporte": {
     "tabEscribir": "Write",

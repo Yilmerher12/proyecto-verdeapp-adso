@@ -175,35 +175,49 @@ describe("acciones sobre toda la lista", () => {
     notificacion({ id: "n-2", mensaje: "Segunda.", leida: true }),
   ];
 
-  it("«Marcar leídas» deja todas leídas y se apaga cuando ya no hay nuevas", async () => {
+  it("«Marcar todas como leídas» deja todas leídas y se apaga cuando ya no hay nuevas", async () => {
     await abrir(dos);
     const usuario = userEvent.setup();
     await screen.findByText("Primera.");
 
-    await usuario.press(screen.getByRole("button", { name: "Marcar leídas" }));
+    await usuario.press(screen.getByRole("button", { name: "Marcar todas como leídas" }));
 
     await waitFor(() => expect(screen.getByLabelText(/^Leída\. Primera/)).toBeOnTheScreen());
     expect(llamadas.some((c) => c.method === "post" && esRuta(c, "marcar-todas-leidas"))).toBe(
       true,
     );
-    expect(screen.getByRole("button", { name: "Marcar leídas" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Marcar todas como leídas" })).toBeDisabled();
   });
 
-  it("«Limpiar leídas» pide confirmación y, al confirmar, quita solo las leídas", async () => {
+  it("«Borrar leídas» pide confirmación y, al confirmar, quita solo las leídas", async () => {
     await abrir(dos);
     const usuario = userEvent.setup();
     await screen.findByText("Primera.");
 
-    await usuario.press(screen.getByRole("button", { name: "Limpiar leídas" }));
+    await usuario.press(screen.getByRole("button", { name: "Borrar leídas" }));
 
-    expect(screen.getByText("¿Limpiar las notificaciones leídas?")).toBeOnTheScreen();
-    expect(screen.getByText("Se quitan de tu lista y no se pueden recuperar.")).toBeOnTheScreen();
+    expect(screen.getByText("¿Borrar 1 notificación leída?")).toBeOnTheScreen();
+    expect(screen.getByText("No se pueden recuperar.")).toBeOnTheScreen();
     expect(llamadas.some((c) => c.method === "delete")).toBe(false);
 
-    await usuario.press(screen.getByRole("button", { name: "Sí, limpiar" }));
+    await usuario.press(screen.getByRole("button", { name: "Sí, borrar" }));
 
     await waitFor(() => expect(screen.queryByText("Segunda.")).toBeNull());
     expect(screen.getByText("Primera.")).toBeOnTheScreen();
+  });
+
+  it("con la lista llena (30) no promete una cantidad: avisa que también se borran las antiguas", async () => {
+    await abrir(
+      Array.from({ length: 30 }, (_, i) =>
+        notificacion({ id: `n-${i}`, mensaje: `Aviso ${i}.`, leida: true }),
+      ),
+    );
+    await screen.findByText("Aviso 0.");
+
+    await userEvent.setup().press(screen.getByRole("button", { name: "Borrar leídas" }));
+
+    expect(screen.getByText("¿Borrar las notificaciones leídas?")).toBeOnTheScreen();
+    expect(screen.getByText(/también las más antiguas que no ves aquí/)).toBeOnTheScreen();
   });
 
   it("si cancela la confirmación no se borra nada", async () => {
@@ -211,18 +225,18 @@ describe("acciones sobre toda la lista", () => {
     const usuario = userEvent.setup();
     await screen.findByText("Primera.");
 
-    await usuario.press(screen.getByRole("button", { name: "Limpiar leídas" }));
+    await usuario.press(screen.getByRole("button", { name: "Borrar leídas" }));
     await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
 
     expect(screen.getByText("Segunda.")).toBeOnTheScreen();
     expect(llamadas.some((c) => c.method === "delete")).toBe(false);
   });
 
-  it("si el servidor rechaza «Marcar leídas» las deja como estaban y avisa", async () => {
+  it("si el servidor rechaza «Marcar todas como leídas» las deja como estaban y avisa", async () => {
     await abrir(dos, 200, 2, 500);
     await screen.findByText("Primera.");
 
-    await userEvent.setup().press(screen.getByRole("button", { name: "Marcar leídas" }));
+    await userEvent.setup().press(screen.getByRole("button", { name: "Marcar todas como leídas" }));
 
     expect(
       await screen.findByText("No se pudo completar la acción. Inténtalo de nuevo."),
@@ -230,11 +244,11 @@ describe("acciones sobre toda la lista", () => {
     expect(screen.getByLabelText(/^Nueva\. Primera/)).toBeOnTheScreen();
   });
 
-  it("sin leídas, «Limpiar leídas» está apagado", async () => {
+  it("sin leídas, «Borrar leídas» está apagado", async () => {
     await abrir([notificacion()]);
     await screen.findByText("El SHUT está lleno.");
 
-    expect(screen.getByRole("button", { name: "Limpiar leídas" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Borrar leídas" })).toBeDisabled();
   });
 });
 

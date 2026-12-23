@@ -340,11 +340,14 @@
     "vaciaMensaje": "Aquí aparecerán los avisos que lleguen a tu cuenta.",
     "errorAlMarcar": "No se pudo marcar como leída. Intenta de nuevo.",
     "pistaAbrir": "Presiona para abrir",
-    "marcarTodas": "Marcar leídas",
-    "limpiarLeidas": "Limpiar leídas",
-    "limpiarTitulo": "¿Limpiar las notificaciones leídas?",
-    "limpiarMensaje": "Se quitan de tu lista y no se pueden recuperar.",
-    "limpiarConfirmar": "Sí, limpiar"
+    "marcarTodas": "Marcar todas como leídas",
+    "limpiarLeidas": "Borrar leídas",
+    "limpiarMensaje": "No se pueden recuperar.",
+    "limpiarConfirmar": "Sí, borrar",
+    "limpiarTitulo_one": "¿Borrar {{count}} notificación leída?",
+    "limpiarTitulo_other": "¿Borrar {{count}} notificaciones leídas?",
+    "limpiarTituloSinNumero": "¿Borrar las notificaciones leídas?",
+    "limpiarMensajeAntiguas": "Se borran todas las leídas, también las más antiguas que no ves aquí. No se pueden recuperar."
   },
   "soporte": {
     "tabEscribir": "Escribir",
