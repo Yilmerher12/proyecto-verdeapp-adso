@@ -1190,6 +1190,7 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 
 **Del sistema.**
 - **La tarjeta abre su detalle,** igual que un comunicado, en vez de alargarse. Así las dos pestañas funcionan igual. La hoja desde abajo se descartó: sirve para elegir cosas, no para leer un texto largo.
+- *Cambiado al implementar (2026-12-23, issue #908):* se usa **una hoja desde abajo que crece según el contenido**, no una pantalla. Con un aviso corto, la pantalla quedaba casi vacía; la hoja se ajusta y se desliza por dentro si el texto es largo. Se descartó mezclar hoja y pantalla según el contenido: quien toca la tarjeta no sabría qué va a pasar. Los comunicados siguen abriendo pantalla.
 - **La tarjeta** lleva «Novedad», la fecha, tres líneas del texto y una línea gris que avisa si trae imagen o video. Sin burbujas.
 - **El detalle** lleva el texto completo, la imagen grande, el botón secundario «Ver video en YouTube» (abre el navegador del teléfono) y una tarjeta con para quién es, cuándo se publicó y cuándo vence. «Para quién» pasa al detalle porque en la lista no le sirve a quien lee.
 - **El carrusel de imágenes se pospone.** La idea (de la app de TransMilenio, que el equipo mencionó) pone arriba las novedades con imagen en una franja deslizable. Solo funciona si el Administrador del Sistema sube imágenes con frecuencia; si publica solo texto, queda vacío. Faltaría decidir cuántas entran y cada cuánto cambian. Se retoma si el equipo empieza a usar imágenes.
