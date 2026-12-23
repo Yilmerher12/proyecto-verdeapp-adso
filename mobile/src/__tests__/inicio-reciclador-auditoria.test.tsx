@@ -83,7 +83,7 @@ describe("Inicio del Reciclador · auditoría pendiente", () => {
 
   it("no aparece si ya auditó hace menos de 7 días", async () => {
     await abrir([{ id: "c-a", dias: 2 }]);
-    await screen.findByText("Enviar notificación");
+    await screen.findByRole("button", { name: "Llegué al conjunto" });
 
     expect(screen.queryByText("Auditoría semanal pendiente")).toBeNull();
     expect(screen.queryByRole("button", { name: "Auditar ahora" })).toBeNull();
@@ -97,7 +97,7 @@ describe("Inicio del Reciclador · auditoría pendiente", () => {
       ],
       [conjunto("c-a", "Torres del Sol"), conjunto("c-b", "Villa Verde")],
     );
-    await screen.findByText("Enviar notificación");
+    await screen.findByRole("button", { name: "Llegué al conjunto" });
     expect(screen.queryByText("Auditoría semanal pendiente")).toBeNull();
 
     await userEvent.press(
