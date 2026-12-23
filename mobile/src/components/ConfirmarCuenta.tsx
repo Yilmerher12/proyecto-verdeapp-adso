@@ -12,8 +12,8 @@ import { useTheme } from "@/hooks/use-theme";
 //       escribir un motivo opcional de hasta 200 caracteres.
 // ¿Para qué? Es el `ConfirmModal` del panel de usuarios de la web. Activar o desactivar cambia si una persona puede entrar a la app, así
 //           que siempre se confirma. Si el servidor rechaza el cambio, el motivo sale aquí y la ventana no se cierra: el mismo botón
-//           deja reintentar sin perder lo escrito. Se ve como `VentanaConfirmacion` (botones en una fila) y confirma con el botón
-//           principal: el rojo se reserva para lo que no se deshace (issue #891).
+//           deja reintentar sin perder lo escrito. Se ve como `VentanaConfirmacion` (botones en una fila). Desactivar confirma en
+//           rojo porque sale de un botón gris y quita el acceso (regla de las ventanas, sección 9.5 de la investigación); activar, en verde.
 // ¿Impacto? `accion` en `null` = ventana cerrada. Mientras se envía, los dos botones se apagan para no enviar dos veces. El motivo se
 //           borra al cerrar la ventana. Los botones miden 48 px.
 export function ConfirmarCuenta({
@@ -85,6 +85,7 @@ export function ConfirmarCuenta({
                 alPresionar={() => alConfirmar(motivo)}
                 cargando={enviando}
                 estilo={styles.confirmar}
+                variante={desactivando ? "peligro" : "principal"}
                 etiqueta={
                   error
                     ? t("estados.reintentar")
