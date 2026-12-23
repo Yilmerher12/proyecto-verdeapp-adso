@@ -116,11 +116,11 @@ export function FichaUsuario({ perfil }: { perfil: PerfilUsuario }) {
         </View>
         <Fila>
           <View accessible accessibilityLabel={`${titulo}, ${detalle}`} style={styles.estado}>
-            <Icono size={20} color={color} />
-            <View style={styles.textoEstado}>
+            <View style={styles.tituloEstado}>
+              <Icono size={20} color={color} />
               <Text style={{ color, fontWeight: "700" }}>{titulo}</Text>
-              <Text style={{ color: theme.textMuted, fontSize: 13 }}>{detalle}</Text>
             </View>
+            <Text style={[styles.detalle, { color: theme.textMuted }]}>{detalle}</Text>
           </View>
         </Fila>
       </Tarjeta>
@@ -150,8 +150,10 @@ const styles = StyleSheet.create({
   todo: { gap: 16 },
   encabezado: { alignItems: "center", gap: 4 },
   nombre: { fontSize: 20, fontWeight: "700", textAlign: "center" },
-  estado: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
-  textoEstado: { flex: 1 },
+  // Centrada como la foto y el nombre de arriba.
+  estado: { alignItems: "center", gap: 4 },
+  tituloEstado: { flexDirection: "row", alignItems: "center", gap: 6 },
+  detalle: { fontSize: 13, textAlign: "center" },
   bloque: { padding: 16, gap: 8 },
   tituloBloque: { fontSize: 16, fontWeight: "700" },
 });
