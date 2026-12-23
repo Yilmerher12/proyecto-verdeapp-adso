@@ -1186,6 +1186,8 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 - **Dos tarjetas.** La primera lleva el tipo, el texto completo y la imagen si la hay. «Detalles» lleva cuándo se publicó y **cuándo vence**; una convocatoria suma la fecha y la hora del evento; y el Reciclador ve también el conjunto.
 - **No se muestra quién lo envió.** La API no trae el nombre del Administrador de Conjunto; mostrarlo sería un cambio de la API, que va en un issue aparte si el equipo lo quiere.
 
+- *Implementado el 2026-12-23 (issue #907).* **Cambio al verlo en el teléfono:** no hay encabezados «Urgentes» ni «Otros avisos» (la palabra se repetía y quedaba suelta sobre el fondo); los urgentes van primero con el círculo del ícono lleno en color de peligro, y los demás tipos con un círculo suave. Las pestañas que van justo bajo el título toman su fondo para separarse de la lista. El evento se muestra sin hora: la API solo entrega el día. Con menos de 4 comunicados el filtro sigue oculto, como hoy; los encabezados salen siempre que haya un urgente. «Editado» queda solo en el detalle. Convocatoria conserva el ícono de personas que ya usan la web y el Administrador de Conjunto.
+
 **Del sistema.**
 - **La tarjeta abre su detalle,** igual que un comunicado, en vez de alargarse. Así las dos pestañas funcionan igual. La hoja desde abajo se descartó: sirve para elegir cosas, no para leer un texto largo.
 - **La tarjeta** lleva «Novedad», la fecha, tres líneas del texto y una línea gris que avisa si trae imagen o video. Sin burbujas.

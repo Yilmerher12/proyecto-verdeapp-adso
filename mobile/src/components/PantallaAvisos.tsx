@@ -21,6 +21,7 @@ export function PantallaAvisos() {
   return (
     <Pantalla>
       <Pestanas
+        bajoElTitulo
         activa={vista}
         alElegir={setVista}
         pestanas={[

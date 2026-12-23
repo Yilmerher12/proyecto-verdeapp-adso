@@ -10,9 +10,9 @@ import { avisarCambioDeComunicados, type ComunicadoAdmin } from "@/comunicados/a
 import { estaVencido } from "@/comunicados/reglas";
 import { Chip } from "@/components/Chip";
 import { EtiquetaTipo } from "@/components/EtiquetaTipo";
-import { Fila } from "@/components/Fila";
 import { MiniaturaImagen } from "@/components/MiniaturaImagen";
 import { Tarjeta } from "@/components/Tarjeta";
+import { TarjetaDeDetalles } from "@/components/TarjetaDeDetalles";
 import { VentanaConfirmacion } from "@/components/VentanaConfirmacion";
 import { Espacios } from "@/constants/theme";
 import { formatearDiaMes, formatearFecha } from "@/fechas/formato";
@@ -113,19 +113,7 @@ export function DetalleComunicadoAdmin({ comunicado: c }: { comunicado: Comunica
         <MiniaturaImagen ruta={c.url_adjunto} />
       </Tarjeta>
 
-      <Tarjeta>
-        <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
-          {t(`${k}.detalle.titulo`)}
-        </Text>
-        {filas.map(([nombre, valor], i) => (
-          <Fila key={nombre} primera={i === 0}>
-            <View style={styles.dato}>
-              <Text style={{ color: theme.textMuted }}>{nombre}</Text>
-              <Text style={[styles.valor, { color: theme.text }]}>{valor}</Text>
-            </View>
-          </Fila>
-        ))}
-      </Tarjeta>
+      <TarjetaDeDetalles titulo={t(`${k}.detalle.titulo`)} filas={filas} />
 
       <VentanaConfirmacion
         alCancelar={() => setConfirmando(false)}
@@ -155,11 +143,4 @@ const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: Espacios.s },
   editado: { fontSize: 12, fontStyle: "italic" },
   texto: { fontSize: 16, lineHeight: 24 },
-  titulo: { fontSize: 15, fontWeight: "700" },
-  dato: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    gap: Espacios.m,
-  },
-  valor: { flexShrink: 1, textAlign: "right", fontWeight: "600" },
 });

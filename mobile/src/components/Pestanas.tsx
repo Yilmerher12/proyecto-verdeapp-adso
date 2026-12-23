@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
+import { Stack } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   FadeIn,
@@ -56,10 +57,14 @@ export function Pestanas<T extends string>({
   pestanas,
   activa,
   alElegir,
+  bajoElTitulo = false,
 }: {
   pestanas: Pestana<T>[];
   activa: T;
   alElegir: (id: T) => void;
+  // `true` cuando la fila va pegada a la barra del título: toma su mismo fondo y le quita la línea al título,
+  // para que se vean como un solo bloque separado del contenido (issue #907).
+  bajoElTitulo?: boolean;
 }) {
   const theme = useTheme();
   const sinMovimiento = useReducirMovimiento();
@@ -87,8 +92,13 @@ export function Pestanas<T extends string>({
     <View
       accessibilityRole="tablist"
       onLayout={(evento) => setAncho(evento.nativeEvent.layout.width)}
-      style={[styles.fila, { borderBottomColor: theme.border }]}
+      style={[
+        styles.fila,
+        { borderBottomColor: theme.border },
+        bajoElTitulo && { backgroundColor: theme.card },
+      ]}
     >
+      {bajoElTitulo ? <Stack.Screen options={{ headerShadowVisible: false }} /> : null}
       {pestanas.map(({ id, texto }) => {
         const elegida = id === activa;
         return (

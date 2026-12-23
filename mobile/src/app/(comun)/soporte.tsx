@@ -24,6 +24,7 @@ export default function Soporte() {
   return (
     <Pantalla>
       <Pestanas
+        bajoElTitulo
         activa={vista}
         alElegir={setVista}
         pestanas={[
