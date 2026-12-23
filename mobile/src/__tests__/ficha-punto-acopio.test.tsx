@@ -73,7 +73,7 @@ describe("Ficha del punto de acopio", () => {
     await userEvent.press(await screen.findByRole("button", { name: "Copiar dirección" }));
 
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith("Carrera 84 # 11A-34");
-    expect((await screen.findAllByText("Dirección copiada")).length).toBeGreaterThan(0);
+    expect(await screen.findByText("Dirección copiada")).toBeOnTheScreen();
   });
 
   it("con teléfono lo muestra y lo llama al tocarlo", async () => {

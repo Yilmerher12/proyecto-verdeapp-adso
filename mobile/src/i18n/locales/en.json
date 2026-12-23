@@ -725,7 +725,7 @@
     "ficha": {
       "ariaLabel": "Details of {{nombre}}",
       "photoAlt": "Photo of {{nombre}}",
-      "location": "Location",
+      "location": "Address",
       "contact": "Contact",
       "howToGetThere": "Get directions",
       "howToGetThereAria": "Get directions to {{nombre}} on Google Maps",
@@ -1307,7 +1307,6 @@
   "puntosAdmin": {
     "titulo": "Collection points",
     "buscar": "Search by name or address",
-    "estado": "Status",
     "estados": {
       "todos": "All",
       "activos": "Active",
@@ -1320,24 +1319,23 @@
       "buscar": "Search district",
       "sinResultados": "No district matches your search."
     },
-    "resumen": {
-      "puntos_one": "{{count}} point",
-      "puntos_other": "{{count}} points",
-      "localidades_one": "{{count}} district",
-      "localidades_other": "{{count}} districts",
-      "en": "{{puntos}} in {{localidades}}"
-    },
     "activo": "Active",
     "deBaja": "Deactivated",
     "sinTelefono": "No phone",
     "sinEncargado": "No manager",
     "vacioTitulo": "No collection points registered yet.",
     "vacioMensaje": "Register the first one with “+ New point”. It will show up here.",
+    "vacioActivosTitulo": "There are no active collection points yet.",
+    "vacioActivosMensaje": "Reactivate a deactivated point or register one with “+ New point”.",
     "vacioBajaTitulo": "There are no deactivated collection points yet.",
     "vacioBajaMensaje": "When you deactivate a point, it will appear here.",
     "vacioFiltroTitulo": "No point matches your search.",
     "vacioFiltroMensaje": "Try another name, another status or another district.",
     "acciones": {
+      "bajaDetalle": "Stops showing in the directory",
+      "reactivarDetalle": "Shows in the directory again",
+      "eliminarDetalle": "It is deleted and cannot be undone",
+      "mas": "More actions",
       "darDeBaja": "Deactivate",
       "reactivar": "Reactivate",
       "eliminar": "Delete permanently",

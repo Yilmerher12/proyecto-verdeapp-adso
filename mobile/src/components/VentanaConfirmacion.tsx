@@ -13,7 +13,8 @@ import { useTheme } from "@/hooks/use-theme";
 // ¿Impacto? El color del botón de confirmar sigue la regla del equipo «el rojo se usa una sola vez por acción»: `verde` cuando la acción
 //           salió de un botón de peligro (ya se anunció en rojo) y `rojo` solo cuando salió de algo que no es un botón de peligro (un
 //           enlace, un botón verde o gris, un menú «⋯») y quita algo. El botón de atrás de Android y un toque fuera de la ventana
-//           equivalen a «Cancelar». Un lector de pantalla lee el título y el mensaje, y no ve lo que hay detrás de la ventana.
+//           equivalen a «Cancelar». Si la acción espera al servidor, quien la usa pasa `enviando` (se apagan los dos botones y no se puede
+//           cerrar) y `error` (sale el motivo y el botón dice «Reintentar»). Un lector de pantalla lee el título y el mensaje, y no ve lo que hay detrás de la ventana.
 export type ColorConfirmacion = "verde" | "rojo";
 
 export type OpcionesConfirmacion = {
@@ -33,7 +34,11 @@ export function VentanaConfirmacion({
   color = "verde",
   alConfirmar,
   alCancelar,
+  enviando = false,
+  error,
 }: Omit<OpcionesConfirmacion, "alConfirmar"> & {
+  enviando?: boolean;
+  error?: string | null;
   visible: boolean;
   alConfirmar: () => void;
   alCancelar: () => void;
@@ -42,12 +47,17 @@ export function VentanaConfirmacion({
   const { t } = useTranslation();
 
   return (
-    <Modal animationType="fade" onRequestClose={alCancelar} transparent visible={visible}>
+    <Modal
+      animationType="fade"
+      onRequestClose={enviando ? () => {} : alCancelar}
+      transparent
+      visible={visible}
+    >
       <View style={styles.contenedor}>
         <Pressable
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          onPress={alCancelar}
+          onPress={enviando ? undefined : alCancelar}
           style={[StyleSheet.absoluteFill, styles.fondo]}
         />
         <View
@@ -61,17 +71,24 @@ export function VentanaConfirmacion({
           {mensaje ? (
             <Text style={[styles.mensaje, { color: theme.textMuted }]}>{mensaje}</Text>
           ) : null}
+          {error ? (
+            <Text accessibilityRole="alert" style={[styles.mensaje, { color: theme.error }]}>
+              {error}
+            </Text>
+          ) : null}
           <View style={styles.botones}>
             <Boton
               alPresionar={alCancelar}
+              deshabilitado={enviando}
               estilo={styles.cancelar}
               etiqueta={t("common.cancel")}
               variante="secundario"
             />
             <Boton
               alPresionar={alConfirmar}
+              cargando={enviando}
               estilo={styles.confirmar}
-              etiqueta={confirmar}
+              etiqueta={error ? t("estados.reintentar") : confirmar}
               variante={color === "rojo" ? "peligro" : "principal"}
             />
           </View>
