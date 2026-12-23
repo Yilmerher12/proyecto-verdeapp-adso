@@ -6720,6 +6720,7 @@
           "evidencias": {
             "items": {
               "type": "string",
+              "format": "binary",
               "contentMediaType": "application/octet-stream"
             },
             "type": "array",
@@ -6739,6 +6740,7 @@
         "properties": {
           "archivo": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Archivo"
           }
@@ -6753,6 +6755,7 @@
         "properties": {
           "archivo": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Archivo"
           }
