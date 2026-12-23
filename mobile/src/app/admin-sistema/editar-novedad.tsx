@@ -1,12 +1,10 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { EstadoVacio } from "@/components/EstadosComunes";
 import { FormularioNovedad } from "@/components/FormularioNovedad";
 import { Pantalla } from "@/components/Pantalla";
 import { avisarCambioDeNovedades, elegirNovedad, novedadElegida } from "@/novedades/admin";
-import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 
 // ¿Qué? Pantalla «Editar novedad» (`/admin-sistema/editar-novedad?id=...`): el mismo formulario de publicar, con los datos puestos.
 // ¿Para qué? Corregir una novedad ya publicada (sección 6 del prototipo). El rol y los conjuntos no se pueden cambiar.
@@ -21,20 +19,15 @@ export default function EditarNovedad() {
   return (
     <Pantalla>
       {novedad && !novedad.archivada ? (
-        <ScrollDeFormulario
-          contentContainerStyle={styles.contenido}
-          keyboardShouldPersistTaps="handled"
-        >
-          <FormularioNovedad
-            alCancelar={() => router.back()}
-            alGuardado={(guardada) => {
-              elegirNovedad(guardada);
-              avisarCambioDeNovedades(t("novedades.admin.form.actualizada"));
-              router.navigate("/admin-sistema/novedades");
-            }}
-            novedad={novedad}
-          />
-        </ScrollDeFormulario>
+        <FormularioNovedad
+          alCancelar={() => router.back()}
+          alGuardado={(guardada) => {
+            elegirNovedad(guardada);
+            avisarCambioDeNovedades(t("novedades.admin.form.actualizada"));
+            router.navigate("/admin-sistema/novedades");
+          }}
+          novedad={novedad}
+        />
       ) : (
         <EstadoVacio
           titulo={t("novedades.admin.noDisponibleTitulo")}
@@ -44,5 +37,3 @@ export default function EditarNovedad() {
     </Pantalla>
   );
 }
-
-const styles = StyleSheet.create({ contenido: { padding: 16 } });

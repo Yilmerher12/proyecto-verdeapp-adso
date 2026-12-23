@@ -1,8 +1,6 @@
-import { Stack } from "expo-router";
-import { useEffect, useState } from "react";
-import { AccessibilityInfo, BackHandler, Pressable, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { AccessibilityInfo, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft } from "lucide-react-native";
 
 import { api } from "@/api/cliente";
 import { mensajeDeError } from "@/api/mensaje-de-error";
@@ -23,14 +21,14 @@ import {
 import { Boton } from "@/components/Boton";
 import { CampoDeFecha } from "@/components/CampoDeFecha";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
+import { Dato, Lista } from "@/components/CamposDeFormulario";
 import { ImagenAdjunta } from "@/components/ImagenAdjunta";
 import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
-import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { Tarjeta } from "@/components/Tarjeta";
-import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { Espacios } from "@/constants/theme";
 import { formatearDiaMes } from "@/fechas/formato";
 import { useImagenAdjunta } from "@/hooks/use-imagen-adjunta";
+import { useSalirConCambios } from "@/hooks/use-salir-con-cambios";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? El formulario de un comunicado: conjunto, destinatarios, tipo, fecha del evento (solo Convocatoria), mensaje, imagen opcional y
@@ -95,10 +93,6 @@ export function FormularioComunicado({
 
   const incompleto = !!(errores.texto || errores.evento || errores.expiracion);
 
-  // ¿Qué? Salir con algo cambiado («Cancelar», la flecha o el botón atrás del teléfono) pregunta antes de descartarlo (issue #904).
-  // ¿Impacto? Esta pantalla es una pestaña oculta y no una pila, así que `usePreventRemove` no se dispara: las tres salidas pasan por
-  //           `salir`. Tocar otra pestaña de la barra de abajo NO pregunta.
-  const { pedirConfirmacion, ventana } = useConfirmar();
   const [inicial] = useState({
     idConjunto,
     destinatarios,
@@ -118,24 +112,7 @@ export function FormularioComunicado({
     imagenActual !== inicial.imagenActual ||
     !!imagen.url ||
     imagen.subiendo;
-  function salir() {
-    if (!cambiado) return alCancelar();
-    pedirConfirmacion({
-      titulo: t(`${k}.descartar.titulo`),
-      mensaje: t(`${k}.descartar.mensaje`),
-      confirmar: t(`${k}.descartar.si`),
-      cancelar: t(`${k}.descartar.no`),
-      color: "rojo",
-      alConfirmar: alCancelar,
-    });
-  }
-  useEffect(() => {
-    const atras = BackHandler.addEventListener("hardwareBackPress", () => {
-      salir();
-      return true;
-    });
-    return () => atras.remove();
-  });
+  const { salir, elementos } = useSalirConCambios(cambiado, alCancelar);
 
   async function guardar() {
     setEnviando(true);
@@ -173,20 +150,7 @@ export function FormularioComunicado({
 
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerLeft: () => (
-            <Pressable
-              accessibilityLabel={t("common.back")}
-              accessibilityRole="button"
-              onPress={salir}
-              style={styles.atras}
-            >
-              <ChevronLeft color={theme.text} size={22} />
-            </Pressable>
-          ),
-        }}
-      />
+      {elementos}
       <ScrollDeFormulario
         contentContainerStyle={styles.formulario}
         keyboardShouldPersistTaps="handled"
@@ -322,69 +286,15 @@ export function FormularioComunicado({
           etiqueta={t(`${k}.${editando ? "guardar" : "publicar"}`)}
         />
       </View>
-      {ventana}
     </>
-  );
-}
-
-function Dato({ nombre, valor }: { nombre: string; valor: string }) {
-  const theme = useTheme();
-  return (
-    <View style={styles.grupo}>
-      <Text style={[styles.etiqueta, { color: theme.text }]}>{nombre}</Text>
-      <Text style={{ color: theme.text }}>{valor}</Text>
-    </View>
-  );
-}
-
-// ¿Qué? Un campo que se elige de una lista: la etiqueta arriba y el selector común de la app, sin buscador para listas cortas.
-function Lista({
-  etiqueta,
-  elegir,
-  opciones,
-  activo,
-  onCambiar,
-}: {
-  etiqueta: string;
-  // Título de la hoja; sin él se usan los textos de «conjunto», que traen buscador.
-  elegir?: string;
-  opciones: { id: string; nombre: string }[];
-  activo: string;
-  onCambiar: (id: string) => void;
-}) {
-  const theme = useTheme();
-  const { t } = useTranslation();
-  return (
-    <View style={styles.grupo}>
-      <Text style={[styles.etiqueta, { color: theme.text }]}>{etiqueta}</Text>
-      <SelectorConjunto
-        activo={activo}
-        conjuntos={opciones}
-        etiqueta={etiqueta}
-        onCambiar={onCambiar}
-        sinBuscador={!!elegir}
-        textos={
-          elegir
-            ? {
-                elegir,
-                buscar: t("selectorConjunto.buscar"),
-                sinResultados: t("selectorConjunto.sinResultados"),
-              }
-            : undefined
-        }
-      />
-    </View>
   );
 }
 
 const styles = StyleSheet.create({
   llenar: { flex: 1 },
-  atras: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   formulario: { gap: Espacios.m, padding: Espacios.l },
   tarjeta: { gap: Espacios.m },
   titulo: { fontSize: 15, fontWeight: "700" },
-  grupo: { gap: 6 },
-  etiqueta: { fontSize: 14, fontWeight: "700" },
   vacio: { padding: Espacios.l },
   botones: { flexDirection: "row", gap: Espacios.m, padding: Espacios.l, borderTopWidth: 1 },
   boton: { flex: 1 },

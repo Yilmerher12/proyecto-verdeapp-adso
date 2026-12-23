@@ -111,7 +111,9 @@ describe("Novedades del Administrador del Sistema: lista", () => {
     await screen.findByText("Aviso de la plataforma 1");
 
     expect(pedidas()[0].params).toEqual({ limit: 20, offset: 0, incluir_archivadas: false });
-    expect(screen.getByRole("button", { name: "Todas", selected: true })).toBeOnTheScreen();
+    expect(
+      screen.getByRole("button", { name: "Todas las novedades", selected: true }),
+    ).toBeOnTheScreen();
     expect(screen.getByRole("switch", { name: "Ver archivadas" })).not.toBeChecked();
   });
 

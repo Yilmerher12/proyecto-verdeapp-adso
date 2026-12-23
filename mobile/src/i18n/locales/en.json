@@ -24,7 +24,13 @@
     "phone": "Phone",
     "saving": "Saving...",
     "saveError": "Could not save. Please try again.",
-    "charCount": "{{actual}}/{{max}} characters"
+    "charCount": "{{actual}}/{{max}} characters",
+    "descartar": {
+      "titulo": "Discard changes?",
+      "mensaje": "Your changes will not be saved.",
+      "si": "Yes, discard",
+      "no": "Keep editing"
+    }
   },
   "language": {
     "selector": "Language",
@@ -626,8 +632,7 @@
       "expiraSugerida": "Expires: suggested {{fecha}}. You can pick another.",
       "fecha": {
         "elegir": "Pick a date",
-        "listo": "Done",
-        "quitar": "Remove date"
+        "listo": "Done"
       },
       "editar": "Edit notice",
       "guardar": "Save changes",
@@ -654,13 +659,7 @@
       },
       "editarCorto": "Edit",
       "elegirPara": "Choose who it is for",
-      "elegirTipo": "Choose the type",
-      "descartar": {
-        "titulo": "Discard changes?",
-        "mensaje": "Your changes will not be saved.",
-        "si": "Yes, discard",
-        "no": "Keep editing"
-      }
+      "elegirTipo": "Choose the type"
     }
   },
   "avisos": {
@@ -672,7 +671,7 @@
   },
   "novedades": {
     "alcances": {
-      "TODOS": "Everyone",
+      "TODOS": "All",
       "RESIDENTES": "Residents",
       "RECICLADORES": "Recyclers",
       "ADMIN_CONJUNTO": "Building Administrators"
@@ -684,7 +683,7 @@
     "admin": {
       "buscar": "Search the news text…",
       "filtroRol": "Aimed at",
-      "todas": "All",
+      "todas": "All news",
       "verArchivadas": "Show archived",
       "vacioTitulo": "You haven't posted any news item yet.",
       "vacioMensaje": "Create the first one with “+ New news item”. When you post it, it will show up here.",
@@ -720,18 +719,18 @@
         "publicarError": "Could not publish the news item. Please try again.",
         "actualizarError": "Could not save the news item. Please try again.",
         "campos": {
-          "alcance": "Who receives it?",
-          "destino": "Which buildings does it reach?",
+          "alcance": "To",
+          "destino": "Complexes",
           "texto": "Message",
           "imagen": "Attached image (optional)",
           "video": "YouTube video link (optional)",
           "expiracion": "Expiration date (optional)",
           "expiracionAyuda": "If you leave it empty, a date suggested by the system is used."
         },
+        "paraTodos": "All roles",
         "destinoTodos": "All buildings",
         "destinoElegir": "Choose buildings",
-        "elegirBoton": "Choose one or several",
-        "cambiarElegidos": "Change the selection",
+        "elegirBoton": "Choose one or more",
         "avisoMasivo": "This is a mass notice: it will reach every building on the platform.",
         "noEditableAlcance": "The audience and the buildings cannot be changed after publishing. If you made a mistake, archive it and create a new one.",
         "expiraSugerida": "Expires: suggested {{fecha}}",
@@ -740,9 +739,35 @@
           "textoRequerido": "The news text is required.",
           "conjuntoRequerido": "Choose at least one building, or tick «All buildings».",
           "videoNoYoutube": "The video must be a YouTube link starting with https:// (for example https://youtu.be/...)."
-        }
+        },
+        "secciones": {
+          "destinatarios": "Recipients",
+          "contenido": "Content",
+          "adjuntos": "Attachments and expiry"
+        },
+        "elegirPara": "Choose who receives it",
+        "elegirDestino": "Which complexes receive it?",
+        "deLocalidad": "{{total}} complexes in {{localidad}}",
+        "deVarias": "{{total}} complexes in {{localidades}} districts"
       },
-      "editar": "Edit news item"
+      "editar": "Edit news item",
+      "selector": {
+        "listo": "Done ({{count}} of {{maximo}})",
+        "marcados_one": "{{count}} selected",
+        "marcados_other": "{{count}} selected",
+        "hayMas": "There are more complexes. Type the name to find them.",
+        "falloLocalidades": "Couldn't load the districts.",
+        "elegirLocalidad": "Choose a district",
+        "localidades": "Districts",
+        "buscarEn": "Search in {{localidad}}"
+      },
+      "detalle": {
+        "aQuien": "Who receives it",
+        "fechas": "Dates",
+        "creada": "Created",
+        "expira": "Expires"
+      },
+      "editarCorto": "Edit"
     }
   },
   "directorio": {

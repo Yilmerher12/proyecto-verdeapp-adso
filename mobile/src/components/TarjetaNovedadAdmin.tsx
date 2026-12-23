@@ -10,7 +10,7 @@ import { Archive, Clock } from "lucide-react-native";
 // ¿Qué? La tarjeta de una novedad en la lista del Administrador del Sistema: a qué rol va, a qué conjuntos, las etiquetas «Expira
 //       pronto», «Archivada» y «Editado», las primeras líneas del mensaje y las fechas (creada y expiración).
 // ¿Para qué? Es una fila de `AdminNovedadesPage.tsx` de la web. Si recibe `alAbrir`, toda la tarjeta es un botón que abre el detalle.
-// ¿Impacto? «Expira pronto» y «Archivada» llevan ícono y palabra, no solo color. Una archivada se ve atenuada y con borde apagado.
+// ¿Impacto? «Expira pronto» y «Archivada» llevan ícono y palabra, no solo color. Una archivada se ve igual de clara: se puede abrir, así que no debe parecer apagada.
 //           La fecha de expiración es de calendario (UTC), igual que la muestra la web. Toda la tarjeta se lee como un solo elemento.
 export function TarjetaNovedadAdmin({
   novedad: n,
@@ -44,7 +44,7 @@ export function TarjetaNovedadAdmin({
       accesibilidad={[alcance, destino, ...etiquetas, n.texto, fechas].join(", ")}
       deshabilitado={!alAbrir}
       alPresionar={alAbrir ? () => alAbrir(n) : undefined}
-      estilo={[styles.tarjeta, n.archivada && styles.archivada]}
+      estilo={styles.tarjeta}
     >
       <View style={styles.fila}>
         <View style={[styles.chip, { backgroundColor: theme.inset }]}>
@@ -91,7 +91,6 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginTop: 10,
   },
-  archivada: { opacity: 0.65 },
   fila: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   chip: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   conIcono: { flexDirection: "row", alignItems: "center", gap: 4 },
