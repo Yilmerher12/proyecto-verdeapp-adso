@@ -844,7 +844,7 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 | Pieza | Opción | Veredicto |
 | --- | --- | --- |
 | Lista | Como está hoy | Descartada: cinco filas de controles y un botón ancho para una acción que se usa poco. |
-| Lista | **Pestañas de estado, búsqueda y localidad; «+ Nuevo» en la barra** | **Elegida** |
+| Lista | **Pestañas de estado, búsqueda y localidad; «+ Nuevo punto» a todo el ancho** | **Elegida** |
 | Ficha de lectura | Como está hoy, suelta sobre el fondo | Descartada: nada agrupa los textos y los dos botones de dirección ocupan casi una pantalla. |
 | Ficha de lectura | **Tres tarjetas rellenas: nombre y foto, dirección y contacto** | **Elegida** |
 | Gestión | **«Editar» y un menú «⋯» en la barra; desactivar y eliminar dentro del menú** | **Elegida** |
@@ -854,11 +854,13 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 
 ### 11.3 Qué queda decidido
 *Preferencia propuesta; el equipo delegó la elección y falta revisarla con el equipo.*
-- **Lista.** Las pestañas Activos, De baja y Todos son el mismo componente que las de Residentes, Recicladores y Administradores. «+ Nuevo» va arriba a la derecha, como «Editar» en el Perfil. Quedan tres filas antes de la primera tarjeta: pestañas, búsqueda y localidad. El resumen pasa a una línea discreta.
-- **Ficha de lectura (Residente y Reciclador).** Tres tarjetas rellenas, sin borde, según la sección 9.1. «Cómo llegar» es el botón principal; «Copiar dirección» baja a enlace de texto, porque es la acción menos usada. El teléfono y el correo son enlaces que llaman o escriben. Todo el texto va alineado a la izquierda dentro de su tarjeta.
+- **Lista.** Las pestañas Activos, De baja y Todos son el mismo componente que las de Residentes, Recicladores y Administradores. Debajo de las pestañas va «+ Nuevo punto», un botón a todo el ancho, como «Invitar o asignar» en el Inicio: «Puntos» es una pestaña de la barra inferior y arriba ya están la campana y la foto. El resumen se quitó: no cambiaba al filtrar y las pestañas ya dan los números.
+- **Ficha de lectura (Residente y Reciclador).** Tres tarjetas rellenas, sin borde, según la sección 9.1. «Cómo llegar» es el botón principal; «Copiar dirección» es un ícono sin fondo al lado de la dirección, porque es la acción menos usada (decidido en el issue #898; antes era un enlace de texto). El teléfono y el correo son enlaces que llaman o escriben. Todo el texto va alineado a la izquierda dentro de su tarjeta.
 - **Ficha del Administrador del Sistema.** Es la de lectura sin «Cómo llegar» ni «Copiar dirección»: no se encontró en el código ni se argumentó una razón para que los necesite. La dirección queda como texto que se puede seleccionar. *Preferencia propuesta.*
-- **Gestión.** «Editar» como enlace de texto arriba a la derecha y un menú «⋯» con «Desactivar punto» (o «Reactivar») y «Eliminar definitivamente», este último con el botón de peligro del estándar. «Desactivar punto» se llama «Dar de baja» en la app y, según la regla de la sección 9.2, también lleva el estilo de peligro; este documento y el prototipo de puntos de acopio todavía lo muestran como opción normal. Los dos piden confirmación. «Notas internas» (antes «Comentarios») es una fila de la ficha; se detalla en la sección 11.4. Con esto, la regla de botones de la sección 9.2 queda aplicada así: una acción principal por pantalla, las acciones que cambian algo como secundarias, y el botón de peligro solo para borrar.
+- **Gestión.** «Editar» como enlace de texto arriba a la derecha y un menú «⋯» con «Dar de baja» (o «Reactivar») y «Eliminar definitivamente», los dos con el estilo de peligro (sección 9.2). El prototipo de puntos de acopio todavía dice «Desactivar». Los dos piden confirmación. «Notas internas» (antes «Comentarios») es una fila de la ficha; se detalla en la sección 11.4. Con esto, la regla de botones de la sección 9.2 queda aplicada así: una acción principal por pantalla, las acciones que cambian algo como secundarias, y el botón de peligro solo para borrar.
 - **Formulario.** El orden es nombre, localidad y dirección: se piensa un lugar de lo general a lo particular. El backend no filtra la dirección por localidad, así que es un cambio de orden y no de lógica. La foto es una fila rellena con ícono y, al elegirla, muestra una vista previa con «Quitar»; no se usa más el borde discontinuo. El contacto va en su propia tarjeta con el aviso de datos personales dentro. «Crear punto» queda apagado hasta tener nombre, localidad y dirección, y los botones quedan fijos abajo.
+
+> **Hecho** en el issue #898 (lista y ficha): pestañas que abren en «Activos», botón «+ Nuevo punto», ficha en tres tarjetas (la localidad solo en «Dirección») y gestión con «Editar» y «⋯» arriba. En «Activos» la tarjeta no repite la etiqueta «Activo». El formulario y las notas internas van en #899 y #900.
 
 ### 11.4 Notas internas de un punto de acopio
 Hoy se llaman «Comentarios» y se llega a ellas con un botón blanco con borde verde y una flecha, dentro de la ficha del Administrador del Sistema. *Revisado en el código el 2026-12-17 y en el teléfono por el equipo.*
