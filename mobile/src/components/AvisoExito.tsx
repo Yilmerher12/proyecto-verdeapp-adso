@@ -1,8 +1,8 @@
-import { SymbolView } from "expo-symbols";
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useTheme } from "@/hooks/use-theme";
+import { CircleCheck } from "lucide-react-native";
 
 // ¿Qué? El aviso de «se guardó» o «se envió»: una franja con fondo verde suave, borde, ícono de visto bueno y el texto, y de forma
 //       opcional una acción al lado (por ejemplo «Deshacer»).
@@ -19,11 +19,7 @@ export function AvisoExito({ texto, children }: { texto: string; children?: Reac
       accessibilityRole="alert"
       style={[styles.aviso, { backgroundColor: theme.exitoSoft, borderColor: theme.exito }]}
     >
-      <SymbolView
-        name={{ ios: "checkmark.circle.fill", android: "check_circle" }}
-        size={20}
-        tintColor={theme.exito}
-      />
+      <CircleCheck size={20} color={theme.exito} />
       <Text style={[styles.texto, { color: theme.onExitoSoft }]}>{texto}</Text>
       {children}
     </View>

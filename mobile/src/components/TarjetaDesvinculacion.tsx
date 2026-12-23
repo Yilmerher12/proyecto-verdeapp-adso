@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { formatearFecha } from "@/fechas/formato";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { nombreDelAdministrador, type SolicitudDesvinculacion } from "@/solicitudes/reglas";
 
@@ -27,7 +28,7 @@ export function TarjetaDesvinculacion({
   const motivo = solicitud.motivo?.trim() || null;
 
   return (
-    <View style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}>
+    <Tarjeta estilo={styles.tarjeta}>
       <View
         accessible
         accessibilityLabel={t("solicitudes.desvinculaciones.tarjeta", {
@@ -79,14 +80,12 @@ export function TarjetaDesvinculacion({
           </Text>
         </Pressable>
       </View>
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
   tarjeta: {
-    borderWidth: 1,
-    borderRadius: 12,
     padding: 14,
     gap: 12,
     marginHorizontal: 16,

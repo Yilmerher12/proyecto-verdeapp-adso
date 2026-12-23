@@ -233,7 +233,7 @@ El **plan de pruebas** (`docs/pruebas/plan-de-pruebas.md`) define seis niveles:
 | **3. Extremo a extremo** | Flujos completos en un navegador real | `Playwright` | `e2e/tests/` |
 | **4. Estáticas** | Errores de estilo, de tipos y comunes, **sin ejecutar** el código | `ruff`, `tsc`, `eslint` | `be/`, `fe/` |
 | **5. Seguridad** | Límites de peticiones, enlaces, que los registros no guarden tokens, y auditoría de dependencias | `pytest`, `pip-audit`, `pnpm audit` | `be/app/tests/` y CI |
-| **6. Calidad visual y accesibilidad** | Contraste de colores, pantallas medianas, tableta, celular y navegadores | Revisión manual + una prueba automática | `docs/gestion-proyecto/auditoria-*.md` |
+| **6. Calidad visual y accesibilidad** | Contraste de colores, pantallas medianas, tableta, celular y navegadores | Revisión manual + una prueba automática | `docs/gestion-proyecto/auditorias/auditoria-*.md` |
 
 **Qué tipos de caso se escriben:** camino feliz (todo sale bien), datos inválidos, valores límite (por ejemplo, 100 ids como máximo en una petición), permisos por rol (cada rol permitido y al menos uno prohibido) y seguridad (enlaces externos, rutas con `..`, reintentos).
 

@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { AccessibilityInfo, ScrollView, StyleSheet } from "react-native";
+import { AccessibilityInfo } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { avisarCambioDeUsuario } from "@/admin-sistema/estado";
@@ -16,19 +16,15 @@ export default function AsignarConjunto() {
 
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
-        <FormularioAsignarConjunto
-          alAsignado={() => {
-            const mensaje = t("adminSistema.asignar.exito");
-            AccessibilityInfo.announceForAccessibility(mensaje);
-            router.back();
-            avisarCambioDeUsuario(mensaje, "administradores");
-          }}
-          alCancelar={() => router.back()}
-        />
-      </ScrollView>
+      <FormularioAsignarConjunto
+        alAsignado={() => {
+          const mensaje = t("adminSistema.asignar.exito");
+          AccessibilityInfo.announceForAccessibility(mensaje);
+          router.back();
+          avisarCambioDeUsuario(mensaje, "administradores");
+        }}
+        alCancelar={() => router.back()}
+      />
     </Pantalla>
   );
 }
-
-const styles = StyleSheet.create({ contenido: { padding: 16 } });

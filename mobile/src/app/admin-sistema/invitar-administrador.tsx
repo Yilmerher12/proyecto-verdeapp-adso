@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { AccessibilityInfo, ScrollView, StyleSheet } from "react-native";
+import { AccessibilityInfo } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { avisarCambioDeUsuario } from "@/admin-sistema/estado";
@@ -16,19 +16,15 @@ export default function InvitarAdministrador() {
 
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
-        <FormularioInvitarAdministrador
-          alCancelar={() => router.back()}
-          alInvitado={(correo) => {
-            const mensaje = t("adminSistema.invitar.exito", { correo });
-            AccessibilityInfo.announceForAccessibility(mensaje);
-            router.back();
-            avisarCambioDeUsuario(mensaje, "administradores");
-          }}
-        />
-      </ScrollView>
+      <FormularioInvitarAdministrador
+        alCancelar={() => router.back()}
+        alInvitado={(correo) => {
+          const mensaje = t("adminSistema.invitar.exito", { correo });
+          AccessibilityInfo.announceForAccessibility(mensaje);
+          router.back();
+          avisarCambioDeUsuario(mensaje, "administradores");
+        }}
+      />
     </Pantalla>
   );
 }
-
-const styles = StyleSheet.create({ contenido: { padding: 16 } });

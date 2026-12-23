@@ -6,6 +6,7 @@ import { mensajeDeError } from "@/api/mensaje-de-error";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { EsqueletoLista, EstadoDeError } from "@/components/EstadosComunes";
 import { formatearFecha } from "@/fechas/formato";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { agregarComentario, pedirComentarios } from "@/puntos/admin";
 import { COMENTARIO_MAX_LENGTH, type ComentarioPunto } from "@/puntos/reglas";
@@ -120,13 +121,10 @@ export function ComentariosPunto({ idPunto }: { idPunto: string }) {
             const quien = c.autor || t(`${k}.autorEliminado`);
             const cuando = formatearFecha(c.created_at);
             return (
-              <View
+              <Tarjeta
                 key={c.id_comentario}
-                accessibilityLabel={`${quien}, ${cuando}. ${c.texto}`}
-                style={[
-                  styles.comentario,
-                  { backgroundColor: theme.card, borderColor: theme.border },
-                ]}
+                accesibilidad={`${quien}, ${cuando}. ${c.texto}`}
+                estilo={styles.comentario}
               >
                 <Text style={[styles.menor, { color: theme.textMuted }]}>
                   {t(`${k}.de`, { autor: quien, fecha: cuando })}
@@ -134,7 +132,7 @@ export function ComentariosPunto({ idPunto }: { idPunto: string }) {
                 <Text selectable style={{ color: theme.text }}>
                   {c.texto}
                 </Text>
-              </View>
+              </Tarjeta>
             );
           })}
         </View>
@@ -148,6 +146,6 @@ const styles = StyleSheet.create({
   boton: { minHeight: 48, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   textoBoton: { fontSize: 16, fontWeight: "600" },
   lista: { gap: 10 },
-  comentario: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 4 },
+  comentario: { padding: 12, gap: 4 },
   menor: { fontSize: 12 },
 });

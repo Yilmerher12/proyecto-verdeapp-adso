@@ -1,0 +1,352 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Desempeño — prototipos (móvil)</title>
+<!--
+  ¿Qué? Parte 1 de «Desempeño» del Administrador de Conjunto: el conjunto, el período y el botón de descarga.
+  ¿Para qué? Decidir cómo se ve antes de implementarlo (issue #847). No es código de la app.
+-->
+<style>
+  :root {
+    --background:#f4f8f7; --card:#fff; --inset:#e9f0ef; --border:#dbe5e2;
+    --text:#101828; --muted:#6a7282; --accent:#126749; --onAccent:#fff; --link:#126749;
+    --warnBg:#fef3c7; --warnTx:#78350f;
+    --bueno:#0f766e; --regular:#fbbf24; --malo:#dc2626;
+  }
+  body.dark {
+    --background:#050a08; --card:#1a2b22; --inset:#131f19; --border:#3a5a47;
+    --text:#e9f0ef; --muted:#99a1af; --accent:#86d6a6; --onAccent:#0a2018; --link:#5fbf86;
+    --warnBg:#3b2a0a; --warnTx:#fde68a;
+    --bueno:#2dd4bf; --regular:#fbbf24; --malo:#f87171;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:#e5e7eb; color:#111827; }
+  body.dark { background:#111; color:#e5e7eb; }
+  header.top { position:sticky; top:0; z-index:5; background:#111827; color:#fff; padding:10px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header.top h1 { font-size:16px; margin:0; font-weight:600; }
+  header.top button { background:#374151; color:#fff; border:0; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  main { max-width:1500px; margin:0 auto; padding:16px 20px 60px; }
+  h2 { margin:28px 0 4px; font-size:22px; }
+  p.intro { margin:0 0 16px; max-width:900px; color:#4b5563; }
+  body.dark p.intro { color:#9ca3af; }
+  .grid { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+  .proto { width:340px; background:#fff; border-radius:12px; padding:14px; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  body.dark .proto { background:#1f2937; }
+  .proto h3 { margin:0 0 2px; font-size:16px; }
+  .proto .sub { margin:0 0 10px; font-size:13px; color:#6b7280; }
+  .phone { width:300px; height:720px; border:6px solid #1f2937; border-radius:28px; overflow:hidden; background:var(--background); color:var(--text); display:flex; flex-direction:column; }
+  .status { height:22px; flex:none; background:var(--card); font-size:10px; display:flex; justify-content:space-between; padding:4px 12px 0; color:var(--muted); }
+  .bar { height:46px; flex:none; background:var(--card); display:flex; align-items:center; justify-content:space-between; padding:0 12px; font-weight:600; font-size:16px; }
+  .bar .ico { display:flex; gap:8px; align-items:center; font-size:18px; }
+  .avatar { width:28px; height:28px; border-radius:50%; background:var(--inset); color:var(--link); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .body { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px; }
+  .body > * { flex-shrink:0; }
+  .tabs { height:62px; flex:none; background:var(--card); display:flex; border-top:1px solid var(--border); }
+  .tabs div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-size:11px; color:var(--muted); }
+  .tabs div span { font-size:22px; line-height:1.1; }
+  .tabs div.on { color:var(--accent); font-weight:700; }
+  .hi { font-size:22px; font-weight:700; margin:2px 0 0; }
+  .card { background:var(--card); border-radius:16px; padding:14px; }
+  .card h4 { margin:0 0 4px; font-size:15px; }
+  .card p { margin:0; font-size:13px; color:var(--muted); }
+  .btn { min-height:44px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:15px; background:var(--accent); color:var(--onAccent); margin-top:10px; }
+  .btn.s { background:var(--inset); color:var(--text); }
+  .shut { background:var(--warnBg); color:var(--warnTx); }
+  .shut h4, .shut p { color:var(--warnTx); }
+  .shut .btn { background:var(--warnTx); color:var(--warnBg); }
+  .rowc { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .chev { color:var(--muted); font-size:20px; line-height:1; }
+  .big { font-size:26px; font-weight:800; line-height:1.1; margin:6px 0 2px; }
+  .big small { font-size:13px; font-weight:600; color:var(--muted); }
+  .bars { display:flex; align-items:flex-end; gap:6px; height:64px; margin:10px 0 4px; }
+  .bars.tall { height:96px; }
+  .col { flex:1; display:flex; flex-direction:column-reverse; border-radius:4px; overflow:hidden; background:var(--inset); min-height:4px; }
+  .seg.b { background:var(--bueno); } .seg.r { background:var(--regular); } .seg.m { background:var(--malo); }
+  .axis { display:flex; gap:6px; font-size:10px; color:var(--muted); }
+  .axis span { flex:1; text-align:center; }
+  .chip { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; color:#fff; background:var(--bueno); }
+  body.dark .chip { color:#042f2e; }
+  .legend { display:flex; gap:10px; font-size:11px; color:var(--muted); }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:3px; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tile { background:var(--card); border-radius:16px; padding:10px 12px; }
+  .tile b { display:block; font-size:19px; }
+  .tile span { font-size:11px; color:var(--muted); }
+  .seg-tabs { display:flex; gap:6px; }
+  .seg-tabs span { padding:6px 12px; border-radius:999px; background:var(--inset); font-size:12px; font-weight:600; }
+  .seg-tabs span.on { background:var(--accent); color:var(--onAccent); }
+  .line { display:flex; justify-content:space-between; font-size:13px; padding:9px 0; border-bottom:1px solid var(--border); }
+  .line:last-child { border-bottom:0; }
+  .args { margin-top:10px; font-size:12.5px; line-height:1.45; }
+  .args ul { margin:4px 0 0; padding-left:16px; }
+  .tag { display:inline-block; font-size:10px; font-weight:700; border-radius:4px; padding:1px 5px; margin-right:4px; background:#e5e7eb; color:#374151; }
+  .tag.h { background:#fde68a; } .tag.p { background:#c7d2fe; } .tag.v { background:#fecaca; } .tag.g { background:#bbf7d0; }
+  body.dark .tag { color:#111; }
+  .cp { color:#047857; } .cd { color:#b91c1c; }
+  body.dark .cp { color:#6ee7b7; } body.dark .cd { color:#fca5a5; }
+  .stack { display:flex; height:14px; border-radius:999px; overflow:hidden; margin:8px 0 4px; background:var(--inset); }
+  .stack i { display:block; }
+  .dots { display:flex; gap:6px; margin:10px 0 2px; }
+  .dots b { flex:1; height:26px; border-radius:50%; max-width:26px; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; }
+  .dots b.g { background:var(--inset); color:var(--muted); }
+  .dots b.r { color:#101828; }
+
+  .phone { position:relative; }
+  .field { border:1px solid var(--border); border-radius:8px; min-height:44px; padding:0 12px; display:flex; align-items:center; justify-content:space-between; font-size:15px; margin:6px 0; background:var(--card); cursor:pointer; }
+  .pill { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:600; background:var(--inset); }
+  .pill.on { background:var(--accent); color:var(--onAccent); }
+  .pill.w { background:var(--warnBg); color:var(--warnTx); }
+  .row2 { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .btn { cursor:pointer; } .btn.off { opacity:.45; cursor:default; }
+  .note { font-size:12px; color:var(--muted); margin:6px 2px 0; }
+  .big2 { display:flex; align-items:center; gap:12px; }
+  .big2 .ic { width:46px; height:46px; border-radius:50%; background:var(--inset); display:flex; align-items:center; justify-content:center; font-size:22px; flex:none; }
+  .big2 .ic.on { background:var(--accent); color:var(--onAccent); }
+  .big2 b { font-size:17px; display:block; } .big2 span { font-size:13px; color:var(--muted); }
+  .act { display:flex; align-items:center; gap:12px; border-radius:16px; padding:12px; margin-top:8px; background:var(--inset); cursor:pointer; }
+  .act .ai { font-size:22px; width:34px; text-align:center; flex:none; }
+  .act b { display:block; font-size:15px; } .act small { display:block; font-size:12px; color:var(--muted); }
+  .act.main { background:var(--accent); color:var(--onAccent); } .act.main small { color:var(--onAccent); opacity:.85; }
+  .act.off { opacity:.5; cursor:default; }
+  .tl { position:relative; padding-left:6px; }
+  .step { display:flex; gap:12px; padding-bottom:14px; position:relative; }
+  .step:not(:last-child)::before { content:""; position:absolute; left:14px; top:30px; bottom:0; width:2px; background:var(--border); }
+  .step .n { width:30px; height:30px; border-radius:50%; background:var(--inset); color:var(--muted); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex:none; }
+  .step.done .n { background:var(--accent); color:var(--onAccent); }
+  .step.cur .n { background:var(--accent); color:var(--onAccent); box-shadow:0 0 0 4px var(--inset); }
+  .step b { font-size:15px; display:block; } .step small { font-size:12px; color:var(--muted); display:block; margin-bottom:6px; }
+  .mos { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .mos div { background:var(--inset); border-radius:16px; padding:12px 10px; min-height:92px; font-size:13px; font-weight:700; display:flex; flex-direction:column; gap:4px; cursor:pointer; }
+  .mos div span.ai { font-size:22px; } .mos div small { font-weight:500; color:var(--muted); font-size:11px; }
+  .mos div.main { background:var(--accent); color:var(--onAccent); } .mos div.main small { color:var(--onAccent); }
+  .mos div.off { opacity:.5; cursor:default; }
+  .ov { position:absolute; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; z-index:9; }
+  .ov.c { align-items:center; justify-content:center; padding:20px; }
+  .sheet { background:var(--card); width:100%; border-radius:20px 20px 0 0; padding:16px; }
+  .dlg { background:var(--card); width:100%; border-radius:20px; padding:18px; }
+  .sheet h4, .dlg h4 { margin:0 0 6px; font-size:16px; } .dlg p { font-size:13px; color:var(--muted); margin:0 0 6px; }
+  .opt { padding:13px 4px; font-size:15px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; cursor:pointer; }
+  .opt:last-child { border-bottom:0; } .opt.sel { color:var(--accent); font-weight:700; }
+  .toast { position:absolute; left:12px; right:12px; bottom:74px; background:#1f2937; color:#fff; border-radius:12px; padding:10px 12px; font-size:12.5px; z-index:8; }
+  .ctl { display:flex; gap:8px; margin-top:8px; } .ctl button { font-size:12px; padding:5px 10px; border-radius:6px; border:0; background:#e5e7eb; cursor:pointer; }
+  body.dark .ctl button { background:#374151; color:#fff; }
+
+  .ic2 { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .tabs div .ic2 { width:24px; height:24px; }
+  .b2 { min-height:48px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; font-size:15px; cursor:pointer; margin-top:2px; }
+  .b2.main { background:var(--accent); color:var(--onAccent); }
+  .b2.amb { background:var(--warnTx); color:var(--warnBg); }
+  .b2.neu { background:var(--inset); color:var(--text); }
+  .b2.dark { background:var(--text); color:var(--background); }
+  .b2.off { opacity:.45; cursor:default; }
+  .chip2 { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; background:var(--inset); color:var(--text); vertical-align:middle; }
+  .chip2.lleno { background:var(--warnBg); color:var(--warnTx); }
+  .chip2.libre .ic2 { color:var(--bueno); }
+  .step.done .n .ic2 { width:16px; height:16px; stroke-width:3; }
+
+  .tabs div { font-size:10px; } .tabs div .ic2 { width:22px; height:22px; }
+  .seg { display:flex; border-bottom:1px solid var(--border); }
+  .seg span { flex:1; text-align:center; font-size:12px; font-weight:500; padding:10px 4px; cursor:pointer; color:var(--muted); border-bottom:3px solid transparent; }
+  .seg span.on { color:var(--text); font-weight:700; border-bottom-color:var(--accent); }
+  .prog { height:10px; border-radius:999px; background:var(--inset); overflow:hidden; margin:8px 0 4px; } .prog i { display:block; height:100%; background:var(--accent); border-radius:999px; }
+  .tiles3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .t3 { background:var(--card); border-radius:16px; padding:10px 8px; text-align:center; cursor:pointer; } .t3 b { display:block; font-size:19px; } .t3 span { font-size:11px; color:var(--muted); }
+  .t3.w { background:var(--warnBg); } .t3.w b, .t3.w span { color:var(--warnTx); }
+  .lst { display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:10px 0; border-bottom:1px solid var(--border); } .lst:last-child { border-bottom:0; } .lst small { color:var(--muted); display:block; font-size:11px; }
+  .badge { background:var(--warnBg); color:var(--warnTx); border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
+  .back { font-size:15px; font-weight:600; cursor:pointer; color:var(--link); }
+  .sec { background:var(--inset); color:var(--text); }
+  .btn.danger { background:var(--peligro); color:var(--onPeligro); margin-top:6px; }
+  :root { --peligro:#b91c1c; --onPeligro:#fff; } body.dark { --peligro:#f87171; --onPeligro:#2a0a0a; }
+
+  .inp { border:1px solid var(--border); background:var(--card); border-radius:8px; min-height:44px; padding:0 12px; display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted); }
+  .inp.dis { opacity:.55; }
+  .lbl { font-size:13px; font-weight:600; margin:10px 0 4px; display:block; }
+  .hlp { font-size:12px; color:var(--muted); margin:4px 2px 0; }
+  .urow { background:var(--card); border-radius:16px; padding:12px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; cursor:pointer; }
+  .urow b { display:block; font-size:14px; } .urow small { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+  .ina { background:var(--inset); color:var(--muted); border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
+  .sw { display:flex; justify-content:space-between; align-items:center; font-size:14px; padding:8px 2px; } .sw i { width:42px; height:24px; border-radius:999px; background:var(--inset); position:relative; display:block; cursor:pointer; } .sw i.on { background:var(--accent); } .sw i::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; } .sw i.on::after { left:21px; }
+  .fab { position:absolute; right:14px; bottom:78px; background:var(--accent); color:var(--onAccent); border-radius:999px; padding:12px 16px; font-weight:700; font-size:14px; display:flex; gap:6px; align-items:center; z-index:4; cursor:pointer; }
+  .fbar { display:flex; gap:8px; padding:10px 14px; background:var(--card); border-top:1px solid var(--border); flex:none; } .fbar .btn { flex:1; margin:0; }
+  .banner { display:flex; align-items:center; gap:10px; background:var(--warnBg); color:var(--warnTx); border-radius:16px; padding:10px 14px; font-size:13px; font-weight:700; cursor:pointer; } .banner span:nth-child(2) { flex:1; }
+  .two { display:flex; gap:8px; } .two .btn { flex:1; margin:0; min-height:40px; font-size:13px; }
+  .chips2 { display:flex; gap:8px; } .chips2 > * { flex:1; }
+  h2 { margin:30px 0 4px; }
+</style></head><body>
+<header class="top"><h1>Desempeño: partes 1 a 4</h1><button onclick="document.body.classList.toggle('dark')">Modo claro / oscuro</button></header>
+<main>
+<h2>Parte 1: conjunto, período y descarga</h2>
+<p class="intro">Esta es solo la <b>parte de arriba</b> de la pantalla «Desempeño» del Administrador de Conjunto: elegir el conjunto, elegir el período (4, 8 o 12 semanas) y descargar. El resumen, la gráfica y las pestañas <b>no se tocan aquí</b>: van en las partes siguientes. Arriba de cada teléfono puedes cambiar el color del botón, si administra uno o dos conjuntos, y si hay auditorías (sin auditorías el botón se apaga con una nota). Todo se toca. Etiquetas: <span class="tag h">REGLA</span> del proyecto, <span class="tag g">GUÍA</span> externa, <span class="tag p">PREF</span> preferencia propuesta, <span class="tag v">VERIFICAR</span> por comprobar.</p>
+<div class="grid" id="s1"></div>
+<h2 style="margin-top:30px">Parte 2: el resumen</h2><p class="intro">La parte de arriba ya está decidida: <b>selector de conjunto de ancho completo, burbujas de 4, 8 y 12 semanas, y «Descargar desempeño» en verde debajo de los filtros</b>. Aquí se compara el resumen. Arriba de cada teléfono cambias los datos.</p><div class="grid" id="s2"></div>
+<h2 style="margin-top:30px">Parte 3: la gráfica de semanas</h2><p class="intro">Ya decidido arriba: los filtros, «Descargar desempeño» en verde (apagado sin auditorías) y el resumen destacado con porcentaje. Aquí solo se compara la <b>gráfica de semanas</b> y qué pasa con la tabla. Las pestañas van en la parte siguiente.</p><div class="grid" id="s3"></div>
+<h2 style="margin-top:30px">Parte 4: las pestañas</h2><p class="intro">La gráfica ya usa la opción decidida: barras con franja de detalle. Aquí se ven las <b>pestañas de debajo</b>, para el Administrador de Conjunto y para el Residente.</p><div class="grid" id="s4"></div>
+</main>
+<script>
+const IC={pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',warn:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',ok:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',check:'<path d="M20 6 9 17l-5-5"/>',home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',clip:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',chart:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',news:'<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'};
+const svg=n=>'<svg class="ic2" viewBox="0 0 24 24">'+IC[n]+'</svg>';
+Object.assign(IC,{plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',nav:'<path d="m3 11 19-9-9 19-2-8z"/>',copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 5L2 7"/>',user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',img:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',back:'<path d="m15 18-6-6 6-6"/>',chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'});
+Object.assign(IC,{eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-10-8-10-8a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="m2 2 20 20"/>',circle:'<circle cx="12" cy="12" r="9"/>'});
+const adminTabs=(on)=>'<div class="tabs">'+[['home','Inicio'],['clip','Solicitudes'],['news','Novedades'],['mega','Contenido'],['pin','Puntos']].map(x=>'<div class="'+(x[1]===on?'on':'')+'">'+svg(x[0])+x[1]+'</div>').join('')+'</div>';
+const sheet=(title,body)=>'<div class="ov" data-a="close"><div class="sheet" data-a="noop"><h4>'+title+'</h4>'+body+'</div></div>';
+const dlg=(title,msg,btns,extra)=>'<div class="ov c" data-a="close"><div class="dlg" data-a="noop"><h4>'+title+'</h4><p>'+msg+'</p>'+(extra||'')+btns+'</div></div>';
+const optSheet=(title,key,vals,cur)=>sheet(title,vals.map(v=>'<div class="opt'+(cur===v?' sel':'')+'" data-a="'+key+':'+v+'"><span>'+v+'</span>'+(cur===v?'<span>✓</span>':'')+'</div>').join(''));
+const campo=(a,v,mut)=>'<div class="inp" data-a="'+a+'" style="color:'+(mut?'var(--muted)':'var(--text)')+';justify-content:space-between;cursor:pointer">'+v+'<span>▾</span></div>';
+function ph(inner,o){o=o||{};return '<div class="phone"><div class="status"><span>9:41</span><span>●●●</span></div><div class="bar"><span class="back" style="display:flex;align-items:center;gap:2px;font-weight:600">'+(o.back?'<span data-a="'+(o.backA||'noop')+'" style="display:flex;align-items:center;gap:2px;cursor:pointer">'+svg('back')+'<span style="color:var(--text)">'+o.title+'</span></span>':'<span style="color:var(--text)">'+o.title+'</span>')+'</span><span style="display:flex;gap:12px;align-items:center">'+(o.right||'')+'</span></div><div class="body">'+inner+'</div>'+(o.fbar||'')+(o.tabsHtml||'')+(o.over||'')+(o.toast?'<div class="toast">'+o.toast+'</div>':'')+'</div>';}
+function proto(sec,t,sub,args,st0,draw,hooks){hooks=hooks||{};const d=document.createElement('div');d.className='proto';d.innerHTML='<h3>'+t+'</h3><p class="sub">'+sub+'</p><div class="slot"></div><div class="ctl"><button data-ctl="reset">Reiniciar</button></div><div class="args">'+args+'</div>';document.getElementById(sec).appendChild(d);let st=JSON.parse(JSON.stringify(st0));const r=()=>{d.querySelector('.slot').innerHTML=draw(st);if(hooks.after)hooks.after(d,st);};
+d.addEventListener('input',e=>{if(hooks.input)hooks.input(e,st,d);});
+d.addEventListener('click',e=>{if(e.target.closest('[data-ctl]')){st=JSON.parse(JSON.stringify(st0));r();return;}const ey=e.target.closest('[data-eye]');if(ey){const i=ey.parentElement.querySelector('input');const show=i.type==='password';i.type=show?'text':'password';ey.innerHTML=svg(show?'eyeoff':'eye');return;}const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;st.toast='';if(a==='noop')return;if(hooks.click&&hooks.click(a,st)){r();return;}const m=a.match(/^([a-z0-9]+):(.*)$/);if(m){if(m[2]==='!')st[m[1]]=!st[m[1]];else st[m[1]]=m[2];if((hooks.closes||[]).includes(m[1]))st.over='';}else if(a==='close')st.over='';else st.over=a;r();});r();}
+const U=(t)=>'<div class="seg">'+t+'</div>';
+
+Object.assign(IC,{dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>'});
+const ik=(k)=>IC[k]?k:'clip';
+const barAdm=(on)=>'<div class="tabs">'+[['home','Inicio'],['news','Comunicados'],['cal','Agenda'],['clip','Desempeño'],['mega','Novedades']].map(x=>'<div class="'+(x[1]===on?'on':'')+'">'+svg(ik(x[0]))+x[1]+'</div>').join('')+'</div>';
+const CARAS={BUENO:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>',REGULAR:'<circle cx="12" cy="12" r="10"/><path d="M8 15h8"/><path d="M9 9h.01"/><path d="M15 9h.01"/>',MALO:'<circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>'};
+const VAR={BUENO:'--bueno',REGULAR:'--regular',MALO:'--malo'};const NOM={BUENO:'Bueno',REGULAR:'Regular',MALO:'Malo'};
+const cara=(n,sz)=>'<svg viewBox="0 0 24 24" width="'+(sz||16)+'" height="'+(sz||16)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+CARAS[n]+'</svg>';
+// ----- datos de ejemplo (12 semanas, de la más vieja a la actual)
+const LUN=['29 sep','6 oct','13 oct','20 oct','27 oct','3 nov','10 nov','17 nov','24 nov','1 dic','8 dic','15 dic'];
+const DOM=['5 oct','12 oct','19 oct','26 oct','2 nov','9 nov','16 nov','23 nov','30 nov','7 dic','14 dic','21 dic'];
+const CNT=[[1,1,0],[2,0,1],[1,1,0],[3,1,0],[2,1,0],[3,1,1],[1,0,0],[2,2,0],[4,1,1],[2,0,0],[3,2,1],[2,1,0]];
+const TEMAS=['Separación de vidrio','Residuos orgánicos','Cartón y papel','Plástico','Tapas y latas'];
+const MESES={ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,oct:9,nov:10,dic:11};
+const DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
+const fechaDe=(i,k)=>{const p=LUN[i].split(' ');const d=new Date(2026,MESES[p[1]],+p[0]+(k%5));return DIAS[d.getDay()]+' '+d.getDate()+' '+Object.keys(MESES)[d.getMonth()];};
+const audsDe=(i)=>{const c=CNT[i];const niv=[].concat(Array(c[0]).fill('BUENO'),Array(c[1]).fill('REGULAR'),Array(c[2]).fill('MALO'));return niv.map((n,k)=>({niv:n,tema:TEMAS[(i+k*2)%5],fec:fechaDe(i,k),rec:k%2?'Marta Gómez':'Carlos Ruiz',w:i}));};
+const nSem=(st)=>+(st.per.match(/\d+/)||[8])[0];
+const semanas=(st)=>{const n=nSem(st);const o=[];for(let i=12-n;i<12;i++)o.push(i);return o;};
+const selIdx=(st)=>{const S=semanas(st);const v=st.sem===''||st.sem==null?S[S.length-1]:+st.sem;return S.includes(v)?v:S[S.length-1];};
+const datosDe=(st)=>{const S=st.datos==='sin'?[]:st.datos==='pocos'?[11]:semanas(st);let t=0,b=0,rm=0;const porTema={};let ult=null;S.forEach(i=>audsDe(i).forEach(a=>{t++;if(a.niv==='BUENO')b++;else rm++;porTema[a.tema]=porTema[a.tema]||{B:0,R:0,M:0,n:0};porTema[a.tema][a.niv[0]]++;porTema[a.tema].n++;ult=a;}));const temas=Object.keys(porTema).map(k=>Object.assign({tema:k},porTema[k],{rm:porTema[k].R+porTema[k].M})).sort((x,y)=>y.rm-x.rm||y.n-x.n);return {S,t,b,rm,temas,ult};};
+const rango=(i)=>LUN[i]+' al '+DOM[i];
+// ----- piezas
+const tinte=(n)=>'color-mix(in srgb, var('+VAR[n]+') 22%, var(--card))';
+const filaAud=(a,st)=>'<div class="urow" data-a="aud" style="align-items:center"><div style="display:flex;gap:10px;align-items:center;min-width:0"><span style="flex:none;width:36px;height:36px;border-radius:50%;background:'+tinte(a.niv)+';color:var('+VAR[a.niv]+');display:flex;align-items:center;justify-content:center">'+cara(a.niv,22)+'</span><div style="min-width:0"><div style="font-size:14px;font-weight:600;color:var(--text)">'+a.tema+'</div><small style="color:var(--muted)">'+a.fec+' · '+a.rec+'</small></div></div><span style="color:var(--muted);flex:none">›</span></div>';
+const conmutador=(key,cur,A,B)=>'<span style="display:inline-flex;gap:2px;background:var(--inset);border-radius:999px;padding:3px">'+[A,B].map(o=>'<span data-a="'+key+':'+o[0]+'" aria-label="'+o[2]+'" style="width:30px;height:28px;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;'+(cur===o[0]?'background:var(--accent);color:var(--onAccent)':'color:var(--muted)')+'">'+svg(o[1])+'</span>').join('')+'</span>';
+const leyenda='<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)">'+['BUENO','REGULAR','MALO'].map(n=>'<span style="display:inline-flex;gap:4px;align-items:center"><span style="color:var('+VAR[n]+');display:flex">'+cara(n,15)+'</span>'+NOM[n]+'</span>').join('')+'</div>';
+const barras=(st,S,sel)=>{const max=Math.max.apply(null,S.map(i=>CNT[i][0]+CNT[i][1]+CNT[i][2]))||1;const H=120;return '<div style="display:flex;gap:'+(S.length>8?3:6)+'px;align-items:flex-end;height:'+(H+34)+'px">'+S.map(i=>{const c=CNT[i];const t=c[0]+c[1]+c[2];const esc=H/max;const seg=['BUENO','REGULAR','MALO'].map((n,k)=>c[k]?'<div style="height:'+Math.round(c[k]*esc)+'px;background:var('+VAR[n]+');color:'+(n==='REGULAR'?'#1a1a1a':'#fff')+';font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">'+(c[k]*esc>=14?c[k]:'')+'</div>':'').join('');return '<div data-a="sem:'+i+'" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;cursor:pointer;opacity:'+(i===sel?1:.5)+'"><div style="display:flex;flex-direction:column-reverse;border-radius:6px 6px 2px 2px;overflow:hidden">'+seg+'</div><div style="font-size:9.5px;text-align:center;margin-top:5px;color:'+(i===sel?'var(--text)':'var(--muted)')+';font-weight:'+(i===sel?700:500)+';line-height:1.1;height:24px">'+LUN[i].replace(' ','<br>')+(i===11?'<br>•':'')+'</div></div>';}).join('')+'</div>';};
+const nivPill=(n,v)=>v?'<span style="display:inline-flex;min-width:26px;height:22px;border-radius:999px;align-items:center;justify-content:center;font-size:12px;font-weight:700;padding:0 6px;background:var('+VAR[n]+');color:'+(n==='REGULAR'?'#1a1a1a':'#fff')+'">'+v+'</span>':'<span style="display:inline-flex;min-width:26px;justify-content:center;color:var(--muted);font-size:12px">–</span>';
+const tablaSem=(st,S,sel)=>'<div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr .8fr;gap:6px;align-items:center;font-size:11px;color:var(--muted);padding:0 4px 6px;border-bottom:1px solid var(--border)"><span>Semana</span>'+['BUENO','REGULAR','MALO'].map(n=>'<span style="display:flex;justify-content:center;color:var('+VAR[n]+')">'+cara(n,17)+'</span>').join('')+'<span style="text-align:right">Total</span></div>'+S.slice().reverse().map(i=>{const c=CNT[i];return '<div data-a="sem:'+i+'" style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr .8fr;gap:6px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--border);cursor:pointer;'+(i===sel?'background:var(--inset);border-radius:10px;':'')+'"><span style="font-size:13px;color:var(--text);font-weight:'+(i===sel?700:500)+'">'+LUN[i]+' – '+DOM[i]+(i===11?' <small style="color:var(--muted)">en curso</small>':'')+'</span>'+nivPill('BUENO',c[0])+nivPill('REGULAR',c[1])+nivPill('MALO',c[2])+'<span style="text-align:right;font-weight:700;font-size:13px">'+(c[0]+c[1]+c[2])+'</span></div>';}).join('');
+// versión actual, sin cuidado visual (referencia)
+const tablaHoy=(S)=>'<div style="font-size:12px;border:1px solid var(--border)"><div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;padding:6px;border-bottom:1px solid var(--border);font-weight:700"><span>Semana</span><span>Bueno</span><span>Regular</span><span>Malo</span><span>Total</span></div>'+S.slice().reverse().map(i=>'<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;padding:6px;border-bottom:1px solid var(--border)"><span>'+LUN[i]+' al '+DOM[i]+'</span><span>'+CNT[i][0]+'</span><span>'+CNT[i][1]+'</span><span>'+CNT[i][2]+'</span><span>'+(CNT[i][0]+CNT[i][1]+CNT[i][2])+'</span></div>').join('')+'</div>';
+const PER=['Últimas 4 semanas','Últimas 8 semanas','Últimas 12 semanas'];
+const resto='<div class="card" style="color:var(--muted);font-size:13px;text-align:center;padding:34px 14px">Aquí van el resumen, la gráfica y las pestañas.<br>Se ven en las partes siguientes.</div>';
+const nota=(st)=>st.datos==='sin'?'<div style="font-size:12px;color:var(--muted);margin-top:-6px">No hay auditorías en este período para descargar.</div>':'';
+const btn=(st,txt)=>'<div class="btn'+(st.bt==='s'?' s':'')+(st.datos==='sin'?' off':'')+'" data-a="descargar" style="margin:0;gap:6px;display:flex">'+svg('dl')+txt+'</div>'+nota(st);
+const fcamp=(a,l,v)=>'<div data-a="'+a+'" style="display:flex;justify-content:space-between;align-items:center;min-height:48px;cursor:pointer;gap:10px"><span style="font-size:13px;color:var(--muted)">'+l+'</span><span style="font-size:14px;color:var(--text);display:flex;gap:6px;align-items:center;text-align:right">'+v+'<span style="color:var(--muted)">›</span></span></div>';
+const uno=(st)=>st.nc==='1';
+const cabecera=(st)=>{const un=uno(st);
+ if(st.v==='hoy')return (un?'':campo('conjS',st.conj,0))+'<div class="row2">'+[4,8,12].map(n=>'<span class="pill'+(st.per==='Últimas '+n+' semanas'?' on':'')+'" data-a="per:Últimas '+n+' semanas">'+n+' semanas</span>').join('')+'</div>'+btn(st,'Descargar PDF');
+ if(st.v==='campos')return (un?'':campo('conjS',st.conj,0))+campo('perS',st.per,0)+(st.pos==='final'?'':btn(st,'Descargar desempeño'));
+ if(st.v==='filas')return '<div class="card" style="padding:0 14px">'+(un?'':fcamp('conjS','Conjunto',st.conj)+'<div style="border-top:1px solid var(--border)"></div>')+fcamp('perS','Período',st.per)+'</div>'+(st.pos==='final'?'':btn(st,'Descargar desempeño'));
+ return campo('perS',st.per,0)+(st.pos==='final'?'':btn(st,'Descargar desempeño'));};
+const dibujar=(st)=>{
+ let cuerpo=cabecera(st)+resto+(st.v!=='hoy'&&st.pos==='final'?btn(st,'Descargar desempeño'):'');
+ let over='';if(st.over==='conjS')over=optSheet('Conjunto','conj',['Quintas de Aranjuez','Parque Surapán'],st.conj);else if(st.over==='perS')over=optSheet('Período','per',PER,st.per);
+ const titulo=(st.v==='barra'&&!uno(st))?'<span data-a="conjS" style="cursor:pointer">'+st.conj+' ▾</span>':(st.v==='barra'?st.conj:'Desempeño');
+ return ph(cuerpo,{title:titulo,tabsHtml:barAdm('Desempeño'),toast:st.toast,over:over});};
+const pills=(st,pos)=>'<div class="row2" style="margin:0 0 6px"><span style="font-size:12px;color:var(--muted);align-self:center">Botón:</span><span class="pill'+(st.bt==='s'?' on':'')+'" data-a="bt:s">Secundario (gris)</span><span class="pill'+(st.bt==='p'?' on':'')+'" data-a="bt:p">Principal (verde)</span></div><div class="row2" style="margin:0 0 6px"><span style="font-size:12px;color:var(--muted);align-self:center">Conjuntos:</span><span class="pill'+(st.nc==='2'?' on':'')+'" data-a="nc:2">Administra 2</span><span class="pill'+(st.nc==='1'?' on':'')+'" data-a="nc:1">Administra 1</span><span style="font-size:12px;color:var(--muted);align-self:center;margin-left:6px">Auditorías:</span><span class="pill'+(st.datos==='ok'?' on':'')+'" data-a="datos:ok">Hay</span><span class="pill'+(st.datos==='sin'?' on':'')+'" data-a="datos:sin">No hay</span></div>'+(pos?'<div class="row2" style="margin:0 0 6px"><span style="font-size:12px;color:var(--muted);align-self:center">Dónde va el botón:</span><span class="pill'+(st.pos==='arriba'?' on':'')+'" data-a="pos:arriba">Con los filtros</span><span class="pill'+(st.pos==='final'?' on':'')+'" data-a="pos:final">Al final</span></div>':'');
+const hook={closes:['conj','per'],click:(a,st)=>{
+ if(a==='descargar'){st.toast=(st.datos==='sin'||st.dt==='sin')?'No hay auditorías en este período para descargar.':'Descargando… se abre el menú de compartir del teléfono.';return true;}
+ if(a.startsWith('per:')){st.per=a.slice(4);st.over='';return true;}
+ if(a.startsWith('conj:')){st.conj=a.slice(5);st.over='';return true;}
+ return false;}};
+const E={v:'hoy',bt:'s',nc:'2',datos:'ok',pos:'arriba',per:'Últimas 8 semanas',conj:'Quintas de Aranjuez',over:'',toast:''};
+const ev=(o)=>Object.assign({},E,o);
+proto('s1','Como está hoy','Selector de conjunto, tres burbujas de período y «Descargar PDF», en ese orden',
+ '<span class="cd">Lo que no gusta:</span><ul><li>Las burbujas del período: parecen botones y comparten estilo con los filtros.</li><li>El botón se llama «Descargar PDF» y es gris.</li><li>Son tres controles apilados antes de ver una sola cifra.</li></ul>',
+ ev({v:'hoy'}),st=>pills(st,0)+dibujar(st),hook);
+proto('s1','Opción 1: dos campos y botón ancho','El conjunto y el período son campos que abren una hoja; «Descargar desempeño» va debajo',
+ '<span class="cp">Qué cambia:</span><ul><li>El <b>período es un campo</b> de ancho completo, como el del conjunto: abre una hoja con «Últimas 4, 8 o 12 semanas». Se acaban las burbujas.</li><li>El botón pasa a llamarse <b>«Descargar desempeño»</b> (dice qué baja) y es de ancho completo, como en la Agenda.</li><li>Con un solo conjunto, el campo del conjunto no aparece.</li></ul><span class="cd">Contra:</span><ul><li>Son tres filas antes de las cifras. <span class="tag v">VERIFICAR</span></li></ul>',
+ ev({v:'campos'}),st=>pills(st,1)+dibujar(st),hook);
+proto('s1','Opción 2: filtros en una tarjeta','Conjunto y período como dos filas con valor y flecha, como las de «Cuenta»',
+ '<span class="cp">Qué cambia:</span><ul><li>Una <b>tarjeta con dos filas</b>: «Conjunto» y «Período», cada una con su valor y una flecha. Es el mismo patrón de las filas de «Cuenta» (idioma y tema). Cada fila abre su hoja.</li><li>Ocupa menos alto que dos campos grandes y no introduce ningún control nuevo.</li><li>Con un solo conjunto, queda solo la fila del período.</li></ul><span class="cd">Contra:</span><ul><li>Parece una lista de ajustes más que un filtro. <span class="tag v">VERIFICAR</span></li></ul>',
+ ev({v:'filas'}),st=>pills(st,1)+dibujar(st),hook);
+proto('s1','Opción 3: el conjunto en la barra de arriba','El título de la barra es el conjunto, con flecha; debajo solo queda el período',
+ '<span class="cp">Qué cambia:</span><ul><li>El <b>título de la barra es el nombre del conjunto</b> y, si administra varios, lleva una flecha que abre la hoja para cambiar. Con un solo conjunto es solo el título.</li><li>Debajo queda solo el <b>campo del período</b> y el botón.</li></ul><span class="cd">Contra:</span><ul><li>Sería un patrón nuevo: en el Inicio el selector del conjunto va en el cuerpo (sección 10.6). <span class="tag v">VERIFICAR</span></li><li>La barra deja de decir «Desempeño», aunque la barra de abajo lo marca.</li></ul>',
+ ev({v:'barra'}),st=>pills(st,1)+dibujar(st),hook);
+
+// ----- parte 2: el resumen
+const NIV={BUENO:['--bueno','#fff','Bueno'],REGULAR:['--regular','#1a1a1a','Regular'],MALO:['--malo','#fff','Malo']};
+const RD={ok:{t:30,b:19,r:8,m:3,tema:'Plástico',temaDet:'En 5 de 7 auditorías salió Regular o Malo',ult:'jue 17 dic · Regular'},bueno:{t:12,b:12,r:0,m:0,tema:'Ninguno por ahora',temaDet:'',ult:'mar 16 dic · Bueno'},sin:{t:0,b:0,r:0,m:0,tema:'—',temaDet:'',ult:'—'}};
+const cabDecidida=(st)=>(st.nc==='1'?'':campo('conjS',st.conj,0))+'<div class="row2">'+[4,8,12].map(n=>'<span class="pill'+(st.per==='Últimas '+n+' semanas'?' on':'')+'" data-a="per:Últimas '+n+' semanas">'+n+' semanas</span>').join('')+'</div><div class="btn'+(st.dt==='sin'?' off':'')+'" data-a="descargar" style="margin:0;gap:6px;display:flex">'+svg('dl')+'Descargar desempeño</div>'+(st.dt==='sin'?'<div style="font-size:12px;color:var(--muted);margin-top:-6px">No hay auditorías en este período para descargar.</div>':'');
+const fila=(l,v,u)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;'+(u?'':'border-bottom:1px solid var(--border)')+'"><span style="font-size:13px;color:var(--muted)">'+l+'</span><span style="font-size:14px;font-weight:700;color:var(--text);text-align:right">'+v+'</span></div>';
+const resHoy=(d)=>{const t=(l,v,x)=>'<div class="card" style="padding:12px"><div style="font-size:12px;color:var(--muted)">'+l+'</div><div style="font-size:22px;font-weight:700;color:var(--text);margin:2px 0">'+v+'</div><div style="font-size:12px;color:var(--muted)">'+(x||'&nbsp;')+'</div></div>';return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+t('Auditorías del período',d.t||'—','')+t('Calificadas Bueno',d.t?d.b+' de '+d.t:'—','')+t('Tema a reforzar',d.tema,d.temaDet)+t('Última auditoría',d.ult,'')+'</div>';};
+const resFilas=(d)=>'<div class="card" style="padding:0 14px">'+fila('Auditorías del período',d.t||'—')+fila('Calificadas Bueno',d.t?d.b+' de '+d.t:'—')+fila('Tema a reforzar',d.tema+(d.temaDet?'<div style="font-size:11px;font-weight:400;color:var(--muted)">'+d.temaDet+'</div>':''))+fila('Última auditoría',d.ult,1)+'</div>';
+const resBarra=(d)=>{const pct=d.t?Math.round(d.b/d.t*100):0;
+ const tema=d.tema+(d.temaDet?'<div style="font-size:12px;font-weight:400;color:var(--muted);margin-top:2px">'+d.temaDet+'</div>':'');
+ const hero=d.t?'<div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:34px;font-weight:800;color:var(--accent);line-height:1;white-space:nowrap;flex:none">'+pct+' %</span><span style="font-size:13px;color:var(--text)">de las auditorías salieron <b>Bueno</b></span></div><div style="height:10px;border-radius:999px;background:var(--border);overflow:hidden;margin:10px 0 6px"><div style="width:'+pct+'%;height:100%;background:var(--accent)"></div></div><div style="font-size:12px;color:var(--muted)">'+d.b+' de '+d.t+' auditorías en el período</div>':'<div style="font-size:14px;color:var(--text);font-weight:700">Todavía no hay auditorías</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Cuando se haga la primera, aquí verás qué porcentaje sale Bueno.</div>';
+ return '<div class="card" style="padding:14px;border:1px solid var(--accent)">'+hero+'<div style="margin-top:8px;border-top:1px solid var(--border)">'+fila('Tema a reforzar',tema)+fila('Última auditoría',d.ult,1)+'</div></div>';};
+const resto2='<div class="card" style="color:var(--muted);font-size:13px;text-align:center;padding:30px 14px">Aquí van la gráfica y las pestañas.<br>Se ven en las partes siguientes.</div>';
+const dibujar2=(st)=>{const d=RD[st.dt];const r=st.r==='hoy'?resHoy(d):st.r==='filas'?resFilas(d):resBarra(d);
+ let over='';if(st.over==='conjS')over=optSheet('Conjunto','conj',['Quintas de Aranjuez','Parque Surapán'],st.conj);
+ return ph(cabDecidida(st)+r+resto2,{title:'Desempeño',tabsHtml:barAdm('Desempeño'),toast:st.toast,over:over});};
+const pills2=(st)=>'<div class="row2" style="margin:0 0 6px"><span style="font-size:12px;color:var(--muted);align-self:center">Datos:</span>'+[['ok','Con Regular y Malo'],['bueno','Todo Bueno'],['sin','Sin auditorías']].map(x=>'<span class="pill'+(st.dt===x[0]?' on':'')+'" data-a="dt:'+x[0]+'">'+x[1]+'</span>').join('')+'</div>';
+const E2={r:'hoy',dt:'ok',nc:'2',per:'Últimas 8 semanas',conj:'Quintas de Aranjuez',over:'',toast:''};
+proto('s2','Resumen como está hoy','Cuatro tarjetas en dos filas',
+ '<span class="cd">Lo que no gusta:</span><ul><li>Son cuatro cuadros sueltos que ocupan mucho alto.</li><li>El nombre del tema a reforzar se corta en una tarjeta pequeña.</li></ul>',
+ Object.assign({},E2,{r:'hoy'}),st=>pills2(st)+dibujar2(st),hook);
+proto('s2','Resumen en una tarjeta con filas','Una tarjeta con las cuatro cifras como filas, con la frase aclarada',
+ '<span class="cp">Qué cambia:</span><ul><li>Una sola tarjeta con cuatro filas separadas por una línea fina: la etiqueta a la izquierda y el dato a la derecha.</li><li>El tema a reforzar tiene sitio para su nombre completo y, debajo, «Regular o Malo: 5 de 7».</li></ul><span class="cd">Contra:</span><ul><li>Los números pierden peso frente a los cuadros grandes. <span class="tag v">VERIFICAR</span></li></ul>',
+ Object.assign({},E2,{r:'filas'}),st=>pills2(st)+dibujar2(st),hook);
+proto('s2','Resumen destacado con porcentaje','Una tarjeta con borde de color: el porcentaje de Bueno arriba y dos filas debajo',
+ '<span class="cp">Qué cambia:</span><ul><li>La tarjeta se distingue: <b>borde del color de la app</b> y una cifra grande, el <b>porcentaje de auditorías que salieron Bueno</b>, con una barra de un solo color.</li><li><b>No usa los colores de Bueno, Regular y Malo</b> (verde, amarillo, rojo): esos quedan solo para la gráfica de abajo, así no se confunden.</li><li>«Tema a reforzar» muestra el tema y debajo una frase completa: «En 5 de 7 auditorías salió Regular o Malo». Siete son las veces que ese tema se calificó, cinco las que no salió bien.</li><li>El total de auditorías pasa a la línea de debajo de la barra.</li></ul><span class="cd">Contra:</span><ul><li>Con todo Bueno la barra se ve llena y no dice nada más. <span class="tag v">VERIFICAR</span></li></ul>',
+ Object.assign({},E2,{r:'barra'}),st=>pills2(st)+dibujar2(st),hook);
+
+// ----- parte 3: la gráfica de semanas
+RD.pocos={t:2,b:1,r:1,m:0,tema:'Plástico',temaDet:'En 1 de 2 auditorías salió Regular o Malo',ult:'jue 17 dic · Regular'};
+const detSem=(st,sel)=>{const c=CNT[sel];return '<div style="margin-top:10px;padding:10px 12px;background:var(--inset);border-radius:12px;font-size:13px;color:var(--text)"><b>Semana del '+rango(sel)+(sel===11?' (en curso)':'')+'</b><div style="display:flex;gap:12px;margin-top:4px;font-size:12px;color:var(--muted)">'+['BUENO','REGULAR','MALO'].map((n,k)=>'<span style="display:inline-flex;gap:4px;align-items:center"><span style="color:var('+VAR[n]+');display:flex">'+cara(n,14)+'</span>'+c[k]+' '+NOM[n]+'</span>').join('')+'</div></div>';};
+const chartTit='<div style="margin-bottom:10px"><div style="font-size:15px;font-weight:700;color:var(--text)">Auditorías por semana</div><div style="font-size:12px;color:var(--muted)">Toca una semana para ver sus auditorías.</div></div>';
+const grafica3=(st)=>{const S=semanas(st);const sel=selIdx(st);
+ if(st.dt==='sin')return '<div class="card" style="text-align:center;color:var(--muted);font-size:14px;padding:26px 12px"><b style="color:var(--text);display:block;margin-bottom:6px">Sin auditorías</b>Todavía no hay auditorías en este período.</div>';
+ if(st.dt==='pocos')return '<div class="card" style="text-align:center;color:var(--muted);font-size:13px"><b style="color:var(--text);display:block;margin-bottom:4px">Aún no hay gráfica</b>Aparecerá con al menos 3 auditorías en las últimas '+nSem(st)+' semanas.</div>';
+ if(st.g==='hoy')return '<div class="card">'+chartTit+'<div class="btn s" data-a="gv:'+(st.gv==='tabla'?'graf':'tabla')+'" style="margin:0 0 10px">'+(st.gv==='tabla'?'Ver como gráfica':'Ver como tabla')+'</div>'+(st.gv==='tabla'?tablaHoy(S):barras(st,S,sel))+'<div style="margin-top:8px">'+leyenda+'</div></div>';
+ if(st.g==='franja')return '<div class="card">'+chartTit+barras(st,S,sel)+detSem(st,sel)+'</div>';
+ return '<div class="card">'+chartTit+barras(st,S,sel)+'<div style="margin-top:8px">'+leyenda+'</div><div data-a="det:'+(st.det==='1'?'0':'1')+'" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;font-weight:600;color:var(--link);cursor:pointer"><span>Detalle por semana</span><span>'+(st.det==='1'?'▴':'▾')+'</span></div>'+(st.det==='1'?'<div style="margin-top:8px">'+tablaSem(st,S,sel)+'</div>':'')+'</div>';};
+const resto3='<div class="card" style="color:var(--muted);font-size:13px;text-align:center;padding:24px 14px">Aquí van las pestañas.<br>Se ven en la parte siguiente.</div>';
+const dibujar3=(st)=>{let over='';if(st.over==='conjS')over=optSheet('Conjunto','conj',['Quintas de Aranjuez','Parque Surapán'],st.conj);
+ return ph(cabDecidida(st)+resBarra(RD[st.dt])+grafica3(st)+(st.dt==='ok'?resto3:''),{title:'Desempeño',tabsHtml:barAdm('Desempeño'),toast:st.toast,over:over});};
+const pills3=(st)=>'<div class="row2" style="margin:0 0 6px"><span style="font-size:12px;color:var(--muted);align-self:center">Datos:</span>'+[['ok','Con datos'],['pocos','Pocas auditorías'],['sin','Sin auditorías']].map(x=>'<span class="pill'+(st.dt===x[0]?' on':'')+'" data-a="dt:'+x[0]+'">'+x[1]+'</span>').join('')+'</div>';
+const hook3={closes:hook.closes,click:(a,st)=>{
+ if(a.startsWith('sem:')){st.sem=a.slice(4);return true;}
+ if(a.startsWith('gv:')){st.gv=a.slice(3);return true;}
+ if(a.startsWith('det:')){st.det=a.slice(4);return true;}
+ return hook.click(a,st);}};
+const E3={g:'hoy',gv:'graf',det:'0',dt:'ok',nc:'2',per:'Últimas 8 semanas',conj:'Quintas de Aranjuez',sem:'',over:'',toast:''};
+proto('s3','Como está hoy','Las barras por semana con un botón «Ver como tabla» que cambia la gráfica por una tabla de texto',
+ '<span class="cd">Lo que no gusta:</span><ul><li>Hay que pulsar un botón para ver la tabla, y la tabla reemplaza a la gráfica.</li><li>La tabla es solo texto: no se distingue el nivel de cada columna.</li><li>El botón «Ver como tabla» aparece aunque estés en otra pestaña de la pantalla.</li></ul>',
+ Object.assign({},E3,{g:'hoy'}),st=>pills3(st)+dibujar3(st),hook3);
+proto('s3','Opción 1: barras con franja de detalle','Las mismas barras; al tocar una semana, una franja debajo dice cuántas salieron Bueno, Regular y Malo',
+ '<span class="cp">Qué cambia:</span><ul><li><b>No hay tabla ni botón.</b> Lo que daba la tabla (cuántas de cada nivel) pasa a una franja que se actualiza al tocar una barra.</li><li>Las barras mantienen el orden de hoy: la semana más vieja a la izquierda y la actual a la derecha.</li><li>La semana elegida se ve resaltada.</li><li><b>Se quita la leyenda de caritas</b> de debajo de las barras: la franja ya dice qué es cada color y su cara, así que no se repite.</li></ul><span class="cp">Pro:</span><ul><li>Una sola vista, sin cambiar de modo. <span class="tag p">PREF</span></li></ul><span class="cd">Contra:</span><ul><li>Para ver varias semanas a la vez hay que tocar una por una. <span class="tag v">VERIFICAR</span></li><li>Con 12 semanas las barras quedan angostas. <span class="tag v">VERIFICAR</span></li></ul>',
+ Object.assign({},E3,{g:'franja'}),st=>pills3(st)+dibujar3(st),hook3);
+proto('s3','Opción 2: barras con detalle plegable','Las mismas barras y, debajo, «Detalle por semana ▾» que despliega la tabla con los niveles de color',
+ '<span class="cp">Qué cambia:</span><ul><li><b>La tabla no reemplaza a la gráfica:</b> se despliega debajo con «Detalle por semana ▾», igual que la tarjeta plegable que ya se decidió para los directorios.</li><li>En la tabla cada nivel lleva su color y su carita, y cada fila se puede tocar para elegir esa semana.</li><li>Los ceros salen como un guion para que no estorben.</li></ul><span class="cd">Contra:</span><ul><li>Repite la información de la gráfica. <span class="tag v">VERIFICAR</span> que alguien la use.</li></ul>',
+ Object.assign({},E3,{g:'plegable'}),st=>pills3(st)+dibujar3(st),hook3);
+
+// ----- parte 4: las pestañas de debajo de la gráfica
+const dd=(st)=>datosDe({per:st.per,sem:st.sem,datos:st.dt});
+const frase=(x)=>x.rm?'En '+x.rm+' de '+x.n+' auditorías salió Regular o Malo':'Salió Bueno en las '+x.n+' auditorías';
+const temaCard=(x)=>'<div class="card" style="padding:12px"><div style="font-size:14px;font-weight:700;color:var(--text)">'+x.tema+'</div><div style="font-size:12px;color:var(--muted);margin-top:2px">'+frase(x)+'</div><div style="display:flex;height:8px;border-radius:999px;overflow:hidden;margin-top:8px;background:var(--inset)">'+['B','R','M'].map((k,j)=>x[k]?'<div style="flex:'+x[k]+';background:var('+VAR[['BUENO','REGULAR','MALO'][j]]+')"></div>':'').join('')+'</div><div style="display:flex;gap:12px;margin-top:6px;font-size:11px;color:var(--muted)">'+['B','R','M'].map((k,j)=>x[k]?'<span>'+x[k]+' '+NOM[['BUENO','REGULAR','MALO'][j]]+'</span>':'').join('')+'</div></div>';
+const porTema=(st)=>{const d=dd(st);if(!d.temas.length)return '<div style="text-align:center;color:var(--muted);font-size:14px;padding:24px 12px">Todavía no hay temas calificados en este período.</div>';return '<div style="font-size:12px;color:var(--muted)">Primero los temas que más veces salieron Regular o Malo. Con pocos datos es una pista, no una conclusión.</div>'+d.temas.map(temaCard).join('');};
+const deSemana=(st)=>{const sel=selIdx(st);const L=audsDe(sel);return '<div style="font-size:14px;font-weight:700;color:var(--text)">Semana del '+rango(sel)+(sel===11?' (en curso)':'')+'</div><div style="font-size:12px;color:var(--muted);margin-top:-6px">'+L.length+(L.length===1?' auditoría':' auditorías')+'</div>'+(L.length?L.map(a=>filaAud(a,st)).join(''):'<div style="text-align:center;color:var(--muted);font-size:14px;padding:24px 12px">Todavía no hay auditorías en esta semana.</div>');};
+const todas=(st)=>{const L=[].concat.apply([],[0,1,2,3,4,5,6,7,8,9,10,11].reverse().map(audsDe));return '<div style="font-size:13px;color:var(--muted)">'+L.length+' auditorías del conjunto, de la más nueva a la más vieja.</div>'+L.map(a=>filaAud(a,st)).join('')+'<div style="text-align:center;font-size:12px;color:var(--muted);padding:6px">Mostrando '+L.length+' de '+L.length+'</div>';};
+const tabs4=(st)=>{const P=[['semana','Semana elegida'],['todas','Todas'],['temas','Por tema']];return U(P.map(p=>'<span class="'+(st.pest===p[0]?'on':'')+'" data-a="pest:'+p[0]+'">'+p[1]+'</span>').join(''));};
+const dibujar4=(st)=>{let cuerpo='';
+ if(st.rol==='adm')cuerpo+=cabDecidida(st);
+ else cuerpo+='<div style="font-size:12px;color:var(--muted)">Últimas 8 semanas de Quintas de Aranjuez.</div>';
+ cuerpo+=resBarra(RD[st.dt])+grafica3(st);
+ if(st.dt==='ok')cuerpo+=tabs4(st)+(st.pest==='temas'?porTema(st):st.pest==='todas'?todas(st):deSemana(st));
+ if(st.dt==='pocos')cuerpo+=dd(st).S.map(audsDe).reduce((x,y)=>x.concat(y),[]).map(a=>filaAud(a,st)).join('');
+ let over='';if(st.over==='conjS')over=optSheet('Conjunto','conj',['Quintas de Aranjuez','Parque Surapán'],st.conj);
+ return ph(cuerpo,st.rol==='adm'?{title:'Desempeño',tabsHtml:barAdm('Desempeño'),toast:st.toast,over:over}:{title:'Desempeño',back:1,toast:st.toast,over:over});};
+const hook4={closes:hook.closes,click:(a,st)=>{
+ if(a.startsWith('pest:')){st.pest=a.slice(5);return true;}
+ if(a.startsWith('sem:')){st.sem=a.slice(4);st.pest='semana';return true;}
+ if(a==='aud'){st.toast='Abre el detalle de la auditoría (sección 14).';return true;}
+ return hook3.click(a,st);}};
+const E4={rol:'adm',g:'franja',gv:'graf',det:'0',dt:'ok',pest:'semana',per:'Últimas 8 semanas',conj:'Quintas de Aranjuez',sem:'',over:'',toast:''};
+proto('s4','Administrador de Conjunto: tres pestañas','«Semana elegida», «Todas» y «Por tema» debajo de la gráfica',
+ '<span class="cp">Qué hay:</span><ul><li><b>«Semana elegida»</b>: las auditorías de la semana que tocaste en la gráfica (la actual al abrir), cada una con su nivel y su tema. Al tocar una abre el detalle de la sección 14.</li><li><b>«Todas»</b>: todo el historial del conjunto elegido arriba, de la más nueva a la más vieja. No depende del período de las burbujas.</li><li><b>«Por tema»</b>: una tarjeta por tema, de mayor a menor número de veces que salió Regular o Malo. Cada tarjeta dice la frase completa («En 5 de 7 auditorías salió Regular o Malo»), una barra de colores y cuántas salieron de cada nivel.</li><li>Tocar una barra de la gráfica lleva siempre a «Semana elegida».</li></ul><span class="cd">Contra:</span><ul><li>Hoy solo el Residente tiene «Todas»: el servidor no sabe de qué conjunto pedir el historial. Para el Administrador hay que cambiar el servidor para que acepte el conjunto elegido; es trabajo de backend para el issue de implementación. <span class="tag v">VERIFICAR</span></li></ul>',
+ Object.assign({},E4),st=>pills3(st)+dibujar4(st),hook4);
+proto('s4','Residente: las mismas tres pestañas','Sin filtros ni descarga; se llega desde el Inicio y se vuelve con la flecha',
+ '<span class="cp">Qué cambia:</span><ul><li>Sin selector de conjunto, sin período y sin descarga: el Residente ve siempre las últimas 8 semanas de su conjunto.</li><li>Las mismas tres pestañas que el Administrador: «Todas» muestra todo el historial de su conjunto, de la más nueva a la más vieja, con «Mostrando N de N».</li><li>Se llega con la tarjeta del Inicio y se vuelve con la flecha de atrás (no está en la barra de abajo).</li></ul>',
+ Object.assign({},E4,{rol:'res'}),st=>pills3(st)+dibujar4(st),hook4);
+
+</script></body></html>

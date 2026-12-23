@@ -129,7 +129,7 @@ export function ComunicadosFeedPage() {
     //           Admin de Conjunto publicaba el cuarto aviso. Los filtros y los grupos "Esta semana" y
     //           "Anteriores" caben igual en 48 rem (los filtros se envuelven).
     // ¿Impacto? Comunicados y Soporte técnico (Residente, Reciclador y Admin de Conjunto) se ven del mismo
-    //           tamaño siempre. Ver docs/gestion-proyecto/decision-ancho-de-paginas.md.
+    //           tamaño siempre. Ver docs/gestion-proyecto/decisiones/decision-ancho-de-paginas.md.
     <div className={`${ANCHO_PAGINA.lectura} space-y-6 pt-6`}>
       <div className="bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line p-6 shadow-sm">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">

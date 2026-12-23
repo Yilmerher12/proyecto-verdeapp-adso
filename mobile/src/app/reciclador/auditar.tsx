@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { mensajeDeSubida, subirMultipart, type ArchivoParaSubir } from "@/api/subida";
 import type { components } from "@/api/esquema-api";
 import { ConfirmarAuditoria } from "@/components/ConfirmarAuditoria";
@@ -10,6 +11,7 @@ import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/Estados
 import { FormularioAuditoria, type DatosAuditoria } from "@/components/FormularioAuditoria";
 import { FotosEvidencia } from "@/components/FotosEvidencia";
 import { Pantalla } from "@/components/Pantalla";
+import { avisarAuditoriaEnviada } from "@/hooks/cambios-de-auditorias";
 import { usePendientesAuditoria } from "@/hooks/use-pendientes-auditoria";
 import { useSubida } from "@/hooks/use-subida";
 import { useTemasAuditoria } from "@/hooks/use-temas-auditoria";
@@ -53,6 +55,7 @@ export default function Auditar() {
     setConfirmando(null);
     setFotos([]);
     setIntento((n) => n + 1);
+    avisarAuditoriaEnviada(datos.idConjunto);
     router.replace({ pathname: "/reciclador/auditorias", params: { enviada: "1" } });
   }
 
@@ -61,7 +64,10 @@ export default function Auditar() {
 
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+      <ScrollDeFormulario
+        contentContainerStyle={styles.contenido}
+        keyboardShouldPersistTaps="handled"
+      >
         {pendientes.cargando || (!temas.temas && !temas.error) ? (
           <EsqueletoLista filas={4} />
         ) : pendientes.error && pendientes.conjuntos.length === 0 ? (
@@ -90,7 +96,7 @@ export default function Auditar() {
             }}
           />
         )}
-      </ScrollView>
+      </ScrollDeFormulario>
       <ConfirmarAuditoria
         datos={
           confirmando

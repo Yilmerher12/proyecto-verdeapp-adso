@@ -4,7 +4,7 @@
  *       botón de la guía oficial y la fuente como una línea de texto pequeña.
  * ¿Para qué? Antes era un "muro" de tarjetas sueltas: el título flotaba sobre el fondo, las tarjetas se
  *           estiraban a la misma altura y dejaban huecos, el mismo ícono se repetía en todas y la fuente
- *           ocupaba una tarjeta entera (issue #705, docs/gestion-proyecto/rediseno-aprende-a-reciclar.md).
+ *           ocupaba una tarjeta entera (issue #705, docs/gestion-proyecto/referencia/rediseno-aprende-a-reciclar.md).
  *           La usan dos lugares: la página de la lección del Residente (LeccionEducativaPage) y la vista
  *           previa del formulario del Administrador del Sistema.
  * ¿Impacto? El texto se parte con lib/muroLeccion.ts: la introducción es el primer párrafo sin título, cada

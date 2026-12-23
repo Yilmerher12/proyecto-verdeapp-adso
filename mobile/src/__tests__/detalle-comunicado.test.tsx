@@ -75,6 +75,16 @@ describe("Detalle de un comunicado", () => {
     );
   });
 
+  it("una imagen adjunta se ve como miniatura y se abre en el visor, sin botón «Ver adjunto»", async () => {
+    await abrir([comunicado({ url_adjunto: "/uploads/adjuntos/foto.png" })]);
+
+    await userEvent.press(await screen.findByRole("button", { name: "Ampliar imagen" }));
+
+    expect(await screen.findByLabelText("Imagen ampliada")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Ver adjunto" })).toBeNull();
+    expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
+  });
+
   it.each([
     "/uploads/../secreto.pdf",
     "http://sitio.com/a.pdf",

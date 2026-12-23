@@ -1,17 +1,8 @@
 import { useState, type ReactNode } from "react";
-import {
-  FlatList,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, TextInput } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { HojaInferior } from "@/components/HojaInferior";
 import { useTheme } from "@/hooks/use-theme";
 
 export interface OpcionConjunto {
@@ -20,6 +11,8 @@ export interface OpcionConjunto {
   // ¿Qué? Algo pequeño junto al nombre (un contador de avisos, un punto de «necesita auditoría»).
   // ¿Para qué? La pantalla que usa el selector decide qué mostrar; el selector solo lo coloca.
   marca?: ReactNode;
+  // ¿Qué? Lo que significa la marca, para el lector de pantalla (un «●» solo no se entiende al escucharlo).
+  marcaTexto?: string;
 }
 
 interface SelectorConjuntoProps {
@@ -32,6 +25,10 @@ interface SelectorConjuntoProps {
   // ¿Qué? Textos de la hoja cuando lo que se elige NO es un conjunto (por ejemplo una localidad en el Directorio).
   // ¿Para qué? El selector sirve para cualquier lista corta de opciones; sin esto la hoja diría siempre «Elige un conjunto».
   textos?: { elegir: string; buscar: string; sinResultados: string };
+  // ¿Qué? Apaga el buscador de la hoja aunque haya 6 o más opciones.
+  // ¿Para qué? Las localidades de Bogotá son unas 20 y se leen de un vistazo: buscar entre ellas estorba más que ayuda (issue #845).
+  //           Los conjuntos, que son cientos, siguen con buscador.
+  sinBuscador?: boolean;
 }
 
 // ¿Qué? Desde cuántos conjuntos la hoja lleva buscador.
@@ -55,6 +52,7 @@ export function SelectorConjunto({
   onCambiar,
   etiqueta,
   textos,
+  sinBuscador = false,
 }: SelectorConjuntoProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -64,7 +62,7 @@ export function SelectorConjunto({
   if (conjuntos.length <= 1) return null;
 
   const elegido = conjuntos.find((c) => c.id === activo) ?? conjuntos[0];
-  const conBuscador = conjuntos.length >= MIN_CONJUNTOS_CON_BUSCADOR;
+  const conBuscador = !sinBuscador && conjuntos.length >= MIN_CONJUNTOS_CON_BUSCADOR;
   const buscado = simplificar(consulta.trim());
   const visibles = buscado
     ? conjuntos.filter((c) => simplificar(c.nombre).includes(buscado))
@@ -98,83 +96,69 @@ export function SelectorConjunto({
         </Text>
       </Pressable>
 
-      <Modal transparent animationType="slide" visible={abierto} onRequestClose={cerrar}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={styles.fondo}
-        >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t("common.close")}
-            onPress={cerrar}
-            style={StyleSheet.absoluteFill}
+      <HojaInferior alCerrar={cerrar} alturaMaxima="75%" estiloHoja={styles.hoja} visible={abierto}>
+        <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
+          {textos?.elegir ?? t("selectorConjunto.elegir")}
+        </Text>
+
+        {conBuscador && (
+          <TextInput
+            accessibilityLabel={textos?.buscar ?? t("selectorConjunto.buscar")}
+            placeholder={textos?.buscar ?? t("selectorConjunto.buscar")}
+            placeholderTextColor={theme.textMuted}
+            value={consulta}
+            onChangeText={setConsulta}
+            autoCorrect={false}
+            style={[
+              styles.buscador,
+              {
+                backgroundColor: theme.field,
+                borderColor: theme.borderControl,
+                color: theme.text,
+              },
+            ]}
           />
-          <View style={[styles.hoja, { backgroundColor: theme.panel }]}>
-            <View style={[styles.asa, { backgroundColor: theme.border }]} />
-            <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
-              {textos?.elegir ?? t("selectorConjunto.elegir")}
-            </Text>
+        )}
 
-            {conBuscador && (
-              <TextInput
-                accessibilityLabel={textos?.buscar ?? t("selectorConjunto.buscar")}
-                placeholder={textos?.buscar ?? t("selectorConjunto.buscar")}
-                placeholderTextColor={theme.textMuted}
-                value={consulta}
-                onChangeText={setConsulta}
-                autoCorrect={false}
-                style={[
-                  styles.buscador,
-                  {
-                    backgroundColor: theme.field,
-                    borderColor: theme.borderControl,
-                    color: theme.text,
-                  },
-                ]}
-              />
-            )}
-
-            {visibles.length === 0 ? (
-              <Text style={[styles.vacio, { color: theme.textMuted }]}>
-                {textos?.sinResultados ?? t("selectorConjunto.sinResultados")}
-              </Text>
-            ) : (
-              <FlatList
-                data={visibles}
-                keyExtractor={(c) => c.id}
-                keyboardShouldPersistTaps="handled"
-                renderItem={({ item }) => {
-                  const seleccionado = item.id === elegido.id;
-                  return (
-                    <Pressable
-                      accessibilityRole="radio"
-                      accessibilityState={{ selected: seleccionado }}
-                      accessibilityLabel={item.nombre}
-                      onPress={() => elegir(item.id)}
-                      style={[styles.opcion, { borderColor: theme.border }]}
-                    >
-                      <Text
-                        style={[
-                          styles.nombreOpcion,
-                          { color: theme.text, fontWeight: seleccionado ? "700" : "400" },
-                        ]}
-                      >
-                        {item.nombre}
-                      </Text>
-                      {item.marca}
-                      {seleccionado && (
-                        <Text accessible={false} style={{ color: theme.accent }}>
-                          ✓
-                        </Text>
-                      )}
-                    </Pressable>
-                  );
-                }}
-              />
-            )}
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+        {visibles.length === 0 ? (
+          <Text style={[styles.vacio, { color: theme.textMuted }]}>
+            {textos?.sinResultados ?? t("selectorConjunto.sinResultados")}
+          </Text>
+        ) : (
+          <FlatList
+            data={visibles}
+            keyExtractor={(c) => c.id}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item }) => {
+              const seleccionado = item.id === elegido.id;
+              return (
+                <Pressable
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: seleccionado }}
+                  accessibilityLabel={[item.nombre, item.marcaTexto].filter(Boolean).join(", ")}
+                  onPress={() => elegir(item.id)}
+                  style={[styles.opcion, { borderColor: theme.border }]}
+                >
+                  <Text
+                    style={[
+                      styles.nombreOpcion,
+                      { color: theme.text, fontWeight: seleccionado ? "700" : "400" },
+                    ]}
+                  >
+                    {item.nombre}
+                  </Text>
+                  {item.marca}
+                  {seleccionado && (
+                    <Text accessible={false} style={{ color: theme.accent }}>
+                      ✓
+                    </Text>
+                  )}
+                </Pressable>
+              );
+            }}
+          />
+        )}
+      </HojaInferior>
     </>
   );
 }
@@ -191,15 +175,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   nombreFila: { flex: 1, fontSize: 16, fontWeight: "600" },
-  fondo: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.5)" },
-  hoja: {
-    maxHeight: "75%",
-    paddingHorizontal: 16,
-    paddingBottom: 32,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-  },
-  asa: { alignSelf: "center", width: 40, height: 4, borderRadius: 2, marginVertical: 10 },
+  hoja: { paddingHorizontal: 16, paddingBottom: 32 },
   titulo: { fontSize: 18, fontWeight: "700", marginBottom: 12 },
   buscador: {
     minHeight: 48,

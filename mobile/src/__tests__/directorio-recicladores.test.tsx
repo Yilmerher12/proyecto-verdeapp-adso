@@ -89,7 +89,7 @@ describe("Directorio del Residente · Recicladores", () => {
     await abrir([]);
 
     expect(
-      await screen.findByText("No hay recicladores registrados en esta localidad."),
+      await screen.findByText("Todavía no hay recicladores registrados en esta localidad."),
     ).toBeOnTheScreen();
   });
 

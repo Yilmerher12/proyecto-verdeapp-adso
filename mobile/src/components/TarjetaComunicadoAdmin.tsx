@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import type { ComunicadoAdmin } from "@/comunicados/admin";
@@ -6,6 +6,7 @@ import { estaVencido } from "@/comunicados/reglas";
 import { EtiquetaTipo } from "@/components/EtiquetaTipo";
 import { barraDeTipoComunicado } from "@/components/tonos-de-chip";
 import { formatearDiaMes, formatearFecha } from "@/fechas/formato";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? La tarjeta de un comunicado en la lista del administrador: tipo, destinatarios, conjunto, las primeras líneas del mensaje
@@ -38,22 +39,17 @@ export function TarjetaComunicadoAdmin({
   const destinatarios = t(`comunicados.destinatarios.${c.destinatarios}`);
 
   return (
-    <Pressable
-      accessibilityRole={alAbrir ? "button" : undefined}
-      accessibilityLabel={[
+    <Tarjeta
+      accesibilidad={[
         t(`comunicados.tipos.${c.tipo}`),
         destinatarios,
         c.nombre_conjunto,
         c.texto,
         fechas,
       ].join(", ")}
-      disabled={!alAbrir}
-      onPress={alAbrir}
-      style={[
-        styles.tarjeta,
-        { backgroundColor: theme.card, borderColor: vencido ? theme.border : theme.borderControl },
-        vencido && styles.vencida,
-      ]}
+      deshabilitado={!alAbrir}
+      alPresionar={alAbrir}
+      estilo={[styles.tarjeta, vencido && styles.vencida]}
     >
       <View style={[styles.barra, { backgroundColor: barraDeTipoComunicado(c.tipo, theme) }]} />
       <View style={styles.contenido}>
@@ -73,7 +69,7 @@ export function TarjetaComunicadoAdmin({
         </Text>
         <Text style={[styles.menor, { color: theme.textMuted }]}>{fechas}</Text>
       </View>
-    </Pressable>
+    </Tarjeta>
   );
 }
 
@@ -81,8 +77,6 @@ const styles = StyleSheet.create({
   tarjeta: {
     flexDirection: "row",
     gap: 10,
-    borderWidth: 1,
-    borderRadius: 12,
     padding: 12,
     minHeight: 64,
   },

@@ -8,7 +8,7 @@
  *           las filas anteriores se quedan atenuadas y sin clic, con una barra delgada de progreso
  *           arriba; al llegar lo nuevo recuperan su opacidad con una transición suave. Sin animación
  *           para quien pidió "reducir movimiento" (motion-reduce). Decisión en
- *           docs/gestion-proyecto/decision-carga-al-filtrar.md.
+ *           docs/gestion-proyecto/decisiones/decision-carga-al-filtrar.md.
  */
 import { useState, type ReactNode } from "react";
 import { Esqueleto, type VarianteEsqueleto } from "@/components/ui/Esqueleto";

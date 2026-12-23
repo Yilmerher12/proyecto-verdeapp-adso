@@ -161,7 +161,7 @@ describe("Novedades del Administrador del Sistema: lista", () => {
     respuesta = { status: 200, data: { items: [], total: 0 } };
     await usuario.press(screen.getByRole("button", { name: "Residentes" }));
 
-    expect(await screen.findByText("No hay novedades con esos filtros.")).toBeOnTheScreen();
+    expect(await screen.findByText("Ninguna novedad coincide con esos filtros.")).toBeOnTheScreen();
   });
 
   it("si falla ofrece «Reintentar» y vuelve a pedir", async () => {

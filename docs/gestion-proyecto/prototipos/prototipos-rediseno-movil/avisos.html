@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Comunicados, novedades y notificaciones — prototipos (móvil)</title>
+<!--
+  ¿Qué? Formas de organizar la lista y el detalle de los comunicados, el formulario de una novedad y las notificaciones.
+  ¿Para qué? Decidir cómo se ve antes de implementarlo (issue #847, parte 9). No es código de la app.
+  ¿Impacto? Ninguno en la app. Mismos colores de theme.ts. Los textos, nombres y fechas son de ejemplo.
+-->
+<style>
+  :root {
+    --background:#f4f8f7; --card:#fff; --inset:#e9f0ef; --border:#dbe5e2;
+    --text:#101828; --muted:#6a7282; --accent:#126749; --onAccent:#fff; --link:#126749;
+    --warnBg:#fef3c7; --warnTx:#78350f;
+    --bueno:#0f766e; --regular:#fbbf24; --malo:#dc2626;
+  }
+  body.dark {
+    --background:#050a08; --card:#1a2b22; --inset:#131f19; --border:#3a5a47;
+    --text:#e9f0ef; --muted:#99a1af; --accent:#86d6a6; --onAccent:#0a2018; --link:#5fbf86;
+    --warnBg:#3b2a0a; --warnTx:#fde68a;
+    --bueno:#2dd4bf; --regular:#fbbf24; --malo:#f87171;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:#e5e7eb; color:#111827; }
+  body.dark { background:#111; color:#e5e7eb; }
+  header.top { position:sticky; top:0; z-index:5; background:#111827; color:#fff; padding:10px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header.top h1 { font-size:16px; margin:0; font-weight:600; }
+  header.top button { background:#374151; color:#fff; border:0; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  main { max-width:1500px; margin:0 auto; padding:16px 20px 60px; }
+  h2 { margin:28px 0 4px; font-size:22px; }
+  p.intro { margin:0 0 16px; max-width:900px; color:#4b5563; }
+  body.dark p.intro { color:#9ca3af; }
+  .grid { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+  .proto { width:340px; background:#fff; border-radius:12px; padding:14px; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  body.dark .proto { background:#1f2937; }
+  .proto h3 { margin:0 0 2px; font-size:16px; }
+  .proto .sub { margin:0 0 10px; font-size:13px; color:#6b7280; }
+  .phone { width:300px; height:720px; border:6px solid #1f2937; border-radius:28px; overflow:hidden; background:var(--background); color:var(--text); display:flex; flex-direction:column; }
+  .status { height:22px; flex:none; background:var(--card); font-size:10px; display:flex; justify-content:space-between; padding:4px 12px 0; color:var(--muted); }
+  .bar { height:46px; flex:none; background:var(--card); display:flex; align-items:center; justify-content:space-between; padding:0 12px; font-weight:600; font-size:16px; }
+  .bar .ico { display:flex; gap:8px; align-items:center; font-size:18px; }
+  .avatar { width:28px; height:28px; border-radius:50%; background:var(--inset); color:var(--link); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .body { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px; }
+  .body > * { flex-shrink:0; }
+  .tabs { height:62px; flex:none; background:var(--card); display:flex; border-top:1px solid var(--border); }
+  .tabs div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-size:11px; color:var(--muted); }
+  .tabs div span { font-size:22px; line-height:1.1; }
+  .tabs div.on { color:var(--accent); font-weight:700; }
+  .hi { font-size:22px; font-weight:700; margin:2px 0 0; }
+  .card { background:var(--card); border-radius:16px; padding:14px; }
+  .card h4 { margin:0 0 4px; font-size:15px; }
+  .card p { margin:0; font-size:13px; color:var(--muted); }
+  .btn { min-height:44px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:15px; background:var(--accent); color:var(--onAccent); margin-top:10px; }
+  .btn.s { background:var(--inset); color:var(--text); }
+  .shut { background:var(--warnBg); color:var(--warnTx); }
+  .shut h4, .shut p { color:var(--warnTx); }
+  .shut .btn { background:var(--warnTx); color:var(--warnBg); }
+  .rowc { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .chev { color:var(--muted); font-size:20px; line-height:1; }
+  .big { font-size:26px; font-weight:800; line-height:1.1; margin:6px 0 2px; }
+  .big small { font-size:13px; font-weight:600; color:var(--muted); }
+  .bars { display:flex; align-items:flex-end; gap:6px; height:64px; margin:10px 0 4px; }
+  .bars.tall { height:96px; }
+  .col { flex:1; display:flex; flex-direction:column-reverse; border-radius:4px; overflow:hidden; background:var(--inset); min-height:4px; }
+  .seg.b { background:var(--bueno); } .seg.r { background:var(--regular); } .seg.m { background:var(--malo); }
+  .axis { display:flex; gap:6px; font-size:10px; color:var(--muted); }
+  .axis span { flex:1; text-align:center; }
+  .chip { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; color:#fff; background:var(--bueno); }
+  body.dark .chip { color:#042f2e; }
+  .legend { display:flex; gap:10px; font-size:11px; color:var(--muted); }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:3px; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tile { background:var(--card); border-radius:16px; padding:10px 12px; }
+  .tile b { display:block; font-size:19px; }
+  .tile span { font-size:11px; color:var(--muted); }
+  .seg-tabs { display:flex; gap:6px; }
+  .seg-tabs span { padding:6px 12px; border-radius:999px; background:var(--inset); font-size:12px; font-weight:600; }
+  .seg-tabs span.on { background:var(--accent); color:var(--onAccent); }
+  .line { display:flex; justify-content:space-between; font-size:13px; padding:9px 0; border-bottom:1px solid var(--border); }
+  .line:last-child { border-bottom:0; }
+  .args { margin-top:10px; font-size:12.5px; line-height:1.45; }
+  .args ul { margin:4px 0 0; padding-left:16px; }
+  .tag { display:inline-block; font-size:10px; font-weight:700; border-radius:4px; padding:1px 5px; margin-right:4px; background:#e5e7eb; color:#374151; }
+  .tag.h { background:#fde68a; } .tag.p { background:#c7d2fe; } .tag.v { background:#fecaca; } .tag.g { background:#bbf7d0; }
+  body.dark .tag { color:#111; }
+  .cp { color:#047857; } .cd { color:#b91c1c; }
+  body.dark .cp { color:#6ee7b7; } body.dark .cd { color:#fca5a5; }
+  .stack { display:flex; height:14px; border-radius:999px; overflow:hidden; margin:8px 0 4px; background:var(--inset); }
+  .stack i { display:block; }
+  .dots { display:flex; gap:6px; margin:10px 0 2px; }
+  .dots b { flex:1; height:26px; border-radius:50%; max-width:26px; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; }
+  .dots b.g { background:var(--inset); color:var(--muted); }
+  .dots b.r { color:#101828; }
+
+  .phone { position:relative; }
+  .field { border:1px solid var(--border); border-radius:8px; min-height:44px; padding:0 12px; display:flex; align-items:center; justify-content:space-between; font-size:15px; margin:6px 0; background:var(--card); cursor:pointer; }
+  .pill { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:600; background:var(--inset); }
+  .pill.on { background:var(--accent); color:var(--onAccent); }
+  .pill.w { background:var(--warnBg); color:var(--warnTx); }
+  .row2 { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .btn { cursor:pointer; } .btn.off { opacity:.45; cursor:default; }
+  .note { font-size:12px; color:var(--muted); margin:6px 2px 0; }
+  .big2 { display:flex; align-items:center; gap:12px; }
+  .big2 .ic { width:46px; height:46px; border-radius:50%; background:var(--inset); display:flex; align-items:center; justify-content:center; font-size:22px; flex:none; }
+  .big2 .ic.on { background:var(--accent); color:var(--onAccent); }
+  .big2 b { font-size:17px; display:block; } .big2 span { font-size:13px; color:var(--muted); }
+  .act { display:flex; align-items:center; gap:12px; border-radius:16px; padding:12px; margin-top:8px; background:var(--inset); cursor:pointer; }
+  .act .ai { font-size:22px; width:34px; text-align:center; flex:none; }
+  .act b { display:block; font-size:15px; } .act small { display:block; font-size:12px; color:var(--muted); }
+  .act.main { background:var(--accent); color:var(--onAccent); } .act.main small { color:var(--onAccent); opacity:.85; }
+  .act.off { opacity:.5; cursor:default; }
+  .tl { position:relative; padding-left:6px; }
+  .step { display:flex; gap:12px; padding-bottom:14px; position:relative; }
+  .step:not(:last-child)::before { content:""; position:absolute; left:14px; top:30px; bottom:0; width:2px; background:var(--border); }
+  .step .n { width:30px; height:30px; border-radius:50%; background:var(--inset); color:var(--muted); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex:none; }
+  .step.done .n { background:var(--accent); color:var(--onAccent); }
+  .step.cur .n { background:var(--accent); color:var(--onAccent); box-shadow:0 0 0 4px var(--inset); }
+  .step b { font-size:15px; display:block; } .step small { font-size:12px; color:var(--muted); display:block; margin-bottom:6px; }
+  .mos { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .mos div { background:var(--inset); border-radius:16px; padding:12px 10px; min-height:92px; font-size:13px; font-weight:700; display:flex; flex-direction:column; gap:4px; cursor:pointer; }
+  .mos div span.ai { font-size:22px; } .mos div small { font-weight:500; color:var(--muted); font-size:11px; }
+  .mos div.main { background:var(--accent); color:var(--onAccent); } .mos div.main small { color:var(--onAccent); }
+  .mos div.off { opacity:.5; cursor:default; }
+  .ov { position:absolute; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; z-index:9; }
+  .ov.c { align-items:center; justify-content:center; padding:20px; }
+  .sheet { background:var(--card); width:100%; border-radius:20px 20px 0 0; padding:16px; }
+  .dlg { background:var(--card); width:100%; border-radius:20px; padding:18px; }
+  .sheet h4, .dlg h4 { margin:0 0 6px; font-size:16px; } .dlg p { font-size:13px; color:var(--muted); margin:0 0 6px; }
+  .opt { padding:13px 4px; font-size:15px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; cursor:pointer; }
+  .opt:last-child { border-bottom:0; } .opt.sel { color:var(--accent); font-weight:700; }
+  .toast { position:absolute; left:12px; right:12px; bottom:74px; background:#1f2937; color:#fff; border-radius:12px; padding:10px 12px; font-size:12.5px; z-index:8; }
+  .ctl { display:flex; gap:8px; margin-top:8px; } .ctl button { font-size:12px; padding:5px 10px; border-radius:6px; border:0; background:#e5e7eb; cursor:pointer; }
+  body.dark .ctl button { background:#374151; color:#fff; }
+
+  .ic2 { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .tabs div .ic2 { width:24px; height:24px; }
+  .b2 { min-height:48px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; font-size:15px; cursor:pointer; margin-top:2px; }
+  .b2.main { background:var(--accent); color:var(--onAccent); }
+  .b2.amb { background:var(--warnTx); color:var(--warnBg); }
+  .b2.neu { background:var(--inset); color:var(--text); }
+  .b2.dark { background:var(--text); color:var(--background); }
+  .b2.off { opacity:.45; cursor:default; }
+  .chip2 { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; background:var(--inset); color:var(--text); vertical-align:middle; }
+  .chip2.lleno { background:var(--warnBg); color:var(--warnTx); }
+  .chip2.libre .ic2 { color:var(--bueno); }
+  .step.done .n .ic2 { width:16px; height:16px; stroke-width:3; }
+
+  .tabs div { font-size:10px; } .tabs div .ic2 { width:22px; height:22px; }
+  .seg { display:flex; border-bottom:1px solid var(--border); }
+  .seg span { flex:1; text-align:center; font-size:12px; font-weight:500; padding:10px 4px; cursor:pointer; color:var(--muted); border-bottom:3px solid transparent; }
+  .seg span.on { color:var(--text); font-weight:700; border-bottom-color:var(--accent); }
+  .prog { height:10px; border-radius:999px; background:var(--inset); overflow:hidden; margin:8px 0 4px; } .prog i { display:block; height:100%; background:var(--accent); border-radius:999px; }
+  .tiles3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .t3 { background:var(--card); border-radius:16px; padding:10px 8px; text-align:center; cursor:pointer; } .t3 b { display:block; font-size:19px; } .t3 span { font-size:11px; color:var(--muted); }
+  .t3.w { background:var(--warnBg); } .t3.w b, .t3.w span { color:var(--warnTx); }
+  .lst { display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:10px 0; border-bottom:1px solid var(--border); } .lst:last-child { border-bottom:0; } .lst small { color:var(--muted); display:block; font-size:11px; }
+  .badge { background:var(--warnBg); color:var(--warnTx); border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
+  .back { font-size:15px; font-weight:600; cursor:pointer; color:var(--link); }
+  .sec { background:var(--inset); color:var(--text); }
+  .btn.danger { background:var(--peligro); color:var(--onPeligro); margin-top:6px; }
+  :root { --peligro:#b91c1c; --onPeligro:#fff; } body.dark { --peligro:#f87171; --onPeligro:#2a0a0a; }
+
+  .inp { border:1px solid var(--border); background:var(--card); border-radius:8px; min-height:44px; padding:0 12px; display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted); }
+  .inp.dis { opacity:.55; }
+  .lbl { font-size:13px; font-weight:600; margin:10px 0 4px; display:block; }
+  .hlp { font-size:12px; color:var(--muted); margin:4px 2px 0; }
+  .urow { background:var(--card); border-radius:16px; padding:12px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; cursor:pointer; }
+  .urow b { display:block; font-size:14px; } .urow small { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+  .ina { background:var(--inset); color:var(--muted); border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
+  .sw { display:flex; justify-content:space-between; align-items:center; font-size:14px; padding:8px 2px; } .sw i { width:42px; height:24px; border-radius:999px; background:var(--inset); position:relative; display:block; cursor:pointer; } .sw i.on { background:var(--accent); } .sw i::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; } .sw i.on::after { left:21px; }
+  .fab { position:absolute; right:14px; bottom:78px; background:var(--accent); color:var(--onAccent); border-radius:999px; padding:12px 16px; font-weight:700; font-size:14px; display:flex; gap:6px; align-items:center; z-index:4; cursor:pointer; }
+  .fbar { display:flex; gap:8px; padding:10px 14px; background:var(--card); border-top:1px solid var(--border); flex:none; } .fbar .btn { flex:1; margin:0; }
+  .banner { display:flex; align-items:center; gap:10px; background:var(--warnBg); color:var(--warnTx); border-radius:16px; padding:10px 14px; font-size:13px; font-weight:700; cursor:pointer; } .banner span:nth-child(2) { flex:1; }
+  .two { display:flex; gap:8px; } .two .btn { flex:1; margin:0; min-height:40px; font-size:13px; }
+  .chips2 { display:flex; gap:8px; } .chips2 > * { flex:1; }
+  h2 { margin:30px 0 4px; }
+</style></head><body>
+<header class="top"><h1>Comunicados, novedades y notificaciones — prototipos</h1><button onclick="document.body.classList.toggle('dark')">Modo claro / oscuro</button></header>
+<main>
+<h2>Cómo se lee esto</h2>
+<p class="intro">Tres piezas: la <b>lista y el detalle de comunicados</b> (Administrador de Conjunto; las novedades usan la misma estructura), el <b>formulario de una novedad</b> (Administrador del Sistema) y tres formas de las <b>notificaciones</b> de la campana. Ya no están las versiones «como está hoy». Todo se toca. Etiquetas: <span class="tag h">REGLA</span> del proyecto, <span class="tag g">GUÍA</span> externa, <span class="tag p">PREF</span> preferencia propuesta, <span class="tag v">VERIFICAR</span> sin comprobar. Los textos son de ejemplo.</p>
+<h2>1. Comunicados: lista, detalle y edición</h2><div class="grid" id="s1"></div>
+<h2>2. Formulario de una novedad</h2><div class="grid" id="s2"></div>
+<h2>3. Notificaciones</h2><div class="grid" id="s3"></div>
+</main>
+<script>
+const IC={pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',warn:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',ok:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',check:'<path d="M20 6 9 17l-5-5"/>',home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',clip:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',chart:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',news:'<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'};
+const svg=n=>'<svg class="ic2" viewBox="0 0 24 24">'+IC[n]+'</svg>';
+Object.assign(IC,{plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',nav:'<path d="m3 11 19-9-9 19-2-8z"/>',copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 5L2 7"/>',user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',img:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',back:'<path d="m15 18-6-6 6-6"/>',chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'});
+Object.assign(IC,{x:'<path d="M18 6 6 18M6 6l12 12"/>',trash:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>'});
+const acTabs=(on)=>'<div class="tabs">'+[['home','Inicio'],['mega','Comunicados'],['cal','Agenda'],['chart','Desempeño'],['news','Novedades']].map(x=>'<div class="'+(x[1]===on?'on':'')+'">'+svg(x[0])+x[1]+'</div>').join('')+'</div>';
+const TIPO={URGENTE:'Urgente',CONVOCATORIA:'Convocatoria',RECICLAJE:'Reciclaje',INFORMATIVO:'Informativo'};
+const COMS=[{id:0,t:'URGENTE',txt:'Corte de agua el sábado 14 de diciembre, de 8 a. m. a 4 p. m., por mantenimiento de la red del acueducto. Guarden agua con tiempo.',para:'Residentes y recicladores',con:'Alameda del Parque, Etapa 5',cre:'10 dic',ven:'Vence el 14 dic',act:1},{id:1,t:'CONVOCATORIA',txt:'Asamblea de copropietarios el jueves a las 7 p. m. en el salón comunal. Se tratará el presupuesto del próximo año.',para:'Residentes',con:'Alameda del Parque, Etapa 5',cre:'8 dic',ven:'Vence el 12 dic',act:1},{id:2,t:'RECICLAJE',txt:'Jornada de reciclaje de electrodomésticos el domingo, de 9 a. m. a 1 p. m., en el parqueadero visitantes.',para:'Residentes y recicladores',con:'Torres del Sol',cre:'5 dic',ven:'Vence el 15 dic',act:1},{id:3,t:'INFORMATIVO',txt:'Se cambió el horario de la recolección de los martes: ahora pasa a las 6 p. m.',para:'Recicladores',con:'Alameda del Parque, Etapa 5',cre:'1 dic',ven:'Venció el 5 dic',act:0}];
+const tipoChip=(t,mut)=>'<span style="display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;'+(t==='URGENTE'&&!mut?'background:var(--warnBg);color:var(--warnTx)':'background:var(--inset);color:'+(mut?'var(--muted)':'var(--text)'))+'">'+TIPO[t]+'</span>';
+const sheet=(title,body)=>'<div class="ov" data-a="close"><div class="sheet" data-a="noop"><h4>'+title+'</h4>'+body+'</div></div>';
+const dlg=(title,msg,btns)=>'<div class="ov c" data-a="close"><div class="dlg" data-a="noop"><h4>'+title+'</h4><p>'+msg+'</p>'+btns+'</div></div>';
+function proto(sec,t,sub,args,st0,draw){const d=document.createElement('div');d.className='proto';d.innerHTML='<h3>'+t+'</h3><p class="sub">'+sub+'</p><div class="slot"></div><div class="ctl"><button data-ctl="reset">Reiniciar</button></div><div class="args">'+args+'</div>';document.getElementById(sec).appendChild(d);let st=JSON.parse(JSON.stringify(st0));const r=()=>{d.querySelector('.slot').innerHTML=draw(st);};d.addEventListener('input',e=>{if(e.target.matches('[data-msg]')){const b=d.querySelector('.fbar .btn:last-child, [data-pub]');const ok=e.target.value.trim().length>0;st.msg=e.target.value;if(b){b.classList.toggle('off',!ok);}}});d.addEventListener('click',e=>{if(e.target.closest('[data-ctl]')){st=JSON.parse(JSON.stringify(st0));r();return;}const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;st.toast='';if(a==='noop')return;const m=a.match(/^([a-z]+):(.*)$/);if(m){if(m[1]==='pickc'){const i=st.sel.indexOf(m[2]);if(i<0)st.sel.push(m[2]);else st.sel.splice(i,1);r();return;}if(m[2]==='!')st[m[1]]=!st[m[1]];else st[m[1]]=m[2];if(['rol','alc','fc','fp','ft'].includes(m[1]))st.over='';}else if(a==='close')st.over='';else st.over=a;r();});r();}
+function ph(inner,o){o=o||{};return '<div class="phone"><div class="status"><span>9:41</span><span>●●●</span></div><div class="bar"><span class="back" style="display:flex;align-items:center;gap:2px;font-weight:600">'+(o.back?'<span data-a="'+(o.backA||'noop')+'" style="display:flex;align-items:center;gap:2px;cursor:pointer">'+svg('back')+'<span style="color:var(--text)">'+o.title+'</span></span>':'<span style="color:var(--text)">'+o.title+'</span>')+'</span><span style="display:flex;gap:12px;align-items:center">'+(o.right||'')+'</span></div><div class="body">'+inner+'</div>'+(o.fbar||'')+(o.tabsHtml||'')+(o.over||'')+(o.toast?'<div class="toast">'+o.toast+'</div>':'')+'</div>';}
+// ---- 1. COMUNICADOS
+const C0={tab:'act',det:'',ed:'',over:'',toast:'',fc:'',fp:'',ft:'',msg:'',foto:0};
+const lista=(st)=>COMS.filter(c=>st.tab==='act'?c.act:!c.act);
+const TIPOS=['Informativo','Urgente','Convocatoria','Mantenimiento','Reciclaje'];
+const PARAS=['Residentes','Recicladores','Residentes y recicladores'];
+const CONS=['Alameda del Parque, Etapa 5','Torres del Sol'];
+const optSheet=(title,key,vals,cur)=>sheet(title,vals.map(v=>'<div class="opt'+(cur===v?' sel':'')+'" data-a="'+key+':'+v+'"><span>'+v+'</span>'+(cur===v?'<span>✓</span>':'')+'</div>').join(''));
+const campo=(a,v,mut)=>'<div class="inp" data-a="'+a+'" style="color:'+(mut?'var(--muted)':'var(--text)')+';justify-content:space-between;cursor:pointer">'+v+'<span>▾</span></div>';
+const adjuntos=(st,tit)=>'<div class="card"><h4>'+tit+' <span style="font-weight:500;color:var(--muted);font-size:12px">· opcionales</span></h4>'+(st.foto?'<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><div style="width:56px;height:56px;border-radius:12px;background:var(--inset);display:flex;align-items:center;justify-content:center;color:var(--muted)">'+svg('img')+'</div><div style="flex:1;font-size:13px">foto.jpg</div><span class="back" data-a="foto:0" style="color:var(--peligro);font-size:14px">Quitar</span></div>':'<div class="act" data-a="foto:1" style="margin-top:8px"><span class="ai">'+svg('cam')+'</span><div><b>Agregar foto</b><small>Desde la cámara o la galería</small></div></div>')+'<span class="lbl">Vence el</span><div class="inp" style="justify-content:space-between">14 dic 2026<span>▾</span></div></div>';
+proto('s1','Comunicados · Lista, detalle y edición','El detalle ya no repite el vencimiento y «Editar» abre el formulario',
+ '<span class="cp">Qué cambia:</span><ul><li>En el detalle, la primera tarjeta lleva el tipo, el estado («Activo» o «Vencido») y el texto. La fecha de vencimiento está una sola vez, en «Detalles».</li><li>«Editar» abre el formulario con los datos del comunicado, agrupados en tarjetas.</li><li>Los comunicados vencidos usan la misma tarjeta; solo cambia el estado.</li></ul><span class="cd">Contra:</span><ul><li>Hay que abrir el detalle para ver «Para» y «Conjunto» completos.</li></ul>',C0,st=>{
+ if(st.over==='save'){st.ed='';st.over='';st.toast='Cambios guardados';}
+ const hasDet=st.det!==''&&st.det!==undefined;const c=COMS[hasDet?+st.det:0];
+ if(hasDet&&st.ed){const fc=st.fc||c.con,fp=st.fp||c.para,ft=st.ft||TIPO[c.t];return ph('<div class="card"><h4>Destinatarios</h4><span class="lbl" style="margin-top:6px">Conjunto</span>'+campo('fcS',fc)+'<span class="lbl">Para</span>'+campo('fpS',fp)+'</div><div class="card"><h4>Contenido</h4><span class="lbl" style="margin-top:6px">Tipo</span>'+campo('ftS',ft)+'<span class="lbl">Mensaje</span><textarea data-msg="1" style="width:100%;min-height:110px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;resize:none">'+c.txt+'</textarea></div>'+adjuntos(st,'Adjuntos y vencimiento'),{title:'Editar comunicado',back:1,backA:'ed:',fbar:'<div class="fbar"><div class="btn s" data-a="ed:">Cancelar</div><div class="btn" data-a="save">Guardar cambios</div></div>',over:st.over==='fcS'?optSheet('Conjunto','fc',CONS,fc):st.over==='fpS'?optSheet('Para','fp',PARAS,fp):st.over==='ftS'?optSheet('Tipo','ft',TIPOS,ft):''});}
+ if(hasDet){return ph('<div class="card"><div style="display:flex;gap:6px;align-items:center">'+tipoChip(c.t,!c.act)+'<span class="ina">'+(c.act?'Activo':'Vencido')+'</span></div><p style="font-size:15px;color:var(--text);margin-top:10px">'+c.txt+'</p></div><div class="card"><h4>Detalles</h4><div class="lst"><span>Para</span><b>'+(st.fp||c.para)+'</b></div><div class="lst"><span>Conjunto</span><b>'+c.con+'</b></div><div class="lst"><span>Creado</span><b>'+c.cre+'</b></div><div class="lst"><span>'+(c.act?'Vence':'Venció')+'</span><b>'+c.ven.replace(/^Vence el |^Venció el /,'')+'</b></div></div>',{title:'Comunicados',back:1,backA:'det:',right:'<span class="back" data-a="ed:1">Editar</span><span data-a="menu" style="cursor:pointer;display:flex">'+svg('more')+'</span>',toast:st.toast,over:st.over==='menu'?sheet('Comunicado','<div class="opt" data-a="del" style="color:var(--peligro)"><span>Eliminar comunicado</span></div>'):st.over==='del'?dlg('¿Eliminar este comunicado?','Dejará de verse para residentes y recicladores. No se puede deshacer.','<div class="btn danger" data-a="det:" style="margin-top:12px">Eliminar</div><div class="btn s" data-a="close">Cancelar</div>'):''});}
+ return ph('<div class="seg"><span class="'+(st.tab==='act'?'on':'')+'" data-a="tab:act">Activos</span><span class="'+(st.tab==='ven'?'on':'')+'" data-a="tab:ven">Vencidos</span></div>'+lista(st).map(c=>'<div class="urow" data-a="det:'+c.id+'" style="flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;width:100%;align-items:center">'+tipoChip(c.t,!c.act)+'<span style="font-size:12px;color:var(--muted)">'+c.ven.replace('Vence el','Vence').replace('Venció el','Venció')+'</span></div><div style="font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:400">'+c.txt+'</div><small style="margin:0">'+c.para+' · '+c.con+'</small></div>').join(''),{title:'Comunicados',right:'<span class="back" data-a="noop">+ Nuevo</span>',toast:st.toast,tabsHtml:acTabs('Comunicados')});});
+// ---- 2. NOVEDAD
+const ROLES=['Todos los roles','Residentes','Recicladores','Administradores de conjunto'];
+const CB={Bosa:['Alameda del Parque, Etapa 5','Torres del Sol','Villa Verde'],Kennedy:['Quintas de Aranjuez','Parque Surapán'],Suba:['Colina Real','Mirador de Suba']};
+const N0={rol:'Todos los roles',alc:'todos',sel:[],cl:'',over:'',toast:'',foto:0,msg:''};
+const rolSheet=(st)=>optSheet('Para quién es',  'rol',ROLES,st.rol);
+const alcSheet=(st)=>sheet('A qué conjuntos llega','<div class="opt'+(st.alc==='todos'?' sel':'')+'" data-a="alc:todos"><span>Todos los conjuntos</span>'+(st.alc==='todos'?'<span>✓</span>':'')+'</div><div class="opt'+(st.alc==='elegir'?' sel':'')+'" data-a="alc:elegir"><span>Elegir conjuntos</span>'+(st.alc==='elegir'?'<span>✓</span>':'')+'</div>');
+const conjSheet=(st)=>st.cl===''?sheet('Elige una localidad',Object.keys(CB).map(l=>'<div class="opt" data-a="cl:'+l+'"><span>'+l+'</span><span style="color:var(--muted)">'+(st.sel.filter(c=>CB[l].includes(c)).length||'')+' ›</span></div>').join('')+'<div class="btn" data-a="close">Listo ('+st.sel.length+')</div>'):sheet(st.cl,'<div class="inp" style="margin-bottom:6px">'+svg('clip')+'Buscar conjunto</div>'+CB[st.cl].map(c=>{const on=st.sel.includes(c);return '<div class="opt'+(on?' sel':'')+'" data-a="pickc:'+c+'"><span>'+c+'</span><span>'+(on?'✓':'')+'</span></div>';}).join('')+'<div class="two" style="margin-top:10px"><div class="btn s" data-a="cl:">‹ Localidades</div><div class="btn" data-a="close">Listo ('+st.sel.length+')</div></div>');
+proto('s2','Novedad · Destinatarios primero, localidad luego conjunto','Tres tarjetas: destinatarios, mensaje y adjuntos; los conjuntos se eligen por localidad',
+ '<span class="cp">Qué cambia:</span><ul><li>Todo el formulario va agrupado en tarjetas: <b>Destinatarios</b> (para quién y conjuntos), <b>Mensaje</b> y <b>Adjuntos y vencimiento</b>. Ya no hay campos sueltos y otros en tarjeta.</li><li>«Elegir conjuntos» abre una lista de localidades; al elegir una, salen sus conjuntos con casilla y un buscador. Los elegidos se conservan al cambiar de localidad y se cuentan en «Listo».</li><li>«Publicar» queda apagado hasta tener el mensaje.</li></ul><span class="cd">Contra:</span><ul><li>Elegir conjuntos de varias localidades cuesta varios toques.</li><li>El backend puede pedir los conjuntos por localidad; <span class="tag v">VERIFICAR</span> cómo se piden hoy en el formulario.</li></ul>',N0,st=>ph('<div class="card"><h4>Destinatarios</h4><span class="lbl" style="margin-top:6px">Para</span>'+campo('rolS',st.rol)+'<span class="lbl">Conjuntos</span>'+campo('alcS',st.alc==='todos'?'Todos los conjuntos':'Elegir conjuntos')+(st.alc==='elegir'?'<div style="margin-top:6px">'+campo('conjS',st.sel.length?st.sel.length+(st.sel.length===1?' conjunto elegido':' conjuntos elegidos'):'Elige uno o más',!st.sel.length)+'</div>'+(st.sel.length?'<div class="row2" style="margin:8px 0 0">'+st.sel.map(c=>'<span class="pill">'+c+'</span>').join('')+'</div>':''):'')+'</div><div class="card"><h4>Mensaje</h4><textarea data-msg="1" placeholder="Escribe la novedad…" style="width:100%;margin-top:6px;min-height:96px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;resize:none">'+st.msg+'</textarea></div>'+adjuntos(st,'Adjuntos y vencimiento'),{title:'Nueva novedad',back:1,fbar:'<div class="fbar"><div class="btn s" data-a="noop">Cancelar</div><div class="btn'+(st.msg.trim()?'':' off')+'" data-pub="1" data-a="noop">Publicar</div></div>',over:st.over==='rolS'?rolSheet(st):st.over==='alcS'?alcSheet(st):st.over==='conjS'?conjSheet(st):''}));
+// ---- 3. NOTIFICACIONES
+const NOTIS=[{id:0,m:'Nueva auditoría en Alameda del Parque, Etapa 5: nivel Bueno',t:'Hace 10 min'},{id:1,m:'El reciclador Ana Torres llegó a Alameda del Parque, Etapa 5',t:'Hace 2 h'},{id:2,m:'VerdeApp respondió tu consulta de soporte',t:'Ayer'},{id:3,m:'Comunicado nuevo: corte de agua el sábado',t:'Hace 2 días'}];
+const NO0={rd:[2,3],gone:[],over:'',read:'',toast:''};
+const nvivas=(st)=>NOTIS.filter(n=>!st.gone.includes(n.id));
+function nproc(st){if(st.read!==''&&st.read!==undefined){const id=+st.read;if(!st.rd.includes(id))st.rd.push(id);st.read='';}if(st.over==='doAll'){st.rd=NOTIS.map(n=>n.id);st.over='';st.toast='Todas marcadas como leídas';}if(st.over==='doDel'){st.gone=st.gone.concat(st.rd.filter(i=>!st.gone.includes(i)));st.over='';st.toast='Notificaciones leídas borradas';}}
+const nCards=(st)=>{const v=nvivas(st);return v.length?v.map(n=>{const l=st.rd.includes(n.id);return '<div class="urow" data-a="read:'+n.id+'" style="gap:10px"><span style="width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none;background:'+(l?'transparent':'var(--accent)')+'"></span><div style="flex:1"><div style="font-size:14px;font-weight:'+(l?'400':'700')+'">'+n.m+'</div><small style="margin-top:4px">'+n.t+'</small></div></div>';}).join(''):'<p class="hlp" style="text-align:center;padding:30px">No tienes notificaciones.</p>';};
+const nHay=(st)=>({nuevas:nvivas(st).filter(n=>!st.rd.includes(n.id)).length,leidas:nvivas(st).filter(n=>st.rd.includes(n.id)).length});
+const nConf=(st)=>st.over==='conf'?dlg('¿Borrar las leídas?','Se borrarán '+nHay(st).leidas+(nHay(st).leidas===1?' notificación que ya leíste':' notificaciones que ya leíste')+'. No se puede deshacer.','<div class="btn danger" data-a="doDel" style="margin-top:12px">Borrar</div><div class="btn s" data-a="close">Cancelar</div>'):'';
+const act=(on,a,html,extra)=>'<span class="back" data-a="'+(on?a:'noop')+'" style="'+(on?'':'opacity:.4;cursor:default;')+(extra||'')+'">'+html+'</span>';
+proto('s3','Notificaciones · A. Texto y papelera','«Marcar todas» como texto y «Borrar leídas» como ícono de papelera',
+ '<span class="cp">Pro:</span><ul><li>Las dos acciones están a la vista; nada queda escondido.</li><li>La papelera lleva un nombre para lectores de pantalla («Borrar leídas») y se apaga si no hay leídas.</li></ul><span class="cd">Contra:</span><ul><li>Un ícono solo, sin etiqueta visible: NN/g pide etiqueta en navegación; para una acción de la barra no lo verifiqué. <span class="tag v">VERIFICAR</span></li></ul>',NO0,st=>{nproc(st);const h=nHay(st);return ph(nCards(st),{title:'Notificaciones',back:1,right:act(h.nuevas,'doAll','Marcar todas')+'<span data-a="'+(h.leidas?'conf':'noop')+'" style="display:flex;cursor:pointer;color:var(--peligro);'+(h.leidas?'':'opacity:.4;cursor:default')+'">'+svg('trash')+'</span>',toast:st.toast,over:nConf(st)});});
+proto('s3','Notificaciones · B. Menú con las dos acciones','Un menú «⋯» que sí tiene dos opciones',
+ '<span class="cp">Pro:</span><ul><li>El menú tiene dos acciones, así que cumple su función de agrupar.</li><li>La barra queda limpia.</li></ul><span class="cd">Contra:</span><ul><li>Las dos acciones quedan a un toque y sin etiqueta visible.</li></ul>',NO0,st=>{nproc(st);const h=nHay(st);return ph(nCards(st),{title:'Notificaciones',back:1,right:'<span data-a="menu" style="cursor:pointer;display:flex">'+svg('more')+'</span>',toast:st.toast,over:st.over==='menu'?sheet('Notificaciones','<div class="opt" data-a="'+(h.nuevas?'doAll':'noop')+'" style="'+(h.nuevas?'':'opacity:.4')+'"><span>Marcar todas como leídas</span></div><div class="opt" data-a="'+(h.leidas?'conf':'noop')+'" style="color:var(--peligro);'+(h.leidas?'':'opacity:.4')+'"><span>Borrar leídas</span></div>'):nConf(st)});});
+proto('s3','Notificaciones · C. Fila de acciones con texto','Dos enlaces con su nombre, debajo de la barra',
+ '<span class="cp">Pro:</span><ul><li>Las dos acciones tienen su nombre completo a la vista; es lo más claro.</li><li>«Borrar leídas» va en rojo, según el estándar de botones.</li></ul><span class="cd">Contra:</span><ul><li>Ocupa una fila encima de la lista, y se pide que no haya filas de más. <span class="tag v">VERIFICAR</span></li></ul>',NO0,st=>{nproc(st);const h=nHay(st);return ph('<div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px;margin-bottom:2px">'+act(h.nuevas,'doAll','Marcar todas como leídas','font-size:13px')+act(h.leidas,'conf','Borrar leídas','font-size:13px;color:var(--peligro)')+'</div>'+nCards(st),{title:'Notificaciones',back:1,toast:st.toast,over:nConf(st)});});
+
+</script></body></html>

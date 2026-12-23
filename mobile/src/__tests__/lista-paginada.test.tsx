@@ -120,6 +120,45 @@ describe("lista con scroll infinito", () => {
     expect(await screen.findByText("Elemento 0")).toBeOnTheScreen();
   });
 
+  it("al bajar mucho aparece la flecha «Volver arriba» y al tocarla la lista sube al inicio", async () => {
+    await render(lista(servidor(45)));
+    await screen.findByText("Elemento 0");
+    expect(screen.queryByRole("button", { name: "Volver arriba" })).toBeNull();
+
+    await act(async () => {
+      fireEvent.scroll(screen.getByTestId("lista-paginada"), {
+        nativeEvent: { contentOffset: { y: 900 } },
+      });
+    });
+
+    const flecha = screen.getByRole("button", { name: "Volver arriba" });
+    expect(flecha).toBeOnTheScreen();
+    await userEvent.setup().press(flecha);
+
+    await act(async () => {
+      fireEvent.scroll(screen.getByTestId("lista-paginada"), {
+        nativeEvent: { contentOffset: { y: 0 } },
+      });
+    });
+    expect(screen.queryByRole("button", { name: "Volver arriba" })).toBeNull();
+  });
+
+  it.each(["momentumScrollEnd", "scrollEndDrag"])(
+    "la flecha «Volver arriba» también aparece si la última posición llega solo con %s (issue #843)",
+    async (evento) => {
+      await render(lista(servidor(45)));
+      await screen.findByText("Elemento 0");
+
+      await act(async () => {
+        fireEvent(screen.getByTestId("lista-paginada"), evento, {
+          nativeEvent: { contentOffset: { y: 900 } },
+        });
+      });
+
+      expect(screen.getByRole("button", { name: "Volver arriba" })).toBeOnTheScreen();
+    },
+  );
+
   it("deslizar hacia abajo recarga desde el principio", async () => {
     const pedir = servidor(45);
     await render(lista(pedir));
@@ -131,6 +170,39 @@ describe("lista con scroll infinito", () => {
     });
 
     await waitFor(() => expect(pedir).toHaveBeenCalledWith(20, 0));
+  });
+
+  it("si falla al deslizar con datos en pantalla conserva la lista y avisa que no se actualizó", async () => {
+    const pedir = servidor(5);
+    await render(lista(pedir));
+    await screen.findByText("Elemento 0");
+    expect(screen.queryByText(/No se pudo actualizar/)).not.toBeOnTheScreen();
+    pedir.mockRejectedValueOnce(new AxiosError("sin red", "ERR_NETWORK"));
+
+    await act(async () => {
+      screen.getByTestId("lista-paginada").props.refreshControl.props.onRefresh();
+    });
+
+    expect(await screen.findByText(/No se pudo actualizar/)).toBeOnTheScreen();
+    expect(screen.getByText("Elemento 0")).toBeOnTheScreen();
+  });
+
+  it("el aviso de «no se pudo actualizar» se quita cuando una actualización sale bien", async () => {
+    const pedir = servidor(5);
+    await render(lista(pedir));
+    await screen.findByText("Elemento 0");
+    pedir.mockRejectedValueOnce(new AxiosError("sin red", "ERR_NETWORK"));
+    await act(async () => {
+      screen.getByTestId("lista-paginada").props.refreshControl.props.onRefresh();
+    });
+    await screen.findByText(/No se pudo actualizar/);
+
+    await act(async () => {
+      screen.getByTestId("lista-paginada").props.refreshControl.props.onRefresh();
+    });
+
+    await waitFor(() => expect(screen.queryByText(/No se pudo actualizar/)).not.toBeOnTheScreen());
+    expect(screen.getByText("Elemento 0")).toBeOnTheScreen();
   });
 
   it("sin datos muestra el mensaje amable y deja ver los filtros", async () => {

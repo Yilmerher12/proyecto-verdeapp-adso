@@ -1,13 +1,14 @@
+import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { EsqueletoLista, EstadoVacio } from "@/components/EstadosComunes";
 import type { NivelDesempeno } from "@/desempeno/calculos";
-import { NIVELES } from "@/desempeno/niveles";
+import { IconoNivel } from "@/components/IconoNivel";
 import { formatearFecha } from "@/fechas/formato";
 import type { AuditoriaConjunto } from "@/hooks/use-auditorias-semana";
 import { useTheme } from "@/hooks/use-theme";
+import { ChevronRight } from "lucide-react-native";
 
 // ¿Qué? Una fila de auditoría: el tema, la fecha y su calificación (ícono + nombre + color suave).
 // ¿Para qué? La usan la pestaña «Semana elegida», la lista del período con pocos datos, el historial completo (pestaña
@@ -44,16 +45,9 @@ export function FilaAuditoria({
         <Text style={[styles.fecha, { color: theme.textMuted }]}>{detalle}</Text>
       </View>
       <View style={styles.nivel}>
-        <View style={[styles.punto, { backgroundColor: theme[NIVELES[nivel].relleno] }]} />
-        <SymbolView name={NIVELES[nivel].icono} size={18} tintColor={theme.text} />
+        <IconoNivel nivel={nivel} />
         <Text style={{ color: theme.text, fontWeight: "600" }}>{nombre}</Text>
-        {alAbrir ? (
-          <SymbolView
-            name={{ ios: "chevron.right", android: "chevron_right" }}
-            size={14}
-            tintColor={theme.textMuted}
-          />
-        ) : null}
+        {alAbrir ? <ChevronRight size={14} color={theme.textMuted} /> : null}
       </View>
     </Pressable>
   );
@@ -61,7 +55,7 @@ export function FilaAuditoria({
 
 // ¿Qué? Las auditorías de una semana (o de un período) con su título y cantidad, en sus tres estados: cargando, con
 //       error o vacía, y la lista.
-// ¿Para qué? Es `ListaAuditoriasSemana` de la web sin el botón «Ver detalle» (queda para otra tarjeta).
+// ¿Para qué? Es `ListaAuditoriasSemana` de la web. Tocar una fila abre el detalle de la auditoría (issue #842); antes no hacía nada.
 // ¿Impacto? `auditorias`: `undefined` = cargando, `null` = falló, lista = lista (puede venir vacía).
 export function ListaAuditoriasSemana({
   titulo,
@@ -74,6 +68,7 @@ export function ListaAuditoriasSemana({
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const router = useRouter();
   return (
     <View accessibilityLabel={titulo} style={styles.bloque}>
       <View style={styles.cabecera}>
@@ -87,7 +82,7 @@ export function ListaAuditoriasSemana({
         ) : null}
       </View>
       {auditorias === undefined ? (
-        <EsqueletoLista filas={3} />
+        <EsqueletoLista forma="fila" filas={3} />
       ) : auditorias === null ? (
         <Text accessibilityRole="alert" style={{ color: theme.error }}>
           {t("desempeno.semana.errorCarga")}
@@ -95,7 +90,13 @@ export function ListaAuditoriasSemana({
       ) : auditorias.length === 0 ? (
         <EstadoVacio titulo={t("desempeno.semana.sinAuditorias")} mensaje={mensajeVacio} />
       ) : (
-        auditorias.map((a) => <FilaAuditoria key={a.id_auditoria} auditoria={a} />)
+        auditorias.map((a) => (
+          <FilaAuditoria
+            key={a.id_auditoria}
+            auditoria={a}
+            alAbrir={() => router.push({ pathname: "/auditoria", params: { id: a.id_auditoria } })}
+          />
+        ))
       )}
     </View>
   );
@@ -123,5 +124,4 @@ const styles = StyleSheet.create({
   texto: { flex: 1 },
   fecha: { fontSize: 12 },
   nivel: { flexDirection: "row", alignItems: "center", gap: 6 },
-  punto: { width: 10, height: 10, borderRadius: 3 },
 });

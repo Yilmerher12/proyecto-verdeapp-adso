@@ -37,7 +37,7 @@ title: "Investigación: "
 
 ## Entregable
 
-Archivo `docs/gestion-proyecto/investigacion-<tema>.md` con: pregunta, hallazgos, alternativas comparadas, recomendación y qué issues de implementación nacerían de ella.
+Archivo `docs/gestion-proyecto/investigaciones/investigacion-<tema>.md` con: pregunta, hallazgos, alternativas comparadas, recomendación y qué issues de implementación nacerían de ella.
 
 ## Documentación que puede cambiar
 
@@ -53,7 +53,7 @@ Archivo `docs/gestion-proyecto/investigacion-<tema>.md` con: pregunta, hallazgos
 
 ## Importancia, complejidad y tamaño
 
-<!-- Cómo se deciden: docs/gestion-proyecto/prioridad-y-tamano.md -->
+<!-- Cómo se deciden: docs/gestion-proyecto/planeacion/prioridad-y-tamano.md -->
 
 - **Importancia:** Alta / Media / Baja
 - **Complejidad:** Alta / Media / Baja
@@ -73,7 +73,7 @@ Archivo `docs/gestion-proyecto/investigacion-<tema>.md` con: pregunta, hallazgos
 
 1. Abre tu sesión de IA en el proyecto y pásale este issue (debe seguir el `CLAUDE.md`). La rama es `docs/...`.
 2.
-3. Al terminar la semana, deja el comentario de cierre (`docs/gestion-proyecto/informes-scrum/_cierre-de-issue.md`).
+3. Al terminar la semana, deja el comentario de cierre (`docs/gestion-proyecto/planeacion/informes-scrum/_cierre-de-issue.md`).
 
 **Cómo saber que quedó bien:** <!-- Qué debería poder responder alguien que lea el documento. -->
 

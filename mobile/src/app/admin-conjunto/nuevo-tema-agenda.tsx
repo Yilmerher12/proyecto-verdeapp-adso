@@ -1,11 +1,12 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ScrollView, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { avisarCambioDeAgenda } from "@/agenda/estado";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { FormularioTemaAgenda } from "@/components/FormularioTemaAgenda";
 import { Pantalla } from "@/components/Pantalla";
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { useConjuntosAdministrados } from "@/hooks/use-conjuntos-administrados";
 
 // ¿Qué? Pantalla «Agregar tema» (`/admin-conjunto/nuevo-tema-agenda?conjunto=...`): el formulario en pantalla completa.
@@ -20,7 +21,10 @@ export default function NuevoTemaAgenda() {
 
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+      <ScrollDeFormulario
+        contentContainerStyle={styles.contenido}
+        keyboardShouldPersistTaps="handled"
+      >
         {datos.cargando ? (
           <EsqueletoLista filas={3} />
         ) : datos.error ? (
@@ -38,7 +42,7 @@ export default function NuevoTemaAgenda() {
         ) : (
           <EstadoVacio titulo={t("agenda.sinConjuntosTitulo")} mensaje={t("agenda.noConjuntos")} />
         )}
-      </ScrollView>
+      </ScrollDeFormulario>
     </Pantalla>
   );
 }

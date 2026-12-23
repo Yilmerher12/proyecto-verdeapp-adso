@@ -90,7 +90,7 @@ export const CATEGORIAS_NO_AUDITABLES = new Set<string>([
 ]);
 
 // ¿Qué? El orden en que "Aprende a reciclar" muestra las categorías: primero lo que se entrega al reciclador
-//       por el SHUT (grupo A de docs/gestion-proyecto/estructura-contenido-educativo.md) y después lo que
+//       por el SHUT (grupo A de docs/gestion-proyecto/referencia/estructura-contenido-educativo.md) y después lo que
 //       no va en bolsas (grupo B).
 // ¿Para qué? El servidor ordena el catálogo por nombre de categoría y por orden de lectura dentro de cada
 //           una; el orden de las categorías entre sí es de presentación y por eso vive aquí.

@@ -1,7 +1,8 @@
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { etiquetaDeTema } from "@/auditoria/temas";
+import { Boton } from "@/components/Boton";
 import { textoDeProgreso } from "@/api/subida";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -58,37 +59,17 @@ export function ConfirmarAuditoria({
               {error}
             </Text>
           ) : null}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: enviando }}
-            disabled={enviando}
-            onPress={alConfirmar}
-            style={[styles.boton, { backgroundColor: theme.accent, opacity: enviando ? 0.5 : 1 }]}
-          >
-            {enviando ? (
-              <ActivityIndicator color={theme.onAccent} />
-            ) : (
-              <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
-                {error ? t("estados.reintentar") : t("auditorias.form.submit")}
-              </Text>
-            )}
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            disabled={enviando}
-            onPress={alCancelar}
-            style={[
-              styles.boton,
-              {
-                backgroundColor: theme.inset,
-                borderColor: theme.borderControl,
-                borderWidth: 1,
-                opacity: enviando ? 0.5 : 1,
-              },
-            ]}
-          >
-            <Text style={[styles.textoBoton, { color: theme.text }]}>{t("common.cancel")}</Text>
-          </Pressable>
+          <Boton
+            alPresionar={alConfirmar}
+            cargando={enviando}
+            etiqueta={error ? t("estados.reintentar") : t("auditorias.form.submit")}
+          />
+          <Boton
+            alPresionar={alCancelar}
+            deshabilitado={enviando}
+            etiqueta={t("common.cancel")}
+            variante="secundario"
+          />
         </View>
       </View>
     </Modal>
@@ -99,12 +80,4 @@ const styles = StyleSheet.create({
   fondo: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "center", padding: 24 },
   ventana: { borderRadius: 16, padding: 20, gap: 12 },
   titulo: { fontSize: 18, fontWeight: "700" },
-  boton: {
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-  },
-  textoBoton: { fontSize: 16, fontWeight: "700" },
 });

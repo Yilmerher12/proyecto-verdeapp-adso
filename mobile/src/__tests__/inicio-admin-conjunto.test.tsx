@@ -11,8 +11,8 @@ import i18n from "@/i18n";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { perfilDePrueba } from "@/test-utils/perfil";
 
-// ¿Qué? Pruebas del Inicio del Administrador de Conjunto, primera parte: la lista de conjuntos con su porcentaje y sus avisos
-//       nuevos, el conjunto único que abre directo su detalle, el estado vacío, los errores y el cálculo del porcentaje.
+// ¿Qué? Pruebas del Inicio del Administrador de Conjunto, primera parte: el selector de conjunto con su punto de avisos sin
+//       leer, el conjunto único sin selector, el estado vacío, los errores y el cálculo del porcentaje.
 // ¿Para qué? Es lo primero que ve el rol: si falla una de las dos cargas o el total no está definido, la pantalla no se rompe.
 // ¿Impacto? Se entra con una sesión guardada y el backend simulado, y se usa el router real.
 const CONJUNTO_A = {
@@ -93,7 +93,9 @@ async function abrir(datos: Datos, url = "/admin-conjunto") {
   await renderRouter("./src/app", { initialUrl: url });
 }
 
-describe("Inicio del Administrador de Conjunto · lista", () => {
+const selector = (nombre: string) => screen.findByRole("button", { name: `Conjunto: ${nombre}` });
+
+describe("Inicio del Administrador de Conjunto · selector", () => {
   beforeEach(async () => {
     await i18n.changeLanguage("es");
     reiniciarLlamadas();
@@ -101,57 +103,46 @@ describe("Inicio del Administrador de Conjunto · lista", () => {
     await borrarTokens();
   });
 
-  it("lista los conjuntos con dirección, porcentaje y avisos nuevos", async () => {
-    await abrir({
-      conjuntos: [CONJUNTO_A, CONJUNTO_B],
-      sinLeer: [{ id_conjunto_residencial: "c-a", count: 2 }],
-    });
-
-    expect(await screen.findByText("Conjuntos que administras")).toBeOnTheScreen();
-    expect(screen.getByText("Torres del Sol")).toBeOnTheScreen();
-    expect(screen.getByText("Cra 80 # 12-20 — Kennedy")).toBeOnTheScreen();
-    expect(screen.getByText("58% registrado")).toBeOnTheScreen();
-    expect(screen.getByText("2 avisos nuevos")).toBeOnTheScreen();
-    expect(screen.getByText("Villa Verde")).toBeOnTheScreen();
-  });
-
-  it("sin total de apartamentos no muestra porcentaje, y sin avisos no muestra el contador", async () => {
+  it("con varios conjuntos muestra el selector y debajo el detalle del primero", async () => {
     await abrir({ conjuntos: [CONJUNTO_A, CONJUNTO_B] });
-    await screen.findByText("Villa Verde");
 
-    expect(screen.queryByText(/0% registrado/)).toBeNull();
-    expect(screen.queryByText(/avisos? nuevos?/)).toBeNull();
+    expect(await selector("Torres del Sol")).toBeOnTheScreen();
+    expect(screen.getByText("Cra 80 # 12-20 — Kennedy")).toBeOnTheScreen();
+    expect(screen.queryByText("Villa Verde")).toBeNull();
   });
 
-  it("cada tarjeta se lee entera con un lector de pantalla", async () => {
-    await abrir({
-      conjuntos: [CONJUNTO_A, CONJUNTO_B],
-      sinLeer: [{ id_conjunto_residencial: "c-a", count: 1 }],
-    });
-
-    expect(
-      await screen.findByRole("button", {
-        name: "Torres del Sol, Cra 80 # 12-20 — Kennedy, 58% registrado, 1 aviso nuevo",
-      }),
-    ).toBeOnTheScreen();
-  });
-
-  it("al tocar una tarjeta abre el detalle de ese conjunto", async () => {
+  it("elegir otro en la hoja cambia el detalle sin cambiar de pantalla", async () => {
     await abrir({ conjuntos: [CONJUNTO_A, CONJUNTO_B] });
     const usuario = userEvent.setup();
 
-    await usuario.press(await screen.findByRole("button", { name: /^Villa Verde/ }));
+    await usuario.press(await selector("Torres del Sol"));
+    await usuario.press(screen.getByRole("radio", { name: "Villa Verde" }));
 
-    expect(screen).toHavePathname("/admin-conjunto/conjunto");
-    expect(screen).toHaveSearchParams({ id: "c-b" });
     expect(await screen.findByText("Calle 40 # 5-10 — Engativá")).toBeOnTheScreen();
+    expect(screen).toHavePathname("/admin-conjunto");
   });
 
-  it("con un solo conjunto abre directo su detalle, sin la lista", async () => {
+  it("abre el primero con avisos sin leer y lo marca en la hoja", async () => {
+    await abrir({
+      conjuntos: [CONJUNTO_A, CONJUNTO_B],
+      sinLeer: [{ id_conjunto_residencial: "c-b", count: 2 }],
+    });
+    const usuario = userEvent.setup();
+
+    await usuario.press(await selector("Villa Verde"));
+
+    expect(
+      screen.getByRole("radio", { name: "Villa Verde, con avisos sin leer" }),
+    ).toBeOnTheScreen();
+    expect(screen.getByRole("radio", { name: "Torres del Sol" })).toBeOnTheScreen();
+    expect(screen.getAllByText("●")).toHaveLength(1);
+  });
+
+  it("con un solo conjunto no hay selector y el nombre va arriba", async () => {
     await abrir({ conjuntos: [CONJUNTO_A] });
 
-    expect(await screen.findByText("Cra 80 # 12-20 — Kennedy")).toBeOnTheScreen();
-    expect(screen.queryByText("Conjuntos que administras")).toBeNull();
+    expect(await screen.findByRole("header", { name: "Torres del Sol" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Conjunto:/ })).toBeNull();
   });
 
   it("sin conjuntos asignados dice que hable con el equipo", async () => {
@@ -178,28 +169,24 @@ describe("Inicio del Administrador de Conjunto · lista", () => {
     expect(await screen.findByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
   });
 
-  it("si fallan solo los avisos, igual muestra los conjuntos", async () => {
+  it("si fallan solo los contadores, igual muestra el conjunto", async () => {
     await abrir({ conjuntos: [CONJUNTO_A, CONJUNTO_B], sinLeer: "error" });
 
-    expect(await screen.findByText("Torres del Sol")).toBeOnTheScreen();
-    expect(screen.queryByText(/avisos? nuevos?/)).toBeNull();
+    expect(await selector("Torres del Sol")).toBeOnTheScreen();
   });
 
   it("en inglés usa los textos en inglés", async () => {
     await i18n.changeLanguage("en");
-    await abrir({
-      conjuntos: [CONJUNTO_A, CONJUNTO_B],
-      sinLeer: [{ id_conjunto_residencial: "c-a", count: 1 }],
-    });
+    await abrir({ conjuntos: [CONJUNTO_A, CONJUNTO_B] });
 
-    expect(await screen.findByText("Buildings you administer")).toBeOnTheScreen();
-    expect(screen.getByText("58% registered")).toBeOnTheScreen();
-    expect(screen.getByText("1 new notice")).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: "Building: Torres del Sol" }),
+    ).toBeOnTheScreen();
   });
 
   it("al volver a la pestaña del Inicio vuelve a pedir los datos", async () => {
     await abrir({ conjuntos: [CONJUNTO_A, CONJUNTO_B] });
-    await screen.findByText("Torres del Sol");
+    await selector("Torres del Sol");
     const pedidas = () => llamadas.filter((c) => esRuta(c, "conjunto-panel/mis-conjuntos")).length;
     expect(pedidas()).toBe(1);
 
@@ -207,6 +194,25 @@ describe("Inicio del Administrador de Conjunto · lista", () => {
     await act(async () => router.navigate("/admin-conjunto"));
 
     await waitFor(() => expect(pedidas()).toBe(2));
+  });
+
+  it("si falla al volver a pedir los conjuntos, conserva la lista y avisa que no se actualizó", async () => {
+    await abrir({ conjuntos: [CONJUNTO_A, CONJUNTO_B] });
+    await selector("Torres del Sol");
+    expect(screen.queryByText(/No se pudo actualizar/)).toBeNull();
+    simular((config) => {
+      if (esRuta(config, "conjunto-panel/mis-conjuntos")) return { status: 500 };
+      if (esRuta(config, "comunicados/mis-comunicados")) {
+        return { status: 200, data: { items: [], total: 0 } };
+      }
+      return { status: 200, data: [] };
+    });
+
+    await act(async () => router.navigate("/admin-conjunto/comunicados"));
+    await act(async () => router.navigate("/admin-conjunto"));
+
+    expect(await screen.findByText(/No se pudo actualizar/)).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Conjunto: Torres del Sol" })).toBeOnTheScreen();
   });
 });
 
@@ -233,6 +239,27 @@ describe("Inicio del Administrador de Conjunto · banners", () => {
     expect(screen).toHaveSearchParams({ id: "a-1" });
     await waitFor(() => expect(lecturas()).toHaveLength(1));
     expect(lecturas()[0].url).toContain("/n-1/leer");
+  });
+
+  it("cada auditoría nueva dice de qué conjunto es", async () => {
+    await abrir({
+      conjuntos: [CONJUNTO_A, CONJUNTO_B],
+      avisos: [
+        aviso("n-1", {
+          mensaje: "El reciclador auditó tu conjunto.",
+          nombre_conjunto: "Bosques de Suba",
+        }),
+        aviso("n-2", {
+          mensaje: "El reciclador auditó tu conjunto otra vez.",
+          nombre_conjunto: "Parques del Sur",
+          id_referencia: "a-2",
+        }),
+      ],
+    });
+
+    expect(await screen.findByText("Nueva auditoría de tu conjunto")).toBeOnTheScreen();
+    expect(screen.getByText("Bosques de Suba")).toBeOnTheScreen();
+    expect(screen.getByText("Parques del Sur")).toBeOnTheScreen();
   });
 
   it("con «Desvinculación aprobada» de un conjunto que ya no administra, «Entendido» lo quita", async () => {
@@ -273,7 +300,7 @@ describe("Inicio del Administrador de Conjunto · banners", () => {
       conjuntos: [CONJUNTO_A, CONJUNTO_B],
       avisos: [aviso("n-2", { tipo: "DESVINCULACION_APROBADA", id_referencia: null })],
     });
-    await screen.findByText("Torres del Sol");
+    await selector("Torres del Sol");
 
     expect(screen.queryByText("Desvinculación aprobada")).toBeNull();
   });
@@ -287,7 +314,7 @@ describe("Inicio del Administrador de Conjunto · banners", () => {
         aviso("n-5", { tipo: "COMUNICADO_NUEVO" }),
       ],
     });
-    await screen.findByText("Torres del Sol");
+    await selector("Torres del Sol");
 
     expect(screen.queryByText("Nueva auditoría de tu conjunto")).toBeNull();
   });
@@ -330,7 +357,7 @@ describe("Inicio del Administrador de Conjunto · banners", () => {
     expect(
       await screen.findByText("No se pudo cargar la información. Intenta de nuevo más tarde."),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Torres del Sol")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Conjunto: Torres del Sol" })).toBeOnTheScreen();
   });
 
   it("en inglés usa los textos en inglés", async () => {
@@ -339,21 +366,6 @@ describe("Inicio del Administrador de Conjunto · banners", () => {
 
     expect(await screen.findByText("New audit of your building")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "View" })).toBeOnTheScreen();
-  });
-});
-
-describe("pantalla de un conjunto", () => {
-  beforeEach(async () => {
-    await i18n.changeLanguage("es");
-    reiniciarLlamadas();
-    registrarAlExpirarSesion(null);
-    await borrarTokens();
-  });
-
-  it("si el conjunto ya no es del administrador dice que no está disponible", async () => {
-    await abrir({ conjuntos: [CONJUNTO_A, CONJUNTO_B] }, "/admin-conjunto/conjunto?id=otro");
-
-    expect(await screen.findByText("Este conjunto no está disponible")).toBeOnTheScreen();
   });
 });
 

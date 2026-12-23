@@ -26,7 +26,7 @@ import {
  *       como una sola tarjeta y, abajo, "Anterior" y "Siguiente" dentro de su categoría.
  * ¿Para qué? Antes todas las lecciones de una categoría se apilaban en una página y entrar a ella las marcaba
  *           todas como vistas. Ahora cada lección tiene su dirección, y se marca como vista solo la que se
- *           abre (issue #705, docs/gestion-proyecto/rediseno-aprende-a-reciclar.md).
+ *           abre (issue #705, docs/gestion-proyecto/referencia/rediseno-aprende-a-reciclar.md).
  * ¿Impacto? Si falla la llamada que marca "visto", la página se ve igual: solo no queda la marca y se
  *           reintenta la próxima vez. Si la lección ya no existe (la eliminó el Administrador), se avisa
  *           con un botón al catálogo. En celular la ruta se reduce a "‹ categoría" (NN/g: en pantallas

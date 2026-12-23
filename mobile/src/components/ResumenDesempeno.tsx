@@ -9,6 +9,7 @@ import {
   type DesempenoConjunto,
 } from "@/desempeno/calculos";
 import { formatearFecha } from "@/fechas/formato";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Los cuatro números de arriba del Desempeño: auditorías del período, cuántas salieron Bueno (con porcentaje), el tema
@@ -17,18 +18,25 @@ import { useTheme } from "@/hooks/use-theme";
 //           porque en 375 px caben dos tarjetas por fila.
 // ¿Impacto? Cada tarjeta se lee entera («Calificadas Bueno: 75 %, 9 de 12»). Sin auditorías muestra «—». El «tema a reforzar»
 //           es el primero del ranking y solo si de verdad tiene alguna Regular o Mala.
-function Tarjeta({ titulo, valor, detalle }: { titulo: string; valor: string; detalle?: string }) {
+function CifraResumen({
+  titulo,
+  valor,
+  detalle,
+}: {
+  titulo: string;
+  valor: string;
+  detalle?: string;
+}) {
   const theme = useTheme();
   return (
-    <View
-      accessible
-      accessibilityLabel={[titulo, valor, detalle].filter(Boolean).join(", ")}
-      style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}
+    <Tarjeta
+      accesibilidad={[titulo, valor, detalle].filter(Boolean).join(", ")}
+      estilo={styles.tarjeta}
     >
       <Text style={[styles.titulo, { color: theme.textMuted }]}>{titulo}</Text>
       <Text style={[styles.valor, { color: theme.text }]}>{valor}</Text>
       {detalle ? <Text style={[styles.detalle, { color: theme.textMuted }]}>{detalle}</Text> : null}
-    </View>
+    </Tarjeta>
   );
 }
 
@@ -47,8 +55,8 @@ export function ResumenDesempeno({
 
   return (
     <View style={styles.rejilla}>
-      <Tarjeta titulo={t("desempeno.resumen.auditorias")} valor={String(desempeno.total)} />
-      <Tarjeta
+      <CifraResumen titulo={t("desempeno.resumen.auditorias")} valor={String(desempeno.total)} />
+      <CifraResumen
         titulo={t("desempeno.resumen.bueno")}
         valor={porcentaje === null ? sinDato : `${porcentaje}%`}
         detalle={
@@ -57,7 +65,7 @@ export function ResumenDesempeno({
             : t("desempeno.resumen.buenoDetalle", { buenas, total: desempeno.total })
         }
       />
-      <Tarjeta
+      <CifraResumen
         titulo={t("desempeno.resumen.temaReforzar")}
         valor={
           reforzar
@@ -75,7 +83,7 @@ export function ResumenDesempeno({
             : undefined
         }
       />
-      <Tarjeta
+      <CifraResumen
         titulo={t("desempeno.resumen.ultimaAuditoria")}
         valor={fechaUltima ? formatearFecha(fechaUltima) : sinDato}
       />
@@ -85,7 +93,7 @@ export function ResumenDesempeno({
 
 const styles = StyleSheet.create({
   rejilla: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  tarjeta: { flexGrow: 1, flexBasis: "45%", borderWidth: 1, borderRadius: 12, padding: 12, gap: 2 },
+  tarjeta: { flexGrow: 1, flexBasis: "45%", padding: 12, gap: 2 },
   titulo: { fontSize: 12, fontWeight: "600" },
   valor: { fontSize: 18, fontWeight: "700" },
   detalle: { fontSize: 12 },

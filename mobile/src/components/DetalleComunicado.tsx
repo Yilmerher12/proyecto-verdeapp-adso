@@ -1,14 +1,12 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { abrirArchivo } from "@/api/abrir-archivo";
-import { urlDeArchivo } from "@/api/archivos";
 import type { Comunicado } from "@/comunicados/organizar";
 import { EtiquetaTipo } from "@/components/EtiquetaTipo";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { formatearFecha } from "@/fechas/formato";
 import { useComunicados } from "@/hooks/use-comunicados";
+import { MiniaturaImagen } from "@/components/MiniaturaImagen";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? El comunicado completo, en su propia pantalla: tipo, conjunto, fecha, «Editado», el texto sin recortar y «Ver adjunto».
@@ -44,7 +42,6 @@ function Contenido({
   color: ReturnType<typeof useTheme>;
 }) {
   const { t } = useTranslation();
-  const hayAdjunto = urlDeArchivo(comunicado.url_adjunto) !== null;
   return (
     <ScrollView contentContainerStyle={styles.contenido}>
       <View style={styles.fila}>
@@ -66,22 +63,7 @@ function Contenido({
       <Text selectable style={[styles.texto, { color: color.text }]}>
         {comunicado.texto}
       </Text>
-      {hayAdjunto ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void abrirArchivo(comunicado.url_adjunto)}
-          style={[styles.adjunto, { borderColor: color.borderControl }]}
-        >
-          <SymbolView
-            name={{ ios: "paperclip", android: "attach_file" }}
-            size={18}
-            tintColor={color.link}
-          />
-          <Text style={{ color: color.link, fontWeight: "600" }}>
-            {t("comunicados.viewAttachment")}
-          </Text>
-        </Pressable>
-      ) : null}
+      <MiniaturaImagen ruta={comunicado.url_adjunto} />
     </ScrollView>
   );
 }
@@ -93,14 +75,4 @@ const styles = StyleSheet.create({
   conjuntoTexto: { fontSize: 12, fontWeight: "600" },
   menor: { fontSize: 12 },
   texto: { fontSize: 16, lineHeight: 24 },
-  adjunto: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    minHeight: 44,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-  },
 });

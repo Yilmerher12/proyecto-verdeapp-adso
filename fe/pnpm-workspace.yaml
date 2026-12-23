@@ -43,7 +43,13 @@ allowBuilds:
 #           a 11.0.10, que sigue siendo la forma "paquete@<corregida: corregida".
 # ¿Impacto? Si eslint deja de funcionar con minimatch 11.0.10, quitar esta regla y
 #           revisar si ya existe una versión de eslint que la traiga corregida.
+# ¿Qué? Regla nueva (2026-12-21), porque `pnpm audit` volvió a fallar en CI.
+#       - parse5 (alerta alta, GHSA-wp8c-jm64-5g84, denegación de servicio): la trae jsdom 28 con la 8.0.1; se corrige
+#         desde la 8.1.1.
+# ¿Para qué? Dejar `pnpm audit` en 0 sin esperar a que jsdom actualice su dependencia. parse5 solo corre en las pruebas.
+# ¿Impacto? Sube un parche dentro de la misma versión mayor; si una prueba falla por esto, quitar la regla y revisar jsdom.
 overrides:
   follow-redirects@<1.16.2: 1.16.2
   minimatch@<11.0.10: 11.0.10
   cross-spawn@<7.1.0: 7.1.2
+  "parse5@<8.1.1": 8.1.1

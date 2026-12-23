@@ -50,7 +50,7 @@ title: ""
 
 ## Importancia, complejidad y tamaño
 
-<!-- Cómo se deciden: docs/gestion-proyecto/prioridad-y-tamano.md -->
+<!-- Cómo se deciden: docs/gestion-proyecto/planeacion/prioridad-y-tamano.md -->
 
 - **Importancia:** Alta / Media / Baja
 - **Complejidad:** Alta / Media / Baja
@@ -70,7 +70,7 @@ title: ""
 
 1. Abre tu sesión de IA en el proyecto y pásale este issue (debe seguir el `CLAUDE.md`).
 2.
-3. Al terminar la semana, deja el comentario de cierre (`docs/gestion-proyecto/informes-scrum/_cierre-de-issue.md`).
+3. Al terminar la semana, deja el comentario de cierre (`docs/gestion-proyecto/planeacion/informes-scrum/_cierre-de-issue.md`).
 
 **Cómo saber que quedó bien:** <!-- Qué mirar en pantalla o en las pruebas. -->
 

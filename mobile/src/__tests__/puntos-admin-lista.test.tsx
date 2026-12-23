@@ -10,8 +10,8 @@ import { avisarCambioDePuntos } from "@/puntos/admin";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { perfilDePrueba } from "@/test-utils/perfil";
 
-// ¿Qué? Pruebas de la lista «Puntos» del Administrador del Sistema: el resumen, las tarjetas con su estado, el buscador, las pastillas
-//       con su número, el filtro de localidad, los estados vacío y de error y el aviso que llega de las otras pantallas.
+// ¿Qué? Pruebas de la lista «Puntos» del Administrador del Sistema: las pestañas de estado, las tarjetas con su estado, el buscador,
+//       el filtro de localidad, los estados vacío y de error y el aviso que llega de las otras pantallas.
 // ¿Para qué? Un filtro que no llega al backend muestra puntos que no son, y un punto de baja que no se distingue de uno activo hace que
 //           el administrador crea que los demás roles lo ven.
 // ¿Impacto? Se entra con una sesión guardada y el backend simulado; las peticiones se anotan para revisar los filtros enviados.
@@ -77,35 +77,36 @@ describe("Puntos de acopio del Administrador del Sistema: lista", () => {
     };
   });
 
-  it("muestra el resumen y cada punto con su dirección, localidad y estado", async () => {
+  it("muestra cada punto con su dirección, localidad y estado", async () => {
     await abrir();
 
     expect(await screen.findByText("ECA 1")).toBeOnTheScreen();
-    expect(screen.getByText("9 puntos en 2 localidades")).toBeOnTheScreen();
     expect(screen.getByText("Carrera 1 # 1-2")).toBeOnTheScreen();
-    expect(screen.getByText("Activo")).toBeOnTheScreen();
-    expect(screen.getByText("De baja")).toBeOnTheScreen();
+    // En «Activos» la etiqueta «Activo» no se repite en cada tarjeta, pero el lector de pantalla la sigue diciendo.
+    expect(screen.queryByText("Activo")).toBeNull();
+    expect(screen.getByLabelText("ECA 1, Carrera 1 # 1-2, Kennedy, Activo")).toBeOnTheScreen();
     expect(screen.getByLabelText("ECA 2, Carrera 2 # 1-2, Suba, De baja")).toBeOnTheScreen();
   });
 
-  it("las pastillas llevan el número de cada estado y empiezan en «Todos»", async () => {
+  it("las pestañas llevan el número de cada estado y empiezan en «Activos»", async () => {
     await abrir();
     await screen.findByText("ECA 1");
 
-    expect(screen.getByRole("button", { name: "Todos 9", selected: true })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Activos 7" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "De baja 2" })).toBeOnTheScreen();
-    expect(pedidas()[0].params).toEqual({ limit: 20, offset: 0, estado: "todos" });
+    expect(screen.getByRole("tab", { name: "Activos 7", selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: "De baja 2" })).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: "Todos 9" })).toBeOnTheScreen();
+    expect(pedidas()[0].params).toEqual({ limit: 20, offset: 0, estado: "activos" });
   });
 
   it("filtra por estado y manda el estado al servidor", async () => {
     const usuario = await abrir();
     await screen.findByText("ECA 1");
 
-    await usuario.press(screen.getByRole("button", { name: "De baja 2" }));
+    await usuario.press(screen.getByRole("tab", { name: "Todos 9" }));
 
-    await waitFor(() => expect(pedidas().at(-1)?.params?.estado).toBe("baja"));
-    expect(screen.getByRole("button", { name: "De baja 2", selected: true })).toBeOnTheScreen();
+    await waitFor(() => expect(pedidas().at(-1)?.params?.estado).toBe("todos"));
+    expect(screen.getByRole("tab", { name: "Todos 9", selected: true })).toBeOnTheScreen();
+    expect(await screen.findByText("Activo")).toBeOnTheScreen();
   });
 
   it("filtra por localidad con solo las localidades que tienen puntos", async () => {
@@ -133,7 +134,9 @@ describe("Puntos de acopio del Administrador del Sistema: lista", () => {
 
   it("sin puntos lo dice con amabilidad", async () => {
     respuesta = { status: 200, data: { items: [], total: 0 } };
-    await abrir();
+    const usuario = await abrir();
+
+    await usuario.press(await screen.findByRole("tab", { name: "Todos 9" }));
 
     expect(
       await screen.findByText("Todavía no hay puntos de acopio registrados."),
@@ -145,9 +148,31 @@ describe("Puntos de acopio del Administrador del Sistema: lista", () => {
     await screen.findByText("ECA 1");
 
     respuesta = { status: 200, data: { items: [], total: 0 } };
-    await usuario.press(screen.getByRole("button", { name: "Activos 7" }));
+    await usuario.type(screen.getByLabelText("Buscar por nombre o dirección"), "zzz");
 
-    expect(await screen.findByText("Ningún punto coincide con tu búsqueda.")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Ningún punto coincide con tu búsqueda.", {}, { timeout: 4000 }),
+    ).toBeOnTheScreen();
+  });
+
+  it("«Activos» vacío habiendo puntos de baja no habla de la búsqueda", async () => {
+    respuesta = { status: 200, data: { items: [], total: 0 } };
+    await abrir();
+
+    expect(await screen.findByText("Todavía no hay puntos de acopio activos.")).toBeOnTheScreen();
+    expect(screen.queryByText("Ningún punto coincide con tu búsqueda.")).toBeNull();
+  });
+
+  it("«De baja» sin ningún punto de baja lo dice, en vez de decir que nada coincide", async () => {
+    const usuario = await abrir();
+    await screen.findByText("ECA 1");
+
+    respuesta = { status: 200, data: { items: [], total: 0 } };
+    await usuario.press(screen.getByRole("tab", { name: "De baja 2" }));
+
+    expect(await screen.findByText("Todavía no hay puntos de acopio de baja.")).toBeOnTheScreen();
+    expect(screen.getByText("Cuando des de baja un punto, aparecerá aquí.")).toBeOnTheScreen();
+    expect(screen.queryByText("Ningún punto coincide con tu búsqueda.")).toBeNull();
   });
 
   it("si falla ofrece «Reintentar» y vuelve a pedir", async () => {

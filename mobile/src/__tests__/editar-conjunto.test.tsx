@@ -11,7 +11,7 @@ import i18n from "@/i18n";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { perfilDePrueba } from "@/test-utils/perfil";
 
-// ¿Qué? Pruebas de los datos del conjunto: la tarjeta «Datos del conjunto» del Resumen y el formulario «Editar datos del conjunto»
+// ¿Qué? Pruebas de los datos del conjunto: la tarjeta «Información del conjunto» del Resumen y el formulario «Editar datos del conjunto»
 //       (NIT y apartamentos opcionales, validación, guardado, errores y cancelar).
 // ¿Para qué? Un total mal guardado descuadra la cobertura («cuántos faltan»), y un formulario que pierde lo escrito al fallar frustra.
 // ¿Impacto? Se entra con una sesión guardada y el backend simulado; se parte del Inicio, que con un solo conjunto muestra su detalle.
@@ -70,11 +70,11 @@ describe("Datos del conjunto", () => {
     respuestaPatch = { status: 200, data: {} };
   });
 
-  it("la tarjeta muestra el NIT y los apartamentos", async () => {
+  it("la tarjeta muestra el NIT y los apartamentos una sola vez", async () => {
     await abrir();
 
     expect(await screen.findByText("NIT: 900123456-7")).toBeOnTheScreen();
-    expect(screen.getByText("Apartamentos del conjunto: 100")).toBeOnTheScreen();
+    expect(screen.getAllByText("de 100 apartamentos")).toHaveLength(1);
   });
 
   it("un dato sin definir se muestra como «sin definir»", async () => {
@@ -82,7 +82,7 @@ describe("Datos del conjunto", () => {
     await abrir();
 
     expect(await screen.findByText("NIT: sin definir")).toBeOnTheScreen();
-    expect(screen.getByText("Apartamentos del conjunto: sin definir")).toBeOnTheScreen();
+    expect(screen.getByText("apartamentos ya tienen residentes")).toBeOnTheScreen();
   });
 
   it("«Editar datos del conjunto» abre el formulario con los datos actuales", async () => {
@@ -114,7 +114,7 @@ describe("Datos del conjunto", () => {
     });
     expect(aviso).toHaveBeenCalledWith("Conjunto actualizado correctamente.");
     expect(await screen.findByText("NIT: 800999888-1")).toBeOnTheScreen();
-    expect(screen.getByText("Apartamentos del conjunto: 120")).toBeOnTheScreen();
+    expect(screen.getByText("de 120 apartamentos")).toBeOnTheScreen();
     expect(screen).toHavePathname("/admin-conjunto");
   });
 

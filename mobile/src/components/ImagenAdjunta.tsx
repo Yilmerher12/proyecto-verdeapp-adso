@@ -1,96 +1,118 @@
-import { Image } from "expo-image";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { urlDeArchivo } from "@/api/archivos";
 import { textoDeProgreso } from "@/api/subida";
+import { Boton } from "@/components/Boton";
+import { HojaDeFoto } from "@/components/HojaDeFoto";
+import { MiniaturaImagen } from "@/components/MiniaturaImagen";
+import { Espacios, Radios } from "@/constants/theme";
 import type { useImagenAdjunta } from "@/hooks/use-imagen-adjunta";
 import { useTheme } from "@/hooks/use-theme";
+import { Pencil, Plus, Trash2, type LucideIcon } from "lucide-react-native";
 
-// ¿Qué? Campo «Imagen adjunta (opcional)»: botón para adjuntar (cámara o galería), progreso de la subida, miniatura
-//       con «Quitar imagen» y, si falla, el motivo con «Reintentar».
-// ¿Para qué? Es la parte visible de `ImagenAdjuntaField` de la web. La lógica está en `useImagenAdjunta`.
-// ¿Impacto? La miniatura se arma con `urlDeArchivo`: solo muestra direcciones propias de `/uploads/`. El progreso y los
-//           errores se anuncian a los lectores de pantalla. Todos los botones miden al menos 44 px.
+// ¿Qué? Campo «Imagen adjunta (opcional)»: sin imagen, un recuadro punteado con un «+» que se toca para adjuntar; con imagen, la miniatura a todo el
+//       ancho con dos botones redondos en la esquina (lápiz para cambiar, papelera para quitar). «Adjuntar» y «Cambiar» abren `HojaDeFoto` (una hoja inferior con
+//       dos filas, «Tomar foto» y «Elegir de la galería»). También muestra el progreso de la subida y, si falla, el motivo con «Reintentar».
+// ¿Para qué? Es la parte visible de `ImagenAdjuntaField` de la web y la usan los cinco formularios con una imagen opcional (comunicados, novedades, puntos
+//           de acopio, soporte y agenda). Antes era una miniatura de 72 px con dos enlaces de texto pegados (el de quitar, en rojo) que se tocaban sin querer;
+//           al editar un comunicado o una novedad solo salía el texto «Imagen actual», sin la imagen (rediseño #847, sección 9.6, issue #862). La primera versión usaba botones
+//           con relleno para todo y en el teléfono se veían como texto y pegados a los bordes; se cambió por el recuadro, las filas y los íconos. La lógica está en `useImagenAdjunta`.
+// ¿Impacto? `actual` es la dirección de la imagen que el elemento ya tenía guardada (al editar): se ve igual que una imagen recién elegida, y «Quitar imagen»
+//           avisa con `alQuitarActual` para que el formulario deje de enviarla. «Quitar imagen» no pide confirmación: no borra nada guardado hasta
+//           enviar el formulario y se puede volver a adjuntar. La miniatura se arma con `urlDeArchivo` (solo direcciones propias de `/uploads/`) y se
+//           toca para verla ampliada. Los botones de la esquina llevan nombre para los lectores de pantalla («Cambiar imagen» y «Quitar imagen»). El progreso y los errores se anuncian a los lectores de pantalla.
+type Simbolo = LucideIcon;
+
+const SIMBOLOS: Record<"mas" | "lapiz" | "papelera", Simbolo> = {
+  mas: Plus,
+  lapiz: Pencil,
+  papelera: Trash2,
+};
+
 export function ImagenAdjunta({
   etiqueta,
   imagen,
+  actual,
+  alQuitarActual,
+  etiquetaActual,
 }: {
   etiqueta: string;
   imagen: ReturnType<typeof useImagenAdjunta>;
+  actual?: string;
+  alQuitarActual?: () => void;
+  etiquetaActual?: string;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const foto = urlDeArchivo(imagen.url);
+  const [eligiendo, setEligiendo] = useState(false);
+  const ruta = imagen.url || actual || "";
 
-  const preguntar = () =>
-    Alert.alert(t("soporte.imagen.adjuntar"), undefined, [
-      { text: t("profile.photo.takePhoto"), onPress: () => void imagen.elegir("camara") },
-      { text: t("profile.photo.chooseFromGallery"), onPress: () => void imagen.elegir("galeria") },
-      { text: t("common.cancel"), style: "cancel" },
-    ]);
+  function quitar() {
+    imagen.limpiar();
+    alQuitarActual?.();
+  }
 
   return (
     <View style={styles.grupo}>
       <Text style={[styles.etiqueta, { color: theme.text }]}>{etiqueta}</Text>
 
-      {imagen.url ? (
-        <View style={styles.fila}>
-          {!!foto && (
-            <Image
-              accessibilityLabel={t("soporte.imagen.vistaPrevia")}
-              source={{ uri: foto }}
-              style={[styles.foto, { backgroundColor: theme.inset }]}
-            />
-          )}
-          <View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: imagen.subiendo }}
-              disabled={imagen.subiendo}
-              onPress={preguntar}
-              style={[styles.quitar, { opacity: imagen.subiendo ? 0.5 : 1 }]}
-            >
-              <Text style={{ color: theme.link, fontWeight: "600" }}>
-                {t("soporte.imagen.cambiar")}
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: imagen.subiendo }}
-              disabled={imagen.subiendo}
-              onPress={imagen.limpiar}
-              style={[styles.quitar, { opacity: imagen.subiendo ? 0.5 : 1 }]}
-            >
-              <Text style={{ color: theme.error, fontWeight: "600" }}>
-                {t("soporte.imagen.quitar")}
-              </Text>
-            </Pressable>
+      {ruta ? (
+        <View>
+          <MiniaturaImagen
+            etiqueta={imagen.url ? t("soporte.imagen.vistaPrevia") : etiquetaActual}
+            estiloImagen={styles.foto}
+            ruta={ruta}
+          />
+          <View style={styles.esquina}>
+            {(
+              [
+                {
+                  simbolo: SIMBOLOS.lapiz,
+                  texto: t("soporte.imagen.cambiar"),
+                  alPresionar: () => setEligiendo(true),
+                },
+                {
+                  simbolo: SIMBOLOS.papelera,
+                  texto: t("soporte.imagen.quitar"),
+                  alPresionar: quitar,
+                },
+              ] as const
+            ).map(({ simbolo: Simbolo, texto, alPresionar }) => (
+              <Pressable
+                key={texto}
+                accessibilityLabel={texto}
+                accessibilityRole="button"
+                disabled={imagen.subiendo}
+                hitSlop={Espacios.xs}
+                onPress={alPresionar}
+                style={[
+                  styles.redondo,
+                  { backgroundColor: theme.visorControl, opacity: imagen.subiendo ? 0.5 : 1 },
+                ]}
+              >
+                <Simbolo size={20} color={theme.onVisor} />
+              </Pressable>
+            ))}
           </View>
         </View>
       ) : (
         <Pressable
           accessibilityLabel={t("soporte.imagen.adjuntar")}
           accessibilityRole="button"
-          accessibilityState={{ disabled: imagen.subiendo }}
           disabled={imagen.subiendo}
-          onPress={preguntar}
+          onPress={() => setEligiendo(true)}
           style={[
-            styles.boton,
-            {
-              backgroundColor: theme.inset,
-              borderColor: theme.borderControl,
-              opacity: imagen.subiendo ? 0.5 : 1,
-            },
+            styles.recuadro,
+            { backgroundColor: theme.card, borderColor: theme.borderControl },
           ]}
         >
           {imagen.subiendo ? (
-            <ActivityIndicator color={theme.text} />
+            <ActivityIndicator color={theme.textMuted} />
           ) : (
-            <Text style={{ color: theme.text, fontWeight: "600" }}>
-              {t("soporte.imagen.adjuntar")}
-            </Text>
+            <SIMBOLOS.mas size={28} color={theme.textMuted} />
           )}
+          <Text style={{ color: theme.textMuted }}>{t("soporte.imagen.adjuntar")}</Text>
         </Pressable>
       )}
 
@@ -105,31 +127,48 @@ export function ImagenAdjunta({
         </Text>
       )}
       {imagen.fallo && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void imagen.reintentar()}
-          style={styles.quitar}
-        >
-          <Text style={{ color: theme.link, fontWeight: "600" }}>{t("estados.reintentar")}</Text>
-        </Pressable>
+        <Boton
+          alPresionar={() => void imagen.reintentar()}
+          etiqueta={t("estados.reintentar")}
+          variante="secundario"
+        />
       )}
+
+      <HojaDeFoto
+        alCerrar={() => setEligiendo(false)}
+        alElegir={(origen) => void imagen.elegir(origen)}
+        titulo={t("soporte.imagen.adjuntar")}
+        visible={eligiendo}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  grupo: { gap: 8 },
+  grupo: { gap: Espacios.s },
   etiqueta: { fontSize: 14, fontWeight: "700" },
-  fila: { flexDirection: "row", alignItems: "center", gap: 12 },
-  foto: { width: 72, height: 72, borderRadius: 12 },
-  boton: {
-    minHeight: 48,
-    borderWidth: 1,
+  recuadro: {
+    height: 120,
+    borderRadius: Radios.tarjeta,
+    borderWidth: 1.5,
     borderStyle: "dashed",
-    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 16,
+    gap: Espacios.xs,
   },
-  quitar: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },
+  foto: { width: "100%", aspectRatio: 16 / 9, borderRadius: Radios.tarjeta },
+  esquina: {
+    position: "absolute",
+    top: Espacios.s,
+    right: Espacios.s,
+    flexDirection: "row",
+    gap: Espacios.s,
+  },
+  redondo: {
+    width: 40,
+    height: 40,
+    borderRadius: Radios.pildora,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });

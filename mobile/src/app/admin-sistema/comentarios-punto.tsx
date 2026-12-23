@@ -1,11 +1,12 @@
 import { useLocalSearchParams } from "expo-router";
-import { ScrollView, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { ComentariosPunto } from "@/components/ComentariosPunto";
 import { EstadoVacio } from "@/components/EstadosComunes";
 import { Pantalla } from "@/components/Pantalla";
 import { puntoElegido } from "@/puntos/admin";
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 
 // ¿Qué? Pantalla «Comentarios» de un punto de acopio (`/admin-sistema/comentarios-punto?id=...`): la lista de comentarios internos y el
 //       campo para agregar uno.
@@ -20,9 +21,12 @@ export default function ComentariosDePunto() {
   return (
     <Pantalla>
       {punto ? (
-        <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
+        <ScrollDeFormulario
+          contentContainerStyle={styles.contenido}
+          keyboardShouldPersistTaps="handled"
+        >
           <ComentariosPunto idPunto={punto.id_punto_acopio} />
-        </ScrollView>
+        </ScrollDeFormulario>
       ) : (
         <EstadoVacio
           titulo={t("puntosAdmin.noDisponibleTitulo")}

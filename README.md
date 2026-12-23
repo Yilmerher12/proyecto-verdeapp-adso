@@ -166,7 +166,7 @@ uv run uvicorn app.main:app --reload --port 8000
 
 > **Datos de demostración (opcional, para presentar el proyecto):** después del seed normal, `uv run python -m app.seed_demo` agrega 3 conjuntos con residentes, recicladores, 8 semanas de auditorías con fotos, comunicados, novedades, soporte y agenda, para que ningún panel se vea vacío. Los usuarios inventados terminan en `@demo.verdeapp.com` y comparten la contraseña de las cuentas de prueba. Las fechas son relativas al día en que se corre, así que conviene correrlo justo antes de presentar. Las fotos viven en `be/app/data/demo/fotos/`. Si ya hay usuarios `@demo.verdeapp.com`, no hace nada.
 
-> **Correos de las ECA (opcional):** el seed carga las 798 ECA del inventario de la UAESP (Resolución 698 de 2023, versión corregida que la UAESP mandó el 1 de diciembre de 2026; fuente y licencia en `docs/gestion-proyecto/fuente-datos-puntos-acopio-eca.md`), con su nombre, dirección y coordenadas, pero **sin correo de contacto**. Los correos están en `be/app/data/eca_correos_uaesp.csv`, un archivo que **no se sube al repositorio** (es público y algunos correos son personales; está en `.gitignore`, igual que el `.env`) y que el equipo se pasa por otro medio. Si lo tienes, ponlo en esa ruta y corre `uv run python -m app.seed` otra vez: rellena los correos vacíos sin duplicar nada. Sin ese archivo todo funciona igual, solo que las fichas no muestran correo.
+> **Correos de las ECA (opcional):** el seed carga las 798 ECA del inventario de la UAESP (Resolución 698 de 2023, versión corregida que la UAESP mandó el 1 de diciembre de 2026; fuente y licencia en `docs/gestion-proyecto/datos/fuente-datos-puntos-acopio-eca.md`), con su nombre, dirección y coordenadas, pero **sin correo de contacto**. Los correos están en `be/app/data/eca_correos_uaesp.csv`, un archivo que **no se sube al repositorio** (es público y algunos correos son personales; está en `.gitignore`, igual que el `.env`) y que el equipo se pasa por otro medio. Si lo tienes, ponlo en esa ruta y corre `uv run python -m app.seed` otra vez: rellena los correos vacíos sin duplicar nada. Sin ese archivo todo funciona igual, solo que las fichas no muestran correo.
 
 > En ejecuciones siguientes normalmente solo hace falta encender uvicorn (uv usa el entorno correcto solo). Repetir `uv run python -m app.seed` no hace daño, pero solo es necesario si empezaste con una base de datos nueva (ej: borraste el volumen de Docker):
 > ```powershell
@@ -559,6 +559,7 @@ Toda la documentación vive en `docs/`, en Markdown, versionada junto con el có
 
 | Carpeta | Contenido |
 |---|---|
+| [`docs/README.md`](docs/README.md) | **El mapa de toda la carpeta `docs/`:** qué hay en cada lugar y a cuál ir según lo que busques |
 | [`docs/requisitos/HUs/`](docs/requisitos/HUs/) | Historias de Usuario — una por funcionalidad concreta desde la perspectiva del usuario |
 | [`docs/requisitos/RFs/`](docs/requisitos/RFs/) | Requisitos Funcionales (RQF) — qué debe hacer el sistema, con reglas de negocio y endpoints asociados |
 | [`docs/requisitos/RNFs/`](docs/requisitos/RNFs/) | Requisitos No Funcionales — seguridad, disponibilidad, rendimiento, usabilidad, accesibilidad, mantenibilidad |
@@ -566,7 +567,7 @@ Toda la documentación vive en `docs/`, en Markdown, versionada junto con el có
 | [`docs/arquitectura.md`](docs/arquitectura.md) | Diagramas de la arquitectura: el sistema completo, las capas del backend, la estructura del frontend, una petición autenticada y el flujo de ramas con el CI |
 | [`docs/conceptos/`](docs/conceptos/) | Explicación pedagógica de OWASP Top 10, accesibilidad (ARIA/WCAG) y patrones de arquitectura, con evidencia real de archivo y línea |
 | [`docs/referencia-proyecto/diagramas-UML/`](docs/referencia-proyecto/diagramas-UML/) | Modelo entidad-relación, modelo relacional (MR), diagrama de clases y catálogo de casos de uso |
-| [`docs/gestion-proyecto/`](docs/gestion-proyecto/) | Auditoría de dependencias, seguimiento de sprints y decisiones de alcance. En [`informes-scrum/`](docs/gestion-proyecto/informes-scrum/) están los informes semanales del Scrum Master |
+| [`docs/gestion-proyecto/`](docs/gestion-proyecto/README.md) | Investigaciones, decisiones, ideas, auditorías, prototipos, planeación y referencia, cada una en su subcarpeta con su índice. Auditoría de dependencias, seguimiento de sprints y decisiones de alcance. En [`informes-scrum/`](docs/gestion-proyecto/planeacion/informes-scrum/) están los informes semanales del Scrum Master |
 | [`docs/matriz-rotacion.md`](docs/matriz-rotacion.md) | Bootcamp de testing: capa de cada integrante por semana y cobertura registrada |
 | [`docs/despliegue.md`](docs/despliegue.md) | Cómo arranca el backend, variables de entorno de cada parte, errores de arranque y cómo se desplegaría el proyecto |
 | [`docs/api.md`](docs/api.md) | Lista completa de los 104 endpoints del backend: qué hace cada uno y quién puede usarlo |

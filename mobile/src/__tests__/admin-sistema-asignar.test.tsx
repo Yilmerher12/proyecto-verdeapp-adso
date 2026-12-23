@@ -1,8 +1,7 @@
 import "@testing-library/react-native/matchers";
 
-import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { screen, userEvent, within, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
-import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
@@ -71,7 +70,8 @@ async function abrirFormulario() {
   await renderRouter("./src/app", { initialUrl: "/admin-sistema" });
   const usuario = userEvent.setup();
   await usuario.press(await screen.findByRole("tab", { name: "Administradores 9" }));
-  await usuario.press(await screen.findByRole("button", { name: "+ Asignar conjunto" }));
+  await usuario.press(await screen.findByRole("button", { name: "Invitar o asignar" }));
+  await usuario.press(await screen.findByRole("button", { name: "Asignar conjuntos" }));
   await screen.findByLabelText("Buscar administrador");
   return usuario;
 }
@@ -79,7 +79,7 @@ async function abrirFormulario() {
 async function elegirAna(usuario: ReturnType<typeof userEvent.setup>) {
   await usuario.type(screen.getByLabelText("Buscar administrador"), "ana");
   await usuario.press(
-    await screen.findByRole("radio", { name: "Ana Pérez, ana@correo.com" }, { timeout: 4000 }),
+    await screen.findByRole("button", { name: "Ana Pérez, ana@correo.com" }, { timeout: 4000 }),
   );
 }
 
@@ -95,8 +95,10 @@ async function elegirConjunto(usuario: ReturnType<typeof userEvent.setup>) {
 const asignaciones = () => llamadas.filter((c) => esRuta(c, "asignar-conjunto-adicional"));
 
 async function confirmarAlerta(indice = 1) {
-  const botones = jest.mocked(Alert.alert).mock.calls.at(-1)?.[2];
-  await act(async () => botones?.[indice].onPress?.());
+  const nombre = indice === 0 ? "Cancelar" : "Sí, asignar";
+  // El formulario también tiene su propio «Cancelar»: se busca solo dentro de la ventana.
+  const ventana = within(screen.getByTestId("ventana-confirmacion"));
+  await userEvent.setup().press(ventana.getByRole("button", { name: nombre }));
 }
 
 describe("Asignar conjunto (Administrador del Sistema)", () => {
@@ -107,7 +109,6 @@ describe("Asignar conjunto (Administrador del Sistema)", () => {
     await borrarTokens();
     respuesta = { status: 200, data: {} };
     administradores = [ANA, LUIS];
-    jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -121,13 +122,24 @@ describe("Asignar conjunto (Administrador del Sistema)", () => {
     await usuario.type(screen.getByLabelText("Buscar administrador"), " ana ");
 
     expect(
-      await screen.findByRole("radio", { name: "Ana Pérez, ana@correo.com" }, { timeout: 4000 }),
+      await screen.findByRole("button", { name: "Ana Pérez, ana@correo.com" }, { timeout: 4000 }),
     ).toBeOnTheScreen();
     expect(screen.getByText("Administra: Torres del Sol")).toBeOnTheScreen();
     expect(screen.getByText("Ningún conjunto todavía")).toBeOnTheScreen();
     const busquedas = llamadas.filter((c) => esRuta(c, "admin-conjunto/listar"));
     expect(busquedas).toHaveLength(1);
     expect(busquedas[0].params).toEqual({ query: "ana" });
+  });
+
+  it("un administrador con varios conjuntos dice cuántos son y nombra los primeros", async () => {
+    administradores = [{ ...ANA, conjuntos_actuales: ["Uno", "Dos", "Tres", "Cuatro", "Cinco"] }];
+    const usuario = await abrirFormulario();
+
+    await usuario.type(screen.getByLabelText("Buscar administrador"), "ana");
+
+    expect(
+      await screen.findByText("5 conjuntos: Uno, Dos y 3 más", {}, { timeout: 4000 }),
+    ).toBeOnTheScreen();
   });
 
   it("sin resultados lo dice", async () => {
@@ -141,16 +153,15 @@ describe("Asignar conjunto (Administrador del Sistema)", () => {
     ).toBeOnTheScreen();
   });
 
-  it("el paso 2 aparece solo al elegir un administrador, y asignar espera al conjunto", async () => {
+  it("localidad y conjunto aparecen al elegir un administrador, y asignar espera al conjunto", async () => {
     const usuario = await abrirFormulario();
-    expect(screen.queryByText("2. Elige la localidad y el conjunto")).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /^Localidad:/ })).not.toBeOnTheScreen();
 
     await elegirAna(usuario);
 
-    expect(await screen.findByText("2. Elige la localidad y el conjunto")).toBeOnTheScreen();
-    expect(
-      screen.getByText("Selecciona una localidad para poder buscar el conjunto."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: /^Localidad:/ })).toBeOnTheScreen();
+    expect(screen.queryByLabelText("Buscar administrador")).not.toBeOnTheScreen();
+    expect(screen.getByText("Elige primero una localidad")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Asignar conjunto" })).toBeDisabled();
   });
 
@@ -166,16 +177,15 @@ describe("Asignar conjunto (Administrador del Sistema)", () => {
     expect(screen.getByRole("button", { name: "Asignar conjunto" })).toBeEnabled();
   });
 
-  it("elegir a otro administrador borra la localidad y el conjunto elegidos", async () => {
+  it("«Cambiar» y elegir a otro administrador borra la localidad y el conjunto elegidos", async () => {
     const usuario = await abrirFormulario();
     await elegirAna(usuario);
     await elegirConjunto(usuario);
 
-    await usuario.press(screen.getByRole("radio", { name: "Luis Mora, luis@correo.com" }));
+    await usuario.press(screen.getByRole("button", { name: "Cambiar" }));
+    await usuario.press(screen.getByRole("button", { name: "Luis Mora, luis@correo.com" }));
 
-    expect(
-      screen.getByText("Selecciona una localidad para poder buscar el conjunto."),
-    ).toBeOnTheScreen();
+    expect(screen.getByText("Elige primero una localidad")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Asignar conjunto" })).toBeDisabled();
   });
 
@@ -186,11 +196,8 @@ describe("Asignar conjunto (Administrador del Sistema)", () => {
 
     await usuario.press(screen.getByRole("button", { name: "Asignar conjunto" }));
 
-    expect(Alert.alert).toHaveBeenCalledWith(
-      "¿Asignar este conjunto?",
-      "Parques del Sur quedará a cargo de Ana Pérez.",
-      expect.any(Array),
-    );
+    expect(screen.getByText("¿Asignar este conjunto?")).toBeOnTheScreen();
+    expect(screen.getByText("Parques del Sur quedará a cargo de Ana Pérez.")).toBeOnTheScreen();
     await confirmarAlerta(0);
     expect(asignaciones()).toHaveLength(0);
   });

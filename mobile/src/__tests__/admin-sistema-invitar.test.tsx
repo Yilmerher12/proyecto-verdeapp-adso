@@ -1,8 +1,7 @@
 import "@testing-library/react-native/matchers";
 
-import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { screen, userEvent, within, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
-import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
@@ -60,7 +59,8 @@ async function abrirFormulario() {
   await renderRouter("./src/app", { initialUrl: "/admin-sistema" });
   const usuario = userEvent.setup();
   await usuario.press(await screen.findByRole("tab", { name: "Administradores 9" }));
-  await usuario.press(await screen.findByRole("button", { name: "+ Invitar administrador" }));
+  await usuario.press(await screen.findByRole("button", { name: "Invitar o asignar" }));
+  await usuario.press(await screen.findByRole("button", { name: "Invitar administrador" }));
   await screen.findByLabelText("Correo del administrador a invitar");
   return usuario;
 }
@@ -79,8 +79,10 @@ async function elegirConjuntos(usuario: ReturnType<typeof userEvent.setup>) {
 const invitaciones = () => llamadas.filter((c) => esRuta(c, "admin-conjunto/invitar"));
 
 async function confirmarAlerta(indice = 1) {
-  const botones = jest.mocked(Alert.alert).mock.calls.at(-1)?.[2];
-  await act(async () => botones?.[indice].onPress?.());
+  const nombre = indice === 0 ? "Cancelar" : "Sí, enviar";
+  // El formulario también tiene su propio «Cancelar»: se busca solo dentro de la ventana.
+  const ventana = within(screen.getByTestId("ventana-confirmacion"));
+  await userEvent.setup().press(ventana.getByRole("button", { name: nombre }));
 }
 
 describe("Invitar administrador (Administrador del Sistema)", () => {
@@ -90,7 +92,6 @@ describe("Invitar administrador (Administrador del Sistema)", () => {
     registrarAlExpirarSesion(null);
     await borrarTokens();
     respuesta = { status: 200, data: {} };
-    jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
   });
 
   afterEach(() => jest.restoreAllMocks());
@@ -113,22 +114,21 @@ describe("Invitar administrador (Administrador del Sistema)", () => {
     const usuario = userEvent.setup();
     await renderRouter("./src/app", { initialUrl: "/admin-sistema" });
     await screen.findByRole("tab", { name: /^Residentes/ });
-    expect(screen.queryByRole("button", { name: "+ Invitar administrador" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Invitar o asignar" })).not.toBeOnTheScreen();
 
     await usuario.press(screen.getByRole("tab", { name: /^Administradores/ }));
 
-    expect(
-      await screen.findByRole("button", { name: "+ Invitar administrador" }),
-    ).toBeOnTheScreen();
+    await usuario.press(await screen.findByRole("button", { name: "Invitar o asignar" }));
+
+    expect(screen.getByRole("button", { name: "Invitar administrador" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Asignar conjuntos" })).toBeOnTheScreen();
   });
 
   it("pide primero la localidad para poder buscar conjuntos", async () => {
     await abrirFormulario();
 
-    expect(
-      screen.getByText("Selecciona una localidad para poder buscar el conjunto."),
-    ).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Buscar conjuntos" })).not.toBeOnTheScreen();
+    expect(screen.getByText("Elige primero una localidad")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Buscar conjuntos" })).toBeDisabled();
   });
 
   it("elige varios conjuntos, los muestra con su cuenta y se pueden quitar", async () => {
@@ -152,7 +152,7 @@ describe("Invitar administrador (Administrador del Sistema)", () => {
     expect(
       screen.getByText("Selecciona al menos un conjunto residencial para asignar."),
     ).toBeOnTheScreen();
-    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("ventana-confirmacion")).not.toBeOnTheScreen();
     expect(invitaciones()).toHaveLength(0);
   });
 
@@ -176,11 +176,12 @@ describe("Invitar administrador (Administrador del Sistema)", () => {
 
     await usuario.press(screen.getByRole("button", { name: "Enviar invitación" }));
 
-    expect(Alert.alert).toHaveBeenCalledWith(
-      "¿Enviar esta invitación?",
-      "Se enviará una invitación a nuevo@correo.com para administrar 2 conjuntos.",
-      expect.any(Array),
-    );
+    expect(screen.getByText("¿Enviar esta invitación?")).toBeOnTheScreen();
+    expect(
+      screen.getByText(
+        "Se enviará una invitación a nuevo@correo.com para administrar 2 conjuntos.",
+      ),
+    ).toBeOnTheScreen();
     await confirmarAlerta(0);
     expect(invitaciones()).toHaveLength(0);
   });
