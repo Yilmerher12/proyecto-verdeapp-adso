@@ -1,0 +1,279 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Auditorías — prototipos (móvil)</title>
+<!--
+  ¿Qué? Formas de mostrar una auditoría (detalle), de crearla (formulario del Reciclador) y de listar las del Reciclador.
+  ¿Para qué? Decidir cómo se ve antes de implementarlo (issue #847, parte 11). No es código de la app.
+  ¿Impacto? Ninguno en la app. Mismos colores de theme.ts. Los nombres, conjuntos y textos son de ejemplo.
+-->
+<style>
+  :root {
+    --background:#f4f8f7; --card:#fff; --inset:#e9f0ef; --border:#dbe5e2;
+    --text:#101828; --muted:#6a7282; --accent:#126749; --onAccent:#fff; --link:#126749;
+    --warnBg:#fef3c7; --warnTx:#78350f;
+    --bueno:#0f766e; --regular:#fbbf24; --malo:#dc2626;
+  }
+  body.dark {
+    --background:#050a08; --card:#1a2b22; --inset:#131f19; --border:#3a5a47;
+    --text:#e9f0ef; --muted:#99a1af; --accent:#86d6a6; --onAccent:#0a2018; --link:#5fbf86;
+    --warnBg:#3b2a0a; --warnTx:#fde68a;
+    --bueno:#2dd4bf; --regular:#fbbf24; --malo:#f87171;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:#e5e7eb; color:#111827; }
+  body.dark { background:#111; color:#e5e7eb; }
+  header.top { position:sticky; top:0; z-index:5; background:#111827; color:#fff; padding:10px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header.top h1 { font-size:16px; margin:0; font-weight:600; }
+  header.top button { background:#374151; color:#fff; border:0; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  main { max-width:1500px; margin:0 auto; padding:16px 20px 60px; }
+  h2 { margin:28px 0 4px; font-size:22px; }
+  p.intro { margin:0 0 16px; max-width:900px; color:#4b5563; }
+  body.dark p.intro { color:#9ca3af; }
+  .grid { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+  .proto { width:340px; background:#fff; border-radius:12px; padding:14px; box-shadow:0 1px 4px rgba(0,0,0,.15); }
+  body.dark .proto { background:#1f2937; }
+  .proto h3 { margin:0 0 2px; font-size:16px; }
+  .proto .sub { margin:0 0 10px; font-size:13px; color:#6b7280; }
+  .phone { width:300px; height:720px; border:6px solid #1f2937; border-radius:28px; overflow:hidden; background:var(--background); color:var(--text); display:flex; flex-direction:column; }
+  .status { height:22px; flex:none; background:var(--card); font-size:10px; display:flex; justify-content:space-between; padding:4px 12px 0; color:var(--muted); }
+  .bar { height:46px; flex:none; background:var(--card); display:flex; align-items:center; justify-content:space-between; padding:0 12px; font-weight:600; font-size:16px; }
+  .bar .ico { display:flex; gap:8px; align-items:center; font-size:18px; }
+  .avatar { width:28px; height:28px; border-radius:50%; background:var(--inset); color:var(--link); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .body { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:12px; }
+  .body > * { flex-shrink:0; }
+  .tabs { height:62px; flex:none; background:var(--card); display:flex; border-top:1px solid var(--border); }
+  .tabs div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-size:11px; color:var(--muted); }
+  .tabs div span { font-size:22px; line-height:1.1; }
+  .tabs div.on { color:var(--accent); font-weight:700; }
+  .hi { font-size:22px; font-weight:700; margin:2px 0 0; }
+  .card { background:var(--card); border-radius:16px; padding:14px; }
+  .card h4 { margin:0 0 4px; font-size:15px; }
+  .card p { margin:0; font-size:13px; color:var(--muted); }
+  .btn { min-height:44px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:15px; background:var(--accent); color:var(--onAccent); margin-top:10px; }
+  .btn.s { background:var(--inset); color:var(--text); }
+  .shut { background:var(--warnBg); color:var(--warnTx); }
+  .shut h4, .shut p { color:var(--warnTx); }
+  .shut .btn { background:var(--warnTx); color:var(--warnBg); }
+  .rowc { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .chev { color:var(--muted); font-size:20px; line-height:1; }
+  .big { font-size:26px; font-weight:800; line-height:1.1; margin:6px 0 2px; }
+  .big small { font-size:13px; font-weight:600; color:var(--muted); }
+  .bars { display:flex; align-items:flex-end; gap:6px; height:64px; margin:10px 0 4px; }
+  .bars.tall { height:96px; }
+  .col { flex:1; display:flex; flex-direction:column-reverse; border-radius:4px; overflow:hidden; background:var(--inset); min-height:4px; }
+  .seg.b { background:var(--bueno); } .seg.r { background:var(--regular); } .seg.m { background:var(--malo); }
+  .axis { display:flex; gap:6px; font-size:10px; color:var(--muted); }
+  .axis span { flex:1; text-align:center; }
+  .chip { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; color:#fff; background:var(--bueno); }
+  body.dark .chip { color:#042f2e; }
+  .legend { display:flex; gap:10px; font-size:11px; color:var(--muted); }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:3px; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tile { background:var(--card); border-radius:16px; padding:10px 12px; }
+  .tile b { display:block; font-size:19px; }
+  .tile span { font-size:11px; color:var(--muted); }
+  .seg-tabs { display:flex; gap:6px; }
+  .seg-tabs span { padding:6px 12px; border-radius:999px; background:var(--inset); font-size:12px; font-weight:600; }
+  .seg-tabs span.on { background:var(--accent); color:var(--onAccent); }
+  .line { display:flex; justify-content:space-between; font-size:13px; padding:9px 0; border-bottom:1px solid var(--border); }
+  .line:last-child { border-bottom:0; }
+  .args { margin-top:10px; font-size:12.5px; line-height:1.45; }
+  .args ul { margin:4px 0 0; padding-left:16px; }
+  .tag { display:inline-block; font-size:10px; font-weight:700; border-radius:4px; padding:1px 5px; margin-right:4px; background:#e5e7eb; color:#374151; }
+  .tag.h { background:#fde68a; } .tag.p { background:#c7d2fe; } .tag.v { background:#fecaca; } .tag.g { background:#bbf7d0; }
+  body.dark .tag { color:#111; }
+  .cp { color:#047857; } .cd { color:#b91c1c; }
+  body.dark .cp { color:#6ee7b7; } body.dark .cd { color:#fca5a5; }
+  .stack { display:flex; height:14px; border-radius:999px; overflow:hidden; margin:8px 0 4px; background:var(--inset); }
+  .stack i { display:block; }
+  .dots { display:flex; gap:6px; margin:10px 0 2px; }
+  .dots b { flex:1; height:26px; border-radius:50%; max-width:26px; display:flex; align-items:center; justify-content:center; font-size:12px; color:#fff; }
+  .dots b.g { background:var(--inset); color:var(--muted); }
+  .dots b.r { color:#101828; }
+
+  .phone { position:relative; }
+  .field { border:1px solid var(--border); border-radius:8px; min-height:44px; padding:0 12px; display:flex; align-items:center; justify-content:space-between; font-size:15px; margin:6px 0; background:var(--card); cursor:pointer; }
+  .pill { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:5px 11px; font-size:12px; font-weight:600; background:var(--inset); }
+  .pill.on { background:var(--accent); color:var(--onAccent); }
+  .pill.w { background:var(--warnBg); color:var(--warnTx); }
+  .row2 { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .btn { cursor:pointer; } .btn.off { opacity:.45; cursor:default; }
+  .note { font-size:12px; color:var(--muted); margin:6px 2px 0; }
+  .big2 { display:flex; align-items:center; gap:12px; }
+  .big2 .ic { width:46px; height:46px; border-radius:50%; background:var(--inset); display:flex; align-items:center; justify-content:center; font-size:22px; flex:none; }
+  .big2 .ic.on { background:var(--accent); color:var(--onAccent); }
+  .big2 b { font-size:17px; display:block; } .big2 span { font-size:13px; color:var(--muted); }
+  .act { display:flex; align-items:center; gap:12px; border-radius:16px; padding:12px; margin-top:8px; background:var(--inset); cursor:pointer; }
+  .act .ai { font-size:22px; width:34px; text-align:center; flex:none; }
+  .act b { display:block; font-size:15px; } .act small { display:block; font-size:12px; color:var(--muted); }
+  .act.main { background:var(--accent); color:var(--onAccent); } .act.main small { color:var(--onAccent); opacity:.85; }
+  .act.off { opacity:.5; cursor:default; }
+  .tl { position:relative; padding-left:6px; }
+  .step { display:flex; gap:12px; padding-bottom:14px; position:relative; }
+  .step:not(:last-child)::before { content:""; position:absolute; left:14px; top:30px; bottom:0; width:2px; background:var(--border); }
+  .step .n { width:30px; height:30px; border-radius:50%; background:var(--inset); color:var(--muted); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex:none; }
+  .step.done .n { background:var(--accent); color:var(--onAccent); }
+  .step.cur .n { background:var(--accent); color:var(--onAccent); box-shadow:0 0 0 4px var(--inset); }
+  .step b { font-size:15px; display:block; } .step small { font-size:12px; color:var(--muted); display:block; margin-bottom:6px; }
+  .mos { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .mos div { background:var(--inset); border-radius:16px; padding:12px 10px; min-height:92px; font-size:13px; font-weight:700; display:flex; flex-direction:column; gap:4px; cursor:pointer; }
+  .mos div span.ai { font-size:22px; } .mos div small { font-weight:500; color:var(--muted); font-size:11px; }
+  .mos div.main { background:var(--accent); color:var(--onAccent); } .mos div.main small { color:var(--onAccent); }
+  .mos div.off { opacity:.5; cursor:default; }
+  .ov { position:absolute; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; z-index:9; }
+  .ov.c { align-items:center; justify-content:center; padding:20px; }
+  .sheet { background:var(--card); width:100%; border-radius:20px 20px 0 0; padding:16px; }
+  .dlg { background:var(--card); width:100%; border-radius:20px; padding:18px; }
+  .sheet h4, .dlg h4 { margin:0 0 6px; font-size:16px; } .dlg p { font-size:13px; color:var(--muted); margin:0 0 6px; }
+  .opt { padding:13px 4px; font-size:15px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; cursor:pointer; }
+  .opt:last-child { border-bottom:0; } .opt.sel { color:var(--accent); font-weight:700; }
+  .toast { position:absolute; left:12px; right:12px; bottom:74px; background:#1f2937; color:#fff; border-radius:12px; padding:10px 12px; font-size:12.5px; z-index:8; }
+  .ctl { display:flex; gap:8px; margin-top:8px; } .ctl button { font-size:12px; padding:5px 10px; border-radius:6px; border:0; background:#e5e7eb; cursor:pointer; }
+  body.dark .ctl button { background:#374151; color:#fff; }
+
+  .ic2 { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .tabs div .ic2 { width:24px; height:24px; }
+  .b2 { min-height:48px; border-radius:999px; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; font-size:15px; cursor:pointer; margin-top:2px; }
+  .b2.main { background:var(--accent); color:var(--onAccent); }
+  .b2.amb { background:var(--warnTx); color:var(--warnBg); }
+  .b2.neu { background:var(--inset); color:var(--text); }
+  .b2.dark { background:var(--text); color:var(--background); }
+  .b2.off { opacity:.45; cursor:default; }
+  .chip2 { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; background:var(--inset); color:var(--text); vertical-align:middle; }
+  .chip2.lleno { background:var(--warnBg); color:var(--warnTx); }
+  .chip2.libre .ic2 { color:var(--bueno); }
+  .step.done .n .ic2 { width:16px; height:16px; stroke-width:3; }
+
+  .tabs div { font-size:10px; } .tabs div .ic2 { width:22px; height:22px; }
+  .seg { display:flex; border-bottom:1px solid var(--border); }
+  .seg span { flex:1; text-align:center; font-size:12px; font-weight:500; padding:10px 4px; cursor:pointer; color:var(--muted); border-bottom:3px solid transparent; }
+  .seg span.on { color:var(--text); font-weight:700; border-bottom-color:var(--accent); }
+  .prog { height:10px; border-radius:999px; background:var(--inset); overflow:hidden; margin:8px 0 4px; } .prog i { display:block; height:100%; background:var(--accent); border-radius:999px; }
+  .tiles3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .t3 { background:var(--card); border-radius:16px; padding:10px 8px; text-align:center; cursor:pointer; } .t3 b { display:block; font-size:19px; } .t3 span { font-size:11px; color:var(--muted); }
+  .t3.w { background:var(--warnBg); } .t3.w b, .t3.w span { color:var(--warnTx); }
+  .lst { display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:10px 0; border-bottom:1px solid var(--border); } .lst:last-child { border-bottom:0; } .lst small { color:var(--muted); display:block; font-size:11px; }
+  .badge { background:var(--warnBg); color:var(--warnTx); border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
+  .back { font-size:15px; font-weight:600; cursor:pointer; color:var(--link); }
+  .sec { background:var(--inset); color:var(--text); }
+  .btn.danger { background:var(--peligro); color:var(--onPeligro); margin-top:6px; }
+  :root { --peligro:#b91c1c; --onPeligro:#fff; } body.dark { --peligro:#f87171; --onPeligro:#2a0a0a; }
+
+  .inp { border:1px solid var(--border); background:var(--card); border-radius:8px; min-height:44px; padding:0 12px; display:flex; align-items:center; gap:8px; font-size:14px; color:var(--muted); }
+  .inp.dis { opacity:.55; }
+  .lbl { font-size:13px; font-weight:600; margin:10px 0 4px; display:block; }
+  .hlp { font-size:12px; color:var(--muted); margin:4px 2px 0; }
+  .urow { background:var(--card); border-radius:16px; padding:12px; display:flex; justify-content:space-between; align-items:flex-start; gap:8px; cursor:pointer; }
+  .urow b { display:block; font-size:14px; } .urow small { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+  .ina { background:var(--inset); color:var(--muted); border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
+  .sw { display:flex; justify-content:space-between; align-items:center; font-size:14px; padding:8px 2px; } .sw i { width:42px; height:24px; border-radius:999px; background:var(--inset); position:relative; display:block; cursor:pointer; } .sw i.on { background:var(--accent); } .sw i::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; } .sw i.on::after { left:21px; }
+  .fab { position:absolute; right:14px; bottom:78px; background:var(--accent); color:var(--onAccent); border-radius:999px; padding:12px 16px; font-weight:700; font-size:14px; display:flex; gap:6px; align-items:center; z-index:4; cursor:pointer; }
+  .fbar { display:flex; gap:8px; padding:10px 14px; background:var(--card); border-top:1px solid var(--border); flex:none; } .fbar .btn { flex:1; margin:0; }
+  .banner { display:flex; align-items:center; gap:10px; background:var(--warnBg); color:var(--warnTx); border-radius:16px; padding:10px 14px; font-size:13px; font-weight:700; cursor:pointer; } .banner span:nth-child(2) { flex:1; }
+  .two { display:flex; gap:8px; } .two .btn { flex:1; margin:0; min-height:40px; font-size:13px; }
+  .chips2 { display:flex; gap:8px; } .chips2 > * { flex:1; }
+  h2 { margin:30px 0 4px; }
+</style><style>@keyframes glow{0%{opacity:0}20%{opacity:1}100%{opacity:0}}@media (prefers-reduced-motion:reduce){.glowEl{display:none}}</style></head><body>
+<header class="top"><h1>Auditorías — prototipos</h1><button onclick="document.body.classList.toggle('dark')">Modo claro / oscuro</button></header>
+<main>
+<h2>Cómo se lee esto</h2>
+<p class="intro">Tres piezas: el <b>detalle</b> de una auditoría (lo ven el Residente, el Administrador de Conjunto, el Administrador del Sistema desde la campana y el Reciclador), el <b>formulario</b> con el que el Reciclador la crea y su lista <b>Mis auditorías</b>. Todo se toca. Los textos y nombres son de ejemplo. Etiquetas: <span class="tag h">REGLA</span> del proyecto, <span class="tag g">GUÍA</span> externa, <span class="tag p">PREF</span> preferencia propuesta, <span class="tag v">VERIFICAR</span> sin comprobar.</p>
+<h2>Íconos del nivel (Bueno, Regular, Malo)</h2><p class="intro">Elige el juego de íconos: cambia en todos los teléfonos de abajo. Cada uno se distingue aunque no se vea el color.</p><div class="row2" id="iconbar" style="margin-bottom:8px"><span class="pill on" data-set="caras">Caras</span><span class="pill" data-set="pulgares">Pulgares</span><span class="pill" data-set="formas">Formas</span></div>
+<h2>1. Detalle de una auditoría</h2><div class="grid" id="s1"></div>
+<h2>2. Formulario de auditar (Reciclador)</h2><div class="grid" id="s2"></div>
+<h2>3. Mis auditorías (Reciclador)</h2><div class="grid" id="s3"></div>
+<h2>4. Cómo se agrupa «Mis auditorías» por semana</h2><p class="intro">Tres formas de ordenar un historial largo (9 auditorías de diciembre a octubre; «hoy» es el jueves 17 de diciembre). Toca «Cargar más» para ver cómo crecen los grupos, y el filtro de conjunto para ver cómo desaparecen los vacíos.</p><div class="grid" id="s4"></div>
+</main>
+<script>
+const IC={pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',warn:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',ok:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',check:'<path d="M20 6 9 17l-5-5"/>',home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',clip:'<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',chart:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',news:'<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'};
+const svg=n=>'<svg class="ic2" viewBox="0 0 24 24">'+IC[n]+'</svg>';
+Object.assign(IC,{plus:'<path d="M12 5v14M5 12h14"/>',more:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',nav:'<path d="m3 11 19-9-9 19-2-8z"/>',copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 5L2 7"/>',user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',img:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',back:'<path d="m15 18-6-6 6-6"/>',chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'});
+Object.assign(IC,{eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-10-8-10-8a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="m2 2 20 20"/>',circle:'<circle cx="12" cy="12" r="9"/>'});
+const adminTabs=(on)=>'<div class="tabs">'+[['home','Inicio'],['clip','Solicitudes'],['news','Novedades'],['mega','Contenido'],['pin','Puntos']].map(x=>'<div class="'+(x[1]===on?'on':'')+'">'+svg(x[0])+x[1]+'</div>').join('')+'</div>';
+const sheet=(title,body)=>'<div class="ov" data-a="close"><div class="sheet" data-a="noop"><h4>'+title+'</h4>'+body+'</div></div>';
+const dlg=(title,msg,btns,extra)=>'<div class="ov c" data-a="close"><div class="dlg" data-a="noop"><h4>'+title+'</h4><p>'+msg+'</p>'+(extra||'')+btns+'</div></div>';
+const optSheet=(title,key,vals,cur)=>sheet(title,vals.map(v=>'<div class="opt'+(cur===v?' sel':'')+'" data-a="'+key+':'+v+'"><span>'+v+'</span>'+(cur===v?'<span>✓</span>':'')+'</div>').join(''));
+const campo=(a,v,mut)=>'<div class="inp" data-a="'+a+'" style="color:'+(mut?'var(--muted)':'var(--text)')+';justify-content:space-between;cursor:pointer">'+v+'<span>▾</span></div>';
+function ph(inner,o){o=o||{};return '<div class="phone"><div class="status"><span>9:41</span><span>●●●</span></div><div class="bar"><span class="back" style="display:flex;align-items:center;gap:2px;font-weight:600">'+(o.back?'<span data-a="'+(o.backA||'noop')+'" style="display:flex;align-items:center;gap:2px;cursor:pointer">'+svg('back')+'<span style="color:var(--text)">'+o.title+'</span></span>':'<span style="color:var(--text)">'+o.title+'</span>')+'</span><span style="display:flex;gap:12px;align-items:center">'+(o.right||'')+'</span></div><div class="body">'+inner+'</div>'+(o.fbar||'')+(o.tabsHtml||'')+(o.over||'')+(o.toast?'<div class="toast">'+o.toast+'</div>':'')+'</div>';}
+function proto(sec,t,sub,args,st0,draw,hooks){hooks=hooks||{};const d=document.createElement('div');d.className='proto';d.innerHTML='<h3>'+t+'</h3><p class="sub">'+sub+'</p><div class="slot"></div><div class="ctl"><button data-ctl="reset">Reiniciar</button></div><div class="args">'+args+'</div>';document.getElementById(sec).appendChild(d);let st=JSON.parse(JSON.stringify(st0));const r=()=>{d.querySelector('.slot').innerHTML=draw(st);if(hooks.after)hooks.after(d,st);};(window.RENDERS=window.RENDERS||[]).push(r);
+d.addEventListener('input',e=>{if(hooks.input)hooks.input(e,st,d);});
+d.addEventListener('click',e=>{if(e.target.closest('[data-ctl]')){st=JSON.parse(JSON.stringify(st0));r();return;}const ey=e.target.closest('[data-eye]');if(ey){const i=ey.parentElement.querySelector('input');const show=i.type==='password';i.type=show?'text':'password';ey.innerHTML=svg(show?'eyeoff':'eye');return;}const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;st.toast='';if(a==='noop')return;if(hooks.click&&hooks.click(a,st)){r();return;}const m=a.match(/^([a-z0-9]+):(.*)$/);if(m){if(m[2]==='!')st[m[1]]=!st[m[1]];else st[m[1]]=m[2];if((hooks.closes||[]).includes(m[1]))st.over='';}else if(a==='close')st.over='';else st.over=a;r();});r();}
+const U=(t)=>'<div class="seg">'+t+'</div>';
+
+const recTabs=(on)=>'<div class="tabs">'+[['home','Inicio'],['clip','Auditorías'],['news','Avisos'],['pin','Puntos']].map(x=>'<div class="'+(x[1]===on?'on':'')+'">'+svg(x[0])+x[1]+'</div>').join('')+'</div>';
+let ICONSET='caras';
+const PATHS={caras:{BUENO:'<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>',REGULAR:'<circle cx="12" cy="12" r="10"/><path d="M8 15h8"/><path d="M9 9h.01"/><path d="M15 9h.01"/>',MALO:'<circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>'},pulgares:{BUENO:'<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',REGULAR:'<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>',MALO:'<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>'},formas:{BUENO:'<circle cx="12" cy="12" r="8"/>',REGULAR:'<path d="m12 3 10 18H2Z"/>',MALO:'<rect x="4" y="4" width="16" height="16" rx="2"/>'}};
+const LV={BUENO:{t:'Bueno',v:'--bueno',c:'#fff'},REGULAR:{t:'Regular',v:'--regular',c:'#1a1a1a'},MALO:{t:'Malo',v:'--malo',c:'#fff'}};
+const lvIco=(n,sz)=>'<svg viewBox="0 0 24 24" width="'+(sz||20)+'" height="'+(sz||20)+'" fill="'+(ICONSET==='formas'?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+PATHS[ICONSET][n]+'</svg>';
+const lvDot=(n,sz)=>'<span style="width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:var('+LV[n].v+');color:'+LV[n].c+';display:flex;align-items:center;justify-content:center;flex:none">'+lvIco(n,Math.round(sz*0.58))+'</span>';
+const tile=(sz,x)=>'<div style="width:'+sz+'px;height:'+sz+'px;border-radius:10px;background:var(--inset);display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none;position:relative">'+svg('img')+(x||'')+'</div>';
+const CONJ=['Alameda del Parque, Etapa 5','Torres del Sol','Parques de Bogotá, Surapán'];
+const TEMAS=['Separación de vidrio','Residuos orgánicos','Plásticos y envases','Cartón y papel'];
+const AUD=[{id:0,niv:'BUENO',tema:'Separación de vidrio',con:CONJ[0],fec:'12 dic',sem:'Esta semana',rec:'Carlos Ruiz',desc:'Los residentes separaron bien el vidrio y el cartón. El contenedor azul estaba limpio.',fotos:3},{id:1,niv:'REGULAR',tema:'Residuos orgánicos',con:CONJ[1],fec:'9 dic',sem:'Esta semana',rec:'Carlos Ruiz',desc:'Había bolsas con restos de comida mezclados con plástico.',fotos:2},{id:2,niv:'MALO',tema:'Plásticos y envases',con:CONJ[0],fec:'2 dic',sem:'Semana anterior',rec:'Carlos Ruiz',desc:'',fotos:1},{id:3,niv:'BUENO',tema:'Cartón y papel',con:CONJ[1],fec:'30 nov',sem:'Semana anterior',rec:'Carlos Ruiz',desc:'Todo en su lugar.',fotos:1}];
+const curA=(st)=>(st.src||AUD)[+((st.det!==undefined&&st.det!=='')?st.det:(st.aid||0))];
+const viewer=(st,a)=>'<div class="ov" data-a="close" style="background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><span data-a="close" style="position:absolute;top:14px;right:16px;color:#fff;font-size:20px;cursor:pointer">✕</span><div style="color:#fff;font-size:13px">'+(st.vi+1)+' / '+a.fotos+'</div><div style="width:92%;height:300px;border-radius:12px;background:#2a2a2a;display:flex;align-items:center;justify-content:center;color:#999;position:relative">'+svg('img')+(a.fotos>1?'<span data-a="vprev" style="position:absolute;left:6px;color:#fff;font-size:30px;cursor:pointer;padding:8px">‹</span><span data-a="vnext" style="position:absolute;right:6px;color:#fff;font-size:30px;cursor:pointer;padding:8px">›</span>':'')+'</div><div style="color:#aaa;font-size:12px">'+(a.fotos>1?'Desliza para ver las demás · pellizca para acercar':'Pellizca para acercar')+'</div></div>';
+const gal=(a,st)=>{const g=Math.min(st.gi||0,a.fotos-1);return '<div data-a="viewer:'+g+'" style="height:190px;border-radius:14px;background:var(--inset);display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative;cursor:pointer">'+svg('img')+'<span style="position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;font-size:11px;padding:2px 8px">'+(g+1)+' / '+a.fotos+'</span>'+(a.fotos>1?'<span data-a="gprev" style="position:absolute;left:4px;color:var(--muted);font-size:26px;padding:8px;cursor:pointer">‹</span><span data-a="gnext" style="position:absolute;right:4px;color:var(--muted);font-size:26px;padding:8px;cursor:pointer">›</span>':'')+'</div>'+(a.fotos>1?'<div style="display:flex;gap:6px;justify-content:center;margin-top:8px">'+Array.from({length:a.fotos},(_,i)=>'<span style="width:7px;height:7px;border-radius:50%;background:'+(i===g?'var(--text)':'var(--border)')+'"></span>').join('')+'</div>':'');};
+const detNew=(a,st,role)=>ph(gal(a,st)+'<div class="card"><div style="display:flex;gap:12px;align-items:center">'+lvDot(a.niv,44)+'<div><h4 style="font-size:16px">'+LV[a.niv].t+'</h4><p style="color:var(--text);font-size:14px;margin-top:2px">'+a.tema+'</p></div></div></div><div class="card"><div class="lst"><span>Auditó</span><b>'+a.rec+'</b></div><div class="lst"><span>Fecha</span><b>'+a.fec+' de 2026</b></div>'+(role==='1'?'<div class="lst"><span>Conjunto</span><b style="text-align:right">'+a.con+'</b></div>':'')+'</div><div class="card"><h4>Descripción</h4><p style="color:var(--text);font-size:14px;margin-top:4px">'+(a.desc||'Sin descripción.')+'</p></div>',{title:'Auditoría',back:1,backA:'det:',over:st.over==='viewer'?viewer(st,a):''});
+const roleSel=(st)=>'<div class="row2" style="margin:0 0 6px"><span class="pill'+(st.role==='0'?' on':'')+'" data-a="role:0">Residente</span><span class="pill'+(st.role==='1'?' on':'')+'" data-a="role:1">Admin. de Conjunto</span></div>';
+const vclick=(a,st)=>{const A=curA(st);const n=A.fotos;if(a.startsWith('viewer:')){st.over='viewer';st.vi=+a.slice(7);return true;}if(a==='gprev'){st.gi=((st.gi||0)-1+n)%n;return true;}if(a==='gnext'){st.gi=((st.gi||0)+1)%n;return true;}if(a==='vprev'){st.vi=(st.vi-1+n)%n;return true;}if(a==='vnext'){st.vi=(st.vi+1)%n;return true;}if(a==='close'&&st.over==='viewer'){st.gi=st.vi;st.over='';return true;}return false;};
+proto('s1','Detalle · Foto deslizable y tarjetas','La foto arriba y deslizable, el resultado con ícono y quién auditó',
+ '<span class="cp">Qué cambia desde la versión anterior:</span><ul><li><b>Sin cuadritos para las demás fotos.</b> Una sola foto grande, con puntos debajo y un contador «1 / 3». En el teléfono se desliza con el dedo; aquí usa las flechas ‹ ›.</li><li><b>El visor también se desliza</b> entre las fotos y recuerda en cuál estabas al cerrarlo.</li><li><b>El resultado lleva un ícono dentro de un círculo del color del nivel</b>, en vez del «✓ Bueno». Los íconos se cambian con el selector de arriba.</li><li>El conjunto no aparece para el Residente. <span class="tag p">PREF</span> El nombre del Reciclador es público. <span class="tag h">REGLA</span></li></ul><span class="cd">Contra:</span><ul><li>Deslizar esconde que hay más fotos; por eso los puntos y el contador.</li></ul>',
+ {over:'',vi:0,gi:0,role:'0',aid:0},st=>roleSel(st)+detNew(AUD[0],st,st.role),{click:(a,st)=>{if(a.startsWith('role:')){st.role=a.slice(5);return true;}return vclick(a,st);}});
+// ===== 2. FORMULARIO
+const F0={con:'',tema:'',niv:'',fotos:0,desc:'',over:'',toast:'',glow:false};
+const dlgEnviar=(st)=>dlg('¿Enviar la auditoría?',st.con+' · '+LV[st.niv].t+' · '+st.tema+'. Se avisará a los residentes y al Administrador de Conjunto.','<div class="btn" data-a="doSend" style="margin-top:12px">Enviar auditoría</div><div class="btn s" data-a="close">Cancelar</div>');
+const sheets=(st)=>st.over==='conS'?optSheet('Conjunto','con',CONJ,st.con):st.over==='temaS'?optSheet('Tema','tema',TEMAS,st.tema):st.over==='send'?dlgEnviar(st):'';
+const fclick=(g)=>(a,st)=>{if(a.startsWith('niv:')){st.niv=a.slice(4);if(g)st.glow=true;return true;}if(a==='fadd'){st.fotos=Math.min(3,st.fotos+1);return true;}if(a.startsWith('fq:')){st.fotos=Math.max(0,st.fotos-1);return true;}if(a==='send'){if(st.con&&st.niv&&st.tema&&st.fotos>0)st.over='send';return true;}if(a==='doSend'){Object.assign(st,{con:'',tema:'',niv:'',fotos:0,desc:'',over:'',glow:false,toast:'Auditoría enviada. Residentes y administrador fueron avisados.'});return true;}return false;};
+const finput=(e,st)=>{if(e.target.matches('[data-desc]'))st.desc=e.target.value;};
+const ta=(st)=>'<textarea data-desc="1" placeholder="Cuéntanos qué encontraste…" style="width:100%;margin-top:8px;min-height:90px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;resize:none">'+st.desc+'</textarea>';
+const formDraw=(g)=>st=>{const ok=st.con&&st.niv&&st.tema&&st.fotos>0;const glow=g&&st.glow&&st.niv;st.glow=false;
+ const nivBtn=n=>{const sel=st.niv===n,L=LV[n];return '<div data-a="niv:'+n+'" style="flex:1;text-align:center;padding:12px 4px;border-radius:12px;background:'+(sel?'var('+L.v+')':'color-mix(in srgb, var('+L.v+') 16%, var(--card))')+';color:'+(sel?L.c:'var(--text)')+';font-weight:700;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px"><span style="color:'+(sel?L.c:'var('+L.v+')')+';display:flex">'+lvIco(n,26)+'</span>'+L.t+'</div>';};
+ const gl=glow?'<div class="glowEl" style="position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:30;box-shadow:inset 0 0 0 5px var('+LV[st.niv].v+'),inset 0 0 38px 8px var('+LV[st.niv].v+');animation:glow 1.6s ease-out forwards"></div>':'';
+ return ph('<div class="card"><span class="lbl" style="margin-top:0">Conjunto residencial</span>'+campo('conS',st.con||'Selecciona un conjunto',!st.con)+'<span class="lbl">Tema</span>'+campo('temaS',st.tema||'Elige un tema',!st.tema)+'</div><div class="card" style="'+(st.niv?'border:2px solid var('+LV[st.niv].v+')':'')+'"><h4>Resultado</h4><div style="display:flex;gap:8px;margin-top:8px">'+['BUENO','REGULAR','MALO'].map(nivBtn).join('')+'</div></div><div class="card"><h4>Qué encontraste <span style="font-weight:500;color:var(--muted);font-size:12px">· opcional</span></h4>'+ta(st)+'</div><div class="card"><div class="rowc"><h4>Fotos</h4><span style="font-size:12px;color:var(--muted)">'+st.fotos+' de 3</span></div><div style="display:flex;gap:8px;margin-top:8px">'+Array.from({length:st.fotos},(_,i)=>'<div style="position:relative">'+tile(64)+'<span data-a="fq:'+i+'" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--text);color:var(--card);font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer">×</span></div>').join('')+(st.fotos<3?'<div data-a="fadd" style="width:64px;height:64px;border-radius:10px;background:var(--inset);display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer">'+svg('plus')+'</div>':'')+'</div><p class="hlp">Agrega de 1 a 3 fotos de evidencia.</p></div>',{title:'Auditar',back:1,toast:st.toast,fbar:'<div class="fbar"><div class="btn s" data-a="noop">Cancelar</div><div class="btn'+(ok?'':' off')+'" data-a="send">Enviar auditoría</div></div>',over:sheets(st)+gl});};
+proto('s2','Formulario · Botones de nivel con tinte','Los tres botones tienen color desde el principio y la tarjeta toma el color al elegir',
+ '<span class="cp">Qué cambia:</span><ul><li><b>Los tres botones ya traen su color</b> en un tono suave, así el formulario no se ve blanco antes de elegir. Al elegir uno se rellena fuerte y la tarjeta «Resultado» toma su borde.</li><li><b>Íconos de nivel:</b> cámbialos arriba (caras, pulgares o formas). El nombre del nivel siempre está escrito, así el color y el ícono no son lo único que informa. <span class="tag g">GUÍA</span> (no usar solo el color)</li><li>Fotos, botones fijos y descripción opcional igual que antes.</li></ul><span class="cd">Contra:</span><ul><li>Tres tonos suaves a la vez pueden verse como un semáforo recargado.</li></ul>',F0,formDraw(false),{closes:['con','tema'],click:fclick(false),input:finput});
+proto('s2','Formulario · Tinte y destello en el borde','Lo mismo, y al elegir un nivel el borde del teléfono se ilumina un momento',
+ '<span class="cp">Qué cambia:</span><ul><li><b>Al elegir un nivel, el borde de la pantalla se ilumina del color</b> y se apaga solo en menos de dos segundos (prueba tocando uno). La idea es de la luz de borde de algunos teléfonos Motorola.</li><li>Cuesta una animación (con <code>react-native-reanimated</code>) y debe respetar la opción «reducir movimiento» del teléfono. <span class="tag v">VERIFICAR</span> en un teléfono real.</li><li><b>Mi opinión:</b> es lo más llamativo, pero para una herramienta de trabajo puede cansar a quien audita todos los días, y el color no puede ser lo único que avise. Lo más sensato es dejar el tinte como base y esta animación para la parte de animaciones pequeñas. <span class="tag p">PREF</span></li></ul><span class="cd">Contra:</span><ul><li>Es un efecto de adorno, no informa nada nuevo.</li><li>En una pantalla de borde a borde puede no verse igual en todos los teléfonos.</li></ul>',F0,formDraw(true),{closes:['con','tema'],click:fclick(true),input:finput});
+// ===== 3. MIS AUDITORÍAS
+const PEND=[CONJ[2],CONJ[1]];
+const L0={fc:'Todos',det:'',over:'',vi:0,gi:0,role:'1',toast:''};
+const lsheet=(st)=>st.over==='fcS'?optSheet('Conjunto','fc',['Todos',...CONJ],st.fc):'';
+const lclick=(a,st)=>{if(a.startsWith('det:')){st.det=a.slice(4);st.gi=0;return true;}if(a.startsWith('aud:')){st.toast='Abre el formulario con «'+a.slice(4)+'»';return true;}return vclick(a,st);};
+const lista=st=>AUD.filter(x=>st.fc==='Todos'||x.con===st.fc);
+const pend=()=>'<div class="card" style="background:var(--warnBg);color:var(--warnTx);border-color:transparent"><div style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><span style="display:flex">'+svg('warn')+'</span><b>Pendientes esta semana</b></div>'+PEND.map(p=>'<div class="lst" style="border-color:rgba(0,0,0,.12)"><span style="color:inherit;flex:1">'+p+'</span><div class="btn" data-a="aud:'+p+'" style="width:auto;min-height:32px;padding:0 14px;font-size:13px">Auditar</div></div>').join('')+'</div>';
+const lfilt=st=>'<span class="lbl">Conjunto</span>'+campo('fcS',st.fc);
+const lwrap=(body,st,extra)=>st.det!==''?detNew(AUD[+st.det],st,'1'):ph(pend()+lfilt(st)+body,{title:'Mis auditorías',tabsHtml:recTabs('Auditorías'),toast:st.toast,over:lsheet(st)});
+const LARGS='<span class="cd">Contra:</span><ul><li>Más alto que una fila simple: caben menos auditorías por pantalla.</li></ul>';
+proto('s3','Mis auditorías · Barra de color','Una tarjeta por auditoría con una barra del color del nivel a la izquierda',
+ '<span class="cp">Qué cambia:</span><ul><li><b>Sin burbujas.</b> El nivel se ve por la barra de color y el ícono a la derecha; el texto dice el nivel.</li><li>Pendientes en la tarjeta amarilla, con «Auditar» por conjunto.</li></ul>'+LARGS,L0,st=>lwrap('<div style="margin-top:8px">'+lista(st).map(a=>'<div class="urow" data-a="det:'+a.id+'" style="gap:10px;border-left:5px solid var('+LV[a.niv].v+')"><div style="flex:1;min-width:0"><b style="font-weight:600;display:block">'+a.tema+'</b><small style="display:block;margin:2px 0 0">'+a.con+'</small><small style="display:block;margin:2px 0 0;color:var(--muted)">'+LV[a.niv].t+' · '+a.fec+'</small></div><span style="color:var('+LV[a.niv].v+');display:flex">'+lvIco(a.niv,24)+'</span></div>').join('')+'</div>',st),{closes:['fc'],click:lclick});
+proto('s3','Mis auditorías · Ícono redondo','Un círculo con el ícono del nivel a la izquierda y tres líneas de texto',
+ '<span class="cp">Qué cambia:</span><ul><li><b>El círculo de color con el ícono</b> sustituye a la burbuja con texto: se reconoce de lejos.</li><li>Tres líneas: tema, conjunto, y «nivel · fecha» en gris.</li></ul>'+LARGS,L0,st=>lwrap('<div style="margin-top:8px">'+lista(st).map(a=>'<div class="urow" data-a="det:'+a.id+'" style="gap:12px;align-items:center">'+lvDot(a.niv,40)+'<div style="flex:1;min-width:0"><b style="font-weight:600;display:block">'+a.tema+'</b><small style="display:block;margin:2px 0 0">'+a.con+'</small><small style="display:block;margin:2px 0 0;color:var(--muted)">'+LV[a.niv].t+' · '+a.fec+'</small></div><span class="chev">›</span></div>').join('')+'</div>',st),{closes:['fc'],click:lclick});
+proto('s3','Mis auditorías · Agrupada por semana','Un contenedor por semana con filas separadas por una línea fina',
+ '<span class="cp">Qué cambia:</span><ul><li><b>Agrupada por semana</b>, como las barras de la gráfica de Desempeño: «Esta semana» y «Semana anterior».</li><li>Cada grupo es un contenedor relleno con filas de línea fina, como la lista de «Cuenta». Es la forma más ordenada y la que menos espacio gasta.</li><li>La fila lleva el ícono del nivel sin círculo, el tema, el conjunto y a la derecha la fecha y el nivel.</li></ul><span class="cd">Contra:</span><ul><li>El encabezado de semana agrega una línea más. <span class="tag v">VERIFICAR</span> con muchas auditorías.</li></ul>',L0,st=>{const L=lista(st);const sems=[...new Set(L.map(a=>a.sem))];return lwrap(sems.map(s=>'<h4 style="margin:14px 2px 6px;font-size:13px;color:var(--muted);font-weight:600">'+s+'</h4><div class="card" style="padding:2px 14px">'+L.filter(a=>a.sem===s).map(a=>'<div class="lst" data-a="det:'+a.id+'" style="gap:10px;cursor:pointer;padding:12px 0"><span style="color:var('+LV[a.niv].v+');display:flex">'+lvIco(a.niv,24)+'</span><div style="flex:1;min-width:0"><b style="font-weight:600;color:var(--text);display:block">'+a.tema+'</b><small style="display:block;margin:2px 0 0">'+a.con+'</small></div><div style="text-align:right"><div style="font-size:12px;color:var(--text)">'+a.fec+'</div><div style="font-size:11px;color:var(--muted)">'+LV[a.niv].t+'</div></div></div>').join('')+'</div>').join(''),st);},{closes:['fc'],click:lclick});
+// ===== 4. AGRUPAR «MIS AUDITORÍAS»
+const TODAY=new Date(2026,11,17);
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MESL=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const mon=(d)=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));x.setHours(0,0,0,0);return x;};
+const fmtD=(d)=>d.getDate()+' '+MES[d.getMonth()];
+const semDiff=(d)=>Math.round((mon(TODAY)-mon(d))/604800000);
+const wkLabel=(d)=>{const k=semDiff(d);if(k===0)return 'Esta semana';if(k===1)return 'Semana pasada';const s=mon(d),e=new Date(s);e.setDate(e.getDate()+6);return 'Semana del '+(s.getMonth()===e.getMonth()?s.getDate():fmtD(s))+' al '+fmtD(e);};
+const moLabel=(d)=>MESL[d.getMonth()]+(d.getFullYear()!==TODAY.getFullYear()?' '+d.getFullYear():'');
+const mk=(id,niv,tema,c,iso,fotos,desc)=>{const d=new Date(iso+'T00:00:00');return {id,niv,tema,con:CONJ[c],iso,fec:fmtD(d),rec:'Carlos Ruiz',desc:desc||'',fotos};};
+const AUD2=[mk(0,'BUENO','Separación de vidrio',0,'2026-12-16',3,'Los residentes separaron bien el vidrio.'),mk(1,'REGULAR','Residuos orgánicos',1,'2026-12-15',2,'Bolsas con restos de comida mezclados con plástico.'),mk(2,'BUENO','Cartón y papel',2,'2026-12-11',1),mk(3,'MALO','Plásticos y envases',0,'2026-12-09',1,'Envases sucios en el contenedor de reciclaje.'),mk(4,'BUENO','Separación de vidrio',1,'2026-12-03',1),mk(5,'REGULAR','Cartón y papel',0,'2026-11-27',2),mk(6,'BUENO','Residuos orgánicos',2,'2026-11-12',1),mk(7,'MALO','Plásticos y envases',1,'2026-10-28',1),mk(8,'BUENO','Separación de vidrio',0,'2026-10-14',2)];
+const G0={fc:'Todos',n:6,det:'',over:'',vi:0,gi:0,role:'1',src:AUD2};
+const gclick=(a,st)=>{if(a==='more'){st.n+=3;return true;}return lclick(a,st);};
+const fila=(a)=>'<div class="lst" data-a="det:'+a.id+'" style="gap:10px;cursor:pointer;padding:12px 0"><span style="color:var('+LV[a.niv].v+');display:flex">'+lvIco(a.niv,24)+'</span><div style="flex:1;min-width:0"><b style="font-weight:600;color:var(--text);display:block">'+a.tema+'</b><small style="display:block;margin:2px 0 0">'+a.con+'</small></div><div style="text-align:right"><div style="font-size:12px;color:var(--text)">'+a.fec+'</div><div style="font-size:11px;color:var(--muted)">'+LV[a.niv].t+'</div></div></div>';
+const grupos=(st,keyf)=>{const all=st.src.filter(x=>st.fc==='Todos'||x.con===st.fc);const vis=all.slice(0,st.n);const gs=[];vis.forEach(a=>{const k=keyf?keyf(new Date(a.iso+'T00:00:00')):'todo';const g=gs[gs.length-1];if(g&&g.k===k)g.items.push(a);else gs.push({k,items:[a]});});return {gs,mas:all.length>vis.length};};
+const lista4=(keyf)=>st=>{if(st.det!=='')return detNew(st.src[+st.det],st,'1');const {gs,mas}=grupos(st,keyf);
+ const body=keyf?gs.map(g=>'<h4 style="margin:14px 2px 6px;font-size:13px;color:var(--muted);font-weight:600">'+g.k+'</h4><div class="card" style="padding:2px 14px">'+g.items.map(fila).join('')+'</div>').join(''):'<div class="card" style="padding:2px 14px;margin-top:8px">'+gs.map(g=>g.items.map(fila).join('')).join('')+'</div>';
+ return ph(lfilt(st)+body+(mas?'<div class="b2 neu" data-a="more" style="margin-top:12px">Cargar más</div>':'<p class="hlp" style="text-align:center;margin-top:12px">No hay más auditorías.</p>'),{title:'Mis auditorías',tabsHtml:recTabs('Auditorías'),over:lsheet(st)});};
+const keySem=(d)=>wkLabel(d);
+const keyMes=(d)=>semDiff(d)<=1?wkLabel(d):moLabel(d);
+proto('s4','Agrupar · Una semana por encabezado','Cada semana con auditorías tiene su encabezado, de lunes a domingo',
+ '<span class="cp">La regla:</span><ul><li>La semana va de <b>lunes a domingo</b>, igual que las barras de la gráfica de Desempeño. <span class="tag h">REGLA</span></li><li>Las dos últimas se llaman «Esta semana» y «Semana pasada». Las anteriores llevan sus fechas: «Semana del 23 al 29 nov».</li><li>Una semana <b>sin auditorías no tiene encabezado</b>: no hay grupos vacíos.</li><li>La lista es paginada: «Cargar más» trae las siguientes y el grupo sigue donde quedó. Pruébalo.</li></ul><span class="cd">Contra:</span><ul><li>Con mucho historial hay un encabezado por semana: unas 52 al año. Es lo bueno de verlo claro y lo malo de que se alargue.</li></ul>',G0,lista4(keySem),{closes:['fc'],click:gclick});
+proto('s4','Agrupar · Semanas y luego meses','Las dos últimas semanas por separado y lo más viejo por mes',
+ '<span class="cp">La regla:</span><ul><li>«Esta semana» y «Semana pasada» como antes.</li><li>Lo anterior se junta <b>por mes</b>: «Diciembre», «Noviembre», «Octubre» (con el año si no es el actual).</li><li>Es el patrón de las galerías de fotos y los correos: lo reciente al detalle y lo viejo resumido. <span class="tag p">PREF</span> No lo comprobé en una guía oficial.</li></ul><span class="cd">Contra:</span><ul><li>«Diciembre» después de «Semana pasada» puede confundir porque esas semanas también son de diciembre.</li><li>La gráfica de Desempeño habla de semanas y esta lista de meses.</li></ul>',G0,lista4(keyMes),{closes:['fc'],click:gclick});
+proto('s4','Agrupar · Sin encabezados','Una sola lista ordenada por fecha, con la fecha en cada fila',
+ '<span class="cp">La regla:</span><ul><li>No hay grupos. La más reciente arriba y la fecha de cada auditoría a la derecha.</li></ul><span class="cd">Contra:</span><ul><li>Para saber qué pasó «esa semana» hay que leer las fechas una por una.</li><li>Es lo más simple de construir: no hay que calcular semanas ni meses.</li></ul>',G0,lista4(null),{closes:['fc'],click:gclick});
+document.getElementById('iconbar').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;ICONSET=b.dataset.set;document.querySelectorAll('#iconbar [data-set]').forEach(x=>x.classList.toggle('on',x===b));(window.RENDERS||[]).forEach(f=>f());});
+
+</script></body></html>

@@ -47,13 +47,15 @@ describe("Pantallas internas de la barra de pestañas", () => {
 
   it("al salir de un formulario y volver a abrirlo, empieza vacío", async () => {
     const usuario = await abrirPestanaAdministradores();
-    await usuario.press(await screen.findByRole("button", { name: "+ Invitar administrador" }));
+    await usuario.press(await screen.findByRole("button", { name: "Invitar o asignar" }));
+    await usuario.press(await screen.findByRole("button", { name: "Invitar administrador" }));
     const campo = await screen.findByLabelText("Correo del administrador a invitar");
     await usuario.type(campo, "ana@correo.com");
     expect(campo).toHaveDisplayValue("ana@correo.com");
 
     await usuario.press(screen.getByRole("button", { name: "Volver" }));
-    await usuario.press(await screen.findByRole("button", { name: "+ Invitar administrador" }));
+    await usuario.press(await screen.findByRole("button", { name: "Invitar o asignar" }));
+    await usuario.press(await screen.findByRole("button", { name: "Invitar administrador" }));
 
     expect(await screen.findByLabelText("Correo del administrador a invitar")).toHaveDisplayValue(
       "",

@@ -496,7 +496,7 @@ export function RecicladorDashboard() {
                 (notificaciones recibidas y mis auditorías).
           ¿Para qué? Antes, desde 1536 px el panel pasaba a dos columnas de alturas distintas, que se
                     veían como cuadros sueltos. El espacio ancho lo resuelve el ancho estándar de las
-                    páginas (ver docs/gestion-proyecto/decision-ancho-de-paginas.md), no una segunda columna.
+                    páginas (ver docs/gestion-proyecto/decisiones/decision-ancho-de-paginas.md), no una segunda columna.
           ¿Impacto? El orden de lectura y de tabulación es el mismo en todos los tamaños. */}
       <div className="space-y-5">
         <div className="space-y-5">

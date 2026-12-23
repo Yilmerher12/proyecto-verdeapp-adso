@@ -77,13 +77,13 @@ describe("Avisos · Avisos del sistema", () => {
 
   it("se abre desde la pestaña «Avisos del sistema» y vuelve a «Comunicados»", async () => {
     await abrir({ items: [novedad("a")], total: 1 }, "/residente/avisos");
-    await screen.findByText("No hay comunicados activos por ahora.");
+    await screen.findByText("Todavía no hay comunicados activos.");
 
     await userEvent.press(screen.getByRole("tab", { name: "Avisos del sistema" }));
     expect(await screen.findByText("Aviso del sistema a")).toBeOnTheScreen();
 
     await userEvent.press(screen.getByRole("tab", { name: "Comunicados" }));
-    expect(await screen.findByText("No hay comunicados activos por ahora.")).toBeOnTheScreen();
+    expect(await screen.findByText("Todavía no hay comunicados activos.")).toBeOnTheScreen();
   });
 
   it("el Reciclador ve los mismos avisos", async () => {
@@ -101,6 +101,18 @@ describe("Avisos · Avisos del sistema", () => {
 
     expect(screen.getByText("Aviso del sistema a").props.numberOfLines).toBeUndefined();
     expect(screen.getByRole("button", { name: /Aviso del sistema a/ })).toBeExpanded();
+  });
+
+  it("una imagen adjunta se ve como miniatura y se abre en el visor, sin botón «Ver adjunto»", async () => {
+    await abrir({
+      items: [novedad("a", { url_adjunto: "/uploads/adjuntos/aviso.png" })],
+      total: 1,
+    });
+
+    await userEvent.press(await screen.findByRole("button", { name: "Ampliar imagen" }));
+
+    expect(await screen.findByLabelText("Imagen ampliada")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Ver adjunto" })).toBeNull();
   });
 
   it("«Ver adjunto» abre el archivo y «Ver video» abre YouTube", async () => {
@@ -161,7 +173,7 @@ describe("Avisos · Avisos del sistema", () => {
   it("sin avisos muestra el mensaje amable", async () => {
     await abrir({ items: [], total: 0 });
 
-    expect(await screen.findByText("No hay novedades activas por ahora.")).toBeOnTheScreen();
+    expect(await screen.findByText("Todavía no hay novedades activas.")).toBeOnTheScreen();
   });
 
   it("si falla el servidor ofrece «Reintentar»", async () => {

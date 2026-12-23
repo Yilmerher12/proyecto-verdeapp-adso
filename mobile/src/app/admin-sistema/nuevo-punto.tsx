@@ -1,5 +1,4 @@
 import { useRouter } from "expo-router";
-import { ScrollView, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { FormularioPunto } from "@/components/FormularioPunto";
@@ -15,17 +14,13 @@ export default function NuevoPunto() {
 
   return (
     <Pantalla>
-      <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
-        <FormularioPunto
-          alCancelar={() => router.back()}
-          alGuardado={() => {
-            avisarCambioDePuntos(t("puntosAdmin.form.creado"));
-            router.back();
-          }}
-        />
-      </ScrollView>
+      <FormularioPunto
+        alCancelar={() => router.back()}
+        alGuardado={() => {
+          avisarCambioDePuntos(t("puntosAdmin.form.creado"));
+          router.back();
+        }}
+      />
     </Pantalla>
   );
 }
-
-const styles = StyleSheet.create({ contenido: { padding: 16 } });

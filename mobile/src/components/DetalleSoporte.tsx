@@ -1,11 +1,8 @@
-import { Image } from "expo-image";
-import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { abrirArchivo } from "@/api/abrir-archivo";
-import { urlDeArchivo } from "@/api/archivos";
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { Boton } from "@/components/Boton";
@@ -14,6 +11,7 @@ import { tonoDeEstadoSoporte, tonoDePrioridad } from "@/components/tonos-de-chip
 import { ConfirmarSolicitud } from "@/components/ConfirmarSolicitud";
 import { OpcionesDeUna } from "@/components/OpcionesDeUna";
 import { formatearFecha } from "@/fechas/formato";
+import { MiniaturaImagen } from "@/components/MiniaturaImagen";
 import { useTheme } from "@/hooks/use-theme";
 import { actualizarSoporte } from "@/solicitudes/api";
 import { avisarCambioDeSolicitudes, elegirSoporte } from "@/solicitudes/estado";
@@ -26,6 +24,7 @@ import {
   type PrioridadSoporte,
   type SoporteItem,
 } from "@/solicitudes/reglas";
+import { Flag } from "lucide-react-native";
 
 type Ventana = "responder" | "prioridad" | CambioDeEstado;
 
@@ -49,8 +48,6 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
   const [aviso, setAviso] = useState<string | null>(null);
 
   const autor = item.nombre_autor;
-  const hayFoto = urlDeArchivo(item.url_imagen) !== null;
-  const foto = urlDeArchivo(item.url_imagen);
   const estado = t(`solicitudes.estado.${item.estado}`, { defaultValue: item.estado });
   const nivel = t(`solicitudes.prioridad.${item.prioridad}`, { defaultValue: item.prioridad });
 
@@ -110,14 +107,10 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
     ventana && ventana !== "responder" && ventana !== "prioridad" ? ventana : null;
 
   return (
-    <ScrollView contentContainerStyle={styles.contenido}>
+    <ScrollDeFormulario contentContainerStyle={styles.contenido}>
       <View style={styles.fila}>
         <Chip texto={estado} tono={tonoDeEstadoSoporte(item.estado)} />
-        <Chip
-          icono={{ ios: "flag", android: "flag" }}
-          texto={nivel}
-          tono={tonoDePrioridad(item.prioridad)}
-        />
+        <Chip icono={Flag} texto={nivel} tono={tonoDePrioridad(item.prioridad)} />
       </View>
       <Text style={{ color: theme.text, fontWeight: "700", fontSize: 16 }}>
         {t("solicitudes.deAutor", { nombre: autor })}
@@ -128,29 +121,7 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
       <Text selectable style={[styles.texto, { color: theme.text }]}>
         {item.texto}
       </Text>
-      {hayFoto ? (
-        <>
-          <Image
-            accessibilityElementsHidden
-            source={{ uri: foto ?? undefined }}
-            style={[styles.foto, { backgroundColor: theme.inset }]}
-          />
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void abrirArchivo(item.url_imagen)}
-            style={[styles.verFoto, { borderColor: theme.borderControl }]}
-          >
-            <SymbolView
-              name={{ ios: "photo", android: "image" }}
-              size={18}
-              tintColor={theme.link}
-            />
-            <Text style={{ color: theme.link, fontWeight: "600" }}>
-              {t("solicitudes.detalle.verFoto")}
-            </Text>
-          </Pressable>
-        </>
-      ) : null}
+      <MiniaturaImagen ruta={item.url_imagen} />
       {item.respuesta ? (
         <View style={[styles.respuesta, { backgroundColor: theme.inset }]}>
           <Text style={{ color: theme.textMuted, fontSize: 12, fontWeight: "700" }}>
@@ -269,7 +240,7 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
           />
         ) : null}
       </ConfirmarSolicitud>
-    </ScrollView>
+    </ScrollDeFormulario>
   );
 }
 
@@ -284,17 +255,6 @@ const styles = StyleSheet.create({
   contenido: { padding: 16, gap: 12 },
   fila: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   texto: { fontSize: 16, lineHeight: 24 },
-  foto: { width: "100%", height: 200, borderRadius: 12 },
-  verFoto: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    minHeight: 44,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-  },
   respuesta: { borderRadius: 12, padding: 12, gap: 4 },
   aviso: { borderRadius: 8, padding: 12 },
   acciones: { gap: 10, marginTop: 4 },

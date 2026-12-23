@@ -85,6 +85,25 @@ describe("SelectorConjunto (app)", () => {
     expect(screen.queryByPlaceholderText("Buscar conjunto")).toBeNull();
   });
 
+  it("con `sinBuscador` la hoja no trae buscador aunque haya 6 o más opciones (issue #845)", async () => {
+    await render(
+      <SelectorConjunto
+        activo="c0"
+        conjuntos={conjuntos(7)}
+        etiqueta="Conjunto"
+        onCambiar={jest.fn()}
+        sinBuscador
+      />,
+    );
+    const usuario = userEvent.setup();
+
+    await abrir(usuario);
+
+    expect(screen.queryByPlaceholderText("Buscar conjunto")).toBeNull();
+    // La lista completa se ve y se puede elegir.
+    expect(screen.getByRole("radio", { name: "Portal de Engativá" })).toBeOnTheScreen();
+  });
+
   it("desde 6 conjuntos trae el buscador, que ignora mayúsculas y tildes", async () => {
     const { usuario } = await pintar(conjuntos(7));
     await abrir(usuario);

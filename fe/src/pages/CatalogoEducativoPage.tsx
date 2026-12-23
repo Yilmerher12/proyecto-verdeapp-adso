@@ -32,7 +32,7 @@ import {
  *       semana" y "Tu avance", (2) las categorías de aprendizaje y (3) el video destacado.
  * ¿Para qué? Antes eran siete bloques sueltos: cinco tarjetas solo con un título, separadas de lo que
  *           titulan. Una tarjeta por tema deja claro qué va con qué (issue #705,
- *           docs/gestion-proyecto/rediseno-aprende-a-reciclar.md). Cada categoría dice de qué trata y
+ *           docs/gestion-proyecto/referencia/rediseno-aprende-a-reciclar.md). Cada categoría dice de qué trata y
  *           cuánto lleva el Residente.
  * ¿Impacto? Sale de dos fuentes: el contenido completo del catálogo y las lecciones vistas (la auditoría
  *           la consulta TuSemana por su cuenta). Si falla la lista de vistas, el catálogo se ve igual, sin

@@ -1,9 +1,8 @@
 import "@testing-library/react-native/matchers";
 
-import { act, screen, userEvent } from "@testing-library/react-native";
+import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 import * as ImagePicker from "expo-image-picker";
 import { renderRouter } from "expo-router/testing-library";
-import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
@@ -63,18 +62,20 @@ async function abrir() {
   await screen.findByText(i18n.t("auditorias.form.fotosLabel"));
 }
 
-// ¿Qué? Toca «Agregar foto» y elige la opción de la ventana (la ventana nativa se simula).
+// ¿Qué? Toca «Agregar foto» y elige una fila de la hoja inferior; espera a que el selector (simulado) se abra, porque se abre cuando la hoja
+//       termina de bajar.
 async function agregar(
   usuario: ReturnType<typeof userEvent.setup>,
   opcion: string,
   nombre: string,
 ) {
-  const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+  const abierto =
+    opcion === "Tomar foto" ? picker.requestCameraPermissionsAsync : picker.launchImageLibraryAsync;
+  const antes = abierto.mock.calls.length;
   await usuario.press(screen.getByRole("button", { name: nombre }));
-  await act(async () => {
-    (alerta.mock.calls[0][2] ?? []).find((b) => b.text === opcion)?.onPress?.();
-  });
-  alerta.mockRestore();
+  await usuario.press(await screen.findByRole("button", { name: opcion }));
+  await waitFor(() => expect(abierto.mock.calls.length).toBe(antes + 1));
+  await act(async () => {});
 }
 const galeria = (usuario: ReturnType<typeof userEvent.setup>, nombre = "Agregar foto") =>
   agregar(usuario, "Elegir de la galería", nombre);

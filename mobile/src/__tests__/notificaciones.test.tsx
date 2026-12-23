@@ -2,7 +2,6 @@ import "@testing-library/react-native/matchers";
 
 import { act, renderHook, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
-import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
@@ -57,6 +56,25 @@ async function abrir(
       return { status: 200, data: { items: [], total: 0 } };
     if (esRuta(config, "novedades-enviadas/soporte"))
       return { status: 200, data: { items: [], total: 0 } };
+    // La auditoría que abre el aviso del resultado de una auditoría (`id_referencia: "a-7"`).
+    if (esRuta(config, "auditorias-conjunto/a-7")) {
+      return {
+        status: 200,
+        data: {
+          id_auditoria: "a-7",
+          id_conjunto_residencial: "c-a",
+          nombre_conjunto: "Torres del Sol",
+          nivel_desempeno: "BUENA",
+          tema_educativo: "Papel",
+          descripcion: null,
+          ruta_evidencia: null,
+          ruta_evidencia_2: null,
+          ruta_evidencia_3: null,
+          created_at: new Date().toISOString(),
+          nombre_reciclador: "Carlos Pérez",
+        },
+      };
+    }
     if (esRuta(config, "mis-notificaciones")) {
       return lista === "error" ? { status: 500 } : { status: 200, data: lista };
     }
@@ -172,37 +190,29 @@ describe("acciones sobre toda la lista", () => {
   });
 
   it("«Limpiar leídas» pide confirmación y, al confirmar, quita solo las leídas", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
     await abrir(dos);
     const usuario = userEvent.setup();
     await screen.findByText("Primera.");
 
     await usuario.press(screen.getByRole("button", { name: "Limpiar leídas" }));
 
-    expect(alerta).toHaveBeenCalledWith(
-      "¿Limpiar las notificaciones leídas?",
-      "Se quitan de tu lista y no se pueden recuperar.",
-      expect.any(Array),
-    );
+    expect(screen.getByText("¿Limpiar las notificaciones leídas?")).toBeOnTheScreen();
+    expect(screen.getByText("Se quitan de tu lista y no se pueden recuperar.")).toBeOnTheScreen();
     expect(llamadas.some((c) => c.method === "delete")).toBe(false);
 
-    await act(async () => {
-      alerta.mock.calls[0][2]?.find((b) => b.text === "Sí, limpiar")?.onPress?.();
-    });
+    await usuario.press(screen.getByRole("button", { name: "Sí, limpiar" }));
 
     await waitFor(() => expect(screen.queryByText("Segunda.")).toBeNull());
     expect(screen.getByText("Primera.")).toBeOnTheScreen();
   });
 
   it("si cancela la confirmación no se borra nada", async () => {
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
     await abrir(dos);
+    const usuario = userEvent.setup();
     await screen.findByText("Primera.");
 
-    await userEvent.setup().press(screen.getByRole("button", { name: "Limpiar leídas" }));
-    await act(async () => {
-      alerta.mock.calls[0][2]?.find((b) => b.text === "Cancelar")?.onPress?.();
-    });
+    await usuario.press(screen.getByRole("button", { name: "Limpiar leídas" }));
+    await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
 
     expect(screen.getByText("Segunda.")).toBeOnTheScreen();
     expect(llamadas.some((c) => c.method === "delete")).toBe(false);
@@ -267,10 +277,29 @@ describe("tocar una notificación lleva a su pantalla", () => {
     expect(await screen.findByRole("tab", { name: "Mis novedades" })).toBeSelected();
   });
 
-  it("el resultado de una auditoría lleva al Inicio del rol y se marca leído", async () => {
+  it("el resultado de una auditoría sin id lleva al Inicio del rol y se marca leído", async () => {
     await tocarTipo("AUDITORIA_PUBLICADA", 2);
 
     await waitFor(() => expect(screen).toHavePathname("/residente"));
+    expect(llamadas.some((c) => c.method === "post" && esRuta(c, "/n-1/leer"))).toBe(true);
+  });
+
+  it("el resultado de una auditoría con id abre esa auditoría y se marca leído", async () => {
+    await abrir(
+      [
+        notificacion({
+          tipo: "AUDITORIA_PUBLICADA",
+          mensaje: "Auditaron tu conjunto.",
+          id_referencia: "a-7",
+        }),
+      ],
+      200,
+      2,
+    );
+    await userEvent.setup().press(await screen.findByText("Auditaron tu conjunto."));
+
+    await waitFor(() => expect(screen).toHavePathname("/auditoria"));
+    expect(screen).toHaveSearchParams({ id: "a-7" });
     expect(llamadas.some((c) => c.method === "post" && esRuta(c, "/n-1/leer"))).toBe(true);
   });
 
@@ -302,6 +331,14 @@ describe("rutaDeNotificacion", () => {
     ["COMUNICADO_NUEVO", 99, null],
   ])("%s para el rol %i -> %s", (tipo, rol, esperado) => {
     expect(rutaDeNotificacion(tipo, rol)).toBe(esperado);
+  });
+
+  it("el resultado de una auditoría con id abre su detalle y sin id va al Inicio del rol", () => {
+    expect(rutaDeNotificacion("AUDITORIA_PUBLICADA", 2, "a-7")).toEqual({
+      pathname: "/auditoria",
+      params: { id: "a-7" },
+    });
+    expect(rutaDeNotificacion("AUDITORIA_PUBLICADA", 4, null)).toBe("/admin-conjunto");
   });
 });
 

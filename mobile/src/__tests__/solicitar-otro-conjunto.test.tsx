@@ -61,7 +61,7 @@ describe("Solicitar otro conjunto", () => {
     await screen.findByText("Torres del Sol");
     const usuario = userEvent.setup();
 
-    await usuario.press(screen.getByRole("button", { name: "+ Solicitar otro conjunto" }));
+    await usuario.press(screen.getByRole("button", { name: "Solicitar otro conjunto" }));
 
     expect(await screen.findByText("Envía tus documentos por correo")).toBeOnTheScreen();
     expect(screen.getByText("administradorverdeapp@gmail.com")).toBeOnTheScreen();
@@ -74,14 +74,14 @@ describe("Solicitar otro conjunto", () => {
     await abrir([]);
 
     expect(await screen.findByText(/equipo de VerdeApp/i)).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "+ Solicitar otro conjunto" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Solicitar otro conjunto" })).toBeNull();
   });
 
   it("el botón abre el correo con el asunto «Otro conjunto» ya escrito", async () => {
     await abrir();
     await screen.findByText("Torres del Sol");
     const usuario = userEvent.setup();
-    await usuario.press(screen.getByRole("button", { name: "+ Solicitar otro conjunto" }));
+    await usuario.press(screen.getByRole("button", { name: "Solicitar otro conjunto" }));
 
     await usuario.press(
       await screen.findByRole("button", { name: "Escribir al equipo de VerdeApp" }),
@@ -99,7 +99,7 @@ describe("Solicitar otro conjunto", () => {
     await abrir();
     await screen.findByText("Torres del Sol");
     const usuario = userEvent.setup();
-    await usuario.press(screen.getByRole("button", { name: "+ Solicitar otro conjunto" }));
+    await usuario.press(screen.getByRole("button", { name: "Solicitar otro conjunto" }));
 
     await usuario.press(
       await screen.findByRole("button", { name: "Escribir al equipo de VerdeApp" }),
@@ -112,7 +112,7 @@ describe("Solicitar otro conjunto", () => {
     await abrir();
     await screen.findByText("Torres del Sol");
     const usuario = userEvent.setup();
-    await usuario.press(screen.getByRole("button", { name: "+ Solicitar otro conjunto" }));
+    await usuario.press(screen.getByRole("button", { name: "Solicitar otro conjunto" }));
 
     await usuario.press(await screen.findByRole("button", { name: "Copiar correo" }));
 
@@ -125,7 +125,7 @@ describe("Solicitar otro conjunto", () => {
     await screen.findByText("Torres del Sol");
     const usuario = userEvent.setup();
 
-    await usuario.press(screen.getByRole("button", { name: "+ Request another complex" }));
+    await usuario.press(screen.getByRole("button", { name: "Request another complex" }));
 
     expect(await screen.findByText("Send your documents by email")).toBeOnTheScreen();
   });

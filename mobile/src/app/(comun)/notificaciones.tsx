@@ -1,12 +1,13 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { FilaNotificacion } from "@/components/FilaNotificacion";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { useSesion } from "@/auth/SesionProvider";
 import { Pantalla } from "@/components/Pantalla";
+import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { useNotificaciones, type Notificacion } from "@/hooks/use-notificaciones";
 import { useTheme } from "@/hooks/use-theme";
 import { rutaDeNotificacion } from "@/notificaciones/ruta";
@@ -28,7 +29,7 @@ export default function Notificaciones() {
 
   async function tocar(n: Notificacion) {
     setAviso(null);
-    const ruta = perfil ? rutaDeNotificacion(n.tipo, perfil.role_id) : null;
+    const ruta = perfil ? rutaDeNotificacion(n.tipo, perfil.role_id, n.id_referencia) : null;
     // ¿Qué? Con destino se navega de una vez y el marcado queda en segundo plano; sin destino se espera para poder
     //       avisar si falló, porque la persona se queda en esta pantalla.
     const marcado = n.leida ? Promise.resolve(true) : lista.marcarLeida(n.id);
@@ -45,20 +46,19 @@ export default function Notificaciones() {
   }
 
   // ¿Qué? Limpiar quita las leídas de la lista y no se puede deshacer: siempre pide confirmación.
+  const { pedirConfirmacion, ventana } = useConfirmar();
   const confirmarLimpieza = () =>
-    Alert.alert(t("notificaciones.limpiarTitulo"), t("notificaciones.limpiarMensaje"), [
-      { text: t("common.cancel"), style: "cancel" },
-      {
-        text: t("notificaciones.limpiarConfirmar"),
-        style: "destructive",
-        onPress: () => {
-          setAviso(null);
-          void lista.limpiarLeidas().then((ok) => {
-            if (!ok) setAviso(t("common.actionError"));
-          });
-        },
+    pedirConfirmacion({
+      titulo: t("notificaciones.limpiarTitulo"),
+      mensaje: t("notificaciones.limpiarMensaje"),
+      confirmar: t("notificaciones.limpiarConfirmar"),
+      alConfirmar: () => {
+        setAviso(null);
+        void lista.limpiarLeidas().then((ok) => {
+          if (!ok) setAviso(t("common.actionError"));
+        });
       },
-    ]);
+    });
 
   const hayNuevas = lista.items.some((n) => !n.leida);
   const hayLeidas = lista.items.some((n) => n.leida);
@@ -81,7 +81,7 @@ export default function Notificaciones() {
   return (
     <Pantalla>
       {lista.items.length > 0 && (
-        <View style={[styles.acciones, { backgroundColor: theme.background }]}>
+        <View style={[styles.acciones, { backgroundColor: theme.inset }]}>
           <BotonDeAccion
             activo={hayNuevas}
             alTocar={() => void marcarTodas()}
@@ -109,16 +109,21 @@ export default function Notificaciones() {
             mensaje={t("notificaciones.vaciaMensaje")}
           />
         }
-        refreshControl={<RefreshControl onRefresh={lista.recargar} refreshing={lista.recargando} />}
+        refreshControl={
+          <RefreshControl onRefresh={() => void lista.recargar()} refreshing={lista.recargando} />
+        }
         renderItem={({ item }) => (
           <FilaNotificacion
             alTocar={() => void tocar(item)}
             notificacion={item}
-            tieneDestino={!!perfil && rutaDeNotificacion(item.tipo, perfil.role_id) !== null}
+            tieneDestino={
+              !!perfil && rutaDeNotificacion(item.tipo, perfil.role_id, item.id_referencia) !== null
+            }
           />
         )}
-        style={{ backgroundColor: theme.background }}
+        style={{ backgroundColor: theme.inset }}
       />
+      {ventana}
     </Pantalla>
   );
 }

@@ -65,7 +65,7 @@ Estas son las palabras que más se repiten. Vuelve a esta sección cuando alguna
 
 ### 3.1 El problema
 
-La propuesta técnica del proyecto (`docs/gestion-proyecto/propuesta-tecnica.md`) lo resume así: la gestión de residuos en los conjuntos residenciales de Bogotá es deficiente, y la falta de comunicación entre residentes y recicladores hace la recolección ineficiente y deja a la gente desinformada sobre cómo reciclar. Esto se ve en cinco situaciones concretas:
+La propuesta técnica del proyecto (`docs/gestion-proyecto/planeacion/propuesta-tecnica.md`) lo resume así: la gestión de residuos en los conjuntos residenciales de Bogotá es deficiente, y la falta de comunicación entre residentes y recicladores hace la recolección ineficiente y deja a la gente desinformada sobre cómo reciclar. Esto se ve en cinco situaciones concretas:
 
 1. **El reciclador llega y no sabe si el SHUT está lleno.** Puede llegar cuando no hay nada que recoger y perder el viaje, o tardar en llegar cuando ya hay material acumulado.
 2. **El residente no sabe cuándo pasa el reciclador.** Entonces no sabe cuándo sacar el material, y a veces lo deja revuelto o mucho tiempo en el cuarto.

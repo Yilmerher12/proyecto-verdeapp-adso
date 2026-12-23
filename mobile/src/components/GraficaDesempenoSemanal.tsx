@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import {
   Pressable,
   ScrollView,
@@ -8,8 +8,16 @@ import {
   type ScrollViewInstance,
 } from "react-native";
 import { useTranslation } from "react-i18next";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from "react-native-reanimated";
 import Svg, { Rect, Text as SvgText } from "react-native-svg";
 
+import { Curvas, Retrasos, Tiempos } from "@/constants/animaciones";
+import { useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
 import { useTheme } from "@/hooks/use-theme";
 import {
   CAMPOS_POR_NIVEL,
@@ -26,7 +34,8 @@ import { NIVELES } from "@/desempeno/niveles";
 //           después, el Administrador de Conjunto.
 // ¿Impacto? Accesibilidad: las barras son un dibujo y los lectores de pantalla no las leen, así que lo que se enfoca es el
 //           rótulo de cada semana (un botón con su descripción completa y `selected`). El color nunca es la única señal:
-//           cada tramo lleva su número y la leyenda trae ícono y nombre. Sin animación. Se desliza hacia un lado y abre en
+//           cada tramo lleva su número y la leyenda trae su carita y nombre. Las barras crecen desde abajo, una tras otra (issue #860; con
+//           «Reducir movimiento» salen ya crecidas). Se desliza hacia un lado y abre en
 //           la semana en curso (la última). Cada columna mide 72 px, así que en 375 px caben unas cinco y no se cortan los
 //           rótulos.
 const ANCHO_SEMANA = 72;
@@ -34,6 +43,37 @@ const ANCHO_BARRA = 40;
 const ALTO_BARRAS = 200;
 // ¿Qué? Alto mínimo de un tramo para que quepa su número (el tamaño de letra del número es 12).
 const ALTO_MINIMO_PARA_NUMERO = 18;
+
+// ¿Qué? El dibujo de la barra de una semana, que crece desde abajo al aparecer; la de la semana siguiente empieza un poco después.
+// ¿Para qué? Que las barras «se levanten» una tras otra en vez de aparecer de golpe (600 ms cada una).
+// ¿Impacto? Es solo el marco: el dibujo y lo que lee el lector de pantalla no cambian. Con «Reducir movimiento» nace crecida.
+function BarraQueCrece({ indice, children }: { indice: number; children: ReactNode }) {
+  const sinMovimiento = useReducirMovimiento();
+  const crecimiento = useSharedValue(sinMovimiento ? 1 : 0);
+  const estilo = useAnimatedStyle(() => ({ transform: [{ scaleY: crecimiento.get() }] }));
+
+  useEffect(() => {
+    crecimiento.set(
+      sinMovimiento
+        ? 1
+        : withDelay(
+            indice * Retrasos.barra,
+            withTiming(1, { duration: Tiempos.barra, easing: Curvas.salida }),
+          ),
+    );
+  }, [crecimiento, indice, sinMovimiento]);
+
+  return (
+    <Animated.View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.barras, estilo]}
+      testID="barra-semana"
+    >
+      {children}
+    </Animated.View>
+  );
+}
 
 export function GraficaDesempenoSemanal({
   semanas,
@@ -58,7 +98,7 @@ export function GraficaDesempenoSemanal({
       onContentSizeChange={() => desplazable.current?.scrollToEnd({ animated: false })}
       showsHorizontalScrollIndicator
     >
-      {semanas.map((semana) => {
+      {semanas.map((semana, indice) => {
         const { desde, hasta } = rangoSemana(semana.lunes, i18n.language);
         const enCurso = semana.lunes === ultimoLunes;
         const activa = semana.lunes === seleccionada;
@@ -72,11 +112,7 @@ export function GraficaDesempenoSemanal({
 
         return (
           <View key={semana.lunes} style={styles.columna}>
-            <View
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-              style={styles.barras}
-            >
+            <BarraQueCrece indice={indice}>
               <Svg width={ANCHO_SEMANA} height={ALTO_BARRAS}>
                 <Rect
                   x={4}
@@ -132,7 +168,7 @@ export function GraficaDesempenoSemanal({
                   });
                 })()}
               </Svg>
-            </View>
+            </BarraQueCrece>
 
             <Pressable
               accessibilityLabel={descripcion}
@@ -175,7 +211,7 @@ export function GraficaDesempenoSemanal({
 
 const styles = StyleSheet.create({
   columna: { width: ANCHO_SEMANA },
-  barras: { height: ALTO_BARRAS },
+  barras: { height: ALTO_BARRAS, transformOrigin: "bottom" },
   rotulo: { minHeight: 64, alignItems: "center", paddingTop: 4, paddingHorizontal: 2 },
   raya: { width: 40, height: 3, borderRadius: 2, marginBottom: 4 },
   textoRotulo: { fontSize: 11, textAlign: "center" },

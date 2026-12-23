@@ -1,17 +1,18 @@
 import { Image } from "expo-image";
 import { useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { problemaDeImagen, type ArchivoParaSubir } from "@/api/subida";
+import { HojaDeFoto } from "@/components/HojaDeFoto";
 import { useTheme } from "@/hooks/use-theme";
 import { elegirImagen } from "@/imagenes/selector";
+import { Plus, X } from "lucide-react-native";
 
 // ¿Qué? De 1 a 3 fotos por auditoría (la web también las limita a 3).
 export const MAXIMO_FOTOS = 3;
 
-// ¿Qué? El campo «Fotos de evidencia (1 a 3)»: miniaturas con su botón de quitar, y «Agregar foto» con cámara o galería.
+// ¿Qué? El campo «Fotos de evidencia (1 a 3)»: miniaturas con su botón de quitar, y «Agregar foto», que abre `HojaDeFoto` (cámara o galería).
 // ¿Para qué? Es la parte de fotos de `AuditoriaConjuntoForm.tsx` de la web. Las fotos son obligatorias: el formulario no deja
 //           enviar sin al menos una.
 // ¿Impacto? Las fotos solo se guardan en la pantalla (no se suben aún): se envían todas juntas con la auditoría, así que si el
@@ -29,6 +30,7 @@ export function FotosEvidencia({
   const theme = useTheme();
   const { t } = useTranslation();
   const [aviso, setAviso] = useState<string | null>(null);
+  const [eligiendo, setEligiendo] = useState(false);
   const llena = fotos.length >= MAXIMO_FOTOS;
 
   async function elegir(origen: "camara" | "galeria") {
@@ -43,13 +45,6 @@ export function FotosEvidencia({
     }
     alCambiar([...fotos, elegida.archivo].slice(0, MAXIMO_FOTOS));
   }
-
-  const preguntar = () =>
-    Alert.alert(t("auditorias.form.agregarFoto"), undefined, [
-      { text: t("profile.photo.takePhoto"), onPress: () => void elegir("camara") },
-      { text: t("profile.photo.chooseFromGallery"), onPress: () => void elegir("galeria") },
-      { text: t("common.cancel"), style: "cancel" },
-    ]);
 
   return (
     <View style={styles.grupo}>
@@ -73,11 +68,7 @@ export function FotosEvidencia({
               onPress={() => alCambiar(fotos.filter((_, j) => j !== i))}
               style={[styles.quitar, { backgroundColor: theme.panel, borderColor: theme.border }]}
             >
-              <SymbolView
-                name={{ ios: "xmark", android: "close" }}
-                size={14}
-                tintColor={theme.text}
-              />
+              <X size={14} color={theme.text} />
             </Pressable>
           </View>
         ))}
@@ -91,13 +82,13 @@ export function FotosEvidencia({
             }
             accessibilityState={{ disabled: deshabilitado }}
             disabled={deshabilitado}
-            onPress={preguntar}
+            onPress={() => setEligiendo(true)}
             style={[
               styles.agregar,
               { borderColor: theme.borderControl, backgroundColor: theme.inset },
             ]}
           >
-            <SymbolView name={{ ios: "plus", android: "add" }} size={24} tintColor={theme.text} />
+            <Plus size={24} color={theme.text} />
           </Pressable>
         ) : null}
       </View>
@@ -110,6 +101,13 @@ export function FotosEvidencia({
           {aviso}
         </Text>
       ) : null}
+
+      <HojaDeFoto
+        alCerrar={() => setEligiendo(false)}
+        alElegir={(origen) => void elegir(origen)}
+        titulo={t("auditorias.form.agregarFoto")}
+        visible={eligiendo}
+      />
     </View>
   );
 }

@@ -1,6 +1,6 @@
 import "@testing-library/react-native/matchers";
 
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
@@ -88,7 +88,7 @@ describe("Solicitudes del Administrador del Sistema: Desvinculaciones", () => {
     lista = [];
     await abrir();
 
-    expect(await screen.findByText("No hay solicitudes pendientes.")).toBeOnTheScreen();
+    expect(await screen.findByText("Todavía no hay solicitudes pendientes.")).toBeOnTheScreen();
   });
 
   it("si falla ofrece «Reintentar» y vuelve a pedir", async () => {
@@ -100,6 +100,20 @@ describe("Solicitudes del Administrador del Sistema: Desvinculaciones", () => {
     await usuario.press(reintentar);
 
     expect(await screen.findByText("Torres del Sol")).toBeOnTheScreen();
+  });
+
+  it("si falla al deslizar con la lista a la vista, la conserva y avisa que no se actualizó", async () => {
+    await abrir();
+    await screen.findByText("Torres del Sol");
+    expect(screen.queryByText(/No se pudo actualizar/)).toBeNull();
+
+    falla = true;
+    await act(async () => {
+      screen.getByTestId("lista-desvinculaciones").props.refreshControl.props.onRefresh();
+    });
+
+    expect(await screen.findByText(/No se pudo actualizar/)).toBeOnTheScreen();
+    expect(screen.getByText("Torres del Sol")).toBeOnTheScreen();
   });
 
   it("aprobar pide confirmación, nombra a quién afecta y cancelar no envía nada", async () => {

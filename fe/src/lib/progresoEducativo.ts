@@ -2,7 +2,7 @@
  * Archivo: lib/progresoEducativo.ts
  * ¿Qué? Las reglas de "Aprende a reciclar" en un solo lugar: cómo se agrupan y ordenan las categorías,
  *       cuál es la primera lección sin ver, cuánto lleva el Residente y a dónde lleva cada enlace
- *       (issue #705, docs/gestion-proyecto/rediseno-aprende-a-reciclar.md).
+ *       (issue #705, docs/gestion-proyecto/referencia/rediseno-aprende-a-reciclar.md).
  * ¿Para qué? El catálogo, la lista de una categoría, la lección, "Tu semana" y las notificaciones
  *           necesitan las mismas respuestas; así ninguno las calcula por su cuenta.
  * ¿Impacto? Son funciones puras: no llaman al servidor. El orden de las lecciones de una categoría es el

@@ -1,5 +1,4 @@
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
@@ -8,7 +7,9 @@ import { useSesion } from "@/auth/SesionProvider";
 import { enlaceDeLlamada } from "@/directorio/enlaces";
 import { InfoPlegable } from "@/components/InfoPlegable";
 import { ListaPaginada } from "@/components/ListaPaginada";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
+import { MapPin, Phone } from "lucide-react-native";
 
 type Reciclador = components["schemas"]["RecicladorDirectorioResponse"];
 
@@ -40,11 +41,7 @@ export function ListaRecicladores() {
   const encabezado = (
     <View style={styles.encabezado}>
       <View style={styles.localidad}>
-        <SymbolView
-          name={{ ios: "mappin.and.ellipse", android: "location_on" }}
-          size={18}
-          tintColor={theme.textMuted}
-        />
+        <MapPin size={18} color={theme.textMuted} />
         <Text style={{ color: theme.text, fontWeight: "600" }}>
           {localidad
             ? t("directorio.ownLocality", { localidad })
@@ -77,9 +74,7 @@ export function ListaRecicladores() {
         const detalle = [item.asociacion, item.nombre_localidad].filter(Boolean).join(" · ");
         return (
           <View style={styles.item}>
-            <View
-              style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}
-            >
+            <Tarjeta estilo={styles.tarjeta}>
               <Text style={[styles.nombre, { color: theme.text }]}>{nombre}</Text>
               {detalle ? <Text style={{ color: theme.textMuted }}>{detalle}</Text> : null}
               {llamada ? (
@@ -89,11 +84,7 @@ export function ListaRecicladores() {
                   onPress={() => void Linking.openURL(llamada)}
                   style={[styles.boton, { backgroundColor: theme.accent }]}
                 >
-                  <SymbolView
-                    name={{ ios: "phone.fill", android: "call" }}
-                    size={18}
-                    tintColor={theme.onAccent}
-                  />
+                  <Phone size={18} color={theme.onAccent} />
                   <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
                     {t("directorio.call")}
                   </Text>
@@ -103,7 +94,7 @@ export function ListaRecicladores() {
                   {t("directorio.noPhone")}
                 </Text>
               )}
-            </View>
+            </Tarjeta>
           </View>
         );
       }}
@@ -115,7 +106,7 @@ const styles = StyleSheet.create({
   encabezado: { gap: 4, paddingTop: 12 },
   localidad: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16 },
   item: { paddingHorizontal: 16, paddingTop: 8 },
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 6 },
+  tarjeta: { padding: 12, gap: 6 },
   nombre: { fontSize: 16, fontWeight: "600" },
   menor: { fontSize: 12 },
   boton: {

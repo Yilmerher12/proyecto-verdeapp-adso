@@ -1,14 +1,20 @@
-import { useState, type ReactNode } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useRef, useState, type ReactNode } from "react";
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import {
+  AvisoDeActualizacion,
+  EsqueletoLista,
+  EstadoDeError,
+  EstadoVacio,
+} from "@/components/EstadosComunes";
 import { Boton } from "@/components/Boton";
 import { GraficaDesempenoSemanal } from "@/components/GraficaDesempenoSemanal";
 import { LeyendaNiveles } from "@/components/LeyendaNiveles";
 import { FilaAuditoria, ListaAuditoriasSemana } from "@/components/ListaAuditoriasSemana";
-import { ListaPaginada } from "@/components/ListaPaginada";
 import { Pestanas } from "@/components/Pestanas";
+import { PieDeLista } from "@/components/PieDeLista";
 import { RankingTemas } from "@/components/RankingTemas";
 import { ResumenDesempeno } from "@/components/ResumenDesempeno";
 import { TablaDesempenoSemanal } from "@/components/TablaDesempenoSemanal";
@@ -20,11 +26,12 @@ import {
 } from "@/desempeno/calculos";
 import { useAuditoriasPorSemana, type AuditoriaConjunto } from "@/hooks/use-auditorias-semana";
 import { useDesempeno } from "@/hooks/use-desempeno";
-import type { Bloque } from "@/hooks/use-paginado";
+import { usePaginado, type Bloque } from "@/hooks/use-paginado";
 import { useTheme } from "@/hooks/use-theme";
+import { ArrowUp } from "lucide-react-native";
 
 // ¿Qué? El panel de Desempeño de un conjunto: los cuatro números, la gráfica de barras por semana (o su tabla) y, debajo,
-//       las pestañas «Semana elegida» y «Por tema».
+//       las pestañas «Semana elegida», «Todas las auditorías» (si hay historial) y «Por tema».
 // ¿Para qué? Es `PanelDesempeno` de la web. Está hecho para reutilizarse: recibe el conjunto (`idConjunto`, sin él el backend
 //           usa el del Residente) y el período en semanas (`semanas`). El Administrador de Conjunto lo usa con sus selectores de
 //           conjunto y de período, que le llegan por `cabecera` (se dibuja arriba de todo, dentro del mismo scroll). Los selectores
@@ -32,11 +39,113 @@ import { useTheme } from "@/hooks/use-theme";
 // ¿Impacto? Con menos de 4 auditorías en el período no se dibuja la gráfica (no dice nada): se avisa y se muestra la lista
 //           de auditorías del período. La semana que se abre sola es la más reciente con auditorías. Toda la pantalla se
 //           desplaza junta; el color nunca es la única señal.
+//           Todo el panel vive en UNA sola lista (`ListaDelPanel`, un FlatList) en todos sus estados (cargando, error, pocos datos
+//           y las tres pestañas): los números, la gráfica y las pestañas son su cabecera y NO se vuelven a armar al cambiar de
+//           pestaña; solo cambia lo de abajo (issue #843). Antes «Todas» usaba otra lista y armaba el panel de nuevo, y eso daba un
+//           salto. Como la lista no se reemplaza, la posición donde estaba la persona se conserva sola.
 //           `cargarHistorial` (el Residente la pasa) agrega la pestaña «Todas las auditorías», con el historial completo y
-//           paginado con scroll infinito. Esa lista no puede ir dentro de un ScrollView, así que en esa pestaña TODO el panel
-//           (números, gráfica y pestañas) pasa a ser la cabecera de la lista (`ListaPaginada` con `cabecera`). Con pocas
-//           auditorías y `cargarHistorial`, abajo va el historial completo en vez de solo el período.
+//           paginado con scroll infinito; solo se pide al abrir esa pestaña por primera vez (o de entrada si hay pocas auditorías,
+//           porque entonces el historial va debajo del aviso, en vez de solo el período).
 type Vista = "semana" | "todas" | "temas";
+
+// ¿Qué? Cuántos píxeles hay que bajar para que aparezca la flecha «Volver arriba» (la misma distancia que en ListaPaginada).
+const DISTANCIA_PARA_VOLVER_ARRIBA = 600;
+
+// ¿Qué? Recargar que no hace nada, para el control de «deslizar para recargar» de las pestañas que no recargan.
+const sinRefrescar = () => {};
+
+// ¿Qué? «Historial» de mentira, sin nada. ¿Para qué? `usePaginado` se llama siempre (un hook no puede ir dentro de un if) y el
+//       Administrador de Conjunto no pasa `cargarHistorial`; con esto el hook queda quieto y sin pedir nada.
+const SIN_HISTORIAL = async (): Promise<Bloque<AuditoriaConjunto>> => ({ items: [], total: 0 });
+
+// ¿Qué? La lista única del panel. `cabecera` y `pie` son lo de arriba y lo de abajo; `items` son las filas del historial (vacío en
+//       las otras pestañas, donde lo de abajo va en el pie).
+// ¿Para qué? Que el contenedor de desplazamiento sea siempre el mismo: React lo conserva entre estados y no reconstruye la cabecera.
+// ¿Impacto? Debe dibujarse siempre en el mismo lugar del árbol del panel; si no, vuelve a armarse y reaparece el salto.
+//           La flecha «Volver arriba» sale en las tres pestañas al bajar más de 600 px (issue #843): antes solo existía en «Todas»,
+//           porque «Semana» y «Por tema» no eran una lista.
+function ListaDelPanel({
+  cabecera,
+  pie,
+  items,
+  alLlegarAlFinal,
+  alRefrescar,
+  refrescando = false,
+  falloAlActualizar = false,
+}: {
+  cabecera: ReactNode;
+  pie: ReactNode;
+  items: AuditoriaConjunto[];
+  alLlegarAlFinal?: () => void;
+  alRefrescar?: () => void;
+  refrescando?: boolean;
+  falloAlActualizar?: boolean;
+}) {
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const router = useRouter();
+  const referencia = useRef<FlatList<AuditoriaConjunto>>(null);
+  const [lejos, setLejos] = useState(false);
+  // ¿Qué? Decide si se ve la flecha «Volver arriba» según hasta dónde bajó la persona.
+  // ¿Para qué? Se llama también al terminar el arrastre y el impulso: con una lectura cada 100 ms, Android puede no avisar la última
+  //           posición de un deslizamiento rápido y la flecha se quedaba mal (aparecía o faltaba a veces, issue #843).
+  const actualizarLejos = (y: number) => setLejos(y > DISTANCIA_PARA_VOLVER_ARRIBA);
+  return (
+    <View style={styles.todo}>
+      <FlatList
+        ref={referencia}
+        data={items}
+        keyExtractor={(a) => a.id_auditoria}
+        ListFooterComponent={<>{pie}</>}
+        ListHeaderComponent={
+          <>
+            {cabecera}
+            {falloAlActualizar ? <AvisoDeActualizacion /> : null}
+          </>
+        }
+        onEndReached={alLlegarAlFinal}
+        onEndReachedThreshold={0.5}
+        onMomentumScrollEnd={(evento) => actualizarLejos(evento.nativeEvent.contentOffset.y)}
+        onScroll={(evento) => actualizarLejos(evento.nativeEvent.contentOffset.y)}
+        onScrollEndDrag={(evento) => actualizarLejos(evento.nativeEvent.contentOffset.y)}
+        // ¿Qué? El control de «deslizar para recargar» va SIEMPRE, aunque la pestaña no recargue nada (entonces queda apagado).
+        // ¿Para qué? En Android, un FlatList con refreshControl se dibuja envuelto en otro elemento nativo. Si el control aparece y
+        //           desaparece al cambiar de pestaña, React vuelve a armar toda la lista (cabecera y gráfica incluidas) y la pantalla
+        //           salta. Solo le pasaba al Residente, que es quien tiene la pestaña «Todas» (issue #843).
+        refreshControl={
+          <RefreshControl
+            enabled={!!alRefrescar}
+            onRefresh={alRefrescar ?? sinRefrescar}
+            refreshing={refrescando}
+            tintColor={theme.accent}
+          />
+        }
+        renderItem={({ item }) => (
+          <View style={styles.filaHistorial}>
+            <FilaAuditoria
+              auditoria={item}
+              alAbrir={() =>
+                router.push({ pathname: "/auditoria", params: { id: item.id_auditoria } })
+              }
+            />
+          </View>
+        )}
+        scrollEventThrottle={16}
+        testID="panel-desempeno"
+      />
+      {lejos && (
+        <Pressable
+          accessibilityLabel={t("lista.volverArriba")}
+          accessibilityRole="button"
+          onPress={() => referencia.current?.scrollToOffset({ offset: 0, animated: true })}
+          style={[styles.arriba, { backgroundColor: theme.accent }]}
+        >
+          <ArrowUp size={24} color={theme.onAccent} />
+        </Pressable>
+      )}
+    </View>
+  );
+}
 
 export function PanelDesempeno({
   idConjunto,
@@ -55,6 +164,7 @@ export function PanelDesempeno({
   const { t, i18n } = useTranslation();
   const { cargando, datos, error, recargar } = useDesempeno(idConjunto, semanas);
   const [vista, setVista] = useState<Vista>("semana");
+  const [todasAbierta, setTodasAbierta] = useState(false);
   const [comoTabla, setComoTabla] = useState(false);
   const clave = `${idConjunto ?? ""}|${semanas}`;
   const [eleccion, setEleccion] = useState<{ clave: string; lunes: string } | null>(null);
@@ -62,6 +172,14 @@ export function PanelDesempeno({
   const pocosDatos = !!datos && datos.total < MINIMO_AUDITORIAS_GRAFICA;
   const lunesPorDefecto = datos ? lunesInicial(datos.semanas) : null;
   const seleccionada = eleccion?.clave === clave ? eleccion.lunes : lunesPorDefecto;
+
+  // ¿Qué? Si hoy se ve el historial completo: en la pestaña «Todas», o debajo del aviso cuando hay pocas auditorías.
+  const verHistorial = !!cargarHistorial && !!datos && (pocosDatos || vista === "todas");
+  const historial = usePaginado(
+    cargarHistorial ?? SIN_HISTORIAL,
+    `historial|${clave}`,
+    verHistorial || (!!cargarHistorial && todasAbierta),
+  );
 
   // ¿Qué? Qué semanas hay que traer: todas las que tienen auditorías si hay pocos datos (lista del período); si no, la
   //       elegida y la inicial (de esta sale la fecha de la última auditoría).
@@ -72,33 +190,87 @@ export function PanelDesempeno({
       : [...new Set([seleccionada, lunesPorDefecto].filter((l): l is string => !!l))];
   const { deSemana } = useAuditoriasPorSemana(necesarias, idConjunto);
 
+  function elegirVista(nueva: Vista) {
+    if (nueva === "todas") setTodasAbierta(true);
+    setVista(nueva);
+  }
+
   // ¿Qué? Pone la `cabecera` (los selectores del Administrador de Conjunto) arriba de lo que se vea, también al cargar o fallar.
-  // ¿Para qué? Si falla un conjunto o un período, la persona debe poder elegir otro sin salir de la pantalla.
+  // ¿Para qué? Si falla un conjunto o un período, la persona debe poder elegir otro sin salir de la pantalla. Siempre dentro del
+  //           mismo recuadro, para que los selectores no se vuelvan a armar al cambiar de estado.
   const encabezado = (hayAuditorias: boolean | undefined) =>
     typeof cabecera === "function" ? cabecera(hayAuditorias) : cabecera;
-  const conCabecera = (contenido: ReactNode) => (
-    <ScrollView contentContainerStyle={styles.contenido}>
-      {encabezado(undefined)}
-      {contenido}
-    </ScrollView>
+  const arriba = (resto: ReactNode) => (
+    <View style={styles.contenido}>
+      {encabezado(datos ? datos.total > 0 : undefined)}
+      {resto}
+    </View>
   );
-  if (cargando) return conCabecera(<EsqueletoLista filas={6} />);
-  if (!datos) return conCabecera(<EstadoDeError error={error} alReintentar={recargar} />);
+  const abajo = (contenido: ReactNode) => <View style={styles.cuerpo}>{contenido}</View>;
+
+  if (cargando)
+    return (
+      <ListaDelPanel
+        cabecera={arriba(null)}
+        items={[]}
+        pie={abajo(
+          <>
+            <EsqueletoLista forma="grafica" />
+            <EsqueletoLista forma="fila" filas={4} />
+          </>,
+        )}
+      />
+    );
+  if (!datos) {
+    return (
+      <ListaDelPanel
+        cabecera={arriba(null)}
+        items={[]}
+        pie={abajo(<EstadoDeError error={error} alReintentar={recargar} />)}
+      />
+    );
+  }
 
   const fechaUltima = datos.total > 0 ? (deSemana(lunesPorDefecto)?.[0]?.created_at ?? null) : null;
   const elegir = (lunes: string) => setEleccion({ clave, lunes });
   const ultimoLunes = datos.semanas[datos.semanas.length - 1]?.lunes;
 
+  // ¿Qué? Lo de abajo cuando se ve el historial completo: el esqueleto, el error, el vacío o el pie de la lista (cargando más,
+  //       reintentar y el contador del final).
+  const pieHistorial = historial.cargandoInicial ? (
+    abajo(<EsqueletoLista forma="fila" filas={8} />)
+  ) : historial.items.length === 0 && historial.errorInicial ? (
+    abajo(
+      <EstadoDeError error={historial.errorInicial} alReintentar={() => historial.recargar()} />,
+    )
+  ) : historial.items.length === 0 ? (
+    abajo(
+      <EstadoVacio
+        titulo={t("desempeno.semana.sinAuditorias")}
+        mensaje={t("desempeno.semana.vaciaHistorial")}
+      />,
+    )
+  ) : (
+    <PieDeLista
+      alReintentar={() => void historial.cargarMas()}
+      cargandoMas={historial.cargandoMas}
+      errorMas={historial.errorMas}
+      hayMas={historial.hayMas}
+      mostrando={t("lista.mostrando", { cargados: historial.items.length, total: historial.total })}
+    />
+  );
+  const conHistorial = {
+    items: historial.items,
+    pie: pieHistorial,
+    alLlegarAlFinal: () => void historial.cargarMas(),
+    alRefrescar: () => historial.recargar(true),
+    refrescando: historial.refrescando,
+    falloAlActualizar: historial.items.length > 0 && !!historial.errorInicial,
+  };
+
   if (pocosDatos) {
-    const cargadas = necesarias.map(deSemana);
-    const listaDelPeriodo = cargadas.some((l) => l === null)
-      ? null
-      : cargadas.some((l) => l === undefined)
-        ? undefined
-        : cargadas.flatMap((l) => l ?? []).sort((a, b) => b.created_at.localeCompare(a.created_at));
-    const avisoPocosDatos = (
+    const aviso = (
       <>
-        {encabezado(datos.total > 0)}
         <ResumenDesempeno desempeno={datos} fechaUltima={fechaUltima} />
         <EstadoVacio
           titulo={t("desempeno.sinGrafica")}
@@ -106,19 +278,25 @@ export function PanelDesempeno({
         />
       </>
     );
-    if (cargarHistorial)
-      return (
-        <HistorialCompleto cabecera={avisoPocosDatos} cargar={cargarHistorial} clave={clave} />
-      );
+    if (cargarHistorial) return <ListaDelPanel cabecera={arriba(aviso)} {...conHistorial} />;
+    const cargadas = necesarias.map(deSemana);
+    const listaDelPeriodo = cargadas.some((l) => l === null)
+      ? null
+      : cargadas.some((l) => l === undefined)
+        ? undefined
+        : cargadas.flatMap((l) => l ?? []).sort((a, b) => b.created_at.localeCompare(a.created_at));
     return (
-      <ScrollView contentContainerStyle={styles.contenido}>
-        {avisoPocosDatos}
-        <ListaAuditoriasSemana
-          titulo={t("desempeno.semana.tituloPeriodo")}
-          auditorias={listaDelPeriodo}
-          mensajeVacio={t("desempeno.semana.vaciaPeriodo")}
-        />
-      </ScrollView>
+      <ListaDelPanel
+        cabecera={arriba(aviso)}
+        items={[]}
+        pie={abajo(
+          <ListaAuditoriasSemana
+            titulo={t("desempeno.semana.tituloPeriodo")}
+            auditorias={listaDelPeriodo}
+            mensajeVacio={t("desempeno.semana.vaciaPeriodo")}
+          />,
+        )}
+      />
     );
   }
 
@@ -132,7 +310,6 @@ export function PanelDesempeno({
 
   const superior = (
     <>
-      {encabezado(datos.total > 0)}
       <ResumenDesempeno desempeno={datos} fechaUltima={fechaUltima} />
 
       <View style={styles.seccion}>
@@ -174,64 +351,48 @@ export function PanelDesempeno({
           { id: "temas" as const, texto: t("desempeno.pestanas.temas") },
         ]}
         activa={vista}
-        alElegir={setVista}
+        alElegir={elegirVista}
       />
     </>
   );
 
   if (vista === "todas" && cargarHistorial) {
-    return <HistorialCompleto cabecera={superior} cargar={cargarHistorial} clave={clave} />;
+    return <ListaDelPanel cabecera={arriba(superior)} {...conHistorial} />;
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.contenido}>
-      {superior}
-      {vista === "semana" ? (
-        <ListaAuditoriasSemana
-          titulo={tituloSemana}
-          auditorias={deSemana(seleccionada)}
-          mensajeVacio={t("desempeno.semana.vacia")}
-        />
-      ) : (
-        <RankingTemas temas={datos.temas} />
+    <ListaDelPanel
+      cabecera={arriba(superior)}
+      items={[]}
+      pie={abajo(
+        vista === "semana" ? (
+          <ListaAuditoriasSemana
+            titulo={tituloSemana}
+            auditorias={deSemana(seleccionada)}
+            mensajeVacio={t("desempeno.semana.vacia")}
+          />
+        ) : (
+          <RankingTemas temas={datos.temas} />
+        ),
       )}
-    </ScrollView>
-  );
-}
-
-// ¿Qué? El historial completo de auditorías del conjunto, con scroll infinito, con el resto del panel como cabecera.
-// ¿Para qué? La pestaña «Todas las auditorías» (y la lista del Residente con pocas auditorías).
-function HistorialCompleto({
-  cabecera,
-  cargar,
-  clave,
-}: {
-  cabecera: ReactNode;
-  cargar: (limit: number, offset: number) => Promise<Bloque<AuditoriaConjunto>>;
-  clave: string;
-}) {
-  const { t } = useTranslation();
-  return (
-    <ListaPaginada
-      pedir={cargar}
-      clave={`historial|${clave}`}
-      keyExtractor={(a) => a.id_auditoria}
-      renderItem={({ item }) => (
-        <View style={styles.filaHistorial}>
-          <FilaAuditoria auditoria={item} />
-        </View>
-      )}
-      vacio={{
-        titulo: t("desempeno.semana.sinAuditorias"),
-        mensaje: t("desempeno.semana.vaciaHistorial"),
-      }}
-      cabecera={<View style={styles.contenido}>{cabecera}</View>}
     />
   );
 }
 
 const styles = StyleSheet.create({
+  todo: { flex: 1 },
+  arriba: {
+    position: "absolute",
+    bottom: 16,
+    right: 16,
+    width: 48,
+    height: 48,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 24,
+  },
   contenido: { padding: 16, gap: 20 },
+  cuerpo: { paddingHorizontal: 16, paddingBottom: 16 },
   filaHistorial: { paddingHorizontal: 16 },
   seccion: { gap: 8 },
   titulo: { fontSize: 18, fontWeight: "700" },

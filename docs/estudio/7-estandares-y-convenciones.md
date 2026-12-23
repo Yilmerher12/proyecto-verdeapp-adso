@@ -141,7 +141,7 @@ WCAG se organiza en cuatro principios, conocidos como **POUR**:
 
 ### 5.3 Qué se auditó y qué se encontró
 
-Se auditó todo el frontend contra estos criterios, más de una vez (agosto, septiembre y octubre de 2026), porque después de cada auditoría se agregaron pantallas nuevas. Se encontraron y corrigieron **10 huecos reales**, entre ellos: filas de notificación que solo respondían al clic del mouse y no al teclado, columnas ordenables sin `aria-sort`, y botones de expandir sin `aria-expanded`. Se revisaron además los **260 elementos clicables** del frontend. Todo está en `docs/conceptos/accesibilidad-aria-wcag.md` y en las auditorías `docs/gestion-proyecto/auditoria-rnf-003-*.md`.
+Se auditó todo el frontend contra estos criterios, más de una vez (agosto, septiembre y octubre de 2026), porque después de cada auditoría se agregaron pantallas nuevas. Se encontraron y corrigieron **10 huecos reales**, entre ellos: filas de notificación que solo respondían al clic del mouse y no al teclado, columnas ordenables sin `aria-sort`, y botones de expandir sin `aria-expanded`. Se revisaron además los **260 elementos clicables** del frontend. Todo está en `docs/conceptos/accesibilidad-aria-wcag.md` y en las auditorías `docs/gestion-proyecto/auditorias/auditoria-rnf-003-*.md`.
 
 **Un límite honesto:** las pruebas de celular y tableta se hicieron con emulación, no en dispositivos reales (salvo el televisor 4K de la feria, que sí se probó en uno real).
 
@@ -261,7 +261,7 @@ Una regla que depende de que todos se acuerden **termina rompiéndose**. Por eso
 
 Para introducir un estándar en una aplicación que ya existe, la prueba de estándares visuales usa una técnica llamada **trinquete** (como el mecanismo que solo gira en un sentido). Se mide **cuántos casos incumplen hoy** (la cifra de partida) y se fija ese número. La prueba falla si el número **sube** (alguien rompió la regla en algo nuevo) y también falla si **baja** hasta que se actualiza la cifra (para que el avance quede fijo). Cuando se terminó de aplicar el estándar, la cifra llegó a 0. Es la misma idea que el umbral de cobertura del documento 3, que solo sube.
 
-Además, hay una **lista de verificación** pantalla por pantalla (`docs/gestion-proyecto/lista-verificacion-estandares-visuales.md`, 117 archivos) que registró el avance del trabajo.
+Además, hay una **lista de verificación** pantalla por pantalla (`docs/gestion-proyecto/referencia/lista-verificacion-estandares-visuales.md`, 117 archivos) que registró el avance del trabajo.
 
 ## Lo que debes saber explicar
 

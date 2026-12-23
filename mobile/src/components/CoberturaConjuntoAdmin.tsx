@@ -1,18 +1,21 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { porcentajeRegistrado, type ConjuntoAdministrado } from "@/admin-conjunto/cobertura";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
-// ¿Qué? «Apartamentos registrados en VerdeApp»: cuántos de los apartamentos del conjunto ya tienen un residente con cuenta, con una
-//       barra, cuántos faltan y cuántos residentes hay.
+// ¿Qué? «Información del conjunto»: cuántos apartamentos ya tienen un residente con cuenta (con barra, cuántos faltan y cuántos
+//       residentes hay), el NIT, y «Editar» en el encabezado.
 // ¿Para qué? Es `CoberturaConjunto.tsx` de la web: le dice al administrador a cuántos apartamentos le falta registrarse, para que
 //           comparta el código de acceso.
 // ¿Impacto? Sin total de apartamentos definido no hay barra ni «faltan»: se explica cómo definirlo (con «Editar datos del conjunto»,
-//           que llega en el siguiente paso). La barra se lee como un valor («58 de 100»), no solo con su color.
+//           «Editar», que abre `/admin-conjunto/editar-conjunto`). La barra se lee como un valor («58 de 100»), no solo con su color.
 export function CoberturaConjuntoAdmin({ conjunto }: { conjunto: ConjuntoAdministrado }) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const router = useRouter();
   const k = "adminConjunto.cobertura";
   const {
     total_apartamentos: total,
@@ -23,10 +26,25 @@ export function CoberturaConjuntoAdmin({ conjunto }: { conjunto: ConjuntoAdminis
   const faltan = total ? Math.max(0, total - registrados) : 0;
 
   return (
-    <View style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}>
-      <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
-        {t(`${k}.title`)}
-      </Text>
+    <Tarjeta estilo={styles.tarjeta}>
+      <View style={styles.encabezado}>
+        <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
+          {t(`${k}.title`)}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t(`${k}.editAria`)}
+          hitSlop={12}
+          onPress={() =>
+            router.push({
+              pathname: "/admin-conjunto/editar-conjunto",
+              params: { id: conjunto.id_conjunto_residencial },
+            })
+          }
+        >
+          <Text style={[styles.editar, { color: theme.link }]}>{t(`${k}.edit`)}</Text>
+        </Pressable>
+      </View>
 
       <View style={styles.cifra}>
         <Text style={[styles.numero, { color: theme.accent }]}>{registrados}</Text>
@@ -62,6 +80,10 @@ export function CoberturaConjuntoAdmin({ conjunto }: { conjunto: ConjuntoAdminis
         </View>
       </View>
 
+      <Text style={{ color: theme.text }}>
+        {t(`${k}.nit`, { valor: conjunto.nit || t(`${k}.sinDefinir`) })}
+      </Text>
+
       {total ? (
         <Text style={[styles.etiqueta, { color: theme.textMuted }]}>{t(`${k}.explain`)}</Text>
       ) : (
@@ -71,13 +93,15 @@ export function CoberturaConjuntoAdmin({ conjunto }: { conjunto: ConjuntoAdminis
           {t(`${k}.noTotal`)}
         </Text>
       )}
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 10 },
-  titulo: { fontSize: 15, fontWeight: "700" },
+  tarjeta: { padding: 14, gap: 10 },
+  encabezado: { flexDirection: "row", alignItems: "center", gap: 8 },
+  titulo: { flex: 1, fontSize: 15, fontWeight: "700" },
+  editar: { fontSize: 15, fontWeight: "600" },
   cifra: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", gap: 8 },
   numero: { fontSize: 32, fontWeight: "700" },
   sufijo: { fontSize: 15 },

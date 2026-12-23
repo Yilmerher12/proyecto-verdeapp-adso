@@ -1,20 +1,22 @@
 import { Image } from "expo-image";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { urlDeArchivo } from "@/api/archivos";
 import { formatearFecha } from "@/fechas/formato";
 import { Chip } from "@/components/Chip";
 import { bandaDePrioridad, tonoDeEstadoSoporte, tonoDePrioridad } from "@/components/tonos-de-chip";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import type { SoporteItem } from "@/solicitudes/reglas";
+import { Circle, CircleCheck, Eye, Flag } from "lucide-react-native";
 
-const ICONO_PRIORIDAD = { ios: "flag", android: "flag" } as const;
+const ICONO_PRIORIDAD = Flag;
 
 const ICONO_DEL_ESTADO = {
-  NUEVA: { ios: "circle.fill", android: "fiber_manual_record" },
-  EN_REVISION: { ios: "eye", android: "visibility" },
-  RESUELTA: { ios: "checkmark.circle", android: "check_circle" },
+  NUEVA: Circle,
+  EN_REVISION: Eye,
+  RESUELTA: CircleCheck,
 } as const;
 
 // ¿Qué? La tarjeta de una consulta de soporte en la lista del Administrador del Sistema: quién escribió, de qué conjunto, cuándo,
@@ -67,14 +69,7 @@ export function TarjetaSoporte({
     </>
   );
 
-  const estilo = [
-    styles.tarjeta,
-    {
-      backgroundColor: theme.card,
-      borderColor: theme.border,
-      borderLeftColor: bandaDePrioridad(item.prioridad, theme),
-    },
-  ];
+  const estilo = [styles.tarjeta, { borderLeftColor: bandaDePrioridad(item.prioridad, theme) }];
   const etiquetaDeLectura = t("solicitudes.tarjeta", {
     autor,
     conjunto,
@@ -84,27 +79,20 @@ export function TarjetaSoporte({
     texto: item.texto,
   });
 
-  return alAbrir ? (
-    <Pressable
-      accessibilityLabel={etiquetaDeLectura}
-      accessibilityRole="button"
-      onPress={() => alAbrir(item)}
-      style={estilo}
+  return (
+    <Tarjeta
+      accesibilidad={etiquetaDeLectura}
+      alPresionar={alAbrir ? () => alAbrir(item) : undefined}
+      estilo={estilo}
     >
       {contenido}
-    </Pressable>
-  ) : (
-    <View accessible accessibilityLabel={etiquetaDeLectura} style={estilo}>
-      {contenido}
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
   tarjeta: {
-    borderWidth: 1,
     borderLeftWidth: 5,
-    borderRadius: 12,
     padding: 14,
     gap: 6,
     marginHorizontal: 16,

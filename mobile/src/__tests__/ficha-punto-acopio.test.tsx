@@ -73,7 +73,7 @@ describe("Ficha del punto de acopio", () => {
     await userEvent.press(await screen.findByRole("button", { name: "Copiar dirección" }));
 
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith("Carrera 84 # 11A-34");
-    expect((await screen.findAllByText("Dirección copiada")).length).toBeGreaterThan(0);
+    expect(await screen.findByText("Dirección copiada")).toBeOnTheScreen();
   });
 
   it("con teléfono lo muestra y lo llama al tocarlo", async () => {
@@ -112,6 +112,16 @@ describe("Ficha del punto de acopio", () => {
   it("dibuja la foto solo si la ruta es segura", async () => {
     await abrir(ruta({ foto: "/uploads/adjuntos/eca.jpg" }));
     expect(await screen.findByLabelText("Foto de ECA Kennedy")).toBeOnTheScreen();
+  });
+
+  it("la foto se toca y se abre en el visor de la app", async () => {
+    await abrir(ruta({ foto: "/uploads/adjuntos/eca.jpg" }));
+
+    await userEvent
+      .setup()
+      .press(await screen.findByRole("button", { name: "Foto de ECA Kennedy" }));
+
+    expect(await screen.findByLabelText("Imagen ampliada")).toBeOnTheScreen();
   });
 
   it.each(["/uploads/../secreto.jpg", "http://sitio.com/foto.jpg", "javascript:alert(1)"])(

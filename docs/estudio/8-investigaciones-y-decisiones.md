@@ -44,9 +44,9 @@ Hay tres tipos de documento, con un nombre de archivo que los distingue:
 
 | Tipo | Archivo | Qué es |
 |---|---|---|
-| **Investigación** | `investigacion-*.md` | Averigua algo que no se sabía y recomienda |
-| **Decisión** | `decision-*.md` | Registra una regla ya acordada, para no volver a discutirla |
-| **Idea** | `idea-*.md` | Una propuesta con su análisis, **sin** decisión tomada |
+| **Investigación** | `investigaciones/investigacion-*.md` | Averigua algo que no se sabía y recomienda |
+| **Decisión** | `decisiones/decision-*.md` | Registra una regla ya acordada, para no volver a discutirla |
+| **Idea** | `ideas/idea-*.md` | Una propuesta con su análisis, **sin** decisión tomada |
 
 ### 1.4 El mapa
 

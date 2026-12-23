@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ListaComunicados } from "@/components/ListaComunicados";
 import { ListaNovedades } from "@/components/ListaNovedades";
 import { Pantalla } from "@/components/Pantalla";
-import { Pestanas } from "@/components/Pestanas";
+import { ContenidoDePestana, Pestanas } from "@/components/Pestanas";
 
 type Vista = "comunicados" | "sistema";
 
@@ -28,7 +28,9 @@ export function PantallaAvisos() {
           { id: "sistema", texto: t("avisos.delSistema") },
         ]}
       />
-      {vista === "comunicados" ? <ListaComunicados /> : <ListaNovedades />}
+      <ContenidoDePestana clave={vista}>
+        {vista === "comunicados" ? <ListaComunicados /> : <ListaNovedades />}
+      </ContenidoDePestana>
     </Pantalla>
   );
 }

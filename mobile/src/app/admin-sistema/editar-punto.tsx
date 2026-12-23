@@ -1,5 +1,4 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ScrollView, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { EstadoVacio } from "@/components/EstadosComunes";
@@ -20,17 +19,15 @@ export default function EditarPunto() {
   return (
     <Pantalla>
       {punto ? (
-        <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
-          <FormularioPunto
-            alCancelar={() => router.back()}
-            alGuardado={(guardado) => {
-              elegirPunto(guardado);
-              avisarCambioDePuntos(t("puntosAdmin.form.actualizado"));
-              router.navigate("/admin-sistema/puntos");
-            }}
-            punto={punto}
-          />
-        </ScrollView>
+        <FormularioPunto
+          alCancelar={() => router.back()}
+          alGuardado={(guardado) => {
+            elegirPunto(guardado);
+            avisarCambioDePuntos(t("puntosAdmin.form.actualizado"));
+            router.navigate("/admin-sistema/puntos");
+          }}
+          punto={punto}
+        />
       ) : (
         <EstadoVacio
           titulo={t("puntosAdmin.noDisponibleTitulo")}
@@ -40,5 +37,3 @@ export default function EditarPunto() {
     </Pantalla>
   );
 }
-
-const styles = StyleSheet.create({ contenido: { padding: 16 } });

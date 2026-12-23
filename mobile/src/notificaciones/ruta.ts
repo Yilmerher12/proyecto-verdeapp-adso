@@ -9,12 +9,17 @@ import { GRUPO_POR_ROL } from "@/navegacion/barras";
 // ¿Impacto? Depende del rol porque cada uno tiene su propia pantalla: el Administrador de Conjunto escribe los
 //           comunicados (no los lee) y el del Sistema escribe las novedades. Muchos destinos son todavía pantallas de
 //           relleno: quedan conectados y se llenan cuando se construya cada pantalla.
-//           Una novedad nueva abre «Avisos» directo en la pestaña «Avisos del sistema» (`?vista=sistema`).
+//           Una novedad nueva abre «Avisos» directo en la pestaña «Avisos del sistema» (`?vista=sistema`). El aviso del resultado
+//           de una auditoría trae el id de la auditoría (`id_referencia`) y abre su detalle (`/auditoria?id=…`; issue #828).
 //           La respuesta o el cambio de estado de una consulta de soporte lleva a «Soporte técnico», directo en la
 //           pestaña «Mis novedades» (donde está la respuesta); en la web va al historial de novedades.
 //           El aviso de una auditoría lleva al Inicio del rol y, a diferencia de la web (donde su banner sigue visible
 //           mientras no se lea), aquí sí se marca como leído: la app no tiene ese banner.
-export function rutaDeNotificacion(tipo: string, rolId: number): Href | null {
+export function rutaDeNotificacion(
+  tipo: string,
+  rolId: number,
+  idReferencia?: string | null,
+): Href | null {
   const grupo = GRUPO_POR_ROL[rolId];
   if (!grupo) return null;
 
@@ -38,7 +43,10 @@ export function rutaDeNotificacion(tipo: string, rolId: number): Href | null {
     case "DESVINCULACION_SOLICITADA":
       return grupo === "admin-sistema" ? "/admin-sistema/solicitudes" : null;
     case "AUDITORIA_PUBLICADA":
-      return `/${grupo}`;
+      // Con el id de la auditoría se abre esa auditoría; sin él (un aviso viejo) se cae al Inicio del rol.
+      return idReferencia
+        ? { pathname: "/auditoria", params: { id: idReferencia } }
+        : (`/${grupo}` as Href);
     case "CONTENIDO_RECOMENDADO":
     case "CONTENIDO_RECOMENDADO_MANUAL":
       return grupo === "residente" ? "/residente/aprender" : null;

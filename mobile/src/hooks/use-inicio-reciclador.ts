@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 
 import { api } from "@/api/cliente";
+import { alEnviarAuditoria } from "@/hooks/cambios-de-auditorias";
 import type { components } from "@/api/esquema-api";
 import type { ConjuntoAutorizado, EstadoRecicladorConjunto } from "@/reciclador/reglas";
 
@@ -37,11 +38,13 @@ export function useInicioReciclador() {
       if (conj.status === "fulfilled") setConjuntos(conj.value.data);
       if (est.status === "fulfilled") setEstados(est.value.data);
       if (ult.status === "fulfilled") {
-        setUltimas(
-          Object.fromEntries(
+        // Se mezcla con lo que ya había: si el servidor aún no trae la auditoría recién enviada, no se pierde el «al día».
+        setUltimas((antes) => ({
+          ...antes,
+          ...Object.fromEntries(
             ult.value.data.map((u) => [u.id_conjunto_residencial, u.ultima_auditoria]),
           ),
-        );
+        }));
       }
       const fallo = [inv, conj, est, ult].find((r) => r.status === "rejected");
       setError(fallo?.status === "rejected" ? fallo.reason : null);
@@ -52,9 +55,15 @@ export function useInicioReciclador() {
     const suscripcion = AppState.addEventListener("change", (nuevo) => {
       if (nuevo === "active") void pedir();
     });
+    // Al enviar una auditoría el conjunto pasa a «al día» al instante; luego se confirma con lo que diga el servidor.
+    const alEnviar = alEnviarAuditoria((idConjunto) => {
+      setUltimas((antes) => ({ ...antes, [idConjunto]: new Date().toISOString() }));
+      void pedir();
+    });
     return () => {
       activo = false;
       suscripcion.remove();
+      alEnviar();
     };
   }, []);
 

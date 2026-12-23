@@ -1,15 +1,14 @@
-import { Image } from "expo-image";
 import { isAxiosError } from "axios";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { abrirArchivo } from "@/api/abrir-archivo";
 import { urlDeArchivo } from "@/api/archivos";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import { IconoNivel } from "@/components/IconoNivel";
 import { NIVELES } from "@/desempeno/niveles";
 import { formatearFecha } from "@/fechas/formato";
 import { useAuditoria, type Auditoria } from "@/hooks/use-auditoria";
+import { MiniaturaImagen } from "@/components/MiniaturaImagen";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Una auditoría completa, en su propia pantalla: nivel (ícono, nombre y color), tema, conjunto, fecha, quién la envió, la
@@ -52,11 +51,14 @@ function Contenido({ auditoria }: { auditoria: Auditoria }) {
         accessibilityLabel={t(`desempeno.niveles.${nivel}`)}
         style={[
           styles.nivel,
-          { backgroundColor: theme.inset, borderColor: theme[NIVELES[nivel].relleno] },
+          {
+            backgroundColor: theme[NIVELES[nivel].relleno],
+            borderColor: theme[NIVELES[nivel].relleno],
+          },
         ]}
       >
-        <SymbolView name={NIVELES[nivel].icono} size={24} tintColor={theme.text} />
-        <Text style={[styles.nivelTexto, { color: theme.text }]}>
+        <IconoNivel nivel={nivel} variante="linea" color={theme[NIVELES[nivel].numero]} />
+        <Text style={[styles.nivelTexto, { color: theme[NIVELES[nivel].numero] }]}>
           {t(`desempeno.niveles.${nivel}`)}
         </Text>
       </View>
@@ -81,18 +83,11 @@ function Contenido({ auditoria }: { auditoria: Auditoria }) {
         <Text style={{ color: theme.textMuted }}>{t("auditorias.detalle.sinFotos")}</Text>
       ) : (
         rutas.map((foto, i) => (
-          <Pressable
+          <MiniaturaImagen
             key={foto.ruta}
-            accessibilityRole="button"
-            accessibilityLabel={t("auditorias.detalle.fotoAria", { n: i + 1 })}
-            onPress={() => void abrirArchivo(foto.ruta)}
-          >
-            <Image
-              source={{ uri: foto.url }}
-              contentFit="cover"
-              style={[styles.foto, { backgroundColor: theme.inset }]}
-            />
-          </Pressable>
+            etiqueta={t("auditorias.detalle.fotoAria", { n: i + 1 })}
+            ruta={foto.ruta}
+          />
         ))
       )}
     </ScrollView>
@@ -114,5 +109,4 @@ const styles = StyleSheet.create({
   nivelTexto: { fontSize: 16, fontWeight: "700" },
   tema: { fontSize: 22, fontWeight: "700" },
   titulo: { fontSize: 17, fontWeight: "700", marginTop: 8 },
-  foto: { width: "100%", aspectRatio: 4 / 3, borderRadius: 12 },
 });

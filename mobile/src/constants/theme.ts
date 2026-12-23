@@ -13,13 +13,17 @@ const light = {
   card: "#ffffff", // tarjetas
   panel: "#ffffff", // modales y paneles que van encima de todo
   field: "#ffffff", // fondo de los campos de formulario
-  inset: "#e9f0ef", // zonas hundidas: botón secundario, filas (gray-100)
+  inset: "#e9f0ef", // zonas hundidas: fondo de pantalla y filas (gray-100)
+  secundario: "#cfe0d9", // relleno del botón secundario: más oscuro que `inset`, para que se vea sobre el fondo de pantalla y sobre una tarjeta
   border: "#dbe5e2", // bordes decorativos (gray-200)
   borderControl: "#7f8f8a", // borde de campos y botones secundarios (edge, 3:1 contra el fondo)
   text: "#101828", // texto principal (gray-900)
   textMuted: "#6a7282", // texto secundario (gray-500)
   accent: "#126749", // botón principal (accent-700)
   onAccent: "#ffffff", // texto sobre el botón principal
+  visor: "#000000", // fondo del visor de imágenes (negro, igual en claro y oscuro: así se ve una foto)
+  onVisor: "#ffffff", // texto e íconos sobre el visor
+  visorControl: "#2b2b2b", // círculo del botón de cerrar del visor
   link: "#126749", // enlaces (accent-700)
   error: "#9f0712", // texto de error (red-800, como el Alert de la web; 7,8:1 sobre el fondo)
   errorSoft: "#fee2e2", // fondo de un aviso urgente (red-100); el texto va en `error`
@@ -53,12 +57,16 @@ const dark: ThemeColors = {
   panel: "#20352a", // night-panel
   field: "#223a2d", // night-field
   inset: "#131f19", // night-inset
+  secundario: "#2f4d3d", // relleno del botón secundario: más claro que `inset` y que `card`, para que se vea sobre el fondo y sobre una tarjeta
   border: "#3a5a47", // night-line
   borderControl: "#5a8f72", // night-edge
   text: "#e9f0ef", // gray-100
   textMuted: "#99a1af", // gray-400
   accent: "#86d6a6", // accent-300 (menta)
   onAccent: "#0a2018", // accent-950
+  visor: "#000000", // fondo del visor de imágenes (negro, igual en claro y oscuro: así se ve una foto)
+  onVisor: "#ffffff", // texto e íconos sobre el visor
+  visorControl: "#2b2b2b", // círculo del botón de cerrar del visor
   link: "#5fbf86", // accent-400
   error: "#ffa2a2", // red-300 (10,4:1 sobre el fondo)
   errorSoft: "#3a1a1a", // red-400 al 15 % sobre la tarjeta oscura
@@ -84,3 +92,22 @@ const dark: ThemeColors = {
 };
 
 export const Colors = { light, dark };
+
+// ¿Qué? Las medidas de la app que no cambian con el modo claro u oscuro: la escala de espacios, los radios de las esquinas y los tamaños.
+// ¿Para qué? Que el espacio y la forma tengan una sola regla (rediseño #847, issue #859) y no un número suelto en cada pantalla.
+// ¿Impacto? Las piezas comunes (Tarjeta, Fila, Boton, BarraDePestanas) las usan. Una pantalla nueva pide `Espacios.m` en vez de escribir 12.
+export const Espacios = { xs: 4, s: 8, m: 12, l: 16, xl: 24 } as const;
+
+export const Radios = {
+  tarjeta: 16, // tarjeta rellena sin borde
+  campo: 8, // campos de formulario, que siguen con borde (el contorno es la señal de dónde se escribe)
+  pildora: 999, // botones y etiquetas
+} as const;
+
+export const Medidas = {
+  alturaTactil: 48, // alto mínimo de un botón (el mínimo táctil es 44)
+  iconoBarra: 28, // ícono de la barra inferior
+  iconoNivel: 24, // ícono de nivel (carita) en filas y leyendas
+  lineaFina: 1, // separador entre filas
+  circuloVacio: 72, // círculo suave detrás del ícono de un estado vacío
+} as const;

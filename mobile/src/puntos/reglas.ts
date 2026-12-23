@@ -20,7 +20,7 @@ export type ComentarioPunto = components["schemas"]["ComentarioResponse"];
 
 // ¿Qué? Los tres estados que el administrador puede filtrar. Son los valores que el backend entiende en `estado`.
 export type FiltroEstadoPunto = "todos" | "activos" | "baja";
-export const FILTROS_DE_ESTADO: readonly FiltroEstadoPunto[] = ["todos", "activos", "baja"];
+export const FILTROS_DE_ESTADO: readonly FiltroEstadoPunto[] = ["activos", "baja", "todos"];
 
 // ¿Qué? Los parámetros que se mandan al backend. `estado` va siempre; la búsqueda y la localidad solo si se eligieron.
 export function parametrosDePuntos(

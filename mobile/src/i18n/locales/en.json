@@ -32,12 +32,29 @@
     "en": "English"
   },
   "auth": {
+    "bienvenida": {
+      "frase": "Manage recycling and reports for your community.",
+      "unirme": "Join VerdeApp",
+      "yaTengoCuenta": "I already have an account",
+      "terminos": "Terms of use",
+      "privacidad": "Privacy policy"
+    },
     "login": {
-      "title": "Log in to VerdeApp",
-      "subtitle": "Manage recycling and reports for your community.",
       "submit": "Log In",
+      "forgotPassword": "Forgot your password?",
+      "noAccount": "Don't have an account?",
+      "createAccountLink": "Sign up",
       "errorDefault": "Incorrect credentials. Check your email and password.",
       "sessionExpired": "Your session expired. Please log in again."
+    },
+    "forgotPassword": {
+      "title": "Recover password",
+      "subtitle": "Enter your email and we will send you a link to create a new password. The link opens in your browser.",
+      "submit": "Send link",
+      "revisaTitulo": "Check your email",
+      "revisaTexto": "If {{correo}} is registered, we sent you a link to reset your password. The link opens in your browser.",
+      "volverLogin": "Back to log in",
+      "otroCorreo": "Didn't get it? Use another email"
     },
     "changePassword": {
       "title": "Change password",
@@ -60,7 +77,70 @@
       }
     },
     "register": {
+      "chooseRoleSubtitle": "Choose your role so we show you what you need",
+      "roleResident": "Resident",
+      "roleRecycler": "Recycler",
+      "adminAviso": "Do you manage a residential complex? Your account is created with an invitation sent to your email.",
+      "steps": {
+        "datos": "Your details",
+        "conjunto": "Your complex",
+        "cuenta": "Your account",
+        "progress": "Step {{actual}} of {{total}}",
+        "back": "Back",
+        "next": "Next"
+      },
+      "fields": {
+        "firstName": "First name",
+        "lastName": "Last name",
+        "phone": "Phone (optional)",
+        "operativeHeading": "Where you work",
+        "locality": "District",
+        "selectLocality": "Select your district",
+        "searchLocality": "Search district",
+        "noLocalities": "No district matches your search.",
+        "firstLocality": "Choose your district first.",
+        "conjunto": "Residential complex",
+        "conjuntoPlaceholder": "Search for your complex by name",
+        "unitType": "Unit type",
+        "unitTypeTower": "Tower",
+        "unitTypeInterior": "Interior",
+        "unitTypeBlock": "Block",
+        "unitTypeHouse": "House",
+        "unitNumber": "Number or letter",
+        "unitNumberPlaceholder": "E.g. 3, B",
+        "apto": "Apartment",
+        "aptoPlaceholder": "E.g. 402",
+        "codigoAcceso": "Complex access code",
+        "codigoAccesoPlaceholder": "6 letters or numbers",
+        "codigoAccesoHint": "Ask your complex administrator for it (notice board, complex group).",
+        "association": "Association (optional)",
+        "associationPlaceholder": "E.g. ARB",
+        "email": "Email",
+        "confirmEmail": "Confirm email",
+        "password": "Password",
+        "passwordPlaceholder": "8 or more characters, uppercase, lowercase and a number",
+        "confirmPassword": "Confirm password",
+        "confirmPasswordPlaceholder": "Repeat the password"
+      },
+      "acceptTermsLabel": "Accept the terms of use and the privacy policy",
+      "termsPrefix": "I accept the",
+      "termsLinkLabel": "Terms of use",
+      "andThe": "and the",
+      "privacyLinkLabel": "Privacy policy",
+      "brandSuffix": "of VerdeApp",
+      "submit": "Create account",
+      "success": {
+        "message": "Registration received. Check your email to activate your account.",
+        "next": "We sent an email to {{email}}. Open it and tap the link to activate your account; the link opens in your browser. Then you can log in here.",
+        "backToLogin": "Back to log in"
+      },
       "validation": {
+        "required": "This field is required",
+        "confirmEmailRequired": "You must confirm your email",
+        "emailsMismatch": "The emails do not match",
+        "codigoAccesoFormat": "The code has {{n}} letters or numbers (no 0, O, 1, I or L)",
+        "phoneInvalid": "The phone number must have between 7 and 10 digits.",
+        "unitFormatInvalid": "Only letters, numbers, and a single space or hyphen as a separator are allowed.",
         "passwordMin": "Minimum 8 characters",
         "passwordUppercase": "Must include at least one uppercase letter",
         "passwordLowercase": "Must include at least one lowercase letter",
@@ -115,12 +195,13 @@
     "notificaciones": "Notifications",
     "perfil": "My profile",
     "cambiarContrasena": "Change password",
+    "registro": "Create account",
+    "olvideContrasena": "Recover password",
     "soporte": "Technical support",
     "comunicado": "Announcement",
     "puntoAcopio": "Collection point",
     "auditar": "Audit building",
     "auditoria": "Audit",
-    "conjunto": "Building",
     "editarConjunto": "Edit building details",
     "invitarReciclador": "Invite recycler",
     "solicitarOtroConjunto": "Request another complex",
@@ -154,7 +235,14 @@
       "claro": "Light",
       "oscuro": "Dark"
     },
-    "soporte": "Technical support"
+    "soporte": "Technical support",
+    "grupos": {
+      "cuenta": "Account",
+      "preferencias": "Preferences",
+      "ayuda": "Help and legal"
+    },
+    "terminos": "Terms of use",
+    "privacidad": "Privacy policy"
   },
   "estados": {
     "sinConexion": "No connection to the server",
@@ -162,8 +250,15 @@
     "errorServidorMensaje": "Try again in a moment.",
     "reintentar": "Retry",
     "noSePudoCargar": "Could not load",
+    "noSePudoActualizar": "Could not update. What you see may be out of date.",
     "sinPermisoTitulo": "You do not have access to this screen",
     "sinPermisoMensaje": "If you think this is a mistake, write to the support team."
+  },
+  "visor": {
+    "imagen": "Enlarged image",
+    "cerrar": "Close image",
+    "ampliar": "Enlarge image",
+    "verAdjunto": "View attachment"
   },
   "lista": {
     "mostrando": "Showing {{cargados}} of {{total}}",
@@ -208,6 +303,11 @@
     "phonePlaceholder": "E.g.: 3001234567",
     "associationPlaceholder": "E.g.: INDEPENDENT",
     "saveChanges": "Save changes",
+    "discard": {
+      "title": "Discard your changes?",
+      "message": "What you changed will not be saved.",
+      "confirm": "Yes, discard"
+    },
     "validation": {
       "firstNameRequired": "First name is required.",
       "lastNameRequired": "Last name is required.",
@@ -282,7 +382,7 @@
     "comentarioAyudaOtros": "Explain your request in your own words.",
     "comentarioAyudaApagado": "It is only enabled when you choose Other.",
     "conjuntoEtiqueta": "Which building are you talking about?",
-    "conjuntoAyuda": "If you do not pick one, the request is sent without a property.",
+    "conjuntoAyuda": "If you do not pick one, the request is sent without a building.",
     "enviar": "Send request",
     "enviando": "Sending...",
     "faltaMotivo": "Choose a reason to be able to send.",
@@ -349,13 +449,23 @@
       "errorDeCarga": "Couldn't load the SHUT status."
     },
     "conjunto": {
-      "titulo": "My property · last {{semanas}} weeks",
+      "titulo": "My building",
+      "periodo": "Last {{semanas}} weeks",
       "buenas": "{{buenas}} of {{total}} Good",
-      "ultima": "Latest: {{fecha}}",
-      "sinAuditorias": "There are no audits in your property yet",
-      "ver": "See full performance",
+      "ultima": "Latest: {{nivel}}",
+      "puntos": "By week, oldest to current: {{niveles}}",
+      "sinAuditoriasSemana": "no audits",
+      "temaAReforzar": "Topic to reinforce: {{tema}}",
+      "sinAuditorias": "There are no audits in your building yet",
       "pistaAbrir": "Press to see the full performance",
-      "errorDeCarga": "Couldn't load your property summary."
+      "errorDeCarga": "Couldn't load your building summary."
+    },
+    "avisos": {
+      "titulo": "Recent notices",
+      "vacioTitulo": "No notices yet",
+      "vacio": "When there is one, you will see it here.",
+      "errorDeCarga": "Notices could not be loaded.",
+      "pistaAbrir": "Press to go to Notices"
     }
   },
   "desempeno": {
@@ -400,6 +510,7 @@
     "temas": {
       "titulo": "Topics in the period",
       "pista": "Sorted by how many audits were Fair or Poor. With little data this is a hint, not a conclusion.",
+      "leyendaNumeros": "The three numbers for each topic are how many audits were rated, in this order:",
       "regularOMalo": "Fair or Poor: {{cantidad}} of {{total}}",
       "sinRegularNiMalo": "No Fair or Poor ({{total}})",
       "columnaTema": "Topic",
@@ -446,9 +557,8 @@
       "RECICLAJE": "Recycling"
     },
     "editedBadge": "Edited",
-    "viewAttachment": "View attachment",
     "feed": {
-      "empty": "No active announcements right now.",
+      "empty": "There are no active announcements yet.",
       "filtroLabel": "Filter by type",
       "filtroTodos": "All",
       "estaSemana": "This week",
@@ -469,7 +579,7 @@
         "vigentes": "Active",
         "vencidos": "Expired"
       },
-      "emptyVigentes": "You have no active announcements. The ones that already expired are in the “Expired” tab.",
+      "emptyVigentes": "You don't have any active announcements yet. Create one with “+ New announcement”; the ones that already expired are in the “Expired” tab.",
       "emptyVencidos": "You don't have any expired announcements yet.",
       "vacioTitulo": "No notices",
       "creadoEl": "Created on {{fecha}}",
@@ -543,7 +653,7 @@
       "ADMIN_CONJUNTO": "Building Administrators"
     },
     "feed": {
-      "empty": "No active news right now.",
+      "empty": "There is no active news yet.",
       "vacioTitulo": "No updates yet"
     },
     "admin": {
@@ -552,8 +662,8 @@
       "todas": "All",
       "verArchivadas": "Show archived",
       "vacioTitulo": "You haven't posted any news item yet.",
-      "vacioMensaje": "When you post a notice for the platform, it will show up here.",
-      "vacioFiltroTitulo": "No news match those filters.",
+      "vacioMensaje": "Create the first one with “+ New news item”. When you post it, it will show up here.",
+      "vacioFiltroTitulo": "No news matches those filters.",
       "vacioFiltroMensaje": "Try another search or another role.",
       "destino": {
         "todos": "All buildings",
@@ -615,7 +725,7 @@
     "ficha": {
       "ariaLabel": "Details of {{nombre}}",
       "photoAlt": "Photo of {{nombre}}",
-      "location": "Location",
+      "location": "Address",
       "contact": "Contact",
       "howToGetThere": "Get directions",
       "howToGetThereAria": "Get directions to {{nombre}} on Google Maps",
@@ -632,7 +742,7 @@
     },
     "allLocalities": "All districts",
     "searchPoints": "Search by name or address",
-    "emptyPoints": "No collection points registered in this district.",
+    "emptyPoints": "There are no collection points registered in this district yet.",
     "noPointsMatch": "No point matches your search.",
     "infoPuntos": {
       "titulo": "What is an ECA?",
@@ -642,18 +752,18 @@
       "enlaceRuor": "See the registered organizations (RUOR)",
       "enlaceSui": "Check the operating status (SUI)"
     },
-    "locality": "Locality",
+    "locality": "District",
     "vacioTitulo": "No collection points",
     "selector": {
-      "elegir": "Choose a locality",
-      "buscar": "Search locality",
-      "sinResultados": "No locality matches your search."
+      "elegir": "Choose a district",
+      "buscar": "Search district",
+      "sinResultados": "No district matches your search."
     },
     "call": "Call",
     "noPhone": "Does not share their phone",
     "ownLocality": "Your district: {{localidad}}",
     "ownLocalityUnknown": "We couldn't detect your district",
-    "emptyRecyclers": "No recyclers registered in this district.",
+    "emptyRecyclers": "There are no recyclers registered in this district yet.",
     "tabs": {
       "recyclers": "Recyclers",
       "points": "Collection points"
@@ -673,17 +783,11 @@
     "necesitaAuditoria": "Needs an audit",
     "sinConjuntosTitulo": "No authorized buildings",
     "sinConjuntos": "You don't have any authorized building yet. Once an administrator invites you and you accept, it will appear here.",
-    "presente": "You are at the building",
-    "ausente": "You have not arrived",
-    "shutLleno": "Waste room full",
-    "shutLibre": "Waste room free",
     "invitadoPor": "Invited by {{nombre}}",
     "aceptar": "Accept",
     "rechazar": "Reject",
     "aceptarAria": "Accept the invitation to {{conjunto}}",
     "rechazarAria": "Decline the invitation to {{conjunto}}",
-    "enviarTitulo": "Send notification",
-    "enviarSubtitulo": "Notify the residents and the administrator of {{conjunto}}.",
     "acciones": {
       "llegada": "I arrived at the building",
       "shutLleno": "Waste room is full",
@@ -692,17 +796,10 @@
     },
     "razon": {
       "yaPresente": "You've already arrived",
-      "avisoLlegadaReciente": "You notified less than 2 h ago",
+      "avisoLlegadaReciente": "You reported recently. You can report again 2 hours after your arrival.",
       "debesLlegarPrimero": "Notify your arrival first",
       "yaEstaLleno": "Already reported as full",
       "yaEstaLibre": "Already reported as free"
-    },
-    "motivo": {
-      "yaPresente": "You already checked in at this building — check out before checking in again.",
-      "avisoLlegadaReciente": "You already checked in at this building less than 2 hours ago.",
-      "debesLlegarPrimero": "You must check in at this building before using this notification.",
-      "yaEstaLleno": "This building's SHUT is already reported as full.",
-      "yaEstaLibre": "This building's SHUT is already reported as free."
     },
     "confirmTitulos": {
       "llegada": "Notify that you've arrived?",
@@ -715,16 +812,27 @@
     "avisoEnviado": "Notification sent: \"{{label}}\"",
     "auditoriaPendienteTitulo": "Weekly audit pending",
     "auditoriaPendienteSubtitulo": "Rate how the material is being sorted at {{conjunto}} this week.",
-    "auditarAhora": "Audit now"
+    "auditarAhora": "Audit now",
+    "visita": {
+      "titulo": "Your visit to {{conjunto}}",
+      "llegada": "Arrival",
+      "yaAvisaste": "You already reported your arrival",
+      "shut": "SHUT status",
+      "lleno": "Full",
+      "libre": "Free",
+      "final": "End of sorting"
+    }
   },
   "auditorias": {
     "pendienteTitulo": "Pending this week",
     "pendiente": "Pending",
     "alDiaEtiqueta": "Up to date",
-    "alDia": "You already sent this week's ({{fecha}})",
+    "alDia": "You already sent this week's audit ({{fecha}})",
     "auditarAria": "Audit {{conjunto}} now",
     "vacioTitulo": "No audits",
     "vacio": "You haven't sent any audits yet.",
+    "todosLosConjuntos": "All my buildings",
+    "filtrarPorConjunto": "View the history of one building",
     "misAuditorias": "My audits",
     "detalle": {
       "descripcionTitulo": "Description",
@@ -763,21 +871,19 @@
     "enviada": "Audit submitted."
   },
   "inicioAdminConjunto": {
-    "titulo": "Buildings you administer",
     "vacio": "You don't have any building assigned yet. Contact the VerdeApp team.",
-    "registrado": "{{pct}}% registered",
-    "avisosNuevos_one": "{{count}} new notice",
-    "avisosNuevos_other": "{{count}} new notices",
     "vacioTitulo": "No buildings",
-    "noDisponibleTitulo": "This building isn't available",
-    "noDisponible": "You may no longer administer it.",
     "auditoriaTitulo": "New audit of your building",
     "verAuditoria": "View",
     "desvinculacionTitulo": "Unlink request approved",
     "entendido": "Got it",
     "errorAccion": "The action couldn't be completed. Please try again.",
     "errorAvisos": "We couldn't load this information. Please try again later.",
-    "solicitarOtro": "+ Request another complex"
+    "solicitarOtro": "Request another complex",
+    "selector": "Building",
+    "conAvisos": "has unread notices",
+    "noDisponibleTitulo": "This building isn't available",
+    "noDisponible": "You may no longer administer it."
   },
   "adminConjunto": {
     "tabs": {
@@ -786,14 +892,18 @@
       "recicladores": "Recyclers"
     },
     "cobertura": {
-      "title": "Apartments registered on VerdeApp",
+      "title": "Building information",
       "ofTotal": "of {{total}} apartments",
       "alreadyHaveResidents": "apartments already have residents",
       "barAria": "{{registrados}} of {{total}} apartments registered",
       "missing": "apartments still to register",
       "residents": "residents with an account",
       "explain": "An apartment counts as registered if it has at least one resident with an account.",
-      "noTotal": "Set the building's apartments with «Edit building details» to see how many are missing."
+      "noTotal": "Set the building's apartments with “Edit” to see how many are missing.",
+      "edit": "Edit",
+      "editAria": "Edit building details",
+      "nit": "Tax ID: {{valor}}",
+      "sinDefinir": "not set"
     },
     "codigo": {
       "title": "Access code",
@@ -810,13 +920,6 @@
       "copied": "Copied",
       "codigoAria": "Access code: {{codigo}}"
     },
-    "datos": {
-      "title": "Building details",
-      "nit": "Tax ID: {{valor}}",
-      "apartamentos": "Apartments in the building: {{valor}}",
-      "sinDefinir": "not set",
-      "editButton": "Edit building details"
-    },
     "editForm": {
       "nit": "Tax ID (optional)",
       "totalApartments": "Number of apartments (optional)",
@@ -829,7 +932,7 @@
     "desvinculacion": {
       "sectionTitle": "Your role as administrator",
       "solicitarButton": "Stop administering this building",
-      "clarification": "This sends a request to the VerdeApp team. They review it and we'll let you know the answer; until then you keep administering the building.",
+      "clarification": "This sends a request to the VerdeApp team. You keep administering while they review it.",
       "pendingBadge": "Unlink request pending",
       "motivoLabel": "Reason (optional)",
       "motivoPlaceholder": "E.g.: Contract ended",
@@ -896,7 +999,7 @@
   "agenda": {
     "pendingTitle": "To discuss",
     "archivedTitle": "Archived",
-    "emptyPending": "There are no topics to discuss in this building yet.",
+    "emptyPending": "There are no topics to discuss in this building yet. Add one with “+ Add topic”.",
     "emptyArchived": "You haven't archived any topic in this building yet.",
     "archivedHint": "Topics that have already been resolved stay here. They work as the committee's history.",
     "noConjuntos": "You don't have any building assigned yet. Contact the VerdeApp team.",
@@ -913,7 +1016,6 @@
     "deleteTitle": "Delete this topic?",
     "deleteWarning": "It is deleted permanently and does not stay in the history. If it was simply resolved, archive it instead.",
     "deleteConfirm": "Yes, delete",
-    "viewPhoto": "View photo",
     "actionError": "The action could not be completed. Please try again.",
     "restoredToast": "Topic moved back to To discuss.",
     "deletedToast": "Topic deleted.",
@@ -964,7 +1066,6 @@
   "adminSistema": {
     "pendientes_one": "{{count}} pending request to resolve.",
     "pendientes_other": "{{count}} pending requests to resolve.",
-    "verSolicitudes": "View requests",
     "estado": {
       "activo": "Active",
       "inactivo": "Inactive"
@@ -982,18 +1083,17 @@
       "sinLocalidades": "No district matches your search.",
       "conjunto": "Building",
       "todosConjuntos": "All buildings",
+      "elegirLocalidadPrimero": "Choose a district first",
       "quitarConjunto": "Clear the building filter",
       "buscar": "Search by name or email...",
       "localidad": "Filter by district",
       "todasLocalidades": "All districts",
-      "inactivos": "Inactive {{count}}",
-      "sinInactivos": "There are no inactive accounts in this tab."
+      "sinInactivos": "There are no inactive accounts in this tab.",
+      "soloInactivos": "Inactive only ({{count}})"
     },
     "ficha": {
       "secciones": {
-        "personal": "Personal details",
-        "cuenta": "Account",
-        "desactivada": "Deactivated account"
+        "personal": "Personal details"
       },
       "campos": {
         "correo": "Email",
@@ -1003,22 +1103,13 @@
         "localidad": "District",
         "asociacion": "Association",
         "conjuntos": "Buildings",
-        "directorio": "Directory contact",
-        "correoVerificado": "Email verified",
-        "idioma": "Language",
-        "bloqueo": "Login lockout",
-        "desde": "Since",
-        "motivo": "Reason"
+        "directorio": "Directory contact"
       },
-      "si": "Yes",
-      "no": "No",
       "visible": "Visible",
       "oculto": "Hidden",
-      "sinBloqueo": "Not locked",
-      "bloqueadaHasta": "Locked until {{hora}}",
       "sinMotivo": "No reason recorded",
-      "desactivar": "Disable",
-      "activar": "Enable",
+      "desactivar": "Disable account",
+      "activar": "Enable account",
       "activada": "Account enabled.",
       "desactivada": "Account disabled.",
       "errorCambio": "Could not update the account's status.",
@@ -1027,19 +1118,30 @@
         "tituloActivar": "Enable this account?",
         "cuerpoDesactivar": "{{correo}} won't be able to log in until you enable it again.",
         "cuerpoActivar": "{{correo}} will be able to log in normally again.",
-        "si": "Yes, continue",
         "motivo": "Reason (optional)",
-        "motivoEjemplo": "For example: moved to another building, duplicate account..."
+        "motivoEjemplo": "For example: moved to another building, duplicate account...",
+        "desactivar": "Disable",
+        "activar": "Enable"
+      },
+      "estado": {
+        "puedeEntrar": "Can sign in",
+        "puedeEntrarDetalle": "Email verified and not locked",
+        "bloqueada": "Locked after failed attempts",
+        "bloqueadaDetalle": "It unlocks by itself at {{hora}}",
+        "sinVerificar": "Email not verified",
+        "sinVerificarDetalle": "Cannot sign in until it is verified",
+        "desactivada": "Account disabled",
+        "desde": "Since {{fecha}}",
+        "motivo": "Reason: {{motivo}}"
       }
     },
-    "invitarBoton": "+ Invite administrator",
+    "invitarBoton": "Invite administrator",
     "invitar": {
       "descripcion": "You only need their email. The invited person will set their own password and complete their details when accepting the invitation.",
       "correo": "Email of the administrator to invite",
       "correoRequerido": "Type the email of the person to invite.",
       "localidad": "District",
       "elegirLocalidad": "Select a district...",
-      "primeroLocalidad": "Select a district first to search for the building.",
       "conjuntos": "Buildings to assign",
       "buscarConjuntos": "Search buildings",
       "quitar": "Remove {{nombre}}",
@@ -1054,11 +1156,9 @@
       "exito": "Invitation sent to {{correo}}. Once accepted, they will be assigned to the selected buildings.",
       "errorPorDefecto": "The invitation could not be sent. Check the details and try again."
     },
-    "asignarBoton": "+ Assign building",
+    "asignarBoton": "Assign buildings",
     "asignar": {
       "descripcion": "Link a building with no administrator to someone who is already a Building Administrator.",
-      "paso1": "1. Find the administrator",
-      "paso2": "2. Choose the district and the building",
       "buscar": "Search administrator",
       "placeholder": "Name, last name, or email",
       "pista": "Type to search. Results appear as you type.",
@@ -1067,7 +1167,6 @@
       "ningunConjunto": "No buildings yet",
       "localidad": "District",
       "elegirLocalidad": "Select a district...",
-      "primeroLocalidad": "Select a district first to search for the building.",
       "buscarConjunto": "Search building without administrator",
       "tituloBuscador": "Buildings without administrator",
       "asignar": "Assign building",
@@ -1076,8 +1175,21 @@
       "confirmarSi": "Yes, assign",
       "exito": "Building assigned successfully.",
       "errorPorDefecto": "The building could not be assigned.",
-      "errorBusqueda": "Could not search for administrators."
-    }
+      "errorBusqueda": "Could not search for administrators.",
+      "cambiar": "Change",
+      "conjunto": "Building",
+      "cuantos_one": "{{count}} building",
+      "cuantos_other": "{{count}} buildings",
+      "yMas": "and {{count}} more"
+    },
+    "campoConjunto": {
+      "primeroLocalidad": "Choose a district first",
+      "ayuda": "Buildings from the chosen district are shown."
+    },
+    "invitarDetalle": "Someone who has no account yet",
+    "asignarDetalle": "To an existing administrator",
+    "invitarOAsignar": "Invite or assign",
+    "queHacer": "What do you want to do?"
   },
   "buscadorConjuntos": {
     "titulo": "Choose a building",
@@ -1124,12 +1236,11 @@
     "vacioFiltro": "No request matches these filters for now.",
     "vacioFiltroMensaje": "Try another status or priority.",
     "deAutor": "From {{nombre}}",
-    "sinConjunto": "No housing complex",
+    "sinConjunto": "No building",
     "tarjeta": "{{autor}}. {{conjunto}}. {{estado}}. {{prioridad}}. {{fecha}}. {{texto}}",
     "detalle": {
       "noDisponibleTitulo": "This request is no longer available.",
       "noDisponibleMensaje": "Go back to the list of requests and open it again.",
-      "verFoto": "View photo",
       "respuestaTitulo": "Reply sent ({{fecha}})",
       "responder": "Reply",
       "cambiarRespuesta": "Change reply",
@@ -1175,8 +1286,8 @@
       "rechazar": "Reject",
       "aprobarDe": "Approve {{nombre}}'s request",
       "rechazarDe": "Reject {{nombre}}'s request",
-      "vacioTitulo": "No pending requests.",
-      "vacioMensaje": "When an administrator asks to stop managing a housing complex, the request will show up here.",
+      "vacioTitulo": "There are no pending requests yet.",
+      "vacioMensaje": "When an administrator asks to stop managing a building, the request will show up here.",
       "aprobada": "Request approved.",
       "rechazada": "Request rejected.",
       "errorDefault": "The request could not be processed.",
@@ -1196,35 +1307,35 @@
   "puntosAdmin": {
     "titulo": "Collection points",
     "buscar": "Search by name or address",
-    "estado": "Status",
     "estados": {
       "todos": "All",
       "activos": "Active",
       "baja": "Deactivated"
     },
-    "todasLocalidades": "All localities",
-    "localidad": "Locality",
+    "todasLocalidades": "All districts",
+    "localidad": "District",
     "selector": {
-      "elegir": "Choose a locality",
-      "buscar": "Search locality",
-      "sinResultados": "No locality matches your search."
-    },
-    "resumen": {
-      "puntos_one": "{{count}} point",
-      "puntos_other": "{{count}} points",
-      "localidades_one": "{{count}} locality",
-      "localidades_other": "{{count}} localities",
-      "en": "{{puntos}} in {{localidades}}"
+      "elegir": "Choose a district",
+      "buscar": "Search district",
+      "sinResultados": "No district matches your search."
     },
     "activo": "Active",
     "deBaja": "Deactivated",
     "sinTelefono": "No phone",
     "sinEncargado": "No manager",
     "vacioTitulo": "No collection points registered yet.",
-    "vacioMensaje": "When you register a point, it will show up here.",
+    "vacioMensaje": "Register the first one with “+ New point”. It will show up here.",
+    "vacioActivosTitulo": "There are no active collection points yet.",
+    "vacioActivosMensaje": "Reactivate a deactivated point or register one with “+ New point”.",
+    "vacioBajaTitulo": "There are no deactivated collection points yet.",
+    "vacioBajaMensaje": "When you deactivate a point, it will appear here.",
     "vacioFiltroTitulo": "No point matches your search.",
-    "vacioFiltroMensaje": "Try another name, another status or another locality.",
+    "vacioFiltroMensaje": "Try another name, another status or another district.",
     "acciones": {
+      "bajaDetalle": "Stops showing in the directory",
+      "reactivarDetalle": "Shows in the directory again",
+      "eliminarDetalle": "It is deleted and cannot be undone",
+      "mas": "More actions",
       "darDeBaja": "Deactivate",
       "reactivar": "Reactivate",
       "eliminar": "Delete permanently",
@@ -1261,10 +1372,12 @@
       "nombrePlaceholder": "E.g.: ECA Kennedy",
       "direccion": "Address",
       "direccionPlaceholder": "E.g.: Carrera 84 # 11A-34",
-      "localidad": "Locality",
-      "localidadElegir": "Select a locality",
-      "encargado": "Contact person's name (optional)",
-      "telefono": "Contact phone (optional)",
+      "localidad": "District",
+      "localidadElegir": "Select a district",
+      "contacto": "Contact (optional)",
+      "errorLocalidades": "Could not load the districts.",
+      "encargado": "Manager name",
+      "telefono": "Contact phone",
       "foto": "Point photo (optional)",
       "fotoActual": "Current point photo",
       "motivo": "Reason for the change (optional, saved in the comments)",
@@ -1279,7 +1392,7 @@
       "validacion": {
         "nombreRequerido": "Name is required.",
         "direccionRequerida": "Address is required.",
-        "localidadRequerida": "Select a locality."
+        "localidadRequerida": "Select a district."
       }
     },
     "comentarios": {

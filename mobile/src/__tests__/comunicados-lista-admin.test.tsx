@@ -114,7 +114,7 @@ describe("Comunicados del administrador · lista", () => {
     await abrir();
     const usuario = userEvent.setup();
 
-    expect(await screen.findByText(/No tienes comunicados vigentes/)).toBeOnTheScreen();
+    expect(await screen.findByText(/Todavía no tienes comunicados vigentes/)).toBeOnTheScreen();
     await usuario.press(screen.getByRole("tab", { name: "Vencidos" }));
     expect(await screen.findByText("Todavía no tienes comunicados vencidos.")).toBeOnTheScreen();
   });

@@ -144,13 +144,13 @@ describe("Inicio del Administrador del Sistema", () => {
     expect(screen.queryByText(/pendiente/)).not.toBeOnTheScreen();
   });
 
-  it("con solicitudes suma soporte y desvinculaciones, y «Ver solicitudes» abre esa pantalla", async () => {
+  it("con solicitudes suma soporte y desvinculaciones, y tocar el aviso abre esa pantalla", async () => {
     soporte = 3;
     desvinculaciones = 1;
     const usuario = await abrir();
 
     expect(await screen.findByText("4 solicitudes pendientes por resolver.")).toBeOnTheScreen();
-    await usuario.press(screen.getByRole("button", { name: "Ver solicitudes" }));
+    await usuario.press(screen.getByText("4 solicitudes pendientes por resolver."));
 
     expect(await screen.findByRole("tab", { name: "Soporte técnico" })).toBeSelected();
     expect(screen).toHavePathname("/admin-sistema/solicitudes");

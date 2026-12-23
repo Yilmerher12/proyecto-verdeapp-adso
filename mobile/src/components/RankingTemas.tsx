@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { Boton } from "@/components/Boton";
 import { EstadoVacio } from "@/components/EstadosComunes";
+import { LeyendaNiveles } from "@/components/LeyendaNiveles";
 import {
   CAMPOS_POR_NIVEL,
   rankingTemas,
@@ -42,6 +43,15 @@ export function RankingTemas({ temas }: { temas: TemaDesempeno[] }) {
             }
             variante="secundario"
           />
+
+          {comoTabla ? null : (
+            <>
+              <Text style={[styles.pista, { color: theme.textMuted }]}>
+                {t("desempeno.temas.leyendaNumeros")}
+              </Text>
+              <LeyendaNiveles />
+            </>
+          )}
 
           {comoTabla ? (
             <View accessibilityLabel={t("desempeno.temas.tablaCaption")}>

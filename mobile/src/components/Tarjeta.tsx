@@ -1,0 +1,60 @@
+import type { ReactNode } from "react";
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+
+import { Espacios, Radios } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
+
+// ¿Qué? La tarjeta común de la app: relleno del color `card`, esquinas de 16 y sin borde. Si se le pasa `alPresionar`, se puede tocar. Con `accesibilidad` se lee como un solo elemento.
+// ¿Para qué? Reemplaza a las cajas con borde de 1 px que cada pantalla armaba a mano (rediseño #847, sección 9.1, issue #859).
+//           Se separa del fondo de la pantalla (`inset`) por el color, no por una línea.
+// ¿Impacto? `color` cambia el relleno para una tarjeta de aviso (`errorSoft`, `warningSoft`...). Con `alPresionar` se dibuja
+//           como botón; `accesibilidad` es el texto que lee el lector de pantalla. El espacio interno es 16 y se cambia con `estilo`.
+export function Tarjeta({
+  children,
+  alPresionar,
+  accesibilidad,
+  pista,
+  color,
+  estilo,
+  deshabilitado = false,
+}: {
+  children: ReactNode;
+  alPresionar?: () => void;
+  accesibilidad?: string;
+  pista?: string;
+  color?: string;
+  estilo?: StyleProp<ViewStyle>;
+  deshabilitado?: boolean;
+}) {
+  const theme = useTheme();
+  const fondo = { backgroundColor: color ?? theme.card };
+
+  if (alPresionar) {
+    return (
+      <Pressable
+        accessibilityHint={pista}
+        accessibilityLabel={accesibilidad}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: deshabilitado }}
+        disabled={deshabilitado}
+        onPress={alPresionar}
+        style={[styles.tarjeta, fondo, estilo]}
+      >
+        {children}
+      </Pressable>
+    );
+  }
+  return (
+    <View
+      accessibilityLabel={accesibilidad}
+      accessible={accesibilidad ? true : undefined}
+      style={[styles.tarjeta, fondo, estilo]}
+    >
+      {children}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  tarjeta: { borderRadius: Radios.tarjeta, padding: Espacios.l, gap: Espacios.s },
+});

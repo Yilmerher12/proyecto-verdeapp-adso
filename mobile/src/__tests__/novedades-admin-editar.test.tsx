@@ -93,7 +93,7 @@ describe("Editar novedad", () => {
     expect(screen.getByLabelText("Enlace de video de YouTube (opcional)")).toHaveDisplayValue(
       "https://youtu.be/dQw4w9WgXcQ",
     );
-    expect(screen.getByText("Imagen adjunta actual")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Cambiar imagen" })).toBeOnTheScreen();
     expect(screen.getByRole("radio", { name: /Residentes/ })).toBeSelected();
     expect(screen.getByRole("radio", { name: /Residentes/ })).toBeDisabled();
     expect(screen.getByRole("radio", { name: /Elegir conjuntos/ })).toBeSelected();

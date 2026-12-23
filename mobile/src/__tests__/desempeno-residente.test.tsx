@@ -1,6 +1,7 @@
 import "@testing-library/react-native/matchers";
 
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
@@ -9,7 +10,7 @@ import i18n from "@/i18n";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { perfilDePrueba } from "@/test-utils/perfil";
 
-// ¿Qué? Pruebas de la pantalla «Desempeño» del Residente: se abre desde la tarjeta «Mi conjunto», muestra el panel de su
+// ¿Qué? Pruebas de la pantalla «Desempeño» del Residente: se abre desde la tarjeta de desempeño, muestra el panel de su
 //       conjunto con 8 semanas, carga el historial al abrir «Todas las auditorías» y la flecha vuelve al Inicio.
 // ¿Para qué? Es la pantalla interna del issue #789; que la ruta, la flecha y los datos queden bien conectados.
 // ¿Impacto? Se entra con una sesión guardada y el backend simulado, y se usa el router real.
@@ -31,7 +32,20 @@ const AUDITORIA = {
 async function abrir(url = "/residente") {
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
   simular((config) => {
+    if (esRuta(config, "auditorias-conjunto/a-1")) {
+      return {
+        status: 200,
+        data: {
+          ...AUDITORIA,
+          descripcion: "Mezclaban cartón mojado con papel limpio.",
+          ruta_evidencia: null,
+          ruta_evidencia_2: null,
+          ruta_evidencia_3: null,
+        },
+      };
+    }
     if (esRuta(config, "estado-shut")) return { status: 200, data: { lleno: false } };
+    if (esRuta(config, "mis-notificaciones")) return { status: 200, data: [] };
     if (esRuta(config, "desempeno/semana")) return { status: 200, data: [AUDITORIA] };
     if (esRuta(config, "auditorias-conjunto/desempeno")) {
       return {
@@ -55,9 +69,9 @@ describe("Desempeño del Residente", () => {
     await borrarTokens();
   });
 
-  it("se abre desde la tarjeta «Mi conjunto» y pide el desempeño de 8 semanas sin mandar conjunto", async () => {
+  it("se abre desde la tarjeta de desempeño y pide el desempeño de 8 semanas sin mandar conjunto", async () => {
     await abrir();
-    await userEvent.press(await screen.findByLabelText(/Mi conjunto/));
+    await userEvent.press(await screen.findByLabelText(/^Conjunto Prueba\. /));
 
     expect(await screen.findByText("Auditorías del período")).toBeOnTheScreen();
     const pedida = llamadas.filter(
@@ -85,10 +99,33 @@ describe("Desempeño del Residente", () => {
     expect(historial?.params).toEqual({ limit: 20, offset: 0 });
   });
 
+  it("tocar una auditoría del período abre su detalle y atrás vuelve a Desempeño (issue #842)", async () => {
+    await abrir("/residente/desempeno");
+
+    await userEvent.press(await screen.findByText("Separar el papel"));
+
+    await waitFor(() => expect(screen).toHavePathname("/auditoria"));
+    expect(screen).toHaveSearchParams({ id: "a-1" });
+    expect(await screen.findByText("Mezclaban cartón mojado con papel limpio.")).toBeOnTheScreen();
+    await act(async () => router.back());
+    await waitFor(() => expect(screen).toHavePathname("/residente/desempeno"));
+  });
+
+  it("tocar una auditoría de «Todas las auditorías» abre su detalle (issue #842)", async () => {
+    await abrir("/residente/desempeno");
+    await userEvent.press(await screen.findByRole("tab", { name: "Todas las auditorías" }));
+
+    await userEvent.press(await screen.findByText("Separar el papel"));
+
+    await waitFor(() => expect(screen).toHavePathname("/auditoria"));
+    expect(screen).toHaveSearchParams({ id: "a-1" });
+    expect(await screen.findByText("Mezclaban cartón mojado con papel limpio.")).toBeOnTheScreen();
+  });
+
   it("la flecha del encabezado regresa al Inicio", async () => {
-    // ¿Qué? Como en la app: se llega desde el Inicio (la tarjeta «Mi conjunto») y «atrás» vuelve ahí.
+    // ¿Qué? Como en la app: se llega desde el Inicio (la tarjeta de desempeño) y «atrás» vuelve ahí.
     await abrir("/residente");
-    await userEvent.press(await screen.findByRole("button", { name: /Mi conjunto/ }));
+    await userEvent.press(await screen.findByRole("button", { name: /^Conjunto Prueba\. / }));
     await screen.findByText("Auditorías del período");
 
     await userEvent.press(screen.getByRole("button", { name: "Volver" }));

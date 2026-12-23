@@ -169,5 +169,38 @@ describe("estados comunes", () => {
       expect(silueta).toBeOnTheScreen();
       expect(silueta.children).toHaveLength(3);
     });
+
+    it("la forma «tarjeta» dibuja una tarjeta por fila, con título y dos líneas dentro", async () => {
+      await render(<EsqueletoLista filas={2} />);
+
+      const silueta = screen.getByRole("progressbar", { name: "Cargando..." });
+      expect(silueta.children).toHaveLength(2);
+      expect(silueta.children[0]).toHaveStyle({ borderRadius: 16, backgroundColor: "#ffffff" });
+      expect((silueta.children[0] as { children: unknown[] }).children).toHaveLength(3);
+    });
+
+    it("la forma «grafica» es una sola tarjeta con ocho barras, sin importar `filas`", async () => {
+      await render(<EsqueletoLista forma="grafica" filas={5} />);
+
+      const silueta = screen.getByRole("progressbar", { name: "Cargando..." });
+      expect(silueta.children).toHaveLength(1);
+      const barras = (silueta.children[0] as { children: { children: unknown[] }[] }).children[1];
+      expect(barras.children).toHaveLength(8);
+    });
+
+    it("el vacío no lleva ningún botón", async () => {
+      await render(<EstadoVacio titulo="Sin comunicados" mensaje="Todavía no hay ninguno." />);
+
+      expect(screen.getByText("Sin comunicados")).toBeOnTheScreen();
+      expect(screen.queryByRole("button")).toBeNull();
+    });
+
+    it("la forma «fila» mide lo mismo que una fila de auditoría y no lleva margen propio (issue #843)", async () => {
+      await render(<EsqueletoLista forma="fila" filas={2} />);
+
+      const silueta = screen.getByRole("progressbar", { name: "Cargando..." });
+      expect(silueta).toHaveStyle({ padding: 0, gap: 12 });
+      expect(silueta.children[0]).toHaveStyle({ height: 44 });
+    });
   });
 });

@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { Tarjeta } from "@/components/Tarjeta";
+import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { useTheme } from "@/hooks/use-theme";
+import { Check, Copy, RefreshCw } from "lucide-react-native";
 
 // ¿Qué? El código de acceso del conjunto, para compartirlo con los residentes: se copia con un toque y se puede regenerar.
 // ¿Para qué? Es `CodigoAccesoConjunto.tsx` de la web. Con el código, los residentes se registran en el conjunto.
@@ -61,15 +63,18 @@ export function CodigoAccesoAdmin({
     }
   }
 
+  const { pedirConfirmacion, ventana } = useConfirmar();
   function confirmar() {
-    Alert.alert(t(`${k}.confirmTitle`), t(`${k}.confirmWarning`), [
-      { text: t("common.cancel"), style: "cancel" },
-      { text: t(`${k}.confirmButton`), style: "destructive", onPress: () => void regenerar() },
-    ]);
+    pedirConfirmacion({
+      titulo: t(`${k}.confirmTitle`),
+      mensaje: t(`${k}.confirmWarning`),
+      confirmar: t(`${k}.confirmButton`),
+      alConfirmar: () => void regenerar(),
+    });
   }
 
   return (
-    <View style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}>
+    <Tarjeta estilo={styles.tarjeta}>
       <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
         {t(`${k}.title`)}
       </Text>
@@ -89,15 +94,7 @@ export function CodigoAccesoAdmin({
           onPress={() => void copiar()}
           style={[styles.boton, { borderColor: theme.borderControl, borderWidth: 1 }]}
         >
-          <SymbolView
-            name={
-              copiado
-                ? { ios: "checkmark", android: "check" }
-                : { ios: "doc.on.doc", android: "content_copy" }
-            }
-            size={18}
-            tintColor={theme.link}
-          />
+          {copiado ? <Check size={18} color={theme.link} /> : <Copy size={18} color={theme.link} />}
           <Text style={[styles.textoBoton, { color: theme.link }]}>
             {copiado ? t(`${k}.copied`) : t(`${k}.copy`)}
           </Text>
@@ -112,11 +109,7 @@ export function CodigoAccesoAdmin({
           {regenerando ? (
             <ActivityIndicator color={theme.link} />
           ) : (
-            <SymbolView
-              name={{ ios: "arrow.clockwise", android: "refresh" }}
-              size={18}
-              tintColor={theme.link}
-            />
+            <RefreshCw size={18} color={theme.link} />
           )}
           <Text style={[styles.textoBoton, { color: theme.link }]}>
             {regenerando ? t(`${k}.regenerating`) : t(`${k}.regenerateButton`)}
@@ -133,12 +126,13 @@ export function CodigoAccesoAdmin({
           {error}
         </Text>
       ) : null}
-    </View>
+      {ventana}
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 14, gap: 10 },
+  tarjeta: { padding: 14, gap: 10 },
   titulo: { fontSize: 15, fontWeight: "700" },
   codigo: {
     fontFamily: "monospace",

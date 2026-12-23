@@ -10,6 +10,7 @@ import { InfoPlegable } from "@/components/InfoPlegable";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { useLocalidades } from "@/hooks/use-localidades";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 type Punto = components["schemas"]["PuntoAcopioDirectorioResponse"];
@@ -95,6 +96,7 @@ export function ListaPuntosAcopio({ rol }: { rol: "residente" | "reciclador" }) 
       />
       <View style={styles.selector}>
         <SelectorConjunto
+          sinBuscador
           conjuntos={opciones}
           activo={localidad}
           onCambiar={setLocalidad}
@@ -152,16 +154,15 @@ export function ListaPuntosAcopio({ rol }: { rol: "residente" | "reciclador" }) 
       }}
       renderItem={({ item }) => (
         <View style={styles.item}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${item.nombre}. ${item.direccion}. ${item.nombre_localidad}`}
-            onPress={() => abrirFicha(item)}
-            style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}
+          <Tarjeta
+            accesibilidad={`${item.nombre}. ${item.direccion}. ${item.nombre_localidad}`}
+            alPresionar={() => abrirFicha(item)}
+            estilo={styles.tarjeta}
           >
             <Text style={[styles.nombre, { color: theme.text }]}>{item.nombre}</Text>
             <Text style={{ color: theme.text }}>{item.direccion}</Text>
             <Text style={[styles.menor, { color: theme.textMuted }]}>{item.nombre_localidad}</Text>
-          </Pressable>
+          </Tarjeta>
         </View>
       )}
     />
@@ -182,7 +183,7 @@ const styles = StyleSheet.create({
   nota: { fontSize: 12 },
   enlace: { minHeight: 44, justifyContent: "center" },
   item: { paddingHorizontal: 16, paddingTop: 8 },
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 4, minHeight: 44 },
+  tarjeta: { padding: 12, gap: 4, minHeight: 44 },
   nombre: { fontSize: 16, fontWeight: "600" },
   menor: { fontSize: 12 },
 });

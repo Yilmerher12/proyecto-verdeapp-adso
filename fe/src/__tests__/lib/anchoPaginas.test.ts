@@ -2,7 +2,7 @@
  * Archivo: __tests__/lib/anchoPaginas.test.ts
  * Descripción: Falla si una página de la lista vuelve a escribir su propio ancho o relleno lateral.
  * ¿Para qué? Las páginas usan tres anchos fijos (`ANCHO_PAGINA`, ver config/anchoPagina.ts y
- *           docs/gestion-proyecto/decision-ancho-de-paginas.md). Antes cada una escribía su `max-w-*` y los
+ *           docs/gestion-proyecto/decisiones/decision-ancho-de-paginas.md). Antes cada una escribía su `max-w-*` y los
  *           paneles sumaban `sm:p-6`: unas páginas llegaban al borde y a otras les sobraba espacio.
  * ¿Impacto? Sin esta prueba, el próximo `max-w-5xl 2xl:max-w-6xl` suelto vuelve a colarse sin que nada
  *           avise. Si se agrega una página nueva con contenedor principal, súmala a PAGINAS.

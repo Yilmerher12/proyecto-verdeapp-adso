@@ -1,11 +1,12 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 
 import { EstadoDeError, EstadoVacio, EsqueletoLista } from "@/components/EstadosComunes";
 import { formatearFecha } from "@/fechas/formato";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { necesitaAuditoria, type ConjuntoAutorizado } from "@/reciclador/reglas";
+import { CircleCheck, Clock } from "lucide-react-native";
 
 // ¿Qué? «Pendiente esta semana»: una tarjeta por conjunto que dice si la auditoría de la semana está pendiente (con «Auditar
 //       ahora») o ya se envió («Ya enviaste la de esta semana (fecha)»).
@@ -67,11 +68,7 @@ export function PendientesAuditoria({
                 {c.nombre_conjunto}
               </Text>
               <View style={styles.etiqueta}>
-                <SymbolView
-                  name={{ ios: "clock", android: "schedule" }}
-                  size={16}
-                  tintColor={theme.onWarningSoft}
-                />
+                <Clock size={16} color={theme.onWarningSoft} />
                 <Text style={{ color: theme.onWarningSoft, fontWeight: "600" }}>
                   {t("auditorias.pendiente")}
                 </Text>
@@ -89,19 +86,11 @@ export function PendientesAuditoria({
             </Pressable>
           </View>
         ) : (
-          <View
-            key={id}
-            accessible
-            style={[styles.tarjeta, { backgroundColor: theme.card, borderColor: theme.border }]}
-          >
+          <Tarjeta key={id} estilo={styles.tarjeta}>
             <View style={styles.linea}>
               <Text style={[styles.nombre, { color: theme.text }]}>{c.nombre_conjunto}</Text>
               <View style={styles.etiqueta}>
-                <SymbolView
-                  name={{ ios: "checkmark.circle", android: "check_circle" }}
-                  size={16}
-                  tintColor={theme.text}
-                />
+                <CircleCheck size={16} color={theme.text} />
                 <Text style={{ color: theme.text, fontWeight: "600" }}>
                   {t("auditorias.alDiaEtiqueta")}
                 </Text>
@@ -110,7 +99,7 @@ export function PendientesAuditoria({
             <Text style={{ color: theme.textMuted }}>
               {t("auditorias.alDia", { fecha: formatearFecha(ultimas[id]) })}
             </Text>
-          </View>
+          </Tarjeta>
         );
       })}
     </View>
@@ -120,7 +109,7 @@ export function PendientesAuditoria({
 const styles = StyleSheet.create({
   bloque: { gap: 8 },
   titulo: { fontSize: 17, fontWeight: "700" },
-  tarjeta: { borderWidth: 1, borderRadius: 12, padding: 12, gap: 8 },
+  tarjeta: { padding: 12, gap: 8 },
   linea: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   nombre: { fontSize: 16, fontWeight: "700", flexShrink: 1 },
   etiqueta: { flexDirection: "row", alignItems: "center", gap: 4 },

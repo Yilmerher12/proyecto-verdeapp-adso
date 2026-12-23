@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ListaPuntosAcopio } from "@/components/ListaPuntosAcopio";
 import { ListaRecicladores } from "@/components/ListaRecicladores";
 import { Pantalla } from "@/components/Pantalla";
-import { Pestanas } from "@/components/Pestanas";
+import { ContenidoDePestana, Pestanas } from "@/components/Pestanas";
 
 type Vista = "recicladores" | "puntos";
 
@@ -24,7 +24,9 @@ export default function Directorio() {
           { id: "puntos", texto: t("directorio.tabs.points") },
         ]}
       />
-      {vista === "recicladores" ? <ListaRecicladores /> : <ListaPuntosAcopio rol="residente" />}
+      <ContenidoDePestana clave={vista}>
+        {vista === "recicladores" ? <ListaRecicladores /> : <ListaPuntosAcopio rol="residente" />}
+      </ContenidoDePestana>
     </Pantalla>
   );
 }

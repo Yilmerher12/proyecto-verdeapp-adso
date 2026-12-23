@@ -1,9 +1,8 @@
 import "@testing-library/react-native/matchers";
 
-import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { screen, userEvent, waitFor } from "@testing-library/react-native";
 import * as Clipboard from "expo-clipboard";
 import { renderRouter } from "expo-router/testing-library";
-import { Alert } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
@@ -57,13 +56,9 @@ async function abrir() {
   await screen.findByText("Torres del Sol");
 }
 
-// ¿Qué? Toca el botón de la confirmación nativa (`Alert.alert`) con ese texto.
-async function responderAlerta(alerta: jest.SpyInstance, texto: string) {
-  const botones = (alerta.mock.calls.at(-1)?.[2] ?? []) as {
-    text?: string;
-    onPress?: () => void;
-  }[];
-  await act(async () => botones.find((b) => b.text === texto)?.onPress?.());
+// ¿Qué? Toca el botón de la ventana de confirmación propia con ese texto.
+async function responderAlerta(texto: string) {
+  await userEvent.setup().press(screen.getByRole("button", { name: texto }));
 }
 
 describe("Detalle del conjunto · Resumen", () => {
@@ -81,7 +76,7 @@ describe("Detalle del conjunto · Resumen", () => {
   it("muestra la cobertura: registrados, total, barra, faltan y residentes", async () => {
     await abrir();
 
-    expect(screen.getByText("Apartamentos registrados en VerdeApp")).toBeOnTheScreen();
+    expect(screen.getByText("Información del conjunto")).toBeOnTheScreen();
     expect(screen.getByText("58")).toBeOnTheScreen();
     expect(screen.getByText("de 100 apartamentos")).toBeOnTheScreen();
     expect(screen.getByLabelText("58 de 100 apartamentos registrados")).toBeOnTheScreen();
@@ -120,65 +115,54 @@ describe("Detalle del conjunto · Resumen", () => {
 
   it("«Regenerar» pide confirmación y, si se cancela, no hace nada", async () => {
     await abrir();
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
     const usuario = userEvent.setup();
 
     await usuario.press(screen.getByRole("button", { name: "Regenerar" }));
 
-    expect(alerta).toHaveBeenCalledWith(
-      "¿Regenerar el código de acceso?",
-      expect.stringContaining("dejará de funcionar de inmediato"),
-      expect.any(Array),
-    );
-    await responderAlerta(alerta, "Cancelar");
+    expect(screen.getByText("¿Regenerar el código de acceso?")).toBeOnTheScreen();
+    expect(screen.getByText(/dejará de funcionar de inmediato/)).toBeOnTheScreen();
+    await responderAlerta("Cancelar");
     expect(llamadas.filter((c) => c.method === "post" && esRuta(c, "regenerar"))).toHaveLength(0);
     expect(screen.getByText("K7M2QX")).toBeOnTheScreen();
-    alerta.mockRestore();
   });
 
   it("al confirmar, regenera y muestra el código nuevo", async () => {
     await abrir();
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
     const usuario = userEvent.setup();
     await usuario.press(screen.getByRole("button", { name: "Regenerar" }));
 
-    await responderAlerta(alerta, "Sí, regenerar");
+    await responderAlerta("Sí, regenerar");
 
     expect(await screen.findByText("NUEVO99")).toBeOnTheScreen();
     expect(screen.queryByText("K7M2QX")).toBeNull();
     const envios = llamadas.filter((c) => c.method === "post" && esRuta(c, "regenerar"));
     expect(envios).toHaveLength(1);
     expect(envios[0].url).toContain("/c-a/regenerar-codigo-acceso");
-    alerta.mockRestore();
   });
 
   it("si regenerar falla, dice el motivo y conserva el código", async () => {
     respuestaRegenerar = { status: 400, data: { detail: "No puedes regenerar el código ahora." } };
     await abrir();
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
     const usuario = userEvent.setup();
     await usuario.press(screen.getByRole("button", { name: "Regenerar" }));
 
-    await responderAlerta(alerta, "Sí, regenerar");
+    await responderAlerta("Sí, regenerar");
 
     expect(await screen.findByText("No puedes regenerar el código ahora.")).toBeOnTheScreen();
     expect(screen.getByText("K7M2QX")).toBeOnTheScreen();
-    alerta.mockRestore();
   });
 
   it("con un error sin motivo usa el mensaje de siempre", async () => {
     respuestaRegenerar = { status: 500 };
     await abrir();
-    const alerta = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
     const usuario = userEvent.setup();
     await usuario.press(screen.getByRole("button", { name: "Regenerar" }));
 
-    await responderAlerta(alerta, "Sí, regenerar");
+    await responderAlerta("Sí, regenerar");
 
     expect(
       await screen.findByText("No se pudo regenerar el código. Intenta de nuevo."),
     ).toBeOnTheScreen();
-    alerta.mockRestore();
   });
 
   it("las pestañas muestran los avisos nuevos y cambian el contenido", async () => {
@@ -201,7 +185,7 @@ describe("Detalle del conjunto · Resumen", () => {
     await i18n.changeLanguage("en");
     await abrir();
 
-    expect(screen.getByText("Apartments registered on VerdeApp")).toBeOnTheScreen();
+    expect(screen.getByText("Building information")).toBeOnTheScreen();
     expect(screen.getByText("Access code")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Copy access code" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Regenerate" })).toBeOnTheScreen();

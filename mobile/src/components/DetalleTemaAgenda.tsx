@@ -1,23 +1,14 @@
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { abrirArchivo } from "@/api/abrir-archivo";
-import { urlDeArchivo } from "@/api/archivos";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { cambiarEstadoTema, eliminarTema } from "@/agenda/api";
 import { avisarCambioDeAgenda, type TemaElegido } from "@/agenda/estado";
 import { formatearFecha } from "@/fechas/formato";
+import { MiniaturaImagen } from "@/components/MiniaturaImagen";
+import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? El tema completo: su texto sin recortar, la fecha, «Ver foto» y, abajo, los botones apilados: «Archivar» (o «Volver a por
@@ -35,7 +26,6 @@ export function DetalleTemaAgenda({ elegido }: { elegido: TemaElegido }) {
   const [trabajando, setTrabajando] = useState<"estado" | "eliminar" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const archivado = tema.estado === "ARCHIVADA";
-  const hayFoto = urlDeArchivo(tema.url_evidencia) !== null;
   const fecha =
     archivado && tema.archivado_en
       ? t("agenda.archivedOn", { fecha: formatearFecha(tema.archivado_en) })
@@ -59,11 +49,14 @@ export function DetalleTemaAgenda({ elegido }: { elegido: TemaElegido }) {
     }
   }
 
+  const { pedirConfirmacion, ventana } = useConfirmar();
   function confirmarEliminar() {
-    Alert.alert(t("agenda.deleteTitle"), t("agenda.deleteWarning"), [
-      { text: t("common.cancel"), style: "cancel" },
-      { text: t("agenda.deleteConfirm"), style: "destructive", onPress: () => void eliminar() },
-    ]);
+    pedirConfirmacion({
+      titulo: t("agenda.deleteTitle"),
+      mensaje: t("agenda.deleteWarning"),
+      confirmar: t("agenda.deleteConfirm"),
+      alConfirmar: () => void eliminar(),
+    });
   }
 
   async function eliminar() {
@@ -90,16 +83,7 @@ export function DetalleTemaAgenda({ elegido }: { elegido: TemaElegido }) {
         {tema.texto}
       </Text>
 
-      {hayFoto ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void abrirArchivo(tema.url_evidencia)}
-          style={[styles.foto, { borderColor: theme.borderControl }]}
-        >
-          <SymbolView name={{ ios: "photo", android: "image" }} size={18} tintColor={theme.link} />
-          <Text style={{ color: theme.link, fontWeight: "600" }}>{t("agenda.viewPhoto")}</Text>
-        </Pressable>
-      ) : null}
+      <MiniaturaImagen ruta={tema.url_evidencia} />
 
       {error ? (
         <Text accessibilityRole="alert" style={{ color: theme.error }}>
@@ -140,6 +124,7 @@ export function DetalleTemaAgenda({ elegido }: { elegido: TemaElegido }) {
           )}
         </Pressable>
       </View>
+      {ventana}
     </ScrollView>
   );
 }
@@ -148,16 +133,6 @@ const styles = StyleSheet.create({
   contenido: { padding: 16, gap: 12 },
   menor: { fontSize: 12 },
   texto: { fontSize: 16, lineHeight: 24 },
-  foto: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    minHeight: 44,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-  },
   acciones: { gap: 8, marginTop: 12 },
   principal: { minHeight: 48, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   eliminar: {

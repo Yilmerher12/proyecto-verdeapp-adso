@@ -143,7 +143,7 @@ Son límites conocidos de hoy, no errores ocultos:
 
 La **deuda técnica** son las cosas que hoy funcionan, o que se dejaron así a propósito, pero que habría que mejorar antes de que el sistema crezca o se publique. **No son errores nuevos:** cada una tiene un motivo y una forma de resolverla. Se llama «deuda» porque, igual que una deuda de dinero, si no se paga a tiempo cuesta más después.
 
-Cada punto está documentado en `docs/gestion-proyecto/deuda-tecnica.md` y se priorizó con el método del proyecto (documento 4): importancia, complejidad, prioridad (Must, Should, Could) y tamaño. El estado de la tabla se comprobó contra el código el 26 de noviembre de 2026.
+Cada punto está documentado en `docs/gestion-proyecto/referencia/deuda-tecnica.md` y se priorizó con el método del proyecto (documento 4): importancia, complejidad, prioridad (Must, Should, Could) y tamaño. El estado de la tabla se comprobó contra el código el 26 de noviembre de 2026.
 
 **Resumen:** 10 puntos abiertos: **2 Must (P0)**, **7 Should (P1)** y **1 Could (P2)**.
 

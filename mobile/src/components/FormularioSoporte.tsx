@@ -1,16 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type ScrollViewInstance,
-} from "react-native";
-import { SymbolView } from "expo-symbols";
+import { Pressable, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
 import { useSesion } from "@/auth/SesionProvider";
@@ -23,6 +16,7 @@ import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { useImagenAdjunta } from "@/hooks/use-imagen-adjunta";
 import { useTheme } from "@/hooks/use-theme";
 import { MOTIVO_OTROS, TEXTO_SOPORTE_MAX, motivosDelRol } from "@/soporte/motivos";
+import { Circle, CircleDot } from "lucide-react-native";
 
 // ¿Qué? Convierte el error de enviar en el texto que ve la persona.
 function mensajeDeEnvio(error: unknown, t: ReturnType<typeof useTranslation>["t"]): string {
@@ -104,11 +98,11 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
   }
 
   return (
-    <ScrollView
+    <ScrollDeFormulario
       ref={scroll}
       contentContainerStyle={styles.contenido}
       keyboardShouldPersistTaps="handled"
-      style={{ backgroundColor: theme.background }}
+      style={{ backgroundColor: theme.inset }}
     >
       <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
         {t("soporte.formTitulo")}
@@ -161,14 +155,11 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
                 },
               ]}
             >
-              <SymbolView
-                name={{
-                  ios: elegido ? "largecircle.fill.circle" : "circle",
-                  android: elegido ? "radio_button_checked" : "radio_button_unchecked",
-                }}
-                size={20}
-                tintColor={elegido ? theme.accent : theme.textMuted}
-              />
+              {elegido ? (
+                <CircleDot size={20} color={theme.accent} />
+              ) : (
+                <Circle size={20} color={theme.textMuted} />
+              )}
               <Text style={[styles.textoMotivo, { color: theme.text }]}>
                 {t(`soporte.motivos.${clave}`)}
               </Text>
@@ -231,7 +222,7 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
               : t("soporte.faltaMotivo")}
         </Text>
       )}
-    </ScrollView>
+    </ScrollDeFormulario>
   );
 }
 
