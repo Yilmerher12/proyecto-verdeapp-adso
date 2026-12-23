@@ -1,6 +1,6 @@
 import "@testing-library/react-native/matchers";
 
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
@@ -32,12 +32,15 @@ const PUNTO = {
 };
 
 let respuesta: { status: number; data?: unknown } = { status: 201, data: PUNTO };
+let fallanLocalidades = false;
 
 async function abrir() {
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
   simular((config) => {
     if (config.method !== "get" && esRuta(config, "admin/puntos-acopio")) return respuesta;
-    if (esRuta(config, "geography/localidades")) return { status: 200, data: LOCALIDADES };
+    if (esRuta(config, "geography/localidades")) {
+      return fallanLocalidades ? { status: 500 } : { status: 200, data: LOCALIDADES };
+    }
     if (esRuta(config, "puntos-acopio/resumen")) {
       return { status: 200, data: { total: 1, activos: 1, de_baja: 0, localidades: LOCALIDADES } };
     }
@@ -87,6 +90,18 @@ describe("Formulario de puntos de acopio", () => {
     registrarAlExpirarSesion(null);
     await borrarTokens();
     respuesta = { status: 201, data: PUNTO };
+    fallanLocalidades = false;
+  });
+
+  it("si las localidades no cargan lo dice y deja reintentar", async () => {
+    fallanLocalidades = true;
+    const usuario = await abrirNuevo();
+    expect(await screen.findByText("No se pudieron cargar las localidades.")).toBeOnTheScreen();
+
+    fallanLocalidades = false;
+    await usuario.press(screen.getByRole("button", { name: "Reintentar" }));
+
+    expect(await screen.findByRole("button", { name: /^Localidad/ })).toBeOnTheScreen();
   });
 
   it("crea un punto con lo escrito, vacío como null, y vuelve a la lista con el aviso", async () => {
@@ -119,15 +134,27 @@ describe("Formulario de puntos de acopio", () => {
     expect(screen.queryByLabelText(/Motivo del cambio/)).not.toBeOnTheScreen();
   });
 
-  it("sin nombre, dirección ni localidad no envía y dice qué falta en cada campo", async () => {
+  it("«Guardar» está apagado hasta tener nombre, localidad y dirección", async () => {
     const usuario = await abrirNuevo();
+    const boton = () => screen.getByRole("button", { name: "Guardar punto" });
 
-    await usuario.press(screen.getByRole("button", { name: "Guardar punto" }));
+    expect(boton()).toBeDisabled();
+    await usuario.type(screen.getByLabelText("Nombre"), "ECA Suba", { skipBlur: true });
+    await usuario.type(screen.getByLabelText("Dirección"), "Calle 100", { skipBlur: true });
+    expect(boton()).toBeDisabled();
+    await elegirLocalidad(usuario, "Suba");
+
+    expect(boton()).toBeEnabled();
+  });
+
+  it("al salir de un campo obligatorio vacío dice qué falta", async () => {
+    await abrirNuevo();
+
+    await fireEvent(screen.getByLabelText("Nombre"), "blur");
+    await fireEvent(screen.getByLabelText("Dirección"), "blur");
 
     expect(await screen.findByText("El nombre es obligatorio.")).toBeOnTheScreen();
     expect(screen.getByText("La dirección es obligatoria.")).toBeOnTheScreen();
-    expect(screen.getByText("Selecciona una localidad.")).toBeOnTheScreen();
-    expect(guardados("post")).toHaveLength(0);
   });
 
   it("si el servidor rechaza, muestra su motivo y no pierde lo escrito", async () => {
@@ -163,12 +190,8 @@ describe("Formulario de puntos de acopio", () => {
     expect(screen).toHavePathname("/admin-sistema/editar-punto");
     expect(screen.getByLabelText("Nombre")).toHaveDisplayValue("ECA Kennedy");
     expect(screen.getByLabelText("Dirección")).toHaveDisplayValue("Carrera 84 # 11A-34");
-    expect(screen.getByLabelText("Nombre del encargado (opcional)")).toHaveDisplayValue(
-      "Ana Pérez",
-    );
-    expect(screen.getByLabelText("Teléfono de contacto (opcional)")).toHaveDisplayValue(
-      "3001234567",
-    );
+    expect(screen.getByLabelText("Nombre del encargado")).toHaveDisplayValue("Ana Pérez");
+    expect(screen.getByLabelText("Teléfono de contacto")).toHaveDisplayValue("3001234567");
     expect(screen.getByRole("button", { name: "Cambiar imagen" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeOnTheScreen();
   });
@@ -177,7 +200,7 @@ describe("Formulario de puntos de acopio", () => {
     respuesta = { status: 200, data: PUNTO };
     const usuario = await abrirEdicion();
 
-    await usuario.clear(screen.getByLabelText("Teléfono de contacto (opcional)"));
+    await usuario.clear(screen.getByLabelText("Teléfono de contacto"));
     await usuario.type(screen.getByLabelText(/Motivo del cambio/), " Cambió el teléfono ", {
       skipBlur: true,
     });
