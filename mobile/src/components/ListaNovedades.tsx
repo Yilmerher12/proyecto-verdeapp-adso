@@ -1,17 +1,18 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Megaphone } from "lucide-react-native";
 
-import { abrirVideo } from "@/api/abrir-archivo";
+import { esImagen, urlDeArchivo } from "@/api/archivos";
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
 import { enlaceDeVideo } from "@/api/youtube";
+import { CirculoIcono } from "@/components/CirculoIcono";
+import { HojaNovedad } from "@/components/HojaNovedad";
 import { ListaPaginada } from "@/components/ListaPaginada";
-import { formatearFecha } from "@/fechas/formato";
-import { MiniaturaImagen } from "@/components/MiniaturaImagen";
 import { Tarjeta } from "@/components/Tarjeta";
+import { formatearFecha } from "@/fechas/formato";
 import { useTheme } from "@/hooks/use-theme";
-import { SquarePlay } from "lucide-react-native";
 
 type Novedad = components["schemas"]["NovedadResponse"];
 type Pagina = components["schemas"]["PaginaDeNovedadesResponse"];
@@ -21,98 +22,94 @@ async function pedirNovedades(limit: number, offset: number) {
   return data;
 }
 
-// ¿Qué? La tarjeta de un aviso del sistema: a quién va dirigido, «Editado», la fecha, el texto (se expande al tocar) y, si tiene,
-//       «Ver adjunto» y «Ver video».
-// ¿Para qué? Es el aviso de la pestaña «Avisos del sistema» de la web. El texto largo se recorta a cuatro líneas y se despliega con
-//           un toque, como el `TextoRecortable` de la web.
-// ¿Impacto? «Ver adjunto» solo aparece con una ruta segura (`urlDeArchivo`) y «Ver video» solo con un enlace de YouTube válido
-//           (`enlaceDeVideo`). Los botones miden 44 px.
-function TarjetaNovedad({ novedad }: { novedad: Novedad }) {
+// ¿Qué? Qué trae la novedad además del texto, o `null`. Solo cuenta lo que se puede abrir de forma segura.
+function queTrae({ url_adjunto, url_video }: Novedad) {
+  const adjunto = urlDeArchivo(url_adjunto) !== null;
+  const imagen = adjunto && esImagen(url_adjunto);
+  const video = enlaceDeVideo(url_video) !== null;
+  if (imagen && video) return "traeImagenYVideo";
+  if (imagen) return "traeImagen";
+  if (adjunto && video) return "traeArchivoYVideo";
+  if (adjunto) return "traeArchivo";
+  return video ? "traeVideo" : null;
+}
+
+// ¿Qué? La tarjeta de una novedad: «Novedad», la fecha, tres líneas del texto y una línea gris si trae imagen, archivo o video.
+//       Toda la tarjeta abre la hoja con el aviso completo (issue #908).
+// ¿Para qué? Se ve como la de un comunicado, con el ícono en un círculo.
+function TarjetaNovedad({ novedad, alAbrir }: { novedad: Novedad; alAbrir: () => void }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const [abierta, setAbierta] = useState(false);
-  const hayVideo = enlaceDeVideo(novedad.url_video) !== null;
+  const titulo = t("novedades.feed.novedad");
+  const fecha = formatearFecha(novedad.created_at);
+  const clave = queTrae(novedad);
+  const trae = clave ? t(`novedades.feed.${clave}`) : null;
   return (
-    <Tarjeta estilo={styles.tarjeta}>
-      <View style={styles.fila}>
-        <View style={[styles.alcance, { backgroundColor: theme.inset }]}>
-          <Text style={[styles.menor, { color: theme.text, fontWeight: "600" }]}>
-            {t(`novedades.alcances.${novedad.alcance}`)}
-          </Text>
+    <Tarjeta
+      accesibilidad={[titulo, fecha, novedad.texto, trae].filter(Boolean).join(", ")}
+      alPresionar={alAbrir}
+      estilo={styles.tarjeta}
+    >
+      <CirculoIcono icono={Megaphone} fondo={theme.exitoSoft} color={theme.onExitoSoft} />
+      <View style={styles.contenido}>
+        <View style={styles.fila}>
+          <Text style={[styles.titulo, { color: theme.text }]}>{titulo}</Text>
+          <Text style={[styles.menor, { color: theme.textMuted }]}>{fecha}</Text>
         </View>
-        {novedad.editado ? (
-          <Text style={[styles.menor, { color: theme.textMuted, fontStyle: "italic" }]}>
-            {t("comunicados.editedBadge")}
-          </Text>
-        ) : null}
-        <Text style={[styles.menor, styles.fecha, { color: theme.textMuted }]}>
-          {formatearFecha(novedad.created_at)}
-        </Text>
-      </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: abierta }}
-        accessibilityHint={t(abierta ? "avisos.tocarParaRecoger" : "avisos.tocarParaVerTodo")}
-        onPress={() => setAbierta((v) => !v)}
-        style={styles.texto}
-      >
-        <Text numberOfLines={abierta ? undefined : 4} style={{ color: theme.text }}>
+        <Text numberOfLines={3} style={{ color: theme.text }}>
           {novedad.texto}
         </Text>
-      </Pressable>
-      <MiniaturaImagen ruta={novedad.url_adjunto} />
-      {hayVideo ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => void abrirVideo(novedad.url_video)}
-          style={[styles.boton, { borderColor: theme.borderControl }]}
-        >
-          <SquarePlay size={18} color={theme.link} />
-          <Text style={{ color: theme.link, fontWeight: "600" }}>{t("avisos.verVideo")}</Text>
-        </Pressable>
-      ) : null}
+        {trae ? <Text style={[styles.menor, { color: theme.textMuted }]}>{trae}</Text> : null}
+      </View>
     </Tarjeta>
   );
 }
 
-// ¿Qué? La lista de avisos del sistema (solo lectura), con scroll infinito.
-// ¿Para qué? Es la pestaña «Avisos del sistema» de Avisos del Residente y del Reciclador, y el botón «Novedades» del Administrador de
-//           Conjunto la reutilizará sin cambios (issue #799).
-// ¿Impacto? `GET /novedades/feed` ya viene paginado (`limit` y `offset`): se piden de a 20. Sin avisos dice «No hay novedades
-//           activas por ahora.».
+// ¿Qué? La lista de avisos del sistema (solo lectura), con scroll infinito, y la hoja de la novedad que se toca.
+// ¿Para qué? Es la pestaña «Avisos del sistema» de Avisos del Residente y del Reciclador, y «Novedades» del Administrador de
+//           Conjunto.
+// ¿Impacto? `GET /novedades/feed` ya viene paginado (`limit` y `offset`): se piden de a 20. La lista vacía explica que las
+//           vencidas se quitan solas.
 export function ListaNovedades() {
   const { t } = useTranslation();
+  // La novedad se conserva al cerrar para que la hoja no baje vacía.
+  const [elegida, setElegida] = useState<Novedad | null>(null);
+  const [abierta, setAbierta] = useState(false);
   return (
-    <ListaPaginada<Novedad>
-      pedir={pedirNovedades}
-      clave="novedades-feed"
-      keyExtractor={(n) => n.id_novedad}
-      renderItem={({ item }) => (
-        <View style={styles.item}>
-          <TarjetaNovedad novedad={item} />
-        </View>
-      )}
-      vacio={{ titulo: t("novedades.feed.vacioTitulo"), mensaje: t("novedades.feed.empty") }}
-    />
+    <>
+      <ListaPaginada<Novedad>
+        pedir={pedirNovedades}
+        clave="novedades-feed"
+        keyExtractor={(n) => n.id_novedad}
+        renderItem={({ item }) => (
+          <View style={styles.item}>
+            <TarjetaNovedad
+              novedad={item}
+              alAbrir={() => {
+                setElegida(item);
+                setAbierta(true);
+              }}
+            />
+          </View>
+        )}
+        vacio={{ titulo: t("novedades.feed.vacioTitulo"), mensaje: t("novedades.feed.empty") }}
+      />
+      <HojaNovedad novedad={elegida} visible={abierta} alCerrar={() => setAbierta(false)} />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   item: { paddingHorizontal: 16, paddingTop: 12 },
-  tarjeta: { padding: 12, gap: 8 },
-  fila: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
-  alcance: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  menor: { fontSize: 12 },
-  fecha: { marginLeft: "auto" },
-  texto: { minHeight: 44, justifyContent: "center" },
-  boton: {
+  tarjeta: { flexDirection: "row", gap: 12, padding: 12, minHeight: 64 },
+  contenido: { flex: 1, gap: 4 },
+  fila: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "space-between",
     gap: 8,
-    minHeight: 44,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
   },
+  titulo: { fontSize: 13, fontWeight: "700" },
+  menor: { fontSize: 12 },
 });

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import type { Comunicado, TipoComunicado } from "@/comunicados/organizar";
 import { ICONO_TIPO } from "@/comunicados/presentacion";
+import { CirculoIcono } from "@/components/CirculoIcono";
 import { Tarjeta } from "@/components/Tarjeta";
 import { formatearDiaMes } from "@/fechas/formato";
 import { useTheme } from "@/hooks/use-theme";
@@ -36,7 +37,6 @@ export function TarjetaComunicado({
     RECICLAJE: { texto: theme.onExitoSoft, circulo: theme.exitoSoft, icono: theme.onExitoSoft },
   };
   const color = colores[comunicado.tipo];
-  const Icono = ICONO_TIPO[comunicado.tipo];
   const tipo = t(`comunicados.tipos.${comunicado.tipo}`);
   const vence = t("comunicados.admin.expiraEl", {
     fecha: formatearDiaMes(comunicado.fecha_expiracion.slice(0, 10)),
@@ -48,9 +48,7 @@ export function TarjetaComunicado({
       alPresionar={alAbrir}
       estilo={styles.tarjeta}
     >
-      <View style={[styles.circulo, { backgroundColor: color.circulo }]}>
-        <Icono size={20} color={color.icono} />
-      </View>
+      <CirculoIcono icono={ICONO_TIPO[comunicado.tipo]} fondo={color.circulo} color={color.icono} />
       <View style={styles.contenido}>
         <View style={styles.fila}>
           <Text style={[styles.nombreTipo, { color: color.texto }]}>{tipo}</Text>
@@ -69,13 +67,6 @@ export function TarjetaComunicado({
 
 const styles = StyleSheet.create({
   tarjeta: { flexDirection: "row", gap: 12, padding: 12, minHeight: 64 },
-  circulo: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   contenido: { flex: 1, gap: 4 },
   fila: {
     flexDirection: "row",

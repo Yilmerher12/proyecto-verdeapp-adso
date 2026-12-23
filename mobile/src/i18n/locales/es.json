@@ -668,8 +668,7 @@
     "comunicados": "Comunicados",
     "delSistema": "Avisos del sistema",
     "verVideo": "Ver video",
-    "tocarParaVerTodo": "Toca para ver el texto completo",
-    "tocarParaRecoger": "Toca para recoger el texto"
+    "verVideoYoutube": "Ver video en YouTube"
   },
   "novedades": {
     "alcances": {
@@ -679,8 +678,14 @@
       "ADMIN_CONJUNTO": "Administradores de Conjunto"
     },
     "feed": {
-      "empty": "Todavía no hay novedades activas.",
-      "vacioTitulo": "Aún no hay novedades"
+      "empty": "Las novedades vencidas se quitan solas.",
+      "vacioTitulo": "No hay novedades por ahora",
+      "novedad": "Novedad",
+      "traeImagen": "Trae imagen",
+      "traeVideo": "Trae video",
+      "traeImagenYVideo": "Trae imagen y video",
+      "traeArchivo": "Trae un archivo",
+      "traeArchivoYVideo": "Trae un archivo y video"
     },
     "admin": {
       "buscar": "Buscar en el texto de la novedad…",
