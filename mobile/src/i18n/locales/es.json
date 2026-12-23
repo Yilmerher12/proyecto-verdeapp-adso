@@ -583,7 +583,7 @@
       "emptyVencidos": "Todavía no tienes comunicados vencidos.",
       "vacioTitulo": "Sin comunicados",
       "creadoEl": "Creado el {{fecha}}",
-      "expiraEl": "Expira el {{fecha}}",
+      "expiraEl": "Vence el {{fecha}}",
       "eventoEl": "Evento el {{fecha}}",
       "vencioEl": "Venció el {{fecha}}",
       "deleteError": "No se pudo eliminar. Intenta de nuevo.",
@@ -605,7 +605,7 @@
       "noConjuntos": "No administras ningún conjunto todavía.",
       "fields": {
         "conjunto": "Conjunto",
-        "destinatarios": "Destinatarios",
+        "destinatarios": "Para",
         "tipo": "Tipo de comunicado",
         "fechaEvento": "Fecha del evento",
         "texto": "Mensaje",
@@ -635,7 +635,32 @@
       "updateError": "No se pudo guardar el comunicado. Inténtalo de nuevo.",
       "noEditable": "El conjunto y los destinatarios no se pueden cambiar después de publicar. Si te equivocaste, elimina este comunicado y crea uno nuevo.",
       "imagenActual": "Este comunicado ya tiene una imagen adjunta.",
-      "venciHint": "Este comunicado ya venció. Elige una fecha de expiración nueva para publicarlo otra vez."
+      "venciHint": "Este comunicado ya venció. Elige una fecha de expiración nueva para publicarlo otra vez.",
+      "secciones": {
+        "destinatarios": "Destinatarios",
+        "contenido": "Contenido",
+        "adjuntos": "Adjuntos y vencimiento"
+      },
+      "detalle": {
+        "titulo": "Detalles",
+        "para": "Para",
+        "conjunto": "Conjunto",
+        "creado": "Creado",
+        "evento": "Evento",
+        "vence": "Vence",
+        "vencio": "Venció",
+        "vigente": "Vigente",
+        "vencido": "Vencido"
+      },
+      "editarCorto": "Editar",
+      "elegirPara": "Elige a quién va dirigido",
+      "elegirTipo": "Elige el tipo",
+      "descartar": {
+        "titulo": "¿Descartar los cambios?",
+        "mensaje": "Lo que cambiaste no se guardará.",
+        "si": "Sí, descartar",
+        "no": "Seguir editando"
+      }
     }
   },
   "avisos": {

@@ -605,7 +605,7 @@
       "noConjuntos": "You don't administer any building yet.",
       "fields": {
         "conjunto": "Building",
-        "destinatarios": "Recipients",
+        "destinatarios": "To",
         "tipo": "Announcement type",
         "fechaEvento": "Event date",
         "texto": "Message",
@@ -635,7 +635,32 @@
       "updateError": "The notice couldn't be saved. Please try again.",
       "noEditable": "The building and recipients can't be changed after publishing. If you made a mistake, delete this notice and create a new one.",
       "imagenActual": "This notice already has an attached image.",
-      "venciHint": "This notice has expired. Pick a new expiration date to publish it again."
+      "venciHint": "This notice has expired. Pick a new expiration date to publish it again.",
+      "secciones": {
+        "destinatarios": "Recipients",
+        "contenido": "Content",
+        "adjuntos": "Attachments and expiration"
+      },
+      "detalle": {
+        "titulo": "Details",
+        "para": "To",
+        "conjunto": "Complex",
+        "creado": "Created",
+        "evento": "Event",
+        "vence": "Expires",
+        "vencio": "Expired",
+        "vigente": "Active",
+        "vencido": "Expired"
+      },
+      "editarCorto": "Edit",
+      "elegirPara": "Choose who it is for",
+      "elegirTipo": "Choose the type",
+      "descartar": {
+        "titulo": "Discard changes?",
+        "mensaje": "Your changes will not be saved.",
+        "si": "Yes, discard",
+        "no": "Keep editing"
+      }
     }
   },
   "avisos": {
