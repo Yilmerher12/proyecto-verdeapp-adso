@@ -70,6 +70,7 @@ async function abrirFormulario() {
   await renderRouter("./src/app", { initialUrl: "/admin-sistema" });
   const usuario = userEvent.setup();
   await usuario.press(await screen.findByRole("tab", { name: "Administradores 9" }));
+  await usuario.press(await screen.findByRole("button", { name: "Invitar o asignar" }));
   await usuario.press(await screen.findByRole("button", { name: "Asignar conjuntos" }));
   await screen.findByLabelText("Buscar administrador");
   return usuario;

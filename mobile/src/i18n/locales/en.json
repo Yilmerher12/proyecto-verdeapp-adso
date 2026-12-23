@@ -1186,7 +1186,9 @@
       "ayuda": "Buildings from the chosen district are shown."
     },
     "invitarDetalle": "Someone who has no account yet",
-    "asignarDetalle": "To an existing administrator"
+    "asignarDetalle": "To an existing administrator",
+    "invitarOAsignar": "Invite or assign",
+    "queHacer": "What do you want to do?"
   },
   "buscadorConjuntos": {
     "titulo": "Choose a building",

@@ -1186,7 +1186,9 @@
       "ayuda": "Se muestran los conjuntos de la localidad elegida."
     },
     "invitarDetalle": "Alguien que aún no tiene cuenta",
-    "asignarDetalle": "A un administrador que ya existe"
+    "asignarDetalle": "A un administrador que ya existe",
+    "invitarOAsignar": "Invitar o asignar",
+    "queHacer": "¿Qué quieres hacer?"
   },
   "buscadorConjuntos": {
     "titulo": "Elige un conjunto",

@@ -59,6 +59,7 @@ async function abrirFormulario() {
   await renderRouter("./src/app", { initialUrl: "/admin-sistema" });
   const usuario = userEvent.setup();
   await usuario.press(await screen.findByRole("tab", { name: "Administradores 9" }));
+  await usuario.press(await screen.findByRole("button", { name: "Invitar o asignar" }));
   await usuario.press(await screen.findByRole("button", { name: "Invitar administrador" }));
   await screen.findByLabelText("Correo del administrador a invitar");
   return usuario;
@@ -113,11 +114,14 @@ describe("Invitar administrador (Administrador del Sistema)", () => {
     const usuario = userEvent.setup();
     await renderRouter("./src/app", { initialUrl: "/admin-sistema" });
     await screen.findByRole("tab", { name: /^Residentes/ });
-    expect(screen.queryByRole("button", { name: "Invitar administrador" })).not.toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Invitar o asignar" })).not.toBeOnTheScreen();
 
     await usuario.press(screen.getByRole("tab", { name: /^Administradores/ }));
 
-    expect(await screen.findByRole("button", { name: "Invitar administrador" })).toBeOnTheScreen();
+    await usuario.press(await screen.findByRole("button", { name: "Invitar o asignar" }));
+
+    expect(screen.getByRole("button", { name: "Invitar administrador" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Asignar conjuntos" })).toBeOnTheScreen();
   });
 
   it("pide primero la localidad para poder buscar conjuntos", async () => {
