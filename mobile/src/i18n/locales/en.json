@@ -668,8 +668,7 @@
     "comunicados": "Announcements",
     "delSistema": "System notices",
     "verVideo": "Watch video",
-    "tocarParaVerTodo": "Tap to see the full text",
-    "tocarParaRecoger": "Tap to collapse the text"
+    "verVideoYoutube": "Watch video on YouTube"
   },
   "novedades": {
     "alcances": {
@@ -679,8 +678,14 @@
       "ADMIN_CONJUNTO": "Building Administrators"
     },
     "feed": {
-      "empty": "There is no active news yet.",
-      "vacioTitulo": "No updates yet"
+      "empty": "Expired announcements are removed automatically.",
+      "vacioTitulo": "No announcements for now",
+      "novedad": "Announcement",
+      "traeImagen": "Includes an image",
+      "traeVideo": "Includes a video",
+      "traeImagenYVideo": "Includes an image and a video",
+      "traeArchivo": "Includes a file",
+      "traeArchivoYVideo": "Includes a file and a video"
     },
     "admin": {
       "buscar": "Search the news text…",

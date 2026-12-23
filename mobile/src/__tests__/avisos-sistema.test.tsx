@@ -16,7 +16,7 @@ jest.mock("expo-web-browser", () => ({
   openBrowserAsync: jest.fn(async () => ({ type: "opened" })),
 }));
 
-// ¿Qué? Pruebas de la pestaña «Avisos del sistema» de Avisos: lista paginada de novedades, texto que se despliega, «Ver adjunto» y «Ver
+// ¿Qué? Pruebas de la pestaña «Avisos del sistema» de Avisos: lista paginada de novedades, hoja con el aviso completo, «Ver adjunto» y «Ver
 //       video» solo con enlaces seguros, estados vacío y error, y apertura directa desde un aviso de la campana.
 // ¿Para qué? Es la lista que el Administrador de Conjunto reutilizará en «Novedades»; los enlaces inseguros no deben abrirse.
 // ¿Impacto? Se entra con una sesión guardada y el backend simulado, y se usa el router real.
@@ -65,12 +65,17 @@ describe("Avisos · Avisos del sistema", () => {
     await borrarTokens();
   });
 
-  it("muestra los avisos con su alcance y pide el primer bloque de 20", async () => {
+  const abrirHoja = async (id = "a") =>
+    userEvent.press(
+      await screen.findByRole("button", { name: new RegExp(`Aviso del sistema ${id}`) }),
+    );
+
+  it("muestra los avisos como «Novedad», sin burbujas, y pide el primer bloque de 20", async () => {
     await abrir({ items: [novedad("a", { alcance: "RESIDENTES" }), novedad("b")], total: 2 });
 
     expect(await screen.findByText("Aviso del sistema a")).toBeOnTheScreen();
-    expect(screen.getByText("Residentes")).toBeOnTheScreen();
-    expect(screen.getByText("Todos")).toBeOnTheScreen();
+    expect(screen.getAllByText("Novedad")).toHaveLength(2);
+    expect(screen.queryByText("Residentes")).toBeNull();
     const pedida = llamadas.find((c) => esRuta(c, "novedades/feed"));
     expect(pedida?.params).toEqual({ limit: 20, offset: 0 });
   });
@@ -92,30 +97,47 @@ describe("Avisos · Avisos del sistema", () => {
     expect(await screen.findByText("Aviso del sistema a")).toBeOnTheScreen();
   });
 
-  it("tocar el texto lo despliega y recoge", async () => {
-    await abrir({ items: [novedad("a")], total: 1 });
-    const texto = await screen.findByText("Aviso del sistema a");
-    expect(texto.props.numberOfLines).toBe(4);
+  it("la tarjeta recorta a tres líneas y avisa lo que trae", async () => {
+    await abrir({
+      items: [
+        novedad("a", {
+          url_adjunto: "/uploads/adjuntos/aviso.png",
+          url_video: "https://youtu.be/dQw4w9WgXcQ",
+        }),
+      ],
+      total: 1,
+    });
 
-    await userEvent.press(screen.getByRole("button", { name: /Aviso del sistema a/ }));
-
-    expect(screen.getByText("Aviso del sistema a").props.numberOfLines).toBeUndefined();
-    expect(screen.getByRole("button", { name: /Aviso del sistema a/ })).toBeExpanded();
+    expect((await screen.findByText("Aviso del sistema a")).props.numberOfLines).toBe(3);
+    expect(screen.getByText("Trae imagen y video")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Ampliar imagen" })).toBeNull();
   });
 
-  it("una imagen adjunta se ve como miniatura y se abre en el visor, sin botón «Ver adjunto»", async () => {
+  it("tocar la tarjeta abre la hoja con el aviso completo y sus datos", async () => {
+    await abrir({ items: [novedad("a", { alcance: "RESIDENTES", editado: true })], total: 1 });
+
+    await abrirHoja();
+
+    expect(screen.getByText("Residentes")).toBeOnTheScreen();
+    expect(screen.getByText("Publicado")).toBeOnTheScreen();
+    expect(screen.getByText("31 de dic")).toBeOnTheScreen();
+    expect(screen.getByText("Editado")).toBeOnTheScreen();
+  });
+
+  it("desde la hoja la imagen se amplía, sin botón «Ver adjunto»", async () => {
     await abrir({
       items: [novedad("a", { url_adjunto: "/uploads/adjuntos/aviso.png" })],
       total: 1,
     });
+    await abrirHoja();
 
-    await userEvent.press(await screen.findByRole("button", { name: "Ampliar imagen" }));
+    await userEvent.press(screen.getByRole("button", { name: "Ampliar imagen" }));
 
     expect(await screen.findByLabelText("Imagen ampliada")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Ver adjunto" })).toBeNull();
   });
 
-  it("«Ver adjunto» abre el archivo y «Ver video» abre YouTube", async () => {
+  it("«Ver adjunto» abre el archivo y «Ver video en YouTube» abre YouTube", async () => {
     await abrir({
       items: [
         novedad("a", {
@@ -125,19 +147,20 @@ describe("Avisos · Avisos del sistema", () => {
       ],
       total: 1,
     });
+    await abrirHoja();
 
-    await userEvent.press(await screen.findByRole("button", { name: "Ver adjunto" }));
+    await userEvent.press(screen.getByRole("button", { name: "Ver adjunto" }));
     expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(
       urlDeArchivo("/uploads/adjuntos/guia.pdf"),
     );
 
-    await userEvent.press(screen.getByRole("button", { name: "Ver video" }));
+    await userEvent.press(screen.getByRole("button", { name: "Ver video en YouTube" }));
     expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(
       "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
     );
   });
 
-  it("no muestra los botones con un adjunto o un video no seguros", async () => {
+  it("no ofrece nada con un adjunto o un video no seguros", async () => {
     await abrir({
       items: [
         novedad("a", {
@@ -147,10 +170,11 @@ describe("Avisos · Avisos del sistema", () => {
       ],
       total: 1,
     });
-    await screen.findByText("Aviso del sistema a");
+    await abrirHoja();
 
+    expect(screen.queryByText(/^Trae/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Ver adjunto" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Ver video" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ver video en YouTube" })).toBeNull();
   });
 
   it("al llegar al final pide el siguiente bloque y al terminar dice cuántos hay", async () => {
@@ -173,7 +197,7 @@ describe("Avisos · Avisos del sistema", () => {
   it("sin avisos muestra el mensaje amable", async () => {
     await abrir({ items: [], total: 0 });
 
-    expect(await screen.findByText("Todavía no hay novedades activas.")).toBeOnTheScreen();
+    expect(await screen.findByText("No hay novedades por ahora")).toBeOnTheScreen();
   });
 
   it("si falla el servidor ofrece «Reintentar»", async () => {
