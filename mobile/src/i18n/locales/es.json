@@ -1066,7 +1066,6 @@
   "adminSistema": {
     "pendientes_one": "{{count}} solicitud pendiente por resolver.",
     "pendientes_other": "{{count}} solicitudes pendientes por resolver.",
-    "verSolicitudes": "Ver solicitudes",
     "estado": {
       "activo": "Activo",
       "inactivo": "Inactivo"
@@ -1083,15 +1082,14 @@
       "buscarLocalidad": "Buscar localidad",
       "sinLocalidades": "Ninguna localidad coincide con tu búsqueda.",
       "conjunto": "Conjunto",
-      "filtrarConjunto": "Filtrar por conjunto",
       "todosConjuntos": "Todos los conjuntos",
       "elegirLocalidadPrimero": "Elige primero una localidad",
       "quitarConjunto": "Quitar el filtro de conjunto",
       "buscar": "Buscar por nombre o correo...",
       "localidad": "Filtrar por localidad",
       "todasLocalidades": "Todas las localidades",
-      "inactivos": "Inactivos {{count}}",
-      "sinInactivos": "No hay cuentas inactivas en esta pestaña."
+      "sinInactivos": "No hay cuentas inactivas en esta pestaña.",
+      "soloInactivos": "Solo inactivos ({{count}})"
     },
     "ficha": {
       "secciones": {
@@ -1136,14 +1134,13 @@
         "motivoEjemplo": "Por ejemplo: se mudó de conjunto, cuenta duplicada..."
       }
     },
-    "invitarBoton": "+ Invitar administrador",
+    "invitarBoton": "Invitar administrador",
     "invitar": {
       "descripcion": "Solo necesitas su correo. La persona invitada definirá su propia contraseña y completará sus datos al aceptar la invitación.",
       "correo": "Correo del administrador a invitar",
       "correoRequerido": "Escribe el correo de la persona a invitar.",
       "localidad": "Localidad",
       "elegirLocalidad": "Selecciona una localidad...",
-      "primeroLocalidad": "Selecciona una localidad para poder buscar el conjunto.",
       "conjuntos": "Conjuntos a asignar",
       "buscarConjuntos": "Buscar conjuntos",
       "quitar": "Quitar {{nombre}}",
@@ -1158,11 +1155,9 @@
       "exito": "Invitación enviada a {{correo}}. Cuando la acepte, quedará asignado a los conjuntos seleccionados.",
       "errorPorDefecto": "No se pudo enviar la invitación. Verifica los datos e intenta de nuevo."
     },
-    "asignarBoton": "+ Asignar conjunto",
+    "asignarBoton": "Asignar conjuntos",
     "asignar": {
       "descripcion": "Vincula un conjunto sin administrador a alguien que ya es Administrador de Conjunto.",
-      "paso1": "1. Busca al administrador",
-      "paso2": "2. Elige la localidad y el conjunto",
       "buscar": "Buscar administrador",
       "placeholder": "Nombre, apellidos o correo",
       "pista": "Escribe para buscar. Los resultados salen mientras escribes.",
@@ -1171,7 +1166,6 @@
       "ningunConjunto": "Ningún conjunto todavía",
       "localidad": "Localidad",
       "elegirLocalidad": "Selecciona una localidad...",
-      "primeroLocalidad": "Selecciona una localidad para poder buscar el conjunto.",
       "buscarConjunto": "Buscar conjunto sin administrador",
       "tituloBuscador": "Conjuntos sin administrador",
       "asignar": "Asignar conjunto",
@@ -1180,7 +1174,16 @@
       "confirmarSi": "Sí, asignar",
       "exito": "Conjunto asignado correctamente.",
       "errorPorDefecto": "No se pudo asignar el conjunto.",
-      "errorBusqueda": "No se pudo buscar a los administradores."
+      "errorBusqueda": "No se pudo buscar a los administradores.",
+      "cambiar": "Cambiar",
+      "conjunto": "Conjunto",
+      "cuantos_one": "{{count}} conjunto",
+      "cuantos_other": "{{count}} conjuntos",
+      "yMas": "y {{count}} más"
+    },
+    "campoConjunto": {
+      "primeroLocalidad": "Elige primero una localidad",
+      "ayuda": "Se muestran los conjuntos de la localidad elegida."
     }
   },
   "buscadorConjuntos": {

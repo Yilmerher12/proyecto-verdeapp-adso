@@ -1,6 +1,6 @@
 import "@testing-library/react-native/matchers";
 
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
@@ -102,7 +102,7 @@ describe("Filtros de usuarios del Administrador del Sistema", () => {
     await abrir();
 
     expect(ultimaLista()).toEqual({ limit: 20, offset: 0 });
-    expect(screen.getByRole("button", { name: "Inactivos 2" })).toBeOnTheScreen();
+    expect(screen.getByRole("switch", { name: "Solo inactivos (2)" })).toBeOnTheScreen();
   });
 
   it("el buscador espera a que se deje de escribir y manda el texto sin espacios", async () => {
@@ -140,24 +140,26 @@ describe("Filtros de usuarios del Administrador del Sistema", () => {
   });
 
   it("«Inactivos» trae solo las cuentas inactivas y, si no hay, lo dice", async () => {
-    const usuario = await abrir();
+    await abrir();
 
-    await usuario.press(screen.getByRole("button", { name: "Inactivos 2" }));
+    await fireEvent(
+      screen.getByRole("switch", { name: "Solo inactivos (2)" }),
+      "valueChange",
+      true,
+    );
 
     await waitFor(() => expect(ultimaLista()?.habilitado).toBe(false));
     expect(await screen.findByText("No hay cuentas inactivas en esta pestaña.")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Inactivos 2" })).toBeSelected();
+    expect(screen.getByRole("switch", { name: "Solo inactivos (2)" })).toBeChecked();
 
-    await usuario.press(screen.getByRole("button", { name: "Inactivos 2" }));
+    await fireEvent(
+      screen.getByRole("switch", { name: "Solo inactivos (2)" }),
+      "valueChange",
+      false,
+    );
 
     await waitFor(() => expect(ultimaLista()?.habilitado).toBeUndefined());
     expect(await screen.findByText("Residente1 Gómez")).toBeOnTheScreen();
-  });
-
-  it("el selector de conjunto de Residentes dice qué filtra con un texto visible", async () => {
-    await abrir();
-
-    expect(await screen.findByText("Filtrar por conjunto")).toBeOnTheScreen();
   });
 
   it("busca el conjunto en el servidor, lo aplica y se puede quitar", async () => {
@@ -242,7 +244,7 @@ describe("Filtros de usuarios del Administrador del Sistema", () => {
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: /^Conjunto:/ })).not.toBeOnTheScreen(),
     );
-    expect(screen.getByRole("button", { name: /^Inactivos/ })).toBeOnTheScreen();
+    expect(screen.getByRole("switch", { name: /inactiv/i })).toBeOnTheScreen();
   });
 
   it("si la búsqueda de conjuntos falla, lo dice", async () => {

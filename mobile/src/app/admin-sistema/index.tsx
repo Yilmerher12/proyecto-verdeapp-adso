@@ -15,6 +15,7 @@ import {
   type Usuario,
 } from "@/admin-sistema/reglas";
 import { AvisoExito } from "@/components/AvisoExito";
+import { Boton } from "@/components/Boton";
 import { FiltrosUsuarios } from "@/components/FiltrosUsuarios";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { Pantalla } from "@/components/Pantalla";
@@ -22,7 +23,7 @@ import { Pestanas } from "@/components/Pestanas";
 import { TarjetaUsuario } from "@/components/TarjetaUsuario";
 import { useTheme } from "@/hooks/use-theme";
 import { useTotalesAdmin } from "@/hooks/use-totales-admin";
-import { BellDot } from "lucide-react-native";
+import { BellDot, ChevronRight } from "lucide-react-native";
 
 // ¿Qué? Inicio del Administrador del Sistema: un aviso si hay solicitudes pendientes, las tres pestañas de usuarios (Residentes,
 //       Recicladores y Administradores, cada una con su total) y la lista de la pestaña elegida, de a 20.
@@ -74,24 +75,17 @@ export default function InicioAdminSistema() {
         encabezado={
           <View style={styles.encabezado}>
             {pendientes ? (
-              <View
-                accessibilityRole="summary"
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push("/admin-sistema/solicitudes")}
                 style={[styles.aviso, { backgroundColor: theme.warningSoft }]}
               >
                 <BellDot size={20} color={theme.onWarningSoft} />
                 <Text style={[styles.textoAviso, { color: theme.onWarningSoft }]}>
                   {t("adminSistema.pendientes", { count: pendientes })}
                 </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => router.push("/admin-sistema/solicitudes")}
-                  style={[styles.ver, { backgroundColor: theme.card }]}
-                >
-                  <Text style={{ color: theme.text, fontWeight: "600" }}>
-                    {t("adminSistema.verSolicitudes")}
-                  </Text>
-                </Pressable>
-              </View>
+                <ChevronRight size={18} color={theme.onWarningSoft} />
+              </Pressable>
             ) : null}
             <Pestanas
               activa={pestana}
@@ -104,31 +98,19 @@ export default function InicioAdminSistema() {
             {aviso ? <AvisoExito texto={aviso} /> : null}
             {pestana === "administradores" ? (
               <View style={styles.acciones}>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => router.push("/admin-sistema/invitar-administrador")}
-                  style={[styles.accion, { backgroundColor: theme.accent }]}
-                >
-                  <Text style={{ color: theme.onAccent, fontWeight: "600" }}>
-                    {t("adminSistema.invitarBoton")}
-                  </Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => router.push("/admin-sistema/asignar-conjunto")}
-                  style={[
-                    styles.accion,
-                    {
-                      backgroundColor: theme.inset,
-                      borderColor: theme.borderControl,
-                      borderWidth: 1,
-                    },
-                  ]}
-                >
-                  <Text style={{ color: theme.text, fontWeight: "600" }}>
-                    {t("adminSistema.asignarBoton")}
-                  </Text>
-                </Pressable>
+                <Boton
+                  alPresionar={() => router.push("/admin-sistema/invitar-administrador")}
+                  estilo={styles.accion}
+                  etiqueta={t("adminSistema.invitarBoton")}
+                  pequeno
+                />
+                <Boton
+                  alPresionar={() => router.push("/admin-sistema/asignar-conjunto")}
+                  estilo={styles.accion}
+                  etiqueta={t("adminSistema.asignarBoton")}
+                  pequeno
+                  variante="secundario"
+                />
               </View>
             ) : null}
             <FiltrosUsuarios
@@ -171,24 +153,12 @@ const styles = StyleSheet.create({
   aviso: {
     flexDirection: "row",
     alignItems: "center",
-    flexWrap: "wrap",
     gap: 8,
-    padding: 12,
-  },
-  textoAviso: { flex: 1, fontWeight: "600", minWidth: 160 },
-  mensaje: { marginHorizontal: 16, borderRadius: 8, padding: 12, fontWeight: "600" },
-  acciones: { paddingHorizontal: 16, gap: 8 },
-  accion: {
     minHeight: 48,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
-  ver: {
-    minHeight: 44,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  textoAviso: { flex: 1, fontWeight: "600" },
+  acciones: { flexDirection: "row", paddingHorizontal: 16, gap: 8 },
+  accion: { flex: 1 },
 });

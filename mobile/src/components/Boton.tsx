@@ -38,6 +38,7 @@ export function Boton({
   icono: Icono,
   accesibilidad,
   estilo,
+  pequeno = false,
 }: {
   etiqueta: string;
   alPresionar: () => void;
@@ -49,6 +50,8 @@ export function Boton({
   // Texto para lectores de pantalla cuando la etiqueta sola no alcanza («Editar», «Editar punto Eca Norte»).
   accesibilidad?: string;
   estilo?: StyleProp<ViewStyle>;
+  // Más bajo y con letra menor, para dos botones en una misma línea (issue #890). Sigue midiendo 44 px.
+  pequeno?: boolean;
 }) {
   const theme = useTheme();
   const sinMovimiento = useReducirMovimiento();
@@ -79,13 +82,16 @@ export function Boton({
       style={[
         styles.boton,
         { backgroundColor: colores.fondo, opacity: apagado ? 0.5 : 1 },
+        pequeno && styles.pequeno,
         estilo,
         estiloEscala,
       ]}
     >
       {cargando ? <ActivityIndicator color={colores.texto} /> : null}
       {Icono && !cargando ? <Icono size={18} color={colores.texto} /> : null}
-      <Text style={[styles.texto, { color: colores.texto }]}>{etiqueta}</Text>
+      <Text style={[styles.texto, pequeno && styles.textoPequeno, { color: colores.texto }]}>
+        {etiqueta}
+      </Text>
     </PressableAnimado>
   );
 }
@@ -100,5 +106,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: Espacios.xl,
   },
-  texto: { fontSize: 16, fontWeight: "600" },
+  texto: { fontSize: 16, fontWeight: "600", textAlign: "center" },
+  pequeno: { minHeight: 44, paddingHorizontal: Espacios.m },
+  textoPequeno: { fontSize: 14 },
 });
