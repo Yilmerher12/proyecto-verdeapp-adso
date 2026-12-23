@@ -8,6 +8,9 @@ export type Notificacion = components["schemas"]["NotificacionResponse"];
 
 type Estado = "cargando" | "listo" | "error";
 
+// Cuántas devuelve el backend como máximo (`listar_mis_notificaciones`).
+const TOPE_DEL_SERVIDOR = 30;
+
 // ¿Qué? Las notificaciones de la persona (GET /api/v1/notificaciones/mis-notificaciones) y la acción de
 //       marcar una como leída (POST /api/v1/notificaciones/{id}/leer).
 // ¿Para qué? Es la lista de la campana. El backend devuelve las últimas 30 de una vez, sin paginar, por eso no se usa
@@ -17,6 +20,10 @@ type Estado = "cargando" | "listo" | "error";
 //           baje su número.
 export function useNotificaciones() {
   const [items, setItems] = useState<Notificacion[]>([]);
+  // ¿Qué? Si la última respuesta del servidor trajo TODAS las notificaciones (menos de 30).
+  // ¿Para qué? «Borrar leídas» borra también las que no llegaron: solo con la lista completa se puede decir cuántas son.
+  //           Se decide con lo que respondió el servidor, no con `items`, que se acorta al borrar aquí.
+  const [completa, setCompleta] = useState(false);
   const [estado, setEstado] = useState<Estado>("cargando");
   const [error, setError] = useState<unknown>(null);
   const [recargando, setRecargando] = useState(false);
@@ -30,6 +37,7 @@ export function useNotificaciones() {
       .then(({ data }) => {
         if (!activo) return;
         setItems(data);
+        setCompleta(data.length < TOPE_DEL_SERVIDOR);
         setError(null);
         setEstado("listo");
       })
@@ -57,6 +65,7 @@ export function useNotificaciones() {
     try {
       const { data } = await api.get<Notificacion[]>("/api/v1/notificaciones/mis-notificaciones");
       setItems(data);
+      setCompleta(data.length < TOPE_DEL_SERVIDOR);
       setError(null);
       setEstado("listo");
       return true;
@@ -111,6 +120,7 @@ export function useNotificaciones() {
 
   return {
     items,
+    completa,
     estado,
     error,
     recargando,

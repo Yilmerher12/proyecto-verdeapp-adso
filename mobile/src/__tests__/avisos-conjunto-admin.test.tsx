@@ -107,8 +107,8 @@ describe("Detalle del conjunto · Avisos", () => {
 
     expect(await screen.findByText("Aviso número 1")).toBeOnTheScreen();
     expect(screen.getByText("Aviso número 2")).toBeOnTheScreen();
-    expect(screen.getByText("Nueva")).toBeOnTheScreen();
-    expect(screen.getByText("Leída")).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Nueva\. /)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Leída\. /)).toBeOnTheScreen();
     expect(screen.getByText("Mostrando 2 de 2")).toBeOnTheScreen();
     expect(screen.queryByText("Ver más avisos")).not.toBeOnTheScreen();
   });
@@ -130,7 +130,7 @@ describe("Detalle del conjunto · Avisos", () => {
 
     await usuario.press(await screen.findByLabelText(/Nueva\. Aviso número 1/));
 
-    await waitFor(() => expect(screen.queryByText("Nueva")).not.toBeOnTheScreen());
+    await waitFor(() => expect(screen.queryByLabelText(/^Nueva\. /)).not.toBeOnTheScreen());
     expect(llamadas.some((c) => c.method === "post" && String(c.url).endsWith("/n-1/leer"))).toBe(
       true,
     );
@@ -147,7 +147,7 @@ describe("Detalle del conjunto · Avisos", () => {
     expect(
       await screen.findByText("No se pudo marcar como leída. Intenta de nuevo."),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Nueva")).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Nueva\. /)).toBeOnTheScreen();
   });
 
   it("sin avisos dice que todavía no hay", async () => {
