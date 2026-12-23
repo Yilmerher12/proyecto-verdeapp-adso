@@ -14,8 +14,8 @@ import {
   type PestanaUsuarios,
   type Usuario,
 } from "@/admin-sistema/reglas";
+import { AccionesAdministrador } from "@/components/AccionesAdministrador";
 import { AvisoExito } from "@/components/AvisoExito";
-import { Boton } from "@/components/Boton";
 import { FiltrosUsuarios } from "@/components/FiltrosUsuarios";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { Pantalla } from "@/components/Pantalla";
@@ -96,23 +96,7 @@ export default function InicioAdminSistema() {
               pestanas={PESTANAS_USUARIOS.map((id) => ({ id, texto: texto(id) }))}
             />
             {aviso ? <AvisoExito texto={aviso} /> : null}
-            {pestana === "administradores" ? (
-              <View style={styles.acciones}>
-                <Boton
-                  alPresionar={() => router.push("/admin-sistema/invitar-administrador")}
-                  estilo={styles.accion}
-                  etiqueta={t("adminSistema.invitarBoton")}
-                  pequeno
-                />
-                <Boton
-                  alPresionar={() => router.push("/admin-sistema/asignar-conjunto")}
-                  estilo={styles.accion}
-                  etiqueta={t("adminSistema.asignarBoton")}
-                  pequeno
-                  variante="secundario"
-                />
-              </View>
-            ) : null}
+            {pestana === "administradores" ? <AccionesAdministrador /> : null}
             <FiltrosUsuarios
               alCambiar={cambiarFiltro}
               filtro={filtro}
@@ -159,6 +143,4 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   textoAviso: { flex: 1, fontWeight: "600" },
-  acciones: { flexDirection: "row", paddingHorizontal: 16, gap: 8 },
-  accion: { flex: 1 },
 });

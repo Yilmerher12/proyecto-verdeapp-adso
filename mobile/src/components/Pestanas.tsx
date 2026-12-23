@@ -1,8 +1,14 @@
 import type { ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
+import Animated, {
+  FadeIn,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 
-import { Tiempos } from "@/constants/animaciones";
+import { Curvas, Tiempos } from "@/constants/animaciones";
 import { useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
 
 import { useTheme } from "@/hooks/use-theme";
@@ -35,13 +41,16 @@ export function ContenidoDePestana({
   );
 }
 
+const ANCHO_LINEA = 44;
+
 export type Pestana<T extends string> = { id: T; texto: string };
 
 // ¿Qué? Una fila de pestañas de texto para cambiar entre dos o tres vistas de la misma pantalla (por ejemplo
 //       «Escribir» y «Mis novedades»).
 // ¿Para qué? Es el `Pestanas` de la web. Las pestañas de abajo de la app (la barra de cada rol) son otra cosa: esas
 //           cambian de pantalla; estas cambian lo que se ve dentro de una.
-// ¿Impacto? La elegida se marca con el color de acento y una línea debajo, además de `accessibilityState.selected`:
+// ¿Impacto? La elegida se marca con el color de acento y una línea corta que se desliza al cambiar (con «Reducir movimiento»
+//           salta sin animación), además de `accessibilityState.selected`:
 //           el color no es la única señal. Cada pestaña mide al menos 44 px de alto.
 export function Pestanas<T extends string>({
   pestanas,
@@ -53,8 +62,33 @@ export function Pestanas<T extends string>({
   alElegir: (id: T) => void;
 }) {
   const theme = useTheme();
+  const sinMovimiento = useReducirMovimiento();
+  // ¿Qué? Todas las pestañas miden lo mismo (`flex: 1`): con el ancho de la fila se sabe dónde va la línea.
+  const [ancho, setAncho] = useState(0);
+  const anchoDeUna = ancho / pestanas.length;
+  const destino =
+    anchoDeUna * pestanas.findIndex(({ id }) => id === activa) + (anchoDeUna - ANCHO_LINEA) / 2;
+  const posicion = useSharedValue(0);
+  const estiloLinea = useAnimatedStyle(() => ({ transform: [{ translateX: posicion.get() }] }));
+  const colocada = useRef(false);
+
+  useEffect(() => {
+    if (!ancho) return;
+    // La primera vez (y sin movimiento) se pone en su sitio de una; después se desliza.
+    posicion.set(
+      colocada.current && !sinMovimiento
+        ? withTiming(destino, { duration: Tiempos.desvanecido, easing: Curvas.salida })
+        : destino,
+    );
+    colocada.current = true;
+  }, [ancho, destino, posicion, sinMovimiento]);
+
   return (
-    <View accessibilityRole="tablist" style={[styles.fila, { borderBottomColor: theme.border }]}>
+    <View
+      accessibilityRole="tablist"
+      onLayout={(evento) => setAncho(evento.nativeEvent.layout.width)}
+      style={[styles.fila, { borderBottomColor: theme.border }]}
+    >
       {pestanas.map(({ id, texto }) => {
         const elegida = id === activa;
         return (
@@ -63,7 +97,7 @@ export function Pestanas<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: elegida }}
             onPress={() => alElegir(id)}
-            style={[styles.pestana, { borderBottomColor: elegida ? theme.accent : "transparent" }]}
+            style={styles.pestana}
           >
             <Text
               style={{
@@ -76,6 +110,9 @@ export function Pestanas<T extends string>({
           </Pressable>
         );
       })}
+      {ancho ? (
+        <Animated.View style={[styles.linea, { backgroundColor: theme.accent }, estiloLinea]} />
+      ) : null}
     </View>
   );
 }
@@ -88,7 +125,15 @@ const styles = StyleSheet.create({
     minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
-    borderBottomWidth: 3,
     paddingHorizontal: 8,
+  },
+  linea: {
+    position: "absolute",
+    left: 0,
+    bottom: 0,
+    width: ANCHO_LINEA,
+    height: 3,
+    borderTopLeftRadius: 3,
+    borderTopRightRadius: 3,
   },
 });
