@@ -133,7 +133,7 @@ export default function InicioAdminSistema() {
 }
 
 const styles = StyleSheet.create({
-  encabezado: { gap: 8 },
+  encabezado: { gap: 8, paddingBottom: 8 },
   aviso: {
     flexDirection: "row",
     alignItems: "center",
