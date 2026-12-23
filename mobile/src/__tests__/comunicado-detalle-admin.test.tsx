@@ -75,21 +75,27 @@ describe("Comunicados del administrador · detalle", () => {
     respuestaEliminar = { status: 200, data: { message: "ok" } };
   });
 
-  it("muestra el texto completo, los destinatarios y las fechas", async () => {
+  it("muestra el texto, el estado y la tarjeta «Detalles»", async () => {
     await abrirDetalle();
 
     expect(screen.getByText("Reunión del viernes en el salón comunal")).toBeOnTheScreen();
     expect(screen.getByText("Residentes")).toBeOnTheScreen();
     expect(screen.getByText("Torres del Sol")).toBeOnTheScreen();
-    expect(screen.getByText(/Evento el 6 de dic/)).toBeOnTheScreen();
-    expect(screen.getByText(/Expira el 7 de dic/)).toBeOnTheScreen();
+    expect(screen.getByText("Vigente")).toBeOnTheScreen();
+    expect(screen.getByText("Detalles")).toBeOnTheScreen();
+    expect(screen.getByText("Evento")).toBeOnTheScreen();
+    expect(screen.getByText(/^6 de dic/)).toBeOnTheScreen();
+    expect(screen.getByText("Vence")).toBeOnTheScreen();
+    expect(screen.getByText(/^7 de dic/)).toBeOnTheScreen();
   });
 
-  it("un comunicado vencido dice «Venció el»", async () => {
+  it("un comunicado vencido dice «Vencido» y «Venció»", async () => {
     lista = [comunicado({ fecha_expiracion: "2026-11-30T23:59:59Z", fecha_evento: null })];
     await abrirDetalle();
 
-    expect(screen.getByText(/Venció el 30 de nov/)).toBeOnTheScreen();
+    expect(screen.getByText("Vencido")).toBeOnTheScreen();
+    expect(screen.getByText("Venció")).toBeOnTheScreen();
+    expect(screen.getByText(/^30 de nov/)).toBeOnTheScreen();
   });
 
   it("una imagen adjunta es una miniatura tocable, sin botón «Ver adjunto»", async () => {
@@ -154,7 +160,7 @@ describe("Comunicados del administrador · detalle", () => {
     ).toBe(true);
   });
 
-  it("si eliminar falla, se queda en el detalle y dice el motivo", async () => {
+  it("si eliminar falla, el motivo sale en la ventana, que sigue abierta para reintentar", async () => {
     respuestaEliminar = { status: 403, data: { detail: "No administras este conjunto." } };
     const usuario = await abrirDetalle();
 
@@ -162,7 +168,7 @@ describe("Comunicados del administrador · detalle", () => {
     await responderAlerta("Sí, eliminar");
 
     expect(await screen.findByText("No administras este conjunto.")).toBeOnTheScreen();
-    expect(screen.getByText("Reunión del viernes en el salón comunal")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
   });
 
   it("en inglés usa los textos en inglés", async () => {
