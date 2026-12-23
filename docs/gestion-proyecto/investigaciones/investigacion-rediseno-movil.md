@@ -484,6 +484,8 @@ Prototipo: [`estados.html`](../prototipos/prototipos-rediseno-movil/estados.html
 - **Por qué:** el Inicio se siente vacío por falta de contenido útil, no por la forma de la gráfica. Al abrir la app, el Residente quiere saber si pasó algo y cómo va su conjunto. La web ya muestra las notificaciones en el panel del Residente.
 - **Costos:** es una tarjeta nueva, con su estado vacío («Aún no hay avisos») y su error de carga, y textos nuevos en español e inglés. Hay que ver qué trae el endpoint de avisos para pedir solo los dos últimos.
 
+**Hecho (issue #887).** Las dos tarjetas están en la app. La tarjeta de avisos muestra las dos últimas notificaciones con su conjunto, porque la API no dice quién las envió. La regla del peor nivel sigue sin confirmar en un teléfono.
+
 **Lo que se conserva.** El saludo plano sobre el fondo y la tarjeta «Reportar SHUT lleno» arriba, porque es la acción urgente. *Regla del proyecto* (decisión anterior del prototipo del Residente).
 
 **Barra de abajo.** Las mismas 4 pestañas, con los íconos grandes y la etiqueta siempre visible que se decidieron en la sección 9. Desempeño sigue siendo una pantalla interna.

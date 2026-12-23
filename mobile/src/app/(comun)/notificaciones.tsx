@@ -109,7 +109,9 @@ export default function Notificaciones() {
             mensaje={t("notificaciones.vaciaMensaje")}
           />
         }
-        refreshControl={<RefreshControl onRefresh={lista.recargar} refreshing={lista.recargando} />}
+        refreshControl={
+          <RefreshControl onRefresh={() => void lista.recargar()} refreshing={lista.recargando} />
+        }
         renderItem={({ item }) => (
           <FilaNotificacion
             alTocar={() => void tocar(item)}

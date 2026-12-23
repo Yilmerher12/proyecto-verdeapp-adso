@@ -450,13 +450,23 @@
       "errorDeCarga": "Couldn't load the SHUT status."
     },
     "conjunto": {
-      "titulo": "My building · last {{semanas}} weeks",
+      "titulo": "My building",
+      "periodo": "Last {{semanas}} weeks",
       "buenas": "{{buenas}} of {{total}} Good",
-      "ultima": "Latest: {{fecha}}",
+      "ultima": "Latest: {{nivel}}",
+      "puntos": "By week, oldest to current: {{niveles}}",
+      "sinAuditoriasSemana": "no audits",
+      "temaAReforzar": "Topic to reinforce: {{tema}}",
       "sinAuditorias": "There are no audits in your building yet",
-      "ver": "See full performance",
       "pistaAbrir": "Press to see the full performance",
       "errorDeCarga": "Couldn't load your building summary."
+    },
+    "avisos": {
+      "titulo": "Recent notices",
+      "vacioTitulo": "No notices yet",
+      "vacio": "When there is one, you will see it here.",
+      "errorDeCarga": "Notices could not be loaded.",
+      "pistaAbrir": "Press to go to Notices"
     }
   },
   "desempeno": {

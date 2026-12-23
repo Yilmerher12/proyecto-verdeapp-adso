@@ -157,16 +157,18 @@ export function EstadoDeError({
 // ¿Para qué? Antes eran siempre cuatro barras lisas de 72 px, sin movimiento: al terminar de cargar, las tarjetas reales medían otra cosa y el contenido
 //           «saltaba», y quietas parecían una pantalla congelada (rediseño #847, sección 9.8, issue #863).
 // ¿Impacto? Con `fila` cada barra mide 44 px más 12 de espacio (56 px por fila, lo mismo que una fila de auditoría) y no lleva margen propio, para usarla
-//           dentro de una pantalla que ya tiene el suyo (issue #843). `tarjeta` y `grafica` llevan 16 de margen. El latido es uno solo para todo el bloque,
+//           dentro de una pantalla que ya tiene el suyo (issue #843). `tarjeta` y `grafica` llevan 16 de margen, salvo con `sinMargen`. El latido es uno solo para todo el bloque,
 //           así que todas las piezas se encienden y se apagan juntas. `filas` no cuenta en `grafica` (es una sola tarjeta).
 const ALTURAS_BARRAS = [0.5, 0.8, 0.65, 0.95, 0.7, 0.55, 0.85, 0.75];
 
 export function EsqueletoLista({
   filas = 4,
   forma = "tarjeta",
+  sinMargen = false,
 }: {
   filas?: number;
   forma?: "tarjeta" | "fila" | "grafica";
+  sinMargen?: boolean;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -200,7 +202,7 @@ export function EsqueletoLista({
       accessible
       accessibilityLabel={t("common.loading")}
       accessibilityRole="progressbar"
-      style={[styles.lista, forma === "fila" && styles.listaCompacta, estiloLatido]}
+      style={[styles.lista, (forma === "fila" || sinMargen) && styles.listaCompacta, estiloLatido]}
     >
       {forma === "grafica" ? (
         <View style={[styles.tarjeta, { backgroundColor: theme.card }]}>

@@ -450,13 +450,23 @@
       "errorDeCarga": "No se pudo cargar el estado del SHUT."
     },
     "conjunto": {
-      "titulo": "Mi conjunto · últimas {{semanas}} semanas",
+      "titulo": "Mi conjunto",
+      "periodo": "Últimas {{semanas}} semanas",
       "buenas": "{{buenas}} de {{total}} Bueno",
-      "ultima": "Última: {{fecha}}",
+      "ultima": "Última: {{nivel}}",
+      "puntos": "Por semana, de la más antigua a la actual: {{niveles}}",
+      "sinAuditoriasSemana": "sin auditorías",
+      "temaAReforzar": "Tema a reforzar: {{tema}}",
       "sinAuditorias": "Aún no hay auditorías en tu conjunto",
-      "ver": "Ver desempeño completo",
       "pistaAbrir": "Presiona para ver el desempeño completo",
       "errorDeCarga": "No se pudo cargar el resumen de tu conjunto."
+    },
+    "avisos": {
+      "titulo": "Avisos recientes",
+      "vacioTitulo": "Aún no hay avisos",
+      "vacio": "Cuando haya uno, lo verás aquí.",
+      "errorDeCarga": "No se pudieron cargar los avisos.",
+      "pistaAbrir": "Presiona para ir a Avisos"
     }
   },
   "desempeno": {
