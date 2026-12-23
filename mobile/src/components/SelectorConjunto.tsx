@@ -11,6 +11,8 @@ export interface OpcionConjunto {
   // ¿Qué? Algo pequeño junto al nombre (un contador de avisos, un punto de «necesita auditoría»).
   // ¿Para qué? La pantalla que usa el selector decide qué mostrar; el selector solo lo coloca.
   marca?: ReactNode;
+  // ¿Qué? Lo que significa la marca, para el lector de pantalla (un «●» solo no se entiende al escucharlo).
+  marcaTexto?: string;
 }
 
 interface SelectorConjuntoProps {
@@ -133,7 +135,7 @@ export function SelectorConjunto({
                 <Pressable
                   accessibilityRole="radio"
                   accessibilityState={{ selected: seleccionado }}
-                  accessibilityLabel={item.nombre}
+                  accessibilityLabel={[item.nombre, item.marcaTexto].filter(Boolean).join(", ")}
                   onPress={() => elegir(item.id)}
                   style={[styles.opcion, { borderColor: theme.border }]}
                 >

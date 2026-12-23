@@ -202,7 +202,6 @@
     "puntoAcopio": "Punto de acopio",
     "auditar": "Auditar conjunto",
     "auditoria": "Auditoría",
-    "conjunto": "Conjunto",
     "editarConjunto": "Editar datos del conjunto",
     "invitarReciclador": "Invitar reciclador",
     "solicitarOtroConjunto": "Solicitar otro conjunto",
@@ -872,21 +871,19 @@
     "enviada": "Auditoría enviada."
   },
   "inicioAdminConjunto": {
-    "titulo": "Conjuntos que administras",
     "vacio": "Todavía no tienes ningún conjunto asignado. Contacta al equipo de VerdeApp.",
-    "registrado": "{{pct}}% registrado",
-    "avisosNuevos_one": "{{count}} aviso nuevo",
-    "avisosNuevos_other": "{{count}} avisos nuevos",
     "vacioTitulo": "Sin conjuntos",
-    "noDisponibleTitulo": "Este conjunto no está disponible",
-    "noDisponible": "Puede que ya no lo administres.",
     "auditoriaTitulo": "Nueva auditoría de tu conjunto",
     "verAuditoria": "Ver",
     "desvinculacionTitulo": "Desvinculación aprobada",
     "entendido": "Entendido",
     "errorAccion": "No se pudo completar la acción. Inténtalo de nuevo.",
     "errorAvisos": "No se pudo cargar la información. Intenta de nuevo más tarde.",
-    "solicitarOtro": "+ Solicitar otro conjunto"
+    "solicitarOtro": "Solicitar otro conjunto",
+    "selector": "Conjunto",
+    "conAvisos": "con avisos sin leer",
+    "noDisponibleTitulo": "Este conjunto no está disponible",
+    "noDisponible": "Puede que ya no lo administres."
   },
   "adminConjunto": {
     "tabs": {
@@ -895,14 +892,18 @@
       "recicladores": "Recicladores"
     },
     "cobertura": {
-      "title": "Apartamentos registrados en VerdeApp",
+      "title": "Información del conjunto",
       "ofTotal": "de {{total}} apartamentos",
       "alreadyHaveResidents": "apartamentos ya tienen residentes",
       "barAria": "{{registrados}} de {{total}} apartamentos registrados",
       "missing": "apartamentos por registrar",
       "residents": "residentes con cuenta",
       "explain": "Un apartamento cuenta como registrado si tiene al menos un residente con cuenta.",
-      "noTotal": "Define los apartamentos del conjunto con «Editar datos del conjunto» para ver cuántos faltan."
+      "noTotal": "Define los apartamentos del conjunto con «Editar» para ver cuántos faltan.",
+      "edit": "Editar",
+      "editAria": "Editar datos del conjunto",
+      "nit": "NIT: {{valor}}",
+      "sinDefinir": "sin definir"
     },
     "codigo": {
       "title": "Código de acceso",
@@ -919,13 +920,6 @@
       "copied": "Copiado",
       "codigoAria": "Código de acceso: {{codigo}}"
     },
-    "datos": {
-      "title": "Datos del conjunto",
-      "nit": "NIT: {{valor}}",
-      "apartamentos": "Apartamentos del conjunto: {{valor}}",
-      "sinDefinir": "sin definir",
-      "editButton": "Editar datos del conjunto"
-    },
     "editForm": {
       "nit": "NIT (opcional)",
       "totalApartments": "Cantidad de apartamentos (opcional)",
@@ -938,7 +932,7 @@
     "desvinculacion": {
       "sectionTitle": "Tu rol como administrador",
       "solicitarButton": "Dejar de administrar este conjunto",
-      "clarification": "Esto envía una solicitud al equipo de VerdeApp. Ellos la revisan y te avisamos la respuesta; mientras tanto sigues administrando el conjunto.",
+      "clarification": "Esto envía una solicitud al equipo de VerdeApp. Mientras la revisan, sigues administrando.",
       "pendingBadge": "Solicitud de desvinculación pendiente",
       "motivoLabel": "Motivo (opcional)",
       "motivoPlaceholder": "Ej: Fin de contrato",
