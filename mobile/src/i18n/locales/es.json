@@ -1095,9 +1095,7 @@
     },
     "ficha": {
       "secciones": {
-        "personal": "Datos personales",
-        "cuenta": "Cuenta",
-        "desactivada": "Cuenta desactivada"
+        "personal": "Datos personales"
       },
       "campos": {
         "correo": "Correo electrónico",
@@ -1107,22 +1105,13 @@
         "localidad": "Localidad",
         "asociacion": "Asociación",
         "conjuntos": "Conjuntos",
-        "directorio": "Contacto en el Directorio",
-        "correoVerificado": "Correo verificado",
-        "idioma": "Idioma",
-        "bloqueo": "Bloqueo por intentos",
-        "desde": "Desde",
-        "motivo": "Motivo"
+        "directorio": "Contacto en el Directorio"
       },
-      "si": "Sí",
-      "no": "No",
       "visible": "Visible",
       "oculto": "Oculto",
-      "sinBloqueo": "Sin bloqueo",
-      "bloqueadaHasta": "Bloqueada hasta las {{hora}}",
       "sinMotivo": "Sin motivo registrado",
-      "desactivar": "Desactivar",
-      "activar": "Activar",
+      "desactivar": "Desactivar cuenta",
+      "activar": "Activar cuenta",
       "activada": "Cuenta activada.",
       "desactivada": "Cuenta desactivada.",
       "errorCambio": "No se pudo actualizar el estado de la cuenta.",
@@ -1131,9 +1120,21 @@
         "tituloActivar": "¿Activar esta cuenta?",
         "cuerpoDesactivar": "{{correo}} no podrá iniciar sesión hasta que la vuelvas a activar.",
         "cuerpoActivar": "{{correo}} podrá volver a iniciar sesión con normalidad.",
-        "si": "Sí, continuar",
         "motivo": "Motivo (opcional)",
-        "motivoEjemplo": "Por ejemplo: se mudó de conjunto, cuenta duplicada..."
+        "motivoEjemplo": "Por ejemplo: se mudó de conjunto, cuenta duplicada...",
+        "desactivar": "Desactivar",
+        "activar": "Activar"
+      },
+      "estado": {
+        "puedeEntrar": "Puede entrar",
+        "puedeEntrarDetalle": "Correo verificado y sin bloqueo",
+        "bloqueada": "Bloqueada por intentos",
+        "bloqueadaDetalle": "Se libera sola a las {{hora}}",
+        "sinVerificar": "Correo sin verificar",
+        "sinVerificarDetalle": "No puede entrar hasta que lo verifique",
+        "desactivada": "Cuenta desactivada",
+        "desde": "Desde el {{fecha}}",
+        "motivo": "Motivo: {{motivo}}"
       }
     },
     "invitarBoton": "+ Invitar administrador",

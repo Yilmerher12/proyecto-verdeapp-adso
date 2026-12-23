@@ -12,7 +12,8 @@ import { useTheme } from "@/hooks/use-theme";
 //       escribir un motivo opcional de hasta 200 caracteres.
 // ¿Para qué? Es el `ConfirmModal` del panel de usuarios de la web. Activar o desactivar cambia si una persona puede entrar a la app, así
 //           que siempre se confirma. Si el servidor rechaza el cambio, el motivo sale aquí y la ventana no se cierra: el mismo botón
-//           deja reintentar sin perder lo escrito.
+//           deja reintentar sin perder lo escrito. Se ve como `VentanaConfirmacion` (botones en una fila) y confirma con el botón
+//           principal: el rojo se reserva para lo que no se deshace (issue #891).
 // ¿Impacto? `accion` en `null` = ventana cerrada. Mientras se envía, los dos botones se apagan para no enviar dos veces. El motivo se
 //           borra al cerrar la ventana. Los botones miden 48 px.
 export function ConfirmarCuenta({
@@ -44,7 +45,7 @@ export function ConfirmarCuenta({
     <Modal transparent animationType="fade" visible={accion !== null} onRequestClose={cancelar}>
       <EvitarTeclado>
         <View accessibilityViewIsModal style={styles.fondo}>
-          <View style={[styles.ventana, { backgroundColor: theme.panel }]}>
+          <View style={[styles.ventana, { backgroundColor: theme.card }]}>
             <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
               {t(
                 `adminSistema.ficha.confirmar.${desactivando ? "tituloDesactivar" : "tituloActivar"}`,
@@ -72,18 +73,25 @@ export function ConfirmarCuenta({
                 {error}
               </Text>
             ) : null}
-            <Boton
-              alPresionar={() => alConfirmar(motivo)}
-              cargando={enviando}
-              etiqueta={error ? t("estados.reintentar") : t("adminSistema.ficha.confirmar.si")}
-              variante={desactivando ? "peligro" : "principal"}
-            />
-            <Boton
-              alPresionar={cancelar}
-              deshabilitado={enviando}
-              etiqueta={t("common.cancel")}
-              variante="secundario"
-            />
+            <View style={styles.botones}>
+              <Boton
+                alPresionar={cancelar}
+                deshabilitado={enviando}
+                estilo={styles.cancelar}
+                etiqueta={t("common.cancel")}
+                variante="secundario"
+              />
+              <Boton
+                alPresionar={() => alConfirmar(motivo)}
+                cargando={enviando}
+                estilo={styles.confirmar}
+                etiqueta={
+                  error
+                    ? t("estados.reintentar")
+                    : t(`adminSistema.ficha.confirmar.${desactivando ? "desactivar" : "activar"}`)
+                }
+              />
+            </View>
           </View>
         </View>
       </EvitarTeclado>
@@ -93,6 +101,9 @@ export function ConfirmarCuenta({
 
 const styles = StyleSheet.create({
   fondo: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "center", padding: 24 },
-  ventana: { borderRadius: 16, padding: 20, gap: 12 },
-  titulo: { fontSize: 18, fontWeight: "700" },
+  ventana: { borderRadius: 20, padding: 18, gap: 8 },
+  titulo: { fontSize: 17, fontWeight: "700" },
+  botones: { flexDirection: "row", gap: 8, marginTop: 8 },
+  cancelar: { flex: 1 },
+  confirmar: { flex: 1.3 },
 });
