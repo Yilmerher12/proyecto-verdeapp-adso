@@ -4,6 +4,7 @@ import { Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { SesionProvider, useSesion } from "@/auth/SesionProvider";
 import { VisorDeImagenProvider } from "@/components/VisorDeImagen";
@@ -103,10 +104,12 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <SesionProvider>
-      <VisorDeImagenProvider>
-        <Navegacion />
-      </VisorDeImagenProvider>
-    </SesionProvider>
+    <KeyboardProvider>
+      <SesionProvider>
+        <VisorDeImagenProvider>
+          <Navegacion />
+        </VisorDeImagenProvider>
+      </SesionProvider>
+    </KeyboardProvider>
   );
 }

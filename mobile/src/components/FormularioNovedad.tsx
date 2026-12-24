@@ -3,6 +3,7 @@ import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-nati
 import { useTranslation } from "react-i18next";
 
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { BotonesFijos } from "@/components/BotonesFijos";
 import { Boton } from "@/components/Boton";
 import type { ConjuntoBuscado } from "@/components/BuscadorDeConjuntos";
 import { CampoDeFecha } from "@/components/CampoDeFecha";
@@ -283,7 +284,7 @@ export function FormularioNovedad({
         ) : null}
       </ScrollDeFormulario>
 
-      <View style={[styles.botones, { borderTopColor: theme.border }]}>
+      <BotonesFijos>
         <Boton
           alPresionar={salir}
           deshabilitado={enviando}
@@ -298,7 +299,7 @@ export function FormularioNovedad({
           estilo={styles.boton}
           etiqueta={t(`${k}.${editando ? "guardar" : "publicar"}`)}
         />
-      </View>
+      </BotonesFijos>
 
       <SelectorConjuntosPorLocalidad
         alAceptar={(conjuntos) => {
@@ -343,6 +344,5 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   valor: { flex: 1, fontSize: 16, fontWeight: "600" },
-  botones: { flexDirection: "row", gap: Espacios.m, padding: Espacios.l, borderTopWidth: 1 },
   boton: { flex: 1 },
 });

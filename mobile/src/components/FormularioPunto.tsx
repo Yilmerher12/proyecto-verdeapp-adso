@@ -3,6 +3,7 @@ import { AccessibilityInfo, ActivityIndicator, StyleSheet, Text, View } from "re
 import { useTranslation } from "react-i18next";
 
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { BotonesFijos } from "@/components/BotonesFijos";
 import { Boton } from "@/components/Boton";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { ImagenAdjunta } from "@/components/ImagenAdjunta";
@@ -204,7 +205,7 @@ export function FormularioPunto({
         ) : null}
       </ScrollDeFormulario>
 
-      <View style={[styles.botones, { borderTopColor: theme.border }]}>
+      <BotonesFijos>
         <Boton
           alPresionar={alCancelar}
           deshabilitado={enviando}
@@ -219,7 +220,7 @@ export function FormularioPunto({
           estilo={styles.boton}
           etiqueta={t(`${k}.${editando ? "guardarCambios" : "guardar"}`)}
         />
-      </View>
+      </BotonesFijos>
     </>
   );
 }
@@ -231,6 +232,5 @@ const styles = StyleSheet.create({
   etiqueta: { fontSize: 14, fontWeight: "600" },
   contacto: { gap: 12 },
   titulo: { fontSize: 15, fontWeight: "700" },
-  botones: { flexDirection: "row", gap: 12, padding: 16, borderTopWidth: 1 },
   boton: { flex: 1 },
 });

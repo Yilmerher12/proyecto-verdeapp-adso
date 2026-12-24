@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
-import { Pressable, StyleSheet, Text, View, type ScrollViewInstance } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import type { KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
 
 import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { api } from "@/api/cliente";
@@ -49,7 +50,7 @@ export function FormularioSoporte({ alEnviar }: { alEnviar: () => void }) {
   const [exito, setExito] = useState(false);
   // ¿Qué? La persona dijo «Sí, ya la resolví» en la ayuda: se agradece y no se envía nada.
   const [resuelto, setResuelto] = useState(false);
-  const scroll = useRef<ScrollViewInstance>(null);
+  const scroll = useRef<KeyboardAwareScrollViewRef>(null);
   const imagen = useImagenAdjunta();
 
   const esOtros = motivo === MOTIVO_OTROS;

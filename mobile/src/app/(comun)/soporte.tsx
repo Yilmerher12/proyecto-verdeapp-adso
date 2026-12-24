@@ -22,7 +22,7 @@ export default function Soporte() {
   const [version, setVersion] = useState(0);
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       <Pestanas
         bajoElTitulo
         activa={vista}

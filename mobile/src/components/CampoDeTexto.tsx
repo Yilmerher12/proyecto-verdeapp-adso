@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { avisarFocoDeCampo } from "@/components/foco-de-campo";
 import { useTheme } from "@/hooks/use-theme";
 import { Eye, EyeOff } from "lucide-react-native";
 
@@ -56,7 +55,6 @@ export function CampoDeTexto({
           autoCapitalize={resto.multiline ? "sentences" : "none"}
           autoCorrect={!!resto.multiline}
           onChangeText={alCambiar}
-          onFocus={avisarFocoDeCampo}
           placeholderTextColor={theme.textMuted}
           secureTextEntry={secreto && !visible}
           style={[

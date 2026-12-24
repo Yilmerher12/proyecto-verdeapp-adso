@@ -20,7 +20,7 @@ export default function EditarConjunto() {
   const conjunto = datos.conjuntos.find((c) => c.id_conjunto_residencial === id);
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       <ScrollDeFormulario
         contentContainerStyle={styles.contenido}
         keyboardShouldPersistTaps="handled"

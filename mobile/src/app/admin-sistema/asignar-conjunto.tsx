@@ -15,7 +15,7 @@ export default function AsignarConjunto() {
   const router = useRouter();
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       <FormularioAsignarConjunto
         alAsignado={() => {
           const mensaje = t("adminSistema.asignar.exito");

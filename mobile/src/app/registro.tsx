@@ -214,7 +214,7 @@ export default function Registro() {
 
   if (rol === null) {
     return (
-      <Pantalla>
+      <Pantalla sinTeclado>
         <ScrollDeFormulario
           contentContainerStyle={styles.contenedorCentrado}
           style={{ backgroundColor: theme.inset }}
@@ -395,7 +395,7 @@ export default function Registro() {
   );
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       <ScrollDeFormulario
         key={paso}
         contentContainerStyle={styles.contenedor}

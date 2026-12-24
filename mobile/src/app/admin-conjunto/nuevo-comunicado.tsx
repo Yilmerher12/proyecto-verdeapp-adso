@@ -17,7 +17,7 @@ export default function NuevoComunicado() {
   const datos = useConjuntosAdministrados();
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       {datos.cargando ? (
         <View style={styles.contenido}>
           <EsqueletoLista filas={3} />

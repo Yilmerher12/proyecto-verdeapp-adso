@@ -20,7 +20,7 @@ export default function NuevoTemaAgenda() {
   const elegido = datos.conjuntos.find((c) => c.id_conjunto_residencial === conjunto);
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       <ScrollDeFormulario
         contentContainerStyle={styles.contenido}
         keyboardShouldPersistTaps="handled"

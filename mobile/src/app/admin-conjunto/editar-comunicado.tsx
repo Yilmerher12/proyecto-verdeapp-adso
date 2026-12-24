@@ -18,7 +18,7 @@ export default function EditarComunicado() {
   const comunicado = id ? comunicadoElegido(id) : undefined;
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       {comunicado ? (
         <FormularioComunicado
           alCancelar={() => router.back()}
