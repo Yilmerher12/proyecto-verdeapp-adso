@@ -54,6 +54,7 @@ const FORMULARIOS = new Set([
   "nuevo-punto",
   "nuevo-tema-agenda",
   "solicitar-otro-conjunto",
+  "solicitud-soporte",
 ]);
 
 // ¿Qué? Sin la barra, deja libre abajo el espacio de los gestos o botones del teléfono, que antes cubría la barra.

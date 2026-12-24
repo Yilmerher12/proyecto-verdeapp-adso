@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FlatList, RefreshControl, StyleSheet, Text } from "react-native";
+import { FlatList, RefreshControl, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { mensajeDeError } from "@/api/mensaje-de-error";
@@ -31,13 +31,7 @@ type Ventana = { tipo: "aprobar" | "rechazar"; solicitud: SolicitudDesvinculacio
 // ¿Impacto? Al resolver, la tarjeta se quita de inmediato y se avisa a la barra (`avisarCambioDeSolicitudes`): el número de pendientes baja
 //           y la pantalla dice «Solicitud aprobada.» o «Solicitud rechazada.». Si el servidor rechaza (por ejemplo, ya la atendió otra
 //           persona), el motivo sale dentro de la ventana y no se pierde lo escrito.
-export function ListaDesvinculaciones({
-  aviso,
-  version = 0,
-}: {
-  aviso?: string | null;
-  version?: number;
-}) {
+export function ListaDesvinculaciones({ version = 0 }: { version?: number }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { items, error, refrescando, reintentar, refrescar, quitar } = useDesvinculaciones(version);
@@ -105,20 +99,7 @@ export function ListaDesvinculaciones({
             />
           )
         }
-        ListHeaderComponent={
-          <>
-            {items !== null && error ? <AvisoDeActualizacion /> : null}
-            {aviso ? (
-              <Text
-                accessibilityLiveRegion="polite"
-                accessibilityRole="alert"
-                style={[styles.aviso, { backgroundColor: theme.inset, color: theme.text }]}
-              >
-                {aviso}
-              </Text>
-            ) : null}
-          </>
-        }
+        ListHeaderComponent={<>{items !== null && error ? <AvisoDeActualizacion /> : null}</>}
         refreshControl={
           <RefreshControl onRefresh={refrescar} refreshing={refrescando} tintColor={theme.accent} />
         }
@@ -142,7 +123,7 @@ export function ListaDesvinculaciones({
             : "solicitudes.desvinculaciones.confirmar.rechazarCuerpo",
           { nombre, conjunto },
         )}
-        peligro={!aprobando}
+        peligro={aprobando}
         textoConfirmar={t(
           aprobando
             ? "solicitudes.desvinculaciones.confirmar.aprobarSi"
@@ -172,5 +153,4 @@ export function ListaDesvinculaciones({
 
 const styles = StyleSheet.create({
   contenido: { flexGrow: 1, paddingBottom: 16 },
-  aviso: { marginHorizontal: 16, marginTop: 10, borderRadius: 8, padding: 12 },
 });

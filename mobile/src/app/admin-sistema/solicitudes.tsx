@@ -1,11 +1,16 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
+import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { AvisoExito } from "@/components/AvisoExito";
+import { Desvanecido } from "@/components/Desvanecido";
 import { ListaDesvinculaciones } from "@/components/ListaDesvinculaciones";
 import { ListaSoporte } from "@/components/ListaSoporte";
 import { Pantalla } from "@/components/Pantalla";
 import { Pestanas } from "@/components/Pestanas";
+import { useAvisoTemporal } from "@/hooks/use-aviso-temporal";
+import { pedirDesvinculaciones } from "@/solicitudes/api";
 import { alCambiarSolicitudes, elegirSoporte } from "@/solicitudes/estado";
 import type { SoporteItem } from "@/solicitudes/reglas";
 
@@ -23,20 +28,29 @@ export default function Solicitudes() {
 
   // ¿Qué? Si una consulta cambió en su detalle, la lista se pide de nuevo desde el principio (`version` entra en la `clave`) y dice qué pasó.
   const [version, setVersion] = useState(0);
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, setAviso] = useAvisoTemporal();
   useEffect(
     () =>
       alCambiarSolicitudes((mensaje) => {
         setVersion((v) => v + 1);
         setAviso(mensaje);
       }),
-    [],
+    [setAviso],
   );
 
   function abrirSoporte(item: SoporteItem) {
     elegirSoporte(item);
     router.push({ pathname: "/admin-sistema/solicitud-soporte", params: { id: item.id } });
   }
+
+  // ¿Qué? Cuántas desvinculaciones esperan respuesta, para el número de su pestaña. Se vuelve a contar al resolver una.
+  // ¿Impacto? Si falla, la pestaña queda sin número: la lista ya muestra el error.
+  const [desvinculaciones, setDesvinculaciones] = useState(0);
+  useEffect(() => {
+    pedirDesvinculaciones()
+      .then((lista) => setDesvinculaciones(lista.length))
+      .catch(() => undefined);
+  }, [version]);
   const pestanas = (
     <Pestanas<Pestana>
       bajoElTitulo
@@ -47,7 +61,12 @@ export default function Solicitudes() {
       }}
       pestanas={[
         { id: "soporte", texto: t("solicitudes.pestanas.soporte") },
-        { id: "desvinculaciones", texto: t("solicitudes.pestanas.desvinculaciones") },
+        {
+          id: "desvinculaciones",
+          texto: [t("solicitudes.pestanas.desvinculaciones"), desvinculaciones || ""]
+            .join(" ")
+            .trim(),
+        },
       ]}
     />
   );
@@ -55,10 +74,17 @@ export default function Solicitudes() {
   return (
     <Pantalla>
       {pestanas}
+      {aviso ? (
+        <Desvanecido>
+          <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
+            <AvisoExito texto={aviso} />
+          </View>
+        </Desvanecido>
+      ) : null}
       {pestana === "soporte" ? (
-        <ListaSoporte alAbrir={abrirSoporte} aviso={aviso} version={version} />
+        <ListaSoporte alAbrir={abrirSoporte} version={version} />
       ) : (
-        <ListaDesvinculaciones aviso={aviso} version={version} />
+        <ListaDesvinculaciones version={version} />
       )}
     </Pantalla>
   );

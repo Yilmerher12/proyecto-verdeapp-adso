@@ -1,11 +1,9 @@
 import { useState } from "react";
-import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { FiltrosSoporte } from "@/components/FiltrosSoporte";
 import { ListaPaginada } from "@/components/ListaPaginada";
 import { TarjetaSoporte } from "@/components/TarjetaSoporte";
-import { useTheme } from "@/hooks/use-theme";
 import { pedirSoporte } from "@/solicitudes/api";
 import type { FiltroEstado, FiltroPrioridad, SoporteItem } from "@/solicitudes/reglas";
 
@@ -16,15 +14,12 @@ import type { FiltroEstado, FiltroPrioridad, SoporteItem } from "@/solicitudes/r
 // ¿Impacto? Cambiar un filtro cambia la `clave` y la lista se pide de nuevo desde el principio. Sin filtros, una lista vacía dice
 //           «Todavía no hay consultas pendientes»; con filtros, dice que ninguna coincide.
 export function ListaSoporte({
-  aviso,
   version = 0,
   alAbrir,
 }: {
-  aviso?: string | null;
   version?: number;
-  alAbrir?: (item: SoporteItem) => void;
+  alAbrir: (item: SoporteItem) => void;
 }) {
-  const theme = useTheme();
   const { t } = useTranslation();
   const [estado, setEstado] = useState<FiltroEstado>("PENDIENTES");
   const [prioridad, setPrioridad] = useState<FiltroPrioridad>("TODAS");
@@ -32,18 +27,10 @@ export function ListaSoporte({
 
   return (
     <ListaPaginada<SoporteItem>
+      agrupada
       clave={JSON.stringify({ estado, prioridad, version })}
       encabezado={
         <>
-          {aviso ? (
-            <Text
-              accessibilityLiveRegion="polite"
-              accessibilityRole="alert"
-              style={[styles.aviso, { backgroundColor: theme.inset, color: theme.text }]}
-            >
-              {aviso}
-            </Text>
-          ) : null}
           <FiltrosSoporte
             alCambiarEstado={setEstado}
             alCambiarPrioridad={setPrioridad}
@@ -66,7 +53,3 @@ export function ListaSoporte({
     />
   );
 }
-
-const styles = StyleSheet.create({
-  aviso: { marginHorizontal: 16, marginTop: 10, borderRadius: 8, padding: 12 },
-});

@@ -91,3 +91,9 @@
 - **Dado que** no soy Administrador del Sistema,
 - **cuando** intento ver o atender el soporte técnico (por ejemplo, llamando la API directamente),
 - **entonces** el sistema responde 403.
+
+### CA-048.10 — En la app móvil (issue #924)
+
+- **Dado que** uso la app del celular como Administrador del Sistema,
+- **cuando** atiendo "Solicitudes",
+- **entonces** filtro con dos campos (estado y prioridad), cada consulta es una fila que abre su detalle en pantalla completa, con estado y prioridad arriba y el campo para responder abajo; la pestaña "Desvinculaciones" dice cuántas faltan.

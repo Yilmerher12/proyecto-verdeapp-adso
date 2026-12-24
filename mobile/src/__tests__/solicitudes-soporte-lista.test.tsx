@@ -9,7 +9,7 @@ import i18n from "@/i18n";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { perfilDePrueba } from "@/test-utils/perfil";
 
-// ¿Qué? Pruebas de la pantalla «Solicitudes» del Administrador del Sistema: la lista de consultas de soporte con sus pastillas de
+// ¿Qué? Pruebas de la pantalla «Solicitudes» del Administrador del Sistema: la lista de consultas de soporte con sus filtros de
 //       estado y prioridad, los estados vacío y de error, y la pestaña «Desvinculaciones».
 // ¿Para qué? Un filtro que no llega al backend muestra consultas que no son, y una tarjeta sin su estado o su conjunto obliga al
 //           administrador a abrir cada una para saber a quién atender.
@@ -66,37 +66,39 @@ describe("Solicitudes del Administrador del Sistema: Soporte", () => {
   it("muestra las consultas con autor, conjunto, estado y prioridad", async () => {
     await abrir();
 
-    expect(await screen.findByText("De Autor 1")).toBeOnTheScreen();
-    expect(screen.getByText("De Autor 2")).toBeOnTheScreen();
+    expect(await screen.findByText("Autor 1")).toBeOnTheScreen();
+    expect(screen.getByText("Autor 2")).toBeOnTheScreen();
     expect(screen.getByText("No puedo entrar a la app 1")).toBeOnTheScreen();
     expect(screen.getAllByText("Torres del Sol")).toHaveLength(1);
-    expect(screen.getByText("Sin conjunto")).toBeOnTheScreen();
+    // La 2 no tiene conjunto: su fila no dibuja esa línea.
+    expect(screen.queryByText("Sin conjunto")).not.toBeOnTheScreen();
     expect(screen.getByText("Nueva")).toBeOnTheScreen();
-    // «En revisión» sale dos veces: en la pastilla del filtro y en la tarjeta de la consulta 2.
-    expect(screen.getAllByText("En revisión")).toHaveLength(2);
+    expect(screen.getByText("En revisión")).toBeOnTheScreen();
     expect(screen.getByText("Prioridad alta")).toBeOnTheScreen();
     expect(screen.getByText("Prioridad media")).toBeOnTheScreen();
   });
 
-  it("empieza en «Pendientes» y «Todas», sin mandar filtros", async () => {
+  it("empieza en «Pendientes» y «Prioridad: todas», sin mandar filtros", async () => {
     await abrir();
-    await screen.findByText("De Autor 1");
+    await screen.findByText("Autor 1");
 
     const lista = pedidasDeLista();
     expect(lista[0].params).toEqual({ limit: 20, offset: 0 });
-    expect(screen.getByRole("button", { name: "Pendientes", selected: true })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Todas", selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Estado: Pendientes" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Prioridad: Prioridad: todas" })).toBeOnTheScreen();
   });
 
   it("manda el estado y la prioridad elegidos y reinicia la lista", async () => {
     const usuario = userEvent.setup();
     await abrir();
-    await screen.findByText("De Autor 1");
+    await screen.findByText("Autor 1");
 
-    await usuario.press(screen.getByRole("button", { name: "Resueltas" }));
+    await usuario.press(screen.getByRole("button", { name: /^Estado:/ }));
+    await usuario.press(screen.getByRole("radio", { name: "Resueltas" }));
     await waitFor(() => expect(pedidasDeLista().at(-1)?.params?.estado).toBe("RESUELTA"));
 
-    await usuario.press(screen.getByRole("button", { name: "Alta" }));
+    await usuario.press(screen.getByRole("button", { name: /^Prioridad:/ }));
+    await usuario.press(screen.getByRole("radio", { name: "Prioridad alta" }));
     await waitFor(() =>
       expect(pedidasDeLista().at(-1)?.params).toEqual({
         estado: "RESUELTA",
@@ -105,7 +107,7 @@ describe("Solicitudes del Administrador del Sistema: Soporte", () => {
         offset: 0,
       }),
     );
-    expect(screen.getByRole("button", { name: "Resueltas", selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Estado: Resueltas" })).toBeOnTheScreen();
   });
 
   it("sin consultas dice que no hay pendientes", async () => {
@@ -123,12 +125,13 @@ describe("Solicitudes del Administrador del Sistema: Soporte", () => {
     await abrir();
     await screen.findByText("Todavía no hay consultas de soporte pendientes.");
 
-    await usuario.press(screen.getByRole("button", { name: "Baja" }));
+    await usuario.press(screen.getByRole("button", { name: /^Prioridad:/ }));
+    await usuario.press(screen.getByRole("radio", { name: "Prioridad baja" }));
 
     expect(
       await screen.findByText("Ninguna consulta coincide con estos filtros por ahora."),
     ).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Baja", selected: true })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Prioridad: Prioridad baja" })).toBeOnTheScreen();
   });
 
   it("si falla ofrece «Reintentar» y vuelve a pedir", async () => {
@@ -140,18 +143,18 @@ describe("Solicitudes del Administrador del Sistema: Soporte", () => {
     respuesta = { status: 200, data: { items: [consulta(1)], total: 1 } };
     await usuario.press(reintentar);
 
-    expect(await screen.findByText("De Autor 1")).toBeOnTheScreen();
+    expect(await screen.findByText("Autor 1")).toBeOnTheScreen();
   });
 
   it("la pestaña «Desvinculaciones» se puede abrir y volver", async () => {
     const usuario = userEvent.setup();
     await abrir();
-    await screen.findByText("De Autor 1");
+    await screen.findByText("Autor 1");
 
-    await usuario.press(screen.getByRole("tab", { name: "Desvinculaciones" }));
-    expect(screen.queryByText("De Autor 1")).not.toBeOnTheScreen();
+    await usuario.press(screen.getByRole("tab", { name: /^Desvinculaciones/ }));
+    expect(screen.queryByText("Autor 1")).not.toBeOnTheScreen();
 
     await usuario.press(screen.getByRole("tab", { name: "Soporte técnico" }));
-    expect(await screen.findByText("De Autor 1")).toBeOnTheScreen();
+    expect(await screen.findByText("Autor 1")).toBeOnTheScreen();
   });
 });

@@ -218,14 +218,14 @@
     "usuario": "User",
     "invitarAdministrador": "Invite administrator",
     "asignarConjunto": "Assign building",
-    "solicitudSoporte": "Support request",
     "novedad": "News item",
     "nuevaNovedad": "New news item",
     "editarNovedad": "Edit news item",
     "punto": "Collection point",
     "nuevoPunto": "New collection point",
     "editarPunto": "Edit collection point",
-    "comentariosPunto": "Internal notes"
+    "comentariosPunto": "Internal notes",
+    "solicitudSoporte": "Support request"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -1273,7 +1273,8 @@
         "ALTA": "High",
         "MEDIA": "Medium",
         "BAJA": "Low"
-      }
+      },
+      "todasLasPrioridades": "Priority: all"
     },
     "estado": {
       "NUEVA": "New",
@@ -1289,19 +1290,11 @@
     "vacioMensaje": "When someone writes to the VerdeApp team, the request will show up here.",
     "vacioFiltro": "No request matches these filters for now.",
     "vacioFiltroMensaje": "Try another status or priority.",
-    "deAutor": "From {{nombre}}",
     "sinConjunto": "No building",
     "tarjeta": "{{autor}}. {{conjunto}}. {{estado}}. {{prioridad}}. {{fecha}}. {{texto}}",
     "detalle": {
-      "noDisponibleTitulo": "This request is no longer available.",
-      "noDisponibleMensaje": "Go back to the list of requests and open it again.",
       "respuestaTitulo": "Reply sent ({{fecha}})",
-      "responder": "Reply",
-      "cambiarRespuesta": "Change reply",
-      "marcarEnRevision": "Mark as under review",
-      "marcarResuelta": "Mark as resolved",
-      "reabrir": "Reopen",
-      "cambiarPrioridad": "Change the priority",
+      "cambiarRespuesta": "Edit reply",
       "errorDefault": "The request could not be updated.",
       "avisos": {
         "respuesta": "Reply sent. The request is now Resolved.",
@@ -1311,8 +1304,6 @@
         "prioridad": "Priority updated."
       },
       "confirmar": {
-        "responderTitulo": "Reply to the request",
-        "cambiarRespuestaTitulo": "Change the reply",
         "responderAviso": "When you send it, the request becomes Resolved and the author is notified.",
         "respuestaEtiqueta": "Reply for the person who sent the request",
         "respuestaEjemplo": "Write the reply",
@@ -1326,15 +1317,14 @@
         "reabrirTitulo": "Reopen the request?",
         "reabrirCuerpo": "{{autor}}'s request goes back to «Under review».",
         "reabrirSi": "Yes, reopen",
-        "prioridadTitulo": "Change the priority",
-        "prioridadCuerpo": "Choose the priority of {{autor}}'s request.",
-        "prioridadEtiqueta": "Priority",
-        "prioridadSi": "Save priority"
-      }
+        "enviarTitulo": "Send the reply?"
+      },
+      "sinRespuesta": "No reply yet.",
+      "noDisponibleTitulo": "This request is no longer available.",
+      "noDisponibleMensaje": "Go back to the list of requests and open it again."
     },
     "desvinculaciones": {
-      "solicitadoPor": "Requested by {{nombre}}",
-      "motivo": "Reason:",
+      "solicitadoPor": "{{nombre}} asks to stop managing it.",
       "sinMotivo": "No reason given",
       "aprobar": "Approve",
       "rechazar": "Reject",

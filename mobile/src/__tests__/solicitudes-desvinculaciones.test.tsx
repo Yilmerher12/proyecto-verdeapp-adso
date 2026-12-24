@@ -51,7 +51,7 @@ async function abrir() {
   });
   await renderRouter("./src/app", { initialUrl: "/admin-sistema/solicitudes" });
   const usuario = userEvent.setup();
-  await usuario.press(await screen.findByRole("tab", { name: "Desvinculaciones" }));
+  await usuario.press(await screen.findByRole("tab", { name: /^Desvinculaciones/ }));
   return usuario;
 }
 
@@ -72,7 +72,7 @@ describe("Solicitudes del Administrador del Sistema: Desvinculaciones", () => {
     await abrir();
 
     expect(await screen.findByText("Torres del Sol")).toBeOnTheScreen();
-    expect(screen.getByText(/Solicitado por Ana Pérez/)).toBeOnTheScreen();
+    expect(screen.getByText("Ana Pérez pide dejar de administrarlo.")).toBeOnTheScreen();
     expect(screen.getByText("Me mudé a otra ciudad.")).toBeOnTheScreen();
     expect(screen.getByText("Villa Verde")).toBeOnTheScreen();
     expect(screen.getByText("Sin motivo indicado")).toBeOnTheScreen();
@@ -82,6 +82,12 @@ describe("Solicitudes del Administrador del Sistema: Desvinculaciones", () => {
     expect(
       screen.getByRole("button", { name: "Rechazar la solicitud de Luis Rojas" }),
     ).toBeOnTheScreen();
+  });
+
+  it("la pestaña dice cuántas faltan", async () => {
+    await abrir();
+
+    expect(await screen.findByRole("tab", { name: "Desvinculaciones 2" })).toBeOnTheScreen();
   });
 
   it("sin solicitudes lo dice con amabilidad", async () => {

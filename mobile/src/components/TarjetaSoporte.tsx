@@ -1,105 +1,95 @@
 import { Image } from "expo-image";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { urlDeArchivo } from "@/api/archivos";
+import { esImagen, urlDeArchivo } from "@/api/archivos";
+import { colorDeEstadoSoporte } from "@/components/tonos-de-chip";
 import { formatearFecha } from "@/fechas/formato";
-import { Chip } from "@/components/Chip";
-import { bandaDePrioridad, tonoDeEstadoSoporte, tonoDePrioridad } from "@/components/tonos-de-chip";
-import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import type { SoporteItem } from "@/solicitudes/reglas";
-import { Circle, CircleCheck, Eye, Flag } from "lucide-react-native";
 
-const ICONO_PRIORIDAD = Flag;
-
-const ICONO_DEL_ESTADO = {
-  NUEVA: Circle,
-  EN_REVISION: Eye,
-  RESUELTA: CircleCheck,
-} as const;
-
-// ¿Qué? La tarjeta de una consulta de soporte en la lista del Administrador del Sistema: quién escribió, de qué conjunto, cuándo,
-//       el texto recortado, su estado y su prioridad. Si recibe `alAbrir`, toda la tarjeta es un botón que abre el detalle.
-// ¿Para qué? Es la fila de `SoporteTecnico.tsx` de la web. El administrador recorre la lista y entra solo a la que le toca atender.
-// ¿Impacto? El estado y la prioridad llevan color, ícono (el estado) y palabra: el color no es la única señal. La foto se dibuja
-//           con `urlDeArchivo()`, que rechaza rutas no seguras. Toda la tarjeta se lee como un solo elemento para el lector de pantalla.
+// ¿Qué? Una consulta en la lista del Administrador del Sistema: quién, fecha, conjunto (si hay), una línea, y estado y prioridad.
+// ¿Para qué? Son muchas e iguales: en filas de una sola tarjeta se recorren rápido (issue #924).
+// ¿Impacto? El estado lleva punto y palabra; la prioridad solo va en rojo cuando es alta. Toda la fila abre el detalle.
 export function TarjetaSoporte({
   item,
   alAbrir,
 }: {
   item: SoporteItem;
-  alAbrir?: (item: SoporteItem) => void;
+  alAbrir: (item: SoporteItem) => void;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const foto = urlDeArchivo(item.url_imagen);
+  const foto = esImagen(item.url_imagen) ? urlDeArchivo(item.url_imagen) : null;
   const estado = t(`solicitudes.estado.${item.estado}`, { defaultValue: item.estado });
   const prioridad = t(`solicitudes.prioridad.${item.prioridad}`, {
     defaultValue: item.prioridad,
   });
-  const conjunto = item.nombre_conjunto ?? t("solicitudes.sinConjunto");
-  const autor = t("solicitudes.deAutor", { nombre: item.nombre_autor });
-
-  const contenido = (
-    <>
-      <View style={styles.cabecera}>
-        <Chip
-          icono={ICONO_DEL_ESTADO[item.estado]}
-          texto={estado}
-          tono={tonoDeEstadoSoporte(item.estado)}
-        />
-        <Chip icono={ICONO_PRIORIDAD} texto={prioridad} tono={tonoDePrioridad(item.prioridad)} />
-        <Text style={[styles.fecha, { color: theme.textMuted }]}>
-          {formatearFecha(item.created_at)}
-        </Text>
-      </View>
-      <Text style={{ color: theme.text, fontWeight: "700" }}>{autor}</Text>
-      <Text style={{ color: theme.textMuted, fontSize: 13 }}>{conjunto}</Text>
-      <Text numberOfLines={3} style={{ color: theme.text, fontSize: 15 }}>
-        {item.texto}
-      </Text>
-      {!!foto && (
-        <Image
-          accessibilityElementsHidden
-          source={{ uri: foto }}
-          style={[styles.foto, { backgroundColor: theme.inset }]}
-        />
-      )}
-    </>
-  );
-
-  const estilo = [styles.tarjeta, { borderLeftColor: bandaDePrioridad(item.prioridad, theme) }];
-  const etiquetaDeLectura = t("solicitudes.tarjeta", {
-    autor,
-    conjunto,
-    estado,
-    prioridad,
-    fecha: formatearFecha(item.created_at),
-    texto: item.texto,
-  });
+  const conjunto = item.nombre_conjunto || t("solicitudes.sinConjunto");
+  const fecha = formatearFecha(item.created_at);
+  const color = colorDeEstadoSoporte(item.estado, theme);
 
   return (
-    <Tarjeta
-      accesibilidad={etiquetaDeLectura}
-      alPresionar={alAbrir ? () => alAbrir(item) : undefined}
-      estilo={estilo}
+    <Pressable
+      accessibilityLabel={t("solicitudes.tarjeta", {
+        autor: item.nombre_autor,
+        conjunto,
+        estado,
+        prioridad,
+        fecha,
+        texto: item.texto,
+      })}
+      accessibilityRole="button"
+      onPress={() => alAbrir(item)}
+      style={styles.fila}
     >
-      {contenido}
-    </Tarjeta>
+      <View style={styles.contenido}>
+        <View style={styles.cabecera}>
+          <Text style={[styles.autor, { color: theme.text }]}>{item.nombre_autor}</Text>
+          <Text style={[styles.menor, { color: theme.textMuted }]}>{fecha}</Text>
+        </View>
+        {item.nombre_conjunto ? (
+          <Text style={[styles.menor, { color: theme.textMuted }]}>{conjunto}</Text>
+        ) : null}
+        <Text numberOfLines={1} style={{ color: theme.text, fontSize: 15 }}>
+          {item.texto}
+        </Text>
+        <View style={styles.pie}>
+          <View style={[styles.punto, { backgroundColor: color }]} />
+          <Text style={[styles.estado, { color }]}>{estado}</Text>
+          <Text
+            style={[
+              styles.menor,
+              { color: item.prioridad === "ALTA" ? theme.error : theme.textMuted },
+              item.prioridad === "ALTA" && styles.alta,
+            ]}
+          >
+            {prioridad}
+          </Text>
+        </View>
+      </View>
+      {foto ? (
+        <Image
+          accessibilityElementsHidden
+          contentFit="cover"
+          source={{ uri: foto }}
+          style={[styles.foto, { backgroundColor: theme.inset }]}
+          testID="miniatura-consulta"
+        />
+      ) : null}
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: {
-    borderLeftWidth: 5,
-    padding: 14,
-    gap: 6,
-    marginHorizontal: 16,
-    marginTop: 10,
-    minHeight: 44,
-  },
-  cabecera: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
-  fecha: { marginLeft: "auto", fontSize: 12 },
-  foto: { width: 80, height: 80, borderRadius: 12 },
+  fila: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14 },
+  contenido: { flex: 1, gap: 4 },
+  cabecera: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+  autor: { flex: 1, fontSize: 15, fontWeight: "700" },
+  menor: { fontSize: 13 },
+  pie: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
+  punto: { width: 8, height: 8, borderRadius: 4 },
+  estado: { fontSize: 13, fontWeight: "700", marginRight: 4 },
+  alta: { fontWeight: "700" },
+  foto: { width: 52, height: 52, borderRadius: 10 },
 });

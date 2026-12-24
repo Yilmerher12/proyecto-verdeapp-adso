@@ -218,14 +218,14 @@
     "usuario": "Usuario",
     "invitarAdministrador": "Invitar administrador",
     "asignarConjunto": "Asignar conjunto",
-    "solicitudSoporte": "Solicitud de soporte",
     "novedad": "Novedad",
     "nuevaNovedad": "Nueva novedad",
     "editarNovedad": "Editar novedad",
     "punto": "Punto de acopio",
     "nuevoPunto": "Nuevo punto de acopio",
     "editarPunto": "Editar punto de acopio",
-    "comentariosPunto": "Notas internas"
+    "comentariosPunto": "Notas internas",
+    "solicitudSoporte": "Solicitud de soporte"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -1273,7 +1273,8 @@
         "ALTA": "Alta",
         "MEDIA": "Media",
         "BAJA": "Baja"
-      }
+      },
+      "todasLasPrioridades": "Prioridad: todas"
     },
     "estado": {
       "NUEVA": "Nueva",
@@ -1289,19 +1290,11 @@
     "vacioMensaje": "Cuando alguien le escriba al equipo de VerdeApp, la consulta aparecerá aquí.",
     "vacioFiltro": "Ninguna consulta coincide con estos filtros por ahora.",
     "vacioFiltroMensaje": "Prueba con otro estado u otra prioridad.",
-    "deAutor": "De {{nombre}}",
     "sinConjunto": "Sin conjunto",
     "tarjeta": "{{autor}}. {{conjunto}}. {{estado}}. {{prioridad}}. {{fecha}}. {{texto}}",
     "detalle": {
-      "noDisponibleTitulo": "Esta consulta ya no está disponible.",
-      "noDisponibleMensaje": "Vuelve a la lista de solicitudes y ábrela de nuevo.",
       "respuestaTitulo": "Respuesta enviada ({{fecha}})",
-      "responder": "Responder",
-      "cambiarRespuesta": "Cambiar respuesta",
-      "marcarEnRevision": "Marcar en revisión",
-      "marcarResuelta": "Marcar como resuelta",
-      "reabrir": "Reabrir",
-      "cambiarPrioridad": "Cambiar la prioridad",
+      "cambiarRespuesta": "Editar respuesta",
       "errorDefault": "No se pudo actualizar la consulta.",
       "avisos": {
         "respuesta": "Respuesta enviada. La consulta quedó Resuelta.",
@@ -1311,8 +1304,6 @@
         "prioridad": "Prioridad actualizada."
       },
       "confirmar": {
-        "responderTitulo": "Responder la consulta",
-        "cambiarRespuestaTitulo": "Cambiar la respuesta",
         "responderAviso": "Al enviar, la novedad queda Resuelta y se avisa al autor.",
         "respuestaEtiqueta": "Respuesta para quien envió la consulta",
         "respuestaEjemplo": "Escribe la respuesta",
@@ -1326,15 +1317,14 @@
         "reabrirTitulo": "¿Reabrir la consulta?",
         "reabrirCuerpo": "La consulta de {{autor}} vuelve a «En revisión».",
         "reabrirSi": "Sí, reabrir",
-        "prioridadTitulo": "Cambiar la prioridad",
-        "prioridadCuerpo": "Elige la prioridad de la consulta de {{autor}}.",
-        "prioridadEtiqueta": "Prioridad",
-        "prioridadSi": "Guardar prioridad"
-      }
+        "enviarTitulo": "¿Enviar la respuesta?"
+      },
+      "sinRespuesta": "Sin respuesta todavía.",
+      "noDisponibleTitulo": "Esta consulta ya no está disponible.",
+      "noDisponibleMensaje": "Vuelve a la lista de solicitudes y ábrela de nuevo."
     },
     "desvinculaciones": {
-      "solicitadoPor": "Solicitado por {{nombre}}",
-      "motivo": "Motivo:",
+      "solicitadoPor": "{{nombre}} pide dejar de administrarlo.",
       "sinMotivo": "Sin motivo indicado",
       "aprobar": "Aprobar",
       "rechazar": "Rechazar",

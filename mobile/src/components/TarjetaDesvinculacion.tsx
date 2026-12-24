@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { formatearFecha } from "@/fechas/formato";
+import { Boton } from "@/components/Boton";
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { nombreDelAdministrador, type SolicitudDesvinculacion } from "@/solicitudes/reglas";
@@ -39,68 +40,49 @@ export function TarjetaDesvinculacion({
         })}
         style={styles.datos}
       >
-        <Text style={{ color: theme.text, fontWeight: "700", fontSize: 16 }}>
-          {solicitud.nombre_conjunto}
-        </Text>
-        <Text style={{ color: theme.textMuted, fontSize: 13 }}>
-          {t("solicitudes.desvinculaciones.solicitadoPor", { nombre })} ·{" "}
-          {formatearFecha(solicitud.created_at)}
-        </Text>
-        <View style={[styles.motivo, { backgroundColor: theme.inset }]}>
-          <Text style={{ color: theme.textMuted, fontSize: 12, fontWeight: "700" }}>
-            {t("solicitudes.desvinculaciones.motivo")}
-          </Text>
-          <Text style={{ color: theme.text, fontSize: 15 }}>
-            {motivo ?? t("solicitudes.desvinculaciones.sinMotivo")}
+        <View style={styles.cabecera}>
+          <Text style={[styles.conjunto, { color: theme.text }]}>{solicitud.nombre_conjunto}</Text>
+          <Text style={{ color: theme.textMuted, fontSize: 13 }}>
+            {formatearFecha(solicitud.created_at)}
           </Text>
         </View>
-      </View>
-      <View style={styles.botones}>
-        <Pressable
-          accessibilityLabel={t("solicitudes.desvinculaciones.aprobarDe", { nombre })}
-          accessibilityRole="button"
-          onPress={() => alAprobar(solicitud)}
-          style={[styles.boton, { backgroundColor: theme.accent }]}
-        >
-          <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
-            {t("solicitudes.desvinculaciones.aprobar")}
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityLabel={t("solicitudes.desvinculaciones.rechazarDe", { nombre })}
-          accessibilityRole="button"
-          onPress={() => alRechazar(solicitud)}
+        <Text style={{ color: theme.text }}>
+          {t("solicitudes.desvinculaciones.solicitadoPor", { nombre })}
+        </Text>
+        <Text
           style={[
-            styles.boton,
-            { backgroundColor: theme.errorSoft, borderColor: theme.error, borderWidth: 1 },
+            styles.motivo,
+            { borderColor: theme.border, color: motivo ? theme.text : theme.textMuted },
           ]}
         >
-          <Text style={[styles.textoBoton, { color: theme.error }]}>
-            {t("solicitudes.desvinculaciones.rechazar")}
-          </Text>
-        </Pressable>
+          {motivo ?? t("solicitudes.desvinculaciones.sinMotivo")}
+        </Text>
+      </View>
+      <View style={styles.botones}>
+        <Boton
+          accesibilidad={t("solicitudes.desvinculaciones.rechazarDe", { nombre })}
+          alPresionar={() => alRechazar(solicitud)}
+          estilo={styles.boton}
+          etiqueta={t("solicitudes.desvinculaciones.rechazar")}
+          variante="secundario"
+        />
+        <Boton
+          accesibilidad={t("solicitudes.desvinculaciones.aprobarDe", { nombre })}
+          alPresionar={() => alAprobar(solicitud)}
+          estilo={styles.boton}
+          etiqueta={t("solicitudes.desvinculaciones.aprobar")}
+        />
       </View>
     </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: {
-    padding: 14,
-    gap: 12,
-    marginHorizontal: 16,
-    marginTop: 10,
-  },
+  tarjeta: { padding: 14, gap: 12, marginHorizontal: 16, marginTop: 12 },
   datos: { gap: 6 },
-  motivo: { borderRadius: 12, padding: 10, gap: 4 },
-  botones: { flexDirection: "row", gap: 10 },
-  boton: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 12,
-  },
-  textoBoton: { fontSize: 16, fontWeight: "700" },
+  cabecera: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+  conjunto: { flex: 1, fontWeight: "700", fontSize: 16 },
+  motivo: { borderLeftWidth: 3, paddingLeft: 10, fontSize: 15 },
+  botones: { flexDirection: "row", gap: 8 },
+  boton: { flex: 1 },
 });

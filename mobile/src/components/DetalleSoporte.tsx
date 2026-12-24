@@ -1,17 +1,20 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { mensajeDeError } from "@/api/mensaje-de-error";
-import { CampoDeTexto } from "@/components/CampoDeTexto";
+import { AvisoExito } from "@/components/AvisoExito";
+import { BotonesFijos } from "@/components/BotonesFijos";
 import { Boton } from "@/components/Boton";
-import { Chip } from "@/components/Chip";
-import { tonoDeEstadoSoporte, tonoDePrioridad } from "@/components/tonos-de-chip";
-import { ConfirmarSolicitud } from "@/components/ConfirmarSolicitud";
-import { OpcionesDeUna } from "@/components/OpcionesDeUna";
-import { formatearFecha } from "@/fechas/formato";
+import { CampoDeTexto } from "@/components/CampoDeTexto";
+import { Desvanecido } from "@/components/Desvanecido";
 import { MiniaturaImagen } from "@/components/MiniaturaImagen";
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
+import { SelectorConjunto } from "@/components/SelectorConjunto";
+import { useConfirmar } from "@/components/VentanaConfirmacion";
+import { Espacios, Radios } from "@/constants/theme";
+import { formatearFecha } from "@/fechas/formato";
+import { useAvisoTemporal } from "@/hooks/use-aviso-temporal";
 import { useTheme } from "@/hooks/use-theme";
 import { actualizarSoporte } from "@/solicitudes/api";
 import { avisarCambioDeSolicitudes, elegirSoporte } from "@/solicitudes/estado";
@@ -20,81 +23,48 @@ import {
   ESTADO_DEL_CAMBIO,
   PRIORIDADES,
   RESPUESTA_MAX_LENGTH,
-  type CambioDeEstado,
+  type EstadoSoporte,
   type PrioridadSoporte,
   type SoporteItem,
 } from "@/solicitudes/reglas";
-import { Flag } from "lucide-react-native";
 
-type Ventana = "responder" | "prioridad" | CambioDeEstado;
-
-// ¿Qué? El detalle de una consulta de soporte, en su propia pantalla: el texto completo, la foto, la respuesta que ya tiene y las
-//       acciones del Administrador del Sistema (responder o cambiar la respuesta, marcar en revisión, marcar resuelta, reabrir y cambiar
-//       la prioridad), apiladas a ancho completo. Cada acción abre una ventana de confirmación.
-// ¿Para qué? Es el menú de acciones de `SoporteTecnico.tsx` de la web. Responder deja la consulta «Resuelta» y le avisa al autor: la
-//           ventana lo dice antes de enviar, para que nadie conteste creyendo que solo guarda un borrador.
-// ¿Impacto? El backend responde solo «ok», no la consulta: tras un cambio bueno se actualiza la copia local con lo que se acaba de
-//           enviar y se avisa a la lista y a la barra (`avisarCambioDeSolicitudes`), que vuelven a pedir sus datos. Si el servidor
-//           rechaza, el motivo sale dentro de la ventana y no se pierde lo escrito.
+// ¿Qué? El detalle de una consulta: estado y prioridad arriba (dos campos que abren una lista), lo que escribió la persona
+//       (izquierda, gris), la respuesta enviada (derecha, verde) y el campo para responder fijo abajo (issue #924).
+// ¿Para qué? Atender sin ventanas una sobre otra: se escribe en la misma pantalla.
+// ¿Impacto? La prioridad se guarda al elegirla. El estado y la respuesta avisan al autor (lo hace el backend), así que
+//           preguntan antes. Mientras se guarda, los campos quedan apagados.
 export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const [item, setItem] = useState(inicial);
-  const [ventana, setVentana] = useState<Ventana | null>(null);
   const [respuesta, setRespuesta] = useState("");
-  const [prioridad, setPrioridad] = useState<PrioridadSoporte>(inicial.prioridad);
+  const [editando, setEditando] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
-
+  const [aviso, setAviso] = useAvisoTemporal();
+  const { pedirConfirmacion, ventana } = useConfirmar();
   const autor = item.nombre_autor;
-  const estado = t(`solicitudes.estado.${item.estado}`, { defaultValue: item.estado });
-  const nivel = t(`solicitudes.prioridad.${item.prioridad}`, { defaultValue: item.prioridad });
+  const escribiendo = !item.respuesta || editando;
 
-  function abrir(cual: Ventana) {
-    setError(null);
-    setRespuesta(item.respuesta ?? "");
-    setPrioridad(item.prioridad);
-    setVentana(cual);
-  }
-
-  function cerrar() {
-    setVentana(null);
-    setError(null);
-  }
-
-  async function confirmar() {
-    if (!ventana) return;
+  async function guardar(
+    cambios: Parameters<typeof actualizarSoporte>[1],
+    siguiente: SoporteItem,
+    mensaje: string,
+  ) {
     setEnviando(true);
     setError(null);
+    setAviso(null);
     try {
-      let siguiente: SoporteItem;
-      let mensaje: string;
-      if (ventana === "responder") {
-        const texto = respuesta.trim();
-        await actualizarSoporte(item.id, { respuesta: texto });
-        siguiente = {
-          ...item,
-          respuesta: texto,
-          estado: "RESUELTA",
-          respondida_at: new Date().toISOString(),
-        };
-        mensaje = t("solicitudes.detalle.avisos.respuesta");
-      } else if (ventana === "prioridad") {
-        await actualizarSoporte(item.id, { prioridad });
-        siguiente = { ...item, prioridad };
-        mensaje = t("solicitudes.detalle.avisos.prioridad");
-      } else {
-        const nuevo = ESTADO_DEL_CAMBIO[ventana];
-        await actualizarSoporte(item.id, { estado: nuevo });
-        siguiente = { ...item, estado: nuevo };
-        mensaje = t(`solicitudes.detalle.avisos.${ventana}`);
-      }
+      await actualizarSoporte(item.id, cambios);
       setItem(siguiente);
       elegirSoporte(siguiente);
       setAviso(mensaje);
-      setVentana(null);
-      avisarCambioDeSolicitudes(mensaje);
+      // Sin mensaje: el aviso sale solo aquí, donde se hizo el cambio.
+      avisarCambioDeSolicitudes();
+      if (cambios.respuesta) {
+        setRespuesta("");
+        setEditando(false);
+      }
     } catch (fallo) {
       setError(mensajeDeError(fallo, t("solicitudes.detalle.errorDefault"), t));
     } finally {
@@ -102,160 +72,184 @@ export function DetalleSoporte({ inicial }: { inicial: SoporteItem }) {
     }
   }
 
-  const cambios = cambiosDeEstado(item.estado);
-  const ventanaDeEstado =
-    ventana && ventana !== "responder" && ventana !== "prioridad" ? ventana : null;
+  function elegirEstado(nuevo: EstadoSoporte) {
+    const cambio = cambiosDeEstado(item.estado).find((c) => ESTADO_DEL_CAMBIO[c] === nuevo);
+    if (!cambio) return;
+    pedirConfirmacion({
+      titulo: t(`solicitudes.detalle.confirmar.${cambio}Titulo`),
+      mensaje: t(`solicitudes.detalle.confirmar.${cambio}Cuerpo`, { autor }),
+      confirmar: t(`solicitudes.detalle.confirmar.${cambio}Si`),
+      alConfirmar: () =>
+        void guardar(
+          { estado: nuevo },
+          { ...item, estado: nuevo },
+          t(`solicitudes.detalle.avisos.${cambio}`),
+        ),
+    });
+  }
+
+  function elegirPrioridad(prioridad: PrioridadSoporte) {
+    if (prioridad === item.prioridad) return;
+    void guardar({ prioridad }, { ...item, prioridad }, t("solicitudes.detalle.avisos.prioridad"));
+  }
+
+  function enviarRespuesta() {
+    const texto = respuesta.trim();
+    pedirConfirmacion({
+      titulo: t("solicitudes.detalle.confirmar.enviarTitulo"),
+      mensaje: t("solicitudes.detalle.confirmar.responderAviso"),
+      confirmar: t("solicitudes.detalle.confirmar.enviarRespuesta"),
+      alConfirmar: () =>
+        void guardar(
+          { respuesta: texto },
+          {
+            ...item,
+            respuesta: texto,
+            estado: "RESUELTA",
+            respondida_at: new Date().toISOString(),
+          },
+          t("solicitudes.detalle.avisos.respuesta"),
+        ),
+    });
+  }
+
+  const estados = [item.estado, ...cambiosDeEstado(item.estado).map((c) => ESTADO_DEL_CAMBIO[c])];
 
   return (
-    <ScrollDeFormulario contentContainerStyle={styles.contenido}>
-      <View style={styles.fila}>
-        <Chip texto={estado} tono={tonoDeEstadoSoporte(item.estado)} />
-        <Chip icono={Flag} texto={nivel} tono={tonoDePrioridad(item.prioridad)} />
-      </View>
-      <Text style={{ color: theme.text, fontWeight: "700", fontSize: 16 }}>
-        {t("solicitudes.deAutor", { nombre: autor })}
-      </Text>
-      <Text style={{ color: theme.textMuted, fontSize: 13 }}>
-        {item.nombre_conjunto ?? t("solicitudes.sinConjunto")} · {formatearFecha(item.created_at)}
-      </Text>
-      <Text selectable style={[styles.texto, { color: theme.text }]}>
-        {item.texto}
-      </Text>
-      <MiniaturaImagen ruta={item.url_imagen} />
-      {item.respuesta ? (
-        <View style={[styles.respuesta, { backgroundColor: theme.inset }]}>
-          <Text style={{ color: theme.textMuted, fontSize: 12, fontWeight: "700" }}>
-            {t("solicitudes.detalle.respuestaTitulo", {
-              fecha: formatearFecha(item.respondida_at ?? item.created_at),
-            })}
-          </Text>
-          <Text selectable style={{ color: theme.text, fontSize: 15 }}>
-            {item.respuesta}
-          </Text>
+    <>
+      <ScrollDeFormulario contentContainerStyle={styles.contenido}>
+        <View style={styles.campos}>
+          <View style={styles.campo}>
+            <SelectorConjunto
+              activo={item.estado}
+              conjuntos={estados.map((id) => ({ id, nombre: t(`solicitudes.estado.${id}`) }))}
+              deshabilitado={enviando}
+              etiqueta={t("solicitudes.filtros.estado")}
+              onCambiar={(id) => elegirEstado(id as EstadoSoporte)}
+              sinBuscador
+              textos={{ elegir: t("solicitudes.filtros.estado"), buscar: "", sinResultados: "" }}
+            />
+          </View>
+          <View style={styles.campo}>
+            <SelectorConjunto
+              activo={item.prioridad}
+              conjuntos={PRIORIDADES.map((id) => ({
+                id,
+                nombre: t(`solicitudes.prioridad.${id}`),
+              }))}
+              deshabilitado={enviando}
+              etiqueta={t("solicitudes.filtros.prioridad")}
+              onCambiar={(id) => elegirPrioridad(id as PrioridadSoporte)}
+              sinBuscador
+              textos={{ elegir: t("solicitudes.filtros.prioridad"), buscar: "", sinResultados: "" }}
+            />
+          </View>
         </View>
-      ) : null}
-      {aviso ? (
-        <Text
-          accessibilityLiveRegion="polite"
-          accessibilityRole="alert"
-          style={[styles.aviso, { backgroundColor: theme.inset, color: theme.text }]}
-        >
-          {aviso}
-        </Text>
-      ) : null}
-
-      <View style={styles.acciones}>
-        <Boton
-          alPresionar={() => abrir("responder")}
-          etiqueta={t(
-            item.respuesta
-              ? "solicitudes.detalle.cambiarRespuesta"
-              : "solicitudes.detalle.responder",
-          )}
-        />
-        {cambios.map((cambio) => (
-          <Boton
-            key={cambio}
-            alPresionar={() => abrir(cambio)}
-            etiqueta={t(
-              cambio === "revision"
-                ? "solicitudes.detalle.marcarEnRevision"
-                : cambio === "resolver"
-                  ? "solicitudes.detalle.marcarResuelta"
-                  : "solicitudes.detalle.reabrir",
+        <View style={[styles.mensaje, styles.suyo, { backgroundColor: theme.card }]}>
+          <Text style={[styles.autor, { color: theme.textMuted }]}>
+            {autor} · {formatearFecha(item.created_at)}
+          </Text>
+          <Text style={[styles.autor, { color: theme.textMuted }]}>
+            {item.nombre_conjunto || t("solicitudes.sinConjunto")}
+          </Text>
+          <Text selectable style={[styles.texto, { color: theme.text }]}>
+            {item.texto}
+          </Text>
+          <MiniaturaImagen ruta={item.url_imagen} />
+        </View>
+        {item.respuesta ? (
+          <View style={[styles.mensaje, styles.mio, { backgroundColor: theme.secundario }]}>
+            <Text style={[styles.autor, { color: theme.textMuted }]}>
+              {t("solicitudes.detalle.respuestaTitulo", {
+                fecha: formatearFecha(item.respondida_at ?? item.created_at),
+              })}
+            </Text>
+            <Text selectable style={[styles.texto, { color: theme.text }]}>
+              {item.respuesta}
+            </Text>
+            {editando ? null : (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  setRespuesta(item.respuesta ?? "");
+                  setEditando(true);
+                }}
+                style={styles.enlace}
+              >
+                <Text style={{ color: theme.link, fontWeight: "700" }}>
+                  {t("solicitudes.detalle.cambiarRespuesta")}
+                </Text>
+              </Pressable>
             )}
-            variante="secundario"
-          />
-        ))}
-        <Boton
-          alPresionar={() => abrir("prioridad")}
-          etiqueta={t("solicitudes.detalle.cambiarPrioridad")}
-          variante="secundario"
-        />
-      </View>
-
-      <ConfirmarSolicitud
-        alCancelar={cerrar}
-        alConfirmar={() => void confirmar()}
-        confirmarDeshabilitado={
-          (ventana === "responder" && respuesta.trim() === "") ||
-          (ventana === "prioridad" && prioridad === item.prioridad)
-        }
-        enviando={enviando}
-        error={error}
-        mensaje={
-          ventana === "responder"
-            ? t("solicitudes.detalle.confirmar.responderAviso")
-            : ventana === "prioridad"
-              ? t("solicitudes.detalle.confirmar.prioridadCuerpo", { autor })
-              : ventanaDeEstado
-                ? t(`solicitudes.detalle.confirmar.${NOMBRE_DE_CAMBIO[ventanaDeEstado]}Cuerpo`, {
-                    autor,
-                  })
-                : undefined
-        }
-        textoConfirmar={
-          ventana === "responder"
-            ? t("solicitudes.detalle.confirmar.enviarRespuesta")
-            : ventana === "prioridad"
-              ? t("solicitudes.detalle.confirmar.prioridadSi")
-              : ventanaDeEstado
-                ? t(`solicitudes.detalle.confirmar.${NOMBRE_DE_CAMBIO[ventanaDeEstado]}Si`)
-                : ""
-        }
-        titulo={
-          ventana === "responder"
-            ? t(
-                item.respuesta
-                  ? "solicitudes.detalle.confirmar.cambiarRespuestaTitulo"
-                  : "solicitudes.detalle.confirmar.responderTitulo",
-              )
-            : ventana === "prioridad"
-              ? t("solicitudes.detalle.confirmar.prioridadTitulo")
-              : ventanaDeEstado
-                ? t(`solicitudes.detalle.confirmar.${NOMBRE_DE_CAMBIO[ventanaDeEstado]}Titulo`)
-                : ""
-        }
-        visible={ventana !== null}
-      >
-        {ventana === "responder" ? (
-          <CampoDeTexto
-            alCambiar={setRespuesta}
-            etiqueta={t("solicitudes.detalle.confirmar.respuestaEtiqueta")}
-            maxLength={RESPUESTA_MAX_LENGTH}
-            multiline
-            placeholder={t("solicitudes.detalle.confirmar.respuestaEjemplo")}
-            valor={respuesta}
-          />
+          </View>
+        ) : (
+          <Text style={{ color: theme.textMuted }}>{t("solicitudes.detalle.sinRespuesta")}</Text>
+        )}
+        {aviso ? (
+          <Desvanecido>
+            <AvisoExito texto={aviso} />
+          </Desvanecido>
         ) : null}
-        {ventana === "prioridad" ? (
-          <OpcionesDeUna<PrioridadSoporte>
-            alElegir={setPrioridad}
-            etiqueta={t("solicitudes.detalle.confirmar.prioridadEtiqueta")}
-            opciones={PRIORIDADES.map((id) => ({
-              id,
-              texto: t(`solicitudes.filtros.prioridades.${id}`),
-            }))}
-            valor={prioridad}
-          />
+        {error ? (
+          <Text accessibilityRole="alert" style={{ color: theme.error }}>
+            {error}
+          </Text>
         ) : null}
-      </ConfirmarSolicitud>
-    </ScrollDeFormulario>
+      </ScrollDeFormulario>
+      {escribiendo ? (
+        <Desvanecido>
+          <BotonesFijos>
+            <View style={styles.redactar}>
+              <CampoDeTexto
+                alCambiar={setRespuesta}
+                editable={!enviando}
+                etiqueta={t("solicitudes.detalle.confirmar.respuestaEtiqueta")}
+                maxLength={RESPUESTA_MAX_LENGTH}
+                multiline
+                placeholder={t("solicitudes.detalle.confirmar.respuestaEjemplo")}
+                valor={respuesta}
+              />
+              <View style={styles.botones}>
+                {editando ? (
+                  <Boton
+                    alPresionar={() => {
+                      setEditando(false);
+                      setRespuesta("");
+                    }}
+                    deshabilitado={enviando}
+                    estilo={styles.campo}
+                    etiqueta={t("common.cancel")}
+                    variante="secundario"
+                  />
+                ) : null}
+                <Boton
+                  alPresionar={enviarRespuesta}
+                  cargando={enviando}
+                  // Vacía, o igual a la ya enviada: no hay nada que enviar.
+                  deshabilitado={["", item.respuesta?.trim()].includes(respuesta.trim())}
+                  estilo={styles.campo}
+                  etiqueta={t("solicitudes.detalle.confirmar.enviarRespuesta")}
+                />
+              </View>
+            </View>
+          </BotonesFijos>
+        </Desvanecido>
+      ) : null}
+      {ventana}
+    </>
   );
 }
 
-// ¿Qué? El prefijo de los textos de la ventana de cada cambio de estado (`revisionTitulo`, `resolverCuerpo`, `reabrirSi`...).
-const NOMBRE_DE_CAMBIO: Record<CambioDeEstado, string> = {
-  revision: "revision",
-  resolver: "resolver",
-  reabrir: "reabrir",
-};
-
 const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 12 },
-  fila: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  texto: { fontSize: 16, lineHeight: 24 },
-  respuesta: { borderRadius: 12, padding: 12, gap: 4 },
-  aviso: { borderRadius: 8, padding: 12 },
-  acciones: { gap: 10, marginTop: 4 },
+  contenido: { padding: Espacios.l, gap: Espacios.m },
+  campos: { flexDirection: "row", gap: Espacios.s },
+  campo: { flex: 1 },
+  mensaje: { borderRadius: Radios.tarjeta, padding: Espacios.m, gap: Espacios.xs },
+  suyo: { marginRight: Espacios.xl },
+  mio: { marginLeft: Espacios.xl },
+  autor: { fontSize: 12, fontWeight: "700" },
+  texto: { fontSize: 15, lineHeight: 22 },
+  enlace: { minHeight: 44, justifyContent: "center" },
+  redactar: { flex: 1, gap: Espacios.s },
+  botones: { flexDirection: "row", gap: Espacios.s },
 });
