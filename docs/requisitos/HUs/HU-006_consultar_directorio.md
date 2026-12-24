@@ -51,6 +51,8 @@
 
 > **Actualización (2026-11-03, issue #593)**: los recicladores se ven como una lista (una fila por reciclador, en la segunda tarjeta de la página) con su nombre, su asociación y los botones "Llamar" y "WhatsApp" siempre a la vista, sin desplegar nada. La localidad no se repite en cada fila (ya está fija arriba). Si el reciclador no comparte su teléfono, la fila dice "No comparte su teléfono" (antes "Sin teléfono registrado"). El aviso "¿Qué es este directorio?" va como franja arriba de la lista y se puede cerrar.
 
+> **App móvil (issue #939, 2026-12-24):** la localidad sale una sola vez, en el título de la lista («Recicladores en Usaquén · 4»); cada tarjeta muestra nombre, asociación o «Independiente» y «Llamar» (sin WhatsApp). En la lista de puntos de acopio, un ícono junto a la dirección la copia sin abrir la ficha. El filtro de localidad de los puntos empieza en «Todas las localidades», no en la propia como pide CA-006.6.
+
 ### CA-006.4 — Sin resultados
 
 - **Dado que** aplico un filtro que no coincide con ningún registro,

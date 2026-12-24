@@ -1272,6 +1272,13 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 - **La lista es la misma en los dos roles:** búsqueda, filtro de localidad como campo y una tarjeta por punto con el nombre, la dirección y la localidad en gris. En el Reciclador no hay pestañas encima, y la explicación habla de su ruta («Aquí puedes ubicar la más cercana a tu ruta»).
 - **La ficha** sigue la sección 11: tres tarjetas (nombre y foto, dirección, contacto), «Cómo llegar» como acción principal y «Copiar dirección» como secundaria. **La foto va dentro de la primera tarjeta, sobre el nombre y la localidad.** Un punto tiene como máximo una foto, así que no hay carrusel. Tocarla abre el visor a pantalla completa con zoom, y se cierra con ✕. Sin foto, la tarjeta empieza directo en el nombre, sin hueco.
 
+**Lo que cambió al programarlo (issue #939, 2026-12-24).**
+- **«Llamar» es un botón secundario**, a la derecha. Razones: la sección 9.2 reserva el botón principal para «la acción que se espera de la pantalla, una por pantalla» y da el secundario a las acciones que «abren otra cosa» (aquí, el marcador); el botón se repite en cada tarjeta, y con varios botones verdes ninguno destaca y compiten con los nombres, que es lo que la persona compara. Se descartó el enlace de la sección 9.2 porque el número no se ve en la tarjeta. En contra: es la única acción de la tarjeta, así que el verde también era defendible.
+- **La tarjeta plegable lleva un círculo azul** con el ícono de información (`CirculoIcono`, el mismo azul de «Informativo»): sobre una tarjeta blanca igual a las demás, el ícono solo no la distinguía. Se descartó pintar toda la tarjeta porque competía con la lista.
+- **Copiar la dirección desde la lista de puntos:** un ícono a la derecha, además del que ya tiene la ficha, para quien está en la calle y no necesita abrirla.
+- **La explicación se desplaza con la lista.** Fija arriba y abierta, en «Puntos de acopio» dejaba ver una sola tarjeta. Se descartó bloquear la lista mientras está abierta: la persona quedaba sin poder moverse hasta cerrarla.
+- **El buscador de puntos usa esquinas de 12**, como el selector de localidad que va debajo.
+
 ### 16.4 Lo que no se pudo comprobar
 - Cómo se ve todo con nombres, asociaciones y direcciones largas, con fotos reales y en un teléfono real.
 - Que el encabezado «Recicladores en Usaquén · 4» se lea bien en modo oscuro, donde el texto gris sobre el fondo se pierde con más facilidad. Si no, la alternativa es la etiqueta con borde.
