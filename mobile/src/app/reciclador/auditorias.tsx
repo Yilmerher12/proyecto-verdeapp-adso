@@ -2,7 +2,6 @@ import { useCallback, useRef, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
 
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
@@ -14,7 +13,7 @@ import { PendientesAuditoria } from "@/components/PendientesAuditoria";
 import { ContenidoDePestana, Pestanas } from "@/components/Pestanas";
 import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { usePendientesAuditoria } from "@/hooks/use-pendientes-auditoria";
-import { lunesDeBogota, rangoSemana } from "@/desempeno/calculos";
+import { tituloDeSemana } from "@/desempeno/calculos";
 import { necesitaAuditoria } from "@/reciclador/reglas";
 
 type Pagina = components["schemas"]["AuditoriasListResponse"];
@@ -32,16 +31,6 @@ async function pedirMias(limit: number, offset: number, idConjunto: string) {
     params: { limit, offset, id_conjunto: idConjunto || undefined },
   });
   return data;
-}
-
-// ¿Qué? El título de la semana de una auditoría: «Esta semana», «Semana pasada» o «Del 7 dic al 13 dic».
-function tituloDeSemana(instante: string, t: TFunction) {
-  const lunes = lunesDeBogota(instante);
-  if (lunes === lunesDeBogota(Date.now())) return t("auditorias.estaSemana");
-  if (lunes === lunesDeBogota(Date.now() - 7 * 24 * 60 * 60 * 1000)) {
-    return t("auditorias.semanaPasada");
-  }
-  return t("auditorias.semanaRango", rangoSemana(lunes));
 }
 
 export default function Auditorias() {

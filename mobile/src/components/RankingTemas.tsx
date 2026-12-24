@@ -1,10 +1,8 @@
-import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { Boton } from "@/components/Boton";
 import { EstadoVacio } from "@/components/EstadosComunes";
-import { LeyendaNiveles } from "@/components/LeyendaNiveles";
+import { Espacios, Medidas, Radios } from "@/constants/theme";
 import {
   CAMPOS_POR_NIVEL,
   rankingTemas,
@@ -12,107 +10,55 @@ import {
   totalTema,
   type TemaDesempeno,
 } from "@/desempeno/calculos";
+import { NIVELES } from "@/desempeno/niveles";
 import { useTheme } from "@/hooks/use-theme";
 
-// ¿Qué? Ranking de temas de la pestaña «Por tema»: arriba el que más auditorías Regular o Malo tiene, con sus cifras por
-//       nivel. «Ver como tabla» lo cambia por una tabla con las mismas cifras.
-// ¿Para qué? Es `RankingTemas` de la web: decir qué hay que reforzar en el conjunto.
-// ¿Impacto? Cada tema se lee entero («Plástico: Regular o Malo 3 de 7. Bueno 4, Regular 2, Malo 1»). Con pocos datos es
-//           una pista, no una conclusión: el texto de ayuda lo dice.
+// ¿Qué? Ranking de temas de la pestaña «Por tema»: arriba el que más auditorías Regular o Malo tiene; cada uno con su frase,
+//       una barra de colores en proporción y cuántas salieron de cada nivel.
+// ¿Para qué? Decir qué hay que reforzar en el conjunto (issue #933).
+// ¿Impacto? Cada tema se lee entero. Las cifras van escritas con el nombre del nivel: el color no es la única señal.
 export function RankingTemas({ temas }: { temas: TemaDesempeno[] }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const [comoTabla, setComoTabla] = useState(false);
   const ordenados = rankingTemas(temas);
 
   return (
     <View style={styles.bloque}>
-      <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
-        {t("desempeno.temas.titulo")}
-      </Text>
       <Text style={[styles.pista, { color: theme.textMuted }]}>{t("desempeno.temas.pista")}</Text>
-
       {ordenados.length === 0 ? (
         <EstadoVacio titulo={t("desempeno.temas.sinTemas")} mensaje={t("desempeno.temas.vacio")} />
       ) : (
-        <>
-          <Boton
-            alPresionar={() => setComoTabla((v) => !v)}
-            etiqueta={
-              comoTabla ? t("desempeno.temas.verComoLista") : t("desempeno.temas.verComoTabla")
-            }
-            variante="secundario"
-          />
-
-          {comoTabla ? null : (
-            <>
-              <Text style={[styles.pista, { color: theme.textMuted }]}>
-                {t("desempeno.temas.leyendaNumeros")}
+        ordenados.map((tema) => {
+          const malas = regularOMalo(tema);
+          return (
+            <View
+              key={tema.tema}
+              accessible
+              accessibilityLabel={descripcion(t, tema)}
+              style={[styles.tema, { borderTopColor: theme.border }]}
+            >
+              <Text style={[styles.nombre, { color: theme.text }]}>{tema.tema}</Text>
+              <Text style={{ color: theme.textMuted }}>
+                {malas > 0
+                  ? t("desempeno.temas.regularOMalo", { cantidad: malas, total: totalTema(tema) })
+                  : t("desempeno.temas.sinRegularNiMalo", { total: totalTema(tema) })}
               </Text>
-              <LeyendaNiveles />
-            </>
-          )}
-
-          {comoTabla ? (
-            <View accessibilityLabel={t("desempeno.temas.tablaCaption")}>
-              <View style={[styles.fila, { borderBottomColor: theme.border }]}>
-                <Text style={[styles.tema, styles.encabezado, { color: theme.textMuted }]}>
-                  {t("desempeno.temas.columnaTema")}
-                </Text>
-                {CAMPOS_POR_NIVEL.map(({ nivel }) => (
-                  <Text
+              <View style={styles.barra}>
+                {CAMPOS_POR_NIVEL.map(({ nivel, campo }) => (
+                  <View
                     key={nivel}
-                    style={[styles.numero, styles.encabezado, { color: theme.textMuted }]}
-                  >
-                    {t(`desempeno.niveles.${nivel}`)}
-                  </Text>
+                    style={{ flex: tema[campo], backgroundColor: theme[NIVELES[nivel].relleno] }}
+                  />
                 ))}
               </View>
-              {ordenados.map((tema) => (
-                <View
-                  key={tema.tema}
-                  accessible
-                  accessibilityLabel={descripcion(t, tema)}
-                  style={[styles.fila, { borderBottomColor: theme.border }]}
-                >
-                  <Text style={[styles.tema, { color: theme.text }]}>{tema.tema}</Text>
-                  {CAMPOS_POR_NIVEL.map(({ nivel, campo }) => (
-                    <Text key={nivel} style={[styles.numero, { color: theme.text }]}>
-                      {tema[campo]}
-                    </Text>
-                  ))}
-                </View>
-              ))}
+              <Text style={[styles.pista, { color: theme.textMuted }]}>
+                {CAMPOS_POR_NIVEL.map(
+                  ({ nivel, campo }) => `${t(`desempeno.niveles.${nivel}`)} ${tema[campo]}`,
+                ).join(" · ")}
+              </Text>
             </View>
-          ) : (
-            ordenados.map((tema) => {
-              const malas = regularOMalo(tema);
-              return (
-                <View
-                  key={tema.tema}
-                  accessible
-                  accessibilityLabel={descripcion(t, tema)}
-                  style={[styles.fila, { borderBottomColor: theme.border }]}
-                >
-                  <View style={styles.tema}>
-                    <Text style={{ color: theme.text }}>{tema.tema}</Text>
-                    <Text style={[styles.pista, { color: theme.textMuted, fontWeight: "600" }]}>
-                      {malas > 0
-                        ? t("desempeno.temas.regularOMalo", {
-                            cantidad: malas,
-                            total: totalTema(tema),
-                          })
-                        : t("desempeno.temas.sinRegularNiMalo", { total: totalTema(tema) })}
-                    </Text>
-                  </View>
-                  <Text style={{ color: theme.text, fontWeight: "600" }}>
-                    {CAMPOS_POR_NIVEL.map(({ campo }) => tema[campo]).join(" · ")}
-                  </Text>
-                </View>
-              );
-            })
-          )}
-        </>
+          );
+        })
       )}
     </View>
   );
@@ -133,18 +79,9 @@ function descripcion(
 }
 
 const styles = StyleSheet.create({
-  bloque: { gap: 8 },
-  titulo: { fontSize: 17, fontWeight: "700" },
+  bloque: { gap: Espacios.s },
   pista: { fontSize: 12 },
-  fila: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    minHeight: 52,
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-  },
-  tema: { flex: 1 },
-  numero: { width: 54, textAlign: "right" },
-  encabezado: { fontSize: 12, fontWeight: "700" },
+  tema: { gap: Espacios.xs, borderTopWidth: Medidas.lineaFina, paddingTop: Espacios.s },
+  nombre: { fontWeight: "700" },
+  barra: { flexDirection: "row", height: 8, borderRadius: Radios.pildora, overflow: "hidden" },
 });

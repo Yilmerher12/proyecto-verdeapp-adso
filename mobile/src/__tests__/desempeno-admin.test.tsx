@@ -60,6 +60,9 @@ async function abrir() {
         },
       };
     }
+    if (esRuta(config, "auditorias-conjunto/historial")) {
+      return { status: 200, data: { items: [], total: 0 } };
+    }
     if (esRuta(config, "conjunto-panel/mis-conjuntos")) return { status: 200, data: conjuntos };
     if (esRuta(config, "no-leidas-por-conjunto") || esRuta(config, "mis-notificaciones")) {
       return { status: 200, data: [] };
@@ -84,44 +87,44 @@ describe("Desempeño del Administrador de Conjunto", () => {
   it("pide el conjunto y 8 semanas, y con un solo conjunto no hay selector", async () => {
     await abrir();
 
-    expect(await screen.findByText("Auditorías del período")).toBeOnTheScreen();
+    expect(await screen.findByText("Auditorías que salieron Bueno")).toBeOnTheScreen();
     expect(pedidos[0]).toMatchObject({ id_conjunto: "c-a", semanas: 8 });
     expect(screen.queryByRole("button", { name: /Conjunto: / })).not.toBeOnTheScreen();
     expect(screen.getByRole("radio", { name: /Últimas 8 semanas/ })).toBeSelected();
   });
 
-  it("con auditorías en el período, el botón «Descargar PDF» se puede usar", async () => {
+  it("con auditorías en el período, el botón «Descargar desempeño» se puede usar", async () => {
     await abrir();
 
-    await screen.findByText("Auditorías del período");
+    await screen.findByText("Auditorías que salieron Bueno");
 
-    expect(screen.getByRole("button", { name: "Descargar PDF" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Descargar desempeño" })).toBeEnabled();
     expect(screen.queryByText("No hay auditorías en este período para descargar.")).toBeNull();
   });
 
-  it("sin auditorías en el período, «Descargar PDF» está apagado y explica por qué", async () => {
+  it("sin auditorías en el período, «Descargar desempeño» está apagado y explica por qué", async () => {
     totalAuditorias = 0;
     await abrir();
 
     expect(
       await screen.findByText("No hay auditorías en este período para descargar."),
     ).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Descargar PDF" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Descargar desempeño" })).toBeDisabled();
   });
 
-  it("mientras carga el desempeño, «Descargar PDF» está apagado y sin nota", async () => {
+  it("mientras carga el desempeño, «Descargar desempeño» está apagado y sin nota", async () => {
     respuestaDesempeno = { status: 500 };
     await abrir();
 
     expect(await screen.findByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Descargar PDF" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Descargar desempeño" })).toBeDisabled();
     expect(screen.queryByText("No hay auditorías en este período para descargar.")).toBeNull();
   });
 
   it("al elegir 12 semanas vuelve a pedir con 12", async () => {
     await abrir();
     const usuario = userEvent.setup();
-    await screen.findByText("Auditorías del período");
+    await screen.findByText("Auditorías que salieron Bueno");
 
     await usuario.press(screen.getByRole("radio", { name: /Últimas 12 semanas/ }));
 
@@ -132,7 +135,7 @@ describe("Desempeño del Administrador de Conjunto", () => {
   it("ofrece 4, 8 y 12 semanas", async () => {
     await abrir();
 
-    await screen.findByText("Auditorías del período");
+    await screen.findByText("Auditorías que salieron Bueno");
     expect(screen.getByRole("radio", { name: /Últimas 4 semanas/ })).toBeOnTheScreen();
     expect(screen.getByRole("radio", { name: /Últimas 8 semanas/ })).toBeOnTheScreen();
     expect(screen.getByRole("radio", { name: /Últimas 12 semanas/ })).toBeOnTheScreen();
@@ -142,7 +145,7 @@ describe("Desempeño del Administrador de Conjunto", () => {
     conjuntos = [CONJUNTO_A, CONJUNTO_B];
     await abrir();
     const usuario = userEvent.setup();
-    await screen.findByText("Auditorías del período");
+    await screen.findByText("Auditorías que salieron Bueno");
     expect(pedidos[0]).toMatchObject({ id_conjunto: "c-a" });
 
     await usuario.press(screen.getByRole("button", { name: "Conjunto: Torres del Sol" }));
@@ -152,12 +155,24 @@ describe("Desempeño del Administrador de Conjunto", () => {
     expect(screen.getByRole("button", { name: "Conjunto: Villa Verde" })).toBeOnTheScreen();
   });
 
-  it("no tiene la pestaña «Todas las auditorías» y nunca pide el historial", async () => {
+  it("«Todas» pide el historial solo del conjunto elegido", async () => {
+    conjuntos = [CONJUNTO_A, CONJUNTO_B];
     await abrir();
+    const usuario = userEvent.setup();
+    await screen.findByText("Auditorías que salieron Bueno");
+    const delHistorial = () => llamadas.filter((c) => esRuta(c, "auditorias-conjunto/historial"));
+    expect(delHistorial()).toHaveLength(0);
 
-    await screen.findByText("Auditorías del período");
-    expect(screen.queryByRole("tab", { name: /Todas/ })).not.toBeOnTheScreen();
-    expect(llamadas.some((c) => esRuta(c, "auditorias-conjunto/historial"))).toBe(false);
+    await usuario.press(screen.getByRole("tab", { name: "Todas" }));
+    await waitFor(() =>
+      expect(delHistorial().at(-1)?.params).toMatchObject({ id_conjunto: "c-a" }),
+    );
+
+    await usuario.press(screen.getByRole("button", { name: "Conjunto: Torres del Sol" }));
+    await usuario.press(screen.getByRole("radio", { name: "Villa Verde" }));
+    await waitFor(() =>
+      expect(delHistorial().at(-1)?.params).toMatchObject({ id_conjunto: "c-b" }),
+    );
   });
 
   it("sin conjuntos asignados lo dice", async () => {
@@ -177,7 +192,7 @@ describe("Desempeño del Administrador de Conjunto", () => {
 
     respuestaDesempeno = { status: 200 };
     await usuario.press(screen.getByText("Reintentar"));
-    expect(await screen.findByText("Auditorías del período")).toBeOnTheScreen();
+    expect(await screen.findByText("Auditorías que salieron Bueno")).toBeOnTheScreen();
   });
 
   it("si fallan los conjuntos, ofrece «Reintentar»", async () => {

@@ -26,6 +26,8 @@
 | **Estado**         | Implementada                                                         |
 | **RF asociados**   | RQF-009                                                              |
 
+> **App móvil (issue #933):** la pantalla «Desempeño» muestra el resumen en dos tarjetas, la gráfica con las cifras de la semana tocada (sin tabla) y las pestañas «Semana», «Todas» (historial del conjunto elegido, issue #932) y «Por tema». El botón de descarga dice «Descargar», con su ícono. La web no cambia.
+
 ---
 
 ## Historia

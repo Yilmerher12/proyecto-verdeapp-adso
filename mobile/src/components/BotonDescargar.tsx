@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { type LucideIcon } from "lucide-react-native";
 
 import {
   descargarYCompartir,
@@ -26,6 +27,8 @@ export function BotonDescargar({
   archivo,
   deshabilitado = false,
   secundario = false,
+  icono,
+  accesibilidad,
   alTerminar,
 }: {
   etiqueta: string;
@@ -34,6 +37,9 @@ export function BotonDescargar({
   archivo: () => ArchivoADescargar;
   deshabilitado?: boolean;
   secundario?: boolean;
+  icono?: LucideIcon;
+  // Para el lector de pantalla, cuando la etiqueta sola no dice qué se descarga.
+  accesibilidad?: string;
   // Se llama cuando el menú de compartir ya se abrió; la hoja «Descargar» de la Agenda lo usa para avisar «Archivo descargado.».
   alTerminar?: () => void;
 }) {
@@ -64,7 +70,9 @@ export function BotonDescargar({
   return (
     <View style={styles.grupo}>
       <Boton
+        accesibilidad={bajando ? undefined : accesibilidad}
         alPresionar={() => void descargar()}
+        icono={icono}
         cargando={bajando}
         deshabilitado={deshabilitado}
         etiqueta={bajando ? generando : etiqueta}

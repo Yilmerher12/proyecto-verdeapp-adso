@@ -95,7 +95,7 @@ describe("Descargar PDF del desempeño", () => {
     const usuario = await abrir();
     await usuario.press(await screen.findByRole("radio", { name: /Últimas 12 semanas/ }));
 
-    await usuario.press(screen.getByRole("button", { name: "Descargar PDF" }));
+    await usuario.press(screen.getByRole("button", { name: "Descargar desempeño" }));
 
     await waitFor(() => expect(Sharing.shareAsync).toHaveBeenCalledTimes(1));
     const pedida = llamadas.find((c) => esRuta(c, "desempeno/pdf"));
@@ -119,11 +119,11 @@ describe("Descargar PDF del desempeño", () => {
       );
     const usuario = await abrir();
 
-    await usuario.press(await screen.findByRole("button", { name: "Descargar PDF" }));
+    await usuario.press(await screen.findByRole("button", { name: "Descargar desempeño" }));
 
     expect(await screen.findByRole("button", { name: "Generando PDF..." })).toBeDisabled();
     terminar();
-    expect(await screen.findByRole("button", { name: "Descargar PDF" })).toBeEnabled();
+    expect(await screen.findByRole("button", { name: "Descargar desempeño" })).toBeEnabled();
   });
 
   it("si el backend rechaza (422), muestra su motivo y el botón sigue disponible", async () => {
@@ -133,10 +133,10 @@ describe("Descargar PDF del desempeño", () => {
     };
     const usuario = await abrir();
 
-    await usuario.press(await screen.findByRole("button", { name: "Descargar PDF" }));
+    await usuario.press(await screen.findByRole("button", { name: "Descargar desempeño" }));
 
     expect(await screen.findByText("No hay auditorías en el período.")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Descargar PDF" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Descargar desempeño" })).toBeEnabled();
     expect(Sharing.shareAsync).not.toHaveBeenCalled();
   });
 
@@ -144,7 +144,7 @@ describe("Descargar PDF del desempeño", () => {
     respuestaPdf = "sin-conexion";
     const usuario = await abrir();
 
-    await usuario.press(await screen.findByRole("button", { name: "Descargar PDF" }));
+    await usuario.press(await screen.findByRole("button", { name: "Descargar desempeño" }));
 
     expect(await screen.findByText(/No se pudo conectar con el servidor/)).toBeOnTheScreen();
     expect(Sharing.shareAsync).not.toHaveBeenCalled();
@@ -154,7 +154,7 @@ describe("Descargar PDF del desempeño", () => {
     respuestaPdf = { status: 500, data: bytesDe("<html>error</html>") };
     const usuario = await abrir();
 
-    await usuario.press(await screen.findByRole("button", { name: "Descargar PDF" }));
+    await usuario.press(await screen.findByRole("button", { name: "Descargar desempeño" }));
 
     expect(await screen.findByText("No se pudo descargar el PDF.")).toBeOnTheScreen();
   });
@@ -163,7 +163,7 @@ describe("Descargar PDF del desempeño", () => {
     jest.mocked(Sharing.isAvailableAsync).mockResolvedValue(false);
     const usuario = await abrir();
 
-    await usuario.press(await screen.findByRole("button", { name: "Descargar PDF" }));
+    await usuario.press(await screen.findByRole("button", { name: "Descargar desempeño" }));
 
     expect(
       await screen.findByText("Este teléfono no tiene un menú para compartir archivos."),
@@ -174,7 +174,7 @@ describe("Descargar PDF del desempeño", () => {
     await i18n.changeLanguage("en");
     await abrir();
 
-    expect(await screen.findByRole("button", { name: "Download PDF" })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Download performance" })).toBeOnTheScreen();
   });
 });
 

@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Download } from "lucide-react-native";
 
+import { api } from "@/api/cliente";
 import { nombreArchivoDesempeno } from "@/api/descargas";
+import type { components } from "@/api/esquema-api";
 import { BotonDescargar } from "@/components/BotonDescargar";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { OpcionesDeUna } from "@/components/OpcionesDeUna";
@@ -18,9 +21,9 @@ import { useTheme } from "@/hooks/use-theme";
 // ¿Para qué? Es `AdminConjuntoDesempenoPage.tsx` de la web (sección 6 del prototipo). Compara cómo va cada uno de sus conjuntos.
 // ¿Impacto? Con un solo conjunto no hay selector. Cambiar de conjunto o de período recarga el panel. «Descargar PDF» baja el desempeño
 //           de ESE conjunto y período y abre el menú de compartir del teléfono (`BotonDescargar`); se apaga, con una nota, cuando el período
-//           no tiene auditorías (issue #827). No lleva la pestaña «Todas las
-//           auditorías»: `GET /auditorias-conjunto/historial` no sabe de qué conjunto, y mezclaría los de todos sus conjuntos (la web
-//           tampoco la tiene para este rol).
+//           no tiene auditorías (issue #827). «Todas» pide el historial solo del conjunto elegido (issues #932 y #933).
+type Historial = components["schemas"]["AuditoriasListResponse"];
+
 export default function Desempeno() {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -30,6 +33,13 @@ export default function Desempeno() {
   const idConjunto = datos.conjuntos.find((c) => c.id_conjunto_residencial === elegido)
     ? elegido
     : (datos.conjuntos[0]?.id_conjunto_residencial ?? "");
+
+  async function cargarHistorial(limit: number, offset: number) {
+    const { data } = await api.get<Historial>("/api/v1/auditorias-conjunto/historial", {
+      params: { limit, offset, id_conjunto: idConjunto },
+    });
+    return data;
+  }
 
   if (datos.cargando) {
     return (
@@ -75,9 +85,11 @@ export default function Desempeno() {
               etiqueta={t("desempeno.periodoLabel")}
               opciones={PERIODOS_SEMANAS.map((n) => ({
                 id: String(n),
-                texto: t("desempeno.periodoOpcion", { semanas: n }),
+                texto: t("desempeno.periodoCorto", { semanas: n }),
+                accesibilidad: t("desempeno.periodoOpcion", { semanas: n }),
               }))}
               valor={String(semanas)}
+              unaFila
             />
             <BotonDescargar
               deshabilitado={hayAuditorias !== true}
@@ -92,7 +104,9 @@ export default function Desempeno() {
                 mimeType: "application/pdf",
                 tituloDelMenu: t("desempeno.menuPdf"),
               })}
-              etiqueta={t("desempeno.descargarPdf")}
+              etiqueta={t("desempeno.descargar")}
+              accesibilidad={t("desempeno.descargarPdf")}
+              icono={Download}
               generando={t("desempeno.descargando")}
               respaldoDeError={t("desempeno.descargarError")}
             />
@@ -103,6 +117,7 @@ export default function Desempeno() {
         )}
         idConjunto={idConjunto}
         semanas={semanas}
+        cargarHistorial={cargarHistorial}
       />
     </Pantalla>
   );

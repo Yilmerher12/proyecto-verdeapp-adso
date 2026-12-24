@@ -477,19 +477,10 @@
   "desempeno": {
     "grafica": {
       "titulo": "Audits per week",
-      "ayuda": "Each bar is one week (Monday to Sunday). The number inside each color is how many audits it has. Tap a week to see its audits.",
-      "leyenda": "Performance levels",
-      "verComoTabla": "View as table",
-      "verComoGrafica": "View as chart",
-      "enCurso": "current",
+      "ayuda": "Each bar is a week (Monday to Sunday). Tap one to see its figures and audits.",
       "rango": "{{desde}} to {{hasta}}",
-      "hastaLinea": "to {{hasta}}",
       "descripcionBarra": "Week of {{desde}} to {{hasta}}: Good {{bueno}}, Fair {{regular}}, Poor {{malo}}",
-      "descripcionBarraEnCurso": "Current week, {{desde}} to {{hasta}}: Good {{bueno}}, Fair {{regular}}, Poor {{malo}}",
-      "tablaSemana": "Week",
-      "tablaTotal": "Total",
-      "tablaCaption": "Audits per week and level",
-      "descripcionFila": "Week of {{desde}} to {{hasta}}: Good {{bueno}}, Fair {{regular}}, Poor {{malo}}, Total {{total}}"
+      "descripcionBarraEnCurso": "Current week, {{desde}} to {{hasta}}: Good {{bueno}}, Fair {{regular}}, Poor {{malo}}"
     },
     "niveles": {
       "BUENA": "Good",
@@ -498,32 +489,24 @@
     },
     "errorCarga": "Couldn't load the performance.",
     "resumen": {
-      "auditorias": "Audits in the period",
-      "bueno": "Rated Good",
+      "bueno": "Audits rated Good",
       "buenoDetalle": "{{buenas}} of {{total}}",
-      "temaReforzar": "Topic to reinforce",
-      "temaReforzarDetalle": "Fair or Poor: {{cantidad}} of {{total}}",
+      "temaReforzar": "Topic to work on",
+      "temaReforzarDetalle": "{{cantidad}} of {{total}} were Fair or Poor",
       "sinTemaReforzar": "None for now",
-      "ultimaAuditoria": "Latest audit",
-      "sinDato": "—"
+      "ultimaAuditoria": "Last audit: {{fecha}}",
+      "sinAuditorias": "No audits yet"
     },
     "pestanas": {
-      "semana": "Chosen week",
-      "todas": "All audits",
+      "semana": "Week",
+      "todas": "All",
       "temas": "By topic"
     },
     "pocosDatos": "There aren't enough audits yet to show the chart. It will appear with at least {{minimo}} audits in the last {{semanas}} weeks. Meanwhile, see the list below.",
     "temas": {
-      "titulo": "Topics in the period",
       "pista": "Sorted by how many audits were Fair or Poor. With little data this is a hint, not a conclusion.",
-      "leyendaNumeros": "The three numbers for each topic are how many audits were rated, in this order:",
-      "regularOMalo": "Fair or Poor: {{cantidad}} of {{total}}",
+      "regularOMalo": "{{cantidad}} of {{total}} were Fair or Poor",
       "sinRegularNiMalo": "No Fair or Poor ({{total}})",
-      "columnaTema": "Topic",
-      "columnaRegularOMalo": "Fair or Poor",
-      "tablaCaption": "Audits per topic and level",
-      "verComoTabla": "View as table",
-      "verComoLista": "View as list",
       "vacio": "There are no rated topics in this period yet.",
       "sinTemas": "No topics",
       "descripcionTema": "{{tema}}: Fair or Poor {{cantidad}} of {{total}}. Good {{bueno}}, Fair {{regular}}, Poor {{malo}}"
@@ -549,10 +532,13 @@
     "conjuntoTabs": "Complex",
     "sinConjuntosTitulo": "No complexes",
     "sinAuditoriasParaPdf": "There are no audits in this period to download.",
-    "descargarPdf": "Download PDF",
+    "descargarPdf": "Download performance",
     "descargando": "Generating PDF...",
     "descargarError": "Could not download the PDF.",
-    "menuPdf": "Complex performance"
+    "menuPdf": "Complex performance",
+    "ultimasSemanas": "Last {{semanas}} weeks of {{conjunto}}",
+    "periodoCorto": "{{semanas}} weeks",
+    "descargar": "Download"
   },
   "comunicados": {
     "tipos": {

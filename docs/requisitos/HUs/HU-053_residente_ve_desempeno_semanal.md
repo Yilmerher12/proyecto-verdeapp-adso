@@ -27,6 +27,8 @@
 | **Estado**         | Implementada                                                         |
 | **RF asociados**   | RQF-009                                                              |
 
+> **App móvil (issue #933):** la pantalla «Desempeño» muestra «Últimas 8 semanas de» con el nombre del conjunto, el resumen en dos tarjetas, la gráfica con las cifras de la semana tocada (sin tabla) y las pestañas «Semana», «Todas» y «Por tema». La web no cambia.
+
 ---
 
 ## Historia
