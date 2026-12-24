@@ -8,6 +8,13 @@ import i18n from "@/i18n";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { errorDeContrasena } from "@/validacion/contrasena";
 
+// La pantalla se prueba sola, sin el proveedor de márgenes del teléfono.
+jest.mock(
+  "react-native-safe-area-context",
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  () => require("react-native-safe-area-context/jest/mock").default,
+);
+
 // ¿Qué? Pruebas de «Cambiar contraseña»: las reglas de la contraseña nueva y lo que pasa al enviar.
 // ¿Para qué? Que el botón no se active con datos malos, que los tokens nuevos del backend se guarden (si no,
 //           la sesión se rompe justo después del éxito) y que cada error diga lo que corresponde.
