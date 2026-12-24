@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import * as Clipboard from "expo-clipboard";
+import { Check, Copy } from "lucide-react-native";
 
 import { abrirArchivo } from "@/api/abrir-archivo";
 import { api } from "@/api/cliente";
@@ -32,7 +34,8 @@ const TODAS = "todas";
 //           distinto entre los dos es el texto de «¿Qué es una ECA?» (`rol`).
 // ¿Impacto? La búsqueda y el filtro los hace el servidor (`q` y `localidad_id`); cambiar cualquiera reinicia la lista. El filtro
 //           empieza en «Todas las localidades» para los dos roles (una ruta del Reciclador puede cruzar localidades). Tocar un punto
-//           abre su ficha en pantalla aparte, pasándole los datos en la dirección de la pantalla.
+//           abre su ficha en pantalla aparte, pasándole los datos en la dirección de la pantalla. El ícono junto a la dirección la
+//           copia sin abrir la ficha; va fuera de la zona que se toca para abrirla, para que el lector de pantalla lo alcance.
 export function ListaPuntosAcopio({ rol }: { rol: "residente" | "reciclador" }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -41,6 +44,22 @@ export function ListaPuntosAcopio({ rol }: { rol: "residente" | "reciclador" }) 
   const [escrita, setEscrita] = useState("");
   const [busqueda, setBusqueda] = useState("");
   const [localidad, setLocalidad] = useState(TODAS);
+  const [copiado, setCopiado] = useState<string | null>(null);
+  const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (temporizador.current) clearTimeout(temporizador.current);
+    },
+    [],
+  );
+
+  async function copiarDireccion(punto: Punto) {
+    await Clipboard.setStringAsync(punto.direccion);
+    setCopiado(punto.id_punto_acopio);
+    if (temporizador.current) clearTimeout(temporizador.current);
+    temporizador.current = setTimeout(() => setCopiado(null), 2000);
+  }
 
   // ¿Qué? Espera a que se deje de escribir antes de pedir la búsqueda. Sin esto se pediría una página por cada letra.
   useEffect(() => {
@@ -108,6 +127,16 @@ export function ListaPuntosAcopio({ rol }: { rol: "residente" | "reciclador" }) 
           }}
         />
       </View>
+      {/* El lector de pantalla no anuncia solo el cambio de ícono: este texto oculto lo dice. */}
+      <Text accessibilityLiveRegion="polite" style={styles.oculto}>
+        {copiado ? t("directorio.ficha.addressCopied") : ""}
+      </Text>
+    </View>
+  );
+
+  // La explicación se desplaza con la lista: fija arriba, abierta dejaba ver solo una tarjeta.
+  const cabecera = (
+    <View style={styles.cabecera}>
       <InfoPlegable titulo={t("directorio.infoPuntos.titulo")}>
         <Text style={{ color: theme.text }}>
           {t(
@@ -148,20 +177,43 @@ export function ListaPuntosAcopio({ rol }: { rol: "residente" | "reciclador" }) 
       clave={`puntos|${busqueda}|${localidad}`}
       keyExtractor={(p) => p.id_punto_acopio}
       encabezado={encabezado}
+      cabecera={cabecera}
       vacio={{
         titulo: t("directorio.vacioTitulo"),
         mensaje: t(busqueda ? "directorio.noPointsMatch" : "directorio.emptyPoints"),
       }}
       renderItem={({ item }) => (
         <View style={styles.item}>
-          <Tarjeta
-            accesibilidad={`${item.nombre}. ${item.direccion}. ${item.nombre_localidad}`}
-            alPresionar={() => abrirFicha(item)}
-            estilo={styles.tarjeta}
-          >
-            <Text style={[styles.nombre, { color: theme.text }]}>{item.nombre}</Text>
-            <Text style={{ color: theme.text }}>{item.direccion}</Text>
-            <Text style={[styles.menor, { color: theme.textMuted }]}>{item.nombre_localidad}</Text>
+          <Tarjeta estilo={styles.tarjeta}>
+            <Pressable
+              accessibilityLabel={`${item.nombre}. ${item.direccion}. ${item.nombre_localidad}`}
+              accessibilityRole="button"
+              onPress={() => abrirFicha(item)}
+              style={styles.abrir}
+            >
+              <Text style={[styles.nombre, { color: theme.text }]}>{item.nombre}</Text>
+              <Text style={{ color: theme.text }}>{item.direccion}</Text>
+              <Text style={[styles.menor, { color: theme.textMuted }]}>
+                {item.nombre_localidad}
+                {copiado === item.id_punto_acopio ? (
+                  <Text style={[styles.copiada, { color: theme.link }]}>
+                    {` · ${t("directorio.ficha.addressCopied")}`}
+                  </Text>
+                ) : null}
+              </Text>
+            </Pressable>
+            <Pressable
+              accessibilityLabel={t("directorio.copyAddressAria", { nombre: item.nombre })}
+              accessibilityRole="button"
+              onPress={() => void copiarDireccion(item)}
+              style={styles.copiar}
+            >
+              {copiado === item.id_punto_acopio ? (
+                <Check size={22} color={theme.link} />
+              ) : (
+                <Copy size={22} color={theme.link} />
+              )}
+            </Pressable>
           </Tarjeta>
         </View>
       )}
@@ -171,19 +223,25 @@ export function ListaPuntosAcopio({ rol }: { rol: "residente" | "reciclador" }) 
 
 const styles = StyleSheet.create({
   encabezado: { gap: 8, paddingTop: 12 },
+  cabecera: { paddingTop: 8 },
   selector: { paddingHorizontal: 16 },
+  // Esquinas de 12, como el selector de localidad que va justo debajo.
   buscador: {
     minHeight: 48,
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: 12,
     marginHorizontal: 16,
     paddingHorizontal: 12,
     fontSize: 16,
   },
+  oculto: { position: "absolute", width: 1, height: 1, opacity: 0 },
   nota: { fontSize: 12 },
   enlace: { minHeight: 44, justifyContent: "center" },
   item: { paddingHorizontal: 16, paddingTop: 8 },
-  tarjeta: { padding: 12, gap: 4, minHeight: 44 },
+  tarjeta: { padding: 0, gap: 0, flexDirection: "row", alignItems: "center" },
+  abrir: { flex: 1, padding: 12, gap: 4, minHeight: 44 },
+  copiar: { width: 48, height: 48, marginRight: 4, alignItems: "center", justifyContent: "center" },
+  copiada: { fontWeight: "600" },
   nombre: { fontSize: 16, fontWeight: "600" },
   menor: { fontSize: 12 },
 });
