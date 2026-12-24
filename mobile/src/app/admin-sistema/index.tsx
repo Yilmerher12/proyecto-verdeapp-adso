@@ -82,7 +82,7 @@ export default function InicioAdminSistema() {
       <ListaPaginada<Usuario>
         clave={JSON.stringify({ pestana, version, filtro: parametrosDeUsuarios(pestana, filtro) })}
         encabezado={
-          <View style={styles.encabezado}>
+          <View style={[styles.encabezado, !pendientes && styles.sinFranja]}>
             {pendientes ? (
               <Pressable
                 accessibilityRole="button"
@@ -135,6 +135,8 @@ export default function InicioAdminSistema() {
 
 const styles = StyleSheet.create({
   encabezado: { gap: 8, paddingBottom: 8 },
+  // ¿Qué? Sin la franja de solicitudes, el primer botón o campo no queda pegado a las pestañas.
+  sinFranja: { paddingTop: 16 },
   aviso: {
     flexDirection: "row",
     alignItems: "center",

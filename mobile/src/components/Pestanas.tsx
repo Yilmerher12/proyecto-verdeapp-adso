@@ -68,17 +68,18 @@ export function Pestanas<T extends string>({
 }) {
   const theme = useTheme();
   const sinMovimiento = useReducirMovimiento();
-  // ¿Qué? Todas las pestañas miden lo mismo (`flex: 1`): con el ancho de la fila se sabe dónde va la línea.
-  const [ancho, setAncho] = useState(0);
-  const anchoDeUna = ancho / pestanas.length;
-  const destino =
-    anchoDeUna * pestanas.findIndex(({ id }) => id === activa) + (anchoDeUna - ANCHO_LINEA) / 2;
+  // ¿Qué? Cada pestaña mide según su texto y se reparten el espacio que sobra: la línea va donde quedó la elegida.
+  // ¿Para qué? Con anchos iguales, «Administradores 2» se partía en dos líneas.
+  const [medidas, setMedidas] = useState<Partial<Record<T, { x: number; width: number }>>>({});
+  const elegidaMedida = medidas[activa];
+  const destino = elegidaMedida ? elegidaMedida.x + (elegidaMedida.width - ANCHO_LINEA) / 2 : 0;
+  const medida = elegidaMedida !== undefined;
   const posicion = useSharedValue(0);
   const estiloLinea = useAnimatedStyle(() => ({ transform: [{ translateX: posicion.get() }] }));
   const colocada = useRef(false);
 
   useEffect(() => {
-    if (!ancho) return;
+    if (!medida) return;
     // La primera vez (y sin movimiento) se pone en su sitio de una; después se desliza.
     posicion.set(
       colocada.current && !sinMovimiento
@@ -86,12 +87,11 @@ export function Pestanas<T extends string>({
         : destino,
     );
     colocada.current = true;
-  }, [ancho, destino, posicion, sinMovimiento]);
+  }, [medida, destino, posicion, sinMovimiento]);
 
   return (
     <View
       accessibilityRole="tablist"
-      onLayout={(evento) => setAncho(evento.nativeEvent.layout.width)}
       style={[
         styles.fila,
         { borderBottomColor: theme.border },
@@ -107,6 +107,10 @@ export function Pestanas<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: elegida }}
             onPress={() => alElegir(id)}
+            onLayout={(evento) => {
+              const { x, width } = evento.nativeEvent.layout;
+              setMedidas((antes) => ({ ...antes, [id]: { x, width } }));
+            }}
             style={styles.pestana}
           >
             <Text
@@ -120,7 +124,7 @@ export function Pestanas<T extends string>({
           </Pressable>
         );
       })}
-      {ancho ? (
+      {medida ? (
         <Animated.View style={[styles.linea, { backgroundColor: theme.accent }, estiloLinea]} />
       ) : null}
     </View>
@@ -131,7 +135,7 @@ const styles = StyleSheet.create({
   llenar: { flex: 1 },
   fila: { flexDirection: "row", borderBottomWidth: 1 },
   pestana: {
-    flex: 1,
+    flexGrow: 1,
     minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
