@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { useTheme } from "@/hooks/use-theme";
 import { BUSQUEDA_MAX_LENGTH, FILTROS_DE_ALCANCE, type FiltroAlcance } from "@/novedades/reglas";
 
 const ESPERA_BUSQUEDA_MS = 350;
 
-// ¿Qué? Los filtros de la lista de novedades del Administrador del Sistema: buscador por el texto, pastillas por rol (Todas,
+// ¿Qué? Los filtros de la lista de novedades del Administrador del Sistema: buscador por el texto, el campo «Dirigidas a» (Todas,
 //       Residentes, Recicladores, Administradores de Conjunto) y el interruptor «Ver archivadas».
 // ¿Para qué? Son los filtros de `AdminNovedadesPage.tsx` de la web. Con el tiempo hay muchas novedades y el administrador necesita
 //           encontrar una concreta, o revisar las archivadas.
 // ¿Impacto? El buscador espera 350 ms después de la última letra antes de avisar a la pantalla, para no pedir al servidor en cada
-//           tecla. Cada pastilla y el interruptor miden al menos 44 px; la pastilla elegida lleva `selected`, no solo color. Cambiar
+//           tecla. El rol se elige en una hoja que sube desde abajo (issue #916), con la opción elegida marcada con ✓, no solo con color. Cambiar
 //           cualquier filtro reinicia la lista.
 export function FiltrosNovedades({
   alcance,
@@ -58,30 +59,17 @@ export function FiltrosNovedades({
           { backgroundColor: theme.field, borderColor: theme.borderControl, color: theme.text },
         ]}
       />
-      <View accessibilityLabel={t("novedades.admin.filtroRol")} style={styles.fila}>
-        {FILTROS_DE_ALCANCE.map((id) => {
-          const activa = id === alcance;
-          return (
-            <Pressable
-              key={id}
-              accessibilityRole="button"
-              accessibilityState={{ selected: activa }}
-              onPress={() => alCambiarAlcance(id)}
-              style={[
-                styles.pastilla,
-                {
-                  backgroundColor: activa ? theme.accent : theme.field,
-                  borderColor: activa ? theme.accent : theme.borderControl,
-                },
-              ]}
-            >
-              <Text style={{ color: activa ? theme.onAccent : theme.text, fontWeight: "600" }}>
-                {id === "TODAS" ? t("novedades.admin.todas") : t(`novedades.alcances.${id}`)}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <SelectorConjunto
+        activo={alcance}
+        conjuntos={FILTROS_DE_ALCANCE.map((id) => ({
+          id,
+          nombre: id === "TODAS" ? t("novedades.admin.todas") : t(`novedades.alcances.${id}`),
+        }))}
+        etiqueta={t("novedades.admin.filtroRol")}
+        onCambiar={(id) => alCambiarAlcance(id as FiltroAlcance)}
+        sinBuscador
+        textos={{ elegir: t("novedades.admin.filtroRol"), buscar: "", sinResultados: "" }}
+      />
       <View style={styles.interruptor}>
         <Text style={{ color: theme.text, fontWeight: "600" }}>
           {t("novedades.admin.verArchivadas")}
@@ -99,15 +87,6 @@ export function FiltrosNovedades({
 const styles = StyleSheet.create({
   contenedor: { gap: 8, paddingHorizontal: 16, paddingTop: 8 },
   buscador: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, minHeight: 44 },
-  fila: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  pastilla: {
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   interruptor: {
     flexDirection: "row",
     alignItems: "center",

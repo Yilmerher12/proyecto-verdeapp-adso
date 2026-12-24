@@ -94,9 +94,9 @@ describe("Novedades del Administrador del Sistema: lista", () => {
     expect(screen.getByText("Expira en 3 días")).toBeOnTheScreen();
     expect(screen.getByText("Archivada")).toBeOnTheScreen();
     expect(screen.getByText("Editado")).toBeOnTheScreen();
-    // «Residentes» y «Recicladores» salen en la pastilla del filtro y en la tarjeta.
-    expect(screen.getAllByText("Residentes")).toHaveLength(2);
-    expect(screen.getAllByText("Recicladores")).toHaveLength(2);
+    // «Residentes» y «Recicladores» salen solo en la tarjeta: el filtro es un campo cerrado.
+    expect(screen.getAllByText("Residentes")).toHaveLength(1);
+    expect(screen.getAllByText("Recicladores")).toHaveLength(1);
   });
 
   it("solo la novedad por vencer dice «Expira pronto», no la que le quedan 20 días", async () => {
@@ -112,7 +112,7 @@ describe("Novedades del Administrador del Sistema: lista", () => {
 
     expect(pedidas()[0].params).toEqual({ limit: 20, offset: 0, incluir_archivadas: false });
     expect(
-      screen.getByRole("button", { name: "Todas las novedades", selected: true }),
+      screen.getByRole("button", { name: "Dirigidas a: Todas las novedades" }),
     ).toBeOnTheScreen();
     expect(screen.getByRole("switch", { name: "Ver archivadas" })).not.toBeChecked();
   });
@@ -121,10 +121,13 @@ describe("Novedades del Administrador del Sistema: lista", () => {
     const usuario = await abrir();
     await screen.findByText("Aviso de la plataforma 1");
 
-    await usuario.press(screen.getByRole("button", { name: "Recicladores" }));
+    await usuario.press(screen.getByRole("button", { name: "Dirigidas a: Todas las novedades" }));
+    await usuario.press(screen.getByRole("radio", { name: "Recicladores" }));
 
     await waitFor(() => expect(pedidas().at(-1)?.params?.alcance).toBe("RECICLADORES"));
-    expect(screen.getByRole("button", { name: "Recicladores", selected: true })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: "Dirigidas a: Recicladores" }),
+    ).toBeOnTheScreen();
   });
 
   it("«Ver archivadas» manda incluir_archivadas en verdadero", async () => {
@@ -161,7 +164,8 @@ describe("Novedades del Administrador del Sistema: lista", () => {
     await screen.findByText("Aviso de la plataforma 1");
 
     respuesta = { status: 200, data: { items: [], total: 0 } };
-    await usuario.press(screen.getByRole("button", { name: "Residentes" }));
+    await usuario.press(screen.getByRole("button", { name: "Dirigidas a: Todas las novedades" }));
+    await usuario.press(screen.getByRole("radio", { name: "Residentes" }));
 
     expect(await screen.findByText("Ninguna novedad coincide con esos filtros.")).toBeOnTheScreen();
   });
