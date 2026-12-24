@@ -63,9 +63,9 @@
 
 - **Dado que** abro Soporte técnico en el celular,
 - **cuando** elijo un motivo en "Escribir",
-- **entonces** primero veo la solución (o el aviso de que lo revisa una persona) y solo llego al formulario con "No, contactar a VerdeApp" o "Contactar a VerdeApp". Esto reemplaza, solo en la app, lo que dicen CA-047.7 y CA-047.9 sobre el comentario bloqueado y el formulario a la vista.
+- **entonces** primero veo en una hoja la solución (o el aviso de que lo revisa una persona) y solo llego al formulario con "No, contactar a VerdeApp" o "Contactar a VerdeApp". Esto reemplaza, solo en la app, lo que dicen CA-047.7 y CA-047.9 sobre el comentario bloqueado y el formulario a la vista.
 - **y** el comentario es opcional con cualquier motivo y obligatorio con **Otros**; se guarda dentro del texto de la consulta.
-- **y** en "Mis novedades" cada consulta es una tarjeta corta que abre su detalle.
+- **y** en "Mis novedades" cada consulta es una fila corta que abre su detalle en una hoja, con el avance de su estado.
 
 ### CA-047.2 — Imagen opcional
 

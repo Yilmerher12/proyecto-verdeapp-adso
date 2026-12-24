@@ -1075,10 +1075,12 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 ### 13.5 Lo que cambió al implementar el soporte (issue #923, 2026-12-23)
 - **Sin campo nuevo en la API:** el comentario viaja dentro de `texto`.
 - **La foto usa `<ImagenAdjunta>`** (issue #862), no la «fila rellena».
-- **El detalle es una hoja** que crece con su contenido, como en las novedades, no una pantalla.
+- **La solución y el formulario van en una sola hoja**, no en pantallas: al verlo se sintió mejor que cambiar de página.
+- **El detalle es una hoja** con el avance del estado y los mensajes a modo de conversación; reemplaza las etiquetas de estado y prioridad. La prioridad queda en gris, porque HU-047 pide mostrarla.
+- **La lista es una sola tarjeta con filas**, con punto y palabra para el estado; reemplaza las tarjetas con etiquetas.
 - **La pestaña se sigue llamando «Mis novedades»** (no «Mis reportes»), como en la web.
 - **Sin pasos hay más problemas que «Sugerencia» y «Otros»:** todos los que no los tenían muestran que los revisa una persona. No se escribieron pasos nuevos.
-- **Sin enlace «Cambiar» en el formulario:** se vuelve con la flecha, que ya pregunta antes de borrar lo escrito.
+- **Sin enlace «Cambiar» en el formulario:** se cierra la hoja, que pregunta antes de borrar lo escrito.
 
 ---
 
