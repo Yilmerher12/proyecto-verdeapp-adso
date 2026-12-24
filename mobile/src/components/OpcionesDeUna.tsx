@@ -4,7 +4,7 @@ import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Una fila de opciones donde se elige UNA (por ejemplo «Residentes · Recicladores · Ambos»). La elegida lleva un ✓ además del color.
 // ¿Para qué? Con 3 a 5 opciones cortas, verlas todas juntas es más rápido que abrir una lista (igual que el tema y el idioma en «Cuenta»).
-// ¿Impacto? Con `unaFila` las opciones se reparten una sola línea dentro de una píldora, sin el título a la vista (issue #933).
+// ¿Impacto? Con `unaFila` las opciones se reparten una sola línea dentro de una píldora, sin el título a la vista salvo con `conTitulo` (issue #933).
 //           Cada opción es un `radio` de 44 px de alto, con `selected` para los lectores de pantalla; el color no es la única señal.
 export function OpcionesDeUna<T extends string>({
   etiqueta,
@@ -13,6 +13,7 @@ export function OpcionesDeUna<T extends string>({
   alElegir,
   deshabilitado = false,
   unaFila = false,
+  conTitulo = false,
 }: {
   etiqueta: string;
   // `accesibilidad`: lo que lee el lector de pantalla cuando el texto a la vista es más corto.
@@ -21,14 +22,22 @@ export function OpcionesDeUna<T extends string>({
   alElegir: (id: T) => void;
   deshabilitado?: boolean;
   unaFila?: boolean;
+  // Con `unaFila`, deja el título a la vista y hunde la píldora, para usarla sobre una hoja o una tarjeta blanca (issue #941).
+  conTitulo?: boolean;
 }) {
   const theme = useTheme();
+  // Fondo de la píldora y de las opciones sin elegir.
+  const pista = conTitulo ? theme.inset : theme.card;
   return (
     <View accessibilityLabel={etiqueta} accessibilityRole="radiogroup" style={styles.grupo}>
-      {unaFila ? null : <Text style={[styles.etiqueta, { color: theme.text }]}>{etiqueta}</Text>}
-      <View style={unaFila ? [styles.segmentos, { backgroundColor: theme.card }] : styles.fila}>
+      {unaFila && !conTitulo ? null : (
+        <Text style={[styles.etiqueta, { color: theme.text }]}>{etiqueta}</Text>
+      )}
+      <View style={unaFila ? [styles.segmentos, { backgroundColor: pista }] : styles.fila}>
         {opciones.map(({ id, texto, accesibilidad }) => {
           const elegida = id === valor;
+          // Con `conTitulo` la elegida es blanca con borde, texto verde y ✓: el verde lleno queda para el botón principal.
+          const suave = conTitulo && elegida;
           return (
             <Pressable
               key={id}
@@ -45,11 +54,21 @@ export function OpcionesDeUna<T extends string>({
                   opacity: deshabilitado ? 0.6 : 1,
                 },
                 unaFila && styles.segmento,
-                unaFila && !elegida && { backgroundColor: theme.card },
+                unaFila && !elegida && { backgroundColor: pista },
+                suave && {
+                  backgroundColor: theme.card,
+                  borderColor: theme.borderControl,
+                  borderWidth: 1,
+                },
               ]}
             >
-              <Text style={{ color: elegida ? theme.onAccent : theme.text, fontWeight: "600" }}>
-                {elegida && !unaFila ? `✓ ${texto}` : texto}
+              <Text
+                style={{
+                  color: suave ? theme.link : elegida ? theme.onAccent : theme.text,
+                  fontWeight: "600",
+                }}
+              >
+                {elegida && (!unaFila || conTitulo) ? `✓ ${texto}` : texto}
               </Text>
             </Pressable>
           );
