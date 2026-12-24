@@ -79,3 +79,16 @@ export function lunesDeBogota(instante: string | number): string {
   d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
   return d.toISOString().slice(0, 10);
 }
+
+// ¿Qué? El título de la semana de una auditoría: «Esta semana», «Semana pasada» o «Del 7 dic al 13 dic».
+export function tituloDeSemana(
+  instante: string,
+  t: (clave: string, opciones?: Record<string, unknown>) => string,
+): string {
+  const lunes = lunesDeBogota(instante);
+  if (lunes === lunesDeBogota(Date.now())) return t("auditorias.estaSemana");
+  if (lunes === lunesDeBogota(Date.now() - 7 * 24 * 60 * 60 * 1000)) {
+    return t("auditorias.semanaPasada");
+  }
+  return t("auditorias.semanaRango", rangoSemana(lunes));
+}
