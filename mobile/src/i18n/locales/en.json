@@ -394,7 +394,7 @@
       "titulo": "Try this first",
       "pregunta": "Did this solve your question?",
       "si": "Yes, it's solved",
-      "no": "No, contact VerdeApp",
+      "no": "No, contact us",
       "gracias": "Glad you could sort it out. If anything else fails, we're here.",
       "personaTitulo": "A person reviews this request",
       "persona": "There are no steps to solve it on your own. The VerdeApp team will review it.",
@@ -410,7 +410,7 @@
       },
       "cuenta": {
         "paso1": "You can change your name, phone and photo yourself in your profile: tap your photo at the top, then 'My profile'.",
-        "paso2": "You cannot change your email from your profile. If that is the wrong detail, tap “No, contact VerdeApp”."
+        "paso2": "You cannot change your email from your profile. If that is the wrong detail, tap “No, contact us”."
       },
       "falla": {
         "paso1": "Pull down on the screen to reload it.",

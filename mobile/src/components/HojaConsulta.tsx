@@ -84,11 +84,17 @@ function Avance({ estado }: { estado: string }) {
       testID="avance"
     >
       {ESTADOS.map((e, i) => {
-        const hecho = i <= actual;
-        const color = hecho ? theme.accent : theme.border;
+        const color = i <= actual ? theme.accent : theme.border;
         return (
           <View key={e} style={styles.hito}>
-            {i > 0 ? <View style={[styles.tramo, { backgroundColor: color }]} /> : null}
+            {i < ESTADOS.length - 1 ? (
+              <View
+                style={[
+                  styles.tramo,
+                  { backgroundColor: i < actual ? theme.accent : theme.border },
+                ]}
+              />
+            ) : null}
             <View style={[styles.punto, { backgroundColor: color }]} />
             <Text
               style={{
@@ -112,8 +118,8 @@ const styles = StyleSheet.create({
   contenido: { paddingHorizontal: Espacios.l, paddingBottom: Espacios.xl, gap: Espacios.m },
   avance: { flexDirection: "row" },
   hito: { flex: 1, alignItems: "center", gap: 6 },
-  // La línea va del punto anterior a este, por detrás.
-  tramo: { position: "absolute", top: 5, right: "50%", width: "100%", height: 2 },
+  // La línea va de este punto al siguiente. Así los dos puntos se dibujan después y quedan encima de ella.
+  tramo: { position: "absolute", top: 5, left: "50%", width: "100%", height: 2 },
   punto: { width: 12, height: 12, borderRadius: 6 },
   mensaje: { borderRadius: Radios.tarjeta, padding: Espacios.m, gap: Espacios.s },
   mio: { marginLeft: Espacios.xl },

@@ -192,7 +192,7 @@ type Usuario = ReturnType<typeof userEvent.setup>;
 async function irAlFormulario(usuario: Usuario, motivo: string = FALLA) {
   await usuario.press(await screen.findByRole("button", { name: motivo }));
   await usuario.press(
-    screen.getByRole("button", { name: /^(No, contactar a VerdeApp|Contactar a VerdeApp)$/ }),
+    screen.getByRole("button", { name: /^(No, contactar|Contactar a VerdeApp)$/ }),
   );
 }
 

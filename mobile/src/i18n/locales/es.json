@@ -394,7 +394,7 @@
       "titulo": "Prueba esto primero",
       "pregunta": "¿Esto resolvió tu duda?",
       "si": "Sí, ya la resolví",
-      "no": "No, contactar a VerdeApp",
+      "no": "No, contactar",
       "gracias": "Nos alegra que lo pudieras resolver. Si algo más falla, aquí estamos.",
       "personaTitulo": "Esta consulta la revisa una persona",
       "persona": "No hay pasos para resolverla por tu cuenta. El equipo de VerdeApp la revisa.",
@@ -410,7 +410,7 @@
       },
       "cuenta": {
         "paso1": "Tu nombre, tu teléfono y tu foto los cambias tú mismo en tu perfil: toca tu foto arriba y luego «Mi perfil».",
-        "paso2": "El correo no se puede cambiar desde tu perfil. Si ese es el dato que está mal, pulsa «No, contactar a VerdeApp»."
+        "paso2": "El correo no se puede cambiar desde tu perfil. Si ese es el dato que está mal, pulsa «No, contactar»."
       },
       "falla": {
         "paso1": "Desliza hacia abajo en la pantalla para recargarla.",
