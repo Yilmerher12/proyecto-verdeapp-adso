@@ -13,7 +13,7 @@ export default function NuevaNovedad() {
   const router = useRouter();
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       <FormularioNovedad
         alCancelar={() => router.back()}
         alGuardado={() => {

@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, View } from "react-native";
 
 // ¿Qué? Envuelve su contenido en un KeyboardAvoidingView (el componente de React Native que sube el contenido cuando
 //           sale el teclado) ya ajustado para Android y iPhone.
-// ¿Para qué? Un solo lugar con el ajuste del teclado (issue #844): <Pantalla>, el login y las ventanas emergentes con
+// ¿Para qué? Un solo lugar con el ajuste del teclado (issue #844): <Pantalla> y las ventanas emergentes con
 //           campo de texto lo usan, en vez de repetir cada uno su KeyboardAvoidingView.
 // ¿Impacto? Ocupa todo el espacio disponible (flex: 1). El comportamiento «padding» sirve en Android y en iPhone: en
 //           Android la app se dibuja bajo las barras del sistema y la ventana ya no se achica sola con el teclado.

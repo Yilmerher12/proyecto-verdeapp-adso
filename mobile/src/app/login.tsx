@@ -7,7 +7,6 @@ import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { mensajeDelLogin } from "@/auth/errores";
 import { useSesion } from "@/auth/SesionProvider";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
-import { EvitarTeclado } from "@/components/EvitarTeclado";
 import { Boton } from "@/components/Boton";
 import { Espacios } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
@@ -18,8 +17,8 @@ import { useTheme } from "@/hooks/use-theme";
 //           lleva sola a la pantalla inicial: aquí no hay ninguna redirección escrita a mano.
 //           El botón queda deshabilitado mientras falte el correo o la contraseña. Es solo el formulario, arriba (así el teclado casi
 //           nunca lo tapa): sin logo ni título, que viven en la bienvenida (issue #876). A la derecha de la contraseña, pegado a ella,
-//           «¿Olvidaste tu contraseña?» (abre /olvide-contrasena) y bajo el botón «¿No tienes cuenta? Regístrate» (abre /registro). Las dos pantallas existen solo sin sesión, igual que esta. Va dentro de <EvitarTeclado> porque no usa
-//           <Pantalla>: sin eso el teclado tapaba la contraseña (issue #844).
+//           «¿Olvidaste tu contraseña?» (abre /olvide-contrasena) y bajo el botón «¿No tienes cuenta? Regístrate» (abre /registro). Las dos pantallas existen solo sin sesión, igual que esta. Va dentro de <> porque no usa
+//           <Pantalla>: el teclado lo acomoda <ScrollDeFormulario> (issues #844 y #914).
 export default function Login() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -55,67 +54,65 @@ export default function Login() {
   }
 
   return (
-    <EvitarTeclado>
-      <ScrollDeFormulario
-        contentContainerStyle={styles.contenedor}
-        keyboardShouldPersistTaps="handled"
-        style={{ backgroundColor: theme.inset }}
+    <ScrollDeFormulario
+      contentContainerStyle={styles.contenedor}
+      keyboardShouldPersistTaps="handled"
+      style={{ backgroundColor: theme.inset }}
+    >
+      <CampoDeTexto
+        alCambiar={(texto) => {
+          setCorreo(texto);
+          setError(null);
+        }}
+        autoComplete="email"
+        etiqueta={t("common.email")}
+        keyboardType="email-address"
+        placeholder={t("common.emailPlaceholder")}
+        valor={correo}
+      />
+      <CampoDeTexto
+        alCambiar={(texto) => {
+          setPassword(texto);
+          setError(null);
+        }}
+        autoComplete="current-password"
+        etiqueta={t("common.password")}
+        placeholder={t("common.passwordPlaceholder")}
+        secreto
+        valor={password}
+      />
+      <Pressable
+        accessibilityRole="link"
+        onPress={() => irA("/olvide-contrasena")}
+        style={styles.enlaceDerecha}
       >
-        <CampoDeTexto
-          alCambiar={(texto) => {
-            setCorreo(texto);
-            setError(null);
-          }}
-          autoComplete="email"
-          etiqueta={t("common.email")}
-          keyboardType="email-address"
-          placeholder={t("common.emailPlaceholder")}
-          valor={correo}
-        />
-        <CampoDeTexto
-          alCambiar={(texto) => {
-            setPassword(texto);
-            setError(null);
-          }}
-          autoComplete="current-password"
-          etiqueta={t("common.password")}
-          placeholder={t("common.passwordPlaceholder")}
-          secreto
-          valor={password}
-        />
-        <Pressable
-          accessibilityRole="link"
-          onPress={() => irA("/olvide-contrasena")}
-          style={styles.enlaceDerecha}
-        >
-          <Text style={{ color: theme.link, fontWeight: "600" }}>
-            {t("auth.login.forgotPassword")}
+        <Text style={{ color: theme.link, fontWeight: "600" }}>
+          {t("auth.login.forgotPassword")}
+        </Text>
+      </Pressable>
+
+      {aviso && (
+        <Text accessibilityRole="alert" style={[styles.aviso, { color: theme.error }]}>
+          {aviso}
+        </Text>
+      )}
+
+      <Boton
+        alPresionar={enviar}
+        cargando={enviando}
+        deshabilitado={!completo}
+        etiqueta={t("auth.login.submit")}
+      />
+
+      <View style={styles.registro}>
+        <Text style={{ color: theme.textMuted }}>{t("auth.login.noAccount")}</Text>
+        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => irA("/registro")}>
+          <Text style={{ color: theme.link, fontWeight: "700" }}>
+            {t("auth.login.createAccountLink")}
           </Text>
         </Pressable>
-
-        {aviso && (
-          <Text accessibilityRole="alert" style={[styles.aviso, { color: theme.error }]}>
-            {aviso}
-          </Text>
-        )}
-
-        <Boton
-          alPresionar={enviar}
-          cargando={enviando}
-          deshabilitado={!completo}
-          etiqueta={t("auth.login.submit")}
-        />
-
-        <View style={styles.registro}>
-          <Text style={{ color: theme.textMuted }}>{t("auth.login.noAccount")}</Text>
-          <Pressable accessibilityRole="link" hitSlop={8} onPress={() => irA("/registro")}>
-            <Text style={{ color: theme.link, fontWeight: "700" }}>
-              {t("auth.login.createAccountLink")}
-            </Text>
-          </Pressable>
-        </View>
-      </ScrollDeFormulario>
-    </EvitarTeclado>
+      </View>
+    </ScrollDeFormulario>
   );
 }
 

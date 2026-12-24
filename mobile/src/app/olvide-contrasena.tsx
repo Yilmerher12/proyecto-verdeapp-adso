@@ -97,7 +97,7 @@ export default function OlvideContrasena() {
   }
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       <ScrollDeFormulario
         contentContainerStyle={styles.contenedor}
         keyboardShouldPersistTaps="handled"

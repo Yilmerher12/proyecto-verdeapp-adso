@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AccessibilityInfo, StyleSheet, Text, View } from "react-native";
+import { AccessibilityInfo, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
@@ -18,12 +18,13 @@ import {
   rangoFechas,
   type DestinatariosComunicado,
 } from "@/comunicados/reglas";
+import { BotonesFijos } from "@/components/BotonesFijos";
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { Boton } from "@/components/Boton";
 import { CampoDeFecha } from "@/components/CampoDeFecha";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { Dato, Lista } from "@/components/CamposDeFormulario";
 import { ImagenAdjunta } from "@/components/ImagenAdjunta";
-import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { Tarjeta } from "@/components/Tarjeta";
 import { Espacios } from "@/constants/theme";
 import { formatearDiaMes } from "@/fechas/formato";
@@ -270,7 +271,7 @@ export function FormularioComunicado({
         ) : null}
       </ScrollDeFormulario>
 
-      <View style={[styles.botones, { borderTopColor: theme.border }]}>
+      <BotonesFijos>
         <Boton
           alPresionar={salir}
           deshabilitado={enviando}
@@ -285,7 +286,7 @@ export function FormularioComunicado({
           estilo={styles.boton}
           etiqueta={t(`${k}.${editando ? "guardar" : "publicar"}`)}
         />
-      </View>
+      </BotonesFijos>
     </>
   );
 }
@@ -296,6 +297,5 @@ const styles = StyleSheet.create({
   tarjeta: { gap: Espacios.m },
   titulo: { fontSize: 15, fontWeight: "700" },
   vacio: { padding: Espacios.l },
-  botones: { flexDirection: "row", gap: Espacios.m, padding: Espacios.l, borderTopWidth: 1 },
   boton: { flex: 1 },
 });

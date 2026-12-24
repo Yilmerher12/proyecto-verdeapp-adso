@@ -16,7 +16,7 @@ export default function SolicitudSoporte() {
   const elegida = id ? soporteElegido(id) : undefined;
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       {elegida ? (
         <DetalleSoporte inicial={elegida} />
       ) : (

@@ -17,7 +17,7 @@ export default function EditarNovedad() {
   const novedad = id ? novedadElegida(id) : undefined;
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       {novedad && !novedad.archivada ? (
         <FormularioNovedad
           alCancelar={() => router.back()}

@@ -78,7 +78,7 @@ export default function CambiarContrasena() {
   }
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       <ScrollDeFormulario
         contentContainerStyle={styles.contenedor}
         keyboardShouldPersistTaps="handled"

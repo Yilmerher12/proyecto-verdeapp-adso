@@ -8,6 +8,7 @@ import {
   type AdministradorResumen,
 } from "@/admin-sistema/api";
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { BotonesFijos } from "@/components/BotonesFijos";
 import { BuscadorDeConjuntos, type ConjuntoBuscado } from "@/components/BuscadorDeConjuntos";
 import { Boton } from "@/components/Boton";
 import { CampoConjunto } from "@/components/CampoConjunto";
@@ -238,7 +239,7 @@ export function FormularioAsignarConjunto({
         ) : null}
       </ScrollDeFormulario>
 
-      <View style={[styles.botones, { borderTopColor: theme.border }]}>
+      <BotonesFijos>
         <Boton
           alPresionar={alCancelar}
           deshabilitado={enviando}
@@ -253,7 +254,7 @@ export function FormularioAsignarConjunto({
           estilo={styles.boton}
           etiqueta={t(`${k}.asignar`)}
         />
-      </View>
+      </BotonesFijos>
 
       <BuscadorDeConjuntos
         alAceptar={([c]) => setConjunto(c)}
@@ -272,7 +273,6 @@ const styles = StyleSheet.create({
   llenar: { flex: 1 },
   formulario: { gap: 16, padding: 16 },
   grupo: { gap: 8 },
-  botones: { flexDirection: "row", gap: 12, padding: 16, borderTopWidth: 1 },
   boton: { flex: 1 },
   etiqueta: { fontSize: 14, fontWeight: "600" },
   resumen: { flexDirection: "row", alignItems: "center", gap: 8 },

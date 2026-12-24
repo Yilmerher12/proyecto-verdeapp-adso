@@ -17,7 +17,7 @@ export default function EditarPunto() {
   const punto = id ? puntoElegido(id) : undefined;
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       {punto ? (
         <FormularioPunto
           alCancelar={() => router.back()}

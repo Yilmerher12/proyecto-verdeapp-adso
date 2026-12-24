@@ -52,3 +52,8 @@ function mockDeReanimated() {
 // da el mismo reemplazo para que las pruebas de pantallas completas también lo vean.
 jest.mock("react-native-reanimated", () => mockDeReanimated());
 jest.mock("react-native-reanimated/mock", () => mockDeReanimated());
+
+// La librería del teclado usa código nativo: en las pruebas va el reemplazo que ella misma trae (issue #914).
+jest.mock("react-native-keyboard-controller", () =>
+  require("react-native-keyboard-controller/jest"),
+);

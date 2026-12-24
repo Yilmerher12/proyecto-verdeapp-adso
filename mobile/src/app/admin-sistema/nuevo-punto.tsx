@@ -13,7 +13,7 @@ export default function NuevoPunto() {
   const router = useRouter();
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       <FormularioPunto
         alCancelar={() => router.back()}
         alGuardado={() => {

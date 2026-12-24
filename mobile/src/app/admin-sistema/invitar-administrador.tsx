@@ -15,7 +15,7 @@ export default function InvitarAdministrador() {
   const router = useRouter();
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       <FormularioInvitarAdministrador
         alCancelar={() => router.back()}
         alInvitado={(correo) => {

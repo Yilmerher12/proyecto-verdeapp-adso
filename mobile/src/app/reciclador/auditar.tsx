@@ -63,7 +63,7 @@ export default function Auditar() {
     pendientes.conjuntos.find((c) => c.id_conjunto_residencial === id)?.nombre_conjunto ?? "";
 
   return (
-    <Pantalla>
+    <Pantalla sinTeclado>
       <ScrollDeFormulario
         contentContainerStyle={styles.contenido}
         keyboardShouldPersistTaps="handled"
