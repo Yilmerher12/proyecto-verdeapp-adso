@@ -1,11 +1,10 @@
 import type { ItemAgenda } from "@/agenda/reglas";
 
-// ¿Qué? Dos avisos internos de la Agenda entre sus pantallas (detalle, formulario y hoja «Descargar») y la lista.
-// ¿Para qué? (1) Al agregar, archivar, restaurar o eliminar, la lista debe volver a pedir desde el principio y decir qué pasó
-//           («Tema archivado»). (2) El detalle de un tema no tiene endpoint propio: usa lo que trajo la lista, guardado aquí al tocarlo.
+// ¿Qué? El aviso interno de la Agenda: la hoja de un tema, el formulario y la hoja «Descargar» le dicen a la lista qué cambió.
+// ¿Para qué? Al agregar, archivar, restaurar o eliminar, la lista debe volver a pedir desde el principio y decir qué pasó
+//           («Tema archivado»).
 // ¿Impacto? Es lo mismo que `comunicados/admin.ts`: en la app no existe `window`, por eso es una lista de funciones. La lista se
-//           suscribe al abrirse; si no está abierta, el aviso se pierde y pide los datos al abrirse. Lo guardado vive solo mientras la
-//           app está abierta: si el detalle se abre sin pasar por la lista, dice que el tema ya no está disponible.
+//           suscribe al abrirse; si no está abierta, el aviso se pierde y pide los datos al abrirse.
 export type CambioDeAgenda = {
   mensaje: string | null;
   // ¿Qué? Un tema que se acaba de archivar, para ofrecer «Deshacer» unos segundos.
@@ -29,15 +28,4 @@ export function alCambiarAgenda(oyente: Oyente): () => void {
   return () => {
     oyentes.delete(oyente);
   };
-}
-
-export type TemaElegido = { tema: ItemAgenda; idConjunto: string; nombreConjunto: string };
-const elegidos = new Map<string, TemaElegido>();
-
-export function elegirTema(elegido: TemaElegido): void {
-  elegidos.set(elegido.tema.id, elegido);
-}
-
-export function temaElegido(id: string): TemaElegido | undefined {
-  return elegidos.get(id);
 }

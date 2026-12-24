@@ -4,10 +4,12 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { cambiarEstadoTema, pedirAgenda } from "@/agenda/api";
-import { alCambiarAgenda, avisarCambioDeAgenda, elegirTema } from "@/agenda/estado";
+import { alCambiarAgenda, avisarCambioDeAgenda } from "@/agenda/estado";
 import type { ItemAgenda } from "@/agenda/reglas";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { AvisoExito } from "@/components/AvisoExito";
+import { Boton } from "@/components/Boton";
+import { DetalleTemaAgenda } from "@/components/DetalleTemaAgenda";
 import { HojaDescargarAgenda } from "@/components/HojaDescargarAgenda";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { ListaPaginada } from "@/components/ListaPaginada";
@@ -26,7 +28,7 @@ const TIEMPO_DESHACER_MS = 6000;
 //       tratar» y «Archivadas», del conjunto que se elija.
 // ¿Para qué? Es la lista de `AdminConjuntoAgendaPage.tsx` de la web (sección 5 del prototipo). La agenda es por conjunto y solo la ve
 //           su administrador.
-// ¿Impacto? Al archivar un tema el aviso trae «Deshacer» durante 6 segundos (la web lo deja fijo; en el teléfono estorbaría); pasado ese
+// ¿Impacto? Tocar un tema abre su hoja (`DetalleTemaAgenda`) sin salir de la lista (issue #940). Al archivar un tema el aviso trae «Deshacer» durante 6 segundos (la web lo deja fijo; en el teléfono estorbaría); pasado ese
 //           tiempo el tema se recupera desde «Archivadas». Con un solo conjunto no hay selector. Cambiar de conjunto o de pestaña reinicia la lista desde el principio. Al agregar,
 //           archivar, restaurar o eliminar un tema (ver `agenda/estado.ts`) la lista vuelve a pedir y muestra arriba qué pasó.
 export default function Agenda() {
@@ -39,6 +41,7 @@ export default function Agenda() {
   const [version, setVersion] = useState(0);
   const [aviso, setAviso] = useState<string | null>(null);
   const [descargando, setDescargando] = useState(false);
+  const [abierto, setAbierto] = useState<ItemAgenda | null>(null);
   const [recienArchivado, setRecienArchivado] = useState<ItemAgenda | null>(null);
   const idConjunto = datos.conjuntos.find((c) => c.id_conjunto_residencial === elegido)
     ? elegido
@@ -102,6 +105,59 @@ export default function Agenda() {
     mensaje: t(vista === "pendientes" ? "agenda.emptyPending" : "agenda.emptyArchived"),
   };
 
+  const nombreConjunto =
+    datos.conjuntos.find((c) => c.id_conjunto_residencial === idConjunto)?.nombre_conjunto ?? "";
+
+  // ¿Qué? Selector, botones y avisos se desplazan con la lista: fijos ocupaban media pantalla y dejaban ver pocos temas.
+  const cabecera = (
+    <View style={styles.cabecera}>
+      <SelectorConjunto
+        activo={idConjunto}
+        conjuntos={datos.conjuntos.map((c) => ({
+          id: c.id_conjunto_residencial,
+          nombre: c.nombre_conjunto,
+        }))}
+        etiqueta={t("agenda.conjuntoTabs")}
+        onCambiar={(id) => {
+          setAviso(null);
+          setElegido(id);
+        }}
+      />
+      <Boton
+        alPresionar={() =>
+          router.push({
+            pathname: "/admin-conjunto/nuevo-tema-agenda",
+            params: { conjunto: idConjunto },
+          })
+        }
+        etiqueta={`+ ${t("agenda.add")}`}
+      />
+      <Boton
+        accesibilidad={t("agenda.download.button")}
+        alPresionar={() => setDescargando(true)}
+        etiqueta={t("agenda.download.short")}
+        icono={Download}
+        variante="secundario"
+      />
+      {aviso ? (
+        <AvisoExito texto={aviso}>
+          {recienArchivado ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void deshacer()}
+              style={[styles.deshacer, { borderColor: theme.borderControl }]}
+            >
+              <Text style={{ color: theme.link, fontWeight: "600" }}>{t("agenda.undo")}</Text>
+            </Pressable>
+          ) : null}
+        </AvisoExito>
+      ) : null}
+      {vista === "archivadas" ? (
+        <Text style={{ color: theme.textMuted, fontSize: 13 }}>{t("agenda.archivedHint")}</Text>
+      ) : null}
+    </View>
+  );
+
   return (
     <Pantalla>
       <Pestanas
@@ -118,86 +174,11 @@ export default function Agenda() {
       />
       <ListaPaginada<ItemAgenda>
         clave={`${idConjunto}|${vista}|${version}`}
-        encabezado={
-          <View style={styles.encabezado}>
-            <SelectorConjunto
-              activo={idConjunto}
-              conjuntos={datos.conjuntos.map((c) => ({
-                id: c.id_conjunto_residencial,
-                nombre: c.nombre_conjunto,
-              }))}
-              etiqueta={t("agenda.conjuntoTabs")}
-              onCambiar={(id) => {
-                setAviso(null);
-                setElegido(id);
-              }}
-            />
-            <View style={styles.acciones}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() =>
-                  router.push({
-                    pathname: "/admin-conjunto/nuevo-tema-agenda",
-                    params: { conjunto: idConjunto },
-                  })
-                }
-                style={[styles.agregar, { backgroundColor: theme.accent }]}
-              >
-                <Text style={{ color: theme.onAccent, fontSize: 16, fontWeight: "600" }}>
-                  + {t("agenda.add")}
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityLabel={t("agenda.download.button")}
-                accessibilityRole="button"
-                onPress={() => setDescargando(true)}
-                style={[
-                  styles.descargar,
-                  { backgroundColor: theme.inset, borderColor: theme.borderControl },
-                ]}
-              >
-                <Download size={18} color={theme.text} />
-                <Text style={{ color: theme.text, fontSize: 16, fontWeight: "600" }}>
-                  {t("agenda.download.short")}
-                </Text>
-              </Pressable>
-            </View>
-            {aviso ? (
-              <AvisoExito texto={aviso}>
-                {recienArchivado ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => void deshacer()}
-                    style={[styles.deshacer, { borderColor: theme.borderControl }]}
-                  >
-                    <Text style={{ color: theme.link, fontWeight: "600" }}>{t("agenda.undo")}</Text>
-                  </Pressable>
-                ) : null}
-              </AvisoExito>
-            ) : null}
-            {vista === "archivadas" ? (
-              <Text style={{ color: theme.textMuted, fontSize: 13 }}>
-                {t("agenda.archivedHint")}
-              </Text>
-            ) : null}
-          </View>
-        }
+        cabecera={cabecera}
         keyExtractor={(tema) => tema.id}
         pedir={pedirAgenda(idConjunto, vista)}
         renderItem={({ item }) => (
-          <TarjetaTemaAgenda
-            alAbrir={() => {
-              elegirTema({
-                tema: item,
-                idConjunto,
-                nombreConjunto:
-                  datos.conjuntos.find((c) => c.id_conjunto_residencial === idConjunto)
-                    ?.nombre_conjunto ?? "",
-              });
-              router.push({ pathname: "/admin-conjunto/tema-agenda", params: { id: item.id } });
-            }}
-            tema={item}
-          />
+          <TarjetaTemaAgenda alAbrir={() => setAbierto(item)} tema={item} />
         )}
         vacio={vacio}
       />
@@ -206,35 +187,20 @@ export default function Agenda() {
         alCerrar={() => setDescargando(false)}
         estadoInicial={vista === "archivadas" ? "ARCHIVADA" : "PENDIENTE"}
         idConjunto={idConjunto}
-        nombreConjunto={
-          datos.conjuntos.find((c) => c.id_conjunto_residencial === idConjunto)?.nombre_conjunto ??
-          ""
-        }
+        nombreConjunto={nombreConjunto}
+      />
+      <DetalleTemaAgenda
+        alCerrar={() => setAbierto(null)}
+        idConjunto={idConjunto}
+        nombreConjunto={nombreConjunto}
+        tema={abierto}
       />
     </Pantalla>
   );
 }
 
 const styles = StyleSheet.create({
-  encabezado: { padding: 16, paddingBottom: 0, gap: 8 },
-  acciones: { flexDirection: "row", gap: 8 },
-  agregar: {
-    flex: 2,
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  descargar: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: 8,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: 6,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  cabecera: { padding: 16, paddingBottom: 0, gap: 8 },
   deshacer: {
     minHeight: 44,
     minWidth: 44,

@@ -10,7 +10,7 @@ import i18n from "@/i18n";
 import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { perfilDePrueba } from "@/test-utils/perfil";
 
-// ¿Qué? Pruebas del detalle de un tema de la agenda: abrirlo desde la lista, archivar con «Deshacer», volver a «Por tratar», eliminar
+// ¿Qué? Pruebas de la hoja de un tema de la agenda: abrirlo desde la lista, archivar con «Deshacer», volver a «Por tratar», eliminar
 //       con confirmación y qué pasa si el backend rechaza.
 // ¿Para qué? Eliminar un tema sin querer lo pierde para siempre; archivarlo sí se recupera. Estas pruebas cuidan esa diferencia.
 // ¿Impacto? Se llega tocando una tarjeta de la lista, como en la app; el backend está simulado y las peticiones se anotan.
@@ -89,13 +89,13 @@ describe("Detalle de un tema de la agenda", () => {
     respuestaCambio = { status: 200, data: {} };
   });
 
-  it("muestra el texto completo, la fecha, el conjunto y los dos botones apilados", async () => {
+  it("abre una hoja con el texto, la fecha, el conjunto y los dos botones", async () => {
     const usuario = await abrir();
 
     await abrirTema(usuario, "Arreglar la puerta");
 
-    expect(screen.getByText("Arreglar la puerta del sótano")).toBeOnTheScreen();
-    expect(screen.getByText("Creado 28/11/2026")).toBeOnTheScreen();
+    expect(screen.getAllByText("Arreglar la puerta del sótano")).toHaveLength(2);
+    expect(screen.getAllByText("Creado 28/11/2026")[0]).toBeOnTheScreen();
     expect(screen.getByText("Torres del Sol")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Archivar" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Eliminar tema" })).toBeOnTheScreen();
@@ -119,7 +119,7 @@ describe("Detalle de un tema de la agenda", () => {
     expect(screen.queryByRole("button", { name: "Ampliar imagen" })).not.toBeOnTheScreen();
   });
 
-  it("archivar no pide confirmación: archiva, vuelve a la lista y ofrece «Deshacer»", async () => {
+  it("archivar no pide confirmación: archiva, cierra la hoja y ofrece «Deshacer»", async () => {
     const usuario = await abrir();
     await abrirTema(usuario, "Arreglar la puerta");
     pendientes = [tema("t2", "Pintar el pasillo")];
@@ -190,7 +190,7 @@ describe("Detalle de un tema de la agenda", () => {
     await screen.findByText("Pintar el pasillo");
     await usuario.press(screen.getByRole("tab", { name: "Archivadas" }));
     await abrirTema(usuario, "Cambiar la bombilla");
-    expect(screen.getByText(/Archivado 2\/12\/2026/)).toBeOnTheScreen();
+    expect(screen.getAllByText(/Archivado 2\/12\/2026/)).toHaveLength(2);
 
     await usuario.press(screen.getByRole("button", { name: "Volver a por tratar" }));
 
@@ -221,7 +221,7 @@ describe("Detalle de un tema de la agenda", () => {
     expect(screen.getByRole("button", { name: "Eliminar tema" })).toBeOnTheScreen();
   });
 
-  it("confirmar elimina, vuelve a la lista y avisa", async () => {
+  it("confirmar elimina, cierra la hoja y avisa", async () => {
     const usuario = await abrir();
     await abrirTema(usuario, "Pintar el pasillo");
     await usuario.press(screen.getByRole("button", { name: "Eliminar tema" }));
@@ -247,7 +247,7 @@ describe("Detalle de un tema de la agenda", () => {
     expect(screen.getByRole("button", { name: "Eliminar tema" })).toBeEnabled();
   });
 
-  it("si falla al eliminar, dice que no se pudo y no cierra la pantalla", async () => {
+  it("si falla al eliminar, dice que no se pudo y no cierra la hoja", async () => {
     respuestaCambio = { status: 500 };
     const usuario = await abrir();
     await abrirTema(usuario, "Pintar el pasillo");
@@ -259,15 +259,21 @@ describe("Detalle de un tema de la agenda", () => {
     expect(screen.getByRole("button", { name: "Eliminar tema" })).toBeEnabled();
   });
 
-  it("sin tema elegido (se llegó directo) dice que ya no está disponible", async () => {
-    await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
-    simular((config) => {
-      if (esRuta(config, "conjunto-panel/mis-conjuntos")) return { status: 200, data: [CONJUNTO] };
-      return { status: 200, data: perfilDePrueba({ role_id: 4 }) };
-    });
-    await renderRouter("./src/app", { initialUrl: "/admin-conjunto/tema-agenda?id=desconocido" });
+  it("la hoja se cierra al tocar el fondo y deja la lista como estaba", async () => {
+    const usuario = await abrir();
+    await abrirTema(usuario, "Pintar el pasillo");
 
-    expect(await screen.findByText("Tema no disponible")).toBeOnTheScreen();
+    await usuario.press(screen.getByRole("button", { name: "Cerrar" }));
+
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Eliminar tema" })).toBeNull());
+    expect(cambios().length).toBe(0);
+  });
+
+  it("la tarjeta de un tema con foto lo dice", async () => {
+    await abrir();
+
+    expect(await screen.findByText("Con foto", {}, { timeout: 4000 })).toBeOnTheScreen();
+    expect(screen.getAllByText("Con foto")).toHaveLength(1);
   });
 
   it("en inglés usa los textos en inglés", async () => {

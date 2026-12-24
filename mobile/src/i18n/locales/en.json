@@ -213,7 +213,6 @@
     "solicitarOtroConjunto": "Request another complex",
     "nuevoComunicado": "New announcement",
     "editarComunicado": "Edit notice",
-    "temaAgenda": "Topic",
     "nuevoTemaAgenda": "Add topic",
     "usuario": "User",
     "invitarAdministrador": "Invite administrator",
@@ -1058,6 +1057,9 @@
     "sinMenu": "This phone has no menu to share files."
   },
   "agenda": {
+    "archivedChip": "Archived",
+    "deleteShort": "Delete",
+    "hasPhoto": "Has photo",
     "pendingTitle": "To discuss",
     "archivedTitle": "Archived",
     "emptyPending": "There are no topics to discuss in this building yet. Add one with “+ Add topic”.",
@@ -1080,8 +1082,6 @@
     "actionError": "The action could not be completed. Please try again.",
     "restoredToast": "Topic moved back to To discuss.",
     "deletedToast": "Topic deleted.",
-    "noDisponibleTitulo": "Topic not available",
-    "noDisponibleMensaje": "This topic is no longer available. Go back to the agenda and open it again.",
     "add": "Add topic",
     "textLabel": "Topic",
     "textPlaceholder": "E.g. Fix the basement door, paint the hallway...",
