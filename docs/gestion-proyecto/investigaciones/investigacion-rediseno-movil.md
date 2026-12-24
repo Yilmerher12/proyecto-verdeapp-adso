@@ -711,6 +711,14 @@ La Agenda son los **temas que el comité de un conjunto lleva a su reunión**, p
 - **Los estados vacíos** se mantienen: «Todavía no hay temas por tratar en este conjunto.» y «Todavía no has archivado ningún tema en este conjunto.».
 - **Por qué una hoja:** un tema es un texto corto con a veces una foto, y la hoja deja la lista a la vista; es el mismo patrón que ya se decidió para escribir una nota interna (sección 11.4). *Preferencia propuesta.*
 
+**Lo que cambió al programarlo (issue #940, 2026-12-24).**
+- **«+ Agregar tema» es de ancho completo**, como en Comunicados, y no «+ Nuevo» arriba a la derecha. «Descargar» (con ícono; el lector de pantalla oye «Descargar agenda») va debajo, en su propia línea. Se compararon los dos en una fila (con letra grande, «+ Agregar tema» se parte) y «Descargar» pequeño a la derecha (no ahorra alto).
+- **El selector y los botones se desplazan con la lista.** Fijos ocupaban unos 170 px y dejaban ver pocos temas.
+- **La tarjeta de un tema con foto dice «Con foto»**, para saberlo sin abrirlo.
+- **La hoja tiene jerarquía:** encabezado con ícono, conjunto, fecha y etiqueta de estado; el texto en un recuadro suave; la foto en 16:9. Como texto suelto se veía plana.
+- **«Eliminar tema» se lee «Eliminar»** para que los dos botones midan igual; el lector de pantalla y la confirmación siguen diciendo «tema». Solo en un archivado el botón «Volver a por tratar» es más ancho.
+- **En la hoja, «Archivar» y «Eliminar tema» van en la misma fila**, como los dos botones de la ventana de confirmación: apilados le quitaban alto al texto. «Eliminar tema» pide confirmación, así que un toque equivocado no borra.
+
 **El círculo flotante, que no se adopta por ahora.** El equipo propuso un círculo en la esquina de abajo, sobre la barra de navegación, que abra el formulario o la descarga. Se armó con dos variantes y se descartó por ahora porque **sería un estándar nuevo**: todas las listas decididas llevan «+ Nuevo» arriba (sección 11.3), así que habría que cambiarlas todas o la Agenda quedaría distinta. Además tapa el final de la última tarjeta y es un patrón de Android, no nativo en iPhone. Si el equipo quiere adoptarlo para toda la app, es una decisión aparte con su propio issue. *Por verificar: que es un patrón de Material Design; no se contrastó con la guía oficial.*
 
 ### 10.12 Lo que no se pudo comprobar (Agenda)

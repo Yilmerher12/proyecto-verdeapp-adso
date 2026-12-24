@@ -39,6 +39,8 @@
 - **cuando** abro la opción "Agenda" del menú, elijo el conjunto con el selector de conjunto compartido (si administro más de uno; pestañas si sus nombres caben, un botón con lista si no; issue #775), escribo un tema (máximo 1000 caracteres) y lo guardo,
 - **entonces** el tema aparece como una nota en "Por tratar", en estado **Pendiente**. La foto de soporte es opcional.
 
+> **App móvil (issue #940, 2026-12-24):** al tocar un tema se abre una hoja inferior sobre la lista, con el conjunto, la fecha, el texto completo, la foto y, en una fila, «Archivar» (o «Volver a por tratar») y «Eliminar tema». La tarjeta de un tema con foto dice «Con foto».
+
 ### CA-046.2 — La agenda es privada
 
 - **Dado que** agregué temas a la agenda de mi conjunto,
