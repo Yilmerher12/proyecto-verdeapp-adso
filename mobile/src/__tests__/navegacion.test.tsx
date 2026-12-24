@@ -1,6 +1,7 @@
 import "@testing-library/react-native/matchers";
 
-import { screen } from "@testing-library/react-native";
+import { act, screen } from "@testing-library/react-native";
+import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
@@ -91,6 +92,24 @@ describe("navegación por rol", () => {
       }
     },
   );
+
+  it.each([
+    [4, "/admin-conjunto/nuevo-comunicado"],
+    [3, "/reciclador/auditar"],
+    [1, "/admin-sistema/nuevo-punto"],
+  ] as const)("en un formulario (rol %i, %s) no hay barra, campana ni foto", async (rol, ruta) => {
+    await abrirApp(rol);
+    await screen.findByLabelText("Mi cuenta");
+
+    await act(async () => router.push(ruta));
+
+    expect(botonesDeLaBarra()).toHaveLength(0);
+    expect(screen.queryByLabelText("Mi cuenta")).toBeNull();
+
+    await act(async () => router.back());
+
+    expect(botonesDeLaBarra()).toEqual(BOTONES_ESPERADOS[rol]);
+  });
 
   it("sin sesión solo se ve la bienvenida y ninguna barra", async () => {
     await abrirApp(null);
