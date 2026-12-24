@@ -1090,6 +1090,7 @@
     "errorDefault": "No se pudo guardar el tema. Intenta de nuevo.",
     "createdToast": "Tema agregado.",
     "download": {
+      "periodChoose": "Elige un período",
       "title": "Descargar agenda",
       "description": "Descarga un archivo con los temas de {{conjunto}} para anexar al acta del comité.",
       "formatLabel": "Formato",
