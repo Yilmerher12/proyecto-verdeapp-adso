@@ -76,9 +76,13 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
 
   return (
     <View style={styles.todo}>
-      {invitada ? <AvisoExito texto={t("adminConjunto.recicladores.invitacionEnviada")} /> : null}
+      {invitada ? (
+        <View style={styles.margen}>
+          <AvisoExito texto={t("adminConjunto.recicladores.invitacionEnviada")} />
+        </View>
+      ) : null}
       {errorRevocar ? (
-        <Text accessibilityRole="alert" style={{ color: theme.error }}>
+        <Text accessibilityRole="alert" style={[styles.margen, { color: theme.error }]}>
           {errorRevocar}
         </Text>
       ) : null}
@@ -98,13 +102,16 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
         </Text>
       </Pressable>
 
-      <Text accessibilityRole="header" style={[styles.subtitulo, { color: theme.textMuted }]}>
+      <Text
+        accessibilityRole="header"
+        style={[styles.subtitulo, styles.margen, { color: theme.textMuted }]}
+      >
         {t("adminConjunto.recicladores.autorizados")}
       </Text>
       {datos.errorAutorizados ? (
         <EstadoDeError error={datos.errorAutorizados} alReintentar={() => void recargar()} />
       ) : datos.autorizados.length === 0 ? (
-        <Text style={{ color: theme.textMuted }}>
+        <Text style={[styles.margen, { color: theme.textMuted }]}>
           {t("adminConjunto.recicladores.sinAutorizados")}
         </Text>
       ) : (
@@ -118,13 +125,16 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
         ))
       )}
 
-      <Text accessibilityRole="header" style={[styles.subtitulo, { color: theme.textMuted }]}>
+      <Text
+        accessibilityRole="header"
+        style={[styles.subtitulo, styles.margen, { color: theme.textMuted }]}
+      >
         {t("adminConjunto.recicladores.invitaciones")}
       </Text>
       {datos.errorInvitaciones ? (
         <EstadoDeError error={datos.errorInvitaciones} alReintentar={() => void recargar()} />
       ) : datos.invitaciones.length === 0 ? (
-        <Text style={{ color: theme.textMuted }}>
+        <Text style={[styles.margen, { color: theme.textMuted }]}>
           {t("adminConjunto.recicladores.sinInvitaciones")}
         </Text>
       ) : (
@@ -220,7 +230,8 @@ function FilaInvitacion({ invitacion: inv }: { invitacion: InvitacionEnviada }) 
 }
 
 const styles = StyleSheet.create({
-  todo: { gap: 10 },
+  todo: { gap: 10, paddingVertical: 12 },
+  margen: { paddingHorizontal: 16 },
   subtitulo: { fontSize: 12, fontWeight: "700", textTransform: "uppercase", marginTop: 4 },
   fila: {
     flexDirection: "row",
@@ -230,7 +241,13 @@ const styles = StyleSheet.create({
     padding: 12,
     minHeight: 64,
   },
-  invitar: { minHeight: 48, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  invitar: {
+    marginHorizontal: 16,
+    minHeight: 48,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   datos: { flex: 1, gap: 2 },
   revocar: {
     minWidth: 44,

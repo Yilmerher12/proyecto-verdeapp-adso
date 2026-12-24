@@ -104,6 +104,18 @@ export default function Agenda() {
 
   return (
     <Pantalla>
+      <Pestanas
+        bajoElTitulo
+        activa={vista}
+        alElegir={(id) => {
+          setAviso(null);
+          setVista(id);
+        }}
+        pestanas={[
+          { id: "pendientes", texto: t("agenda.pendingTitle") },
+          { id: "archivadas", texto: t("agenda.archivedTitle") },
+        ]}
+      />
       <ListaPaginada<ItemAgenda>
         clave={`${idConjunto}|${vista}|${version}`}
         encabezado={
@@ -163,17 +175,6 @@ export default function Agenda() {
                 ) : null}
               </AvisoExito>
             ) : null}
-            <Pestanas
-              activa={vista}
-              alElegir={(id) => {
-                setAviso(null);
-                setVista(id);
-              }}
-              pestanas={[
-                { id: "pendientes", texto: t("agenda.pendingTitle") },
-                { id: "archivadas", texto: t("agenda.archivedTitle") },
-              ]}
-            />
             {vista === "archivadas" ? (
               <Text style={{ color: theme.textMuted, fontSize: 13 }}>
                 {t("agenda.archivedHint")}

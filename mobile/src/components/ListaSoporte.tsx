@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -11,17 +11,15 @@ import type { FiltroEstado, FiltroPrioridad, SoporteItem } from "@/solicitudes/r
 
 // ¿Qué? La lista de consultas de soporte técnico del Administrador del Sistema: pastillas de estado y prioridad arriba y las tarjetas
 //       debajo, de a 20 con scroll infinito.
-// ¿Para qué? Es el listado de `SoporteTecnico.tsx` de la web. `arriba` recibe las pestañas de la pantalla para que se desplacen
+// ¿Para qué? Es el listado de `SoporteTecnico.tsx` de la web. Las pestañas van fijas arriba, en la pantalla
 //           junto con la lista y no ocupen una franja fija.
 // ¿Impacto? Cambiar un filtro cambia la `clave` y la lista se pide de nuevo desde el principio. Sin filtros, una lista vacía dice
 //           «Todavía no hay consultas pendientes»; con filtros, dice que ninguna coincide.
 export function ListaSoporte({
-  arriba,
   aviso,
   version = 0,
   alAbrir,
 }: {
-  arriba?: ReactNode;
   aviso?: string | null;
   version?: number;
   alAbrir?: (item: SoporteItem) => void;
@@ -37,7 +35,6 @@ export function ListaSoporte({
       clave={JSON.stringify({ estado, prioridad, version })}
       encabezado={
         <>
-          {arriba}
           {aviso ? (
             <Text
               accessibilityLiveRegion="polite"

@@ -7,7 +7,7 @@ import { AvisosConjuntoAdmin } from "@/components/AvisosConjuntoAdmin";
 import { ContenidoDePestana, Pestanas } from "@/components/Pestanas";
 import { RecicladoresConjuntoAdmin } from "@/components/RecicladoresConjuntoAdmin";
 import { ResumenConjuntoAdmin } from "@/components/ResumenConjuntoAdmin";
-import { Tarjeta } from "@/components/Tarjeta";
+import { GrupoDeTarjeta, Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
 type PestanaConjunto = "resumen" | "avisos" | "recicladores";
@@ -49,29 +49,31 @@ export function DetalleConjunto({
         </Text>
       </Tarjeta>
 
-      <Pestanas
-        pestanas={[
-          { id: "resumen", texto: t("adminConjunto.tabs.resumen") },
-          { id: "avisos", texto: avisosSinLeer > 0 ? `${avisos} (${avisosSinLeer})` : avisos },
-          { id: "recicladores", texto: t("adminConjunto.tabs.recicladores") },
-        ]}
-        activa={pestana}
-        alElegir={setPestana}
-      />
+      <GrupoDeTarjeta>
+        <Pestanas
+          pestanas={[
+            { id: "resumen", texto: t("adminConjunto.tabs.resumen") },
+            { id: "avisos", texto: avisosSinLeer > 0 ? `${avisos} (${avisosSinLeer})` : avisos },
+            { id: "recicladores", texto: t("adminConjunto.tabs.recicladores") },
+          ]}
+          activa={pestana}
+          alElegir={setPestana}
+        />
 
-      {/* ¿Qué? La clave lleva el conjunto: al cambiarlo, las listas empiezan de cero y no muestran datos del anterior. */}
-      <ContenidoDePestana clave={`${conjunto.id_conjunto_residencial}-${pestana}`} llenar={false}>
-        {pestana === "resumen" ? (
-          <ResumenConjuntoAdmin conjunto={conjunto} alActualizado={alActualizado} />
-        ) : pestana === "avisos" ? (
-          <AvisosConjuntoAdmin
-            idConjunto={conjunto.id_conjunto_residencial}
-            alCambio={alActualizado}
-          />
-        ) : (
-          <RecicladoresConjuntoAdmin idConjunto={conjunto.id_conjunto_residencial} />
-        )}
-      </ContenidoDePestana>
+        {/* ¿Qué? La clave lleva el conjunto: al cambiarlo, las listas empiezan de cero y no muestran datos del anterior. */}
+        <ContenidoDePestana clave={`${conjunto.id_conjunto_residencial}-${pestana}`} llenar={false}>
+          {pestana === "resumen" ? (
+            <ResumenConjuntoAdmin conjunto={conjunto} alActualizado={alActualizado} />
+          ) : pestana === "avisos" ? (
+            <AvisosConjuntoAdmin
+              idConjunto={conjunto.id_conjunto_residencial}
+              alCambio={alActualizado}
+            />
+          ) : (
+            <RecicladoresConjuntoAdmin idConjunto={conjunto.id_conjunto_residencial} />
+          )}
+        </ContenidoDePestana>
+      </GrupoDeTarjeta>
     </View>
   );
 }

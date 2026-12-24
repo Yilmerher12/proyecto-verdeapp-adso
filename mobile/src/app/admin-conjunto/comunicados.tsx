@@ -52,6 +52,18 @@ export default function Comunicados() {
 
   return (
     <Pantalla>
+      <Pestanas
+        bajoElTitulo
+        activa={vigencia}
+        alElegir={(id) => {
+          setAviso(null);
+          setVigencia(id);
+        }}
+        pestanas={[
+          { id: "VIGENTES", texto: t("comunicados.admin.tabs.vigentes") },
+          { id: "VENCIDOS", texto: t("comunicados.admin.tabs.vencidos") },
+        ]}
+      />
       <ListaPaginada<ComunicadoAdmin>
         clave={`${vigencia}-${version}`}
         encabezado={
@@ -61,17 +73,6 @@ export default function Comunicados() {
               etiqueta={`+ ${t("comunicados.admin.newButton")}`}
             />
             {aviso ? <AvisoExito texto={aviso} /> : null}
-            <Pestanas
-              activa={vigencia}
-              alElegir={(id) => {
-                setAviso(null);
-                setVigencia(id);
-              }}
-              pestanas={[
-                { id: "VIGENTES", texto: t("comunicados.admin.tabs.vigentes") },
-                { id: "VENCIDOS", texto: t("comunicados.admin.tabs.vencidos") },
-              ]}
-            />
           </View>
         }
         keyExtractor={(c) => c.id_comunicado}

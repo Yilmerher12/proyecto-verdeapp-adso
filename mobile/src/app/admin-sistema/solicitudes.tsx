@@ -39,6 +39,7 @@ export default function Solicitudes() {
   }
   const pestanas = (
     <Pestanas<Pestana>
+      bajoElTitulo
       activa={pestana}
       alElegir={(id) => {
         setPestana(id);
@@ -53,10 +54,11 @@ export default function Solicitudes() {
 
   return (
     <Pantalla>
+      {pestanas}
       {pestana === "soporte" ? (
-        <ListaSoporte alAbrir={abrirSoporte} arriba={pestanas} aviso={aviso} version={version} />
+        <ListaSoporte alAbrir={abrirSoporte} aviso={aviso} version={version} />
       ) : (
-        <ListaDesvinculaciones arriba={pestanas} aviso={aviso} version={version} />
+        <ListaDesvinculaciones aviso={aviso} version={version} />
       )}
     </Pantalla>
   );

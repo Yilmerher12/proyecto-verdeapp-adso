@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -32,11 +32,9 @@ type Ventana = { tipo: "aprobar" | "rechazar"; solicitud: SolicitudDesvinculacio
 //           y la pantalla dice «Solicitud aprobada.» o «Solicitud rechazada.». Si el servidor rechaza (por ejemplo, ya la atendió otra
 //           persona), el motivo sale dentro de la ventana y no se pierde lo escrito.
 export function ListaDesvinculaciones({
-  arriba,
   aviso,
   version = 0,
 }: {
-  arriba?: ReactNode;
   aviso?: string | null;
   version?: number;
 }) {
@@ -109,7 +107,6 @@ export function ListaDesvinculaciones({
         }
         ListHeaderComponent={
           <>
-            {arriba}
             {items !== null && error ? <AvisoDeActualizacion /> : null}
             {aviso ? (
               <Text

@@ -58,23 +58,24 @@ export default function Puntos() {
 
   return (
     <Pantalla>
+      <Pestanas
+        bajoElTitulo
+        activa={estado}
+        alElegir={(id) => {
+          setAviso(null);
+          setEstado(id);
+        }}
+        pestanas={FILTROS_DE_ESTADO.map((id) => ({
+          id,
+          texto: resumen
+            ? `${t(`puntosAdmin.estados.${id}`)} ${conteoDeEstado(resumen, id)}`
+            : t(`puntosAdmin.estados.${id}`),
+        }))}
+      />
       <ListaPaginada<PuntoAdmin>
         clave={JSON.stringify({ estado, idLocalidad, busqueda, version })}
         encabezado={
           <View style={styles.encabezado}>
-            <Pestanas
-              activa={estado}
-              alElegir={(id) => {
-                setAviso(null);
-                setEstado(id);
-              }}
-              pestanas={FILTROS_DE_ESTADO.map((id) => ({
-                id,
-                texto: resumen
-                  ? `${t(`puntosAdmin.estados.${id}`)} ${conteoDeEstado(resumen, id)}`
-                  : t(`puntosAdmin.estados.${id}`),
-              }))}
-            />
             {aviso ? (
               <View style={styles.margen}>
                 <AvisoExito texto={aviso} />
