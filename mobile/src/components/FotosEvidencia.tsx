@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { problemaDeImagen, type ArchivoParaSubir } from "@/api/subida";
 import { HojaDeFoto } from "@/components/HojaDeFoto";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { elegirImagen } from "@/imagenes/selector";
 import { Plus, X } from "lucide-react-native";
@@ -47,10 +48,15 @@ export function FotosEvidencia({
   }
 
   return (
-    <View style={styles.grupo}>
-      <Text style={[styles.etiqueta, { color: theme.text }]}>
-        {t("auditorias.form.fotosLabel")}
-      </Text>
+    <Tarjeta>
+      <View style={styles.encabezado}>
+        <Text style={[styles.etiqueta, { color: theme.text }]}>
+          {t("auditorias.form.fotosLabel")}
+        </Text>
+        <Text style={{ color: theme.textMuted }}>
+          {t("auditorias.form.fotosContador", { n: fotos.length, max: MAXIMO_FOTOS })}
+        </Text>
+      </View>
       <View style={styles.fila}>
         {fotos.map((foto, i) => (
           <View key={foto.uri} style={styles.miniatura}>
@@ -108,12 +114,12 @@ export function FotosEvidencia({
         titulo={t("auditorias.form.agregarFoto")}
         visible={eligiendo}
       />
-    </View>
+    </Tarjeta>
   );
 }
 
 const styles = StyleSheet.create({
-  grupo: { gap: 8 },
+  encabezado: { flexDirection: "row", justifyContent: "space-between" },
   etiqueta: { fontSize: 14, fontWeight: "700" },
   fila: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   miniatura: { width: 88, height: 88 },

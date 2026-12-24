@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { mensajeDeSubida, subirMultipart, type ArchivoParaSubir } from "@/api/subida";
 import type { components } from "@/api/esquema-api";
 import { ConfirmarAuditoria } from "@/components/ConfirmarAuditoria";
@@ -11,6 +10,7 @@ import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/Estados
 import { FormularioAuditoria, type DatosAuditoria } from "@/components/FormularioAuditoria";
 import { FotosEvidencia } from "@/components/FotosEvidencia";
 import { Pantalla } from "@/components/Pantalla";
+import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { avisarAuditoriaEnviada } from "@/hooks/cambios-de-auditorias";
 import { usePendientesAuditoria } from "@/hooks/use-pendientes-auditoria";
 import { useSubida } from "@/hooks/use-subida";
@@ -37,6 +37,30 @@ export default function Auditar() {
   const [fotos, setFotos] = useState<ArchivoParaSubir[]>([]);
   const [confirmando, setConfirmando] = useState<DatosAuditoria | null>(null);
   const [intento, setIntento] = useState(0);
+  const { pedirConfirmacion, ventana } = useConfirmar();
+
+  function vaciar() {
+    setFotos([]);
+    setIntento((n) => n + 1);
+  }
+
+  // La pantalla sigue montada al salir: si no se vacía, lo descartado volvería a aparecer.
+  function salir() {
+    vaciar();
+    if (router.canGoBack()) router.back();
+    else router.replace("/reciclador/auditorias");
+  }
+
+  function cancelar(hayDatos: boolean) {
+    if (!hayDatos) return salir();
+    pedirConfirmacion({
+      titulo: t("auditorias.form.descartarTitulo"),
+      mensaje: t("auditorias.form.descartarMensaje"),
+      confirmar: t("auditorias.form.descartarSi"),
+      color: "rojo",
+      alConfirmar: salir,
+    });
+  }
 
   async function enviar(datos: DatosAuditoria) {
     const resultado = await subida.enviar((alProgreso) =>
@@ -53,8 +77,7 @@ export default function Auditar() {
     );
     if (!resultado) return;
     setConfirmando(null);
-    setFotos([]);
-    setIntento((n) => n + 1);
+    vaciar();
     avisarAuditoriaEnviada(datos.idConjunto);
     router.replace({ pathname: "/reciclador/auditorias", params: { enviada: "1" } });
   }
@@ -64,39 +87,37 @@ export default function Auditar() {
 
   return (
     <Pantalla sinTeclado>
-      <ScrollDeFormulario
-        contentContainerStyle={styles.contenido}
-        keyboardShouldPersistTaps="handled"
-      >
-        {pendientes.cargando || (!temas.temas && !temas.error) ? (
+      {pendientes.cargando || (!temas.temas && !temas.error) ? (
+        <View style={styles.contenido}>
           <EsqueletoLista filas={4} />
-        ) : pendientes.error && pendientes.conjuntos.length === 0 ? (
-          <EstadoDeError error={pendientes.error} alReintentar={() => void pendientes.recargar()} />
-        ) : temas.error ? (
-          <EstadoDeError error={temas.error} alReintentar={() => void temas.recargar()} />
-        ) : pendientes.conjuntos.length === 0 ? (
-          <EstadoVacio
-            titulo={t("inicioReciclador.sinConjuntosTitulo")}
-            mensaje={t("inicioReciclador.sinConjuntos")}
-          />
-        ) : (
-          <FormularioAuditoria
-            key={`${conjunto ?? ""}-${intento}`}
-            conjuntos={pendientes.conjuntos}
-            temas={temas.temas ?? []}
-            conjuntoInicial={conjunto}
-            fotos={fotos.length}
-            deshabilitado={subida.subiendo}
-            fotosSlot={
-              <FotosEvidencia fotos={fotos} alCambiar={setFotos} deshabilitado={subida.subiendo} />
-            }
-            alEnviar={(datos) => {
-              subida.reiniciar();
-              setConfirmando(datos);
-            }}
-          />
-        )}
-      </ScrollDeFormulario>
+        </View>
+      ) : pendientes.error && pendientes.conjuntos.length === 0 ? (
+        <EstadoDeError error={pendientes.error} alReintentar={() => void pendientes.recargar()} />
+      ) : temas.error ? (
+        <EstadoDeError error={temas.error} alReintentar={() => void temas.recargar()} />
+      ) : pendientes.conjuntos.length === 0 ? (
+        <EstadoVacio
+          titulo={t("inicioReciclador.sinConjuntosTitulo")}
+          mensaje={t("inicioReciclador.sinConjuntos")}
+        />
+      ) : (
+        <FormularioAuditoria
+          key={`${conjunto ?? ""}-${intento}`}
+          conjuntos={pendientes.conjuntos}
+          temas={temas.temas ?? []}
+          conjuntoInicial={conjunto}
+          fotos={fotos.length}
+          alCancelar={cancelar}
+          deshabilitado={subida.subiendo}
+          fotosSlot={
+            <FotosEvidencia fotos={fotos} alCambiar={setFotos} deshabilitado={subida.subiendo} />
+          }
+          alEnviar={(datos) => {
+            subida.reiniciar();
+            setConfirmando(datos);
+          }}
+        />
+      )}
       <ConfirmarAuditoria
         datos={
           confirmando
@@ -116,10 +137,11 @@ export default function Auditar() {
         }}
         alConfirmar={() => confirmando && void enviar(confirmando)}
       />
+      {ventana}
     </Pantalla>
   );
 }
 
 const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 16 },
+  contenido: { padding: 16 },
 });

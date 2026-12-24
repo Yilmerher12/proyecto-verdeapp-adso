@@ -1,14 +1,20 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useTranslation } from "react-i18next";
 
 import { etiquetaDeTema } from "@/auditoria/temas";
+import { Boton } from "@/components/Boton";
+import { BotonesFijos } from "@/components/BotonesFijos";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
-import { SelectorConjunto } from "@/components/SelectorConjunto";
+import { FranjaResultado } from "@/components/FranjaResultado";
 import { IconoNivel } from "@/components/IconoNivel";
-import { NIVELES } from "@/desempeno/niveles";
+import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
+import { SelectorConjunto } from "@/components/SelectorConjunto";
+import { Tarjeta } from "@/components/Tarjeta";
+import { Espacios } from "@/constants/theme";
 import type { NivelDesempeno } from "@/desempeno/calculos";
+import { NIVELES } from "@/desempeno/niveles";
 import { useTheme } from "@/hooks/use-theme";
 import type { ConjuntoAutorizado } from "@/reciclador/reglas";
 
@@ -24,13 +30,18 @@ export type DatosAuditoria = {
 
 const ORDEN_NIVELES: NivelDesempeno[] = ["BUENA", "REGULAR", "DEFICIENTE"];
 
-// ¿Qué? Los campos del formulario de auditoría: conjunto, nivel de desempeño, tema y descripción, más el botón de enviar.
-// ¿Para qué? Es el formulario de `AuditoriaConjuntoForm.tsx` de la web, en pantalla completa (sección 4.2 del prototipo del
-//           Reciclador). Las auditorías no tienen puntaje: solo Bueno, Regular o Malo.
-// ¿Impacto? El nivel lleva ícono, color y nombre (el borde ya trae el color de su nivel desde el principio y, al elegirlo, se rellena), y debajo dice «Elegiste: …», así el color no es la única señal. El botón
-//           queda apagado y dice «Completa el formulario» mientras falte conjunto, nivel, tema o `fotos` (1 a 3, obligatorias):
-//           la web hace lo mismo. `fotos` es lo que ya tiene la pantalla; este formulario no las maneja. El selector de
-//           conjunto solo se ve si el Reciclador atiende más de uno. `deshabilitado` apaga todo mientras se envía.
+// ¿Qué? Transparencia del tono suave de un nivel sin elegir: el mismo color del tema, al 15 % (en hexadecimal).
+const TONO_SUAVE = "26";
+
+// ¿Qué? El formulario de auditoría en tres tarjetas (conjunto y tema; resultado y descripción; fotos) con «Cancelar» y
+//       «Enviar auditoría» fijos abajo (issue #930).
+// ¿Para qué? Es `AuditoriaConjuntoForm.tsx` de la web en pantalla completa. Las auditorías no tienen puntaje: solo Bueno,
+//           Regular o Malo.
+// ¿Impacto? Al elegir un nivel la tarjeta toma su color y la carita salta. El nivel tiene carita, nombre y estado
+//           «seleccionado», así el color no es la única señal. «Enviar» queda apagado mientras falte conjunto, nivel, tema o
+//           `fotos` (1 a 3, obligatorias), y la línea «Falta: …» dice qué. `fotos` es lo que ya tiene la pantalla; este
+//           formulario no las maneja. El selector de conjunto solo se ve si el Reciclador atiende más de uno.
+//           `alCancelar` recibe si hay algo escrito que se perdería. `deshabilitado` apaga todo mientras se envía.
 export function FormularioAuditoria({
   conjuntos,
   temas,
@@ -38,6 +49,7 @@ export function FormularioAuditoria({
   fotos,
   deshabilitado = false,
   alEnviar,
+  alCancelar,
   fotosSlot,
 }: {
   conjuntos: ConjuntoAutorizado[];
@@ -46,7 +58,8 @@ export function FormularioAuditoria({
   fotos: number;
   deshabilitado?: boolean;
   alEnviar: (datos: DatosAuditoria) => void;
-  fotosSlot?: React.ReactNode;
+  alCancelar: (hayDatos: boolean) => void;
+  fotosSlot?: ReactNode;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -59,156 +72,167 @@ export function FormularioAuditoria({
   const [tema, setTema] = useState("");
   const [descripcion, setDescripcion] = useState("");
 
-  const completo = !!idConjunto && !!nivel && !!tema && fotos > 0;
+  const faltan = [
+    !idConjunto && t("auditorias.form.faltaConjunto"),
+    !tema && t("auditorias.form.faltaTema"),
+    !nivel && t("auditorias.form.faltaResultado"),
+    fotos === 0 && t("auditorias.form.faltaFoto"),
+  ].filter(Boolean);
   const conjunto = conjuntos.find((c) => c.id_conjunto_residencial === idConjunto);
 
   return (
-    <View style={styles.formulario}>
-      <View style={styles.grupo}>
-        <Text style={[styles.etiqueta, { color: theme.text }]}>
-          {t("auditorias.form.conjuntoLabel")}
-        </Text>
-        {conjuntos.length > 1 ? (
-          <SelectorConjunto
-            conjuntos={conjuntos.map((c) => ({
-              id: c.id_conjunto_residencial,
-              nombre: c.nombre_conjunto,
-            }))}
-            activo={idConjunto}
-            onCambiar={setIdConjunto}
-            etiqueta={t("auditorias.form.conjuntoLabel")}
-          />
-        ) : (
-          <Text style={{ color: theme.text, fontSize: 16 }}>{conjunto?.nombre_conjunto}</Text>
-        )}
-      </View>
-
-      <View style={styles.grupo} accessibilityRole="radiogroup">
-        <Text style={[styles.etiqueta, { color: theme.text }]}>
-          {t("auditorias.form.nivelLabel")}
-        </Text>
-        <View style={styles.niveles}>
-          {ORDEN_NIVELES.map((n) => {
-            const elegido = nivel === n;
-            return (
-              <Pressable
-                key={n}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: elegido, disabled: deshabilitado }}
-                disabled={deshabilitado}
-                onPress={() => setNivel(n)}
-                style={[
-                  styles.nivel,
-                  {
-                    backgroundColor: elegido ? theme[NIVELES[n].relleno] : theme.field,
-                    borderColor: theme[NIVELES[n].relleno],
-                    borderWidth: elegido ? 3 : 2,
-                  },
-                ]}
-              >
-                <IconoNivel
-                  nivel={n}
-                  tamano={22}
-                  variante="linea"
-                  color={elegido ? theme[NIVELES[n].numero] : theme.text}
-                />
-                <Text
-                  style={{
-                    color: elegido ? theme[NIVELES[n].numero] : theme.text,
-                    fontWeight: elegido ? "700" : "500",
-                  }}
-                >
-                  {t(`desempeno.niveles.${n}`)}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        {nivel ? (
-          <Text accessibilityLiveRegion="polite" style={{ color: theme.textMuted }}>
-            {t("auditorias.form.nivelElegido", { nivel: t(`desempeno.niveles.${nivel}`) })}
-          </Text>
-        ) : null}
-      </View>
-
-      <View style={styles.grupo}>
-        <Text style={[styles.etiqueta, { color: theme.text }]}>
-          {t("auditorias.form.temaLabel")}
-        </Text>
-        <SelectorConjunto
-          conjuntos={[
-            { id: "", nombre: t("auditorias.form.temaPlaceholder") },
-            ...temas.map((c) => ({ id: c, nombre: etiquetaDeTema(c) })),
-          ]}
-          activo={tema}
-          onCambiar={setTema}
-          etiqueta={t("auditorias.form.temaLabel")}
-          textos={{
-            elegir: t("auditorias.form.temaElegir"),
-            buscar: t("auditorias.form.temaBuscar"),
-            sinResultados: t("auditorias.form.temaSinResultados"),
-          }}
-        />
-      </View>
-
-      <CampoDeTexto
-        etiqueta={t("auditorias.form.descripcionLabel")}
-        valor={descripcion}
-        alCambiar={setDescripcion}
-        placeholder={t("auditorias.form.descripcionPlaceholder")}
-        multiline
-        maxLength={DESCRIPCION_MAX}
-        ayuda={`${descripcion.length}/${DESCRIPCION_MAX}`}
-      />
-
-      {fotosSlot}
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !completo || deshabilitado }}
-        disabled={!completo || deshabilitado}
-        onPress={() => {
-          if (completo && nivel)
-            alEnviar({ idConjunto, nivel, tema, descripcion: descripcion.trim() });
-        }}
-        style={[
-          styles.enviar,
-          { backgroundColor: completo && !deshabilitado ? theme.accent : theme.inset },
-        ]}
+    <>
+      <ScrollDeFormulario
+        contentContainerStyle={styles.formulario}
+        keyboardShouldPersistTaps="handled"
       >
-        <Text
-          style={{
-            color: completo && !deshabilitado ? theme.onAccent : theme.textMuted,
-            fontSize: 16,
-            fontWeight: "700",
-          }}
-        >
-          {completo ? t("auditorias.form.submit") : t("auditorias.form.submitIncomplete")}
-        </Text>
-      </Pressable>
-    </View>
+        <Tarjeta>
+          <Text style={[styles.etiqueta, { color: theme.text }]}>
+            {t("auditorias.form.conjuntoLabel")}
+          </Text>
+          {conjuntos.length > 1 ? (
+            <SelectorConjunto
+              conjuntos={conjuntos.map((c) => ({
+                id: c.id_conjunto_residencial,
+                nombre: c.nombre_conjunto,
+              }))}
+              activo={idConjunto}
+              onCambiar={setIdConjunto}
+              etiqueta={t("auditorias.form.conjuntoLabel")}
+            />
+          ) : (
+            <Text style={{ color: theme.text, fontSize: 16 }}>{conjunto?.nombre_conjunto}</Text>
+          )}
+          <Text style={[styles.etiqueta, { color: theme.text }]}>
+            {t("auditorias.form.temaLabel")}
+          </Text>
+          <SelectorConjunto
+            conjuntos={[
+              { id: "", nombre: t("auditorias.form.temaPlaceholder") },
+              ...temas.map((c) => ({ id: c, nombre: etiquetaDeTema(c) })),
+            ]}
+            activo={tema}
+            onCambiar={setTema}
+            etiqueta={t("auditorias.form.temaLabel")}
+            textos={{
+              elegir: t("auditorias.form.temaElegir"),
+              buscar: t("auditorias.form.temaBuscar"),
+              sinResultados: t("auditorias.form.temaSinResultados"),
+            }}
+          />
+        </Tarjeta>
+
+        <Tarjeta estilo={styles.resultado}>
+          <FranjaResultado
+            nivel={nivel}
+            saltar
+            subtitulo={t(`auditorias.form.${nivel ? "resultadoVista" : "resultadoElige"}`)}
+            titulo={nivel ? t(`desempeno.niveles.${nivel}`) : t("auditorias.form.resultadoTitulo")}
+          />
+          <View
+            accessibilityLabel={t("auditorias.form.nivelLabel")}
+            accessibilityRole="radiogroup"
+            style={styles.niveles}
+          >
+            {ORDEN_NIVELES.map((n) => {
+              const elegido = nivel === n;
+              const relleno = theme[NIVELES[n].relleno];
+              return (
+                <Pressable
+                  key={n}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: elegido, disabled: deshabilitado }}
+                  disabled={deshabilitado}
+                  onPress={() => setNivel(n)}
+                  style={styles.nivel}
+                >
+                  <View
+                    style={[
+                      styles.circulo,
+                      { backgroundColor: elegido ? relleno : relleno + TONO_SUAVE },
+                      elegido && styles.circuloElegido,
+                    ]}
+                  >
+                    <IconoNivel
+                      nivel={n}
+                      tamano={30}
+                      variante="linea"
+                      color={elegido ? theme[NIVELES[n].numero] : theme.text}
+                    />
+                  </View>
+                  <Text style={{ color: theme.text, fontWeight: elegido ? "700" : "500" }}>
+                    {t(`desempeno.niveles.${n}`)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <View style={styles.descripcion}>
+            <CampoDeTexto
+              etiqueta={t("auditorias.form.descripcionLabel")}
+              valor={descripcion}
+              alCambiar={setDescripcion}
+              placeholder={t("auditorias.form.descripcionPlaceholder")}
+              multiline
+              maxLength={DESCRIPCION_MAX}
+              ayuda={`${descripcion.length}/${DESCRIPCION_MAX}`}
+            />
+          </View>
+        </Tarjeta>
+
+        {fotosSlot}
+      </ScrollDeFormulario>
+
+      <BotonesFijos>
+        <View style={styles.pie}>
+          {faltan.length > 0 ? (
+            <Text style={[styles.falta, { color: theme.textMuted }]}>
+              {t("auditorias.form.falta", { cosas: faltan.join(", ") })}
+            </Text>
+          ) : null}
+          <View style={styles.botones}>
+            <Boton
+              alPresionar={() => alCancelar(!!nivel || !!tema || !!descripcion || fotos > 0)}
+              deshabilitado={deshabilitado}
+              estilo={styles.cancelar}
+              etiqueta={t("common.cancel")}
+              variante="secundario"
+            />
+            <Boton
+              alPresionar={() => {
+                if (nivel) {
+                  alEnviar({ idConjunto, nivel, tema, descripcion: descripcion.trim() });
+                }
+              }}
+              deshabilitado={faltan.length > 0 || deshabilitado}
+              estilo={styles.enviar}
+              etiqueta={t("auditorias.form.submit")}
+            />
+          </View>
+        </View>
+      </BotonesFijos>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  formulario: { gap: 16 },
-  grupo: { gap: 8 },
+  formulario: { padding: Espacios.l, gap: Espacios.m },
   etiqueta: { fontSize: 14, fontWeight: "700" },
-  niveles: { flexDirection: "row", gap: 8 },
-  nivel: {
-    flex: 1,
-    minHeight: 64,
-    borderRadius: 12,
+  resultado: { padding: 0, gap: 0, overflow: "hidden" },
+  niveles: { flexDirection: "row", paddingTop: Espacios.m },
+  nivel: { flex: 1, alignItems: "center", gap: Espacios.xs, minHeight: 48 },
+  circulo: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: "center",
     justifyContent: "center",
-    gap: 4,
-    paddingHorizontal: 4,
   },
-  enviar: {
-    minHeight: 52,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 16,
-  },
+  circuloElegido: { transform: [{ scale: 1.12 }] },
+  descripcion: { padding: Espacios.l },
+  pie: { flex: 1, gap: Espacios.s },
+  falta: { fontSize: 13, textAlign: "center" },
+  botones: { flexDirection: "row", gap: Espacios.s },
+  cancelar: { flex: 1, paddingHorizontal: Espacios.s },
+  enviar: { flex: 1.4, paddingHorizontal: Espacios.s },
 });

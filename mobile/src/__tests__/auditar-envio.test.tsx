@@ -102,7 +102,8 @@ async function llenar(usuario: ReturnType<typeof userEvent.setup>, descripcion?:
     screen.getByRole("button", { name: "Tema relacionado: Selecciona un tema..." }),
   );
   await usuario.press(await screen.findByText("Cómo preparar el material"));
-  if (descripcion) await usuario.type(screen.getByLabelText("Descripción (opcional)"), descripcion);
+  if (descripcion)
+    await usuario.type(screen.getByLabelText("Qué encontraste (opcional)"), descripcion);
   await agregarFoto(usuario, "Agregar foto");
   await screen.findByLabelText("Foto 1 de evidencia");
 }
@@ -130,7 +131,9 @@ describe("Envío de la auditoría", () => {
 
     expect(await screen.findByText("¿Enviar esta auditoría?")).toBeOnTheScreen();
     expect(
-      screen.getByText(/Vas a calificar Cómo preparar el material como Regular en Torres del Sol\./),
+      screen.getByText(
+        /Vas a calificar Cómo preparar el material como Regular en Torres del Sol\./,
+      ),
     ).toBeOnTheScreen();
     expect(screen.getByText(/Después de enviarla no podrás editarla\./)).toBeOnTheScreen();
     expect(envios()).toHaveLength(0);
@@ -142,7 +145,7 @@ describe("Envío de la auditoría", () => {
     await llenar(usuario);
     await usuario.press(screen.getByRole("button", { name: "Enviar auditoría" }));
 
-    await usuario.press(await screen.findByRole("button", { name: "Cancelar" }));
+    await usuario.press(screen.getAllByRole("button", { name: "Cancelar" }).at(-1)!);
 
     await waitFor(() => expect(screen.queryByText("¿Enviar esta auditoría?")).toBeNull());
     expect(envios()).toHaveLength(0);
@@ -230,7 +233,7 @@ describe("Envío de la auditoría", () => {
     await usuario.press(await confirmar());
     await screen.findByText("El servidor falló.");
 
-    await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
+    await usuario.press(screen.getAllByRole("button", { name: "Cancelar" }).at(-1)!);
     await waitFor(() => expect(screen.queryByText("El servidor falló.")).toBeNull());
     await usuario.press(screen.getByRole("button", { name: "Enviar auditoría" }));
 
@@ -248,7 +251,7 @@ describe("Envío de la auditoría", () => {
 
     await act(async () => router.navigate("/reciclador/auditar?conjunto=c-a"));
 
-    expect(await screen.findByRole("button", { name: "Completa el formulario" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "Enviar auditoría" })).toBeDisabled();
     expect(screen.queryByLabelText("Foto 1 de evidencia")).toBeNull();
     expect(screen.getByRole("radio", { name: "Regular" })).not.toBeSelected();
   });
