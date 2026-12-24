@@ -6369,6 +6369,8 @@ export interface operations {
       query?: {
         limit?: number;
         offset?: number;
+        /** @description Solo las de este conjunto; debe ser uno del usuario */
+        id_conjunto?: string | null;
       };
       header?: never;
       path?: never;

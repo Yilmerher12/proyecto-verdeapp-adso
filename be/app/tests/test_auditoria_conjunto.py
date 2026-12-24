@@ -1254,6 +1254,53 @@ def _otro_reciclador(db: Session, correo: str, telefono: str) -> Reciclador:
     return reciclador
 
 
+class TestHistorialDeUnConjunto:
+    """¿Para qué? El parámetro `id_conjunto` (issue #932): un Admin con varios conjuntos pide uno solo."""
+
+    def test_admin_con_dos_conjuntos_recibe_solo_el_pedido(
+        self,
+        client: TestClient,
+        db: Session,
+        admin_conjunto_test,
+        admin_conjunto_auth_headers,
+        reciclador_autorizado,
+        conjunto_verificado,
+        conjunto_verificado_sin_admin,
+    ):
+        db.add(AdministradorConjuntoAsignacion(
+            id_administrador=admin_conjunto_test.id_administrador,
+            id_conjunto_residencial=conjunto_verificado_sin_admin.id_conjunto_residencial,
+        ))
+        db.commit()
+        _sembrar_consecutivas(db, reciclador_autorizado, conjunto_verificado.id_conjunto_residencial, 3)
+        _sembrar_consecutivas(db, reciclador_autorizado, conjunto_verificado_sin_admin.id_conjunto_residencial, 2)
+
+        todas = client.get(URL_HISTORIAL, headers=admin_conjunto_auth_headers).json()
+        una = client.get(
+            URL_HISTORIAL,
+            headers=admin_conjunto_auth_headers,
+            params={"id_conjunto": str(conjunto_verificado_sin_admin.id_conjunto_residencial), "limit": 1},
+        ).json()
+
+        assert todas["total"] == 5
+        assert una["total"] == 2
+        assert una["items"][0]["nombre_conjunto"] == conjunto_verificado_sin_admin.nombre_conjunto
+        assert una["items"][0]["tema_educativo"] == "Tema 001"
+
+    @pytest.mark.parametrize("cabeceras", ["auth_headers", "admin_conjunto_auth_headers"])
+    def test_conjunto_ajeno_devuelve_403(
+        self, client: TestClient, request, cabeceras, conjunto_verificado, conjunto_verificado_sin_admin
+    ):
+        response = client.get(
+            URL_HISTORIAL,
+            headers=request.getfixturevalue(cabeceras),
+            params={"id_conjunto": str(conjunto_verificado_sin_admin.id_conjunto_residencial)},
+        )
+
+        assert response.status_code == 403
+        assert response.json() == {"detail": "No perteneces a ese conjunto."}
+
+
 class TestPaginacionDelHistorial:
     def test_con_mas_de_50_auditorias_las_entrega_todas_de_a_paginas(
         self, client: TestClient, db: Session, auth_headers, reciclador_autorizado, conjunto_verificado

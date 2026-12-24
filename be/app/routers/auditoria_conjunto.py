@@ -125,6 +125,7 @@ def ultimas_mias(
 def listar_historial(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
+    id_conjunto: Optional[UUID] = Query(None, description="Solo las de este conjunto; debe ser uno del usuario"),
     current_user: Usuario = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> AuditoriasListResponse:
@@ -133,7 +134,7 @@ def listar_historial(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Solo un Residente o Admin de Conjunto puede ver este historial.",
         )
-    auditorias, total = service.listar_historial(db, current_user, limit, offset)
+    auditorias, total = service.listar_historial(db, current_user, limit, offset, id_conjunto)
     return AuditoriasListResponse(items=[_a_response(a) for a in auditorias], total=total)
 
 
