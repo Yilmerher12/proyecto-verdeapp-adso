@@ -889,10 +889,12 @@
     "filtrarPorConjunto": "View the history of one building",
     "misAuditorias": "My audits",
     "detalle": {
-      "descripcionTitulo": "Description",
+      "titulo": "Details",
+      "auditor": "Audited by",
+      "fecha": "Date",
+      "conjunto": "Complex",
       "sinDescripcion": "No description.",
-      "fotosTitulo": "Evidence photos",
-      "sinFotos": "This audit has no photos available.",
+      "sinFotos": "The photo is no longer available.",
       "fotoAria": "Evidence photo {{n}}. Tap to open it",
       "noDisponibleTitulo": "This audit isn't available",
       "noDisponibleMensaje": "It may no longer exist or you may not have access to it."

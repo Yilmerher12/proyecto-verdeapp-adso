@@ -1,8 +1,9 @@
 import "@testing-library/react-native/matchers";
 
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
 import * as WebBrowser from "expo-web-browser";
 import { renderRouter } from "expo-router/testing-library";
+import { Dimensions } from "react-native";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
@@ -36,11 +37,15 @@ const auditoria = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-async function abrir(respuesta: { status: number; data: unknown }, url = "/auditoria?id=a-1") {
+async function abrir(
+  respuesta: { status: number; data: unknown },
+  url = "/auditoria?id=a-1",
+  role_id = 3,
+) {
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
   simular((config) => {
     if (esRuta(config, "auditorias-conjunto/a-1")) return respuesta;
-    return { status: 200, data: perfilDePrueba({ role_id: 3 }) };
+    return { status: 200, data: perfilDePrueba({ role_id }) };
   });
   await renderRouter("./src/app", { initialUrl: url });
 }
@@ -54,12 +59,14 @@ describe("Detalle de una auditoría", () => {
     jest.mocked(WebBrowser.openBrowserAsync).mockClear();
   });
 
-  it("muestra nivel, tema, conjunto, fecha y descripción", async () => {
+  it("muestra nivel, tema, quién auditó, conjunto, fecha y descripción", async () => {
     await abrir({ status: 200, data: auditoria() });
 
     expect(await screen.findByText("Papel")).toBeOnTheScreen();
     expect(screen.getByText("Regular")).toBeOnTheScreen();
-    expect(screen.getByText(`Torres del Sol · ${formatearFecha(creada)}`)).toBeOnTheScreen();
+    expect(screen.getByText("Carlos Pérez")).toBeOnTheScreen();
+    expect(await screen.findByText("Torres del Sol")).toBeOnTheScreen();
+    expect(screen.getByText(formatearFecha(creada))).toBeOnTheScreen();
     expect(screen.getByText("Mezclaban cartón mojado con papel limpio.")).toBeOnTheScreen();
   });
 
@@ -72,11 +79,40 @@ describe("Detalle de una auditoría", () => {
     async (nivel, nombre, relleno, numero) => {
       await abrir({ status: 200, data: auditoria({ nivel_desempeno: nivel }) });
 
-      const recuadro = await screen.findByLabelText(nombre);
+      const recuadro = await screen.findByLabelText(`${nombre}. Papel`);
       expect(recuadro).toHaveStyle({ backgroundColor: Colors.light[relleno] });
       expect(screen.getByText(nombre)).toHaveStyle({ color: Colors.light[numero] });
     },
   );
+
+  it("el Residente no ve el conjunto", async () => {
+    await abrir({ status: 200, data: auditoria() }, undefined, 2);
+
+    expect(await screen.findByText("Carlos Pérez")).toBeOnTheScreen();
+    expect(screen.queryByText("Torres del Sol")).toBeNull();
+  });
+
+  it("al deslizar cambia el contador y al cerrar el visor la galería sigue en esa foto", async () => {
+    await abrir({ status: 200, data: auditoria() });
+    expect(await screen.findByText("1 / 2")).toBeOnTheScreen();
+    const ancho = Dimensions.get("window").width - 32;
+
+    await fireEvent(screen.getByTestId("galeria"), "momentumScrollEnd", {
+      nativeEvent: { contentOffset: { x: ancho, y: 0 } },
+    });
+    expect(screen.getByText("2 / 2")).toBeOnTheScreen();
+
+    await userEvent.press(screen.getByRole("button", { name: /Foto de evidencia 2/ }));
+    await userEvent.press(await screen.findByRole("button", { name: "Cerrar imagen" }));
+    expect(screen.getByText("2 / 2")).toBeOnTheScreen();
+  });
+
+  it("con una sola foto no hay contador", async () => {
+    await abrir({ status: 200, data: auditoria({ ruta_evidencia_2: null }) });
+
+    expect(await screen.findByRole("button", { name: /Foto de evidencia 1/ })).toBeOnTheScreen();
+    expect(screen.queryByText("1 / 1")).toBeNull();
+  });
 
   it("sin descripción lo dice", async () => {
     await abrir({ status: 200, data: auditoria({ descripcion: null }) });
@@ -107,7 +143,7 @@ describe("Detalle de una auditoría", () => {
       data: auditoria({ ruta_evidencia: "http://sitio-raro.com/x.jpg", ruta_evidencia_2: null }),
     });
 
-    expect(await screen.findByText("Esta auditoría no tiene fotos disponibles.")).toBeOnTheScreen();
+    expect(await screen.findByText("La foto ya no está disponible.")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /Foto de evidencia/ })).toBeNull();
   });
 
@@ -127,7 +163,7 @@ describe("Detalle de una auditoría", () => {
     await i18n.changeLanguage("en");
     await abrir({ status: 200, data: auditoria() });
 
-    expect(await screen.findByText("Evidence photos")).toBeOnTheScreen();
+    expect(await screen.findByText("Audited by")).toBeOnTheScreen();
     expect(screen.getByText("Fair")).toBeOnTheScreen();
   });
 
