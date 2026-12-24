@@ -355,7 +355,7 @@ def _pagina_de_auditorias(
 
 
 def listar_historial(
-    db: Session, current_user: Usuario, limit: int, offset: int
+    db: Session, current_user: Usuario, limit: int, offset: int, id_conjunto: UUID | None = None
 ) -> tuple[list[AuditoriaConjunto], int]:
     """
     ¿Qué? Las auditorías de el/los conjunto(s) del usuario en sesión, más recientes
@@ -367,9 +367,15 @@ def listar_historial(
               una notificación.
     ¿Impacto? Antes devolvía como máximo las 50 más recientes, sin avisar que
               faltaban las demás. El segundo valor es el total, para que la
-              pantalla sepa cuántas páginas hay.
+              pantalla sepa cuántas páginas hay. Con `id_conjunto` solo salen las
+              de ese conjunto (issue #932): un Admin con varios no las ve
+              mezcladas, y pedir uno ajeno responde 403.
     """
-    ids_conjuntos = _conjuntos_del_usuario(db, current_user)
+    ids_conjuntos = (
+        [_resolver_conjunto(db, current_user, id_conjunto)]
+        if id_conjunto is not None
+        else _conjuntos_del_usuario(db, current_user)
+    )
     if not ids_conjuntos:
         return [], 0
     return _pagina_de_auditorias(

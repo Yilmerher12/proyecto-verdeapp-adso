@@ -5002,6 +5002,25 @@
               "default": 0,
               "title": "Offset"
             }
+          },
+          {
+            "name": "id_conjunto",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Solo las de este conjunto; debe ser uno del usuario",
+              "title": "Id Conjunto"
+            },
+            "description": "Solo las de este conjunto; debe ser uno del usuario"
           }
         ],
         "responses": {
