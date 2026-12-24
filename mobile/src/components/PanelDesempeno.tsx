@@ -72,6 +72,7 @@ function ListaDelPanel({
   alRefrescar,
   refrescando = false,
   falloAlActualizar = false,
+  enTarjeta = false,
 }: {
   cabecera: ReactNode;
   pie: ReactNode;
@@ -80,6 +81,7 @@ function ListaDelPanel({
   alRefrescar?: () => void;
   refrescando?: boolean;
   falloAlActualizar?: boolean;
+  enTarjeta?: boolean;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -121,7 +123,12 @@ function ListaDelPanel({
           />
         }
         renderItem={({ item }) => (
-          <View style={styles.filaHistorial}>
+          <View
+            style={[
+              styles.filaHistorial,
+              enTarjeta && [styles.filaEnTarjeta, { backgroundColor: theme.card }],
+            ]}
+          >
             <FilaAuditoria
               auditoria={item}
               alAbrir={() =>
@@ -200,13 +207,17 @@ export function PanelDesempeno({
   //           mismo recuadro, para que los selectores no se vuelvan a armar al cambiar de estado.
   const encabezado = (hayAuditorias: boolean | undefined) =>
     typeof cabecera === "function" ? cabecera(hayAuditorias) : cabecera;
-  const arriba = (resto: ReactNode) => (
-    <View style={styles.contenido}>
+  // `conPestanas`: sin espacio abajo, para que las pestañas y su contenido formen una sola tarjeta (issue #917).
+  const arriba = (resto: ReactNode, conPestanas = false) => (
+    <View style={[styles.contenido, conPestanas && styles.sinBorde]}>
       {encabezado(datos ? datos.total > 0 : undefined)}
       {resto}
     </View>
   );
   const abajo = (contenido: ReactNode) => <View style={styles.cuerpo}>{contenido}</View>;
+  const cierre = (contenido: ReactNode) => (
+    <View style={[styles.pieDeTarjeta, { backgroundColor: theme.card }]}>{contenido}</View>
+  );
 
   if (cargando)
     return (
@@ -237,31 +248,41 @@ export function PanelDesempeno({
 
   // ¿Qué? Lo de abajo cuando se ve el historial completo: el esqueleto, el error, el vacío o el pie de la lista (cargando más,
   //       reintentar y el contador del final).
-  const pieHistorial = historial.cargandoInicial ? (
-    abajo(<EsqueletoLista forma="fila" filas={8} />)
-  ) : historial.items.length === 0 && historial.errorInicial ? (
-    abajo(
-      <EstadoDeError error={historial.errorInicial} alReintentar={() => historial.recargar()} />,
-    )
-  ) : historial.items.length === 0 ? (
-    abajo(
-      <EstadoVacio
-        titulo={t("desempeno.semana.sinAuditorias")}
-        mensaje={t("desempeno.semana.vaciaHistorial")}
-      />,
-    )
-  ) : (
-    <PieDeLista
-      alReintentar={() => void historial.cargarMas()}
-      cargandoMas={historial.cargandoMas}
-      errorMas={historial.errorMas}
-      hayMas={historial.hayMas}
-      mostrando={t("lista.mostrando", { cargados: historial.items.length, total: historial.total })}
-    />
-  );
+  // Con gráfica hay pestañas y el historial va dentro de su tarjeta; con pocos datos va suelto.
+  const enTarjeta = !pocosDatos;
+  const caja = enTarjeta ? cierre : abajo;
+  const pieHistorial = historial.cargandoInicial
+    ? caja(<EsqueletoLista forma="fila" filas={8} />)
+    : historial.items.length === 0 && historial.errorInicial
+      ? caja(
+          <EstadoDeError
+            error={historial.errorInicial}
+            alReintentar={() => historial.recargar()}
+          />,
+        )
+      : historial.items.length === 0
+        ? caja(
+            <EstadoVacio
+              titulo={t("desempeno.semana.sinAuditorias")}
+              mensaje={t("desempeno.semana.vaciaHistorial")}
+            />,
+          )
+        : caja(
+            <PieDeLista
+              alReintentar={() => void historial.cargarMas()}
+              cargandoMas={historial.cargandoMas}
+              errorMas={historial.errorMas}
+              hayMas={historial.hayMas}
+              mostrando={t("lista.mostrando", {
+                cargados: historial.items.length,
+                total: historial.total,
+              })}
+            />,
+          );
   const conHistorial = {
     items: historial.items,
     pie: pieHistorial,
+    enTarjeta,
     alLlegarAlFinal: () => void historial.cargarMas(),
     alRefrescar: () => historial.recargar(true),
     refrescando: historial.refrescando,
@@ -342,29 +363,31 @@ export function PanelDesempeno({
         )}
       </View>
 
-      <Pestanas
-        pestanas={[
-          { id: "semana" as const, texto: t("desempeno.pestanas.semana") },
-          ...(cargarHistorial
-            ? [{ id: "todas" as const, texto: t("desempeno.pestanas.todas") }]
-            : []),
-          { id: "temas" as const, texto: t("desempeno.pestanas.temas") },
-        ]}
-        activa={vista}
-        alElegir={elegirVista}
-      />
+      <View style={[styles.cabezaDeTarjeta, { backgroundColor: theme.card }]}>
+        <Pestanas
+          pestanas={[
+            { id: "semana" as const, texto: t("desempeno.pestanas.semana") },
+            ...(cargarHistorial
+              ? [{ id: "todas" as const, texto: t("desempeno.pestanas.todas") }]
+              : []),
+            { id: "temas" as const, texto: t("desempeno.pestanas.temas") },
+          ]}
+          activa={vista}
+          alElegir={elegirVista}
+        />
+      </View>
     </>
   );
 
   if (vista === "todas" && cargarHistorial) {
-    return <ListaDelPanel cabecera={arriba(superior)} {...conHistorial} />;
+    return <ListaDelPanel cabecera={arriba(superior, true)} {...conHistorial} />;
   }
 
   return (
     <ListaDelPanel
-      cabecera={arriba(superior)}
+      cabecera={arriba(superior, true)}
       items={[]}
-      pie={abajo(
+      pie={cierre(
         vista === "semana" ? (
           <ListaAuditoriasSemana
             titulo={tituloSemana}
@@ -394,6 +417,16 @@ const styles = StyleSheet.create({
   contenido: { padding: 16, gap: 20 },
   cuerpo: { paddingHorizontal: 16, paddingBottom: 16 },
   filaHistorial: { paddingHorizontal: 16 },
+  filaEnTarjeta: { marginHorizontal: 16 },
+  sinBorde: { paddingBottom: 0 },
+  cabezaDeTarjeta: { borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: "hidden" },
+  pieDeTarjeta: {
+    marginHorizontal: 16,
+    marginBottom: 16,
+    padding: 16,
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+  },
   seccion: { gap: 8 },
   titulo: { fontSize: 18, fontWeight: "700" },
   ayuda: { fontSize: 12 },

@@ -70,6 +70,15 @@ export default function InicioAdminSistema() {
 
   return (
     <Pantalla>
+      <Pestanas
+        bajoElTitulo
+        activa={pestana}
+        alElegir={(id) => {
+          setPestana(id);
+          setAviso(null);
+        }}
+        pestanas={PESTANAS_USUARIOS.map((id) => ({ id, texto: texto(id) }))}
+      />
       <ListaPaginada<Usuario>
         clave={JSON.stringify({ pestana, version, filtro: parametrosDeUsuarios(pestana, filtro) })}
         encabezado={
@@ -87,14 +96,6 @@ export default function InicioAdminSistema() {
                 <ChevronRight size={18} color={theme.onWarningSoft} />
               </Pressable>
             ) : null}
-            <Pestanas
-              activa={pestana}
-              alElegir={(id) => {
-                setPestana(id);
-                setAviso(null);
-              }}
-              pestanas={PESTANAS_USUARIOS.map((id) => ({ id, texto: texto(id) }))}
-            />
             {aviso ? <AvisoExito texto={aviso} /> : null}
             {pestana === "administradores" ? <AccionesAdministrador /> : null}
             <FiltrosUsuarios

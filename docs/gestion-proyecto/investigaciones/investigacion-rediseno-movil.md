@@ -1424,3 +1424,7 @@ Cada decisión del documento dice si es una regla del proyecto, una guía extern
 - Baymard, [Simplifying sign-in](https://baymard.com/research-articles/simplifying-sign-in) y SitePoint, [3 rules for painless account UX: login](https://www.sitepoint.com/3-rules-painless-account-ux-login-screens/): lugar del enlace de olvido.
 - Nielsen Norman Group, [Checklist for registration and login](https://www.nngroup.com/articles/checklist-registration-login/).
 - Código y configuración del repositorio revisados el 2026-12-16: `mobile/app.json`, `mobile/src/app/login.tsx`, `mobile/src/app/registro.tsx`, `mobile/src/app/olvide-contrasena.tsx`, `mobile/src/constants/theme.ts`.
+
+## Pestañas dentro de una pantalla (issue #917, 2026-12-23)
+
+En toda pantalla con pestañas: si la pestaña cambia la lista de la pantalla, va pegada al título (`bajoElTitulo`) y las tarjetas quedan separadas; si cambia solo un bloque (Inicio del Administrador de Conjunto, Desempeño), las pestañas y su contenido forman una sola tarjeta, con líneas entre las partes (`GrupoDeTarjeta` en `Tarjeta.tsx`). Se descartó una sola tarjeta para las listas: con muchos elementos queda un bloque enorme y no se ve dónde empieza cada uno.

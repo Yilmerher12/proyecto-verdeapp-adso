@@ -6,6 +6,7 @@ import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
 import { Chip } from "@/components/Chip";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
+import { EnTarjeta } from "@/components/Tarjeta";
 import { FilaNotificacion } from "@/components/FilaNotificacion";
 import { avisarCambioDeNotificaciones } from "@/hooks/cambios-de-notificaciones";
 import { usePaginado } from "@/hooks/use-paginado";
@@ -74,14 +75,16 @@ export function AvisosConjuntoAdmin({
 
   return (
     <View style={styles.lista}>
-      <Text style={{ color: theme.textMuted }}>{t("adminConjunto.avisos.descripcion")}</Text>
+      <Text style={[styles.margen, { color: theme.textMuted }]}>
+        {t("adminConjunto.avisos.descripcion")}
+      </Text>
       {errorAccion ? (
-        <Text accessibilityRole="alert" style={{ color: theme.error }}>
+        <Text accessibilityRole="alert" style={[styles.margen, { color: theme.error }]}>
           {t("notificaciones.errorAlMarcar")}
         </Text>
       ) : null}
       {lista.items.map((aviso) => (
-        <View key={aviso.id} style={styles.aviso}>
+        <View key={aviso.id} style={[styles.aviso, { borderTopColor: theme.border }]}>
           <View style={styles.origen}>
             {TIPOS_DE_VERDEAPP.has(aviso.tipo) ? (
               <Chip texto={t("adminConjunto.avisos.deVerdeapp")} tono="info" />
@@ -89,18 +92,20 @@ export function AvisosConjuntoAdmin({
               <Chip texto={t("adminConjunto.avisos.reporte")} />
             )}
           </View>
-          <FilaNotificacion
-            alTocar={() => void tocar(aviso)}
-            notificacion={{ ...aviso, leida: aviso.leida || leidas.has(aviso.id) }}
-            tieneDestino={false}
-          />
+          <EnTarjeta.Provider value="plana">
+            <FilaNotificacion
+              alTocar={() => void tocar(aviso)}
+              notificacion={{ ...aviso, leida: aviso.leida || leidas.has(aviso.id) }}
+              tieneDestino={false}
+            />
+          </EnTarjeta.Provider>
         </View>
       ))}
-      <Text style={{ color: theme.textMuted }}>
+      <Text style={[styles.margen, { color: theme.textMuted }]}>
         {t("lista.mostrando", { cargados: lista.items.length, total: lista.total })}
       </Text>
       {lista.errorMas ? (
-        <Text accessibilityRole="alert" style={{ color: theme.error }}>
+        <Text accessibilityRole="alert" style={[styles.margen, { color: theme.error }]}>
           {t("lista.noSePudoCargarMas")}
         </Text>
       ) : null}
@@ -129,10 +134,12 @@ export function AvisosConjuntoAdmin({
 }
 
 const styles = StyleSheet.create({
-  lista: { gap: 10 },
-  aviso: { gap: 6 },
-  origen: { flexDirection: "row" },
+  lista: { gap: 10, paddingVertical: 12 },
+  margen: { paddingHorizontal: 16 },
+  aviso: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10 },
+  origen: { flexDirection: "row", paddingHorizontal: 16 },
   verMas: {
+    marginHorizontal: 16,
     minHeight: 44,
     borderWidth: 1,
     borderRadius: 8,
