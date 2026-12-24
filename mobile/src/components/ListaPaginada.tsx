@@ -69,6 +69,9 @@ type Props<T> = {
   directorio?: boolean;
   // ¿Qué? Las filas se ven como una sola tarjeta, separadas por una línea (issue #923).
   agrupada?: boolean;
+  // ¿Qué? Como `agrupada`, pero una tarjeta por grupo, con su título dentro (issue #931: una por semana).
+  // ¿Impacto? Los elementos de un grupo deben venir seguidos. Al cargar más, el grupo continúa sin repetir el título.
+  tituloDeGrupo?: (item: T) => string;
   // ¿Qué? Desde dónde arranca la lista (en píxeles) y qué hacer cada vez que se desplaza.
   // ¿Para qué? Una pantalla que cambia entre una lista y otra cosa (Desempeño: pestañas) la vuelve a armar y la lista volvería
   //           al inicio; con estas dos props la pantalla recuerda dónde estaba la persona y se lo devuelve (issue #828).
@@ -87,6 +90,7 @@ export function ListaPaginada<T>({
   cabecera,
   directorio = false,
   agrupada = false,
+  tituloDeGrupo,
   desplazamientoInicial = 0,
   alDesplazar,
 }: Props<T>): ReactElement {
@@ -125,26 +129,46 @@ export function ListaPaginada<T>({
         testID="lista-paginada"
         data={lista.items}
         ListHeaderComponent={cabecera === undefined ? undefined : <>{cabecera}</>}
-        renderItem={(info) => (
-          <FilaQueAparece indice={info.index}>
-            {agrupada ? (
-              <View
-                style={[
-                  styles.grupo,
-                  { backgroundColor: theme.card },
-                  info.index === 0
-                    ? styles.primera
-                    : { borderTopWidth: Medidas.lineaFina, borderTopColor: theme.border },
-                  info.index === lista.items.length - 1 && styles.ultima,
-                ]}
-              >
-                {renderItem(info)}
-              </View>
-            ) : (
-              renderItem(info)
-            )}
-          </FilaQueAparece>
-        )}
+        renderItem={(info) => {
+          const titulo = tituloDeGrupo?.(info.item);
+          const vecino = (i: number) =>
+            tituloDeGrupo && lista.items[i] ? tituloDeGrupo(lista.items[i]) : undefined;
+          const primera = tituloDeGrupo ? vecino(info.index - 1) !== titulo : info.index === 0;
+          const ultima = tituloDeGrupo
+            ? vecino(info.index + 1) !== titulo
+            : info.index === lista.items.length - 1;
+          return (
+            <FilaQueAparece indice={info.index}>
+              {agrupada || tituloDeGrupo ? (
+                <View
+                  style={[
+                    styles.grupo,
+                    { backgroundColor: theme.card },
+                    primera
+                      ? styles.primera
+                      : { borderTopWidth: Medidas.lineaFina, borderTopColor: theme.border },
+                    ultima && styles.ultima,
+                  ]}
+                >
+                  {titulo && primera ? (
+                    <Text
+                      accessibilityRole="header"
+                      style={[
+                        styles.tituloDeGrupo,
+                        { color: theme.text, borderBottomColor: theme.border },
+                      ]}
+                    >
+                      {titulo}
+                    </Text>
+                  ) : null}
+                  {renderItem(info)}
+                </View>
+              ) : (
+                renderItem(info)
+              )}
+            </FilaQueAparece>
+          );
+        }}
         keyExtractor={keyExtractor}
         onEndReached={() => void lista.cargarMas()}
         onEndReachedThreshold={0.5}
@@ -219,6 +243,13 @@ const styles = StyleSheet.create({
     borderTopRightRadius: Radios.tarjeta,
   },
   ultima: { borderBottomLeftRadius: Radios.tarjeta, borderBottomRightRadius: Radios.tarjeta },
+  tituloDeGrupo: {
+    fontSize: 15,
+    fontWeight: "700",
+    paddingHorizontal: Espacios.m,
+    paddingVertical: Espacios.m,
+    borderBottomWidth: Medidas.lineaFina,
+  },
   contador: { paddingHorizontal: 16, paddingVertical: 8, fontSize: 13 },
   arriba: {
     position: "absolute",
