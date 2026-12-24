@@ -1438,3 +1438,12 @@ Cada decisión del documento dice si es una regla del proyecto, una guía extern
 ## Pestañas dentro de una pantalla (issue #917, 2026-12-23)
 
 En toda pantalla con pestañas: si la pestaña cambia la lista de la pantalla, va pegada al título (`bajoElTitulo`) y las tarjetas quedan separadas; si cambia solo un bloque (Inicio del Administrador de Conjunto, Desempeño), las pestañas y su contenido forman una sola tarjeta, con líneas entre las partes (`GrupoDeTarjeta` en `Tarjeta.tsx`). Se descartó una sola tarjeta para las listas: con muchos elementos queda un bloque enorme y no se ve dónde empieza cada uno.
+
+### 13.6 Lo que cambió al implementar las solicitudes (issue #924, 2026-12-24)
+- **La lista es una sola tarjeta con filas**, con punto y palabra para el estado, como «Mis novedades»; reemplaza las tarjetas con etiquetas.
+- **El detalle es una pantalla completa**, no una hoja ni tarjetas: se probó la hoja y quedaban ventanas una sobre otra.
+- **Se responde en la misma pantalla**, con el campo fijo abajo; solo pregunta al enviar.
+- **Estado y prioridad son dos campos arriba**, como los filtros. La prioridad se guarda sin preguntar; el estado pregunta, porque avisa al autor.
+- **Los avisos se quitan solos** a los 4 segundos.
+- **El campo de prioridad dice «Prioridad: todas»**, más corto que «Todas las prioridades».
+- **La tarjeta de desvinculación no trae la localidad:** el backend no la envía.
