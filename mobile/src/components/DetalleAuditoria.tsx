@@ -8,7 +8,7 @@ import { urlDeArchivo } from "@/api/archivos";
 import { useSesion } from "@/auth/SesionProvider";
 import { DestelloDeBorde } from "@/components/DestelloDeBorde";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
-import { IconoNivel } from "@/components/IconoNivel";
+import { FranjaResultado } from "@/components/FranjaResultado";
 import { Tarjeta } from "@/components/Tarjeta";
 import { TarjetaDeDetalles } from "@/components/TarjetaDeDetalles";
 import { useAbrirImagen } from "@/components/VisorDeImagen";
@@ -50,8 +50,6 @@ function Contenido({ auditoria }: { auditoria: Auditoria }) {
   const { t } = useTranslation();
   const { perfil } = useSesion();
   const nivel = auditoria.nivel_desempeno;
-  const nombreNivel = t(`desempeno.niveles.${nivel}`);
-  const colorTexto = theme[NIVELES[nivel].numero];
   const rutas = [
     auditoria.ruta_evidencia,
     auditoria.ruta_evidencia_2,
@@ -70,17 +68,11 @@ function Contenido({ auditoria }: { auditoria: Auditoria }) {
         <Galeria rutas={rutas} />
 
         <Tarjeta estilo={styles.resultado}>
-          <View
-            accessible
-            accessibilityLabel={`${nombreNivel}. ${auditoria.tema_educativo}`}
-            style={[styles.franja, { backgroundColor: theme[NIVELES[nivel].relleno] }]}
-          >
-            <IconoNivel color={colorTexto} nivel={nivel} tamano={44} variante="linea" />
-            <View style={styles.textos}>
-              <Text style={[styles.nivel, { color: colorTexto }]}>{nombreNivel}</Text>
-              <Text style={[styles.tema, { color: colorTexto }]}>{auditoria.tema_educativo}</Text>
-            </View>
-          </View>
+          <FranjaResultado
+            nivel={nivel}
+            subtitulo={auditoria.tema_educativo}
+            titulo={t(`desempeno.niveles.${nivel}`)}
+          />
           <Text selectable style={[styles.descripcion, { color: theme.text }]}>
             {auditoria.descripcion?.trim() || t("auditorias.detalle.sinDescripcion")}
           </Text>
@@ -187,9 +179,5 @@ const styles = StyleSheet.create({
   punto: { width: 8, height: 8, borderRadius: 4 },
   sinFotos: { alignItems: "center", paddingVertical: Espacios.xl * 2 },
   resultado: { padding: 0, gap: 0, overflow: "hidden" },
-  franja: { flexDirection: "row", alignItems: "center", gap: Espacios.m, padding: Espacios.l },
-  textos: { flex: 1 },
-  nivel: { fontSize: 22, fontWeight: "700" },
-  tema: { fontSize: 16 },
   descripcion: { fontSize: 16, lineHeight: 24, padding: Espacios.l },
 });
