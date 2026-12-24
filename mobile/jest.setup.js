@@ -4,6 +4,8 @@
 // ¿Impacto? En las pruebas el zoom solo muestra a su hijo tal cual; el pellizcar y arrastrar de verdad se prueba en el teléfono.
 jest.mock("react-native-zoom-toolkit", () => ({
   ResumableZoom: ({ children }) => children,
+  // La galería del visor dibuja solo la foto con la que se abrió.
+  Gallery: ({ data, initialIndex, renderItem }) => renderItem(data[initialIndex], initialIndex),
 }));
 
 // ¿Qué? Reemplazo de Reanimated en las pruebas, con solo lo que usa la app.

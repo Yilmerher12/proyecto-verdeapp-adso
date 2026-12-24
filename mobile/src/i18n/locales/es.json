@@ -889,10 +889,12 @@
     "filtrarPorConjunto": "Ver el historial de un conjunto",
     "misAuditorias": "Mis auditorías",
     "detalle": {
-      "descripcionTitulo": "Descripción",
+      "titulo": "Detalles",
+      "auditor": "Auditó",
+      "fecha": "Fecha",
+      "conjunto": "Conjunto",
       "sinDescripcion": "Sin descripción.",
-      "fotosTitulo": "Fotos de evidencia",
-      "sinFotos": "Esta auditoría no tiene fotos disponibles.",
+      "sinFotos": "La foto ya no está disponible.",
       "fotoAria": "Foto de evidencia {{n}}. Toca para abrirla",
       "noDisponibleTitulo": "Esta auditoría no está disponible",
       "noDisponibleMensaje": "Puede que ya no exista o que no tengas acceso a ella."

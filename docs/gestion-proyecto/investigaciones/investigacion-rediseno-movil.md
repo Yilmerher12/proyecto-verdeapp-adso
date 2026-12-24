@@ -1120,7 +1120,8 @@ Revisado en el código el 2026-12-17 y en el teléfono por el equipo.
 
 **Detalle de una auditoría.**
 - **La foto arriba, una sola, deslizable.** Puntos debajo y un contador «1 / 3». Tocarla abre el visor, que **también se desliza** entre las fotos y, al cerrar, deja la galería en la foto donde quedó.
-- **Tres tarjetas:** «Resultado» (el círculo con el ícono, el nombre del nivel y el tema), una con **quién auditó**, la fecha y el conjunto, y «Descripción» (con «Sin descripción» si está vacía).
+- **Dos tarjetas** *(cambió al implementar el issue #929, por decisión del equipo; antes eran tres)*: la del **resultado**, con una franja del color del nivel (carita, nombre grande y tema) y debajo la descripción («Sin descripción» si está vacía), y la tarjeta común **«Detalles»** con quién auditó, la fecha y el conjunto. Con tres, la descripción quedaba muy abajo y la carita sola no dejaba ver de un vistazo cómo salió.
+- **Destello de borde al abrir** *(issue #929, decisión del equipo)*: una vez, unos 1,6 s, con el color del nivel; no sale con «Reducir movimiento». Se puede quitar si al probarlo cansa o no convence.
 - **Quién auditó es público,** como ya decidió el proyecto. *Regla del proyecto.*
 - **El conjunto no se muestra al Residente** (solo tiene uno) y sí al Administrador de Conjunto y al del Sistema. *Preferencia propuesta.*
 - **Fotos borradas por el plazo de retención:** la parte de arriba dice «La foto ya no está disponible» en vez de quedar vacía.
