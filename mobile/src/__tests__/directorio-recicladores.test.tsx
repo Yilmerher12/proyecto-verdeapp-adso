@@ -53,13 +53,14 @@ describe("Directorio del Residente · Recicladores", () => {
   afterEach(() => abrirEnlace.mockRestore());
 
   it("empieza en «Recicladores», con la localidad fija y los datos de cada reciclador", async () => {
-    await abrir([reciclador("A"), reciclador("B", { nombre_localidad: "Chapinero" })]);
+    await abrir([reciclador("A"), reciclador("B", { asociacion: null })]);
 
     expect(await screen.findByText("CarlosA Pérez")).toBeOnTheScreen();
     expect(screen.getByRole("tab", { name: "Recicladores", selected: true })).toBeOnTheScreen();
-    expect(screen.getByText("Tu localidad: Usaquén")).toBeOnTheScreen();
-    expect(screen.getByText("Asoc. Recicladores del Sur · Usaquén")).toBeOnTheScreen();
-    expect(screen.getByText("Asoc. Recicladores del Sur · Chapinero")).toBeOnTheScreen();
+    expect(screen.getByText("Recicladores en Usaquén · 2")).toBeOnTheScreen();
+    expect(screen.getByText("Asoc. Recicladores del Sur")).toBeOnTheScreen();
+    expect(screen.getByText("Independiente")).toBeOnTheScreen();
+    expect(screen.queryByText(/· Usaquén/)).toBeNull();
     const pedida = llamadas.find((c) => esRuta(c, "directorio/recicladores"));
     expect(pedida?.params).toEqual({ limit: 100 });
   });
@@ -127,7 +128,7 @@ describe("Directorio del Residente · Recicladores", () => {
     await i18n.changeLanguage("en");
     await abrir([reciclador("A")]);
 
-    expect(await screen.findByText("Your district: Usaquén")).toBeOnTheScreen();
+    expect(await screen.findByText("Recyclers in Usaquén · 1")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Call CarlosA Pérez" })).toBeOnTheScreen();
   });
 });

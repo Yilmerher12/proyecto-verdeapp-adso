@@ -801,7 +801,9 @@
     },
     "call": "Call",
     "noPhone": "Does not share their phone",
-    "ownLocality": "Your district: {{localidad}}",
+    "recyclersTitle": "Recyclers in {{localidad}} · {{total}}",
+    "independent": "Independent",
+    "copyAddressAria": "Copy address of {{nombre}}",
     "ownLocalityUnknown": "We couldn't detect your district",
     "emptyRecyclers": "There are no recyclers registered in this district yet.",
     "tabs": {

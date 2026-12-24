@@ -1,6 +1,7 @@
 import "@testing-library/react-native/matchers";
 
 import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import * as Clipboard from "expo-clipboard";
 import * as WebBrowser from "expo-web-browser";
 import { renderRouter } from "expo-router/testing-library";
 
@@ -14,6 +15,8 @@ import { perfilDePrueba } from "@/test-utils/perfil";
 jest.mock("expo-web-browser", () => ({
   openBrowserAsync: jest.fn(async () => ({ type: "opened" })),
 }));
+
+jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn(async () => true) }));
 
 // ¿Qué? Pruebas de la lista de puntos de acopio: la pantalla «Puntos» del Reciclador (buscador, filtro de localidad, ficha al
 //       tocar un punto, «¿Qué es una ECA?» con su texto propio, vacío, error).
@@ -117,13 +120,25 @@ describe("Directorio · lista de puntos de acopio (Reciclador)", () => {
     expect(tieneMargenLateral(selector)).toBe(true);
   });
 
+  it("el ícono copia la dirección sin abrir la ficha", async () => {
+    await abrir({ items: [punto("Uno")], total: 1 });
+
+    await userEvent.press(
+      await screen.findByRole("button", { name: "Copiar dirección de ECA Uno" }),
+    );
+
+    expect(Clipboard.setStringAsync).toHaveBeenCalledWith("Calle Uno # 1-23");
+    expect(screen.getAllByText(/Dirección copiada/).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: /Cómo llegar/ })).toBeNull();
+  });
+
   it("al tocar un punto abre su ficha con los datos", async () => {
     await abrir({
       items: [punto("Uno", { telefono_contacto: "601 555 1234", nombre_encargado: "Ana Gómez" })],
       total: 1,
     });
 
-    await userEvent.press(await screen.findByRole("button", { name: /ECA Uno/ }));
+    await userEvent.press(await screen.findByRole("button", { name: /^ECA Uno/ }));
 
     expect(await screen.findByRole("button", { name: /Cómo llegar a ECA Uno/ })).toBeOnTheScreen();
     expect(screen.getByText("Ana Gómez")).toBeOnTheScreen();
