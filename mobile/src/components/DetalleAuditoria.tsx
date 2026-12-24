@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { urlDeArchivo } from "@/api/archivos";
 import { useSesion } from "@/auth/SesionProvider";
+import { DestelloDeBorde } from "@/components/DestelloDeBorde";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { IconoNivel } from "@/components/IconoNivel";
 import { Tarjeta } from "@/components/Tarjeta";
@@ -64,28 +65,31 @@ function Contenido({ auditoria }: { auditoria: Auditoria }) {
       : [[t("auditorias.detalle.conjunto"), auditoria.nombre_conjunto]]),
   ];
   return (
-    <ScrollView contentContainerStyle={styles.contenido}>
-      <Galeria rutas={rutas} />
+    <View style={styles.pantalla}>
+      <ScrollView contentContainerStyle={styles.contenido}>
+        <Galeria rutas={rutas} />
 
-      <Tarjeta estilo={styles.resultado}>
-        <View
-          accessible
-          accessibilityLabel={`${nombreNivel}. ${auditoria.tema_educativo}`}
-          style={[styles.franja, { backgroundColor: theme[NIVELES[nivel].relleno] }]}
-        >
-          <IconoNivel color={colorTexto} nivel={nivel} tamano={44} variante="linea" />
-          <View style={styles.textos}>
-            <Text style={[styles.nivel, { color: colorTexto }]}>{nombreNivel}</Text>
-            <Text style={[styles.tema, { color: colorTexto }]}>{auditoria.tema_educativo}</Text>
+        <Tarjeta estilo={styles.resultado}>
+          <View
+            accessible
+            accessibilityLabel={`${nombreNivel}. ${auditoria.tema_educativo}`}
+            style={[styles.franja, { backgroundColor: theme[NIVELES[nivel].relleno] }]}
+          >
+            <IconoNivel color={colorTexto} nivel={nivel} tamano={44} variante="linea" />
+            <View style={styles.textos}>
+              <Text style={[styles.nivel, { color: colorTexto }]}>{nombreNivel}</Text>
+              <Text style={[styles.tema, { color: colorTexto }]}>{auditoria.tema_educativo}</Text>
+            </View>
           </View>
-        </View>
-        <Text selectable style={[styles.descripcion, { color: theme.text }]}>
-          {auditoria.descripcion?.trim() || t("auditorias.detalle.sinDescripcion")}
-        </Text>
-      </Tarjeta>
+          <Text selectable style={[styles.descripcion, { color: theme.text }]}>
+            {auditoria.descripcion?.trim() || t("auditorias.detalle.sinDescripcion")}
+          </Text>
+        </Tarjeta>
 
-      <TarjetaDeDetalles titulo={t("auditorias.detalle.titulo")} filas={filas} />
-    </ScrollView>
+        <TarjetaDeDetalles titulo={t("auditorias.detalle.titulo")} filas={filas} />
+      </ScrollView>
+      <DestelloDeBorde color={theme[NIVELES[nivel].relleno]} />
+    </View>
   );
 }
 
@@ -165,6 +169,7 @@ function Galeria({ rutas }: { rutas: string[] }) {
 }
 
 const styles = StyleSheet.create({
+  pantalla: { flex: 1 },
   contenido: { padding: Espacios.l, gap: Espacios.m },
   galeria: { gap: Espacios.s },
   marco: { borderRadius: Radios.tarjeta, overflow: "hidden" },

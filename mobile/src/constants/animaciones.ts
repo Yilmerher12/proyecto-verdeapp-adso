@@ -13,6 +13,12 @@ export const Tiempos = {
   barra: 600, // cada barra del desempeño al crecer
 } as const;
 
+// ¿Qué? El destello de color del borde al abrir una auditoría (issue #929). Va aparte de `Tiempos` porque dura más que una transición.
+export const Destello = {
+  aparece: 320,
+  seVa: 1280,
+} as const;
+
 // ¿Qué? Cuánto se espera entre un elemento y el siguiente cuando aparecen «uno tras otro».
 export const Retrasos = {
   tarjeta: 60,

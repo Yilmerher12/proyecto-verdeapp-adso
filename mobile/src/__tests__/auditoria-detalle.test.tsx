@@ -8,6 +8,7 @@ import { Dimensions } from "react-native";
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
 import { formatearFecha } from "@/fechas/formato";
+import { fijarReducirMovimiento } from "@/hooks/use-reducir-movimiento";
 import { Colors } from "@/constants/theme";
 import i18n from "@/i18n";
 import { esRuta, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
@@ -84,6 +85,23 @@ describe("Detalle de una auditoría", () => {
       expect(screen.getByText(nombre)).toHaveStyle({ color: Colors.light[numero] });
     },
   );
+
+  it("al abrir destella el borde con el color del nivel", async () => {
+    await abrir({ status: 200, data: auditoria() });
+
+    expect(await screen.findByTestId("destello", { includeHiddenElements: true })).toHaveStyle({
+      borderColor: Colors.light.nivelRegular,
+    });
+  });
+
+  it("con «Reducir movimiento» no hay destello", async () => {
+    fijarReducirMovimiento(true);
+    await abrir({ status: 200, data: auditoria() });
+
+    expect(await screen.findByText("Papel")).toBeOnTheScreen();
+    expect(screen.queryByTestId("destello", { includeHiddenElements: true })).toBeNull();
+    fijarReducirMovimiento(false);
+  });
 
   it("el Residente no ve el conjunto", async () => {
     await abrir({ status: 200, data: auditoria() }, undefined, 2);
