@@ -213,7 +213,6 @@
     "solicitarOtroConjunto": "Solicitar otro conjunto",
     "nuevoComunicado": "Nuevo comunicado",
     "editarComunicado": "Editar comunicado",
-    "temaAgenda": "Tema",
     "nuevoTemaAgenda": "Agregar tema",
     "usuario": "Usuario",
     "invitarAdministrador": "Invitar administrador",
@@ -1058,6 +1057,8 @@
     "sinMenu": "Este teléfono no tiene un menú para compartir archivos."
   },
   "agenda": {
+    "archivedChip": "Archivado",
+    "deleteShort": "Eliminar",
     "hasPhoto": "Con foto",
     "pendingTitle": "Por tratar",
     "archivedTitle": "Archivadas",
@@ -1081,8 +1082,6 @@
     "actionError": "No se pudo completar la acción. Intenta de nuevo.",
     "restoredToast": "Tema devuelto a Por tratar.",
     "deletedToast": "Tema eliminado.",
-    "noDisponibleTitulo": "Tema no disponible",
-    "noDisponibleMensaje": "Este tema ya no está disponible. Vuelve a la agenda y ábrelo de nuevo.",
     "add": "Agregar tema",
     "textLabel": "Tema",
     "textPlaceholder": "Ej. Arreglar la puerta del sótano, pintar el pasillo...",

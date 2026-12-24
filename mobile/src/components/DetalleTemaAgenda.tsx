@@ -1,146 +1,177 @@
-import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Archive, ArchiveRestore, Calendar, Trash2 } from "lucide-react-native";
 
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { cambiarEstadoTema, eliminarTema } from "@/agenda/api";
-import { avisarCambioDeAgenda, type TemaElegido } from "@/agenda/estado";
-import { formatearFecha } from "@/fechas/formato";
+import { avisarCambioDeAgenda } from "@/agenda/estado";
+import type { ItemAgenda } from "@/agenda/reglas";
+import { Boton } from "@/components/Boton";
+import { Chip } from "@/components/Chip";
+import { CirculoIcono } from "@/components/CirculoIcono";
+import { HojaInferior } from "@/components/HojaInferior";
 import { MiniaturaImagen } from "@/components/MiniaturaImagen";
 import { useConfirmar } from "@/components/VentanaConfirmacion";
+import { VisorDeImagenProvider } from "@/components/VisorDeImagen";
+import { formatearFecha } from "@/fechas/formato";
 import { useTheme } from "@/hooks/use-theme";
 
-// ¿Qué? El tema completo: su texto sin recortar, la fecha, «Ver foto» y, abajo, los botones apilados: «Archivar» (o «Volver a por
-//       tratar» si ya está archivado) y «Eliminar» (rojo, a ancho completo y separado).
-// ¿Para qué? Es la pantalla de detalle de la sección 5 del prototipo. En la web los botones están en la fila de la lista; en el teléfono
-//           se abre una pantalla aparte y los de abajo van apilados para no tocar «Eliminar» sin querer.
-// ¿Impacto? Archivar NO pide confirmación (se recupera con «Deshacer» o desde «Archivadas»); eliminar SÍ, y dice que se borra para
-//           siempre. Al terminar bien se avisa a la lista (con el tema archivado, para ofrecer «Deshacer») y se vuelve a ella; si
-//           falla, se queda aquí con el motivo y los botones disponibles.
-export function DetalleTemaAgenda({ elegido }: { elegido: TemaElegido }) {
-  const { tema, idConjunto } = elegido;
+// ¿Qué? La hoja inferior de un tema de la agenda: conjunto, fecha y estado, el texto en un recuadro, la foto y, fijos abajo en una sola fila, «Archivar» (o
+//       «Volver a por tratar») y «Eliminar tema».
+// ¿Para qué? Leer y resolver un tema sin salir de la lista (issue #940). Es un texto corto: no justifica una pantalla entera.
+// ¿Impacto? Se abre cuando `tema` no es null. Archivar NO pide confirmación (se recupera con «Deshacer» o desde «Archivadas»);
+//           eliminar SÍ. Al terminar bien avisa a la lista y se cierra; si falla, sigue abierta con el motivo. Mientras se guarda no se
+//           puede cerrar, para no perder ese motivo. El visor de la foto y la confirmación van DENTRO de la hoja: en iPhone una
+//           ventana abierta por fuera quedaría tapada por ella.
+export function DetalleTemaAgenda({
+  tema,
+  idConjunto,
+  nombreConjunto,
+  alCerrar,
+}: {
+  tema: ItemAgenda | null;
+  idConjunto: string;
+  nombreConjunto: string;
+  alCerrar: () => void;
+}) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const router = useRouter();
   const [trabajando, setTrabajando] = useState<"estado" | "eliminar" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const archivado = tema.estado === "ARCHIVADA";
-  const fecha =
-    archivado && tema.archivado_en
-      ? t("agenda.archivedOn", { fecha: formatearFecha(tema.archivado_en) })
-      : t("agenda.createdOn", { fecha: formatearFecha(tema.created_at) });
+  const { pedirConfirmacion, ventana } = useConfirmar();
 
-  // ¿Qué? Archivar y restaurar son el mismo `PATCH` con el estado nuevo.
-  async function cambiarEstado() {
-    setTrabajando("estado");
+  function cerrar() {
+    setTrabajando(null);
+    setError(null);
+    alCerrar();
+  }
+
+  // ¿Qué? Corre la petición; si sale bien avisa a la lista y cierra, si falla deja el motivo en la hoja.
+  async function ejecutar(accion: "estado" | "eliminar", peticion: () => Promise<void>) {
+    setTrabajando(accion);
     setError(null);
     try {
-      await cambiarEstadoTema(idConjunto, tema.id, archivado ? "PENDIENTE" : "ARCHIVADA");
-      if (archivado) {
-        avisarCambioDeAgenda(t("agenda.restoredToast"), { vista: "pendientes" });
-      } else {
-        avisarCambioDeAgenda(t("agenda.archivedToast"), { archivado: tema });
-      }
-      router.back();
+      await peticion();
+      cerrar();
     } catch (fallo) {
       setError(mensajeDeError(fallo, t("agenda.actionError"), t));
       setTrabajando(null);
     }
   }
 
-  const { pedirConfirmacion, ventana } = useConfirmar();
-  function confirmarEliminar() {
+  // ¿Qué? Archivar y restaurar son el mismo `PATCH` con el estado nuevo.
+  function cambiarEstado(actual: ItemAgenda) {
+    const archivado = actual.estado === "ARCHIVADA";
+    void ejecutar("estado", async () => {
+      await cambiarEstadoTema(idConjunto, actual.id, archivado ? "PENDIENTE" : "ARCHIVADA");
+      if (archivado) {
+        avisarCambioDeAgenda(t("agenda.restoredToast"), { vista: "pendientes" });
+      } else {
+        avisarCambioDeAgenda(t("agenda.archivedToast"), { archivado: actual });
+      }
+    });
+  }
+
+  function confirmarEliminar(actual: ItemAgenda) {
     pedirConfirmacion({
       titulo: t("agenda.deleteTitle"),
       mensaje: t("agenda.deleteWarning"),
       confirmar: t("agenda.deleteConfirm"),
-      alConfirmar: () => void eliminar(),
+      alConfirmar: () =>
+        void ejecutar("eliminar", async () => {
+          await eliminarTema(idConjunto, actual.id);
+          avisarCambioDeAgenda(t("agenda.deletedToast"));
+        }),
     });
-  }
-
-  async function eliminar() {
-    setTrabajando("eliminar");
-    setError(null);
-    try {
-      await eliminarTema(idConjunto, tema.id);
-      avisarCambioDeAgenda(t("agenda.deletedToast"));
-      router.back();
-    } catch (fallo) {
-      setError(mensajeDeError(fallo, t("agenda.actionError"), t));
-      setTrabajando(null);
-    }
   }
 
   const ocupado = trabajando !== null;
 
   return (
-    <ScrollView contentContainerStyle={styles.contenido}>
-      <Text style={[styles.menor, { color: theme.textMuted }]}>{elegido.nombreConjunto}</Text>
-      <Text style={[styles.menor, { color: theme.textMuted }]}>{fecha}</Text>
+    <HojaInferior
+      alCerrar={ocupado ? () => {} : cerrar}
+      estiloHoja={styles.hoja}
+      visible={tema !== null}
+    >
+      {tema ? (
+        <VisorDeImagenProvider>
+          <ScrollView style={styles.scroll} contentContainerStyle={styles.contenido}>
+            <View style={styles.encabezado}>
+              <CirculoIcono icono={Calendar} fondo={theme.exitoSoft} color={theme.onExitoSoft} />
+              <View style={styles.datos}>
+                <Text style={[styles.conjunto, { color: theme.text }]}>{nombreConjunto}</Text>
+                <Text style={[styles.menor, { color: theme.textMuted }]}>
+                  {tema.estado === "ARCHIVADA" && tema.archivado_en
+                    ? t("agenda.archivedOn", { fecha: formatearFecha(tema.archivado_en) })
+                    : t("agenda.createdOn", { fecha: formatearFecha(tema.created_at) })}
+                </Text>
+              </View>
+              <View>
+                {tema.estado === "ARCHIVADA" ? (
+                  <Chip icono={Archive} texto={t("agenda.archivedChip")} />
+                ) : (
+                  <Chip texto={t("agenda.pendingTitle")} tono="aviso" />
+                )}
+              </View>
+            </View>
+            <View style={[styles.nota, { backgroundColor: theme.inset }]}>
+              <Text selectable style={[styles.texto, { color: theme.text }]}>
+                {tema.texto}
+              </Text>
+            </View>
+            <MiniaturaImagen estiloImagen={styles.foto} ruta={tema.url_evidencia} />
+          </ScrollView>
 
-      <Text selectable style={[styles.texto, { color: theme.text }]}>
-        {tema.texto}
-      </Text>
-
-      <MiniaturaImagen ruta={tema.url_evidencia} />
-
-      {error ? (
-        <Text accessibilityRole="alert" style={{ color: theme.error }}>
-          {error}
-        </Text>
+          <View style={styles.acciones}>
+            {error ? (
+              <Text accessibilityRole="alert" style={{ color: theme.error }}>
+                {error}
+              </Text>
+            ) : null}
+            <View style={styles.botones}>
+              <Boton
+                alPresionar={() => cambiarEstado(tema)}
+                cargando={trabajando === "estado"}
+                deshabilitado={ocupado}
+                etiqueta={t(tema.estado === "ARCHIVADA" ? "agenda.restore" : "agenda.archive")}
+                icono={tema.estado === "ARCHIVADA" ? ArchiveRestore : Archive}
+                estilo={[styles.boton, tema.estado === "ARCHIVADA" && styles.restaurar]}
+                variante="secundario"
+              />
+              <Boton
+                alPresionar={() => confirmarEliminar(tema)}
+                cargando={trabajando === "eliminar"}
+                deshabilitado={ocupado}
+                accesibilidad={t("agenda.delete")}
+                etiqueta={t("agenda.deleteShort")}
+                icono={Trash2}
+                estilo={styles.boton}
+                variante="peligro"
+              />
+            </View>
+          </View>
+          {ventana}
+        </VisorDeImagenProvider>
       ) : null}
-
-      <View style={styles.acciones}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: ocupado, busy: trabajando === "estado" }}
-          disabled={ocupado}
-          onPress={() => void cambiarEstado()}
-          style={[styles.principal, { backgroundColor: theme.accent, opacity: ocupado ? 0.5 : 1 }]}
-        >
-          {trabajando === "estado" ? (
-            <ActivityIndicator color={theme.onAccent} />
-          ) : (
-            <Text style={{ color: theme.onAccent, fontSize: 16, fontWeight: "600" }}>
-              {t(archivado ? "agenda.restore" : "agenda.archive")}
-            </Text>
-          )}
-        </Pressable>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: ocupado, busy: trabajando === "eliminar" }}
-          disabled={ocupado}
-          onPress={confirmarEliminar}
-          style={[styles.eliminar, { borderColor: theme.error, opacity: ocupado ? 0.5 : 1 }]}
-        >
-          {trabajando === "eliminar" ? (
-            <ActivityIndicator color={theme.error} />
-          ) : (
-            <Text style={{ color: theme.error, fontSize: 16, fontWeight: "600" }}>
-              {t("agenda.delete")}
-            </Text>
-          )}
-        </Pressable>
-      </View>
-      {ventana}
-    </ScrollView>
+    </HojaInferior>
   );
 }
 
 const styles = StyleSheet.create({
-  contenido: { padding: 16, gap: 12 },
+  hoja: { paddingHorizontal: 16, paddingBottom: 32 },
+  scroll: { flexShrink: 1 },
+  contenido: { gap: 12 },
   menor: { fontSize: 12 },
+  encabezado: { flexDirection: "row", alignItems: "center", gap: 12 },
+  datos: { flex: 1 },
+  conjunto: { fontSize: 15, fontWeight: "700" },
+  nota: { borderRadius: 16, padding: 16 },
+  foto: { aspectRatio: 16 / 9 },
   texto: { fontSize: 16, lineHeight: 24 },
-  acciones: { gap: 8, marginTop: 12 },
-  principal: { minHeight: 48, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  eliminar: {
-    minHeight: 48,
-    borderWidth: 1,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 8,
-  },
+  acciones: { gap: 12, paddingTop: 16 },
+  botones: { flexDirection: "row", gap: 12 },
+  boton: { flex: 1, paddingHorizontal: 8 },
+  // «Volver a por tratar» no cabe en media fila: solo entonces su botón se lleva más ancho.
+  restaurar: { flex: 1.6 },
 });

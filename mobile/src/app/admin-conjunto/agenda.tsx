@@ -4,11 +4,12 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { cambiarEstadoTema, pedirAgenda } from "@/agenda/api";
-import { alCambiarAgenda, avisarCambioDeAgenda, elegirTema } from "@/agenda/estado";
+import { alCambiarAgenda, avisarCambioDeAgenda } from "@/agenda/estado";
 import type { ItemAgenda } from "@/agenda/reglas";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { AvisoExito } from "@/components/AvisoExito";
 import { Boton } from "@/components/Boton";
+import { DetalleTemaAgenda } from "@/components/DetalleTemaAgenda";
 import { HojaDescargarAgenda } from "@/components/HojaDescargarAgenda";
 import { EsqueletoLista, EstadoDeError, EstadoVacio } from "@/components/EstadosComunes";
 import { ListaPaginada } from "@/components/ListaPaginada";
@@ -27,7 +28,7 @@ const TIEMPO_DESHACER_MS = 6000;
 //       tratar» y «Archivadas», del conjunto que se elija.
 // ¿Para qué? Es la lista de `AdminConjuntoAgendaPage.tsx` de la web (sección 5 del prototipo). La agenda es por conjunto y solo la ve
 //           su administrador.
-// ¿Impacto? Al archivar un tema el aviso trae «Deshacer» durante 6 segundos (la web lo deja fijo; en el teléfono estorbaría); pasado ese
+// ¿Impacto? Tocar un tema abre su hoja (`DetalleTemaAgenda`) sin salir de la lista (issue #940). Al archivar un tema el aviso trae «Deshacer» durante 6 segundos (la web lo deja fijo; en el teléfono estorbaría); pasado ese
 //           tiempo el tema se recupera desde «Archivadas». Con un solo conjunto no hay selector. Cambiar de conjunto o de pestaña reinicia la lista desde el principio. Al agregar,
 //           archivar, restaurar o eliminar un tema (ver `agenda/estado.ts`) la lista vuelve a pedir y muestra arriba qué pasó.
 export default function Agenda() {
@@ -40,6 +41,7 @@ export default function Agenda() {
   const [version, setVersion] = useState(0);
   const [aviso, setAviso] = useState<string | null>(null);
   const [descargando, setDescargando] = useState(false);
+  const [abierto, setAbierto] = useState<ItemAgenda | null>(null);
   const [recienArchivado, setRecienArchivado] = useState<ItemAgenda | null>(null);
   const idConjunto = datos.conjuntos.find((c) => c.id_conjunto_residencial === elegido)
     ? elegido
@@ -176,19 +178,7 @@ export default function Agenda() {
         keyExtractor={(tema) => tema.id}
         pedir={pedirAgenda(idConjunto, vista)}
         renderItem={({ item }) => (
-          <TarjetaTemaAgenda
-            alAbrir={() => {
-              elegirTema({
-                tema: item,
-                idConjunto,
-                nombreConjunto:
-                  datos.conjuntos.find((c) => c.id_conjunto_residencial === idConjunto)
-                    ?.nombre_conjunto ?? "",
-              });
-              router.push({ pathname: "/admin-conjunto/tema-agenda", params: { id: item.id } });
-            }}
-            tema={item}
-          />
+          <TarjetaTemaAgenda alAbrir={() => setAbierto(item)} tema={item} />
         )}
         vacio={vacio}
       />
@@ -198,6 +188,12 @@ export default function Agenda() {
         estadoInicial={vista === "archivadas" ? "ARCHIVADA" : "PENDIENTE"}
         idConjunto={idConjunto}
         nombreConjunto={nombreConjunto}
+      />
+      <DetalleTemaAgenda
+        alCerrar={() => setAbierto(null)}
+        idConjunto={idConjunto}
+        nombreConjunto={nombreConjunto}
+        tema={abierto}
       />
     </Pantalla>
   );
