@@ -433,10 +433,9 @@
       "esperar": "Wait until the image finishes uploading."
     },
     "comentarioOpcional": "Comment (optional)",
-    "tuConsulta": "Your request",
-    "volver": "Back to the list",
     "sinConjunto": "None in particular",
-    "sinRespuesta": "There is no reply yet. We will let you know when the team answers."
+    "sinRespuesta": "There is no reply yet. We will let you know when the team answers.",
+    "tu": "You · {{fecha}}"
   },
   "inicioResidente": {
     "saludo": "Hi, {{nombre}}",

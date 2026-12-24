@@ -16,8 +16,7 @@ type Vista = "escribir" | "mias";
 //       equipo de VerdeApp y «Mis novedades» para ver lo enviado y lo que respondieron.
 // ¿Para qué? Es el soporte de la web (NovedadesEnviadas.tsx) para Residente, Reciclador y Administrador de Conjunto.
 //           El Administrador del Sistema atiende estas consultas en «Solicitudes», no las escribe.
-// ¿Impacto? Escribir va por pasos (issue #923): las pestañas solo se ven en la lista de problemas; la solución y el
-//           formulario usan toda la pantalla. Al enviar se pasa a «Mis novedades», que se pide de nuevo al montarse.
+// ¿Impacto? Escribir va por pasos (issue #923): la lista de problemas en la página y lo demás en una hoja. Al enviar se pasa a «Mis novedades», que se pide de nuevo al montarse.
 export default function Soporte() {
   const { t } = useTranslation();
   // ¿Qué? Tocar el aviso de una respuesta abre directo «Mis novedades» (`/soporte?vista=mias`); sin parámetro abre «Escribir».
@@ -25,7 +24,6 @@ export default function Soporte() {
   const [vista, setVista] = useState<Vista>(inicial === "mias" ? "mias" : "escribir");
   const [paso, setPaso] = useState<PasoSoporte>("problema");
   const [enviada, setEnviada] = useState(false);
-  const conPestanas = vista === "mias" || paso === "problema" || paso === "resuelta";
 
   function cambiarVista(nueva: Vista) {
     setVista(nueva);
@@ -35,17 +33,15 @@ export default function Soporte() {
 
   return (
     <Pantalla sinTeclado>
-      {conPestanas ? (
-        <Pestanas
-          bajoElTitulo
-          activa={vista}
-          alElegir={cambiarVista}
-          pestanas={[
-            { id: "escribir", texto: t("soporte.tabEscribir") },
-            { id: "mias", texto: t("soporte.tabMias") },
-          ]}
-        />
-      ) : null}
+      <Pestanas
+        bajoElTitulo
+        activa={vista}
+        alElegir={cambiarVista}
+        pestanas={[
+          { id: "escribir", texto: t("soporte.tabEscribir") },
+          { id: "mias", texto: t("soporte.tabMias") },
+        ]}
+      />
       <ContenidoDePestana clave={vista}>
         {vista === "mias" ? (
           <>

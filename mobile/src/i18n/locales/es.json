@@ -433,10 +433,9 @@
       "esperar": "Espera a que termine de subir la imagen."
     },
     "comentarioOpcional": "Comentario (opcional)",
-    "tuConsulta": "Tu consulta",
-    "volver": "Volver a la lista",
     "sinConjunto": "Ninguno en particular",
-    "sinRespuesta": "Todavía no hay respuesta. Te avisaremos cuando el equipo responda."
+    "sinRespuesta": "Todavía no hay respuesta. Te avisaremos cuando el equipo responda.",
+    "tu": "Tú · {{fecha}}"
   },
   "inicioResidente": {
     "saludo": "Hola, {{nombre}}",

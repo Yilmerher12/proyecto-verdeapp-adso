@@ -1,8 +1,7 @@
 import "@testing-library/react-native/matchers";
 
-import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
 import * as ImagePicker from "expo-image-picker";
-import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
@@ -123,7 +122,7 @@ describe("Soporte técnico", () => {
     return usuario;
   }
 
-  it("la tarjeta es corta y al tocarla se ve la prioridad y la respuesta", async () => {
+  it("la fila es corta y al tocarla se ve la prioridad y la respuesta", async () => {
     await abrirDetalle(
       novedad({
         estado: "RESUELTA",
@@ -134,6 +133,10 @@ describe("Soporte técnico", () => {
     );
 
     expect(await screen.findByText("Prioridad alta")).toBeOnTheScreen();
+    expect(screen.getByTestId("avance")).toHaveAccessibleName("Resuelta");
+    expect(
+      screen.getByText(`Tú · ${formatearFecha("2026-12-10T15:00:00Z", "es")}`),
+    ).toBeOnTheScreen();
     expect(screen.getByText("Ya corregimos tu reporte.")).toBeOnTheScreen();
     expect(
       screen.getByText(
@@ -150,7 +153,7 @@ describe("Soporte técnico", () => {
     ).toBeOnTheScreen();
   });
 
-  it("la tarjeta trae miniatura y la foto se amplía desde el detalle", async () => {
+  it("la fila trae miniatura y la foto se amplía desde el detalle", async () => {
     const usuario = await abrirDetalle(novedad({ url_imagen: "/uploads/adjuntos/captura.png" }));
     expect(screen.getByTestId("miniatura-consulta", { includeHiddenElements: true })).toBeTruthy();
 
@@ -314,18 +317,19 @@ describe("formulario «Escribir»", () => {
     expect(screen.queryByDisplayValue("Sale en blanco")).toBeNull();
   });
 
-  it("el botón atrás vuelve un paso, sin salir de Soporte", async () => {
-    // Se entra desde «Cuenta», como en la app: así hay una pantalla a la cual volver.
-    await abrir("/cuenta", 2);
-    const usuario = userEvent.setup();
-    await usuario.press(await screen.findByText("Soporte técnico"));
-    await irAlFormulario(usuario);
+  // En el teléfono, el botón atrás con la hoja abierta llega al `Modal` como `requestClose`.
+  const atras = () =>
+    fireEvent(screen.getByTestId("hoja-panel", { includeHiddenElements: true }), "requestClose");
 
-    await act(async () => router.back());
+  it("el botón atrás vuelve un paso y después cierra la hoja", async () => {
+    await abrir("/soporte", 2);
+    await irAlFormulario(userEvent.setup());
+
+    await atras();
     expect(screen.getByText("Prueba esto primero")).toBeOnTheScreen();
 
-    await act(async () => router.back());
-    expect(screen.getByRole("tab", { name: "Escribir" })).toBeOnTheScreen();
+    await atras();
+    await waitFor(() => expect(screen.queryByText("Prueba esto primero")).toBeNull());
     expect(screen).toHavePathname("/soporte");
   });
 
@@ -387,13 +391,13 @@ describe("asistente «Prueba esto primero»", () => {
 
     expect(screen.getByText("Prueba esto primero")).toBeOnTheScreen();
     expect(
-      screen.getByText("1. Desliza hacia abajo en la pantalla para recargarla."),
+      screen.getByLabelText("1. Desliza hacia abajo en la pantalla para recargarla."),
     ).toBeOnTheScreen();
     expect(screen.getByText("¿Esto resolvió tu duda?")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "Enviar consulta" })).toBeNull();
   });
 
-  it("«Sí, ya la resolví» agradece, no envía nada y vuelve a la lista", async () => {
+  it("«Sí, ya la resolví» agradece, no envía nada y se cierra la hoja", async () => {
     const usuario = await elegir(2, FALLA);
     await usuario.press(screen.getByRole("button", { name: "Sí, ya la resolví" }));
 
@@ -402,7 +406,7 @@ describe("asistente «Prueba esto primero»", () => {
     ).toBeOnTheScreen();
     expect(envios()).toHaveLength(0);
 
-    await usuario.press(screen.getByRole("button", { name: "Volver a la lista" }));
+    await usuario.press(screen.getByText("Cerrar"));
     expect(screen.getByRole("button", { name: FALLA })).toBeOnTheScreen();
   });
 
@@ -421,7 +425,7 @@ describe("asistente «Prueba esto primero»", () => {
     await elegir(3, "No puedo enviar una auditoría o mis fotos no se suben");
 
     expect(
-      screen.getByText("1. Las fotos deben ser JPG, PNG o WEBP y pesar máximo 5 MB."),
+      screen.getByLabelText("1. Las fotos deben ser JPG, PNG o WEBP y pesar máximo 5 MB."),
     ).toBeOnTheScreen();
   });
 });

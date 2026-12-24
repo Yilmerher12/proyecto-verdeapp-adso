@@ -1,15 +1,13 @@
 import { useState } from "react";
 import { Image } from "expo-image";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { esImagen, urlDeArchivo } from "@/api/archivos";
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
-import { Chip } from "@/components/Chip";
 import { HojaConsulta } from "@/components/HojaConsulta";
 import { ListaPaginada } from "@/components/ListaPaginada";
-import { Tarjeta } from "@/components/Tarjeta";
 import { tonoDeEstadoSoporte } from "@/components/tonos-de-chip";
 import { formatearFecha } from "@/fechas/formato";
 import { useTheme } from "@/hooks/use-theme";
@@ -17,7 +15,7 @@ import { useTheme } from "@/hooks/use-theme";
 type NovedadEnviada = components["schemas"]["NovedadEnviadaResponse"];
 type Pagina = components["schemas"]["PaginaDeNovedadesEnviadasResponse"];
 
-// ¿Qué? «Mis novedades»: lo que la persona le envió al equipo de VerdeApp, en tarjetas cortas que abren su detalle.
+// ¿Qué? «Mis novedades»: lo que la persona le envió al equipo de VerdeApp, en filas cortas que abren su detalle.
 //       Va paginado con scroll infinito.
 // ¿Para qué? Es `MisNovedadesEnviadas` de la web. La persona sabe si su consulta se vio y qué le contestaron.
 // ¿Impacto? El estado lleva color Y texto: el color no es la única señal. La lista se pide al montarse, así que volver
@@ -37,11 +35,12 @@ export function MisNovedades() {
   return (
     <>
       <ListaPaginada<NovedadEnviada>
+        agrupada
         clave="mias"
         keyExtractor={(n) => n.id}
         pedir={pedirNovedades}
         renderItem={({ item }) => (
-          <TarjetaEnviada
+          <FilaEnviada
             novedad={item}
             alAbrir={() => {
               setElegida(item);
@@ -56,28 +55,36 @@ export function MisNovedades() {
   );
 }
 
-// ¿Qué? Estado, fecha, dos líneas del texto y la miniatura. Toda la tarjeta es el botón: la foto se amplía en el detalle.
-function TarjetaEnviada({ novedad: n, alAbrir }: { novedad: NovedadEnviada; alAbrir: () => void }) {
+// ¿Qué? El color del punto y de la palabra del estado: los mismos tonos de los chips (ámbar, azul y verde).
+const COLOR_DE_ESTADO = { aviso: "warning", info: "info", exito: "exito" } as const;
+
+// ¿Qué? Una fila: dos líneas del texto, el estado con punto y palabra, la fecha y la miniatura. Toda la fila es el botón:
+//       la foto se amplía en el detalle.
+function FilaEnviada({ novedad: n, alAbrir }: { novedad: NovedadEnviada; alAbrir: () => void }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const estado = t(`soporte.estado.${n.estado}`, { defaultValue: n.estado });
   const fecha = formatearFecha(n.created_at);
   const foto = esImagen(n.url_imagen) ? urlDeArchivo(n.url_imagen) : null;
+  const tono = tonoDeEstadoSoporte(n.estado);
+  const color = tono in COLOR_DE_ESTADO ? theme[COLOR_DE_ESTADO[tono as "info"]] : theme.textMuted;
 
   return (
-    <Tarjeta
-      accesibilidad={`${estado}. ${fecha}. ${n.texto}`}
-      alPresionar={alAbrir}
-      estilo={styles.tarjeta}
+    <Pressable
+      accessibilityLabel={`${estado}. ${fecha}. ${n.texto}`}
+      accessibilityRole="button"
+      onPress={alAbrir}
+      style={styles.fila}
     >
       <View style={styles.contenido}>
-        <View style={styles.cabecera}>
-          <Chip texto={estado} tono={tonoDeEstadoSoporte(n.estado)} />
-          <Text style={[styles.fecha, { color: theme.textMuted }]}>{fecha}</Text>
-        </View>
         <Text numberOfLines={2} style={{ color: theme.text, fontSize: 15 }}>
           {n.texto}
         </Text>
+        <View style={styles.pie}>
+          <View style={[styles.punto, { backgroundColor: color }]} />
+          <Text style={[styles.estado, { color }]}>{estado}</Text>
+          <Text style={[styles.fecha, { color: theme.textMuted }]}>· {fecha}</Text>
+        </View>
       </View>
       {foto ? (
         <Image
@@ -88,14 +95,16 @@ function TarjetaEnviada({ novedad: n, alAbrir }: { novedad: NovedadEnviada; alAb
           testID="miniatura-consulta"
         />
       ) : null}
-    </Tarjeta>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { flexDirection: "row", gap: 12, padding: 14, marginHorizontal: 16, marginTop: 10 },
-  contenido: { flex: 1, gap: 8 },
-  cabecera: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 },
-  fecha: { fontSize: 12 },
-  foto: { width: 64, height: 64, borderRadius: 12 },
+  fila: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14 },
+  contenido: { flex: 1, gap: 6 },
+  pie: { flexDirection: "row", alignItems: "center", gap: 6 },
+  punto: { width: 8, height: 8, borderRadius: 4 },
+  estado: { fontSize: 13, fontWeight: "700" },
+  fecha: { fontSize: 13 },
+  foto: { width: 52, height: 52, borderRadius: 10 },
 });
