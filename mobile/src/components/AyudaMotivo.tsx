@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { Boton } from "@/components/Boton";
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
-import { MOTIVO_OTROS } from "@/soporte/motivos";
 import { Info, Lightbulb } from "lucide-react-native";
 
 // ¿Qué? Cuántos pasos de ayuda tiene cada motivo. Los que no están aquí los revisa una persona.
@@ -19,63 +18,59 @@ const PASOS_POR_MOTIVO: Record<string, number> = {
   recicladorAuditoria: 3,
 };
 
-// ¿Qué? Tarjeta «Prueba esto primero» con los pasos del motivo elegido y la pregunta «¿Esto resolvió tu duda?».
-//       Los motivos sin pasos muestran «Esta consulta la revisa una persona». Con «Otros» no se muestra nada.
-// ¿Impacto? «Sí» cierra la consulta (el formulario borra el motivo y agradece). «No» lleva a «Enviar consulta».
-//           La tarjeta se anuncia a los lectores de pantalla como un aviso (`accessibilityRole="summary"`).
+// ¿Qué? El segundo paso de «Escribir»: los pasos del motivo y «¿Esto resolvió tu duda?», o el aviso de que lo revisa una
+//       persona cuando no hay pasos (incluido «Otros»).
+// ¿Impacto? «Sí» es el botón principal porque evita una consulta. La tarjeta se anuncia a los lectores de pantalla.
 export function AyudaMotivo({
   motivo,
   alResolver,
-  alNoResolver,
+  alContactar,
 }: {
   motivo: string;
   alResolver: () => void;
-  alNoResolver: () => void;
+  alContactar: () => void;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  if (!motivo || motivo === MOTIVO_OTROS) return null;
-
   const cantidad = PASOS_POR_MOTIVO[motivo] ?? 0;
   const conPasos = cantidad > 0;
   const pasos = Array.from({ length: cantidad }, (_, i) =>
     t(`soporte.ayuda.${motivo}.paso${i + 1}`),
   );
+  const Icono = conPasos ? Lightbulb : Info;
 
   return (
-    <Tarjeta estilo={styles.tarjeta}>
-      <View style={styles.titulo}>
+    <>
+      <Tarjeta estilo={styles.tarjeta}>
+        <View style={styles.titulo}>
+          <Icono size={20} color={theme.accent} />
+          <Text accessibilityRole="header" style={[styles.textoTitulo, { color: theme.text }]}>
+            {t(conPasos ? "soporte.ayuda.titulo" : "soporte.ayuda.personaTitulo")}
+          </Text>
+        </View>
         {conPasos ? (
-          <Lightbulb size={20} color={theme.accent} />
-        ) : (
-          <Info size={20} color={theme.accent} />
-        )}
-        <Text accessibilityRole="header" style={[styles.textoTitulo, { color: theme.text }]}>
-          {t(conPasos ? "soporte.ayuda.titulo" : "soporte.ayuda.personaTitulo")}
-        </Text>
-      </View>
-
-      {conPasos ? (
-        <>
-          {pasos.map((paso, i) => (
+          pasos.map((paso, i) => (
             <Text key={paso} style={{ color: theme.text, fontSize: 15 }}>
               {i + 1}. {paso}
             </Text>
-          ))}
+          ))
+        ) : (
+          <Text style={{ color: theme.text, fontSize: 15 }}>{t("soporte.ayuda.persona")}</Text>
+        )}
+      </Tarjeta>
+
+      {conPasos ? (
+        <>
           <Text style={{ color: theme.text, fontWeight: "700" }}>
             {t("soporte.ayuda.pregunta")}
           </Text>
-          <Boton etiqueta={t("soporte.ayuda.si")} alPresionar={alResolver} variante="secundario" />
-          <Boton
-            etiqueta={t("soporte.ayuda.no")}
-            alPresionar={alNoResolver}
-            variante="secundario"
-          />
+          <Boton etiqueta={t("soporte.ayuda.si")} alPresionar={alResolver} />
+          <Boton etiqueta={t("soporte.ayuda.no")} alPresionar={alContactar} variante="secundario" />
         </>
       ) : (
-        <Text style={{ color: theme.text, fontSize: 15 }}>{t("soporte.ayuda.persona")}</Text>
+        <Boton etiqueta={t("soporte.ayuda.contactar")} alPresionar={alContactar} />
       )}
-    </Tarjeta>
+    </>
   );
 }
 

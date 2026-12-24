@@ -1,7 +1,8 @@
 import "@testing-library/react-native/matchers";
 
-import { screen, userEvent, waitFor } from "@testing-library/react-native";
+import { act, screen, userEvent, waitFor } from "@testing-library/react-native";
 import * as ImagePicker from "expo-image-picker";
+import { router } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
@@ -114,20 +115,25 @@ describe("Soporte técnico", () => {
     expect(screen.getByRole("tab", { name: "Escribir" })).not.toBeSelected();
   });
 
-  it("Mis novedades muestra el estado, la prioridad, la fecha y la respuesta", async () => {
-    await abrir("/soporte", 2, [
+  async function abrirDetalle(consulta: Novedad) {
+    await abrir("/soporte", 2, [consulta]);
+    const usuario = userEvent.setup();
+    await usuario.press(screen.getByRole("tab", { name: "Mis novedades" }));
+    await usuario.press(await screen.findByRole("button", { name: new RegExp(consulta.texto) }));
+    return usuario;
+  }
+
+  it("la tarjeta es corta y al tocarla se ve la prioridad y la respuesta", async () => {
+    await abrirDetalle(
       novedad({
         estado: "RESUELTA",
         prioridad: "ALTA",
         respuesta: "Ya corregimos tu reporte.",
         respondida_at: "2026-12-11T10:00:00Z",
       }),
-    ]);
+    );
 
-    await userEvent.setup().press(screen.getByRole("tab", { name: "Mis novedades" }));
-
-    expect(await screen.findByText("Resuelta")).toBeOnTheScreen();
-    expect(screen.getByText("Prioridad alta")).toBeOnTheScreen();
+    expect(await screen.findByText("Prioridad alta")).toBeOnTheScreen();
     expect(screen.getByText("Ya corregimos tu reporte.")).toBeOnTheScreen();
     expect(
       screen.getByText(
@@ -136,11 +142,18 @@ describe("Soporte técnico", () => {
     ).toBeOnTheScreen();
   });
 
-  it("la foto de una consulta enviada se toca y se abre en el visor de la app", async () => {
-    await abrir("/soporte", 2, [novedad({ url_imagen: "/uploads/adjuntos/captura.png" })]);
-    const usuario = userEvent.setup();
+  it("sin respuesta, el detalle lo dice", async () => {
+    await abrirDetalle(novedad());
 
-    await usuario.press(screen.getByRole("tab", { name: "Mis novedades" }));
+    expect(
+      await screen.findByText("Todavía no hay respuesta. Te avisaremos cuando el equipo responda."),
+    ).toBeOnTheScreen();
+  });
+
+  it("la tarjeta trae miniatura y la foto se amplía desde el detalle", async () => {
+    const usuario = await abrirDetalle(novedad({ url_imagen: "/uploads/adjuntos/captura.png" }));
+    expect(screen.getByTestId("miniatura-consulta", { includeHiddenElements: true })).toBeTruthy();
+
     await usuario.press(await screen.findByRole("button", { name: "Ampliar imagen" }));
 
     expect(await screen.findByLabelText("Imagen ampliada")).toBeOnTheScreen();
@@ -168,13 +181,32 @@ describe("Soporte técnico", () => {
 const envios = () => llamadas.filter((c) => c.method === "post" && esRuta(c, "novedades-enviadas"));
 const cuerpoDelEnvio = () => JSON.parse(String(envios()[0].data));
 
-describe("formulario «Escribir»", () => {
+const FALLA = "Algo no carga o la aplicación muestra un error";
+const ENVIADA = "Consulta enviada. El Administrador del Sistema la revisará.";
+type Usuario = ReturnType<typeof userEvent.setup>;
+
+// ¿Qué? Elige el problema y pasa de la solución al formulario «Tu consulta».
+async function irAlFormulario(usuario: Usuario, motivo: string = FALLA) {
+  await usuario.press(await screen.findByRole("button", { name: motivo }));
+  await usuario.press(
+    screen.getByRole("button", { name: /^(No, contactar a VerdeApp|Contactar a VerdeApp)$/ }),
+  );
+}
+
+const enviar = (usuario: Usuario) =>
+  usuario.press(screen.getByRole("button", { name: "Enviar consulta" }));
+
+function prepararSoporte() {
   beforeEach(async () => {
     await i18n.changeLanguage("es");
     reiniciarLlamadas();
     registrarAlExpirarSesion(null);
     await borrarTokens();
   });
+}
+
+describe("formulario «Escribir»", () => {
+  prepararSoporte();
 
   it.each([
     [2, "Mi conjunto, torre o apartamento no es el correcto"],
@@ -183,55 +215,56 @@ describe("formulario «Escribir»", () => {
   ])("el rol %i ve primero sus motivos propios, los comunes y «Otros»", async (rol, propio) => {
     await abrir("/soporte", rol);
 
-    expect(await screen.findByRole("radio", { name: propio })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: propio })).toBeOnTheScreen();
     expect(
-      screen.getByRole("radio", { name: "No puedo iniciar sesión o recuperar mi contraseña" }),
+      screen.getByRole("button", { name: "No puedo iniciar sesión o recuperar mi contraseña" }),
     ).toBeOnTheScreen();
-    expect(screen.getByRole("radio", { name: "Otros" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Otros" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Enviar consulta" })).toBeNull();
   });
 
-  it("«Enviar consulta» está apagado hasta elegir un motivo", async () => {
-    await abrir("/soporte", 2);
-    const enviar = await screen.findByRole("button", { name: "Enviar consulta" });
-
-    expect(enviar).toBeDisabled();
-    expect(screen.getByText("Elige un motivo para poder enviar.")).toBeOnTheScreen();
-  });
-
-  it("con un motivo de la lista envía el texto del motivo y avisa que se envió", async () => {
+  it("sin comentario envía el texto del motivo y pasa a «Mis novedades»", async () => {
     await abrir("/soporte", 2);
     const usuario = userEvent.setup();
 
-    await usuario.press(
-      await screen.findByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
-    );
-    await usuario.press(screen.getByRole("button", { name: "Enviar consulta" }));
+    await irAlFormulario(usuario);
+    await enviar(usuario);
 
-    expect(
-      await screen.findByText("Consulta enviada. El Administrador del Sistema la revisará."),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText(ENVIADA)).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: "Mis novedades" })).toBeSelected();
     expect(cuerpoDelEnvio()).toEqual({
-      texto: "Algo no carga o la aplicación muestra un error",
+      texto: FALLA,
       motivo: "falla",
       url_imagen: null,
       id_conjunto_residencial: null,
     });
-    expect(screen.getByRole("button", { name: "Enviar consulta" })).toBeDisabled();
+  });
+
+  it("el comentario viaja dentro del texto, detrás del motivo", async () => {
+    await abrir("/soporte", 2);
+    const usuario = userEvent.setup();
+
+    await irAlFormulario(usuario);
+    await usuario.type(screen.getByLabelText("Comentario (opcional)"), "  Sale en blanco  ");
+    await enviar(usuario);
+
+    await waitFor(() => expect(envios()).toHaveLength(1));
+    expect(cuerpoDelEnvio().texto).toBe(`${FALLA}: Sale en blanco`);
   });
 
   it("con «Otros» el comentario es obligatorio y se envía con el prefijo", async () => {
     await abrir("/soporte", 3);
     const usuario = userEvent.setup();
 
-    await usuario.press(await screen.findByRole("radio", { name: "Otros" }));
+    await irAlFormulario(usuario, "Otros");
     expect(screen.getByRole("button", { name: "Enviar consulta" })).toBeDisabled();
     expect(screen.getByText("Con Otros, el comentario es obligatorio.")).toBeOnTheScreen();
 
     await usuario.type(
-      screen.getByLabelText("Comentario (obligatorio con Otros)"),
+      screen.getByLabelText("Comentario (obligatorio)"),
       "  No sé a quién escribirle  ",
     );
-    await usuario.press(screen.getByRole("button", { name: "Enviar consulta" }));
+    await enviar(usuario);
 
     await waitFor(() => expect(envios()).toHaveLength(1));
     expect(cuerpoDelEnvio()).toMatchObject({
@@ -240,19 +273,60 @@ describe("formulario «Escribir»", () => {
     });
   });
 
-  it("si el servidor rechaza el envío muestra el motivo y conserva lo elegido", async () => {
+  it("si el servidor rechaza el envío muestra el motivo y conserva lo escrito", async () => {
     await abrir("/soporte", 2, [], 500);
     const usuario = userEvent.setup();
 
-    await usuario.press(
-      await screen.findByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
-    );
-    await usuario.press(screen.getByRole("button", { name: "Enviar consulta" }));
+    await irAlFormulario(usuario);
+    await usuario.type(screen.getByLabelText("Comentario (opcional)"), "Sale en blanco");
+    await enviar(usuario);
 
     expect(await screen.findByText("No se pudo guardar.")).toBeOnTheScreen();
-    expect(
-      screen.getByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
-    ).toBeChecked();
+    expect(screen.getByDisplayValue("Sale en blanco")).toBeOnTheScreen();
+  });
+
+  it("«Cancelar» sin nada escrito vuelve a la lista sin preguntar", async () => {
+    await abrir("/soporte", 2);
+    const usuario = userEvent.setup();
+
+    await irAlFormulario(usuario);
+    await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
+
+    expect(screen.getByRole("tab", { name: "Escribir" })).toBeOnTheScreen();
+    expect(screen.queryByText("¿Descartar los cambios?")).toBeNull();
+  });
+
+  it("«Cancelar» con algo escrito pregunta antes de borrarlo", async () => {
+    await abrir("/soporte", 2);
+    const usuario = userEvent.setup();
+
+    await irAlFormulario(usuario);
+    await usuario.type(screen.getByLabelText("Comentario (opcional)"), "Sale en blanco");
+    await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
+    await usuario.press(screen.getByRole("button", { name: "Seguir editando" }));
+    expect(screen.getByDisplayValue("Sale en blanco")).toBeOnTheScreen();
+
+    await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
+    await usuario.press(screen.getByRole("button", { name: "Sí, descartar" }));
+
+    expect(screen.getByRole("tab", { name: "Escribir" })).toBeOnTheScreen();
+    await irAlFormulario(usuario);
+    expect(screen.queryByDisplayValue("Sale en blanco")).toBeNull();
+  });
+
+  it("el botón atrás vuelve un paso, sin salir de Soporte", async () => {
+    // Se entra desde «Cuenta», como en la app: así hay una pantalla a la cual volver.
+    await abrir("/cuenta", 2);
+    const usuario = userEvent.setup();
+    await usuario.press(await screen.findByText("Soporte técnico"));
+    await irAlFormulario(usuario);
+
+    await act(async () => router.back());
+    expect(screen.getByText("Prueba esto primero")).toBeOnTheScreen();
+
+    await act(async () => router.back());
+    expect(screen.getByRole("tab", { name: "Escribir" })).toBeOnTheScreen();
+    expect(screen).toHavePathname("/soporte");
   });
 
   it("el Administrador de Conjunto con dos conjuntos elige de cuál habla", async () => {
@@ -262,116 +336,89 @@ describe("formulario «Escribir»", () => {
     ]);
     const usuario = userEvent.setup();
 
+    await irAlFormulario(usuario);
     await usuario.press(
-      await screen.findByRole("button", { name: "¿De qué conjunto hablas?: Altos de Usaquén" }),
+      await screen.findByRole("button", {
+        name: "¿De qué conjunto hablas?: Ninguno en particular",
+      }),
     );
     await usuario.press(await screen.findByText("Torres del Parque"));
-    await usuario.press(
-      screen.getByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
-    );
-    await usuario.press(screen.getByRole("button", { name: "Enviar consulta" }));
+    await enviar(usuario);
 
     await waitFor(() => expect(envios()).toHaveLength(1));
     expect(cuerpoDelEnvio().id_conjunto_residencial).toBe("c-2");
   });
 
-  it("con un solo conjunto no muestra el selector", async () => {
+  it("con un solo conjunto no muestra el campo", async () => {
     await abrir("/soporte", 4, [], 201, [
       { id_conjunto_residencial: "c-1", nombre_conjunto: "Altos de Usaquén" },
     ]);
-    await screen.findByRole("radio", { name: "Otros" });
+    await irAlFormulario(userEvent.setup());
 
     expect(screen.queryByText("¿De qué conjunto hablas?")).toBeNull();
+  });
+
+  it("en inglés los pasos y el formulario salen traducidos", async () => {
+    await i18n.changeLanguage("en");
+    await abrir("/soporte", 2);
+    const usuario = userEvent.setup();
+
+    await usuario.press(
+      await screen.findByRole("button", { name: i18n.t("soporte.motivos.otros") }),
+    );
+    await usuario.press(screen.getByRole("button", { name: "Contact VerdeApp" }));
+
+    expect(screen.getByLabelText("Comment (required)")).toBeOnTheScreen();
   });
 });
 
 describe("asistente «Prueba esto primero»", () => {
-  beforeEach(async () => {
-    await i18n.changeLanguage("es");
-    reiniciarLlamadas();
-    registrarAlExpirarSesion(null);
-    await borrarTokens();
-  });
+  prepararSoporte();
 
-  it("un motivo con pasos los muestra y pregunta si resolvió la duda", async () => {
-    await abrir("/soporte", 2);
+  async function elegir(rol: number, motivo: string) {
+    await abrir("/soporte", rol);
+    const usuario = userEvent.setup();
+    await usuario.press(await screen.findByRole("button", { name: motivo }));
+    return usuario;
+  }
 
-    await userEvent.setup().press(
-      await screen.findByRole("radio", {
-        name: "Algo no carga o la aplicación muestra un error",
-      }),
-    );
+  it("un motivo con pasos los muestra antes del formulario", async () => {
+    await elegir(2, FALLA);
 
     expect(screen.getByText("Prueba esto primero")).toBeOnTheScreen();
     expect(
       screen.getByText("1. Desliza hacia abajo en la pantalla para recargarla."),
     ).toBeOnTheScreen();
-    expect(screen.getByText("2. Revisa tu conexión a internet.")).toBeOnTheScreen();
     expect(screen.getByText("¿Esto resolvió tu duda?")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Enviar consulta" })).toBeNull();
   });
 
-  it("«Sí, ya la resolví» borra el motivo, agradece y no envía nada", async () => {
-    await abrir("/soporte", 2);
-    const usuario = userEvent.setup();
-
-    await usuario.press(
-      await screen.findByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
-    );
+  it("«Sí, ya la resolví» agradece, no envía nada y vuelve a la lista", async () => {
+    const usuario = await elegir(2, FALLA);
     await usuario.press(screen.getByRole("button", { name: "Sí, ya la resolví" }));
 
     expect(
       screen.getByText("Nos alegra que lo pudieras resolver. Si algo más falla, aquí estamos."),
     ).toBeOnTheScreen();
-    expect(screen.queryByText("Prueba esto primero")).toBeNull();
-    expect(screen.getByRole("button", { name: "Enviar consulta" })).toBeDisabled();
     expect(envios()).toHaveLength(0);
+
+    await usuario.press(screen.getByRole("button", { name: "Volver a la lista" }));
+    expect(screen.getByRole("button", { name: FALLA })).toBeOnTheScreen();
   });
 
-  it("«No, quiero enviar mi consulta» deja el motivo y permite enviar", async () => {
-    await abrir("/soporte", 2);
-    const usuario = userEvent.setup();
+  it.each(["Tengo una sugerencia para mejorar VerdeApp", "Otros"])(
+    "«%s» no tiene pasos: avisa que lo revisa una persona",
+    async (motivo) => {
+      await elegir(2, motivo);
 
-    await usuario.press(
-      await screen.findByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
-    );
-    await usuario.press(screen.getByRole("button", { name: "No, quiero enviar mi consulta" }));
-
-    expect(
-      screen.getByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
-    ).toBeChecked();
-    expect(screen.getByRole("button", { name: "Enviar consulta" })).toBeEnabled();
-  });
-
-  it("un motivo sin pasos avisa que lo revisa una persona", async () => {
-    await abrir("/soporte", 2);
-
-    await userEvent
-      .setup()
-      .press(
-        await screen.findByRole("radio", { name: "Tengo una sugerencia para mejorar VerdeApp" }),
-      );
-
-    expect(screen.getByText("Esta consulta la revisa una persona")).toBeOnTheScreen();
-    expect(screen.queryByText("¿Esto resolvió tu duda?")).toBeNull();
-  });
-
-  it("«Otros» no muestra ayuda", async () => {
-    await abrir("/soporte", 2);
-
-    await userEvent.setup().press(await screen.findByRole("radio", { name: "Otros" }));
-
-    expect(screen.queryByText("Prueba esto primero")).toBeNull();
-    expect(screen.queryByText("Esta consulta la revisa una persona")).toBeNull();
-  });
+      expect(screen.getByText("Esta consulta la revisa una persona")).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Contactar a VerdeApp" })).toBeOnTheScreen();
+      expect(screen.queryByText("¿Esto resolvió tu duda?")).toBeNull();
+    },
+  );
 
   it("el Reciclador tiene pasos propios para las fotos de la auditoría", async () => {
-    await abrir("/soporte", 3);
-
-    await userEvent.setup().press(
-      await screen.findByRole("radio", {
-        name: "No puedo enviar una auditoría o mis fotos no se suben",
-      }),
-    );
+    await elegir(3, "No puedo enviar una auditoría o mis fotos no se suben");
 
     expect(
       screen.getByText("1. Las fotos deben ser JPG, PNG o WEBP y pesar máximo 5 MB."),
@@ -382,7 +429,8 @@ describe("asistente «Prueba esto primero»", () => {
 const subidas = () => llamadas.filter((c) => c.method === "post" && esRuta(c, "uploads/adjunto"));
 
 // ¿Qué? Toca «Adjuntar imagen» y elige la opción de la hoja inferior.
-async function adjuntar(usuario: ReturnType<typeof userEvent.setup>, opcion: string) {
+async function adjuntar(usuario: Usuario, opcion: string) {
+  if (!screen.queryByRole("button", { name: "Enviar consulta" })) await irAlFormulario(usuario);
   await usuario.press(await screen.findByRole("button", { name: "Adjuntar imagen" }));
   await usuario.press(screen.getByRole("button", { name: opcion }));
 }
@@ -408,16 +456,11 @@ describe("imagen adjunta", () => {
 
     expect(await screen.findByLabelText("Vista previa de la imagen adjunta")).toBeOnTheScreen();
     expect(subidas()).toHaveLength(1);
-    await usuario.press(
-      screen.getByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
-    );
     await usuario.press(screen.getByRole("button", { name: "Enviar consulta" }));
 
     await waitFor(() => expect(envios()).toHaveLength(1));
     expect(cuerpoDelEnvio().url_imagen).toBe("/uploads/adjuntos/a1.jpg");
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Adjuntar imagen" })).toBeOnTheScreen(),
-    );
+    expect(await screen.findByText(ENVIADA)).toBeOnTheScreen();
   });
 
   it("«Quitar imagen» la borra y la consulta se envía sin ella", async () => {
@@ -426,9 +469,6 @@ describe("imagen adjunta", () => {
     await adjuntar(usuario, "Elegir de la galería");
 
     await usuario.press(await screen.findByRole("button", { name: "Quitar imagen" }));
-    await usuario.press(
-      screen.getByRole("radio", { name: "Algo no carga o la aplicación muestra un error" }),
-    );
     await usuario.press(screen.getByRole("button", { name: "Enviar consulta" }));
 
     await waitFor(() => expect(envios()).toHaveLength(1));
