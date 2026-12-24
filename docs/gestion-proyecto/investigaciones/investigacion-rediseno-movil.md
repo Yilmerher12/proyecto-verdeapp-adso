@@ -1447,3 +1447,8 @@ En toda pantalla con pestañas: si la pestaña cambia la lista de la pantalla, v
 - **Los avisos se quitan solos** a los 4 segundos.
 - **El campo de prioridad dice «Prioridad: todas»**, más corto que «Todas las prioridades».
 - **La tarjeta de desvinculación no trae la localidad:** el backend no la envía.
+
+### 13.7 Lo que cambió al implementar «Cambiar contraseña» (issue #925, 2026-12-24)
+- **Una sola tarjeta**, no dos: con los requisitos en otra tarjeta, debajo de «Confirmar», el teclado los tapaba al escribir la contraseña nueva.
+- **Los requisitos van debajo de «Nueva contraseña»**, en lista y sin título. En el registro siguen en su propia tarjeta.
+- **Sin subtítulo:** «Actualiza la contraseña de tu cuenta» repetía el título.

@@ -13,7 +13,14 @@ import { useTheme } from "@/hooks/use-theme";
 // ¿Impacto? Las reglas son las de `errorDeContrasena` (`validacion/contrasena.ts`), las mismas del backend y de la web: si cambian,
 //           se cambian en los dos sitios. No es un medidor de fuerte o débil: dice qué falta. Lo cumplido no se dice solo con el
 //           color: cambia el ícono (visto en vez de círculo).
-export function RequisitosDeContrasena({ password }: { password: string }) {
+// `sinTarjeta`: solo la lista, sin caja ni título, para ir dentro de la tarjeta de un formulario (issue #925).
+export function RequisitosDeContrasena({
+  password,
+  sinTarjeta = false,
+}: {
+  password: string;
+  sinTarjeta?: boolean;
+}) {
   const theme = useTheme();
   const { t } = useTranslation();
   const requisitos = [
@@ -23,21 +30,29 @@ export function RequisitosDeContrasena({ password }: { password: string }) {
     { texto: t("auth.changePassword.requirements.number"), cumple: /\d/.test(password) },
   ];
 
+  const titulo = t("auth.changePassword.requirements.title");
+  const lista = requisitos.map((r) => (
+    <View key={r.texto} style={styles.fila}>
+      {r.cumple ? (
+        <Check size={16} color={theme.link} />
+      ) : (
+        <Circle size={16} color={theme.textMuted} />
+      )}
+      <Text style={{ color: r.cumple ? theme.link : theme.textMuted }}>{r.texto}</Text>
+    </View>
+  ));
+
+  if (sinTarjeta) {
+    return (
+      <View accessibilityLabel={titulo} style={styles.tarjeta}>
+        {lista}
+      </View>
+    );
+  }
   return (
-    <Tarjeta accesibilidad={t("auth.changePassword.requirements.title")} estilo={styles.tarjeta}>
-      <Text style={[styles.titulo, { color: theme.text }]}>
-        {t("auth.changePassword.requirements.title")}
-      </Text>
-      {requisitos.map((r) => (
-        <View key={r.texto} style={styles.fila}>
-          {r.cumple ? (
-            <Check size={16} color={theme.link} />
-          ) : (
-            <Circle size={16} color={theme.textMuted} />
-          )}
-          <Text style={{ color: r.cumple ? theme.link : theme.textMuted }}>{r.texto}</Text>
-        </View>
-      ))}
+    <Tarjeta accesibilidad={titulo} estilo={styles.tarjeta}>
+      <Text style={[styles.titulo, { color: theme.text }]}>{titulo}</Text>
+      {lista}
     </Tarjeta>
   );
 }
