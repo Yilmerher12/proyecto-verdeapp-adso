@@ -118,7 +118,7 @@ describe("Inicio del Reciclador · auditoría pendiente", () => {
 
     await userEvent.press(await screen.findByRole("button", { name: "Auditar ahora" }));
 
-    expect(await screen.findByText("Nivel de desempeño")).toBeOnTheScreen();
+    expect(await screen.findByText("Elige una carita")).toBeOnTheScreen();
     expect(screen).toHavePathname("/reciclador/auditar");
     expect(screen).toHaveSearchParams({ conjunto: "c-a" });
   });

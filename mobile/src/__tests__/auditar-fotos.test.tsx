@@ -204,7 +204,7 @@ describe("Fotos de evidencia de la auditoría", () => {
   it("con conjunto, nivel, tema y una foto el botón queda listo para enviar", async () => {
     await abrir();
     const usuario = userEvent.setup();
-    expect(screen.getByRole("button", { name: "Completa el formulario" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Enviar auditoría" })).toBeDisabled();
 
     await usuario.press(screen.getByRole("radio", { name: "Regular" }));
     await usuario.press(
@@ -229,13 +229,13 @@ describe("Fotos de evidencia de la auditoría", () => {
 
     await usuario.press(screen.getByRole("button", { name: "Quitar la foto 1" }));
 
-    expect(screen.getByRole("button", { name: "Completa el formulario" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Enviar auditoría" })).toBeDisabled();
   });
 
   it("en inglés usa los textos en inglés", async () => {
     await i18n.changeLanguage("en");
     await abrir();
-    await screen.findByText("Evidence photos (1 to 3)");
+    await screen.findByText("Photos");
 
     expect(screen.getByRole("button", { name: "Add photo" })).toBeOnTheScreen();
     expect(screen.getByText("JPG, PNG, or WEBP — 5 MB max each.")).toBeOnTheScreen();

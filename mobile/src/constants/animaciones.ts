@@ -11,6 +11,8 @@ export const Tiempos = {
   tarjeta: 250, // cada tarjeta de una lista al aparecer
   hoja: 280, // la hoja inferior al subir y el fondo al oscurecerse
   barra: 600, // cada barra del desempeño al crecer
+  salto: 200, // la carita del resultado crece al elegir un nivel
+  asienta: 150, // y vuelve a su tamaño
 } as const;
 
 // ¿Qué? El destello de color del borde al abrir una auditoría (issue #929). Va aparte de `Tiempos` porque dura más que una transición.

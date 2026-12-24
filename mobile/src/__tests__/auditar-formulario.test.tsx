@@ -1,11 +1,13 @@
 import "@testing-library/react-native/matchers";
 
-import { screen, userEvent } from "@testing-library/react-native";
+import { act, screen, userEvent } from "@testing-library/react-native";
 import { renderRouter } from "expo-router/testing-library";
+import { router } from "expo-router";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import { etiquetaDeTema, temasAuditables } from "@/auditoria/temas";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
+import { Colors } from "@/constants/theme";
 import i18n from "@/i18n";
 import { esRuta, reiniciarLlamadas, simular } from "@/test-utils/adaptador-falso";
 import { perfilDePrueba } from "@/test-utils/perfil";
@@ -44,6 +46,10 @@ async function abrir({
   simular((config) => {
     if (esRuta(config, "mis-conjuntos-autorizados")) return { status: 200, data: conjuntos };
     if (esRuta(config, "mias/ultimas")) return { status: 200, data: [] };
+    // A donde lleva «Cancelar».
+    if (esRuta(config, "auditorias-conjunto/mias")) {
+      return { status: 200, data: { items: [], total: 0 } };
+    }
     if (esRuta(config, "contenido-educativo")) {
       return catalogo === 200
         ? { status: 200, data: CATALOGO }
@@ -65,7 +71,7 @@ describe("Formulario de auditoría", () => {
   it("con un solo conjunto lo muestra como texto, sin selector", async () => {
     await abrir();
 
-    expect(await screen.findByText("Nivel de desempeño")).toBeOnTheScreen();
+    expect(await screen.findByText("Elige una carita")).toBeOnTheScreen();
     expect(screen.getByText("Torres del Sol")).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: /^Conjunto:/ })).toBeNull();
   });
@@ -80,16 +86,19 @@ describe("Formulario de auditoría", () => {
     expect(screen.getByRole("button", { name: "Conjunto: Torres del Sol" })).toBeOnTheScreen();
   });
 
-  it("elegir un nivel lo marca y dice «Elegiste: …»", async () => {
+  it("elegir un nivel lo marca y la franja toma su nombre y su color", async () => {
     await abrir();
-    await screen.findByText("Nivel de desempeño");
-    expect(screen.queryByText(/Elegiste:/)).toBeNull();
+    await screen.findByText("Elige una carita");
+    expect(screen.queryByText("Así lo verá el conjunto")).toBeNull();
 
     await userEvent.press(screen.getByRole("radio", { name: "Regular" }));
 
     expect(screen.getByRole("radio", { name: "Regular" })).toBeSelected();
     expect(screen.getByRole("radio", { name: "Bueno" })).not.toBeSelected();
-    expect(screen.getByText("Elegiste: Regular")).toBeOnTheScreen();
+    expect(screen.getByTestId("franja-resultado")).toHaveStyle({
+      backgroundColor: Colors.light.nivelRegular,
+    });
+    expect(screen.getByText("Así lo verá el conjunto")).toBeOnTheScreen();
   });
 
   it("el tema se elige del catálogo, con su nombre simple y sin las categorías no auditables", async () => {
@@ -112,19 +121,42 @@ describe("Formulario de auditoría", () => {
 
   it("la descripción cuenta los caracteres hasta 255", async () => {
     await abrir();
-    const campo = await screen.findByLabelText("Descripción (opcional)");
+    const campo = await screen.findByLabelText("Qué encontraste (opcional)");
 
     await userEvent.type(campo, "Papel mojado");
 
     expect(screen.getByText("12/255")).toBeOnTheScreen();
   });
 
-  it("mientras falte algo el botón dice «Completa el formulario» y está apagado", async () => {
+  it("mientras falte algo «Enviar» está apagado y dice qué falta", async () => {
     await abrir();
-    await screen.findByText("Nivel de desempeño");
+    await screen.findByText("Elige una carita");
     await userEvent.press(screen.getByRole("radio", { name: "Bueno" }));
 
-    expect(screen.getByRole("button", { name: "Completa el formulario" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Enviar auditoría" })).toBeDisabled();
+    expect(screen.getByText("Falta: tema, una foto")).toBeOnTheScreen();
+  });
+
+  it("«Cancelar» sin nada escrito sale sin preguntar", async () => {
+    await abrir();
+    await userEvent.press(await screen.findByRole("button", { name: "Cancelar" }));
+
+    expect(screen.queryByText("¿Descartar esta auditoría?")).toBeNull();
+    expect(screen).not.toHavePathname("/reciclador/auditar");
+  });
+
+  it("«Cancelar» con algo elegido pregunta, y al descartar sale y vacía el formulario", async () => {
+    await abrir();
+    await screen.findByText("Elige una carita");
+    await userEvent.press(screen.getByRole("radio", { name: "Malo" }));
+    await userEvent.press(screen.getByRole("button", { name: "Cancelar" }));
+    expect(await screen.findByText("¿Descartar esta auditoría?")).toBeOnTheScreen();
+
+    await userEvent.press(screen.getByRole("button", { name: "Sí, descartar" }));
+    expect(screen).not.toHavePathname("/reciclador/auditar");
+
+    await act(async () => router.navigate("/reciclador/auditar"));
+    expect(await screen.findByRole("radio", { name: "Malo" })).not.toBeSelected();
   });
 
   it("si no cargan los temas ofrece reintentar", async () => {
@@ -143,8 +175,8 @@ describe("Formulario de auditoría", () => {
     await i18n.changeLanguage("en");
     await abrir();
 
-    expect(await screen.findByText("Performance level")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Complete the form" })).toBeOnTheScreen();
+    expect(await screen.findByText("Pick a face")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Submit audit" })).toBeDisabled();
   });
 });
 
