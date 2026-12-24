@@ -15,7 +15,7 @@ import { perfilDePrueba } from "@/test-utils/perfil";
 //       estado y la prioridad, y qué pasa si el backend rechaza.
 // ¿Para qué? Responder deja la consulta «Resuelta» y le avisa al autor; si la ventana no lo dijera, el administrador podría contestar
 //           creyendo que solo guarda un borrador. Y un cambio mal enviado dejaría el número de pendientes de la barra sin bajar.
-// ¿Impacto? Se llega tocando una tarjeta de la lista, como en la app; el backend está simulado y las peticiones se anotan.
+// ¿Impacto? Se llega tocando una fila de la lista, como en la app; el backend está simulado y las peticiones se anotan.
 jest.mock("expo-web-browser", () => ({
   openBrowserAsync: jest.fn(async () => ({ type: "opened" })),
 }));
@@ -69,7 +69,7 @@ const listasPedidas = () =>
 async function abrirDetalle() {
   const usuario = await abrir();
   await usuario.press(await screen.findByLabelText(/Laura Gómez/));
-  await screen.findByText("No puedo iniciar sesión en la app", { exact: false });
+  await screen.findByText(/^Laura Gómez · /);
   return usuario;
 }
 
@@ -85,27 +85,28 @@ describe("Detalle de una consulta de soporte", () => {
     jest.mocked(WebBrowser.openBrowserAsync).mockClear();
   });
 
-  it("al tocar la tarjeta abre el detalle con el texto completo y las acciones de una consulta nueva", async () => {
-    await abrirDetalle();
+  it("al tocar la fila abre la consulta con sus dos campos y el campo para responder", async () => {
+    const usuario = await abrirDetalle();
 
     expect(screen).toHavePathname("/admin-sistema/solicitud-soporte");
-    expect(screen.getByText("De Laura Gómez")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Responder" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Marcar en revisión" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Marcar como resuelta" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Cambiar la prioridad" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Reabrir" })).not.toBeOnTheScreen();
+    expect(screen.getByText(/^Laura Gómez · /)).toBeOnTheScreen();
+    expect(screen.getByText("Sin respuesta todavía.")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Respuesta para quien envió la consulta")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Prioridad: Prioridad media" })).toBeOnTheScreen();
+
+    await usuario.press(screen.getByRole("button", { name: "Estado: Nueva" }));
+    expect(screen.getByRole("radio", { name: "En revisión" })).toBeOnTheScreen();
+    expect(screen.getByRole("radio", { name: "Resuelta" })).toBeOnTheScreen();
   });
 
-  it("una consulta en revisión ofrece resolver pero no marcar en revisión", async () => {
-    items = [consulta({ estado: "EN_REVISION" })];
+  it("sin conjunto lo dice en vez de dejar la línea en blanco", async () => {
+    items = [consulta({ nombre_conjunto: "" })];
     await abrirDetalle();
 
-    expect(screen.getByRole("button", { name: "Marcar como resuelta" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Marcar en revisión" })).not.toBeOnTheScreen();
+    expect(screen.getByText("Sin conjunto")).toBeOnTheScreen();
   });
 
-  it("una consulta resuelta con respuesta ofrece «Cambiar respuesta» y «Reabrir», y muestra la respuesta", async () => {
+  it("una consulta resuelta muestra la respuesta, y el campo solo sale al editarla", async () => {
     items = [
       consulta({
         estado: "RESUELTA",
@@ -113,13 +114,13 @@ describe("Detalle de una consulta de soporte", () => {
         respondida_at: "2026-12-02T10:00:00Z",
       }),
     ];
-    await abrirDetalle();
+    const usuario = await abrirDetalle();
+    expect(screen.queryByLabelText("Respuesta para quien envió la consulta")).toBeNull();
 
-    expect(screen.getByText("Ya restablecimos tu contraseña.")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Cambiar respuesta" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Reabrir" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Responder" })).not.toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Marcar como resuelta" })).not.toBeOnTheScreen();
+    await usuario.press(screen.getByRole("button", { name: "Editar respuesta" }));
+    expect(screen.getByDisplayValue("Ya restablecimos tu contraseña.")).toBeOnTheScreen();
+    await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByLabelText("Respuesta para quien envió la consulta")).toBeNull();
   });
 
   it("la foto se ve como miniatura y al tocarla se abre en el visor de la app", async () => {
@@ -139,123 +140,109 @@ describe("Detalle de una consulta de soporte", () => {
     expect(screen.queryByRole("button", { name: "Ampliar imagen" })).not.toBeOnTheScreen();
   });
 
-  it("responder avisa que la consulta queda Resuelta antes de enviar, y no envía con la respuesta vacía", async () => {
-    const usuario = await abrirDetalle();
+  async function escribirYEnviar(usuario: Awaited<ReturnType<typeof abrirDetalle>>, texto: string) {
+    await usuario.type(screen.getByLabelText("Respuesta para quien envió la consulta"), texto);
+    await usuario.press(screen.getByRole("button", { name: "Enviar respuesta" }));
+  }
+  const confirmarEnvio = (usuario: Awaited<ReturnType<typeof abrirDetalle>>) =>
+    usuario.press(screen.getAllByRole("button", { name: "Enviar respuesta" }).at(-1)!);
+  const dice = async (texto: string) =>
+    expect((await screen.findAllByText(texto)).length).toBeGreaterThan(0);
 
-    await usuario.press(screen.getByRole("button", { name: "Responder" }));
+  it("no deja enviar la respuesta vacía y avisa que queda Resuelta antes de enviar", async () => {
+    const usuario = await abrirDetalle();
+    expect(screen.getByRole("button", { name: "Enviar respuesta" })).toBeDisabled();
+
+    await escribirYEnviar(usuario, "Hola");
 
     expect(
       screen.getByText("Al enviar, la novedad queda Resuelta y se avisa al autor."),
     ).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Enviar respuesta" })).toBeDisabled();
     expect(parches()).toHaveLength(0);
   });
 
-  it("envía la respuesta, deja la consulta Resuelta, baja el número de pendientes y refresca la lista", async () => {
+  it("envía la respuesta, deja la consulta Resuelta, refresca la lista", async () => {
     const usuario = await abrirDetalle();
-    expect(await screen.findByText("3")).toBeOnTheScreen();
     const listasAntes = listasPedidas().length;
 
-    await usuario.press(screen.getByRole("button", { name: "Responder" }));
-    await usuario.type(
-      screen.getByLabelText("Respuesta para quien envió la consulta"),
-      "  Ya restablecimos tu contraseña.  ",
-    );
-    await usuario.press(screen.getByRole("button", { name: "Enviar respuesta" }));
+    await escribirYEnviar(usuario, "  Ya restablecimos tu contraseña.  ");
+    await confirmarEnvio(usuario);
 
-    expect(
-      await screen.findByText("Respuesta enviada. La consulta quedó Resuelta."),
-    ).toBeOnTheScreen();
+    await dice("Respuesta enviada. La consulta quedó Resuelta.");
     expect(parches()).toHaveLength(1);
     expect(parches()[0].url).toBe("/api/v1/novedades-enviadas/soporte/s-1");
     expect(JSON.parse(parches()[0].data)).toEqual({ respuesta: "Ya restablecimos tu contraseña." });
-    expect(screen.getByText("Resuelta")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Cambiar respuesta" })).toBeOnTheScreen();
-    expect(await screen.findByText("2")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Estado: Resuelta" })).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Editar respuesta" })).toBeOnTheScreen();
     await waitFor(() => expect(listasPedidas().length).toBeGreaterThan(listasAntes));
   });
 
-  it("«Marcar en revisión» pide confirmación, y cancelar no envía nada", async () => {
+  it("al editar, no deja enviar la misma respuesta", async () => {
+    items = [consulta({ estado: "RESUELTA", respuesta: "Listo." })];
     const usuario = await abrirDetalle();
 
-    await usuario.press(screen.getByRole("button", { name: "Marcar en revisión" }));
-    expect(screen.getByText("¿Marcar en revisión?")).toBeOnTheScreen();
+    await usuario.press(screen.getByRole("button", { name: "Editar respuesta" }));
+    expect(screen.getByRole("button", { name: "Enviar respuesta" })).toBeDisabled();
+    await usuario.type(
+      screen.getByLabelText("Respuesta para quien envió la consulta"),
+      " Ya está.",
+    );
+    expect(screen.getByRole("button", { name: "Enviar respuesta" })).toBeEnabled();
+  });
+
+  it("cambiar el estado pide confirmación, y cancelar no envía nada", async () => {
+    const usuario = await abrirDetalle();
+
+    await usuario.press(screen.getByRole("button", { name: /^Estado:/ }));
+    await usuario.press(screen.getByRole("radio", { name: "En revisión" }));
     expect(screen.getByText("La consulta de Laura Gómez pasa a «En revisión».")).toBeOnTheScreen();
     await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
 
     expect(parches()).toHaveLength(0);
-    expect(screen.queryByText("¿Marcar en revisión?")).not.toBeOnTheScreen();
   });
 
-  it("confirmar «Marcar en revisión» envía el estado y deja de ofrecerlo", async () => {
+  it.each([
+    ["NUEVA", "En revisión", "Sí, marcar en revisión", "EN_REVISION"],
+    ["EN_REVISION", "Resuelta", "Sí, marcar como resuelta", "RESUELTA"],
+    ["RESUELTA", "En revisión", "Sí, reabrir", "EN_REVISION"],
+  ])("desde %s se puede pasar a «%s»", async (estado, opcion, si, enviado) => {
+    items = [consulta({ estado })];
     const usuario = await abrirDetalle();
 
-    await usuario.press(screen.getByRole("button", { name: "Marcar en revisión" }));
-    await usuario.press(screen.getByRole("button", { name: "Sí, marcar en revisión" }));
+    await usuario.press(screen.getByRole("button", { name: /^Estado:/ }));
+    await usuario.press(screen.getByRole("radio", { name: opcion }));
+    await usuario.press(screen.getByRole("button", { name: si }));
 
-    expect(await screen.findByText("La consulta pasó a «En revisión».")).toBeOnTheScreen();
-    expect(JSON.parse(parches()[0].data)).toEqual({ estado: "EN_REVISION" });
-    expect(screen.queryByRole("button", { name: "Marcar en revisión" })).not.toBeOnTheScreen();
+    await waitFor(() => expect(parches()).toHaveLength(1));
+    expect(JSON.parse(parches()[0].data)).toEqual({ estado: enviado });
+    expect(await screen.findByRole("button", { name: `Estado: ${opcion}` })).toBeOnTheScreen();
   });
 
-  it("«Marcar como resuelta» envía RESUELTA y pasa a ofrecer «Reabrir»", async () => {
+  it("la prioridad se guarda al elegirla, sin ventana, y el aviso se quita solo", async () => {
     const usuario = await abrirDetalle();
 
-    await usuario.press(screen.getByRole("button", { name: "Marcar como resuelta" }));
-    await usuario.press(screen.getByRole("button", { name: "Sí, marcar como resuelta" }));
+    await usuario.press(screen.getByRole("button", { name: /^Prioridad:/ }));
+    await usuario.press(screen.getByRole("radio", { name: "Prioridad baja" }));
 
-    expect(await screen.findByText("La consulta quedó Resuelta.")).toBeOnTheScreen();
-    expect(JSON.parse(parches()[0].data)).toEqual({ estado: "RESUELTA" });
-    expect(screen.getByRole("button", { name: "Reabrir" })).toBeOnTheScreen();
-  });
-
-  it("«Reabrir» vuelve la consulta a revisión", async () => {
-    items = [
-      consulta({ estado: "RESUELTA", respuesta: "Listo.", respondida_at: "2026-12-02T10:00:00Z" }),
-    ];
-    const usuario = await abrirDetalle();
-
-    await usuario.press(screen.getByRole("button", { name: "Reabrir" }));
-    await usuario.press(screen.getByRole("button", { name: "Sí, reabrir" }));
-
-    expect(
-      await screen.findByText("La consulta se reabrió y está «En revisión»."),
-    ).toBeOnTheScreen();
-    expect(JSON.parse(parches()[0].data)).toEqual({ estado: "EN_REVISION" });
-  });
-
-  it("cambiar la prioridad no deja guardar la misma y envía la nueva", async () => {
-    const usuario = await abrirDetalle();
-
-    await usuario.press(screen.getByRole("button", { name: "Cambiar la prioridad" }));
-    expect(screen.getByRole("button", { name: "Guardar prioridad" })).toBeDisabled();
-    await usuario.press(screen.getByRole("radio", { name: /Baja/ }));
-    await usuario.press(screen.getByRole("button", { name: "Guardar prioridad" }));
-
-    expect(await screen.findByText("Prioridad actualizada.")).toBeOnTheScreen();
+    await dice("Prioridad actualizada.");
     expect(JSON.parse(parches()[0].data)).toEqual({ prioridad: "BAJA" });
-    expect(screen.getByText("Prioridad baja")).toBeOnTheScreen();
-  });
+    expect(screen.getByRole("button", { name: "Prioridad: Prioridad baja" })).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByText("Prioridad actualizada.")).toBeNull(), {
+      timeout: 6000,
+    });
+  }, 15000);
 
-  it("si el servidor rechaza muestra su motivo dentro de la ventana y conserva lo escrito", async () => {
+  it("si el servidor rechaza muestra su motivo y conserva lo escrito", async () => {
     rechazo = { status: 400, data: { detail: "La consulta ya fue atendida por otra persona." } };
     const usuario = await abrirDetalle();
 
-    await usuario.press(screen.getByRole("button", { name: "Responder" }));
-    await usuario.type(screen.getByLabelText("Respuesta para quien envió la consulta"), "Hola");
-    await usuario.press(screen.getByRole("button", { name: "Enviar respuesta" }));
+    await escribirYEnviar(usuario, "Hola");
+    await confirmarEnvio(usuario);
 
     expect(
       await screen.findByText("La consulta ya fue atendida por otra persona."),
     ).toBeOnTheScreen();
     expect(screen.getByDisplayValue("Hola")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Reintentar" })).toBeOnTheScreen();
-
-    rechazo = null;
-    await usuario.press(screen.getByRole("button", { name: "Reintentar" }));
-    expect(
-      await screen.findByText("Respuesta enviada. La consulta quedó Resuelta."),
-    ).toBeOnTheScreen();
   });
 
   it("la lista dice qué pasó cuando se vuelve a ella", async () => {

@@ -1,19 +1,18 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { SelectorConjunto } from "@/components/SelectorConjunto";
 import {
   FILTROS_DE_ESTADO,
   FILTROS_DE_PRIORIDAD,
   type FiltroEstado,
   type FiltroPrioridad,
 } from "@/solicitudes/reglas";
-import { useTheme } from "@/hooks/use-theme";
 
-// ¿Qué? Las pastillas con las que el Administrador del Sistema filtra las consultas de soporte: una fila de estado (Pendientes,
-//       Nuevas, En revisión, Resueltas) y otra de prioridad (Todas, Alta, Media, Baja).
-// ¿Para qué? Son los filtros de `SoporteTecnico.tsx` de la web. Con muchas consultas, el administrador necesita ver primero lo urgente.
-// ¿Impacto? Cada pastilla mide al menos 44 px. La elegida se marca con el color de acento y `accessibilityState.selected`; el texto
-//           siempre dice cuál es, así que el color no es la única señal. Cambiar un filtro reinicia la lista.
+// ¿Qué? Los dos filtros de «Soporte técnico»: estado y prioridad, lado a lado; cada uno abre su lista en una hoja (issue #924).
+// ¿Para qué? Ocupan una sola línea y dejan la pantalla para las consultas.
+// ¿Impacto? Sin etiqueta encima: por eso las opciones de prioridad dicen «Prioridad …». El de prioridad es más ancho
+//           porque su texto es más largo.
 export function FiltrosSoporte({
   estado,
   prioridad,
@@ -28,82 +27,41 @@ export function FiltrosSoporte({
   const { t } = useTranslation();
   return (
     <View style={styles.contenedor}>
-      <Grupo
-        etiqueta={t("solicitudes.filtros.estado")}
-        elegido={estado}
-        opciones={FILTROS_DE_ESTADO.map((id) => ({
-          id,
-          texto: t(`solicitudes.filtros.estados.${id}`),
-        }))}
-        alElegir={alCambiarEstado}
-      />
-      <Grupo
-        etiqueta={t("solicitudes.filtros.prioridad")}
-        elegido={prioridad}
-        opciones={FILTROS_DE_PRIORIDAD.map((id) => ({
-          id,
-          texto: t(`solicitudes.filtros.prioridades.${id}`),
-        }))}
-        alElegir={alCambiarPrioridad}
-      />
-    </View>
-  );
-}
-
-function Grupo<T extends string>({
-  etiqueta,
-  elegido,
-  opciones,
-  alElegir,
-}: {
-  etiqueta: string;
-  elegido: T;
-  opciones: { id: T; texto: string }[];
-  alElegir: (id: T) => void;
-}) {
-  const theme = useTheme();
-  return (
-    <View accessibilityLabel={etiqueta} style={styles.grupo}>
-      <Text style={[styles.etiqueta, { color: theme.textMuted }]}>{etiqueta}</Text>
-      <View style={styles.fila}>
-        {opciones.map(({ id, texto }) => {
-          const activa = id === elegido;
-          return (
-            <Pressable
-              key={id}
-              accessibilityRole="button"
-              accessibilityState={{ selected: activa }}
-              onPress={() => alElegir(id)}
-              style={[
-                styles.pastilla,
-                {
-                  backgroundColor: activa ? theme.accent : theme.field,
-                  borderColor: activa ? theme.accent : theme.borderControl,
-                },
-              ]}
-            >
-              <Text style={{ color: activa ? theme.onAccent : theme.text, fontWeight: "600" }}>
-                {texto}
-              </Text>
-            </Pressable>
-          );
-        })}
+      <View style={styles.estado}>
+        <SelectorConjunto
+          activo={estado}
+          conjuntos={FILTROS_DE_ESTADO.map((id) => ({
+            id,
+            nombre: t(`solicitudes.filtros.estados.${id}`),
+          }))}
+          etiqueta={t("solicitudes.filtros.estado")}
+          onCambiar={(id) => alCambiarEstado(id as FiltroEstado)}
+          sinBuscador
+          textos={{ elegir: t("solicitudes.filtros.estado"), buscar: "", sinResultados: "" }}
+        />
+      </View>
+      <View style={styles.prioridad}>
+        <SelectorConjunto
+          activo={prioridad}
+          conjuntos={FILTROS_DE_PRIORIDAD.map((id) => ({
+            id,
+            nombre:
+              id === "TODAS"
+                ? t("solicitudes.filtros.todasLasPrioridades")
+                : t(`solicitudes.prioridad.${id}`),
+          }))}
+          etiqueta={t("solicitudes.filtros.prioridad")}
+          onCambiar={(id) => alCambiarPrioridad(id as FiltroPrioridad)}
+          sinBuscador
+          textos={{ elegir: t("solicitudes.filtros.prioridad"), buscar: "", sinResultados: "" }}
+        />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  contenedor: { gap: 8, paddingHorizontal: 16, paddingVertical: 10 },
-  grupo: { gap: 4 },
-  etiqueta: { fontSize: 12, fontWeight: "700" },
-  fila: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  pastilla: {
-    borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    minHeight: 44,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  contenedor: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
+  estado: { flex: 1 },
+  prioridad: { flex: 1.3 },
 });

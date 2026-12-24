@@ -72,14 +72,21 @@ const ESTADOS = ["NUEVA", "EN_REVISION", "RESUELTA"] as const;
 // ¿Qué? Los tres estados en línea, marcados hasta el actual. Sale solo de `estado`: si el Administrador del Sistema
 //       reabre la consulta, vuelve a «En revisión».
 // ¿Impacto? El actual va en negrita, no solo en color, y el lector de pantalla lee su nombre.
-function Avance({ estado }: { estado: string }) {
+// ¿Qué? `textos` dice de dónde salen los nombres: quien escribió ve «Enviada» y el Administrador del Sistema, «Nueva».
+export function Avance({
+  estado,
+  textos = "soporte.estado",
+}: {
+  estado: string;
+  textos?: "soporte.estado" | "solicitudes.estado";
+}) {
   const theme = useTheme();
   const { t } = useTranslation();
   const actual = ESTADOS.findIndex((e) => e === estado);
   return (
     <View
       accessible
-      accessibilityLabel={t(`soporte.estado.${estado}`, { defaultValue: estado })}
+      accessibilityLabel={t(`${textos}.${estado}`, { defaultValue: estado })}
       style={styles.avance}
       testID="avance"
     >
@@ -103,7 +110,7 @@ function Avance({ estado }: { estado: string }) {
                 fontSize: 12,
               }}
             >
-              {t(`soporte.estado.${e}`)}
+              {t(`${textos}.${e}`)}
             </Text>
           </View>
         );

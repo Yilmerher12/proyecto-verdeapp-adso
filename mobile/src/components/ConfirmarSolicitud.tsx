@@ -13,7 +13,7 @@ import { useTheme } from "@/hooks/use-theme";
 //           sin perder lo escrito.
 // ¿Impacto? `visible` en false = ventana cerrada. Mientras se envía, los dos botones se apagan para no enviar dos veces. El botón de
 //           confirmar queda apagado si `confirmarDeshabilitado` (por ejemplo, un motivo obligatorio vacío). Los botones miden 48 px.
-//           `peligro` pinta el botón en rojo (rechazar).
+//           `peligro` pinta el botón en rojo.
 export function ConfirmarSolicitud({
   visible,
   titulo,
@@ -57,19 +57,23 @@ export function ConfirmarSolicitud({
                 {error}
               </Text>
             ) : null}
-            <Boton
-              alPresionar={alConfirmar}
-              cargando={enviando}
-              deshabilitado={confirmarDeshabilitado}
-              etiqueta={error ? t("estados.reintentar") : textoConfirmar}
-              variante={peligro ? "peligro" : "principal"}
-            />
-            <Boton
-              alPresionar={alCancelar}
-              deshabilitado={enviando}
-              etiqueta={t("common.cancel")}
-              variante="secundario"
-            />
+            <View style={styles.botones}>
+              <Boton
+                alPresionar={alCancelar}
+                deshabilitado={enviando}
+                estilo={styles.boton}
+                etiqueta={t("common.cancel")}
+                variante="secundario"
+              />
+              <Boton
+                alPresionar={alConfirmar}
+                cargando={enviando}
+                deshabilitado={confirmarDeshabilitado}
+                estilo={styles.boton}
+                etiqueta={error ? t("estados.reintentar") : textoConfirmar}
+                variante={peligro ? "peligro" : "principal"}
+              />
+            </View>
           </View>
         </View>
       </EvitarTeclado>
@@ -81,4 +85,7 @@ const styles = StyleSheet.create({
   fondo: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "center", padding: 24 },
   ventana: { borderRadius: 16, padding: 20, gap: 12 },
   titulo: { fontSize: 18, fontWeight: "700" },
+  // En una fila; si un texto largo no cabe, el botón baja entero en vez de partir las palabras.
+  botones: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  boton: { flexGrow: 1, paddingHorizontal: 12 },
 });

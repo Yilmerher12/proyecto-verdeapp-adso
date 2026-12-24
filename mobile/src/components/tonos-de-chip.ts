@@ -26,6 +26,18 @@ export function tonoDeTipoComunicado(tipo: TipoComunicado): TonoChip {
   return "exito";
 }
 
+// ¿Qué? El color del punto y de la palabra del estado de una consulta en las listas: los mismos tonos de los chips.
+export function colorDeEstadoSoporte(
+  estado: string,
+  theme: { warning: string; info: string; exito: string; textMuted: string },
+): string {
+  const tono = tonoDeEstadoSoporte(estado);
+  if (tono === "aviso") return theme.warning;
+  if (tono === "info") return theme.info;
+  if (tono === "exito") return theme.exito;
+  return theme.textMuted;
+}
+
 // ¿Qué? El color de la barra delgada que va a la izquierda de cada fila de comunicado, según su tipo (3 px, como en la web).
 // ¿Para qué? Reconocer el tipo de lejos al recorrer la lista. No es la única señal: la fila lleva la etiqueta con ícono y nombre.
 export function barraDeTipoComunicado(
@@ -38,15 +50,4 @@ export function barraDeTipoComunicado(
   if (tono === "morado") return theme.morado;
   if (tono === "aviso") return theme.warning;
   return theme.exito;
-}
-
-// ¿Qué? El color de la banda de la izquierda de una tarjeta de soporte, según su prioridad.
-// ¿Para qué? Ver la prioridad de lejos al recorrer la lista, como en la web. No es la única señal: la etiqueta lleva bandera y texto.
-export function bandaDePrioridad(
-  prioridad: string,
-  theme: { peligro: string; warning: string; borderControl: string },
-): string {
-  if (prioridad === "ALTA") return theme.peligro;
-  if (prioridad === "MEDIA") return theme.warning;
-  return theme.borderControl;
 }

@@ -8,7 +8,7 @@ import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
 import { HojaConsulta } from "@/components/HojaConsulta";
 import { ListaPaginada } from "@/components/ListaPaginada";
-import { tonoDeEstadoSoporte } from "@/components/tonos-de-chip";
+import { colorDeEstadoSoporte } from "@/components/tonos-de-chip";
 import { formatearFecha } from "@/fechas/formato";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -55,9 +55,6 @@ export function MisNovedades() {
   );
 }
 
-// ¿Qué? El color del punto y de la palabra del estado: los mismos tonos de los chips (ámbar, azul y verde).
-const COLOR_DE_ESTADO = { aviso: "warning", info: "info", exito: "exito" } as const;
-
 // ¿Qué? Una fila: dos líneas del texto, el estado con punto y palabra, la fecha y la miniatura. Toda la fila es el botón:
 //       la foto se amplía en el detalle.
 function FilaEnviada({ novedad: n, alAbrir }: { novedad: NovedadEnviada; alAbrir: () => void }) {
@@ -66,8 +63,7 @@ function FilaEnviada({ novedad: n, alAbrir }: { novedad: NovedadEnviada; alAbrir
   const estado = t(`soporte.estado.${n.estado}`, { defaultValue: n.estado });
   const fecha = formatearFecha(n.created_at);
   const foto = esImagen(n.url_imagen) ? urlDeArchivo(n.url_imagen) : null;
-  const tono = tonoDeEstadoSoporte(n.estado);
-  const color = tono in COLOR_DE_ESTADO ? theme[COLOR_DE_ESTADO[tono as "info"]] : theme.textMuted;
+  const color = colorDeEstadoSoporte(n.estado, theme);
 
   return (
     <Pressable

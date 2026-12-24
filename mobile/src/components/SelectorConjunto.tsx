@@ -29,6 +29,8 @@ interface SelectorConjuntoProps {
   // ¿Para qué? Las localidades de Bogotá son unas 20 y se leen de un vistazo: buscar entre ellas estorba más que ayuda (issue #845).
   //           Los conjuntos, que son cientos, siguen con buscador.
   sinBuscador?: boolean;
+  // Apagado mientras se guarda lo elegido, para no escoger otra cosa antes de tiempo (issue #924).
+  deshabilitado?: boolean;
 }
 
 // ¿Qué? Desde cuántos conjuntos la hoja lleva buscador.
@@ -53,6 +55,7 @@ export function SelectorConjunto({
   etiqueta,
   textos,
   sinBuscador = false,
+  deshabilitado = false,
 }: SelectorConjuntoProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -85,8 +88,14 @@ export function SelectorConjunto({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${etiqueta}: ${elegido.nombre}`}
+        accessibilityState={{ disabled: deshabilitado }}
+        disabled={deshabilitado}
         onPress={() => setAbierto(true)}
-        style={[styles.fila, { backgroundColor: theme.field, borderColor: theme.borderControl }]}
+        style={[
+          styles.fila,
+          { backgroundColor: theme.field, borderColor: theme.borderControl },
+          deshabilitado && styles.apagado,
+        ]}
       >
         <Text numberOfLines={1} style={[styles.nombreFila, { color: theme.text }]}>
           {elegido.nombre}
@@ -175,6 +184,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   nombreFila: { flex: 1, fontSize: 16, fontWeight: "600" },
+  apagado: { opacity: 0.5 },
   hoja: { paddingHorizontal: 16, paddingBottom: 32 },
   titulo: { fontSize: 18, fontWeight: "700", marginBottom: 12 },
   buscador: {

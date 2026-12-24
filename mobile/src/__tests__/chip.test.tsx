@@ -5,7 +5,6 @@ import { StyleSheet, useColorScheme } from "react-native";
 
 import { Chip } from "@/components/Chip";
 import {
-  bandaDePrioridad,
   barraDeTipoComunicado,
   tonoDeEstadoSoporte,
   tonoDePrioridad,
@@ -61,13 +60,6 @@ describe("Chip", () => {
 });
 
 describe("tonos de los chips", () => {
-  it("la banda de la tarjeta: alta roja, media ámbar, baja gris", () => {
-    const tema = { peligro: "r", warning: "a", borderControl: "g" };
-    expect(bandaDePrioridad("ALTA", tema)).toBe("r");
-    expect(bandaDePrioridad("MEDIA", tema)).toBe("a");
-    expect(bandaDePrioridad("BAJA", tema)).toBe("g");
-  });
-
   it("el estado de soporte como en la web: nueva ámbar, en revisión azul, resuelta verde, lo demás neutro", () => {
     expect(tonoDeEstadoSoporte("RESUELTA")).toBe("exito");
     expect(tonoDeEstadoSoporte("EN_REVISION")).toBe("info");
