@@ -922,6 +922,7 @@
       "confirmTitulo": "Send this audit?",
       "confirmDescripcion": "You're about to rate {{tema}} as {{nivel}} in {{conjunto}}.",
       "irreversible": "Once sent, you won't be able to edit it.",
+      "confirmarSi": "Yes, send",
       "subiendoFotos": "Uploading the photos…"
     },
     "enviada": "Audit submitted."

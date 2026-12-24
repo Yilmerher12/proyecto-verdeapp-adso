@@ -922,6 +922,7 @@
       "confirmTitulo": "¿Enviar esta auditoría?",
       "confirmDescripcion": "Vas a calificar {{tema}} como {{nivel}} en {{conjunto}}.",
       "irreversible": "Después de enviarla no podrás editarla.",
+      "confirmarSi": "Sí, enviar",
       "subiendoFotos": "Subiendo las fotos…"
     },
     "enviada": "Auditoría enviada."

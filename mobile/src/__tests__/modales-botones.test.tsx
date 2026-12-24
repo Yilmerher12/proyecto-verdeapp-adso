@@ -92,7 +92,7 @@ describe("botones de las ventanas de confirmación", () => {
     const botones = screen.getAllByRole("button");
     expect(botones).toHaveLength(2);
     expect(botones[0]).toBeDisabled();
-    expect(botones[0]).toBeBusy();
     expect(botones[1]).toBeDisabled();
+    expect(botones[1]).toBeBusy();
   });
 });

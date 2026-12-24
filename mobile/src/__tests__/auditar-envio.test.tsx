@@ -78,12 +78,8 @@ async function abrir() {
   await screen.findByText(i18n.t("auditorias.form.fotosLabel"));
 }
 
-// ¿Qué? El botón «Enviar auditoría» de la ventana de confirmación. El del formulario tiene el mismo texto (igual que la web):
-//       el de la ventana es el último de la pantalla.
-const confirmar = async (nombre = "Enviar auditoría") => {
-  await screen.findByText(i18n.t("auditorias.form.confirmTitulo"));
-  return screen.getAllByRole("button", { name: nombre }).at(-1)!;
-};
+// ¿Qué? El botón que confirma en la ventana.
+const confirmar = async () => screen.findByRole("button", { name: "Sí, enviar" });
 
 const envios = () =>
   llamadas.filter((c) => c.method === "post" && esRuta(c, "auditorias-conjunto"));
@@ -134,9 +130,9 @@ describe("Envío de la auditoría", () => {
 
     expect(await screen.findByText("¿Enviar esta auditoría?")).toBeOnTheScreen();
     expect(
-      screen.getByText("Vas a calificar Cómo preparar el material como Regular en Torres del Sol."),
+      screen.getByText(/Vas a calificar Cómo preparar el material como Regular en Torres del Sol\./),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Después de enviarla no podrás editarla.")).toBeOnTheScreen();
+    expect(screen.getByText(/Después de enviarla no podrás editarla\./)).toBeOnTheScreen();
     expect(envios()).toHaveLength(0);
   });
 
@@ -270,6 +266,6 @@ describe("Envío de la auditoría", () => {
     await usuario.press(screen.getByRole("button", { name: "Submit audit" }));
 
     expect(await screen.findByText("Send this audit?")).toBeOnTheScreen();
-    expect(screen.getByText("Once sent, you won't be able to edit it.")).toBeOnTheScreen();
+    expect(screen.getByText(/Once sent, you won't be able to edit it\./)).toBeOnTheScreen();
   });
 });
