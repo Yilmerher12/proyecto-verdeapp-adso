@@ -27,7 +27,7 @@ jest.mock("@/components/GraficaDesempenoSemanal", () => {
   };
 });
 
-// ¿Qué? Pruebas del panel de Desempeño: los cuatro números, la gráfica, la semana elegida, «Por tema», la tabla alterna,
+// ¿Qué? Pruebas del panel de Desempeño: el resumen, la gráfica, la semana elegida, «Por tema»,
 //       el caso de pocas auditorías y los errores.
 // ¿Para qué? Es la pantalla que más datos junta; si se rompe, el Residente ve números que no cuadran o ninguna gráfica.
 // ¿Impacto? Se usa el adaptador falso de axios: nada sale a la red. El idioma se fija en español.
@@ -79,15 +79,15 @@ beforeEach(async () => {
 });
 
 describe("PanelDesempeno", () => {
-  it("muestra los cuatro números y la gráfica con una semana por botón", async () => {
+  it("muestra el resumen y la gráfica con una semana por botón", async () => {
     simularPanel();
     await render(<PanelDesempeno semanas={8} />);
 
-    expect(await screen.findByText("Auditorías del período")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Auditorías del período, 5")).toBeOnTheScreen();
-    expect(screen.getByLabelText("Calificadas Bueno, 60%, 3 de 5")).toBeOnTheScreen();
     expect(
-      screen.getByLabelText("Tema a reforzar, Plástico, Regular o Malo: 2 de 2"),
+      await screen.findByLabelText(/^Auditorías que salieron Bueno, 60%, 3 de 5/),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText("Tema a reforzar, Plástico, 2 de 2 salieron Regular o Malo"),
     ).toBeOnTheScreen();
     expect(screen.getAllByRole("button", { name: /^Semana/ })).toHaveLength(3);
   });
@@ -98,7 +98,7 @@ describe("PanelDesempeno", () => {
 
     expect(await screen.findByText("Papel")).toBeOnTheScreen();
     expect(screen.getAllByRole("button", { selected: true })).toHaveLength(1);
-    expect(screen.getByLabelText(/^Última auditoría/)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/Última auditoría:/)).toBeOnTheScreen();
     await waitFor(() => {
       const pedidas = llamadas
         .filter((c) => esRuta(c, "desempeno/semana"))
@@ -117,38 +117,28 @@ describe("PanelDesempeno", () => {
     expect(await screen.findByText("Vidrio")).toBeOnTheScreen();
   });
 
-  it("la pestaña «Por tema» muestra el ranking y puede verse como tabla", async () => {
+  it("la pestaña «Por tema» muestra el ranking con la frase y las cifras de cada tema", async () => {
     simularPanel();
     await render(<PanelDesempeno semanas={8} />);
     await screen.findByText("Papel");
 
     await userEvent.press(screen.getByRole("tab", { name: "Por tema" }));
 
-    expect(await screen.findByText("Temas del período")).toBeOnTheScreen();
+    expect(await screen.findByText("En 2 de 2 salió Regular o Malo")).toBeOnTheScreen();
     expect(screen.getByLabelText(/^Plástico: Regular o Malo 2 de 2/)).toBeOnTheScreen();
-    // ¿Qué? Los números «1 · 2 · 1» de cada tema se explican con el orden Bueno · Regular · Malo.
-    expect(
-      screen.getByText(
-        "Los tres números de cada tema son cuántas auditorías salieron, en este orden:",
-      ),
-    ).toBeOnTheScreen();
-
-    // ¿Qué? Hay dos botones «Ver como tabla»: el de la gráfica (arriba) y el del ranking (abajo).
-    await userEvent.press(screen.getAllByRole("button", { name: "Ver como tabla" })[1]);
-    expect(screen.getByRole("button", { name: "Ver como lista" })).toBeOnTheScreen();
-    // ¿Qué? En la tabla las columnas ya llevan el nombre del nivel, así que la explicación sobra.
-    expect(screen.queryByText(/Los tres números de cada tema/)).toBeNull();
+    expect(screen.getByText("Bueno 0 · Regular 1 · Malo 1")).toBeOnTheScreen();
   });
 
-  it("«Ver como tabla» cambia la gráfica por la tabla de semanas", async () => {
+  it("tocar una semana desde «Por tema» lleva a las auditorías de esa semana", async () => {
     simularPanel();
     await render(<PanelDesempeno semanas={8} />);
     await screen.findByText("Papel");
+    await userEvent.press(screen.getByRole("tab", { name: "Por tema" }));
 
-    await userEvent.press(screen.getByRole("button", { name: "Ver como tabla" }));
+    await userEvent.press(screen.getAllByRole("button", { name: /^Semana/ })[0]);
 
-    expect(screen.getByRole("button", { name: "Ver como gráfica" })).toBeOnTheScreen();
-    expect(screen.getByText("Total")).toBeOnTheScreen();
+    expect(await screen.findByText("Vidrio")).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: "Semana" })).toBeSelected();
   });
 
   it("con menos de 4 auditorías no dibuja la gráfica: avisa y lista las del período", async () => {
@@ -165,7 +155,7 @@ describe("PanelDesempeno", () => {
     await render(<PanelDesempeno semanas={8} />);
 
     expect(await screen.findByText(/Todavía no hay suficientes auditorías/)).toBeOnTheScreen();
-    expect(screen.getByLabelText("Calificadas Bueno, —")).toBeOnTheScreen();
+    expect(screen.getByText("Todavía no hay auditorías")).toBeOnTheScreen();
     expect(await screen.findByText("Todavía no hay auditorías en este período.")).toBeOnTheScreen();
   });
 
@@ -177,7 +167,7 @@ describe("PanelDesempeno", () => {
     simularPanel();
     await userEvent.press(screen.getByText("Reintentar"));
 
-    expect(await screen.findByText("Auditorías del período")).toBeOnTheScreen();
+    expect(await screen.findByText("Auditorías que salieron Bueno")).toBeOnTheScreen();
   });
 
   it("sin permiso muestra el estado de acceso denegado", async () => {
@@ -190,20 +180,20 @@ describe("PanelDesempeno", () => {
   it("manda el conjunto y el período cuando se los pasan", async () => {
     simularPanel();
     await render(<PanelDesempeno idConjunto="c-9" semanas={12} />);
-    await screen.findByText("Auditorías del período");
+    await screen.findByText("Auditorías que salieron Bueno");
 
     const primera = llamadas.find((c) => esRuta(c, "auditorias-conjunto/desempeno"));
     expect(primera?.params).toEqual({ semanas: 12, id_conjunto: "c-9" });
   });
 
-  it("si falla al deslizar en «Todas las auditorías», conserva la lista y avisa que no se actualizó (issue #873)", async () => {
+  it("si falla al deslizar en «Todas», conserva la lista y avisa que no se actualizó (issue #873)", async () => {
     simularPanel();
     const cargar = jest
       .fn<Promise<Bloque<AuditoriaConjunto>>, [number, number]>()
       .mockResolvedValueOnce({ items: [auditoria("h-0", "Tema 0", "BUENA")], total: 1 })
       .mockRejectedValueOnce(new Error("sin red"));
     await render(<PanelDesempeno semanas={8} cargarHistorial={cargar} />);
-    await userEvent.press(await screen.findByRole("tab", { name: "Todas las auditorías" }));
+    await userEvent.press(await screen.findByRole("tab", { name: "Todas" }));
     await screen.findByText("Tema 0");
     expect(screen.queryByText(/No se pudo actualizar/)).toBeNull();
 
@@ -230,13 +220,13 @@ describe("PanelDesempeno", () => {
     expect(control()).toBeTruthy();
     expect(control().props.enabled).toBe(false);
 
-    await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+    await userEvent.press(screen.getByRole("tab", { name: "Todas" }));
     await screen.findByText("Tema 0");
     expect(control()).toBeTruthy();
     expect(control().props.enabled).toBe(true);
 
     await userEvent.press(screen.getByRole("tab", { name: "Por tema" }));
-    await screen.findByText("Temas del período");
+    await screen.findByText(/^Ordenados por/);
     expect(control()).toBeTruthy();
     expect(control().props.enabled).toBe(false);
   });
@@ -247,7 +237,7 @@ describe("PanelDesempeno", () => {
         nativeEvent: { contentOffset: { y } },
       });
 
-    it.each(["Semana elegida", "Por tema"])(
+    it.each(["Semana", "Por tema"])(
       "aparece al bajar más de 600 px en «%s», se esconde arriba y sube al tocarla",
       async (pestana) => {
         simularPanel();
@@ -284,7 +274,7 @@ describe("PanelDesempeno", () => {
       },
     );
 
-    it("también aparece en «Todas las auditorías» y sigue al cambiar de pestaña sin volver a armarse", async () => {
+    it("también aparece en «Todas» y sigue al cambiar de pestaña sin volver a armarse", async () => {
       simularPanel();
       await render(
         <PanelDesempeno
@@ -293,7 +283,7 @@ describe("PanelDesempeno", () => {
         />,
       );
       await screen.findByText("Papel");
-      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+      await userEvent.press(screen.getByRole("tab", { name: "Todas" }));
       await screen.findByText("Tema 0");
 
       desplazar(900);
@@ -311,19 +301,19 @@ describe("PanelDesempeno", () => {
         total,
       }));
 
-    it("agrega la pestaña «Todas las auditorías» y la lista pide el primer bloque al abrirla", async () => {
+    it("agrega la pestaña «Todas» y la lista pide el primer bloque al abrirla", async () => {
       simularPanel();
       const cargar = historial(3);
       await render(<PanelDesempeno semanas={8} cargarHistorial={cargar} />);
       await screen.findByText("Papel");
       expect(cargar).not.toHaveBeenCalled();
 
-      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+      await userEvent.press(screen.getByRole("tab", { name: "Todas" }));
 
       expect(await screen.findByText("Tema 0")).toBeOnTheScreen();
       expect(cargar).toHaveBeenCalledWith(20, 0);
       // ¿Qué? Con la pestaña «Todas» abierta, los números y la gráfica siguen arriba como cabecera de la lista.
-      expect(screen.getByText("Auditorías del período")).toBeOnTheScreen();
+      expect(screen.getByText("Auditorías que salieron Bueno")).toBeOnTheScreen();
       expect(screen.getAllByRole("button", { name: /^Semana/ })).toHaveLength(3);
     });
 
@@ -336,12 +326,12 @@ describe("PanelDesempeno", () => {
       const lista = screen.getByTestId("panel-desempeno");
       fireEvent.scroll(lista, { nativeEvent: { contentOffset: { y: 320 } } });
 
-      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+      await userEvent.press(screen.getByRole("tab", { name: "Todas" }));
       await screen.findByText("Tema 0");
       expect(screen.getByTestId("panel-desempeno")).toBe(lista);
 
       await userEvent.press(screen.getByRole("tab", { name: "Por tema" }));
-      await screen.findByText("Temas del período");
+      await screen.findByText(/^Ordenados por/);
       expect(screen.getByTestId("panel-desempeno")).toBe(lista);
     });
 
@@ -352,12 +342,7 @@ describe("PanelDesempeno", () => {
       await screen.findByText("Papel");
       expect(mockMontajes).toHaveBeenCalledTimes(1);
 
-      for (const nombre of [
-        "Todas las auditorías",
-        "Por tema",
-        "Semana elegida",
-        "Todas las auditorías",
-      ]) {
+      for (const nombre of ["Todas", "Por tema", "Semana", "Todas"]) {
         await userEvent.press(screen.getByRole("tab", { name: nombre }));
       }
       await screen.findByText("Tema 0");
@@ -371,10 +356,10 @@ describe("PanelDesempeno", () => {
       await render(<PanelDesempeno semanas={8} cargarHistorial={cargar} />);
       await screen.findByText("Papel");
 
-      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+      await userEvent.press(screen.getByRole("tab", { name: "Todas" }));
       await screen.findByText("Tema 0");
-      await userEvent.press(screen.getByRole("tab", { name: "Semana elegida" }));
-      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+      await userEvent.press(screen.getByRole("tab", { name: "Semana" }));
+      await userEvent.press(screen.getByRole("tab", { name: "Todas" }));
 
       expect(screen.getByText("Tema 0")).toBeOnTheScreen();
       expect(cargar).toHaveBeenCalledTimes(1);
@@ -385,7 +370,7 @@ describe("PanelDesempeno", () => {
       await render(<PanelDesempeno semanas={8} cargarHistorial={historial(0)} />);
       await screen.findByText("Papel");
 
-      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+      await userEvent.press(screen.getByRole("tab", { name: "Todas" }));
 
       expect(
         await screen.findByText("Todavía no hay auditorías en tu conjunto."),
@@ -402,7 +387,7 @@ describe("PanelDesempeno", () => {
       await render(<PanelDesempeno semanas={8} cargarHistorial={cargar} />);
       await screen.findByText("Papel");
 
-      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+      await userEvent.press(screen.getByRole("tab", { name: "Todas" }));
       await userEvent.press(await screen.findByText("Reintentar"));
 
       expect(await screen.findByText("Tema 0")).toBeOnTheScreen();
@@ -413,10 +398,10 @@ describe("PanelDesempeno", () => {
       simularPanel();
       await render(<PanelDesempeno semanas={8} cargarHistorial={historial(2)} />);
       await screen.findByText("Papel");
-      await userEvent.press(screen.getByRole("tab", { name: "Todas las auditorías" }));
+      await userEvent.press(screen.getByRole("tab", { name: "Todas" }));
       await screen.findByText("Tema 0");
 
-      await userEvent.press(screen.getByRole("tab", { name: "Semana elegida" }));
+      await userEvent.press(screen.getByRole("tab", { name: "Semana" }));
 
       expect(await screen.findByText("Papel")).toBeOnTheScreen();
     });
@@ -430,12 +415,12 @@ describe("PanelDesempeno", () => {
       expect(screen.queryByRole("tab")).toBeNull();
     });
 
-    it("sin historial no hay pestaña «Todas las auditorías»", async () => {
+    it("sin historial no hay pestaña «Todas»", async () => {
       simularPanel();
       await render(<PanelDesempeno semanas={8} />);
       await screen.findByText("Papel");
 
-      expect(screen.queryByRole("tab", { name: "Todas las auditorías" })).toBeNull();
+      expect(screen.queryByRole("tab", { name: "Todas" })).toBeNull();
     });
   });
 });

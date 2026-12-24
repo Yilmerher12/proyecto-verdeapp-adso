@@ -477,19 +477,10 @@
   "desempeno": {
     "grafica": {
       "titulo": "Auditorías por semana",
-      "ayuda": "Cada barra es una semana (lunes a domingo). El número dentro de cada color es la cantidad de auditorías. Toca una semana para ver sus auditorías.",
-      "leyenda": "Niveles de desempeño",
-      "verComoTabla": "Ver como tabla",
-      "verComoGrafica": "Ver como gráfica",
-      "enCurso": "en curso",
+      "ayuda": "Cada barra es una semana (lunes a domingo). Toca una para ver sus cifras y auditorías.",
       "rango": "{{desde}} al {{hasta}}",
-      "hastaLinea": "al {{hasta}}",
       "descripcionBarra": "Semana del {{desde}} al {{hasta}}: Bueno {{bueno}}, Regular {{regular}}, Malo {{malo}}",
-      "descripcionBarraEnCurso": "Semana en curso, del {{desde}} al {{hasta}}: Bueno {{bueno}}, Regular {{regular}}, Malo {{malo}}",
-      "tablaSemana": "Semana",
-      "tablaTotal": "Total",
-      "tablaCaption": "Auditorías por semana y nivel",
-      "descripcionFila": "Semana del {{desde}} al {{hasta}}: Bueno {{bueno}}, Regular {{regular}}, Malo {{malo}}, Total {{total}}"
+      "descripcionBarraEnCurso": "Semana en curso, del {{desde}} al {{hasta}}: Bueno {{bueno}}, Regular {{regular}}, Malo {{malo}}"
     },
     "niveles": {
       "BUENA": "Bueno",
@@ -498,32 +489,24 @@
     },
     "errorCarga": "No se pudo cargar el desempeño.",
     "resumen": {
-      "auditorias": "Auditorías del período",
-      "bueno": "Calificadas Bueno",
+      "bueno": "Auditorías que salieron Bueno",
       "buenoDetalle": "{{buenas}} de {{total}}",
       "temaReforzar": "Tema a reforzar",
-      "temaReforzarDetalle": "Regular o Malo: {{cantidad}} de {{total}}",
+      "temaReforzarDetalle": "{{cantidad}} de {{total}} salieron Regular o Malo",
       "sinTemaReforzar": "Ninguno por ahora",
-      "ultimaAuditoria": "Última auditoría",
-      "sinDato": "—"
+      "ultimaAuditoria": "Última auditoría: {{fecha}}",
+      "sinAuditorias": "Todavía no hay auditorías"
     },
     "pestanas": {
-      "semana": "Semana elegida",
-      "todas": "Todas las auditorías",
+      "semana": "Semana",
+      "todas": "Todas",
       "temas": "Por tema"
     },
     "pocosDatos": "Todavía no hay suficientes auditorías para mostrar la gráfica. Aparecerá con al menos {{minimo}} auditorías en las últimas {{semanas}} semanas. Mientras tanto, mira la lista de abajo.",
     "temas": {
-      "titulo": "Temas del período",
       "pista": "Ordenados por cuántas auditorías salieron Regular o Malo. Con pocos datos es una pista, no una conclusión.",
-      "leyendaNumeros": "Los tres números de cada tema son cuántas auditorías salieron, en este orden:",
-      "regularOMalo": "Regular o Malo: {{cantidad}} de {{total}}",
+      "regularOMalo": "En {{cantidad}} de {{total}} salió Regular o Malo",
       "sinRegularNiMalo": "Sin Regular ni Malo ({{total}})",
-      "columnaTema": "Tema",
-      "columnaRegularOMalo": "Regular o Malo",
-      "tablaCaption": "Auditorías por tema y nivel",
-      "verComoTabla": "Ver como tabla",
-      "verComoLista": "Ver como lista",
       "vacio": "Todavía no hay temas calificados en este período.",
       "sinTemas": "Sin temas",
       "descripcionTema": "{{tema}}: Regular o Malo {{cantidad}} de {{total}}. Bueno {{bueno}}, Regular {{regular}}, Malo {{malo}}"
@@ -549,10 +532,13 @@
     "conjuntoTabs": "Conjunto",
     "sinConjuntosTitulo": "Sin conjuntos",
     "sinAuditoriasParaPdf": "No hay auditorías en este período para descargar.",
-    "descargarPdf": "Descargar PDF",
+    "descargarPdf": "Descargar desempeño",
     "descargando": "Generando PDF...",
     "descargarError": "No se pudo descargar el PDF.",
-    "menuPdf": "Desempeño del conjunto"
+    "menuPdf": "Desempeño del conjunto",
+    "ultimasSemanas": "Últimas {{semanas}} semanas de {{conjunto}}",
+    "periodoCorto": "{{semanas}} semanas",
+    "descargar": "Descargar"
   },
   "comunicados": {
     "tipos": {

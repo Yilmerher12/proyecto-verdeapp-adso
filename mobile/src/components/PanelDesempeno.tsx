@@ -9,19 +9,20 @@ import {
   EstadoDeError,
   EstadoVacio,
 } from "@/components/EstadosComunes";
-import { Boton } from "@/components/Boton";
 import { GraficaDesempenoSemanal } from "@/components/GraficaDesempenoSemanal";
-import { LeyendaNiveles } from "@/components/LeyendaNiveles";
-import { FilaAuditoria, ListaAuditoriasSemana } from "@/components/ListaAuditoriasSemana";
+import { FilaMiAuditoria } from "@/components/FilaMiAuditoria";
+import { ListaAuditoriasSemana } from "@/components/ListaAuditoriasSemana";
 import { Pestanas } from "@/components/Pestanas";
 import { PieDeLista } from "@/components/PieDeLista";
 import { RankingTemas } from "@/components/RankingTemas";
 import { ResumenDesempeno } from "@/components/ResumenDesempeno";
-import { TablaDesempenoSemanal } from "@/components/TablaDesempenoSemanal";
+import { Tarjeta } from "@/components/Tarjeta";
+import { Medidas } from "@/constants/theme";
 import {
   lunesInicial,
   MINIMO_AUDITORIAS_GRAFICA,
   rangoSemana,
+  tituloDeSemana,
   totalSemana,
 } from "@/desempeno/calculos";
 import { useAuditoriasPorSemana, type AuditoriaConjunto } from "@/hooks/use-auditorias-semana";
@@ -30,22 +31,18 @@ import { usePaginado, type Bloque } from "@/hooks/use-paginado";
 import { useTheme } from "@/hooks/use-theme";
 import { ArrowUp } from "lucide-react-native";
 
-// ¿Qué? El panel de Desempeño de un conjunto: los cuatro números, la gráfica de barras por semana (o su tabla) y, debajo,
-//       las pestañas «Semana elegida», «Todas las auditorías» (si hay historial) y «Por tema».
-// ¿Para qué? Es `PanelDesempeno` de la web. Está hecho para reutilizarse: recibe el conjunto (`idConjunto`, sin él el backend
-//           usa el del Residente) y el período en semanas (`semanas`). El Administrador de Conjunto lo usa con sus selectores de
-//           conjunto y de período, que le llegan por `cabecera` (se dibuja arriba de todo, dentro del mismo scroll). Los selectores
-//           y el PDF no son parte del panel.
-// ¿Impacto? Con menos de 4 auditorías en el período no se dibuja la gráfica (no dice nada): se avisa y se muestra la lista
-//           de auditorías del período. La semana que se abre sola es la más reciente con auditorías. Toda la pantalla se
-//           desplaza junta; el color nunca es la única señal.
-//           Todo el panel vive en UNA sola lista (`ListaDelPanel`, un FlatList) en todos sus estados (cargando, error, pocos datos
-//           y las tres pestañas): los números, la gráfica y las pestañas son su cabecera y NO se vuelven a armar al cambiar de
-//           pestaña; solo cambia lo de abajo (issue #843). Antes «Todas» usaba otra lista y armaba el panel de nuevo, y eso daba un
-//           salto. Como la lista no se reemplaza, la posición donde estaba la persona se conserva sola.
-//           `cargarHistorial` (el Residente la pasa) agrega la pestaña «Todas las auditorías», con el historial completo y
-//           paginado con scroll infinito; solo se pide al abrir esa pestaña por primera vez (o de entrada si hay pocas auditorías,
-//           porque entonces el historial va debajo del aviso, en vez de solo el período).
+// ¿Qué? El panel de Desempeño de un conjunto: el resumen, la gráfica de barras por semana y, debajo, las pestañas «Semana»,
+//       «Todas» (si hay historial) y «Por tema».
+// ¿Para qué? Lo usan el Residente y el Administrador de Conjunto: recibe el conjunto (`idConjunto`, sin él el backend usa el
+//           del Residente) y el período en semanas (`semanas`). Lo de arriba de cada uno (selectores, descarga o nombre del
+//           conjunto) llega por `cabecera` y se desplaza con el panel.
+// ¿Impacto? Con menos de 4 auditorías en el período no se dibuja la gráfica: se avisa y se muestra la lista. La semana que se
+//           abre sola es la más reciente con auditorías. El color nunca es la única señal.
+//           Todo el panel vive en UNA sola lista (`ListaDelPanel`, un FlatList) en todos sus estados (cargando, error, pocos
+//           datos y las tres pestañas): el resumen, la gráfica y las pestañas son su cabecera y NO se vuelven a armar al
+//           cambiar de pestaña; solo cambia lo de abajo (issue #843).
+//           `cargarHistorial` agrega la pestaña «Todas», con el historial completo del conjunto, agrupado por semana y con scroll
+//           infinito; no depende del período y solo se pide al abrirla (o de entrada si hay pocas auditorías).
 type Vista = "semana" | "todas" | "temas";
 
 // ¿Qué? Cuántos píxeles hay que bajar para que aparezca la flecha «Volver arriba» (la misma distancia que en ListaPaginada).
@@ -86,6 +83,7 @@ function ListaDelPanel({
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
+  const semanaDe = (a?: AuditoriaConjunto) => (a ? tituloDeSemana(a.created_at, t) : undefined);
   const referencia = useRef<FlatList<AuditoriaConjunto>>(null);
   const [lejos, setLejos] = useState(false);
   // ¿Qué? Decide si se ve la flecha «Volver arriba» según hasta dónde bajó la persona.
@@ -122,21 +120,40 @@ function ListaDelPanel({
             tintColor={theme.accent}
           />
         }
-        renderItem={({ item }) => (
-          <View
-            style={[
-              styles.filaHistorial,
-              enTarjeta && [styles.filaEnTarjeta, { backgroundColor: theme.card }],
-            ]}
-          >
-            <FilaAuditoria
-              auditoria={item}
-              alAbrir={() =>
-                router.push({ pathname: "/auditoria", params: { id: item.id_auditoria } })
-              }
-            />
-          </View>
-        )}
+        renderItem={({ item, index }) => {
+          const titulo = semanaDe(item);
+          const primera = semanaDe(items[index - 1]) !== titulo;
+          const ultima = semanaDe(items[index + 1]) !== titulo;
+          return (
+            <View
+              style={[
+                styles.filaHistorial,
+                { backgroundColor: theme.card },
+                // Con pocos datos no hay tarjeta de pestañas: cada semana es su propia tarjeta.
+                !enTarjeta && primera && styles.primeraDeSemana,
+                !enTarjeta && ultima && styles.ultimaDeSemana,
+              ]}
+            >
+              {primera ? (
+                <Text
+                  accessibilityRole="header"
+                  style={[styles.semana, { color: theme.textMuted }]}
+                >
+                  {titulo}
+                </Text>
+              ) : null}
+              <View style={[styles.linea, { borderTopColor: theme.border }]}>
+                <FilaMiAuditoria
+                  auditoria={item}
+                  mostrarConjunto={false}
+                  alAbrir={() =>
+                    router.push({ pathname: "/auditoria", params: { id: item.id_auditoria } })
+                  }
+                />
+              </View>
+            </View>
+          );
+        }}
         scrollEventThrottle={16}
         testID="panel-desempeno"
       />
@@ -172,7 +189,6 @@ export function PanelDesempeno({
   const { cargando, datos, error, recargar } = useDesempeno(idConjunto, semanas);
   const [vista, setVista] = useState<Vista>("semana");
   const [todasAbierta, setTodasAbierta] = useState(false);
-  const [comoTabla, setComoTabla] = useState(false);
   const clave = `${idConjunto ?? ""}|${semanas}`;
   const [eleccion, setEleccion] = useState<{ clave: string; lunes: string } | null>(null);
 
@@ -184,7 +200,7 @@ export function PanelDesempeno({
   const verHistorial = !!cargarHistorial && !!datos && (pocosDatos || vista === "todas");
   const historial = usePaginado(
     cargarHistorial ?? SIN_HISTORIAL,
-    `historial|${clave}`,
+    `historial|${idConjunto ?? ""}`,
     verHistorial || (!!cargarHistorial && todasAbierta),
   );
 
@@ -243,7 +259,11 @@ export function PanelDesempeno({
   }
 
   const fechaUltima = datos.total > 0 ? (deSemana(lunesPorDefecto)?.[0]?.created_at ?? null) : null;
-  const elegir = (lunes: string) => setEleccion({ clave, lunes });
+  // Tocar una barra siempre lleva a las auditorías de esa semana.
+  const elegir = (lunes: string) => {
+    setEleccion({ clave, lunes });
+    setVista("semana");
+  };
   const ultimoLunes = datos.semanas[datos.semanas.length - 1]?.lunes;
 
   // ¿Qué? Lo de abajo cuando se ve el historial completo: el esqueleto, el error, el vacío o el pie de la lista (cargando más,
@@ -333,35 +353,19 @@ export function PanelDesempeno({
     <>
       <ResumenDesempeno desempeno={datos} fechaUltima={fechaUltima} />
 
-      <View style={styles.seccion}>
+      <Tarjeta>
         <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
           {t("desempeno.grafica.titulo")}
         </Text>
         <Text style={[styles.ayuda, { color: theme.textMuted }]}>
           {t("desempeno.grafica.ayuda")}
         </Text>
-        <Boton
-          alPresionar={() => setComoTabla((v) => !v)}
-          etiqueta={
-            comoTabla ? t("desempeno.grafica.verComoGrafica") : t("desempeno.grafica.verComoTabla")
-          }
-          variante="secundario"
+        <GraficaDesempenoSemanal
+          semanas={datos.semanas}
+          seleccionada={seleccionada}
+          alSeleccionar={elegir}
         />
-        <LeyendaNiveles />
-        {comoTabla ? (
-          <TablaDesempenoSemanal
-            semanas={datos.semanas}
-            seleccionada={seleccionada}
-            alSeleccionar={elegir}
-          />
-        ) : (
-          <GraficaDesempenoSemanal
-            semanas={datos.semanas}
-            seleccionada={seleccionada}
-            alSeleccionar={elegir}
-          />
-        )}
-      </View>
+      </Tarjeta>
 
       <View style={[styles.cabezaDeTarjeta, { backgroundColor: theme.card }]}>
         <Pestanas
@@ -416,8 +420,11 @@ const styles = StyleSheet.create({
   },
   contenido: { padding: 16, gap: 20 },
   cuerpo: { paddingHorizontal: 16, paddingBottom: 16 },
-  filaHistorial: { paddingHorizontal: 16 },
-  filaEnTarjeta: { marginHorizontal: 16 },
+  filaHistorial: { marginHorizontal: 16, paddingHorizontal: 16 },
+  primeraDeSemana: { borderTopLeftRadius: 16, borderTopRightRadius: 16, marginTop: 8 },
+  ultimaDeSemana: { borderBottomLeftRadius: 16, borderBottomRightRadius: 16 },
+  semana: { fontWeight: "700", paddingVertical: 8 },
+  linea: { borderTopWidth: Medidas.lineaFina },
   sinBorde: { paddingBottom: 0 },
   cabezaDeTarjeta: { borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: "hidden" },
   pieDeTarjeta: {
@@ -427,7 +434,6 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 16,
     borderBottomRightRadius: 16,
   },
-  seccion: { gap: 8 },
   titulo: { fontSize: 18, fontWeight: "700" },
   ayuda: { fontSize: 12 },
 });

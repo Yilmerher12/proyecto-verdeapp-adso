@@ -1,57 +1,12 @@
 import { useRouter } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { EsqueletoLista, EstadoVacio } from "@/components/EstadosComunes";
-import type { NivelDesempeno } from "@/desempeno/calculos";
-import { IconoNivel } from "@/components/IconoNivel";
-import { formatearFecha } from "@/fechas/formato";
+import { FilaMiAuditoria } from "@/components/FilaMiAuditoria";
+import { Medidas } from "@/constants/theme";
 import type { AuditoriaConjunto } from "@/hooks/use-auditorias-semana";
 import { useTheme } from "@/hooks/use-theme";
-import { ChevronRight } from "lucide-react-native";
-
-// ¿Qué? Una fila de auditoría: el tema, la fecha y su calificación (ícono + nombre + color suave).
-// ¿Para qué? La usan la pestaña «Semana elegida», la lista del período con pocos datos, el historial completo (pestaña
-//           «Todas») y «Mis auditorías» del Reciclador.
-// ¿Impacto? El color nunca es la única señal: la calificación lleva su ícono y su nombre. La fila se lee entera.
-//           `mostrarConjunto` agrega el nombre del conjunto (el Reciclador atiende varios). Con `alAbrir` la fila es un botón
-//           con una flecha y abre el detalle; sin él es solo lectura.
-export function FilaAuditoria({
-  auditoria,
-  mostrarConjunto = false,
-  alAbrir,
-}: {
-  auditoria: AuditoriaConjunto;
-  mostrarConjunto?: boolean;
-  alAbrir?: () => void;
-}) {
-  const theme = useTheme();
-  const { t } = useTranslation();
-  const nivel: NivelDesempeno = auditoria.nivel_desempeno;
-  const nombre = t(`desempeno.niveles.${nivel}`);
-  const fecha = formatearFecha(auditoria.created_at);
-  const detalle = mostrarConjunto ? `${auditoria.nombre_conjunto} · ${fecha}` : fecha;
-  return (
-    <Pressable
-      accessible
-      accessibilityRole={alAbrir ? "button" : undefined}
-      accessibilityLabel={`${auditoria.tema_educativo}, ${detalle}, ${nombre}`}
-      disabled={!alAbrir}
-      onPress={alAbrir}
-      style={[styles.fila, { borderBottomColor: theme.border }]}
-    >
-      <View style={styles.texto}>
-        <Text style={{ color: theme.text }}>{auditoria.tema_educativo}</Text>
-        <Text style={[styles.fecha, { color: theme.textMuted }]}>{detalle}</Text>
-      </View>
-      <View style={styles.nivel}>
-        <IconoNivel nivel={nivel} />
-        <Text style={{ color: theme.text, fontWeight: "600" }}>{nombre}</Text>
-        {alAbrir ? <ChevronRight size={14} color={theme.textMuted} /> : null}
-      </View>
-    </Pressable>
-  );
-}
 
 // ¿Qué? Las auditorías de una semana (o de un período) con su título y cantidad, en sus tres estados: cargando, con
 //       error o vacía, y la lista.
@@ -91,11 +46,15 @@ export function ListaAuditoriasSemana({
         <EstadoVacio titulo={t("desempeno.semana.sinAuditorias")} mensaje={mensajeVacio} />
       ) : (
         auditorias.map((a) => (
-          <FilaAuditoria
-            key={a.id_auditoria}
-            auditoria={a}
-            alAbrir={() => router.push({ pathname: "/auditoria", params: { id: a.id_auditoria } })}
-          />
+          <View key={a.id_auditoria} style={[styles.fila, { borderTopColor: theme.border }]}>
+            <FilaMiAuditoria
+              auditoria={a}
+              mostrarConjunto={false}
+              alAbrir={() =>
+                router.push({ pathname: "/auditoria", params: { id: a.id_auditoria } })
+              }
+            />
+          </View>
         ))
       )}
     </View>
@@ -112,16 +71,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   titulo: { fontSize: 17, fontWeight: "700" },
-  fila: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 12,
-    minHeight: 56,
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-  },
-  texto: { flex: 1 },
+  fila: { borderTopWidth: Medidas.lineaFina },
   fecha: { fontSize: 12 },
-  nivel: { flexDirection: "row", alignItems: "center", gap: 6 },
 });
