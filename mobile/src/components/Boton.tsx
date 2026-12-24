@@ -100,5 +100,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: Espacios.xl,
   },
-  texto: { fontSize: 16, fontWeight: "600" },
+  texto: { fontSize: 16, fontWeight: "600", textAlign: "center" },
 });

@@ -147,6 +147,6 @@ const styles = StyleSheet.create({
   titulo: { fontSize: 17, fontWeight: "700" },
   mensaje: { fontSize: 14, lineHeight: 20 },
   botones: { flexDirection: "row", gap: Espacios.s, marginTop: Espacios.s },
-  cancelar: { flex: 1 },
-  confirmar: { flex: 1.3 },
+  cancelar: { flex: 1, paddingHorizontal: Espacios.s },
+  confirmar: { flex: 1.3, paddingHorizontal: Espacios.s },
 });
