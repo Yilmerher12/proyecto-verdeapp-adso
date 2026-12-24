@@ -51,6 +51,8 @@
 > - **Nombre del archivo:** `historial-agenda-<conjunto>-<desde>_<hasta>.csv` (`inicio` y `hoy` si no se eligió fecha), sin datos personales.
 > - **Dónde está el botón (issue #517):** junto a las pestañas "Por tratar" y "Archivadas", porque descarga lo que ellas muestran; "Agregar tema" queda solo en el encabezado, como acción principal. Si el conjunto elegido no tiene ningún tema (ni por tratar ni archivado), el botón está desactivado.
 
+> **App móvil (issue #941, 2026-12-24):** en la hoja «Descargar agenda» el período se elige en una lista, «Desde» y «Hasta» van en una fila, y el conteo y «Descargar» quedan fijos al pie.
+
 ### CA-049.2 — Descargar el historial en PDF
 
 - **Dado que** administro un conjunto,

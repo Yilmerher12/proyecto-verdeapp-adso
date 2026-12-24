@@ -721,6 +721,15 @@ La Agenda son los **temas que el comité de un conjunto lleva a su reunión**, p
 
 **El círculo flotante, que no se adopta por ahora.** El equipo propuso un círculo en la esquina de abajo, sobre la barra de navegación, que abra el formulario o la descarga. Se armó con dos variantes y se descartó por ahora porque **sería un estándar nuevo**: todas las listas decididas llevan «+ Nuevo» arriba (sección 11.3), así que habría que cambiarlas todas o la Agenda quedaría distinta. Además tapa el final de la última tarjeta y es un patrón de Android, no nativo en iPhone. Si el equipo quiere adoptarlo para toda la app, es una decisión aparte con su propio issue. *Por verificar: que es un patrón de Material Design; no se contrastó con la guía oficial.*
 
+**Lo que cambió al programarlo (issue #941, 2026-12-24).**
+
+- **Tema nuevo en una sola tarjeta,** no en dos: el equipo pidió el tema y la foto juntos.
+- **La ventana de descarte es la común** («¿Descartar los cambios?», «Seguir editando», «Sí, descartar»), la misma de Comunicados y Novedades.
+- **El período es un campo que abre una lista.** Cuatro burbujas ocupaban cuatro líneas. Se había descartado antes un diseño con el período como campo y pestañas para formato y temas; aquí no hay pestañas.
+- **Formato y temas van en una fila** cada uno, y «Desde» y «Hasta» comparten línea con la fecha corta (en iPhone van apiladas: el calendario se dibuja dentro del campo).
+- **La opción elegida de formato y temas es blanca,** con borde, texto verde y ✓. Verde lleno competía con «Descargar», y ese color es del botón principal (sección 9.2). La nota de qué fecha cuenta va debajo de «Período».
+- **El conteo y «Descargar» quedan fijos** al pie de la hoja, sin botón «Cerrar».
+
 ### 10.12 Lo que no se pudo comprobar (Agenda)
 - Cómo se ve la hoja de un tema con un texto muy largo y una foto, en un teléfono pequeño: puede ocupar casi toda la pantalla.
 - Que «Descargar agenda» como botón de ancho completo no estorbe cuando hay pocos temas.

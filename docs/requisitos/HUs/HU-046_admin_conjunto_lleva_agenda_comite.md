@@ -41,6 +41,8 @@
 
 > **App móvil (issue #940, 2026-12-24):** al tocar un tema se abre una hoja inferior sobre la lista, con el conjunto, la fecha, el texto completo, la foto y, en una fila, «Archivar» (o «Volver a por tratar») y «Eliminar tema». La tarjeta de un tema con foto dice «Con foto».
 
+> **App móvil (issue #941, 2026-12-24):** el tema nuevo se escribe en una tarjeta con la foto, con «Cancelar» y «Guardar tema» fijos abajo. «Guardar tema» está apagado sin texto. Salir con algo escrito pregunta «¿Descartar los cambios?».
+
 ### CA-046.2 — La agenda es privada
 
 - **Dado que** agregué temas a la agenda de mi conjunto,
