@@ -1088,7 +1088,6 @@
     "evidenceLabel": "Foto de soporte (opcional)",
     "save": "Guardar tema",
     "errorDefault": "No se pudo guardar el tema. Intenta de nuevo.",
-    "textRequired": "El tema es obligatorio.",
     "createdToast": "Tema agregado.",
     "download": {
       "title": "Descargar agenda",

@@ -149,14 +149,13 @@ describe("Agregar tema a la agenda", () => {
     expect(envios()[0].url).toContain("/mis-conjuntos/c-a/agenda");
   });
 
-  it("un tema vacío no se envía y el error sale al intentar guardar", async () => {
+  it("sin texto «Guardar tema» está apagado y no se envía nada", async () => {
     const usuario = await abrir();
-    expect(screen.queryByText("El tema es obligatorio.")).not.toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Guardar tema" })).toBeDisabled();
 
     await usuario.type(screen.getByLabelText("Tema"), "   ");
-    await usuario.press(screen.getByRole("button", { name: "Guardar tema" }));
 
-    expect(await screen.findByText("El tema es obligatorio.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Guardar tema" })).toBeDisabled();
     expect(envios()).toHaveLength(0);
   });
 
@@ -193,13 +192,36 @@ describe("Agregar tema a la agenda", () => {
     expect(screen.getByRole("button", { name: "Guardar tema" })).toBeEnabled();
   });
 
-  it("«Cancelar» vuelve a la lista sin guardar", async () => {
+  it("«Cancelar» sin nada escrito sale sin preguntar", async () => {
     const usuario = await abrir();
-    await usuario.type(screen.getByLabelText("Tema"), "Algo");
 
     await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
 
     expect(await screen.findByRole("tab", { name: "Archivadas" })).toBeOnTheScreen();
+    expect(screen.queryByTestId("ventana-confirmacion")).toBeNull();
+  });
+
+  it("«Cancelar» con texto pregunta, y «Seguir editando» lo conserva", async () => {
+    const usuario = await abrir();
+    await usuario.type(screen.getByLabelText("Tema"), "Algo");
+
+    await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.getByText("¿Descartar los cambios?")).toBeOnTheScreen();
+    await usuario.press(screen.getByRole("button", { name: "Seguir editando" }));
+
+    expect(screen.getByLabelText("Tema").props.value).toBe("Algo");
+  });
+
+  it("al descartar sale sin guardar y al volver a entrar el formulario está vacío", async () => {
+    const usuario = await abrir();
+    await usuario.type(screen.getByLabelText("Tema"), "Algo");
+    await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
+
+    await usuario.press(screen.getByRole("button", { name: "Sí, descartar" }));
+
+    expect(await screen.findByRole("tab", { name: "Archivadas" })).toBeOnTheScreen();
+    await usuario.press(screen.getByRole("button", { name: /Agregar tema/ }));
+    expect((await screen.findByLabelText("Tema")).props.value).toBe("");
     expect(envios()).toHaveLength(0);
   });
 
