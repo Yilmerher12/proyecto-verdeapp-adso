@@ -1058,6 +1058,7 @@
     "sinMenu": "This phone has no menu to share files."
   },
   "agenda": {
+    "hasPhoto": "Has photo",
     "pendingTitle": "To discuss",
     "archivedTitle": "Archived",
     "emptyPending": "There are no topics to discuss in this building yet. Add one with “+ Add topic”.",

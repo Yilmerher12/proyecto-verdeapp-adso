@@ -1058,6 +1058,7 @@
     "sinMenu": "Este teléfono no tiene un menú para compartir archivos."
   },
   "agenda": {
+    "hasPhoto": "Con foto",
     "pendingTitle": "Por tratar",
     "archivedTitle": "Archivadas",
     "emptyPending": "Todavía no hay temas por tratar en este conjunto. Agrega uno con «+ Agregar tema».",
