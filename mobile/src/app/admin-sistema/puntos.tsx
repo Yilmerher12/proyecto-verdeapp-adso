@@ -123,6 +123,6 @@ export default function Puntos() {
 }
 
 const styles = StyleSheet.create({
-  encabezado: { gap: Espacios.s },
+  encabezado: { gap: Espacios.s, paddingTop: Espacios.l },
   margen: { marginHorizontal: Espacios.l },
 });
