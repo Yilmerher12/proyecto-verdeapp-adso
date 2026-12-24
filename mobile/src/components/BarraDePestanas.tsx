@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Tabs, useIsFocused } from "expo-router";
-import { Pressable, Text } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { EncabezadoAcciones } from "@/components/EncabezadoAcciones";
 import { Medidas } from "@/constants/theme";
@@ -36,6 +37,34 @@ function SoloEnFoco({ children }: { children: ReactNode }) {
   return enFoco ? children : null;
 }
 
+// ¿Qué? Las pantallas internas donde se llena un formulario: no muestran la barra de abajo, la campana ni la foto.
+// ¿Para qué? Cualquiera de esos botones saca del formulario y lo escrito se pierde sin preguntar (issue #915).
+// ¿Impacto? Solo se sale con «Cancelar», la flecha o el botón atrás. Un formulario nuevo se anota aquí.
+const FORMULARIOS = new Set([
+  "asignar-conjunto",
+  "auditar",
+  "editar-comunicado",
+  "editar-conjunto",
+  "editar-novedad",
+  "editar-punto",
+  "invitar-administrador",
+  "invitar-reciclador",
+  "nueva-novedad",
+  "nuevo-comunicado",
+  "nuevo-punto",
+  "nuevo-tema-agenda",
+  "solicitar-otro-conjunto",
+]);
+
+// ¿Qué? Sin la barra, deja libre abajo el espacio de los gestos o botones del teléfono, que antes cubría la barra.
+function SinBarra({ children }: { children: ReactNode }) {
+  const theme = useTheme();
+  const { bottom } = useSafeAreaInsets();
+  return (
+    <View style={{ flex: 1, paddingBottom: bottom, backgroundColor: theme.card }}>{children}</View>
+  );
+}
+
 export function BarraDePestanas({
   botones,
   internas = [],
@@ -57,13 +86,11 @@ export function BarraDePestanas({
       backBehavior="history"
       // ¿Qué? Envuelve solo las pantallas internas en `SoloEnFoco`; los botones de la barra siguen montados.
       // ¿Para qué? Un botón de la barra conserva su lista y su posición al ir y volver; una pantalla interna no.
-      screenLayout={({ route, children }) =>
-        internas.some((interna) => interna.ruta === route.name) ? (
-          <SoloEnFoco>{children}</SoloEnFoco>
-        ) : (
-          children
-        )
-      }
+      screenLayout={({ route, children }) => {
+        if (!internas.some((interna) => interna.ruta === route.name)) return children;
+        const contenido = <SoloEnFoco>{children}</SoloEnFoco>;
+        return FORMULARIOS.has(route.name) ? <SinBarra>{contenido}</SinBarra> : contenido;
+      }}
       screenOptions={{
         headerStyle: { backgroundColor: theme.card },
         headerTintColor: theme.text,
@@ -110,6 +137,9 @@ export function BarraDePestanas({
           options={({ navigation }) => ({
             tabBarButton: () => null,
             tabBarItemStyle: { display: "none" },
+            ...(FORMULARIOS.has(interna.ruta)
+              ? { tabBarStyle: { display: "none" }, headerRight: () => null }
+              : {}),
             title: t(interna.texto),
             headerLeft: () => (
               <Pressable
