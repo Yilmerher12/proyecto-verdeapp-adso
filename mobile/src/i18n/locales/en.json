@@ -1088,9 +1088,9 @@
     "evidenceLabel": "Supporting photo (optional)",
     "save": "Save topic",
     "errorDefault": "The topic could not be saved. Please try again.",
-    "textRequired": "The topic is required.",
     "createdToast": "Topic added.",
     "download": {
+      "periodChoose": "Choose a period",
       "title": "Download agenda",
       "description": "Downloads a file with the topics of {{conjunto}} to attach to the committee minutes.",
       "formatLabel": "Format",

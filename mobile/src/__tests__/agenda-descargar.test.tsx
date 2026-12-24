@@ -89,6 +89,11 @@ const bajadas = () =>
   llamadas.filter((c) => esRuta(c, "/historial/pdf") || esRuta(c, "/historial/csv"));
 const descargar = () => screen.getByRole("button", { name: "Descargar" });
 
+async function elegirPeriodo(usuario: ReturnType<typeof userEvent.setup>, nombre: string) {
+  await usuario.press(screen.getByRole("button", { name: /^Período:/ }));
+  await usuario.press(await screen.findByRole("radio", { name: nombre }));
+}
+
 describe("Hoja «Descargar agenda»", () => {
   beforeEach(async () => {
     await i18n.changeLanguage("es");
@@ -159,7 +164,7 @@ describe("Hoja «Descargar agenda»", () => {
     const usuario = await abrir();
     await screen.findByText("Se descargarán 12 temas.");
 
-    await usuario.press(screen.getByRole("radio", { name: /Este mes/ }));
+    await elegirPeriodo(usuario, "Este mes");
 
     const esperado = rangoDelPeriodo("ESTE_MES", { desde: "", hasta: "" });
     await waitFor(() => expect(conteos()).toHaveLength(2));
@@ -184,7 +189,7 @@ describe("Hoja «Descargar agenda»", () => {
     const usuario = await abrir();
     await screen.findByText("Se descargarán 12 temas.");
 
-    await usuario.press(screen.getByRole("radio", { name: /Personalizado/ }));
+    await elegirPeriodo(usuario, "Personalizado");
 
     expect(screen.getByText("Elige las dos fechas para descargar.")).toBeOnTheScreen();
     expect(descargar()).toBeDisabled();
@@ -207,7 +212,7 @@ describe("Hoja «Descargar agenda»", () => {
 
   it("si «Hasta» queda antes que «Desde» lo dice y no descarga", async () => {
     const usuario = await abrir();
-    await usuario.press(screen.getByRole("radio", { name: /Personalizado/ }));
+    await elegirPeriodo(usuario, "Personalizado");
     mockFecha = new Date(2026, 10, 20, 12);
     await usuario.press(screen.getByRole("button", { name: /Desde/ }));
     await usuario.press(screen.getByLabelText("Calendario"));
@@ -268,7 +273,7 @@ describe("Hoja «Descargar agenda»", () => {
     expect(screen.queryByText("Archivo descargado.")).not.toBeOnTheScreen();
   });
 
-  it("«Cerrar» cierra la hoja", async () => {
+  it("no tiene botón «Cerrar» propio: se cierra tocando fuera", async () => {
     const usuario = await abrir();
 
     await usuario.press(screen.getByRole("button", { name: "Cerrar" }));

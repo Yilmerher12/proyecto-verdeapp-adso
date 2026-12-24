@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { archivoDelHistorial, contarHistorial, type ConteoDescarga } from "@/agenda/api";
@@ -16,7 +16,7 @@ import { BotonDescargar } from "@/components/BotonDescargar";
 import { CampoDeFecha } from "@/components/CampoDeFecha";
 import { HojaInferior } from "@/components/HojaInferior";
 import { OpcionesDeUna } from "@/components/OpcionesDeUna";
-import { Boton } from "@/components/Boton";
+import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? Espera, desde el último cambio de filtro, antes de contar los temas (la web usa 400 ms).
@@ -46,9 +46,8 @@ export function HojaDescargarAgenda({
   estadoInicial: EstadoDescarga;
 }) {
   return (
-    <HojaInferior alCerrar={alCerrar} fondoAccesible={false} visible={abierta}>
+    <HojaInferior alCerrar={alCerrar} estiloHoja={styles.hoja} visible={abierta}>
       <ContenidoDeLaHoja
-        alCerrar={alCerrar}
         estadoInicial={estadoInicial}
         idConjunto={idConjunto}
         nombreConjunto={nombreConjunto}
@@ -58,12 +57,10 @@ export function HojaDescargarAgenda({
 }
 
 function ContenidoDeLaHoja({
-  alCerrar,
   idConjunto,
   nombreConjunto,
   estadoInicial,
 }: {
-  alCerrar: () => void;
   idConjunto: string;
   nombreConjunto: string;
   estadoInicial: EstadoDescarga;
@@ -114,120 +111,149 @@ function ContenidoDeLaHoja({
     };
 
   return (
-    <ScrollView contentContainerStyle={styles.contenido} keyboardShouldPersistTaps="handled">
-      <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
-        {t(`${k}.title`)}
-      </Text>
-      <Text style={{ color: theme.textMuted }}>
-        {t(`${k}.description`, { conjunto: nombreConjunto })}
-      </Text>
+    <>
+      <ScrollView
+        contentContainerStyle={styles.contenido}
+        keyboardShouldPersistTaps="handled"
+        style={styles.scroll}
+      >
+        <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
+          {t(`${k}.title`)}
+        </Text>
+        <Text style={{ color: theme.textMuted }}>
+          {t(`${k}.description`, { conjunto: nombreConjunto })}
+        </Text>
 
-      <OpcionesDeUna
-        alElegir={cambiar(setFormato)}
-        etiqueta={t(`${k}.formatLabel`)}
-        opciones={[
-          { id: "pdf", texto: t(`${k}.formatPdf`) },
-          { id: "csv", texto: t(`${k}.formatCsv`) },
-        ]}
-        valor={formato}
-      />
-      <OpcionesDeUna
-        alElegir={cambiar(setPeriodo)}
-        etiqueta={t(`${k}.periodLabel`)}
-        opciones={[
-          { id: "TODO", texto: t(`${k}.periodAll`) },
-          { id: "ESTE_MES", texto: t(`${k}.periodThisMonth`) },
-          { id: "MES_PASADO", texto: t(`${k}.periodLastMonth`) },
-          { id: "PERSONALIZADO", texto: t(`${k}.periodCustom`) },
-        ]}
-        valor={periodo}
-      />
-      {periodo === "PERSONALIZADO" ? (
-        <View style={styles.fechas}>
-          <CampoDeFecha
-            alCambiar={cambiar((desde: string) => setPersonalizado((p) => ({ ...p, desde })))}
-            etiqueta={t(`${k}.fromLabel`)}
-            maximo={hoyEnBogota()}
-            minimo={PRIMERA_FECHA}
-            valor={personalizado.desde}
+        <OpcionesDeUna
+          conTitulo
+          unaFila
+          alElegir={cambiar(setFormato)}
+          etiqueta={t(`${k}.formatLabel`)}
+          opciones={[
+            { id: "pdf", texto: t(`${k}.formatPdf`) },
+            { id: "csv", texto: t(`${k}.formatCsv`) },
+          ]}
+          valor={formato}
+        />
+        <View style={styles.campo}>
+          <Text style={[styles.etiqueta, { color: theme.text }]}>{t(`${k}.periodLabel`)}</Text>
+          <SelectorConjunto
+            sinBuscador
+            activo={periodo}
+            conjuntos={[
+              { id: "TODO", nombre: t(`${k}.periodAll`) },
+              { id: "ESTE_MES", nombre: t(`${k}.periodThisMonth`) },
+              { id: "MES_PASADO", nombre: t(`${k}.periodLastMonth`) },
+              { id: "PERSONALIZADO", nombre: t(`${k}.periodCustom`) },
+            ]}
+            etiqueta={t(`${k}.periodLabel`)}
+            onCambiar={(id) => cambiar(setPeriodo)(id as PeriodoDescarga)}
+            textos={{
+              elegir: t(`${k}.periodChoose`),
+              buscar: t("selectorConjunto.buscar"),
+              sinResultados: t("selectorConjunto.sinResultados"),
+            }}
           />
-          <CampoDeFecha
-            alCambiar={cambiar((hasta: string) => setPersonalizado((p) => ({ ...p, hasta })))}
-            etiqueta={t(`${k}.toLabel`)}
-            maximo={hoyEnBogota()}
-            minimo={personalizado.desde || PRIMERA_FECHA}
-            valor={personalizado.hasta}
-          />
-          <Text style={{ color: theme.textMuted, fontSize: 13 }}>
-            {hayRangoCompleto && !rangoOk ? t(`${k}.rangeError`) : t(`${k}.customHint`)}
-          </Text>
         </View>
-      ) : null}
-      <OpcionesDeUna
-        alElegir={cambiar(setEstado)}
-        etiqueta={t(`${k}.stateLabel`)}
-        opciones={[
-          { id: "TODOS", texto: t(`${k}.stateAll`) },
-          { id: "PENDIENTE", texto: t(`${k}.statePending`) },
-          { id: "ARCHIVADA", texto: t(`${k}.stateArchived`) },
-        ]}
-        valor={estado}
-      />
-      <Text style={{ color: theme.textMuted, fontSize: 13 }}>{t(`${k}.dateRuleHint`)}</Text>
+        <Text style={{ color: theme.textMuted, fontSize: 13 }}>{t(`${k}.dateRuleHint`)}</Text>
+        {periodo === "PERSONALIZADO" ? (
+          <View style={styles.fechas}>
+            <View style={styles.filaFechas}>
+              <View style={styles.fecha}>
+                <CampoDeFecha
+                  corta
+                  alCambiar={cambiar((desde: string) => setPersonalizado((p) => ({ ...p, desde })))}
+                  etiqueta={t(`${k}.fromLabel`)}
+                  maximo={hoyEnBogota()}
+                  minimo={PRIMERA_FECHA}
+                  valor={personalizado.desde}
+                />
+              </View>
+              <View style={styles.fecha}>
+                <CampoDeFecha
+                  corta
+                  alCambiar={cambiar((hasta: string) => setPersonalizado((p) => ({ ...p, hasta })))}
+                  etiqueta={t(`${k}.toLabel`)}
+                  maximo={hoyEnBogota()}
+                  minimo={personalizado.desde || PRIMERA_FECHA}
+                  valor={personalizado.hasta}
+                />
+              </View>
+            </View>
+            <Text style={{ color: theme.textMuted, fontSize: 13 }}>
+              {hayRangoCompleto && !rangoOk ? t(`${k}.rangeError`) : t(`${k}.customHint`)}
+            </Text>
+          </View>
+        ) : null}
+        <OpcionesDeUna
+          conTitulo
+          unaFila
+          alElegir={cambiar(setEstado)}
+          etiqueta={t(`${k}.stateLabel`)}
+          opciones={[
+            { id: "TODOS", texto: t(`${k}.stateAll`) },
+            { id: "PENDIENTE", texto: t(`${k}.statePending`) },
+            { id: "ARCHIVADA", texto: t(`${k}.stateArchived`) },
+          ]}
+          valor={estado}
+        />
+      </ScrollView>
 
-      <View accessibilityLiveRegion="polite" style={styles.conteo}>
-        {contando ? <Text style={{ color: theme.textMuted }}>{t(`${k}.counting`)}</Text> : null}
-        {conteo && !pasaDelMaximo ? (
-          <Text style={{ color: theme.text, fontWeight: "600" }}>
-            {t(`${k}.count`, { count: conteo.total })}
+      {/* El conteo y «Descargar» quedan fijos al pie: no se esconden al final del formulario. */}
+      <View style={[styles.pie, { borderTopColor: theme.border }]}>
+        <View accessibilityLiveRegion="polite" style={styles.conteo}>
+          {contando ? <Text style={{ color: theme.textMuted }}>{t(`${k}.counting`)}</Text> : null}
+          {conteo && !pasaDelMaximo ? (
+            <Text style={{ color: theme.text, fontWeight: "600" }}>
+              {t(`${k}.count`, { count: conteo.total })}
+            </Text>
+          ) : null}
+          {pasaDelMaximo && conteo ? (
+            <Text accessibilityRole="alert" style={{ color: theme.error }}>
+              {t(`${k}.overLimit`, { total: conteo.total, max: conteo.maximo })}
+            </Text>
+          ) : null}
+          {falloConteo ? (
+            <Text accessibilityRole="alert" style={{ color: theme.error }}>
+              {t(`${k}.countError`)}
+            </Text>
+          ) : null}
+          {!pasaDelMaximo ? (
+            <Text style={{ color: theme.textMuted, fontSize: 13 }}>{t(`${k}.limitHint`)}</Text>
+          ) : null}
+        </View>
+
+        <BotonDescargar
+          alTerminar={() => setDescargado(true)}
+          archivo={() =>
+            archivoDelHistorial(idConjunto, nombreConjunto, filtro, formato, t(`${k}.title`))
+          }
+          deshabilitado={!puedeDescargar}
+          etiqueta={t(`${k}.confirm`)}
+          generando={t(`${k}.downloading`)}
+          respaldoDeError={t(`${k}.error`)}
+        />
+        {descargado ? (
+          <Text accessibilityLiveRegion="polite" style={{ color: theme.link, fontWeight: "600" }}>
+            {t(`${k}.success`)}
           </Text>
-        ) : null}
-        {pasaDelMaximo && conteo ? (
-          <Text accessibilityRole="alert" style={{ color: theme.error }}>
-            {t(`${k}.overLimit`, { total: conteo.total, max: conteo.maximo })}
-          </Text>
-        ) : null}
-        {falloConteo ? (
-          <Text accessibilityRole="alert" style={{ color: theme.error }}>
-            {t(`${k}.countError`)}
-          </Text>
-        ) : null}
-        {!pasaDelMaximo ? (
-          <Text style={{ color: theme.textMuted, fontSize: 13 }}>{t(`${k}.limitHint`)}</Text>
         ) : null}
       </View>
-
-      <BotonDescargar
-        alTerminar={() => setDescargado(true)}
-        archivo={() =>
-          archivoDelHistorial(idConjunto, nombreConjunto, filtro, formato, t(`${k}.title`))
-        }
-        deshabilitado={!puedeDescargar}
-        etiqueta={t(`${k}.confirm`)}
-        generando={t(`${k}.downloading`)}
-        respaldoDeError={t(`${k}.error`)}
-      />
-      {descargado ? (
-        <Text accessibilityLiveRegion="polite" style={{ color: theme.link, fontWeight: "600" }}>
-          {t(`${k}.success`)}
-        </Text>
-      ) : null}
-
-      <Boton alPresionar={alCerrar} etiqueta={t("common.close")} variante="secundario" />
-    </ScrollView>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
+  hoja: { paddingBottom: 32 },
+  scroll: { flexShrink: 1 },
   contenido: { padding: 16, gap: 14 },
   titulo: { fontSize: 18, fontWeight: "700" },
+  campo: { gap: 6 },
+  etiqueta: { fontSize: 14, fontWeight: "700" },
   fechas: { gap: 8 },
+  // En iPhone el calendario se dibuja dentro del campo y necesita todo el ancho: ahí las fechas van apiladas.
+  filaFechas: { flexDirection: Platform.OS === "ios" ? "column" : "row", gap: 12 },
+  fecha: { flex: Platform.OS === "ios" ? undefined : 1 },
   conteo: { gap: 4 },
-  cerrar: {
-    minHeight: 48,
-    borderWidth: 1,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  pie: { paddingHorizontal: 16, paddingTop: 12, gap: 8, borderTopWidth: 1 },
 });

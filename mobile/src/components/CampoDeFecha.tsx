@@ -4,7 +4,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { fechaASelector, fechaDeSelector } from "@/comunicados/reglas";
-import { formatearFechaCompleta } from "@/fechas/formato";
+import { formatearFecha, formatearFechaCompleta } from "@/fechas/formato";
 import { useTheme } from "@/hooks/use-theme";
 import { Calendar } from "lucide-react-native";
 
@@ -24,6 +24,7 @@ export function CampoDeFecha({
   error,
   ayuda,
   alCerrar,
+  corta = false,
 }: {
   etiqueta: string;
   valor: string;
@@ -34,11 +35,19 @@ export function CampoDeFecha({
   ayuda?: string;
   // Se llama al cerrar el calendario, haya o no fecha: es el «salir del campo» para validarlo.
   alCerrar?: () => void;
+  // «24/12/2026» en vez de «jue, 24 de dic de 2026», para dos campos en una sola fila (issue #941).
+  corta?: boolean;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const [abierto, setAbierto] = useState(false);
   const ios = Platform.OS === "ios";
+  // Al mediodía: así la zona horaria no corre la fecha un día.
+  const escrita = valor
+    ? corta
+      ? formatearFecha(`${valor}T12:00:00`)
+      : formatearFechaCompleta(valor)
+    : t("comunicados.admin.fecha.elegir");
   const cerrar = () => {
     setAbierto(false);
     alCerrar?.();
@@ -48,7 +57,7 @@ export function CampoDeFecha({
     <View style={styles.grupo}>
       <Text style={[styles.etiqueta, { color: theme.text }]}>{etiqueta}</Text>
       <Pressable
-        accessibilityLabel={`${etiqueta}, ${valor ? formatearFechaCompleta(valor) : t("comunicados.admin.fecha.elegir")}`}
+        accessibilityLabel={`${etiqueta}, ${escrita}`}
         accessibilityRole="button"
         onPress={() => (abierto ? cerrar() : setAbierto(true))}
         style={[
@@ -56,9 +65,7 @@ export function CampoDeFecha({
           { backgroundColor: theme.field, borderColor: error ? theme.error : theme.borderControl },
         ]}
       >
-        <Text style={{ color: valor ? theme.text : theme.textMuted, fontSize: 16 }}>
-          {valor ? formatearFechaCompleta(valor) : t("comunicados.admin.fecha.elegir")}
-        </Text>
+        <Text style={{ color: valor ? theme.text : theme.textMuted, fontSize: 16 }}>{escrita}</Text>
         <Calendar size={20} color={theme.textMuted} />
       </Pressable>
 
