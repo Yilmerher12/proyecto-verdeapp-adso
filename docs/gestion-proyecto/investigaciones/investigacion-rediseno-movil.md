@@ -758,9 +758,18 @@ Desempeño es la pantalla que dice **cómo va la separación de residuos de un c
 - **Gráfica de semanas:** las barras de hoy (la semana más vieja a la izquierda, la actual a la derecha), con la semana elegida resaltada y **una franja de detalle** debajo que dice cuántas auditorías salieron Bueno, Regular y Malo esa semana, con su carita. **Se quitan la tabla, el botón «Ver como tabla» y la leyenda de caritas de debajo de las barras**: la franja ya dice qué es cada color, así que no se repite. Con 12 semanas las barras quedan más angostas.
 - **Pestañas, las mismas tres para los dos roles:** «Semana elegida» (las auditorías de la semana tocada, la actual al abrir, cada una con su nivel y su tema; al tocar una se abre el detalle de la sección 14), «Todas» (todo el historial del conjunto, de la más nueva a la más vieja, con «Mostrando N de N»; **no depende del período**) y «Por tema». Tocar una barra siempre lleva a «Semana elegida».
 - **«Por tema»:** una tarjeta por tema, de mayor a menor número de veces que salió Regular o Malo. Cada tarjeta trae el nombre, la frase completa, una barra de colores en proporción y cuántas salieron de cada nivel. Se quita el cambio entre lista y tabla.
-- **«Todas» para el Administrador necesita cambiar el servidor.** Hoy la app solo se la da al Residente. El servidor ya atiende a los dos roles con `GET /auditorias-conjunto/historial`, pero devuelve las auditorías de **todos** los conjuntos del usuario sin dejar pedir uno solo: un Administrador con varios conjuntos las vería mezcladas. El Administrador sí elige el conjunto arriba, así que el servidor debe aceptar ese conjunto como parámetro. Es trabajo de backend del issue de implementación (sección 18, issue 22).
+- **«Todas» para el Administrador** pide el historial solo del conjunto elegido (issue #932 en el servidor).
 - **El Residente** ve la misma pantalla sin selector, sin período y sin descarga: sus últimas 8 semanas, con la nota «Últimas 8 semanas de» y el nombre de su conjunto.
 - **Pocas auditorías o ninguna:** con menos de tres sale «Aún no hay gráfica» y la lista; sin ninguna, «Sin auditorías» y el botón apagado.
+
+**Cambios al implementar (issue #933):**
+- El resumen son **dos tarjetas** como las demás de la app (sin borde): «cómo vamos» (porcentaje, cuántas, barra y última auditoría) y «tema a reforzar» con aviso ámbar. Una sola tarjeta verde se veía confusa al probarla en el teléfono.
+- El período va en **una sola fila** («4 semanas», «8 semanas», «12 semanas»): las burbujas con el texto largo se partían en dos líneas.
+- El botón dice **«Descargar»**, con ícono.
+- Las pestañas se llaman «Semana», «Todas» y «Por tema»: los nombres largos no caben en tres.
+- Las filas llevan la carita grande, como el historial del Reciclador, y «Todas» se agrupa por semana.
+- La gráfica **se desliza** cuando las semanas no caben (mínimo 56 px por columna), sin barra a la vista, y la fecha va en una línea.
+- La gráfica aparece desde 4 auditorías en el período, como ya funcionaba la app.
 
 ### 10.14 Lo que no se pudo comprobar (Desempeño)
 - Cómo se tocan las 12 barras en un teléfono pequeño y que la franja de detalle quede a la vista sin bajar.
