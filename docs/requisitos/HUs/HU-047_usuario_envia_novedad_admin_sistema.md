@@ -59,6 +59,14 @@
 - **entonces** veo debajo un recuadro "Prueba esto primero" con los pasos para resolverlo yo mismo (hay pasos para iniciar sesión, notificaciones, mi cuenta, fallas y, para el Reciclador, la auditoría) y la pregunta "¿Esto resolvió tu duda?", con "Sí, ya la resolví" y "No, quiero enviar mi consulta". Los motivos que no se resuelven solos avisan que "Esta consulta la revisa una persona". **Otros** no muestra ayuda.
 - **y** el formulario sigue disponible debajo: la ayuda nunca bloquea ni retrasa el contacto con una persona. Solo hay pasos escritos para los motivos cuya respuesta se verificó contra el código. Ver `docs/gestion-proyecto/investigaciones/investigacion-chat-soporte.md`.
 
+### CA-047.10 — En la app móvil el envío va por pasos (issue #923)
+
+- **Dado que** abro Soporte técnico en el celular,
+- **cuando** elijo un motivo en "Escribir",
+- **entonces** primero veo la solución (o el aviso de que lo revisa una persona) y solo llego al formulario con "No, contactar a VerdeApp" o "Contactar a VerdeApp". Esto reemplaza, solo en la app, lo que dicen CA-047.7 y CA-047.9 sobre el comentario bloqueado y el formulario a la vista.
+- **y** el comentario es opcional con cualquier motivo y obligatorio con **Otros**; se guarda dentro del texto de la consulta.
+- **y** en "Mis novedades" cada consulta es una tarjeta corta que abre su detalle.
+
 ### CA-047.2 — Imagen opcional
 
 - **Dado que** quiero acompañar la novedad con una foto,
