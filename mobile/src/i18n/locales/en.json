@@ -365,8 +365,6 @@
       "BAJA": "Low priority"
     },
     "respuestaTitulo": "System Administrator's reply ({{fecha}})",
-    "formTitulo": "Tell the VerdeApp team",
-    "formAyuda": "Choose the reason for your request. It reaches the System Administrator with your details (name, building and unit): you don't have to type them.",
     "motivoTitulo": "What is your request about?",
     "motivos": {
       "residenteUnidad": "My building, tower or apartment is not the right one",
@@ -384,17 +382,11 @@
       "sugerencia": "I have a suggestion to improve VerdeApp",
       "otros": "Other"
     },
-    "comentario": "Comment",
-    "comentarioObligatorio": "Comment (required with Other)",
+    "comentarioObligatorio": "Comment (required)",
     "comentarioPlaceholder": "Tell us what happened...",
-    "comentarioPlaceholderApagado": "Choose Other to write a comment",
-    "comentarioAyudaOtros": "Explain your request in your own words.",
-    "comentarioAyudaApagado": "It is only enabled when you choose Other.",
     "conjuntoEtiqueta": "Which building are you talking about?",
     "conjuntoAyuda": "If you do not pick one, the request is sent without a building.",
     "enviar": "Send request",
-    "enviando": "Sending...",
-    "faltaMotivo": "Choose a reason to be able to send.",
     "faltaComentario": "With Other, the comment is required.",
     "enviada": "Request sent. The System Administrator will review it.",
     "errorAlEnviar": "The request could not be sent. Please try again.",
@@ -402,10 +394,10 @@
       "titulo": "Try this first",
       "pregunta": "Did this solve your question?",
       "si": "Yes, it's solved",
-      "no": "No, I want to send my request",
+      "no": "No, contact us",
       "gracias": "Glad you could sort it out. If anything else fails, we're here.",
       "personaTitulo": "A person reviews this request",
-      "persona": "There are no steps to solve this on your own. Press 'Send request' and the VerdeApp team will review it.",
+      "persona": "There are no steps to solve it on your own. The VerdeApp team will review it.",
       "login": {
         "paso1": "You are already signed in, so this helps if the problem is on another device or the next time you sign in.",
         "paso2": "If you forgot your password, open VerdeApp on a computer and use \"Forgot your password?\": you will get an email to create a new one.",
@@ -418,18 +410,19 @@
       },
       "cuenta": {
         "paso1": "You can change your name, phone and photo yourself in your profile: tap your photo at the top, then 'My profile'.",
-        "paso2": "The email cannot be changed from your profile. If that is the wrong detail, press 'Send request'."
+        "paso2": "You cannot change your email from your profile. If that is the wrong detail, tap “No, contact us”."
       },
       "falla": {
         "paso1": "Pull down on the screen to reload it.",
         "paso2": "Check your internet connection.",
-        "paso3": "If the error continues, press 'Send request' so the team can review it."
+        "paso3": "If the error continues, contact VerdeApp so the team can check it."
       },
       "recicladorAuditoria": {
         "paso1": "Photos must be JPG, PNG or WEBP and weigh at most 5 MB.",
         "paso2": "If the photo is too heavy, try a lighter one.",
         "paso3": "Check your internet connection and try again."
-      }
+      },
+      "contactar": "Contact VerdeApp"
     },
     "imagen": {
       "etiqueta": "Attached image (optional)",
@@ -438,7 +431,11 @@
       "quitar": "Remove image",
       "vistaPrevia": "Preview of the attached image",
       "esperar": "Wait until the image finishes uploading."
-    }
+    },
+    "comentarioOpcional": "Comment (optional)",
+    "sinConjunto": "None in particular",
+    "sinRespuesta": "There is no reply yet. We will let you know when the team answers.",
+    "tu": "You · {{fecha}}"
   },
   "inicioResidente": {
     "saludo": "Hi, {{nombre}}",

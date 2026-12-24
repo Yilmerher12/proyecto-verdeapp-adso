@@ -1,11 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { Boton } from "@/components/Boton";
-import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
-import { MOTIVO_OTROS } from "@/soporte/motivos";
-import { Info, Lightbulb } from "lucide-react-native";
 
 // ¿Qué? Cuántos pasos de ayuda tiene cada motivo. Los que no están aquí los revisa una persona.
 // ¿Para qué? Es el `AyudaMotivo` de la web: antes de enviar, la persona prueba una solución sencilla y puede evitar la
@@ -19,68 +15,65 @@ const PASOS_POR_MOTIVO: Record<string, number> = {
   recicladorAuditoria: 3,
 };
 
-// ¿Qué? Tarjeta «Prueba esto primero» con los pasos del motivo elegido y la pregunta «¿Esto resolvió tu duda?».
-//       Los motivos sin pasos muestran «Esta consulta la revisa una persona». Con «Otros» no se muestra nada.
-// ¿Impacto? «Sí» cierra la consulta (el formulario borra el motivo y agradece). «No» lleva a «Enviar consulta».
-//           La tarjeta se anuncia a los lectores de pantalla como un aviso (`accessibilityRole="summary"`).
-export function AyudaMotivo({
-  motivo,
-  alResolver,
-  alNoResolver,
-}: {
-  motivo: string;
-  alResolver: () => void;
-  alNoResolver: () => void;
-}) {
+export const tienePasos = (motivo: string) => motivo in PASOS_POR_MOTIVO;
+
+// ¿Qué? El cuerpo del segundo paso de «Escribir»: los pasos del motivo, numerados y unidos por una línea para que se
+//       lean en orden, o el aviso de que lo revisa una persona cuando no hay pasos (incluido «Otros»).
+// ¿Impacto? Solo informa: la pregunta y los botones van fijos al pie de la hoja.
+export function AyudaMotivo({ motivo }: { motivo: string }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  if (!motivo || motivo === MOTIVO_OTROS) return null;
 
-  const cantidad = PASOS_POR_MOTIVO[motivo] ?? 0;
-  const conPasos = cantidad > 0;
-  const pasos = Array.from({ length: cantidad }, (_, i) =>
-    t(`soporte.ayuda.${motivo}.paso${i + 1}`),
-  );
-
-  return (
-    <Tarjeta estilo={styles.tarjeta}>
-      <View style={styles.titulo}>
-        {conPasos ? (
-          <Lightbulb size={20} color={theme.accent} />
-        ) : (
-          <Info size={20} color={theme.accent} />
-        )}
-        <Text accessibilityRole="header" style={[styles.textoTitulo, { color: theme.text }]}>
-          {t(conPasos ? "soporte.ayuda.titulo" : "soporte.ayuda.personaTitulo")}
+  if (!tienePasos(motivo)) {
+    return (
+      <View style={styles.persona}>
+        <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
+          {t("soporte.ayuda.personaTitulo")}
         </Text>
+        <Text style={[styles.texto, { color: theme.textMuted }]}>{t("soporte.ayuda.persona")}</Text>
       </View>
+    );
+  }
 
-      {conPasos ? (
-        <>
-          {pasos.map((paso, i) => (
-            <Text key={paso} style={{ color: theme.text, fontSize: 15 }}>
-              {i + 1}. {paso}
-            </Text>
-          ))}
-          <Text style={{ color: theme.text, fontWeight: "700" }}>
-            {t("soporte.ayuda.pregunta")}
-          </Text>
-          <Boton etiqueta={t("soporte.ayuda.si")} alPresionar={alResolver} variante="secundario" />
-          <Boton
-            etiqueta={t("soporte.ayuda.no")}
-            alPresionar={alNoResolver}
-            variante="secundario"
-          />
-        </>
-      ) : (
-        <Text style={{ color: theme.text, fontSize: 15 }}>{t("soporte.ayuda.persona")}</Text>
-      )}
-    </Tarjeta>
+  const cantidad = PASOS_POR_MOTIVO[motivo];
+  return (
+    <View>
+      <Text style={[styles.intro, { color: theme.textMuted }]}>{t("soporte.ayuda.titulo")}</Text>
+      {Array.from({ length: cantidad }, (_, i) => {
+        const paso = t(`soporte.ayuda.${motivo}.paso${i + 1}`);
+        return (
+          <View key={paso} accessible accessibilityLabel={`${i + 1}. ${paso}`} style={styles.paso}>
+            <View style={styles.guia}>
+              <View style={[styles.numero, { backgroundColor: theme.accent }]}>
+                <Text style={[styles.cifra, { color: theme.onAccent }]}>{i + 1}</Text>
+              </View>
+              {i < cantidad - 1 ? (
+                <View style={[styles.linea, { backgroundColor: theme.border }]} />
+              ) : null}
+            </View>
+            <Text style={[styles.textoPaso, { color: theme.text }]}>{paso}</Text>
+          </View>
+        );
+      })}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  tarjeta: { padding: 14, gap: 8 },
-  titulo: { flexDirection: "row", alignItems: "center", gap: 8 },
-  textoTitulo: { fontSize: 16, fontWeight: "700", flex: 1 },
+  persona: { gap: 6 },
+  titulo: { fontSize: 16, fontWeight: "700" },
+  texto: { fontSize: 15, lineHeight: 22 },
+  intro: { fontSize: 13, marginBottom: 12 },
+  paso: { flexDirection: "row", gap: 12 },
+  guia: { alignItems: "center", width: 28 },
+  numero: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cifra: { fontSize: 13, fontWeight: "700" },
+  linea: { flex: 1, width: 2, marginVertical: 2 },
+  textoPaso: { flex: 1, fontSize: 15, lineHeight: 22, paddingTop: 3, paddingBottom: 16 },
 });

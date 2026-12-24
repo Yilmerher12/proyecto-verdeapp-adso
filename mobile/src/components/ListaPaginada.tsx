@@ -20,6 +20,7 @@ import {
 } from "@/components/EstadosComunes";
 import { PieDeLista } from "@/components/PieDeLista";
 import { Distancias, MAX_TARJETAS_ANIMADAS, Retrasos, Tiempos } from "@/constants/animaciones";
+import { Espacios, Medidas, Radios } from "@/constants/theme";
 import { useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
 import { useTheme } from "@/hooks/use-theme";
 import { usePaginado, type Bloque } from "@/hooks/use-paginado";
@@ -66,6 +67,8 @@ type Props<T> = {
   encabezado?: ReactNode;
   cabecera?: ReactNode;
   directorio?: boolean;
+  // ¿Qué? Las filas se ven como una sola tarjeta, separadas por una línea (issue #923).
+  agrupada?: boolean;
   // ¿Qué? Desde dónde arranca la lista (en píxeles) y qué hacer cada vez que se desplaza.
   // ¿Para qué? Una pantalla que cambia entre una lista y otra cosa (Desempeño: pestañas) la vuelve a armar y la lista volvería
   //           al inicio; con estas dos props la pantalla recuerda dónde estaba la persona y se lo devuelve (issue #828).
@@ -83,6 +86,7 @@ export function ListaPaginada<T>({
   encabezado,
   cabecera,
   directorio = false,
+  agrupada = false,
   desplazamientoInicial = 0,
   alDesplazar,
 }: Props<T>): ReactElement {
@@ -122,7 +126,24 @@ export function ListaPaginada<T>({
         data={lista.items}
         ListHeaderComponent={cabecera === undefined ? undefined : <>{cabecera}</>}
         renderItem={(info) => (
-          <FilaQueAparece indice={info.index}>{renderItem(info)}</FilaQueAparece>
+          <FilaQueAparece indice={info.index}>
+            {agrupada ? (
+              <View
+                style={[
+                  styles.grupo,
+                  { backgroundColor: theme.card },
+                  info.index === 0
+                    ? styles.primera
+                    : { borderTopWidth: Medidas.lineaFina, borderTopColor: theme.border },
+                  info.index === lista.items.length - 1 && styles.ultima,
+                ]}
+              >
+                {renderItem(info)}
+              </View>
+            ) : (
+              renderItem(info)
+            )}
+          </FilaQueAparece>
         )}
         keyExtractor={keyExtractor}
         onEndReached={() => void lista.cargarMas()}
@@ -191,6 +212,13 @@ export function ListaPaginada<T>({
 
 const styles = StyleSheet.create({
   todo: { flex: 1 },
+  grupo: { marginHorizontal: Espacios.l },
+  primera: {
+    marginTop: Espacios.m,
+    borderTopLeftRadius: Radios.tarjeta,
+    borderTopRightRadius: Radios.tarjeta,
+  },
+  ultima: { borderBottomLeftRadius: Radios.tarjeta, borderBottomRightRadius: Radios.tarjeta },
   contador: { paddingHorizontal: 16, paddingVertical: 8, fontSize: 13 },
   arriba: {
     position: "absolute",
