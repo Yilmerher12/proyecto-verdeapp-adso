@@ -198,6 +198,7 @@ describe("Detalle de una auditoría", () => {
     });
     await renderRouter("./src/app", { initialUrl: "/reciclador/auditorias" });
 
+    await userEvent.press(await screen.findByRole("tab", { name: "Historial" }));
     await userEvent.press(await screen.findByRole("button", { name: /Papel/ }));
 
     expect(await screen.findByText("Mezclaban cartón mojado con papel limpio.")).toBeOnTheScreen();

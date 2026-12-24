@@ -70,3 +70,12 @@ export function rangoSemana(lunes: string, idioma?: string): { desde: string; ha
   const domingo = domingoDeLunesUTC(lunes).toISOString().slice(0, 10);
   return { desde: formatearDiaMes(lunes, idioma), hasta: formatearDiaMes(domingo, idioma) };
 }
+
+// ¿Qué? El lunes («2026-12-21») de la semana de Bogotá en la que cae un instante.
+// ¿Para qué? «Mis auditorías» agrupa con el mismo corte de lunes a domingo que la gráfica de Desempeño (lo hace el backend).
+// ¿Impacto? Bogotá es UTC−5 todo el año, por eso basta restar cinco horas.
+export function lunesDeBogota(instante: string | number): string {
+  const d = new Date(new Date(instante).getTime() - 5 * 60 * 60 * 1000);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
