@@ -829,6 +829,7 @@
     "necesitaAuditoria": "Necesita auditoría",
     "sinConjuntosTitulo": "Sin conjuntos autorizados",
     "sinConjuntos": "Todavía no tienes ningún conjunto autorizado. Cuando un administrador te invite y aceptes, aparecerá aquí.",
+    "invitacionNueva": "Invitación nueva",
     "invitadoPor": "Invitado por {{nombre}}",
     "aceptar": "Aceptar",
     "rechazar": "Rechazar",

@@ -829,6 +829,7 @@
     "necesitaAuditoria": "Needs an audit",
     "sinConjuntosTitulo": "No authorized buildings",
     "sinConjuntos": "You don't have any authorized building yet. Once an administrator invites you and you accept, it will appear here.",
+    "invitacionNueva": "New invitation",
     "invitadoPor": "Invited by {{nombre}}",
     "aceptar": "Accept",
     "rechazar": "Reject",
