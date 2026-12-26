@@ -65,7 +65,7 @@
 ## En la app móvil
 
 - Se llega con la fila «Solicitar otro conjunto» del «Resumen» de cada conjunto (issue #889) y abre una pantalla, no una ventana.
-- La pantalla tiene tres tarjetas (issue #947): «Qué necesitas» (los dos documentos y el aviso de privacidad), «A dónde escribir» (el correo con «Copiar», el asunto y los datos del mensaje) y «Después».
+- La pantalla muestra tres pasos numerados (issue #947): «Prepara dos documentos», «Envía el correo» (la dirección con «Copiar», el asunto y los datos del mensaje) y «Recibe la confirmación». Debajo va el aviso de privacidad.
 - «Escribir al equipo de VerdeApp» queda fijo abajo. Si el teléfono no tiene app de correo, se dice y se puede copiar la dirección.
 
 ---
