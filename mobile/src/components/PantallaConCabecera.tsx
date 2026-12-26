@@ -19,10 +19,13 @@ import { useTheme } from "@/hooks/use-theme";
 export function PantallaConCabecera({
   titulo,
   frase,
+  avance,
   children,
 }: {
   titulo: string;
-  frase: string;
+  frase?: string;
+  // La barra de avance del registro: va sobre el título y se ve también con el teclado abierto.
+  avance?: ReactNode;
   children: ReactNode;
 }) {
   const theme = useTheme();
@@ -51,10 +54,13 @@ export function PantallaConCabecera({
         >
           <ChevronLeft color={theme.onCabecera} size={26} />
         </Pressable>
+        {avance}
         <Text accessibilityRole="header" style={[styles.titulo, { color: theme.onCabecera }]}>
           {titulo}
         </Text>
-        {conTeclado ? null : <Text style={{ color: theme.onCabeceraSuave }}>{frase}</Text>}
+        {conTeclado || !frase ? null : (
+          <Text style={{ color: theme.onCabeceraSuave }}>{frase}</Text>
+        )}
       </View>
       <View
         style={[

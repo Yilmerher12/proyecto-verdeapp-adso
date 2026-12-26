@@ -88,10 +88,17 @@ function Navegacion() {
           name="login"
           options={{ title: t("auth.login.submit"), headerShown: false, statusBarStyle: "light" }}
         />
-        <Stack.Screen name="registro" options={{ title: t("navegacion.registro") }} />
+        <Stack.Screen
+          name="registro"
+          options={{ title: t("navegacion.registro"), headerShown: false, statusBarStyle: "light" }}
+        />
         <Stack.Screen
           name="olvide-contrasena"
-          options={{ title: t("navegacion.olvideContrasena") }}
+          options={{
+            title: t("navegacion.olvideContrasena"),
+            headerShown: false,
+            statusBarStyle: "light",
+          }}
         />
       </Stack.Protected>
     </Stack>

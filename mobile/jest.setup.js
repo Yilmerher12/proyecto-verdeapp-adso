@@ -59,3 +59,8 @@ jest.mock("react-native-reanimated/mock", () => mockDeReanimated());
 jest.mock("react-native-keyboard-controller", () =>
   require("react-native-keyboard-controller/jest"),
 );
+
+// Márgenes del teléfono: las pantallas sin sesión los piden y en una prueba aislada no hay quien los dé.
+jest.mock("react-native-safe-area-context", () =>
+  require("react-native-safe-area-context/jest/mock").default,
+);
