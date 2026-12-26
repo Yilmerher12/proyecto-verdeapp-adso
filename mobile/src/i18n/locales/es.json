@@ -1265,6 +1265,7 @@
     "buscar": "Buscar conjunto por nombre",
     "sinResultados": "Ningún conjunto coincide con tu búsqueda.",
     "error": "No se pudo buscar. Escribe de nuevo para reintentar.",
+    "listoSinMarcar": "Listo",
     "listo_one": "Listo, 1 conjunto",
     "listo_other": "Listo, {{count}} conjuntos"
   },

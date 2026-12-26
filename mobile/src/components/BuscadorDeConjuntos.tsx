@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
+import { Boton } from "@/components/Boton";
 import { HojaInferior } from "@/components/HojaInferior";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -181,18 +182,17 @@ export function BuscadorDeConjuntos({
         }}
       />
       {multiple ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
+        <Boton
+          alPresionar={() => {
             alAceptar(marcados);
             cerrar();
           }}
-          style={[styles.listo, { backgroundColor: theme.accent }]}
-        >
-          <Text style={{ color: theme.onAccent, fontWeight: "600" }}>
-            {t("buscadorConjuntos.listo", { count: marcados.length })}
-          </Text>
-        </Pressable>
+          etiqueta={
+            marcados.length
+              ? t("buscadorConjuntos.listo", { count: marcados.length })
+              : t("buscadorConjuntos.listoSinMarcar")
+          }
+        />
       ) : null}
     </HojaInferior>
   );
@@ -212,10 +212,4 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   textoFila: { flex: 1 },
-  listo: {
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
 });

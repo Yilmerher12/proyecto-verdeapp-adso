@@ -1265,6 +1265,7 @@
     "buscar": "Search building by name",
     "sinResultados": "No building matches your search.",
     "error": "Could not search. Type again to retry.",
+    "listoSinMarcar": "Done",
     "listo_one": "Done, 1 building",
     "listo_other": "Done, {{count}} buildings"
   },
