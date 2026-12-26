@@ -1,12 +1,12 @@
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { tomarInvitacionEnviada } from "@/avisos/invitacion-enviada";
 import { AvisoExito } from "@/components/AvisoExito";
 import { Boton } from "@/components/Boton";
 import { EsqueletoLista, EstadoDeError } from "@/components/EstadosComunes";
+import { HojaInvitarReciclador } from "@/components/HojaInvitarReciclador";
 import { HojaReciclador } from "@/components/HojaReciclador";
 import {
   useRecicladoresConjunto,
@@ -20,22 +20,21 @@ import { ChevronRight, CircleCheck, CircleX, Clock } from "lucide-react-native";
 // ¿Qué? Pestaña «Recicladores» del detalle de un conjunto: los recicladores autorizados (tocar uno abre su hoja, donde se revoca su acceso) y las
 //       invitaciones enviadas con su estado (Pendiente, Aceptada o Rechazada).
 // ¿Para qué? Es la pestaña «Recicladores» de la web (RecicladoresConjunto.tsx), sección 3.1 del prototipo.
-// ¿Impacto? «+ Invitar reciclador» abre la pantalla `invitar-reciclador`. Revocar vive en `HojaReciclador`: pide confirmación y el backend avisa al reciclador. El estado de cada invitación se
-//           dice con texto e ícono además del color. Al volver a esta pantalla (por ejemplo desde «Invitar reciclador») se piden
+// ¿Impacto? «+ Invitar reciclador» sube `HojaInvitarReciclador`. Revocar vive en `HojaReciclador`: pide confirmación y el backend avisa al reciclador. El estado de cada invitación se
+//           dice con texto e ícono además del color. Al volver a esta pantalla se piden
 //           las listas de nuevo; la primera vez no, porque ya se están cargando.
 export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const router = useRouter();
   const datos = useRecicladoresConjunto(idConjunto);
   const [elegido, setElegido] = useState<RecicladorAutorizado | null>(null);
   const [invitada, setInvitada] = useState(false);
+  const [invitando, setInvitando] = useState(false);
   const primera = useRef(true);
   const { recargar } = datos;
 
   useFocusEffect(
     useCallback(() => {
-      if (tomarInvitacionEnviada()) setInvitada(true);
       if (primera.current) {
         primera.current = false;
         return;
@@ -55,12 +54,10 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
       ) : null}
 
       <Boton
-        alPresionar={() =>
-          router.push({
-            pathname: "/admin-conjunto/invitar-reciclador",
-            params: { id: idConjunto },
-          })
-        }
+        alPresionar={() => {
+          setInvitada(false);
+          setInvitando(true);
+        }}
         estilo={styles.invitar}
         etiqueta={t("adminConjunto.recicladores.invitar")}
       />
@@ -98,6 +95,15 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
       ) : (
         datos.invitaciones.map((inv) => <FilaInvitacion key={inv.id} invitacion={inv} />)
       )}
+      <HojaInvitarReciclador
+        alCerrar={() => setInvitando(false)}
+        alInvitado={async () => {
+          await recargar();
+          setInvitada(true);
+        }}
+        idConjunto={idConjunto}
+        visible={invitando}
+      />
       <HojaReciclador
         alCerrar={() => setElegido(null)}
         alRevocado={recargar}

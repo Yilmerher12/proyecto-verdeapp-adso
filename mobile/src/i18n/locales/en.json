@@ -1037,6 +1037,7 @@
       "invitar": "+ Invite recycler"
     },
     "invitar": {
+      "titulo": "Invite recycler",
       "pista": "Enter the recycler's email address. It stays as a pending invitation until they accept it.",
       "ejemplo": "recycler.email@example.com",
       "boton": "Invite",

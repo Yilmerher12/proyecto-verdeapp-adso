@@ -1037,6 +1037,7 @@
       "invitar": "+ Invitar reciclador"
     },
     "invitar": {
+      "titulo": "Invitar reciclador",
       "pista": "Escribe el correo del reciclador. Quedará como invitación pendiente hasta que la acepte.",
       "ejemplo": "correo.del.reciclador@ejemplo.com",
       "boton": "Invitar",
