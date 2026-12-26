@@ -15,6 +15,7 @@ import { enlaceDeSolicitud, SOLICITUD_ADMIN_EMAIL } from "@/admin-conjunto/solic
 import { Boton } from "@/components/Boton";
 import { BotonesFijos } from "@/components/BotonesFijos";
 import { Tarjeta } from "@/components/Tarjeta";
+import { Medidas } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { Check, Contact, Copy, FileText, type LucideIcon } from "lucide-react-native";
 
@@ -66,6 +67,11 @@ export function SolicitudOtroConjunto() {
           <Text style={{ color: theme.textMuted }}>{t(`${k}.necesitasIntro`)}</Text>
           <Documento icono={FileText} texto={t(`${k}.doc1`)} />
           <Documento icono={Contact} texto={t(`${k}.doc2`)} />
+          <Text
+            style={[styles.privacidad, { color: theme.textMuted, borderTopColor: theme.border }]}
+          >
+            {t(`${k}.privacidad`)}
+          </Text>
         </Seccion>
 
         <Seccion titulo={t(`${k}.escribirTitulo`)}>
@@ -135,6 +141,7 @@ const styles = StyleSheet.create({
   todo: { padding: 16, gap: 14 },
   pie: { flex: 1, gap: 8 },
   titulo: { fontSize: 16, fontWeight: "700" },
+  privacidad: { fontSize: 13, borderTopWidth: Medidas.lineaFina, paddingTop: 8 },
   correoFila: { flexDirection: "row", alignItems: "center", gap: 8 },
   correo: { flex: 1, fontSize: 16, fontWeight: "600" },
   copiar: {

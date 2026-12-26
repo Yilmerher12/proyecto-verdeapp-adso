@@ -69,6 +69,7 @@ describe("Solicitar otro conjunto", () => {
     expect(screen.getByText("Después")).toBeOnTheScreen();
     expect(screen.getByText(/Certificado de Representación Legal/)).toBeOnTheScreen();
     expect(screen.getByText(/Copia de tu cédula/)).toBeOnTheScreen();
+    expect(screen.getByText(/nunca se suben a VerdeApp/)).toBeOnTheScreen();
   });
 
   it("sin conjuntos asignados no ofrece el botón (la pantalla ya dice que hable con el equipo)", async () => {
