@@ -60,7 +60,8 @@ export function SolicitudOtroConjunto() {
 
   return (
     <>
-      <ScrollView contentContainerStyle={styles.todo}>
+      {/* ¿Impacto? Esta pantalla va sin la barra y su fondo es blanco (`BarraDePestanas`): sin este color las tarjetas no se ven. */}
+      <ScrollView style={{ backgroundColor: theme.inset }} contentContainerStyle={styles.todo}>
         <Text style={{ color: theme.textMuted }}>{t(`${k}.intro`)}</Text>
 
         <Seccion titulo={t(`${k}.necesitasTitulo`)}>
