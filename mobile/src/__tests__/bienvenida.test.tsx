@@ -43,7 +43,7 @@ describe("pantalla de bienvenida", () => {
     ).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Términos de uso" })).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "Política de privacidad" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Iniciar Sesión" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Iniciar sesión" })).toBeNull();
   });
 
   it("«Unirme a VerdeApp» lleva a elegir el rol del registro", async () => {
@@ -57,7 +57,7 @@ describe("pantalla de bienvenida", () => {
   it("«Ya tengo una cuenta» lleva al login", async () => {
     const usuario = await abrirApp();
     await usuario.press(await screen.findByRole("button", { name: "Ya tengo una cuenta" }));
-    expect(await screen.findByRole("button", { name: "Iniciar Sesión" })).toBeOnTheScreen();
+    expect(await screen.findByRole("button", { name: "Iniciar sesión" })).toBeOnTheScreen();
     expect(screen).toHavePathname("/login");
   });
 

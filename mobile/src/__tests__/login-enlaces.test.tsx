@@ -17,7 +17,7 @@ async function abrirLogin() {
   await borrarTokens();
   simular(() => ({ status: 200, data: [] }));
   await renderRouter("./src/app", { initialUrl: "/login" });
-  await screen.findByRole("button", { name: "Iniciar Sesión" });
+  await screen.findByRole("button", { name: "Iniciar sesión" });
   return userEvent.setup();
 }
 
@@ -30,8 +30,9 @@ describe("enlaces del login", () => {
     registrarAlExpirarSesion(null);
   });
 
-  it("es solo el formulario: sin logo, título ni frase, y sin enlaces legales", async () => {
+  it("tiene título propio, sin logo ni enlaces legales", async () => {
     await abrirLogin();
+    expect(screen.getByRole("header", { name: "Inicia sesión" })).toBeTruthy();
     expect(screen.queryByLabelText("VerdeApp")).toBeNull();
     expect(screen.queryByText("Ingresa a VerdeApp")).toBeNull();
     expect(screen.queryByText("Gestiona el reciclaje y los reportes de tu comunidad.")).toBeNull();
@@ -42,7 +43,7 @@ describe("enlaces del login", () => {
     const usuario = await abrirLogin();
     await usuario.press(screen.getByRole("link", { name: "¿Olvidaste tu contraseña?" }));
     expect(await screen.findByRole("button", { name: "Enviar enlace" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Iniciar Sesión" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Iniciar sesión" })).toBeNull();
   });
 
   it("tras pedir el enlace, «Volver a iniciar sesión» regresa al login", async () => {
@@ -52,7 +53,7 @@ describe("enlaces del login", () => {
     await usuario.press(screen.getByRole("button", { name: "Enviar enlace" }));
     await usuario.press(await screen.findByRole("button", { name: "Volver a iniciar sesión" }));
 
-    expect(await screen.findByRole("button", { name: "Iniciar Sesión" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Iniciar sesión" })).toBeTruthy();
     expect(screen).toHavePathname("/login");
   });
 
@@ -71,7 +72,7 @@ describe("enlaces del login", () => {
     );
     await usuario.type(screen.getByLabelText("Correo electrónico"), "ana@correo.com");
     await usuario.type(screen.getByLabelText("Contraseña"), "mala");
-    await usuario.press(screen.getByRole("button", { name: "Iniciar Sesión" }));
+    await usuario.press(screen.getByRole("button", { name: "Iniciar sesión" }));
     expect(await screen.findByText(/Credenciales incorrectas/)).toBeTruthy();
 
     await usuario.press(screen.getByRole("link", { name: "Regístrate" }));
@@ -87,7 +88,7 @@ describe("enlaces del login", () => {
     );
     await usuario.type(screen.getByLabelText("Correo electrónico"), "ana@correo.com");
     await usuario.type(screen.getByLabelText("Contraseña"), "mala");
-    await usuario.press(screen.getByRole("button", { name: "Iniciar Sesión" }));
+    await usuario.press(screen.getByRole("button", { name: "Iniciar sesión" }));
     expect(await screen.findByText(/Credenciales incorrectas/)).toBeTruthy();
 
     await usuario.type(screen.getByLabelText("Contraseña"), "x");

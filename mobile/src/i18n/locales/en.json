@@ -47,6 +47,8 @@
     },
     "login": {
       "submit": "Log In",
+      "heading": "Sign in",
+      "subtitle": "Use your email and password.",
       "forgotPassword": "Forgot your password?",
       "noAccount": "Don't have an account?",
       "createAccountLink": "Sign up",

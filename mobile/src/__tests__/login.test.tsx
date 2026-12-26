@@ -1,6 +1,7 @@
 import "@testing-library/react-native/matchers";
 
 import { render, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
 import Login from "@/app/login";
@@ -19,17 +20,25 @@ const TOKENS = { access_token: "acceso-1", refresh_token: "renovacion-1", token_
 const PERFIL = perfilDePrueba();
 
 async function abrirLogin() {
+  // Sin navegación no hay quien dé los márgenes del teléfono, que la cabecera necesita.
   await render(
-    <SesionProvider>
-      <Login />
-    </SesionProvider>,
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width: 390, height: 844 },
+        insets: { top: 47, bottom: 34, left: 0, right: 0 },
+      }}
+    >
+      <SesionProvider>
+        <Login />
+      </SesionProvider>
+    </SafeAreaProvider>,
   );
   const usuario = userEvent.setup();
   return {
     usuario,
     correo: screen.getByLabelText("Correo electrónico"),
     password: screen.getByLabelText("Contraseña"),
-    boton: screen.getByRole("button", { name: "Iniciar Sesión" }),
+    boton: screen.getByRole("button", { name: "Iniciar sesión" }),
   };
 }
 

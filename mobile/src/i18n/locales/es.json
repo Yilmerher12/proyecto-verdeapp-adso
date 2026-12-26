@@ -46,7 +46,9 @@
       "privacidad": "Política de privacidad"
     },
     "login": {
-      "submit": "Iniciar Sesión",
+      "submit": "Iniciar sesión",
+      "heading": "Inicia sesión",
+      "subtitle": "Entra con tu correo y contraseña.",
       "forgotPassword": "¿Olvidaste tu contraseña?",
       "noAccount": "¿No tienes cuenta?",
       "createAccountLink": "Regístrate",
