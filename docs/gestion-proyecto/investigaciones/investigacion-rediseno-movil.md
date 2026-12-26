@@ -135,6 +135,22 @@ Cada argumento lleva una de estas etiquetas, para no mezclar lo que dice una gu�
 - **Legales fuera del login:** aceptar términos se pide al crear la cuenta, no al entrar. *Guía externa* (Apple trata la aceptación de términos como un dato legal del momento de crear la cuenta).
 - Sin bienvenida, esta pantalla quedaría muy desnuda: el login solo formulario depende de la bienvenida con dos botones.
 
+**Cambio (2026-12-26): cabecera verde y hoja.** El equipo veía el login anticuado: dos campos sueltos sobre el fondo, sin identidad, y «Iniciar Sesión» repetido en la barra y en el botón.
+
+| Opción | Veredicto |
+| --- | --- |
+| Logo, saludo y formulario en tarjeta | Descartada: repite el logo de la bienvenida y el saludo se sentía extraño. |
+| Franja verde y tarjeta con el enlace de registro fuera | Descartada: contenido suelto sobre el fondo. |
+| **Cabecera verde y hoja hasta abajo, sin logo** | **Elegida por el equipo** |
+| La anterior con logo pequeño | Descartada: repite marca. |
+| Toda blanca con título grande | Descartada: menos carácter. |
+
+- Reemplaza «sin título» de arriba: el título es «Inicia sesión» y la barra del sistema no se muestra. Se conserva «sin logo» y «formulario arriba».
+- Con el teclado abierto la cabecera se encoge (sin la frase).
+- El registro y «Olvidé mi contraseña» pasarán al mismo estilo (`PantallaConCabecera`), cada uno con su prototipo.
+- No se pudo confirmar qué apps publicadas usan este formato; no se toma como argumento.
+- Por comprobar en un teléfono: el teclado en una pantalla pequeña y la barra de estado clara en iPhone y Android.
+
 ### 5.1 Iniciar sesión con Google o Facebook
 
 **Decisión: fuera por ahora.** *Preferencia propuesta.* No es un tema de dinero. Las razones:
