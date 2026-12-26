@@ -4,11 +4,12 @@ import { AccessibilityInfo, Linking, Pressable, StyleSheet, Text, View } from "r
 import { useTranslation } from "react-i18next";
 
 import { enlaceDeSolicitud, SOLICITUD_ADMIN_EMAIL } from "@/admin-conjunto/solicitud";
+import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 import { Check, Contact, Copy, FileText, type LucideIcon } from "lucide-react-native";
 
-// ¿Qué? El contenido de «Solicitar otro conjunto»: por qué se verifica el cargo, los dos pasos (enviar el correo con los documentos;
-//       recibir la confirmación), el correo con «Copiar» y el botón que abre la app de correo con el asunto ya escrito.
+// ¿Qué? El contenido de «Solicitar otro conjunto»: por qué se verifica el cargo, tres tarjetas («Qué necesitas», «A dónde escribir»
+//       con el correo y «Copiar», y «Después») y el botón que abre la app de correo con el asunto ya escrito (issue #947).
 // ¿Para qué? Es `SolicitudAdminConjuntoInfo.tsx` (variante «otroConjunto») de la web, sección 3.2 del prototipo. No es un formulario:
 //           los documentos viajan por correo y no se suben a VerdeApp.
 // ¿Impacto? Si el teléfono no tiene una app de correo, `Linking.openURL` falla: se dice, y el correo se puede copiar para escribirlo
@@ -47,13 +48,15 @@ export function SolicitudOtroConjunto() {
 
   return (
     <View style={styles.todo}>
-      <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
-        {t(`${k}.titulo`)}
-      </Text>
       <Text style={{ color: theme.textMuted }}>{t(`${k}.intro`)}</Text>
 
-      <Paso numero={1} titulo={t(`${k}.paso1Titulo`)}>
-        <Text style={{ color: theme.textMuted }}>{t(`${k}.paso1Enviar`)}</Text>
+      <Seccion titulo={t(`${k}.necesitasTitulo`)}>
+        <Text style={{ color: theme.textMuted }}>{t(`${k}.necesitasIntro`)}</Text>
+        <Documento icono={FileText} texto={t(`${k}.doc1`)} />
+        <Documento icono={Contact} texto={t(`${k}.doc2`)} />
+      </Seccion>
+
+      <Seccion titulo={t(`${k}.escribirTitulo`)}>
         <View style={styles.correoFila}>
           <Text selectable style={[styles.correo, { color: theme.link }]}>
             {SOLICITUD_ADMIN_EMAIL}
@@ -71,14 +74,13 @@ export function SolicitudOtroConjunto() {
             )}
           </Pressable>
         </View>
-        <Text style={{ color: theme.textMuted }}>{t(`${k}.paso1Campos`)}</Text>
-        <Documento icono={FileText} texto={t(`${k}.doc1`)} />
-        <Documento icono={Contact} texto={t(`${k}.doc2`)} />
-      </Paso>
+        <Text style={{ color: theme.textMuted }}>{t(`${k}.asunto`)}</Text>
+        <Text style={{ color: theme.textMuted }}>{t(`${k}.datos`)}</Text>
+      </Seccion>
 
-      <Paso numero={2} titulo={t(`${k}.paso2Titulo`)}>
-        <Text style={{ color: theme.textMuted }}>{t(`${k}.paso2Cuerpo`)}</Text>
-      </Paso>
+      <Seccion titulo={t(`${k}.despuesTitulo`)}>
+        <Text style={{ color: theme.textMuted }}>{t(`${k}.despuesCuerpo`)}</Text>
+      </Seccion>
 
       {sinCorreo ? (
         <Text accessibilityRole="alert" style={{ color: theme.error }}>
@@ -97,28 +99,15 @@ export function SolicitudOtroConjunto() {
   );
 }
 
-function Paso({
-  numero,
-  titulo,
-  children,
-}: {
-  numero: number;
-  titulo: string;
-  children: React.ReactNode;
-}) {
+function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   const theme = useTheme();
   return (
-    <View style={styles.paso}>
-      <View style={[styles.numero, { backgroundColor: theme.accent }]}>
-        <Text style={{ color: theme.onAccent, fontWeight: "700", fontSize: 13 }}>{numero}</Text>
-      </View>
-      <View style={styles.pasoContenido}>
-        <Text accessibilityRole="header" style={{ color: theme.text, fontWeight: "700" }}>
-          {titulo}
-        </Text>
-        {children}
-      </View>
-    </View>
+    <Tarjeta>
+      <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
+        {titulo}
+      </Text>
+      {children}
+    </Tarjeta>
   );
 }
 
@@ -134,17 +123,7 @@ function Documento({ icono: Icono, texto }: { icono: LucideIcon; texto: string }
 
 const styles = StyleSheet.create({
   todo: { gap: 14 },
-  titulo: { fontSize: 20, fontWeight: "700" },
-  paso: { flexDirection: "row", gap: 12 },
-  numero: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 2,
-  },
-  pasoContenido: { flex: 1, gap: 8 },
+  titulo: { fontSize: 16, fontWeight: "700" },
   correoFila: { flexDirection: "row", alignItems: "center", gap: 8 },
   correo: { flex: 1, fontSize: 16, fontWeight: "600" },
   copiar: {
