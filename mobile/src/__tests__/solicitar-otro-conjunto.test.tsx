@@ -63,12 +63,12 @@ describe("Solicitar otro conjunto", () => {
 
     await usuario.press(screen.getByRole("button", { name: "Solicitar otro conjunto" }));
 
-    expect(await screen.findByText("Qué necesitas")).toBeOnTheScreen();
+    expect(await screen.findByText("Prepara dos documentos")).toBeOnTheScreen();
     expect(screen.getByText("administradorverdeapp@gmail.com")).toBeOnTheScreen();
-    expect(screen.getByText("A dónde escribir")).toBeOnTheScreen();
-    expect(screen.getByText("Después")).toBeOnTheScreen();
-    expect(screen.getByText(/Certificado de Representación Legal/)).toBeOnTheScreen();
-    expect(screen.getByText(/Copia de tu cédula/)).toBeOnTheScreen();
+    expect(screen.getByText("Envía el correo")).toBeOnTheScreen();
+    expect(screen.getByText("Recibe la confirmación")).toBeOnTheScreen();
+    expect(screen.getByText("Certificado de Representación Legal")).toBeOnTheScreen();
+    expect(screen.getByText("Copia de tu cédula")).toBeOnTheScreen();
     expect(screen.getByText(/nunca se suben a VerdeApp/)).toBeOnTheScreen();
   });
 
@@ -129,6 +129,6 @@ describe("Solicitar otro conjunto", () => {
 
     await usuario.press(screen.getByRole("button", { name: "Request another complex" }));
 
-    expect(await screen.findByText("What you need")).toBeOnTheScreen();
+    expect(await screen.findByText("Prepare two documents")).toBeOnTheScreen();
   });
 });
