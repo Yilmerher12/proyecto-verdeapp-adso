@@ -44,7 +44,6 @@ const FORMULARIOS = new Set([
   "asignar-conjunto",
   "auditar",
   "editar-comunicado",
-  "editar-conjunto",
   "editar-novedad",
   "editar-punto",
   "invitar-administrador",
