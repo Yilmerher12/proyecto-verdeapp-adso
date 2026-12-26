@@ -24,6 +24,8 @@ const light = {
   cabecera: "#126749", // cabecera verde de las pantallas sin sesión
   onCabecera: "#ffffff", // título y flecha sobre esa cabecera
   onCabeceraSuave: "#d1fae5", // frase sobre esa cabecera (emerald-100)
+  olaInicio: "#1a8a62", // degradado de la ola de la bienvenida, de arriba a la izquierda…
+  olaFin: "#0b4a35", // …a abajo a la derecha
   visor: "#000000", // fondo del visor de imágenes (negro, igual en claro y oscuro: así se ve una foto)
   onVisor: "#ffffff", // texto e íconos sobre el visor
   visorControl: "#2b2b2b", // círculo del botón de cerrar del visor
@@ -70,6 +72,8 @@ const dark: ThemeColors = {
   cabecera: "#0d3b2a", // verde profundo: el menta de `accent` deslumbra como fondo grande
   onCabecera: "#ffffff",
   onCabeceraSuave: "#d1fae5",
+  olaInicio: "#14563d",
+  olaFin: "#07261b",
   visor: "#000000", // fondo del visor de imágenes (negro, igual en claro y oscuro: así se ve una foto)
   onVisor: "#ffffff", // texto e íconos sobre el visor
   visorControl: "#2b2b2b", // círculo del botón de cerrar del visor

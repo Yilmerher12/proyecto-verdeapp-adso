@@ -83,7 +83,7 @@ function Navegacion() {
         />
       </Stack.Protected>
       <Stack.Protected guard={!haySesion}>
-        <Stack.Screen name="bienvenida" options={{ headerShown: false }} />
+        <Stack.Screen name="bienvenida" options={{ headerShown: false, statusBarStyle: "light" }} />
         <Stack.Screen
           name="login"
           options={{ title: t("auth.login.submit"), headerShown: false, statusBarStyle: "light" }}
