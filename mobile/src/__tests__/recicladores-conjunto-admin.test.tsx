@@ -127,20 +127,22 @@ describe("Detalle del conjunto · Recicladores", () => {
   it("revocar siempre pide confirmación y no actúa si se cancela", async () => {
     const usuario = await abrir();
 
-    await usuario.press(await screen.findByLabelText("Revocar acceso de Ana Ruiz"));
+    await usuario.press(await screen.findByRole("button", { name: /Ana Ruiz/ }));
+    await usuario.press(screen.getByRole("button", { name: "Revocar acceso" }));
 
     expect(screen.getByText("¿Revocar el acceso de Ana Ruiz?")).toBeOnTheScreen();
     expect(llamadas.some((c) => c.method === "delete")).toBe(false);
 
     await responderAlerta("Cancelar");
     expect(llamadas.some((c) => c.method === "delete")).toBe(false);
-    expect(screen.getByText("Ana Ruiz")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Revocar acceso" })).toBeOnTheScreen();
   });
 
   it("al confirmar, revoca y la lista se actualiza", async () => {
     const usuario = await abrir();
 
-    await usuario.press(await screen.findByLabelText("Revocar acceso de Ana Ruiz"));
+    await usuario.press(await screen.findByRole("button", { name: /Ana Ruiz/ }));
+    await usuario.press(screen.getByRole("button", { name: "Revocar acceso" }));
     await responderAlerta("Sí, revocar");
 
     await waitFor(() => expect(screen.queryByText("Asoreciclar")).not.toBeOnTheScreen());
@@ -153,11 +155,13 @@ describe("Detalle del conjunto · Recicladores", () => {
     respuestaRevocar = { status: 400, data: { detail: "El reciclador ya no está autorizado." } };
     const usuario = await abrir();
 
-    await usuario.press(await screen.findByLabelText("Revocar acceso de Ana Ruiz"));
+    await usuario.press(await screen.findByRole("button", { name: /Ana Ruiz/ }));
+    await usuario.press(screen.getByRole("button", { name: "Revocar acceso" }));
     await responderAlerta("Sí, revocar");
 
     expect(await screen.findByText("El reciclador ya no está autorizado.")).toBeOnTheScreen();
-    expect(screen.getByText("Ana Ruiz")).toBeOnTheScreen();
+    // ¿Qué? La hoja sigue abierta con el motivo.
+    expect(screen.getByRole("button", { name: "Revocar acceso" })).toBeOnTheScreen();
   });
 
   it("si fallan los autorizados, ofrece «Reintentar» y las invitaciones se ven igual", async () => {

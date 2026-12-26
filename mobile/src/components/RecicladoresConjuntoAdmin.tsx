@@ -1,28 +1,26 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { api } from "@/api/cliente";
 import { tomarInvitacionEnviada } from "@/avisos/invitacion-enviada";
-import { mensajeDeError } from "@/api/mensaje-de-error";
 import { AvisoExito } from "@/components/AvisoExito";
 import { Boton } from "@/components/Boton";
 import { EsqueletoLista, EstadoDeError } from "@/components/EstadosComunes";
+import { HojaReciclador } from "@/components/HojaReciclador";
 import {
   useRecicladoresConjunto,
   type InvitacionEnviada,
   type RecicladorAutorizado,
 } from "@/hooks/use-recicladores-conjunto";
 import { Tarjeta } from "@/components/Tarjeta";
-import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { useTheme } from "@/hooks/use-theme";
-import { CircleCheck, CircleX, Clock, UserMinus } from "lucide-react-native";
+import { ChevronRight, CircleCheck, CircleX, Clock } from "lucide-react-native";
 
-// ¿Qué? Pestaña «Recicladores» del detalle de un conjunto: los recicladores autorizados (con el botón de revocar su acceso) y las
+// ¿Qué? Pestaña «Recicladores» del detalle de un conjunto: los recicladores autorizados (tocar uno abre su hoja, donde se revoca su acceso) y las
 //       invitaciones enviadas con su estado (Pendiente, Aceptada o Rechazada).
 // ¿Para qué? Es la pestaña «Recicladores» de la web (RecicladoresConjunto.tsx), sección 3.1 del prototipo.
-// ¿Impacto? «+ Invitar reciclador» abre la pantalla `invitar-reciclador`. Revocar siempre pide confirmación (`useConfirmar`) y avisa al reciclador desde el backend. El estado de cada invitación se
+// ¿Impacto? «+ Invitar reciclador» abre la pantalla `invitar-reciclador`. Revocar vive en `HojaReciclador`: pide confirmación y el backend avisa al reciclador. El estado de cada invitación se
 //           dice con texto e ícono además del color. Al volver a esta pantalla (por ejemplo desde «Invitar reciclador») se piden
 //           las listas de nuevo; la primera vez no, porque ya se están cargando.
 export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }) {
@@ -30,8 +28,7 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
   const { t } = useTranslation();
   const router = useRouter();
   const datos = useRecicladoresConjunto(idConjunto);
-  const [errorRevocar, setErrorRevocar] = useState<string | null>(null);
-  const [revocando, setRevocando] = useState<string | null>(null);
+  const [elegido, setElegido] = useState<RecicladorAutorizado | null>(null);
   const [invitada, setInvitada] = useState(false);
   const primera = useRef(true);
   const { recargar } = datos;
@@ -47,32 +44,6 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
     }, [recargar]),
   );
 
-  const { pedirConfirmacion, ventana } = useConfirmar();
-  function confirmarRevocar(r: RecicladorAutorizado) {
-    const nombre = `${r.nombre} ${r.apellidos}`;
-    pedirConfirmacion({
-      titulo: t("adminConjunto.recicladores.revocarTitulo", { nombre }),
-      mensaje: t("adminConjunto.recicladores.revocarAviso"),
-      confirmar: t("adminConjunto.recicladores.revocarConfirmar"),
-      alConfirmar: () => void revocar(r),
-    });
-  }
-
-  async function revocar(r: RecicladorAutorizado) {
-    setErrorRevocar(null);
-    setRevocando(r.id_reciclador);
-    try {
-      await api.delete(
-        `/api/v1/reciclador-conjunto/mi-conjunto/${idConjunto}/autorizados/${r.id_reciclador}`,
-      );
-      await recargar();
-    } catch (error) {
-      setErrorRevocar(mensajeDeError(error, t("adminConjunto.recicladores.revocarError"), t));
-    } finally {
-      setRevocando(null);
-    }
-  }
-
   if (datos.cargando) return <EsqueletoLista filas={3} />;
 
   return (
@@ -81,11 +52,6 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
         <View style={styles.margen}>
           <AvisoExito texto={t("adminConjunto.recicladores.invitacionEnviada")} />
         </View>
-      ) : null}
-      {errorRevocar ? (
-        <Text accessibilityRole="alert" style={[styles.margen, { color: theme.error }]}>
-          {errorRevocar}
-        </Text>
       ) : null}
 
       <Boton
@@ -113,12 +79,7 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
         </Text>
       ) : (
         datos.autorizados.map((r) => (
-          <FilaAutorizado
-            key={r.id_reciclador}
-            reciclador={r}
-            revocando={revocando === r.id_reciclador}
-            alRevocar={() => confirmarRevocar(r)}
-          />
+          <FilaAutorizado key={r.id_reciclador} reciclador={r} alTocar={() => setElegido(r)} />
         ))
       )}
 
@@ -137,47 +98,35 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
       ) : (
         datos.invitaciones.map((inv) => <FilaInvitacion key={inv.id} invitacion={inv} />)
       )}
-      {ventana}
+      <HojaReciclador
+        alCerrar={() => setElegido(null)}
+        alRevocado={recargar}
+        idConjunto={idConjunto}
+        reciclador={elegido}
+      />
     </View>
   );
 }
 
 function FilaAutorizado({
   reciclador: r,
-  revocando,
-  alRevocar,
+  alTocar,
 }: {
   reciclador: RecicladorAutorizado;
-  revocando: boolean;
-  alRevocar: () => void;
+  alTocar: () => void;
 }) {
   const theme = useTheme();
-  const { t } = useTranslation();
-  const nombre = `${r.nombre} ${r.apellidos}`;
 
   return (
-    <Tarjeta estilo={styles.fila}>
+    <Tarjeta alPresionar={alTocar} estilo={styles.fila}>
       <View style={styles.datos}>
-        <Text style={{ color: theme.text, fontWeight: "600" }}>{nombre}</Text>
+        <Text style={{ color: theme.text, fontWeight: "600" }}>{`${r.nombre} ${r.apellidos}`}</Text>
         <Text style={{ color: theme.textMuted }}>{r.correo_electronico}</Text>
         {r.asociacion ? (
           <Text style={{ color: theme.textMuted, fontSize: 12 }}>{r.asociacion}</Text>
         ) : null}
       </View>
-      <Pressable
-        accessibilityLabel={t("adminConjunto.recicladores.revocarAria", { nombre })}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: revocando }}
-        disabled={revocando}
-        onPress={alRevocar}
-        style={[styles.revocar, { borderColor: theme.borderControl }]}
-      >
-        {revocando ? (
-          <ActivityIndicator color={theme.error} />
-        ) : (
-          <UserMinus size={22} color={theme.error} />
-        )}
-      </Pressable>
+      <ChevronRight size={20} color={theme.textMuted} />
     </Tarjeta>
   );
 }
@@ -240,14 +189,6 @@ const styles = StyleSheet.create({
   },
   invitar: { marginHorizontal: 16 },
   datos: { flex: 1, gap: 2 },
-  revocar: {
-    minWidth: 44,
-    minHeight: 44,
-    borderWidth: 1,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   estado: {
     flexDirection: "row",
     alignItems: "center",
