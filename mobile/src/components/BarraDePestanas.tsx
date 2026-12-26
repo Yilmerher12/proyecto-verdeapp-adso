@@ -119,10 +119,19 @@ export function BarraDePestanas({
                 ? `${t(boton.texto)}, tab, ${indice + 1} of ${botones.length}`
                 : undefined,
             tabBarBadge: insignias[boton.ruta] ? insignias[boton.ruta]! : undefined,
+            // Con cinco botones «Comunicados» no cabía y salía cortado: la letra se achica lo justo para que entre.
             tabBarLabel: ({ color, focused, children }) => (
               <Text
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
                 numberOfLines={1}
-                style={{ color, fontSize: 12, fontWeight: focused ? "700" : "400" }}
+                style={{
+                  alignSelf: "stretch",
+                  textAlign: "center",
+                  color,
+                  fontSize: 12,
+                  fontWeight: focused ? "700" : "400",
+                }}
               >
                 {children}
               </Text>
