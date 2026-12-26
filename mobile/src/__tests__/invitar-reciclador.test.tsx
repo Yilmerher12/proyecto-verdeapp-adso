@@ -78,7 +78,7 @@ describe("Invitar reciclador", () => {
     respuestaInvitar = { status: 201, data: { id: "i-1", estado: "PENDIENTE", message: "ok" } };
   });
 
-  it("invita con el correo sin espacios, vuelve y muestra la invitación pendiente", async () => {
+  it("invita con el correo sin espacios, cierra la hoja y muestra la invitación pendiente", async () => {
     const usuario = await abrir();
 
     await usuario.type(screen.getByLabelText("Correo electrónico"), "  luis@correo.co  ");
@@ -99,8 +99,7 @@ describe("Invitar reciclador", () => {
   it("sin correo o con uno mal escrito, lo explica y no envía nada", async () => {
     const usuario = await abrir();
 
-    await usuario.press(screen.getByRole("button", { name: "Invitar" }));
-    expect(await screen.findByText("Escribe el correo del reciclador.")).toBeOnTheScreen();
+    expect(screen.getByRole("button", { name: "Invitar" })).toBeDisabled();
 
     await usuario.type(screen.getByLabelText("Correo electrónico"), "no-es-correo");
     expect(await screen.findByText("El formato del correo no es válido.")).toBeOnTheScreen();
@@ -132,12 +131,14 @@ describe("Invitar reciclador", () => {
     ).toBeOnTheScreen();
   });
 
-  it("Cancelar vuelve sin enviar", async () => {
+  it("Cancelar cierra la hoja sin enviar", async () => {
     const usuario = await abrir();
 
     await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
 
-    await waitFor(() => expect(screen.getByText("Autorizados")).toBeOnTheScreen());
+    await waitFor(() =>
+      expect(screen.queryByLabelText("Correo electrónico")).not.toBeOnTheScreen(),
+    );
     expect(llamadas.some((c) => c.method === "post")).toBe(false);
   });
 });

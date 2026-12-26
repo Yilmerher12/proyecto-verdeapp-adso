@@ -65,3 +65,9 @@
 - **Dado que** un reciclador fue revocado de un conjunto,
 - **cuando** el Admin de Conjunto lo invita de nuevo y él acepta,
 - **entonces** queda autorizado otra vez, sin que el historial anterior se lo impida.
+
+---
+
+## En la app móvil
+
+En la app móvil se toca al reciclador en la pestaña «Recicladores», se abre una hoja con «Revocar acceso» y luego se confirma (issue #945).

@@ -214,7 +214,6 @@
     "auditar": "Audit building",
     "auditoria": "Audit",
     "editarConjunto": "Edit building details",
-    "invitarReciclador": "Invite recycler",
     "solicitarOtroConjunto": "Request another complex",
     "nuevoComunicado": "New announcement",
     "editarComunicado": "Edit notice",
@@ -1023,7 +1022,8 @@
       "sinAutorizados": "You don't have any authorized recycler in this building yet.",
       "invitaciones": "Invitations sent",
       "sinInvitaciones": "You haven't sent any invitation yet.",
-      "revocarAria": "Revoke access for {{nombre}}",
+      "revocar": "Revoke access",
+      "revocarEfecto": "They will no longer be able to collect material or audit this complex. They will be notified.",
       "revocarTitulo": "Revoke access for {{nombre}}?",
       "revocarAviso": "They will no longer be able to collect material or audit this building. They will be notified. You can invite them again later if needed.",
       "revocarConfirmar": "Yes, revoke",
@@ -1036,6 +1036,7 @@
       "invitar": "+ Invite recycler"
     },
     "invitar": {
+      "titulo": "Invite recycler",
       "pista": "Enter the recycler's email address. It stays as a pending invitation until they accept it.",
       "ejemplo": "recycler.email@example.com",
       "boton": "Invite",

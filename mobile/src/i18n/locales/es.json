@@ -214,7 +214,6 @@
     "auditar": "Auditar conjunto",
     "auditoria": "Auditoría",
     "editarConjunto": "Editar datos del conjunto",
-    "invitarReciclador": "Invitar reciclador",
     "solicitarOtroConjunto": "Solicitar otro conjunto",
     "nuevoComunicado": "Nuevo comunicado",
     "editarComunicado": "Editar comunicado",
@@ -1023,7 +1022,8 @@
       "sinAutorizados": "Todavía no tienes ningún reciclador autorizado en este conjunto.",
       "invitaciones": "Invitaciones enviadas",
       "sinInvitaciones": "Todavía no has enviado ninguna invitación.",
-      "revocarAria": "Revocar acceso de {{nombre}}",
+      "revocar": "Revocar acceso",
+      "revocarEfecto": "Ya no podrá recoger material ni auditar este conjunto. Se le notificará.",
       "revocarTitulo": "¿Revocar el acceso de {{nombre}}?",
       "revocarAviso": "Ya no podrá recoger material ni auditar este conjunto. Se le notificará. Puedes volver a invitarlo más adelante si es necesario.",
       "revocarConfirmar": "Sí, revocar",
@@ -1036,6 +1036,7 @@
       "invitar": "+ Invitar reciclador"
     },
     "invitar": {
+      "titulo": "Invitar reciclador",
       "pista": "Escribe el correo del reciclador. Quedará como invitación pendiente hasta que la acepte.",
       "ejemplo": "correo.del.reciclador@ejemplo.com",
       "boton": "Invitar",
