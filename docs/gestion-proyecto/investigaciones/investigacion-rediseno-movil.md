@@ -852,6 +852,8 @@ Desempeño es la pantalla que dice **cómo va la separación de residuos de un c
 
 **Invitar reciclador.** Se compararon una pantalla con botones fijos y una **hoja inferior**; el equipo eligió la hoja, el mismo patrón de las notas internas (sección 11.4). Lleva el texto de ayuda, el campo de correo y «Cancelar» e «Invitar» lado a lado; «Invitar» se apaga hasta que el correo sea válido. Si el servidor falla, el error sale bajo el campo («No se pudo enviar la invitación. Verifica el correo.»). Al enviar, la hoja se cierra, la invitación aparece como «Pendiente» y sale el aviso «Invitación enviada. Cuando la acepte, podrá auditar este conjunto.».
 
+> **Hecho** en el issue #945 la lista de recicladores y la hoja de invitar. Cambian dos cosas frente a lo elegido: «+ Invitar reciclador» sigue como botón verde a todo el ancho (como «+ Agregar tema» de la Agenda) y no como enlace en el encabezado, y la tarjeta de un autorizado lleva una flecha «›» para que se note que se toca. Cerrar la hoja de invitar con un correo escrito no pregunta si se descarta.
+
 **Editar los datos del conjunto.** Se compararon una pantalla y una **hoja inferior**; el equipo eligió la hoja, por el mismo criterio. «Editar» es un enlace en el encabezado de la tarjeta del conjunto (sección 10.6) y reemplaza al botón ancho. La hoja trae el NIT (hasta 50 caracteres) y la cantidad de apartamentos, los dos opcionales y con la aclaración «Apartamentos del conjunto, no residentes». «Guardar» se apaga si la cantidad no es un número entero entre 1 y 20 000. Al guardar, la hoja se cierra y la barra de cobertura se actualiza detrás.
 
 > **Hecho** en el issue #889 el acceso a «Solicitar otro conjunto» (fila al final del Resumen). Lo demás de esta sección sigue pendiente.

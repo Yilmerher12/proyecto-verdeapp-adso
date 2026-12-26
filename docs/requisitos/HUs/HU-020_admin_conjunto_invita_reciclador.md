@@ -54,3 +54,9 @@
 - **Dado que** ya invité a uno o más recicladores a mi conjunto,
 - **cuando** consulto la lista de invitaciones de mi conjunto,
 - **entonces** debo poder ver su estado (pendiente, aceptada o rechazada).
+
+---
+
+## En la app móvil
+
+En la app móvil se invita desde una hoja inferior en la pestaña «Recicladores»; el botón «Invitar» se activa cuando el correo es válido (issue #945).
