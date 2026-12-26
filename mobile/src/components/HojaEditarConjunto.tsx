@@ -13,7 +13,10 @@ import { mensajeDeError } from "@/api/mensaje-de-error";
 import { Boton } from "@/components/Boton";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { HojaInferior } from "@/components/HojaInferior";
+import { useConfirmar } from "@/components/VentanaConfirmacion";
+import { Tiempos } from "@/constants/animaciones";
 import { useTheme } from "@/hooks/use-theme";
+import { alBajarElTeclado } from "@/teclado/al-bajar-teclado";
 import { soloDigitos } from "@/validacion/perfil";
 
 // ¿Qué? La hoja inferior de «Editar datos del conjunto»: NIT y cantidad de apartamentos, los dos opcionales
@@ -21,7 +24,8 @@ import { soloDigitos } from "@/validacion/perfil";
 // ¿Para qué? Dos campos no justifican una pantalla entera, y así se ve detrás cómo cambia la cobertura (issue #946).
 // ¿Impacto? Se mandan siempre los dos: uno vacío va como `null` y el backend lo borra. «Guardar» está apagado si la cantidad no es
 //           un entero entre 1 y el máximo. Mientras se guarda no se puede cerrar; si falla, sigue abierta con el motivo. Los campos
-//           empiezan con lo guardado: quien la usa le cambia la `key` en cada apertura.
+//           empiezan con lo guardado: quien la usa le cambia la `key` en cada apertura. Cerrar con algo cambiado («Cancelar», el fondo o
+//           el botón atrás) pregunta antes de descartarlo; la ventana va DENTRO de la hoja para que en iPhone no quede tapada.
 export function HojaEditarConjunto({
   visible,
   conjunto,
@@ -43,7 +47,27 @@ export function HojaEditarConjunto({
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const { pedirConfirmacion, ventana } = useConfirmar();
+
   const valorTotal = totalDeApartamentos(total);
+  const cambiado =
+    nit !== (conjunto.nit ?? "") || total !== String(conjunto.total_apartamentos || "");
+
+  // ¿Qué? Tras «Descartar», la hoja baja cuando la ventana ya se fue: cerrar las dos a la vez se veía a tirones.
+  function cerrar() {
+    if (guardando) return;
+    if (!cambiado) return alCerrar();
+    alBajarElTeclado(() =>
+      pedirConfirmacion({
+        titulo: t("common.descartar.titulo"),
+        mensaje: t("common.descartar.mensaje"),
+        confirmar: t("common.descartar.si"),
+        cancelar: t("common.descartar.no"),
+        color: "rojo",
+        alConfirmar: () => setTimeout(alCerrar, Tiempos.hoja + 50),
+      }),
+    );
+  }
 
   async function guardar() {
     if (valorTotal === "invalido") return;
@@ -64,11 +88,7 @@ export function HojaEditarConjunto({
   }
 
   return (
-    <HojaInferior
-      alCerrar={guardando ? () => {} : alCerrar}
-      estiloHoja={styles.hoja}
-      visible={visible}
-    >
+    <HojaInferior alCerrar={cerrar} estiloHoja={styles.hoja} visible={visible}>
       <ScrollView
         contentContainerStyle={styles.contenido}
         keyboardShouldPersistTaps="handled"
@@ -112,7 +132,7 @@ export function HojaEditarConjunto({
         ) : null}
         <View style={styles.botones}>
           <Boton
-            alPresionar={alCerrar}
+            alPresionar={cerrar}
             deshabilitado={guardando}
             estilo={styles.boton}
             etiqueta={t("common.cancel")}
@@ -127,6 +147,7 @@ export function HojaEditarConjunto({
           />
         </View>
       </ScrollView>
+      {ventana}
     </HojaInferior>
   );
 }

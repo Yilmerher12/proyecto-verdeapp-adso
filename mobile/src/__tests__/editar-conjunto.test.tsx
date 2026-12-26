@@ -188,6 +188,26 @@ describe("Datos del conjunto", () => {
     expect(parches()).toHaveLength(0);
   });
 
+  it("cerrar con algo cambiado pregunta: «Seguir editando» conserva y «Descartar» cierra", async () => {
+    const usuario = await abrirFormulario();
+    const nit = screen.getByLabelText("NIT (opcional)");
+    await usuario.clear(nit);
+    await usuario.type(nit, "111");
+
+    await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.getByText("¿Descartar los cambios?")).toBeOnTheScreen();
+    await usuario.press(screen.getByRole("button", { name: "Seguir editando" }));
+    expect(screen.getByLabelText("NIT (opcional)").props.value).toBe("111");
+
+    await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
+    await usuario.press(screen.getByRole("button", { name: "Sí, descartar" }));
+    await waitFor(() => expect(screen.queryByLabelText("NIT (opcional)")).not.toBeOnTheScreen());
+    expect(parches()).toHaveLength(0);
+
+    await usuario.press(screen.getByRole("button", { name: "Editar datos del conjunto" }));
+    expect(screen.getByLabelText("NIT (opcional)").props.value).toBe("900123456-7");
+  });
+
   it("en inglés usa los textos en inglés", async () => {
     await i18n.changeLanguage("en");
     await abrir();
