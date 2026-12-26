@@ -62,6 +62,14 @@
 
 ---
 
+## En la app móvil
+
+- Se llega con la fila «Solicitar otro conjunto» del «Resumen» de cada conjunto (issue #889) y abre una pantalla, no una ventana.
+- La pantalla tiene tres tarjetas (issue #947): «Qué necesitas» (los dos documentos y el aviso de privacidad), «A dónde escribir» (el correo con «Copiar», el asunto y los datos del mensaje) y «Después».
+- «Escribir al equipo de VerdeApp» queda fijo abajo. Si el teléfono no tiene app de correo, se dice y se puede copiar la dirección.
+
+---
+
 ## Fuera de alcance
 
 - La solicitud no se crea dentro de VerdeApp ni la aprueba el Administrador del Sistema desde su bandeja: el contacto sigue siendo por correo, y quien asigna el conjunto es el Administrador del Sistema (HU-024).
