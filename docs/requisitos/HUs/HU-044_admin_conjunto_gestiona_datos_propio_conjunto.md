@@ -78,3 +78,9 @@
 - **Dado que** regeneré el código de acceso,
 - **cuando** alguien intenta registrarse como Residente con el código viejo,
 - **entonces** el sistema lo rechaza — solo el código más reciente es válido.
+
+---
+
+## En la app móvil
+
+«Editar», en la pestaña «Resumen», abre una hoja inferior con el NIT y la cantidad de apartamentos. Si hay cambios sin guardar, pide confirmación antes de cerrarla (issue #946).
