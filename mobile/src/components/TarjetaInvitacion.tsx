@@ -1,6 +1,10 @@
 import { useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Mail } from "lucide-react-native";
+import { Boton } from "@/components/Boton";
+import { CirculoIcono } from "@/components/CirculoIcono";
+import { Espacios } from "@/constants/theme";
 
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import type { Invitacion } from "@/hooks/use-inicio-reciclador";
@@ -40,6 +44,12 @@ export function TarjetaInvitacion({
 
   return (
     <Tarjeta estilo={styles.tarjeta}>
+      <View style={styles.encabezado}>
+        <CirculoIcono color={theme.accent} fondo={theme.secundario} icono={Mail} />
+        <Text accessibilityRole="header" style={[styles.nombre, { color: theme.text }]}>
+          {t("inicioReciclador.invitacionNueva")}
+        </Text>
+      </View>
       <Text style={[styles.nombre, { color: theme.text }]}>{invitacion.nombre_conjunto}</Text>
       <Text style={{ color: theme.textMuted }}>{invitacion.direccion_conjunto}</Text>
       <Text style={{ color: theme.text }}>
@@ -51,41 +61,25 @@ export function TarjetaInvitacion({
         </Text>
       ) : null}
       <View style={styles.botones}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("inicioReciclador.aceptarAria", {
+        <Boton
+          accesibilidad={t("inicioReciclador.rechazarAria", {
             conjunto: invitacion.nombre_conjunto,
           })}
-          accessibilityState={{ disabled: enviando }}
-          disabled={enviando}
-          onPress={() => void responder(true)}
-          style={[styles.boton, { backgroundColor: theme.accent, opacity: enviando ? 0.6 : 1 }]}
-        >
-          {enviando ? (
-            <ActivityIndicator color={theme.onAccent} />
-          ) : (
-            <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
-              {t("inicioReciclador.aceptar")}
-            </Text>
-          )}
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("inicioReciclador.rechazarAria", {
+          alPresionar={() => void responder(false)}
+          deshabilitado={enviando}
+          estilo={styles.boton}
+          etiqueta={t("inicioReciclador.rechazar")}
+          variante="secundario"
+        />
+        <Boton
+          accesibilidad={t("inicioReciclador.aceptarAria", {
             conjunto: invitacion.nombre_conjunto,
           })}
-          accessibilityState={{ disabled: enviando }}
-          disabled={enviando}
-          onPress={() => void responder(false)}
-          style={[
-            styles.boton,
-            { borderColor: theme.borderControl, borderWidth: 1, opacity: enviando ? 0.6 : 1 },
-          ]}
-        >
-          <Text style={[styles.textoBoton, { color: theme.text }]}>
-            {t("inicioReciclador.rechazar")}
-          </Text>
-        </Pressable>
+          alPresionar={() => void responder(true)}
+          cargando={enviando}
+          estilo={styles.boton}
+          etiqueta={t("inicioReciclador.aceptar")}
+        />
       </View>
     </Tarjeta>
   );
@@ -94,14 +88,7 @@ export function TarjetaInvitacion({
 const styles = StyleSheet.create({
   tarjeta: { padding: 12, gap: 6 },
   nombre: { fontSize: 16, fontWeight: "700" },
-  botones: { flexDirection: "row", gap: 8, marginTop: 4 },
-  boton: {
-    flex: 1,
-    minHeight: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 8,
-    paddingHorizontal: 12,
-  },
-  textoBoton: { fontSize: 16, fontWeight: "600" },
+  encabezado: { flexDirection: "row", alignItems: "center", gap: Espacios.m },
+  botones: { flexDirection: "row", gap: Espacios.s, marginTop: 4 },
+  boton: { flex: 1, paddingHorizontal: Espacios.m },
 });

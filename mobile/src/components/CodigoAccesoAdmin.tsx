@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useTranslation } from "react-i18next";
 
 import { api } from "@/api/cliente";
 import { mensajeDeError } from "@/api/mensaje-de-error";
+import { Boton } from "@/components/Boton";
 import { Tarjeta } from "@/components/Tarjeta";
 import { useConfirmar } from "@/components/VentanaConfirmacion";
 import { useTheme } from "@/hooks/use-theme";
@@ -88,33 +89,22 @@ export function CodigoAccesoAdmin({
       <Text style={{ color: theme.textMuted, fontSize: 13 }}>{t(`${k}.description`)}</Text>
 
       <View style={styles.botones}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t(`${k}.copyAria`)}
-          onPress={() => void copiar()}
-          style={[styles.boton, { borderColor: theme.borderControl, borderWidth: 1 }]}
-        >
-          {copiado ? <Check size={18} color={theme.link} /> : <Copy size={18} color={theme.link} />}
-          <Text style={[styles.textoBoton, { color: theme.link }]}>
-            {copiado ? t(`${k}.copied`) : t(`${k}.copy`)}
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: regenerando, busy: regenerando }}
-          disabled={regenerando}
-          onPress={confirmar}
-          style={[styles.boton, { borderColor: theme.borderControl, borderWidth: 1 }]}
-        >
-          {regenerando ? (
-            <ActivityIndicator color={theme.link} />
-          ) : (
-            <RefreshCw size={18} color={theme.link} />
-          )}
-          <Text style={[styles.textoBoton, { color: theme.link }]}>
-            {regenerando ? t(`${k}.regenerating`) : t(`${k}.regenerateButton`)}
-          </Text>
-        </Pressable>
+        <Boton
+          accesibilidad={t(`${k}.copyAria`)}
+          alPresionar={() => void copiar()}
+          estilo={styles.boton}
+          etiqueta={copiado ? t(`${k}.copied`) : t(`${k}.copy`)}
+          icono={copiado ? Check : Copy}
+          variante="secundario"
+        />
+        <Boton
+          alPresionar={confirmar}
+          cargando={regenerando}
+          estilo={styles.boton}
+          etiqueta={regenerando ? t(`${k}.regenerating`) : t(`${k}.regenerateButton`)}
+          icono={RefreshCw}
+          variante="secundario"
+        />
       </View>
 
       {/* ¿Qué? Aviso de que ya se copió, para quien usa lector de pantalla (el texto del botón cambia pero no se anuncia solo). */}
@@ -144,16 +134,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   botones: { flexDirection: "row", gap: 10 },
-  boton: {
-    flex: 1,
-    minHeight: 48,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-  },
-  textoBoton: { fontSize: 15, fontWeight: "600" },
+  boton: { flex: 1, paddingHorizontal: 8 },
   oculto: { position: "absolute", width: 1, height: 1, opacity: 0 },
 });

@@ -226,14 +226,13 @@ describe("Inicio del Administrador de Conjunto · banners", () => {
 
   const lecturas = () => llamadas.filter((c) => c.method === "post" && esRuta(c, "/leer"));
 
-  it("muestra «Nueva auditoría de tu conjunto» y «Ver» abre el resultado y lo marca leído", async () => {
+  it("con una auditoría nueva, tocar el aviso abre el resultado y lo marca leído", async () => {
     await abrir({ conjuntos: [CONJUNTO_A, CONJUNTO_B], avisos: [aviso("n-1")] });
     const usuario = userEvent.setup();
 
-    expect(await screen.findByText("Nueva auditoría de tu conjunto")).toBeOnTheScreen();
-    expect(screen.getByText("Auditaron Torres del Sol: Bueno.")).toBeOnTheScreen();
-
-    await usuario.press(screen.getByRole("button", { name: "Ver" }));
+    await usuario.press(
+      await screen.findByRole("button", { name: "Nueva auditoría de tu conjunto. Torres del Sol" }),
+    );
 
     expect(screen).toHavePathname("/auditoria");
     expect(screen).toHaveSearchParams({ id: "a-1" });
@@ -241,7 +240,7 @@ describe("Inicio del Administrador de Conjunto · banners", () => {
     expect(lecturas()[0].url).toContain("/n-1/leer");
   });
 
-  it("cada auditoría nueva dice de qué conjunto es", async () => {
+  it("con varias auditorías hay un solo aviso, y la hoja dice de qué conjunto es cada una", async () => {
     await abrir({
       conjuntos: [CONJUNTO_A, CONJUNTO_B],
       avisos: [
@@ -257,7 +256,12 @@ describe("Inicio del Administrador de Conjunto · banners", () => {
       ],
     });
 
-    expect(await screen.findByText("Nueva auditoría de tu conjunto")).toBeOnTheScreen();
+    const usuario = userEvent.setup();
+
+    await usuario.press(
+      await screen.findByRole("button", { name: "2 auditorías nuevas. Toca para verlas" }),
+    );
+
     expect(screen.getByText("Bosques de Suba")).toBeOnTheScreen();
     expect(screen.getByText("Parques del Sur")).toBeOnTheScreen();
   });
@@ -364,8 +368,9 @@ describe("Inicio del Administrador de Conjunto · banners", () => {
     await i18n.changeLanguage("en");
     await abrir({ conjuntos: [CONJUNTO_A, CONJUNTO_B], avisos: [aviso("n-1")] });
 
-    expect(await screen.findByText("New audit of your building")).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "View" })).toBeOnTheScreen();
+    expect(
+      await screen.findByRole("button", { name: "New audit of your building. Torres del Sol" }),
+    ).toBeOnTheScreen();
   });
 });
 
