@@ -7,6 +7,7 @@ import { api } from "@/api/cliente";
 import { tomarInvitacionEnviada } from "@/avisos/invitacion-enviada";
 import { mensajeDeError } from "@/api/mensaje-de-error";
 import { AvisoExito } from "@/components/AvisoExito";
+import { Boton } from "@/components/Boton";
 import { EsqueletoLista, EstadoDeError } from "@/components/EstadosComunes";
 import {
   useRecicladoresConjunto,
@@ -87,20 +88,16 @@ export function RecicladoresConjuntoAdmin({ idConjunto }: { idConjunto: string }
         </Text>
       ) : null}
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={() =>
+      <Boton
+        alPresionar={() =>
           router.push({
             pathname: "/admin-conjunto/invitar-reciclador",
             params: { id: idConjunto },
           })
         }
-        style={[styles.invitar, { backgroundColor: theme.accent }]}
-      >
-        <Text style={{ color: theme.onAccent, fontSize: 16, fontWeight: "600" }}>
-          {t("adminConjunto.recicladores.invitar")}
-        </Text>
-      </Pressable>
+        estilo={styles.invitar}
+        etiqueta={t("adminConjunto.recicladores.invitar")}
+      />
 
       <Text
         accessibilityRole="header"
@@ -241,13 +238,7 @@ const styles = StyleSheet.create({
     padding: 12,
     minHeight: 64,
   },
-  invitar: {
-    marginHorizontal: 16,
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  invitar: { marginHorizontal: 16 },
   datos: { flex: 1, gap: 2 },
   revocar: {
     minWidth: 44,
