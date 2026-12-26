@@ -9,7 +9,6 @@ export default function Layout() {
       botones={BARRAS["admin-conjunto"]}
       internas={[
         { ruta: "editar-conjunto", texto: "navegacion.editarConjunto" },
-        { ruta: "invitar-reciclador", texto: "navegacion.invitarReciclador" },
         { ruta: "solicitar-otro-conjunto", texto: "navegacion.solicitarOtroConjunto" },
         { ruta: "comunicado", texto: "navegacion.comunicado" },
         { ruta: "nuevo-comunicado", texto: "navegacion.nuevoComunicado" },
