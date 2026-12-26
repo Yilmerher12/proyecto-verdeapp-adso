@@ -988,6 +988,7 @@
       "codigoAria": "Access code: {{codigo}}"
     },
     "editForm": {
+      "titulo": "Edit building details",
       "nit": "Tax ID (optional)",
       "totalApartments": "Number of apartments (optional)",
       "optionalHint": "Both details are optional.",

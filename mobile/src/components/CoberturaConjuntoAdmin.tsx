@@ -1,8 +1,9 @@
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { porcentajeRegistrado, type ConjuntoAdministrado } from "@/admin-conjunto/cobertura";
+import { HojaEditarConjunto } from "@/components/HojaEditarConjunto";
 import { Tarjeta } from "@/components/Tarjeta";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -11,11 +12,19 @@ import { useTheme } from "@/hooks/use-theme";
 // ¿Para qué? Es `CoberturaConjunto.tsx` de la web: le dice al administrador a cuántos apartamentos le falta registrarse, para que
 //           comparta el código de acceso.
 // ¿Impacto? Sin total de apartamentos definido no hay barra ni «faltan»: se explica cómo definirlo (con «Editar datos del conjunto»,
-//           «Editar», que abre `/admin-conjunto/editar-conjunto`). La barra se lee como un valor («58 de 100»), no solo con su color.
-export function CoberturaConjuntoAdmin({ conjunto }: { conjunto: ConjuntoAdministrado }) {
+//           «Editar», que sube `HojaEditarConjunto`). La barra se lee como un valor («58 de 100»), no solo con su color.
+export function CoberturaConjuntoAdmin({
+  conjunto,
+  alActualizado,
+}: {
+  conjunto: ConjuntoAdministrado;
+  alActualizado: () => Promise<void> | void;
+}) {
   const theme = useTheme();
   const { t } = useTranslation();
-  const router = useRouter();
+  // ¿Qué? `apertura` cambia en cada apertura para que la hoja empiece con lo guardado, no con lo escrito la vez anterior.
+  const [editando, setEditando] = useState(false);
+  const [apertura, setApertura] = useState(0);
   const k = "adminConjunto.cobertura";
   const {
     total_apartamentos: total,
@@ -35,12 +44,10 @@ export function CoberturaConjuntoAdmin({ conjunto }: { conjunto: ConjuntoAdminis
           accessibilityRole="button"
           accessibilityLabel={t(`${k}.editAria`)}
           hitSlop={12}
-          onPress={() =>
-            router.push({
-              pathname: "/admin-conjunto/editar-conjunto",
-              params: { id: conjunto.id_conjunto_residencial },
-            })
-          }
+          onPress={() => {
+            setApertura((n) => n + 1);
+            setEditando(true);
+          }}
         >
           <Text style={[styles.editar, { color: theme.link }]}>{t(`${k}.edit`)}</Text>
         </Pressable>
@@ -93,6 +100,13 @@ export function CoberturaConjuntoAdmin({ conjunto }: { conjunto: ConjuntoAdminis
           {t(`${k}.noTotal`)}
         </Text>
       )}
+      <HojaEditarConjunto
+        key={`${conjunto.id_conjunto_residencial}-${apertura}`}
+        alCerrar={() => setEditando(false)}
+        alGuardado={alActualizado}
+        conjunto={conjunto}
+        visible={editando}
+      />
     </Tarjeta>
   );
 }

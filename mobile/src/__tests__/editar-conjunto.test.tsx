@@ -12,7 +12,7 @@ import { esRuta, llamadas, reiniciarLlamadas, simular } from "@/test-utils/adapt
 import { perfilDePrueba } from "@/test-utils/perfil";
 
 // ¿Qué? Pruebas de los datos del conjunto: la tarjeta «Información del conjunto» del Resumen y el formulario «Editar datos del conjunto»
-//       (NIT y apartamentos opcionales, validación, guardado, errores y cancelar).
+//       (hoja inferior con NIT y apartamentos opcionales, validación, guardado, errores y cancelar).
 // ¿Para qué? Un total mal guardado descuadra la cobertura («cuántos faltan»), y un formulario que pierde lo escrito al fallar frustra.
 // ¿Impacto? Se entra con una sesión guardada y el backend simulado; se parte del Inicio, que con un solo conjunto muestra su detalle.
 const CONJUNTO = {
@@ -31,7 +31,7 @@ const CONJUNTO = {
 let conjunto: Record<string, unknown> = CONJUNTO;
 let respuestaPatch: { status: number; data?: unknown } = { status: 200, data: {} };
 
-async function abrir(url = "/admin-conjunto") {
+async function abrir() {
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
   simular((config) => {
     if (config.method === "patch" && esRuta(config, "conjunto-panel/mis-conjuntos")) {
@@ -46,7 +46,7 @@ async function abrir(url = "/admin-conjunto") {
     if (esRuta(config, "mis-notificaciones")) return { status: 200, data: [] };
     return { status: 200, data: perfilDePrueba({ role_id: 4 }) };
   });
-  await renderRouter("./src/app", { initialUrl: url });
+  await renderRouter("./src/app", { initialUrl: "/admin-conjunto" });
 }
 
 const parches = () => llamadas.filter((c) => c.method === "patch");
@@ -85,16 +85,15 @@ describe("Datos del conjunto", () => {
     expect(screen.getByText("apartamentos ya tienen residentes")).toBeOnTheScreen();
   });
 
-  it("«Editar datos del conjunto» abre el formulario con los datos actuales", async () => {
+  it("«Editar datos del conjunto» abre la hoja con los datos actuales", async () => {
     await abrirFormulario();
 
-    expect(screen).toHavePathname("/admin-conjunto/editar-conjunto");
     expect(screen.getByLabelText("NIT (opcional)").props.value).toBe("900123456-7");
     expect(screen.getByLabelText("Cantidad de apartamentos (opcional)").props.value).toBe("100");
     expect(screen.getByText("Los dos datos son opcionales.")).toBeOnTheScreen();
   });
 
-  it("guarda el NIT y los apartamentos, avisa y vuelve con los datos nuevos", async () => {
+  it("guarda el NIT y los apartamentos, avisa y cierra con los datos nuevos", async () => {
     const aviso = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
     const usuario = await abrirFormulario();
 
@@ -115,7 +114,7 @@ describe("Datos del conjunto", () => {
     expect(aviso).toHaveBeenCalledWith("Conjunto actualizado correctamente.");
     expect(await screen.findByText("NIT: 800999888-1")).toBeOnTheScreen();
     expect(screen.getByText("de 120 apartamentos")).toBeOnTheScreen();
-    expect(screen).toHavePathname("/admin-conjunto");
+    expect(screen.queryByLabelText("NIT (opcional)")).not.toBeOnTheScreen();
   });
 
   it("los dos datos vacíos se mandan como null", async () => {
@@ -142,34 +141,18 @@ describe("Datos del conjunto", () => {
     expect(total.props.value).toBe("125");
   });
 
-  it("un total de 0 o pasado del máximo no se guarda y dice por qué", async () => {
+  it("con un total de 0 o pasado del máximo, «Guardar» se apaga y dice por qué", async () => {
     const usuario = await abrirFormulario();
     const total = screen.getByLabelText("Cantidad de apartamentos (opcional)");
 
-    await usuario.clear(total);
-    await usuario.type(total, "0");
-    await usuario.press(screen.getByRole("button", { name: "Guardar" }));
-    expect(await screen.findByText("Escribe un número entero entre 1 y 20000.")).toBeOnTheScreen();
+    for (const malo of ["0", "20001"]) {
+      await usuario.clear(total);
+      await usuario.type(total, malo);
 
-    await usuario.clear(total);
-    await usuario.type(total, "20001");
-    await usuario.press(screen.getByRole("button", { name: "Guardar" }));
-
-    expect(screen.getByText("Escribe un número entero entre 1 y 20000.")).toBeOnTheScreen();
+      expect(screen.getByText("Escribe un número entero entre 1 y 20000.")).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+    }
     expect(parches()).toHaveLength(0);
-  });
-
-  it("no marca el error mientras se escribe por primera vez: solo al salir del campo o al guardar", async () => {
-    conjunto = { ...CONJUNTO, total_apartamentos: null };
-    const usuario = await abrirFormulario();
-    await usuario.type(screen.getByLabelText("Cantidad de apartamentos (opcional)"), "0", {
-      skipBlur: true,
-    });
-
-    expect(screen.queryByText(/Escribe un número entero/)).toBeNull();
-    await usuario.press(screen.getByRole("button", { name: "Guardar" }));
-
-    expect(await screen.findByText(/Escribe un número entero/)).toBeOnTheScreen();
   });
 
   it("si el servidor rechaza, dice el motivo y conserva lo escrito", async () => {
@@ -183,7 +166,6 @@ describe("Datos del conjunto", () => {
 
     expect(await screen.findByText("El NIT ya está en uso.")).toBeOnTheScreen();
     expect(screen.getByLabelText("NIT (opcional)").props.value).toBe("111");
-    expect(screen).toHavePathname("/admin-conjunto/editar-conjunto");
   });
 
   it("con un error sin motivo usa el mensaje de siempre", async () => {
@@ -197,19 +179,13 @@ describe("Datos del conjunto", () => {
     ).toBeOnTheScreen();
   });
 
-  it("«Cancelar» vuelve sin guardar", async () => {
+  it("«Cancelar» cierra sin guardar", async () => {
     const usuario = await abrirFormulario();
 
     await usuario.press(screen.getByRole("button", { name: "Cancelar" }));
 
-    await waitFor(() => expect(screen).toHavePathname("/admin-conjunto"));
+    await waitFor(() => expect(screen.queryByLabelText("NIT (opcional)")).not.toBeOnTheScreen());
     expect(parches()).toHaveLength(0);
-  });
-
-  it("si el conjunto ya no es del administrador dice que no está disponible", async () => {
-    await abrir("/admin-conjunto/editar-conjunto?id=otro");
-
-    expect(await screen.findByText("Este conjunto no está disponible")).toBeOnTheScreen();
   });
 
   it("en inglés usa los textos en inglés", async () => {

@@ -988,6 +988,7 @@
       "codigoAria": "Código de acceso: {{codigo}}"
     },
     "editForm": {
+      "titulo": "Editar datos del conjunto",
       "nit": "NIT (opcional)",
       "totalApartments": "Cantidad de apartamentos (opcional)",
       "optionalHint": "Los dos datos son opcionales.",
