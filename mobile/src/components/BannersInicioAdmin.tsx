@@ -1,20 +1,27 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
-import type { Notificacion } from "@/hooks/use-notificaciones";
+import { Boton } from "@/components/Boton";
+import { CirculoIcono } from "@/components/CirculoIcono";
+import { Fila } from "@/components/Fila";
+import { HojaInferior } from "@/components/HojaInferior";
 import { Tarjeta } from "@/components/Tarjeta";
+import { Espacios } from "@/constants/theme";
+import { formatearFecha } from "@/fechas/formato";
+import type { Notificacion } from "@/hooks/use-notificaciones";
 import { useTheme } from "@/hooks/use-theme";
-import { Link2Off, ListChecks } from "lucide-react-native";
+import { ChevronRight, Link2Off, ListChecks } from "lucide-react-native";
 
-// ¿Qué? Los dos avisos de arriba del Inicio del Administrador de Conjunto: «Nueva auditoría de tu conjunto» (con «Ver», que abre el
-//       resultado) y «Desvinculación aprobada» (con «Entendido»). Cada uno se quita al marcarlo como leído.
-// ¿Para qué? Son los banners `AuditoriaResultadoBanner` y `DesvinculacionAprobadaBanner` de la web: avisos que piden reacción y por eso
-//           no se mezclan con la lista de la campana. Se leen de las mismas notificaciones que ya carga la pantalla.
-// ¿Impacto? `idsConjuntos` es la lista de conjuntos que administra hoy, o `null` si todavía no se sabe (cargando o con error): el aviso
-//           de desvinculación solo sale cuando se sabe que ese conjunto ya no está en la lista (regla de la web), para no mostrar un
-//           aviso falso mientras carga. Si marcar como leído falla, se avisa y el banner se queda. El botón «Ver» abre el resultado y
-//           lo marca como leído al momento (la web lo marca al cerrar la ventana; aquí el resultado es otra pantalla).
+// ¿Qué? Los avisos de arriba del Inicio del Administrador de Conjunto: auditorías nuevas y «Desvinculación aprobada».
+// ¿Para qué? Son los banners de la web: avisos que piden reacción y por eso no se mezclan con la lista de la campana. Antes cada
+//           auditoría era una caja con su botón y varias empujaban el contenido del Inicio; ahora las auditorías son UNA fila,
+//           ocupe lo que ocupe la lista: con una sola abre el resultado y con varias abre una hoja para elegir.
+// ¿Impacto? El ícono verde dice «hay algo por revisar» y el gris «solo informa». `idsConjuntos` es la lista de conjuntos que
+//           administra hoy, o `null` si todavía no se sabe: el aviso de desvinculación solo sale cuando se sabe que ese conjunto
+//           ya no está en la lista (regla de la web). Si marcar como leído falla, se avisa y el aviso se queda. Abrir una
+//           auditoría la marca como leída al momento.
 export function BannersInicioAdmin({
   notificaciones,
   idsConjuntos,
@@ -29,6 +36,8 @@ export function BannersInicioAdmin({
   const theme = useTheme();
   const { t } = useTranslation();
   const [falloAccion, setFalloAccion] = useState(false);
+  const [hojaAbierta, setHojaAbierta] = useState(false);
+  const margenes = useSafeAreaInsets();
 
   const auditorias = notificaciones.filter(
     (n) => n.tipo === "AUDITORIA_PUBLICADA" && !n.leida && n.id_referencia,
@@ -49,83 +58,95 @@ export function BannersInicioAdmin({
 
   if (auditorias.length === 0 && desvinculaciones.length === 0) return null;
 
+  function abrir(n: Notificacion) {
+    setHojaAbierta(false);
+    alVerAuditoria(n.id_referencia as string);
+    void marcar(n.id);
+  }
+
+  const k = "inicioAdminConjunto";
+  const varias = auditorias.length > 1;
+  const titulo = varias
+    ? t(`${k}.auditoriasTitulo`, { count: auditorias.length })
+    : t(`${k}.auditoriaTitulo`);
+  const detalle = varias
+    ? t(`${k}.tocaParaVer`)
+    : (auditorias[0]?.nombre_conjunto ?? auditorias[0]?.mensaje);
+
   return (
     <View style={styles.grupo}>
       {auditorias.length > 0 ? (
-        <Tarjeta color={theme.panel} estilo={styles.banner}>
-          <View style={styles.titulo}>
-            <ListChecks size={20} color={theme.accent} />
-            <Text accessibilityRole="header" style={[styles.tituloTexto, { color: theme.text }]}>
-              {t("inicioAdminConjunto.auditoriaTitulo")}
-            </Text>
+        <Tarjeta
+          accesibilidad={`${titulo}. ${detalle}`}
+          alPresionar={() => (varias ? setHojaAbierta(true) : abrir(auditorias[0]))}
+          estilo={styles.fila}
+        >
+          <CirculoIcono color={theme.accent} fondo={theme.secundario} icono={ListChecks} />
+          <View style={styles.textos}>
+            <Text style={[styles.titulo, { color: theme.text }]}>{titulo}</Text>
+            <Text style={{ color: theme.textMuted }}>{detalle}</Text>
           </View>
-          {auditorias.map((n) => (
-            <View key={n.id} style={[styles.fila, { backgroundColor: theme.card }]}>
-              {n.nombre_conjunto ? (
-                <Text style={[styles.conjunto, { color: theme.textMuted }]}>
-                  {n.nombre_conjunto}
-                </Text>
-              ) : null}
-              <Text style={[styles.mensaje, { color: theme.text }]}>{n.mensaje}</Text>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  alVerAuditoria(n.id_referencia as string);
-                  void marcar(n.id);
-                }}
-                style={[styles.boton, { backgroundColor: theme.accent }]}
-              >
-                <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
-                  {t("inicioAdminConjunto.verAuditoria")}
-                </Text>
-              </Pressable>
-            </View>
-          ))}
+          <ChevronRight color={theme.textMuted} size={20} />
         </Tarjeta>
       ) : null}
 
-      {desvinculaciones.length > 0 ? (
-        <Tarjeta color={theme.inset} estilo={styles.banner}>
-          <View style={styles.titulo}>
-            <Link2Off size={20} color={theme.textMuted} />
-            <Text accessibilityRole="header" style={[styles.tituloTexto, { color: theme.text }]}>
-              {t("inicioAdminConjunto.desvinculacionTitulo")}
-            </Text>
-          </View>
-          {desvinculaciones.map((n) => (
-            <View key={n.id} style={[styles.fila, { backgroundColor: theme.card }]}>
-              <Text style={[styles.mensaje, { color: theme.text }]}>{n.mensaje}</Text>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => void marcar(n.id)}
-                style={[styles.boton, { backgroundColor: theme.accent }]}
-              >
-                <Text style={[styles.textoBoton, { color: theme.onAccent }]}>
-                  {t("inicioAdminConjunto.entendido")}
-                </Text>
-              </Pressable>
+      {desvinculaciones.map((n) => (
+        <Tarjeta key={n.id} estilo={styles.tarjeta}>
+          <View style={styles.fila}>
+            <CirculoIcono color={theme.textMuted} fondo={theme.inset} icono={Link2Off} />
+            <View style={styles.textos}>
+              <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
+                {t(`${k}.desvinculacionTitulo`)}
+              </Text>
+              <Text style={{ color: theme.textMuted }}>{n.mensaje}</Text>
             </View>
-          ))}
+          </View>
+          <Boton
+            alPresionar={() => void marcar(n.id)}
+            etiqueta={t(`${k}.entendido`)}
+            variante="secundario"
+          />
         </Tarjeta>
-      ) : null}
+      ))}
 
       {falloAccion ? (
         <Text accessibilityRole="alert" style={{ color: theme.error }}>
-          {t("inicioAdminConjunto.errorAccion")}
+          {t(`${k}.errorAccion`)}
         </Text>
       ) : null}
+
+      <HojaInferior
+        alCerrar={() => setHojaAbierta(false)}
+        estiloHoja={[styles.hoja, { paddingBottom: margenes.bottom + Espacios.l }]}
+        visible={hojaAbierta && varias}
+      >
+        <Text accessibilityRole="header" style={[styles.tituloHoja, { color: theme.text }]}>
+          {titulo}
+        </Text>
+        {auditorias.map((n, i) => (
+          <Fila key={n.id} primera={i === 0}>
+            <Pressable accessibilityRole="button" onPress={() => abrir(n)} style={styles.fila}>
+              <View style={styles.textos}>
+                <Text style={[styles.titulo, { color: theme.text }]}>
+                  {n.nombre_conjunto ?? n.mensaje}
+                </Text>
+                <Text style={{ color: theme.textMuted }}>{formatearFecha(n.created_at)}</Text>
+              </View>
+              <ChevronRight color={theme.textMuted} size={20} />
+            </Pressable>
+          </Fila>
+        ))}
+      </HojaInferior>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  grupo: { gap: 12 },
-  banner: { padding: 12, gap: 8 },
-  titulo: { flexDirection: "row", alignItems: "center", gap: 8 },
-  tituloTexto: { fontSize: 16, fontWeight: "700", flex: 1 },
-  fila: { borderRadius: 10, padding: 12, gap: 10 },
-  conjunto: { fontSize: 13, fontWeight: "700" },
-  mensaje: { fontSize: 14 },
-  boton: { minHeight: 44, borderRadius: 8, alignItems: "center", justifyContent: "center" },
-  textoBoton: { fontSize: 15, fontWeight: "600" },
+  grupo: { gap: Espacios.m },
+  tarjeta: { gap: Espacios.m },
+  fila: { flexDirection: "row", alignItems: "center", gap: Espacios.m, minHeight: 48 },
+  textos: { flex: 1, gap: 2 },
+  titulo: { fontSize: 15, fontWeight: "700" },
+  hoja: { paddingHorizontal: Espacios.l },
+  tituloHoja: { fontSize: 18, fontWeight: "700" },
 });
