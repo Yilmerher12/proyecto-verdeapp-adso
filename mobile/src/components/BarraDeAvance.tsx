@@ -12,11 +12,14 @@ export function BarraDeAvance({
   total,
   texto,
   titulo,
+  enCabecera = false,
 }: {
   actual: number;
   total: number;
   texto: string;
   titulo: string;
+  // Sobre la cabecera verde: solo las rayas, en blanco; el título y «Paso 1 de 3» los escribe la cabecera.
+  enCabecera?: boolean;
 }) {
   const theme = useTheme();
   return (
@@ -31,12 +34,21 @@ export function BarraDeAvance({
         {Array.from({ length: total }, (_, i) => (
           <View
             key={i}
-            style={[styles.raya, { backgroundColor: i < actual ? theme.accent : theme.border }]}
+            style={[
+              styles.raya,
+              enCabecera
+                ? { backgroundColor: theme.onCabecera, opacity: i < actual ? 1 : 0.3 }
+                : { backgroundColor: i < actual ? theme.accent : theme.border },
+            ]}
           />
         ))}
       </View>
-      <Text style={[styles.texto, { color: theme.textMuted }]}>{texto}</Text>
-      <Text style={[styles.titulo, { color: theme.text }]}>{titulo}</Text>
+      {enCabecera ? null : (
+        <>
+          <Text style={[styles.texto, { color: theme.textMuted }]}>{texto}</Text>
+          <Text style={[styles.titulo, { color: theme.text }]}>{titulo}</Text>
+        </>
+      )}
     </View>
   );
 }

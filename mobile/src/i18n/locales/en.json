@@ -47,6 +47,8 @@
     },
     "login": {
       "submit": "Log In",
+      "heading": "Sign in",
+      "subtitle": "Use your email and password.",
       "forgotPassword": "Forgot your password?",
       "noAccount": "Don't have an account?",
       "createAccountLink": "Sign up",
@@ -55,7 +57,9 @@
     },
     "forgotPassword": {
       "title": "Recover password",
-      "subtitle": "Enter your email and we will send you a link to create a new password. The link opens in your browser.",
+      "heading": "Recover your account",
+      "lead": "We will send a link to your email.",
+      "subtitle": "The link opens in your browser and lets you create a new password.",
       "submit": "Send link",
       "revisaTitulo": "Check your email",
       "revisaTexto": "If {{correo}} is registered, we sent you a link to reset your password. The link opens in your browser.",
@@ -83,6 +87,7 @@
       }
     },
     "register": {
+      "heading": "Create your account",
       "chooseRoleSubtitle": "Choose your role so we show you what you need",
       "roleResident": "Resident",
       "roleRecycler": "Recycler",

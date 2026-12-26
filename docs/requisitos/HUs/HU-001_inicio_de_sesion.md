@@ -72,3 +72,5 @@
 - **Dado que** inicié sesión exitosamente,
 - **cuando** el sistema me redirige,
 - **entonces** debo llegar al panel específico de mi rol (Residente, Reciclador, Administrador o Admin de Conjunto), no a una pantalla genérica.
+
+> **App móvil (2026-12-26):** el login tiene cabecera verde con «Inicia sesión» y el formulario en una hoja, sin logo.

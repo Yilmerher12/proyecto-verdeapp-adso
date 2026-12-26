@@ -72,3 +72,5 @@
 - **Dado que** mi cuenta estaba bloqueada por intentos fallidos, o tenía otros enlaces de recuperación vigentes,
 - **cuando** restablezco mi contraseña con el enlace,
 - **entonces** el bloqueo se quita y puedo entrar de inmediato con la contraseña nueva, los demás enlaces de recuperación sin usar de mi cuenta dejan de servir, y el cambio queda en el registro de auditoría (`password_changed`), igual que el cambio de contraseña desde el perfil.
+
+> **App móvil (issue #948, 2026-12-26):** «Olvidé mi contraseña» tiene cabecera verde y el formulario en una hoja. El flujo no cambia.

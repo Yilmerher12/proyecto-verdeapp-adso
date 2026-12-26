@@ -23,10 +23,7 @@ export function EleccionDeRol({ alElegir }: { alElegir: (rol: Rol) => void }) {
   const { t } = useTranslation();
   return (
     <View style={styles.contenedor}>
-      <Text style={[styles.subtitulo, { color: theme.textMuted }]}>
-        {t("auth.register.chooseRoleSubtitle")}
-      </Text>
-      <Tarjeta estilo={styles.tarjeta}>
+      <Tarjeta estilo={[styles.tarjeta, { borderColor: theme.border }]}>
         {ROLES.map(({ rol, icono: Icono, texto }, i) => (
           <Fila key={rol} primera={i === 0} estilo={styles.fila}>
             <Pressable
@@ -42,7 +39,7 @@ export function EleccionDeRol({ alElegir }: { alElegir: (rol: Rol) => void }) {
           </Fila>
         ))}
       </Tarjeta>
-      <Tarjeta estilo={styles.aviso}>
+      <Tarjeta estilo={[styles.aviso, { backgroundColor: theme.inset }]}>
         <Info size={20} color={theme.textMuted} />
         <Text style={[styles.textoAviso, { color: theme.textMuted }]}>
           {t("auth.register.adminAviso")}
@@ -53,12 +50,11 @@ export function EleccionDeRol({ alElegir }: { alElegir: (rol: Rol) => void }) {
 }
 
 const styles = StyleSheet.create({
-  contenedor: { flex: 1, justifyContent: "center", gap: Espacios.l },
-  subtitulo: { fontSize: 15, textAlign: "center" },
-  tarjeta: { paddingVertical: 0 },
+  contenedor: { flexGrow: 1, gap: Espacios.l },
+  tarjeta: { paddingVertical: 0, borderWidth: 1 },
   fila: { paddingVertical: 0 },
   contenido: { minHeight: 72, flexDirection: "row", alignItems: "center", gap: Espacios.l },
   nombre: { flex: 1, fontSize: 18, fontWeight: "600" },
-  aviso: { flexDirection: "row", alignItems: "flex-start", gap: Espacios.s },
+  aviso: { marginTop: "auto", flexDirection: "row", alignItems: "flex-start", gap: Espacios.s },
   textoAviso: { flex: 1, fontSize: 14, lineHeight: 20 },
 });

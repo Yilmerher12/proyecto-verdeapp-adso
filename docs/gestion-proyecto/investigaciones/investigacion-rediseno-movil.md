@@ -98,6 +98,8 @@ Cada argumento lleva una de estas etiquetas, para no mezclar lo que dice una gu�
 ## 4. Pantalla de bienvenida (nueva)
 
 > **Hecho** en el issue #876: la bienvenida con dos botones es la primera pantalla sin sesión (`mobile/src/app/bienvenida.tsx`) y el login quedó solo con el formulario (sección 5).
+>
+> El diseño de las cuatro pantallas cambió en el issue #948 (ver el final de esta sección y de la sección 5).
 
 **Por qué.** Hoy la app abre directo en el login. Residente y Reciclador se registran solos en la app, así que registrarse es una de las dos entradas principales, y la web ya lo resuelve así: el hero de la portada ofrece «Ya tengo cuenta» y «Unirse». Duolingo, Facebook y YouTube abren primero en una pantalla con esos dos caminos. *Observación del equipo, no una guía.*
 
@@ -113,6 +115,8 @@ Cada argumento lleva una de estas etiquetas, para no mezclar lo que dice una gu�
 - El enlace de política de privacidad debe estar dentro de la app: Google Play lo pide en la ficha y dentro de la app (guía externa); Apple lo pide en la regla 5.1.1 (*por verificar*: leído en fuentes secundarias). En la bienvenida queda visible antes de crear la cuenta.
 - Botones de 48 px de alto y 8 px de separación (Material: 48×48 dp; iPhone: 44×44). *Guía externa.*
 - Costo: una pantalla más que mantener y probar.
+
+**Cambio (issue #948, 2026-12-26): ola y ficha del logo.** Con la cabecera verde del login, la bienvenida se veía anticuada. Se compararon tres estilos con la misma organización: verde completo, **ola verde con el logo en una ficha** (elegida por el equipo, conserva los botones de la app) y titular grande sobre blanco. Después se acortó la ola (40 % de la pantalla): con la ola alta quedaba media pantalla verde sin contenido y lo de abajo apretado. Se descartó también subir el nombre y la frase dentro del verde.
 
 ---
 
@@ -135,6 +139,24 @@ Cada argumento lleva una de estas etiquetas, para no mezclar lo que dice una gu�
 - **Legales fuera del login:** aceptar términos se pide al crear la cuenta, no al entrar. *Guía externa* (Apple trata la aceptación de términos como un dato legal del momento de crear la cuenta).
 - Sin bienvenida, esta pantalla quedaría muy desnuda: el login solo formulario depende de la bienvenida con dos botones.
 
+**Cambio (2026-12-26): cabecera verde y hoja.** El equipo veía el login anticuado: dos campos sueltos sobre el fondo, sin identidad, y «Iniciar Sesión» repetido en la barra y en el botón.
+
+| Opción | Veredicto |
+| --- | --- |
+| Logo, saludo y formulario en tarjeta | Descartada: repite el logo de la bienvenida y el saludo se sentía extraño. |
+| Franja verde y tarjeta con el enlace de registro fuera | Descartada: contenido suelto sobre el fondo. |
+| **Cabecera verde y hoja hasta abajo, sin logo** | **Elegida por el equipo** |
+| La anterior con logo pequeño | Descartada: repite marca. |
+| Toda blanca con título grande | Descartada: menos carácter. |
+
+- Reemplaza «sin título» de arriba: el título es «Inicia sesión» y la barra del sistema no se muestra. Se conserva «sin logo» y «formulario arriba».
+- Con el teclado abierto la cabecera se encoge (sin la frase).
+- El registro y «Olvidé mi contraseña» usan el mismo estilo (`PantallaConCabecera`).
+- No se pudo confirmar qué apps publicadas usan este formato; no se toma como argumento.
+- Por comprobar en un teléfono: el teclado en una pantalla pequeña y la barra de estado clara en iPhone y Android.
+
+**Registro y «Olvidé mi contraseña» (issue #948).** Usan la misma cabecera verde. En el registro por pasos, la barra de avance y el título del paso van en la cabecera. Las pantallas de resultado («Revisa tu correo») también.
+
 ### 5.1 Iniciar sesión con Google o Facebook
 
 **Decisión: fuera por ahora.** *Preferencia propuesta.* No es un tema de dinero. Las razones:
@@ -150,6 +172,8 @@ Cada argumento lleva una de estas etiquetas, para no mezclar lo que dice una gu�
 **Quién se registra.** Solo Residente y Reciclador se registran solos en la app. El Administrador de Conjunto y el Administrador del Sistema reciben una invitación al correo. *Regla del proyecto.*
 
 > **Hecho** en el issue #878: elegir rol con filas con ícono y aviso (`EleccionDeRol`) y formulario por pasos con barra de avance (`mobile/src/app/registro.tsx`).
+>
+> Desde el issue #948 lleva la cabecera verde: «Crea tu cuenta» al elegir rol, y en los pasos el título y la barra de avance van arriba. Lo que se describe abajo sobre campos y pasos sigue igual.
 
 ### 6.1 Elegir rol
 
@@ -188,6 +212,8 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 ## 7. Olvidé mi contraseña
 
 > **Hecho** en el issue #877: la pantalla cambia a «Revisa tu correo» (`mobile/src/app/olvide-contrasena.tsx`).
+>
+> Desde el issue #948 lleva la cabecera verde («Recupera tu cuenta» y «Revisa tu correo») y el contenido en una hoja.
 
 **Cómo funciona.** Un solo campo, el correo. La app le pide al backend que envíe el enlace (`POST /auth/forgot-password`, máximo 5 intentos por minuto) y el backend responde con el mismo mensaje exista o no la cuenta, para no revelar qué correos están registrados. El enlace se abre en el navegador del teléfono, donde se escribe la contraseña nueva. No hay código de verificación como en Duolingo: este flujo no lo tiene. *Regla del proyecto.*
 

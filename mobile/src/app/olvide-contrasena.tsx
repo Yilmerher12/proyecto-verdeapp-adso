@@ -5,12 +5,11 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Animated, { FadeIn } from "react-native-reanimated";
 
-import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { api } from "@/api/cliente";
 import { mensajeDelCambio } from "@/auth/contrasena";
 import { Boton } from "@/components/Boton";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
-import { Pantalla } from "@/components/Pantalla";
+import { PantallaConCabecera } from "@/components/PantallaConCabecera";
 import { Tiempos } from "@/constants/animaciones";
 import { Espacios, Medidas, Radios } from "@/constants/theme";
 import { useReducirMovimiento } from "@/hooks/use-reducir-movimiento";
@@ -65,7 +64,7 @@ export default function OlvideContrasena() {
 
   if (enviadoA !== null) {
     return (
-      <Pantalla>
+      <PantallaConCabecera titulo={t("auth.forgotPassword.revisaTitulo")}>
         <Animated.View
           entering={sinMovimiento ? undefined : FadeIn.duration(Tiempos.hoja)}
           style={styles.resultado}
@@ -73,9 +72,6 @@ export default function OlvideContrasena() {
           <View style={[styles.circulo, { backgroundColor: `${theme.accent}24` }]}>
             <Mail size={32} color={theme.accent} />
           </View>
-          <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
-            {t("auth.forgotPassword.revisaTitulo")}
-          </Text>
           <Text style={[styles.texto, { color: theme.textMuted }]}>
             {t("auth.forgotPassword.revisaTexto", { correo: enviadoA })}
           </Text>
@@ -92,56 +88,51 @@ export default function OlvideContrasena() {
             </Pressable>
           </View>
         </Animated.View>
-      </Pantalla>
+      </PantallaConCabecera>
     );
   }
 
   return (
-    <Pantalla sinTeclado>
-      <ScrollDeFormulario
-        contentContainerStyle={styles.contenedor}
-        keyboardShouldPersistTaps="handled"
-        style={{ backgroundColor: theme.inset }}
-      >
-        <Text style={[styles.subtitulo, { color: theme.textMuted }]}>
-          {t("auth.forgotPassword.subtitle")}
+    <PantallaConCabecera
+      frase={t("auth.forgotPassword.lead")}
+      titulo={t("auth.forgotPassword.heading")}
+    >
+      <CampoDeTexto
+        alCambiar={(texto) => {
+          setCorreo(texto);
+          setError(null);
+        }}
+        autoComplete="email"
+        error={textoDelCampo}
+        etiqueta={t("common.email")}
+        keyboardType="email-address"
+        maxLength={CORREO_MAX_LENGTH}
+        onBlur={() => setTocado(true)}
+        placeholder={t("common.emailPlaceholder")}
+        valor={correo}
+      />
+
+      {!!error && (
+        <Text accessibilityRole="alert" style={{ color: theme.error }}>
+          {error}
         </Text>
+      )}
 
-        <CampoDeTexto
-          alCambiar={(texto) => {
-            setCorreo(texto);
-            setError(null);
-          }}
-          autoComplete="email"
-          error={textoDelCampo}
-          etiqueta={t("common.email")}
-          keyboardType="email-address"
-          maxLength={CORREO_MAX_LENGTH}
-          onBlur={() => setTocado(true)}
-          placeholder={t("common.emailPlaceholder")}
-          valor={correo}
-        />
-
-        {!!error && (
-          <Text accessibilityRole="alert" style={{ color: theme.error }}>
-            {error}
-          </Text>
-        )}
-
-        <Boton
-          alPresionar={enviar}
-          cargando={enviando}
-          deshabilitado={!valido}
-          etiqueta={t("auth.forgotPassword.submit")}
-        />
-      </ScrollDeFormulario>
-    </Pantalla>
+      <Boton
+        alPresionar={enviar}
+        cargando={enviando}
+        deshabilitado={!valido}
+        etiqueta={t("auth.forgotPassword.submit")}
+      />
+      <Text style={[styles.nota, { color: theme.textMuted, backgroundColor: theme.inset }]}>
+        {t("auth.forgotPassword.subtitle")}
+      </Text>
+    </PantallaConCabecera>
   );
 }
 
 const styles = StyleSheet.create({
-  contenedor: { padding: 20, gap: 16 },
-  subtitulo: { fontSize: 15 },
+  nota: { fontSize: 14, lineHeight: 20, borderRadius: Radios.tarjeta, padding: Espacios.l },
   resultado: {
     flex: 1,
     padding: Espacios.xl,
@@ -156,7 +147,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  titulo: { fontSize: 22, fontWeight: "700", textAlign: "center" },
   texto: { fontSize: 16, textAlign: "center" },
   botones: { alignSelf: "stretch", gap: Espacios.s, marginTop: Espacios.m },
   enlace: { minHeight: 44, alignItems: "center", justifyContent: "center" },

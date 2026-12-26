@@ -88,3 +88,4 @@
 
 > **Nota (2026-10-06)**: antes un Administrador de Conjunto que llegaba al registro no tenía cómo saber que su cuenta se crea por invitación ni a quién pedirla.
 
+> **App móvil (issue #948, 2026-12-26):** el registro tiene cabecera verde con el título y la barra de avance, y el formulario en una hoja. Los campos y los pasos no cambian.

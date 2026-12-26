@@ -46,7 +46,9 @@
       "privacidad": "Política de privacidad"
     },
     "login": {
-      "submit": "Iniciar Sesión",
+      "submit": "Iniciar sesión",
+      "heading": "Inicia sesión",
+      "subtitle": "Entra con tu correo y contraseña.",
       "forgotPassword": "¿Olvidaste tu contraseña?",
       "noAccount": "¿No tienes cuenta?",
       "createAccountLink": "Regístrate",
@@ -55,7 +57,9 @@
     },
     "forgotPassword": {
       "title": "Recuperar contraseña",
-      "subtitle": "Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva. El enlace se abre en el navegador.",
+      "heading": "Recupera tu cuenta",
+      "lead": "Te enviaremos un enlace a tu correo.",
+      "subtitle": "El enlace se abre en el navegador y sirve para crear una contraseña nueva.",
       "submit": "Enviar enlace",
       "revisaTitulo": "Revisa tu correo",
       "revisaTexto": "Si {{correo}} está registrado, te enviamos un enlace para restablecer tu contraseña. El enlace se abre en el navegador.",
@@ -83,6 +87,7 @@
       }
     },
     "register": {
+      "heading": "Crea tu cuenta",
       "chooseRoleSubtitle": "Elige tu rol para mostrarte lo que necesitas",
       "roleResident": "Residente",
       "roleRecycler": "Reciclador",

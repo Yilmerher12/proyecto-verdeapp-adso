@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
+import { PantallaConCabecera } from "@/components/PantallaConCabecera";
 import { mensajeDelLogin } from "@/auth/errores";
 import { useSesion } from "@/auth/SesionProvider";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
@@ -15,10 +15,9 @@ import { useTheme } from "@/hooks/use-theme";
 // ¿Para qué? Se llega desde «Ya tengo una cuenta» de la bienvenida. Es la versión móvil del login de la web.
 // ¿Impacto? Al entrar bien, SesionProvider cambia el estado a "con-sesion" y la navegación (_layout.tsx)
 //           lleva sola a la pantalla inicial: aquí no hay ninguna redirección escrita a mano.
-//           El botón queda deshabilitado mientras falte el correo o la contraseña. Es solo el formulario, arriba (así el teclado casi
-//           nunca lo tapa): sin logo ni título, que viven en la bienvenida (issue #876). A la derecha de la contraseña, pegado a ella,
-//           «¿Olvidaste tu contraseña?» (abre /olvide-contrasena) y bajo el botón «¿No tienes cuenta? Regístrate» (abre /registro). Las dos pantallas existen solo sin sesión, igual que esta. Va dentro de <> porque no usa
-//           <Pantalla>: el teclado lo acomoda <ScrollDeFormulario> (issues #844 y #914).
+//           El botón queda deshabilitado mientras falte el correo o la contraseña. Lleva la cabecera verde con «Inicia sesión» y el formulario
+//           en una hoja (`PantallaConCabecera`), sin logo, que vive en la bienvenida (issue #876). A la derecha de la contraseña, pegado a ella,
+//           «¿Olvidaste tu contraseña?» (abre /olvide-contrasena) y bajo el botón «¿No tienes cuenta? Regístrate» (abre /registro). Las dos pantallas existen solo sin sesión, igual que esta. El teclado lo acomoda `PantallaConCabecera` (issues #844 y #914).
 export default function Login() {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -54,11 +53,7 @@ export default function Login() {
   }
 
   return (
-    <ScrollDeFormulario
-      contentContainerStyle={styles.contenedor}
-      keyboardShouldPersistTaps="handled"
-      style={{ backgroundColor: theme.inset }}
-    >
+    <PantallaConCabecera frase={t("auth.login.subtitle")} titulo={t("auth.login.heading")}>
       <CampoDeTexto
         alCambiar={(texto) => {
           setCorreo(texto);
@@ -112,12 +107,11 @@ export default function Login() {
           </Text>
         </Pressable>
       </View>
-    </ScrollDeFormulario>
+    </PantallaConCabecera>
   );
 }
 
 const styles = StyleSheet.create({
-  contenedor: { flexGrow: 1, padding: Espacios.xl, gap: Espacios.m },
   enlaceDerecha: {
     alignSelf: "flex-end",
     minHeight: 44,
@@ -125,6 +119,7 @@ const styles = StyleSheet.create({
     marginTop: -Espacios.s,
   },
   registro: {
+    marginTop: "auto",
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",

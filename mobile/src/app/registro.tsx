@@ -5,7 +5,6 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Animated, { FadeIn } from "react-native-reanimated";
 
-import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { abrirDocumentoLegal } from "@/api/documentos-legales";
 import { api } from "@/api/cliente";
 import { mensajeDelCambio } from "@/auth/contrasena";
@@ -15,7 +14,7 @@ import { BuscadorDeConjuntos, type ConjuntoBuscado } from "@/components/Buscador
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { EleccionDeRol } from "@/components/EleccionDeRol";
 import { OpcionesDeUna } from "@/components/OpcionesDeUna";
-import { Pantalla } from "@/components/Pantalla";
+import { PantallaConCabecera } from "@/components/PantallaConCabecera";
 import { RequisitosDeContrasena } from "@/components/RequisitosDeContrasena";
 import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { useLocalidades } from "@/hooks/use-localidades";
@@ -189,7 +188,7 @@ export default function Registro() {
 
   if (terminado) {
     return (
-      <Pantalla>
+      <PantallaConCabecera titulo={t("auth.forgotPassword.revisaTitulo")}>
         <View style={styles.resultado}>
           <View style={[styles.circulo, { backgroundColor: `${theme.accent}24` }]}>
             <CircleCheck size={32} color={theme.accent} />
@@ -208,22 +207,17 @@ export default function Registro() {
             <Boton alPresionar={() => setSaliendo(true)} etiqueta={t(`${k}.success.backToLogin`)} />
           </View>
         </View>
-      </Pantalla>
+      </PantallaConCabecera>
     );
   }
 
   if (rol === null) {
     return (
-      <Pantalla sinTeclado>
-        <ScrollDeFormulario
-          contentContainerStyle={styles.contenedorCentrado}
-          style={{ backgroundColor: theme.inset }}
-        >
-          <EleccionDeRol
-            alElegir={(opcion) => router.push({ pathname: "/registro", params: { rol: opcion } })}
-          />
-        </ScrollDeFormulario>
-      </Pantalla>
+      <PantallaConCabecera frase={t(`${k}.chooseRoleSubtitle`)} titulo={t(`${k}.heading`)}>
+        <EleccionDeRol
+          alElegir={(opcion) => router.push({ pathname: "/registro", params: { rol: opcion } })}
+        />
+      </PantallaConCabecera>
     );
   }
 
@@ -395,24 +389,25 @@ export default function Registro() {
   );
 
   return (
-    <Pantalla sinTeclado>
-      <ScrollDeFormulario
+    <>
+      <PantallaConCabecera
         key={paso}
-        contentContainerStyle={styles.contenedor}
-        keyboardShouldPersistTaps="handled"
-        style={{ backgroundColor: theme.inset }}
-      >
-        <Animated.View
-          entering={sinMovimiento ? undefined : FadeIn.duration(Tiempos.desvanecido)}
-          style={styles.paso}
-        >
+        avance={
           <BarraDeAvance
+            enCabecera
             actual={paso + 1}
             texto={t(`${k}.steps.progress`, { actual: paso + 1, total: pasos.length })}
             titulo={t(`${k}.steps.${pasoActual}`)}
             total={pasos.length}
           />
-
+        }
+        frase={t(`${k}.steps.progress`, { actual: paso + 1, total: pasos.length })}
+        titulo={t(`${k}.steps.${pasoActual}`)}
+      >
+        <Animated.View
+          entering={sinMovimiento ? undefined : FadeIn.duration(Tiempos.desvanecido)}
+          style={styles.paso}
+        >
           {pasoActual === "datos" && camposDeDatos}
           {pasoActual === "conjunto" && camposDelConjunto}
           {pasoActual === "cuenta" && camposDeCuenta}
@@ -450,7 +445,7 @@ export default function Registro() {
             )}
           </View>
         </Animated.View>
-      </ScrollDeFormulario>
+      </PantallaConCabecera>
 
       <BuscadorDeConjuntos
         alAceptar={([elegido]) => elegirConjunto(elegido)}
@@ -459,17 +454,15 @@ export default function Registro() {
         titulo={t(`${k}.fields.conjunto`)}
         visible={buscando}
       />
-    </Pantalla>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  contenedor: { padding: 20, gap: 14 },
   subtitulo: { fontSize: 15, textAlign: "center" },
   seccion: { fontSize: 17, fontWeight: "700", marginTop: 6 },
-  contenedorCentrado: { flexGrow: 1, padding: 20 },
-  paso: { gap: 14 },
-  botones: { flexDirection: "row", gap: Espacios.s },
+  paso: { flexGrow: 1, gap: 14 },
+  botones: { flexDirection: "row", gap: Espacios.s, marginTop: "auto" },
   botonDelPaso: { flex: 1 },
   cuadro: {
     width: 24,
