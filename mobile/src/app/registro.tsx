@@ -215,6 +215,7 @@ export default function Registro() {
     return (
       <PantallaConCabecera frase={t(`${k}.chooseRoleSubtitle`)} titulo={t(`${k}.heading`)}>
         <EleccionDeRol
+          alPedirCuenta={() => router.push("/cuenta-administrador")}
           alElegir={(opcion) => router.push({ pathname: "/registro", params: { rol: opcion } })}
         />
       </PantallaConCabecera>

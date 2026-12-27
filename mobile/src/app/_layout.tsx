@@ -93,6 +93,10 @@ function Navegacion() {
           options={{ title: t("navegacion.registro"), headerShown: false, statusBarStyle: "light" }}
         />
         <Stack.Screen
+          name="cuenta-administrador"
+          options={{ title: t("navegacion.cuentaAdministrador") }}
+        />
+        <Stack.Screen
           name="olvide-contrasena"
           options={{
             title: t("navegacion.olvideContrasena"),

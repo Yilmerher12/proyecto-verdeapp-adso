@@ -108,16 +108,27 @@ describe("pantalla de registro", () => {
     abrirUrl.mockClear();
   });
 
-  it("primero pide el rol con dos filas y el aviso para administradores, y «volver» regresa al login", async () => {
+  it("la fila del administrador abre los tres pasos y el correo del registro", async () => {
+    backend();
+    const usuario = await abrir();
+
+    await usuario.press(screen.getByRole("button", { name: /Administras un conjunto/ }));
+
+    expect(screen).toHavePathname("/cuenta-administrador");
+    expect(screen.getByText("Prepara dos documentos")).toBeTruthy();
+    expect(screen.getByText("Recibe tu autorización de ingreso")).toBeTruthy();
+    await usuario.press(screen.getByRole("button", { name: "Escribir al equipo de VerdeApp" }));
+    const enlace = decodeURIComponent(String(abrirUrl.mock.calls[0][0]));
+    expect(enlace).toContain("subject=Administrador Conjunto");
+    expect(enlace).toContain("Correo electrónico:");
+  });
+
+  it("primero pide el rol con dos roles y la fila para administradores, y «volver» regresa al login", async () => {
     backend();
     const usuario = await abrir();
     expect(screen.getByRole("button", { name: /Residente/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Reciclador/ })).toBeTruthy();
-    expect(
-      screen.getByText(
-        "¿Administras un conjunto? Tu cuenta se crea con una invitación que llega a tu correo.",
-      ),
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Administras un conjunto/ })).toBeTruthy();
     expect(screen.queryByLabelText("Nombres")).toBeNull();
 
     await usuario.press(screen.getByRole("button", { name: /Reciclador/ }));

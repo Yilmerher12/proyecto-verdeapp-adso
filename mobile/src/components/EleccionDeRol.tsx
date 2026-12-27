@@ -1,4 +1,4 @@
-import { ChevronRight, House, Info, Recycle, type LucideIcon } from "lucide-react-native";
+import { Building2, ChevronRight, House, Recycle, type LucideIcon } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -13,12 +13,20 @@ const ROLES: { rol: Rol; icono: LucideIcon; texto: string }[] = [
   { rol: "reciclador", icono: Recycle, texto: "auth.register.roleRecycler" },
 ];
 
-// ¿Qué? La elección del rol del registro: dos filas de 72 px con ícono, el nombre del rol y una flecha, y debajo el aviso para
-//       quien administra un conjunto.
+// ¿Qué? La elección del rol del registro: tres filas de 72 px con ícono, el nombre y una flecha. La tercera es para quien administra
+//       un conjunto.
 // ¿Para qué? Antes eran dos tarjetas con solo el nombre y nada decía que un administrador no se registra aquí (rediseño #847,
-//           sección 6.1, issue #878). Solo el Residente y el Reciclador se registran solos; los administradores entran por invitación.
-// ¿Impacto? `alElegir` recibe el rol tocado; la pantalla lo guarda en la dirección (`/registro?rol=...`).
-export function EleccionDeRol({ alElegir }: { alElegir: (rol: Rol) => void }) {
+//           sección 6.1, issue #878). Solo el Residente y el Reciclador se registran solos; los administradores entran por invitación, así que su fila
+//           no abre un formulario sino la explicación de cómo pedir la cuenta (como en la web).
+// ¿Impacto? `alElegir` recibe el rol tocado; la pantalla lo guarda en la dirección (`/registro?rol=...`). `alPedirCuenta` abre
+//           `/cuenta-administrador`.
+export function EleccionDeRol({
+  alElegir,
+  alPedirCuenta,
+}: {
+  alElegir: (rol: Rol) => void;
+  alPedirCuenta: () => void;
+}) {
   const theme = useTheme();
   const { t } = useTranslation();
   return (
@@ -38,12 +46,25 @@ export function EleccionDeRol({ alElegir }: { alElegir: (rol: Rol) => void }) {
             </Pressable>
           </Fila>
         ))}
-      </Tarjeta>
-      <Tarjeta estilo={[styles.aviso, { backgroundColor: theme.inset }]}>
-        <Info size={20} color={theme.textMuted} />
-        <Text style={[styles.textoAviso, { color: theme.textMuted }]}>
-          {t("auth.register.adminAviso")}
-        </Text>
+        <Fila estilo={styles.fila}>
+          <Pressable
+            accessibilityLabel={`${t("auth.register.roleAdminConjunto")} ${t("auth.register.roleAdminConjuntoDesc")}`}
+            accessibilityRole="button"
+            onPress={alPedirCuenta}
+            style={[styles.contenido, styles.conDetalle]}
+          >
+            <Building2 size={28} color={theme.accent} />
+            <View style={styles.textos}>
+              <Text style={[styles.nombre, styles.sinCrecer, { color: theme.text }]}>
+                {t("auth.register.roleAdminConjunto")}
+              </Text>
+              <Text style={[styles.detalle, { color: theme.textMuted }]}>
+                {t("auth.register.roleAdminConjuntoDesc")}
+              </Text>
+            </View>
+            <ChevronRight size={24} color={theme.textMuted} />
+          </Pressable>
+        </Fila>
       </Tarjeta>
     </View>
   );
@@ -55,6 +76,8 @@ const styles = StyleSheet.create({
   fila: { paddingVertical: 0 },
   contenido: { minHeight: 72, flexDirection: "row", alignItems: "center", gap: Espacios.l },
   nombre: { flex: 1, fontSize: 18, fontWeight: "600" },
-  aviso: { marginTop: "auto", flexDirection: "row", alignItems: "flex-start", gap: Espacios.s },
-  textoAviso: { flex: 1, fontSize: 14, lineHeight: 20 },
+  conDetalle: { paddingVertical: Espacios.m },
+  textos: { flex: 1, gap: Espacios.xs },
+  sinCrecer: { flex: 0 },
+  detalle: { fontSize: 14, lineHeight: 20 },
 });

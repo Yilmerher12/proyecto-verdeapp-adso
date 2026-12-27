@@ -89,3 +89,5 @@
 > **Nota (2026-10-06)**: antes un Administrador de Conjunto que llegaba al registro no tenía cómo saber que su cuenta se crea por invitación ni a quién pedirla.
 
 > **App móvil (issue #948, 2026-12-26):** el registro tiene cabecera verde con el título y la barra de avance, y el formulario en una hoja. Los campos y los pasos no cambian.
+
+> **App móvil, CA-002.7:** la tercera fila de «elegir rol» abre una pantalla aparte con la misma información de la web, mostrada en tres pasos (preparar los documentos, enviar el correo y recibir la autorización), con el botón «Escribir al equipo de VerdeApp» fijo abajo.
