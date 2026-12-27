@@ -109,7 +109,7 @@ describe("Detalle del conjunto · Resumen", () => {
     await usuario.press(screen.getByRole("button", { name: "Copiar código de acceso" }));
 
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith("K7M2QX");
-    expect(await screen.findByText("Copiado")).toBeOnTheScreen();
+    expect(await screen.findByText("Código copiado")).toBeOnTheScreen();
     expect(screen.getByText("Código copiado")).toBeOnTheScreen();
   });
 

@@ -73,7 +73,7 @@ describe("Datos del conjunto", () => {
   it("la tarjeta muestra el NIT y los apartamentos una sola vez", async () => {
     await abrir();
 
-    expect(await screen.findByText("NIT: 900123456-7")).toBeOnTheScreen();
+    expect(await screen.findByLabelText("NIT: 900123456-7")).toBeOnTheScreen();
     expect(screen.getAllByText("de 100 apartamentos")).toHaveLength(1);
   });
 
@@ -81,7 +81,7 @@ describe("Datos del conjunto", () => {
     conjunto = { ...CONJUNTO, nit: null, total_apartamentos: null };
     await abrir();
 
-    expect(await screen.findByText("NIT: sin definir")).toBeOnTheScreen();
+    expect(await screen.findByLabelText("NIT: sin definir")).toBeOnTheScreen();
     expect(screen.getByText("apartamentos ya tienen residentes")).toBeOnTheScreen();
   });
 
@@ -112,7 +112,7 @@ describe("Datos del conjunto", () => {
       total_apartamentos: 120,
     });
     expect(aviso).toHaveBeenCalledWith("Conjunto actualizado correctamente.");
-    expect(await screen.findByText("NIT: 800999888-1")).toBeOnTheScreen();
+    expect(await screen.findByLabelText("NIT: 800999888-1")).toBeOnTheScreen();
     expect(screen.getByText("de 120 apartamentos")).toBeOnTheScreen();
     expect(screen.queryByLabelText("NIT (opcional)")).not.toBeOnTheScreen();
   });
@@ -212,7 +212,7 @@ describe("Datos del conjunto", () => {
     await i18n.changeLanguage("en");
     await abrir();
 
-    expect(await screen.findByText("Tax ID: 900123456-7")).toBeOnTheScreen();
+    expect(await screen.findByLabelText("Tax ID: 900123456-7")).toBeOnTheScreen();
     await userEvent.setup().press(screen.getByRole("button", { name: "Edit building details" }));
     expect(await screen.findByLabelText("Tax ID (optional)")).toBeOnTheScreen();
     expect(screen.getByLabelText("Number of apartments (optional)")).toBeOnTheScreen();

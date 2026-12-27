@@ -968,7 +968,8 @@
       "noTotal": "Define los apartamentos del conjunto con «Editar» para ver cuántos faltan.",
       "edit": "Editar",
       "editAria": "Editar datos del conjunto",
-      "nit": "NIT: {{valor}}",
+      "nit": "NIT",
+      "apartments": "Apartamentos",
       "sinDefinir": "sin definir"
     },
     "codigo": {
@@ -982,8 +983,6 @@
       "confirmWarning": "El código actual dejará de funcionar de inmediato. Cualquier residente que todavía no se haya registrado necesitará el código nuevo.",
       "confirmButton": "Sí, regenerar",
       "errorDefault": "No se pudo regenerar el código. Intenta de nuevo.",
-      "copy": "Copiar",
-      "copied": "Copiado",
       "codigoAria": "Código de acceso: {{codigo}}"
     },
     "editForm": {

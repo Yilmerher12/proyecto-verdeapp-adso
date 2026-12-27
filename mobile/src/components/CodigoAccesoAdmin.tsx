@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useTranslation } from "react-i18next";
 
@@ -79,38 +79,37 @@ export function CodigoAccesoAdmin({
       <Text accessibilityRole="header" style={[styles.titulo, { color: theme.text }]}>
         {t(`${k}.title`)}
       </Text>
-      <Text
-        accessibilityLabel={t(`${k}.codigoAria`, { codigo: codigoAcceso.split("").join(" ") })}
-        selectable
-        style={[styles.codigo, { color: theme.text, backgroundColor: theme.inset }]}
-      >
-        {codigoAcceso}
+      <View style={styles.fila}>
+        <Text
+          accessibilityLabel={t(`${k}.codigoAria`, { codigo: codigoAcceso.split("").join(" ") })}
+          selectable
+          style={[styles.codigo, { color: theme.text, backgroundColor: theme.inset }]}
+        >
+          {codigoAcceso}
+        </Text>
+        <Pressable
+          accessibilityLabel={t(`${k}.copyAria`)}
+          accessibilityRole="button"
+          onPress={() => void copiar()}
+          style={[styles.copiar, { borderColor: theme.borderControl }]}
+        >
+          {copiado ? <Check size={20} color={theme.link} /> : <Copy size={20} color={theme.link} />}
+        </Pressable>
+      </View>
+      {/* ¿Qué? Aviso de que ya se copió, a la vista y para quien usa lector de pantalla. */}
+      <Text accessibilityLiveRegion="polite" style={{ color: theme.link, fontSize: 13 }}>
+        {copiado ? t(`${k}.copiedAria`) : ""}
       </Text>
       <Text style={{ color: theme.textMuted, fontSize: 13 }}>{t(`${k}.description`)}</Text>
 
-      <View style={styles.botones}>
-        <Boton
-          accesibilidad={t(`${k}.copyAria`)}
-          alPresionar={() => void copiar()}
-          estilo={styles.boton}
-          etiqueta={copiado ? t(`${k}.copied`) : t(`${k}.copy`)}
-          icono={copiado ? Check : Copy}
-          variante="secundario"
-        />
-        <Boton
-          alPresionar={confirmar}
-          cargando={regenerando}
-          estilo={styles.boton}
-          etiqueta={regenerando ? t(`${k}.regenerating`) : t(`${k}.regenerateButton`)}
-          icono={RefreshCw}
-          variante="secundario"
-        />
-      </View>
+      <Boton
+        alPresionar={confirmar}
+        cargando={regenerando}
+        etiqueta={regenerando ? t(`${k}.regenerating`) : t(`${k}.regenerateButton`)}
+        icono={RefreshCw}
+        variante="secundario"
+      />
 
-      {/* ¿Qué? Aviso de que ya se copió, para quien usa lector de pantalla (el texto del botón cambia pero no se anuncia solo). */}
-      <Text accessibilityLiveRegion="polite" style={styles.oculto}>
-        {copiado ? t(`${k}.copiedAria`) : ""}
-      </Text>
       {error ? (
         <Text accessibilityRole="alert" style={{ color: theme.error }}>
           {error}
@@ -124,7 +123,9 @@ export function CodigoAccesoAdmin({
 const styles = StyleSheet.create({
   tarjeta: { padding: 14, gap: 10 },
   titulo: { fontSize: 15, fontWeight: "700" },
+  fila: { flexDirection: "row", alignItems: "center", gap: 8 },
   codigo: {
+    flex: 1,
     fontFamily: "monospace",
     fontSize: 26,
     fontWeight: "700",
@@ -133,7 +134,12 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingVertical: 12,
   },
-  botones: { flexDirection: "row", gap: 10 },
-  boton: { flex: 1, paddingHorizontal: 8 },
-  oculto: { position: "absolute", width: 1, height: 1, opacity: 0 },
+  copiar: {
+    minWidth: 48,
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });

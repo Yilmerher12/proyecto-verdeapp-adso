@@ -968,7 +968,8 @@
       "noTotal": "Set the building's apartments with “Edit” to see how many are missing.",
       "edit": "Edit",
       "editAria": "Edit building details",
-      "nit": "Tax ID: {{valor}}",
+      "nit": "Tax ID",
+      "apartments": "Apartments",
       "sinDefinir": "not set"
     },
     "codigo": {
@@ -982,8 +983,6 @@
       "confirmWarning": "The current code will stop working immediately. Any resident who hasn't registered yet will need the new code.",
       "confirmButton": "Yes, regenerate",
       "errorDefault": "Could not regenerate the code. Please try again.",
-      "copy": "Copy",
-      "copied": "Copied",
       "codigoAria": "Access code: {{codigo}}"
     },
     "editForm": {
