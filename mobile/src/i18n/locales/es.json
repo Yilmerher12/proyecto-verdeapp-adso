@@ -1008,8 +1008,16 @@
       "errorDefault": "No se pudo enviar la solicitud. Intenta de nuevo."
     },
     "avisos": {
-      "reporte": "Reporte",
-      "deVerdeapp": "Respuesta de VerdeApp",
+      "titulos": {
+        "shutLleno": "SHUT lleno",
+        "shutLibre": "SHUT disponible",
+        "llegada": "Reciclador en el conjunto",
+        "retiro": "El reciclador se retiró",
+        "novedad": "Novedad de VerdeApp",
+        "asignado": "Conjunto asignado",
+        "rechazada": "Solicitud rechazada",
+        "otro": "Aviso"
+      },
       "vacioTitulo": "Sin avisos",
       "vacioMensaje": "Todavía no hay avisos de este conjunto.",
       "descripcion": "Reportes de residentes y recicladores, y respuestas de VerdeApp a tus solicitudes.",

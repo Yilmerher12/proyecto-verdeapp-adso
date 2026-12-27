@@ -113,14 +113,20 @@ describe("Detalle del conjunto · Avisos", () => {
     expect(screen.queryByText("Ver más avisos")).not.toBeOnTheScreen();
   });
 
-  it("rotula cada aviso como «Reporte» o «Respuesta de VerdeApp» según quién lo escribió", async () => {
-    avisos = [aviso(1), aviso(2, false, "RESPUESTA_SOPORTE"), aviso(3, true, "ESTADO_SOPORTE")];
+  it("cada aviso lleva el título de su tipo, y uno desconocido sale como «Aviso»", async () => {
+    avisos = [
+      aviso(1),
+      aviso(2, false, "SHUT_LIBRE"),
+      aviso(3, false, "LLEGADA_RECICLADOR"),
+      aviso(4, true, "OTRO_TIPO"),
+    ];
     await abrir();
     await irAAvisos();
 
-    expect(await screen.findByText("Aviso número 1")).toBeOnTheScreen();
-    expect(screen.getAllByText("Reporte")).toHaveLength(1);
-    expect(screen.getAllByText("Respuesta de VerdeApp")).toHaveLength(2);
+    expect(await screen.findByText("SHUT lleno")).toBeOnTheScreen();
+    expect(screen.getByText("SHUT disponible")).toBeOnTheScreen();
+    expect(screen.getByText("Reciclador en el conjunto")).toBeOnTheScreen();
+    expect(screen.getByText("Aviso")).toBeOnTheScreen();
   });
 
   it("tocar un aviso nuevo lo marca leído y baja el contador de la pestaña", async () => {
@@ -128,7 +134,7 @@ describe("Detalle del conjunto · Avisos", () => {
     const usuario = await irAAvisos();
     expect(screen.getByRole("tab", { name: "Avisos (1)" })).toBeOnTheScreen();
 
-    await usuario.press(await screen.findByLabelText(/Nueva\. Aviso número 1/));
+    await usuario.press(await screen.findByLabelText(/Nueva\. SHUT lleno\. Aviso número 1/));
 
     await waitFor(() => expect(screen.queryByLabelText(/^Nueva\. /)).not.toBeOnTheScreen());
     expect(llamadas.some((c) => c.method === "post" && String(c.url).endsWith("/n-1/leer"))).toBe(
@@ -142,7 +148,7 @@ describe("Detalle del conjunto · Avisos", () => {
     await abrir();
     const usuario = await irAAvisos();
 
-    await usuario.press(await screen.findByLabelText(/Nueva\. Aviso número 1/));
+    await usuario.press(await screen.findByLabelText(/Nueva\. SHUT lleno\. Aviso número 1/));
 
     expect(
       await screen.findByText("No se pudo marcar como leída. Intenta de nuevo."),
