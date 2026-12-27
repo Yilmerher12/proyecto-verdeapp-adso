@@ -983,8 +983,6 @@
       "confirmWarning": "The current code will stop working immediately. Any resident who hasn't registered yet will need the new code.",
       "confirmButton": "Yes, regenerate",
       "errorDefault": "Could not regenerate the code. Please try again.",
-      "copy": "Copy",
-      "copied": "Copied",
       "codigoAria": "Access code: {{codigo}}"
     },
     "editForm": {
