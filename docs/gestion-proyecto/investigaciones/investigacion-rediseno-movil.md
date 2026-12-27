@@ -187,6 +187,8 @@ Hoy son dos tarjetas simples con solo el nombre del rol. No hay nada que le diga
 
 Los íconos del prototipo son emojis de prueba; los reales saldrían de un solo conjunto de íconos de la app.
 
+> **Ajuste** después de usarlo: el aviso no decía cómo pedir la cuenta y quedaba perdido abajo. Ahora es una tercera fila, como en la web, que abre los pasos (`/cuenta-administrador`).
+
 ### 6.2 Formulario
 
 Hoy el formulario del Residente es una pantalla larga con 12 campos y una casilla. Se propone partirlo en pasos.
