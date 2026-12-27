@@ -26,7 +26,7 @@ export function ResumenConjuntoAdmin({
   const router = useRouter();
   return (
     <View style={{ gap: 14 }}>
-      <CoberturaConjuntoAdmin conjunto={conjunto} />
+      <CoberturaConjuntoAdmin conjunto={conjunto} alActualizado={alActualizado} />
       <CodigoAccesoAdmin
         idConjunto={conjunto.id_conjunto_residencial}
         codigoAcceso={conjunto.codigo_acceso}

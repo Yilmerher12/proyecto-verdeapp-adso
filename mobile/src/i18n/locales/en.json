@@ -213,7 +213,6 @@
     "puntoAcopio": "Collection point",
     "auditar": "Audit building",
     "auditoria": "Audit",
-    "editarConjunto": "Edit building details",
     "solicitarOtroConjunto": "Request another complex",
     "nuevoComunicado": "New announcement",
     "editarComunicado": "Edit notice",
@@ -988,6 +987,7 @@
       "codigoAria": "Access code: {{codigo}}"
     },
     "editForm": {
+      "titulo": "Edit building details",
       "nit": "Tax ID (optional)",
       "totalApartments": "Number of apartments (optional)",
       "optionalHint": "Both details are optional.",

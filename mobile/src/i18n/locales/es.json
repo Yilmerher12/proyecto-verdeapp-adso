@@ -213,7 +213,6 @@
     "puntoAcopio": "Punto de acopio",
     "auditar": "Auditar conjunto",
     "auditoria": "Auditoría",
-    "editarConjunto": "Editar datos del conjunto",
     "solicitarOtroConjunto": "Solicitar otro conjunto",
     "nuevoComunicado": "Nuevo comunicado",
     "editarComunicado": "Editar comunicado",
@@ -988,6 +987,7 @@
       "codigoAria": "Código de acceso: {{codigo}}"
     },
     "editForm": {
+      "titulo": "Editar datos del conjunto",
       "nit": "NIT (opcional)",
       "totalApartments": "Cantidad de apartamentos (opcional)",
       "optionalHint": "Los dos datos son opcionales.",

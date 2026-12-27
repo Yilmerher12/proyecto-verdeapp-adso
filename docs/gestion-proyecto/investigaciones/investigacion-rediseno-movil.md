@@ -858,6 +858,8 @@ Desempeño es la pantalla que dice **cómo va la separación de residuos de un c
 
 > **Hecho** en el issue #889 el acceso a «Solicitar otro conjunto» (fila al final del Resumen). Lo demás de esta sección sigue pendiente.
 
+> **Hecho** en el issue #946 la hoja de editar. Se agrega una cosa frente a lo elegido: cerrarla con algo cambiado pregunta «¿Descartar los cambios?», como los demás formularios de la app.
+
 **Solicitar otro conjunto: dónde está el acceso.** Pedir otro conjunto no depende de ningún conjunto, y el Inicio muestra uno a la vez. Por eso todo lugar dentro del Inicio se repite en cada conjunto, y los lugares de fuera se esconden o llenan la barra.
 
 | Opción | Veredicto |

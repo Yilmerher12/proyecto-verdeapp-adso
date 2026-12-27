@@ -8,7 +8,6 @@ export default function Layout() {
     <BarraDePestanas
       botones={BARRAS["admin-conjunto"]}
       internas={[
-        { ruta: "editar-conjunto", texto: "navegacion.editarConjunto" },
         { ruta: "solicitar-otro-conjunto", texto: "navegacion.solicitarOtroConjunto" },
         { ruta: "comunicado", texto: "navegacion.comunicado" },
         { ruta: "nuevo-comunicado", texto: "navegacion.nuevoComunicado" },

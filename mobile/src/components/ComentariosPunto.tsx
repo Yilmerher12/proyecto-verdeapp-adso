@@ -13,6 +13,7 @@ import { Tiempos } from "@/constants/animaciones";
 import { Espacios } from "@/constants/theme";
 import { formatearFechaHora } from "@/fechas/formato";
 import { useTheme } from "@/hooks/use-theme";
+import { alBajarElTeclado } from "@/teclado/al-bajar-teclado";
 import { agregarComentario, pedirComentarios } from "@/puntos/admin";
 import { COMENTARIO_MAX_LENGTH, type ComentarioPunto } from "@/puntos/reglas";
 
@@ -56,22 +57,11 @@ export function ComentariosPunto({ idPunto }: { idPunto: string }) {
     };
   }, [idPunto, intento]);
 
-  // ¿Qué? Abre la ventana cuando el teclado ya bajó; si no está abierto, de una vez.
-  // ¿Impacto? Abrirla mientras la hoja bajaba con el teclado se veía como un fallo. El plazo de 400 ms cubre el caso en que Android no
-  //           avisa que el teclado se cerró.
+  // ¿Qué? Abre la ventana cuando el teclado ya bajó.
   function preguntar(cual: "guardar" | "descartar") {
     setError(null);
     setUltima(cual);
-    if (!Keyboard.isVisible()) return setPregunta(cual);
-    let plazo: ReturnType<typeof setTimeout> | undefined = undefined;
-    const abrir = () => {
-      clearTimeout(plazo);
-      oyente.remove();
-      setPregunta(cual);
-    };
-    const oyente = Keyboard.addListener("keyboardDidHide", abrir);
-    plazo = setTimeout(abrir, 400);
-    Keyboard.dismiss();
+    alBajarElTeclado(() => setPregunta(cual));
   }
 
   // ¿Qué? Cierra en orden: primero la ventana y, cuando ya se fue, la hoja.
