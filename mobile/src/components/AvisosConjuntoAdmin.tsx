@@ -67,9 +67,6 @@ export function AvisosConjuntoAdmin({
 
   return (
     <View style={styles.lista}>
-      <Text style={[styles.margen, { color: theme.textMuted }]}>
-        {t("adminConjunto.avisos.descripcion")}
-      </Text>
       {errorAccion ? (
         <Text accessibilityRole="alert" style={[styles.margen, { color: theme.error }]}>
           {t("notificaciones.errorAlMarcar")}
