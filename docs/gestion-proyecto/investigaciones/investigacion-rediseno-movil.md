@@ -856,7 +856,7 @@ Desempeño es la pantalla que dice **cómo va la separación de residuos de un c
 
 **Editar los datos del conjunto.** Se compararon una pantalla y una **hoja inferior**; el equipo eligió la hoja, por el mismo criterio. «Editar» es un enlace en el encabezado de la tarjeta del conjunto (sección 10.6) y reemplaza al botón ancho. La hoja trae el NIT (hasta 50 caracteres) y la cantidad de apartamentos, los dos opcionales y con la aclaración «Apartamentos del conjunto, no residentes». «Guardar» se apaga si la cantidad no es un número entero entre 1 y 20 000. Al guardar, la hoja se cierra y la barra de cobertura se actualiza detrás.
 
-> **Hecho** en el issue #889 el acceso a «Solicitar otro conjunto» (fila al final del Resumen). Lo demás de esta sección sigue pendiente.
+> **Hecho** en el issue #889 el acceso a «Solicitar otro conjunto» (fila al final del Resumen) y en el #947 la pantalla con el botón fijo. Frente a lo elegido, en el teléfono las tres tarjetas no se leían como pasos y se cambiaron por una línea de tres pasos numerados («Prepara dos documentos», «Envía el correo» y «Recibe la confirmación»); además se agrega el aviso de privacidad que ya tiene la web.
 
 > **Hecho** en el issue #946 la hoja de editar. Se agrega una cosa frente a lo elegido: cerrarla con algo cambiado pregunta «¿Descartar los cambios?», como los demás formularios de la app.
 

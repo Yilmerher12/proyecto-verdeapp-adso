@@ -13,7 +13,7 @@ import { perfilDePrueba } from "@/test-utils/perfil";
 
 jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn().mockResolvedValue(true) }));
 
-// ¿Qué? Pruebas de «Solicitar otro conjunto»: se llega desde el Inicio, explica los pasos, copia el correo y abre la app de correo con el
+// ¿Qué? Pruebas de «Solicitar otro conjunto»: se llega desde el Inicio, explica qué se necesita, copia el correo y abre la app de correo con el
 //       asunto escrito (o avisa si no hay una).
 // ¿Para qué? Es el único camino para pedir otro conjunto; si el botón no abre el correo o no se llega a la pantalla, la persona no
 //           sabe cómo seguir.
@@ -63,11 +63,13 @@ describe("Solicitar otro conjunto", () => {
 
     await usuario.press(screen.getByRole("button", { name: "Solicitar otro conjunto" }));
 
-    expect(await screen.findByText("Envía tus documentos por correo")).toBeOnTheScreen();
+    expect(await screen.findByText("Prepara dos documentos")).toBeOnTheScreen();
     expect(screen.getByText("administradorverdeapp@gmail.com")).toBeOnTheScreen();
+    expect(screen.getByText("Envía el correo")).toBeOnTheScreen();
     expect(screen.getByText("Recibe la confirmación")).toBeOnTheScreen();
-    expect(screen.getByText(/Certificado de Representación Legal/)).toBeOnTheScreen();
-    expect(screen.getByText(/Copia de tu cédula/)).toBeOnTheScreen();
+    expect(screen.getByText("Certificado de Representación Legal")).toBeOnTheScreen();
+    expect(screen.getByText("Copia de tu cédula")).toBeOnTheScreen();
+    expect(screen.getByText(/nunca se suben a VerdeApp/)).toBeOnTheScreen();
   });
 
   it("sin conjuntos asignados no ofrece el botón (la pantalla ya dice que hable con el equipo)", async () => {
@@ -127,6 +129,6 @@ describe("Solicitar otro conjunto", () => {
 
     await usuario.press(screen.getByRole("button", { name: "Request another complex" }));
 
-    expect(await screen.findByText("Send your documents by email")).toBeOnTheScreen();
+    expect(await screen.findByText("Prepare two documents")).toBeOnTheScreen();
   });
 });
