@@ -90,3 +90,7 @@
 - **y** las filas no repiten el nombre del conjunto (ya estoy dentro de él) y el resultado de una auditoría no se lista ni se cuenta (lo muestra su banner, CA-050.4).
 - **y** el número de avisos sin leer de cada conjunto sale de `GET /api/v1/notificaciones/no-leidas-por-conjunto`, no de contar la lista en la pantalla.
 - **y** la pestaña solo pide y refresca sus avisos (cada 20 segundos, o al instante si algo cambió desde la campanita) mientras está abierta.
+
+## En la app móvil
+
+La pestaña «Avisos» muestra cada aviso con un ícono y un título según su tipo (SHUT lleno, SHUT disponible, reciclador en el conjunto o que se retiró, novedad de VerdeApp, conjunto asignado y solicitud rechazada), el tiempo y el mensaje, sin repetir el nombre del conjunto. Trae de a 20 con «Ver más avisos» y no tiene «Marcar leídas» ni «Limpiar leídas».

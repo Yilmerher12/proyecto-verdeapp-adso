@@ -601,6 +601,8 @@ Prototipo: [`estados.html`](../prototipos/prototipos-rediseno-movil/estados.html
 
 > **Hecho** en el issue #889: selector de conjunto en el Inicio con ● en los que tienen avisos sin leer (al entrar queda elegido el primero con avisos sin leer), Resumen con «Información del conjunto» y «Código de acceso», y «Solicitar otro conjunto» como fila con flecha (`mobile/src/app/admin-conjunto/index.tsx`, `ResumenConjuntoAdmin.tsx`).
 
+> **Ajuste** de la pestaña «Avisos»: la etiqueta «Reporte» salía igual para todo, así que cada aviso pasa a llevar ícono y título según su tipo, como las tarjetas de comunicados y novedades.
+
 **Lo que queda para otras partes.**
 - La pasarela de imágenes que el equipo vio en otra app para anunciar funcionalidades nuevas: es un tema de cómo se presentan las Novedades, y se trata con las listas.
 - El ícono de Agenda, que se ve como un calendario: se decide en la investigación de íconos.
