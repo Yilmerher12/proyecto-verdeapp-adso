@@ -84,3 +84,5 @@
 ## En la app móvil
 
 «Editar», en la pestaña «Resumen», abre una hoja inferior con el NIT y la cantidad de apartamentos. Si hay cambios sin guardar, pide confirmación antes de cerrarla (issue #946).
+
+La tarjeta muestra el NIT y la cantidad de apartamentos aparte de las cifras de cobertura. El código de acceso se copia con el ícono que está a su lado, y «Regenerar» es el único botón de esa tarjeta.

@@ -860,6 +860,8 @@ Desempeño es la pantalla que dice **cómo va la separación de residuos de un c
 
 > **Hecho** en el issue #946 la hoja de editar. Se agrega una cosa frente a lo elegido: cerrarla con algo cambiado pregunta «¿Descartar los cambios?», como los demás formularios de la app.
 
+> **Ajuste** del «Resumen» después de probar en el teléfono: el NIT y los apartamentos van aparte de las cifras de cobertura, y «Copiar» pasa a ser un ícono junto al código, con «Regenerar» como único botón.
+
 **Solicitar otro conjunto: dónde está el acceso.** Pedir otro conjunto no depende de ningún conjunto, y el Inicio muestra uno a la vez. Por eso todo lugar dentro del Inicio se repite en cada conjunto, y los lugares de fuera se esconden o llenan la barra.
 
 | Opción | Veredicto |
