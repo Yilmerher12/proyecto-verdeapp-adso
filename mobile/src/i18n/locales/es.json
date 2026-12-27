@@ -968,7 +968,8 @@
       "noTotal": "Define los apartamentos del conjunto con «Editar» para ver cuántos faltan.",
       "edit": "Editar",
       "editAria": "Editar datos del conjunto",
-      "nit": "NIT: {{valor}}",
+      "nit": "NIT",
+      "apartments": "Apartamentos",
       "sinDefinir": "sin definir"
     },
     "codigo": {

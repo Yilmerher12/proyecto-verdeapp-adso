@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { porcentajeRegistrado, type ConjuntoAdministrado } from "@/admin-conjunto/cobertura";
 import { HojaEditarConjunto } from "@/components/HojaEditarConjunto";
 import { Tarjeta } from "@/components/Tarjeta";
+import { Medidas } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
 // ¿Qué? «Información del conjunto»: cuántos apartamentos ya tienen un residente con cuenta (con barra, cuántos faltan y cuántos
@@ -87,10 +88,6 @@ export function CoberturaConjuntoAdmin({
         </View>
       </View>
 
-      <Text style={{ color: theme.text }}>
-        {t(`${k}.nit`, { valor: conjunto.nit || t(`${k}.sinDefinir`) })}
-      </Text>
-
       {total ? (
         <Text style={[styles.etiqueta, { color: theme.textMuted }]}>{t(`${k}.explain`)}</Text>
       ) : (
@@ -100,6 +97,11 @@ export function CoberturaConjuntoAdmin({
           {t(`${k}.noTotal`)}
         </Text>
       )}
+      {/* ¿Qué? Los dos datos que cambia «Editar», aparte de las cifras de cobertura. */}
+      <View style={[styles.datos, { borderTopColor: theme.border }]}>
+        <Dato etiqueta={t(`${k}.nit`)} valor={conjunto.nit || t(`${k}.sinDefinir`)} />
+        <Dato etiqueta={t(`${k}.apartments`)} valor={String(total || t(`${k}.sinDefinir`))} />
+      </View>
       <HojaEditarConjunto
         key={`${conjunto.id_conjunto_residencial}-${apertura}`}
         alCerrar={() => setEditando(false)}
@@ -108,6 +110,17 @@ export function CoberturaConjuntoAdmin({
         visible={editando}
       />
     </Tarjeta>
+  );
+}
+
+// ¿Impacto? Se lee como un solo elemento («NIT: 900…»): por separado, el lector de pantalla diría el nombre y el valor sueltos.
+function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {
+  const theme = useTheme();
+  return (
+    <View accessible accessibilityLabel={`${etiqueta}: ${valor}`} style={styles.dato}>
+      <Text style={{ color: theme.textMuted }}>{etiqueta}</Text>
+      <Text style={[styles.valor, { color: theme.text }]}>{valor}</Text>
+    </View>
   );
 }
 
@@ -124,5 +137,8 @@ const styles = StyleSheet.create({
   numeros: { flexDirection: "row", gap: 28 },
   numeroChico: { fontSize: 20, fontWeight: "700" },
   etiqueta: { fontSize: 12 },
+  datos: { borderTopWidth: Medidas.lineaFina, paddingTop: 10, gap: 8 },
+  dato: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
+  valor: { fontWeight: "700", flexShrink: 1, textAlign: "right" },
   aviso: { fontSize: 13, borderRadius: 8, padding: 10 },
 });

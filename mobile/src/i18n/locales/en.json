@@ -968,7 +968,8 @@
       "noTotal": "Set the building's apartments with “Edit” to see how many are missing.",
       "edit": "Edit",
       "editAria": "Edit building details",
-      "nit": "Tax ID: {{valor}}",
+      "nit": "Tax ID",
+      "apartments": "Apartments",
       "sinDefinir": "not set"
     },
     "codigo": {
