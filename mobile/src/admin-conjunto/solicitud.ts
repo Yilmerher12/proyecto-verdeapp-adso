@@ -7,8 +7,9 @@ import type { TFunction } from "i18next";
 //           contacto no puede llevarlos (decisión del equipo, issue #457). Los correos le llegan al Administrador del Sistema.
 export const SOLICITUD_ADMIN_EMAIL = "administradorverdeapp@gmail.com";
 
-export function enlaceDeSolicitud(t: TFunction): string {
-  const asunto = encodeURIComponent(t("adminConjunto.otroConjunto.mailSubject"));
-  const cuerpo = encodeURIComponent(t("adminConjunto.otroConjunto.mailBody"));
+// ¿Impacto? `claves` elige el asunto y el cuerpo: pedir otro conjunto o, sin cuenta, pedir la cuenta.
+export function enlaceDeSolicitud(t: TFunction, claves: string): string {
+  const asunto = encodeURIComponent(t(`${claves}.mailSubject`));
+  const cuerpo = encodeURIComponent(t(`${claves}.mailBody`));
   return `mailto:${SOLICITUD_ADMIN_EMAIL}?subject=${asunto}&body=${cuerpo}`;
 }

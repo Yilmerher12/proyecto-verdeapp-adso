@@ -92,6 +92,18 @@
       "roleResident": "Resident",
       "roleRecycler": "Recycler",
       "adminAviso": "Do you manage a residential complex? Your account is created with an invitation sent to your email.",
+      "roleAdminConjunto": "Do you manage a complex?",
+      "roleAdminConjuntoDesc": "I manage a complex and want to request my account",
+      "adminRequest": {
+        "titulo": "Administrator accounts are created by invitation",
+        "intro": "Administrator accounts are activated under strict verification. This way we make sure nobody can take control of your complex without authorization. To enable your access, follow these steps:",
+        "asunto": "Subject: “Administrador Conjunto”. In the message, write:",
+        "datoCorreo": "Email address",
+        "paso3Titulo": "Receive your access authorization",
+        "paso3Cuerpo": "Our team will check that your details match the official registry of the Mayor's Office. If everything is in order, we will send a registration authorization to your email address.",
+        "mailSubject": "Administrador Conjunto",
+        "mailBody": "First and last name:\nEmail address:\nContact number:\nName of the complex:\nAddress of the complex:"
+      },
       "steps": {
         "datos": "Your details",
         "conjunto": "Your complex",
@@ -189,6 +201,7 @@
     "sinResultados": "No building matches your search."
   },
   "navegacion": {
+    "cuentaAdministrador": "Administrator account",
     "inicio": "Home",
     "avisos": "Notices",
     "directorio": "Directory",
