@@ -26,7 +26,8 @@
       "aprenderGuias": "Aprende a reciclar",
       "directorioGeneral": "Directorio general",
       "groupRecursos": "Recursos",
-      "groupCuenta": "Cuenta"
+      "groupCuenta": "Cuenta",
+      "calificaciones": "Calificaciones"
     },
     "proximamente": "Pronto",
     "notificaciones": "Notificaciones",
@@ -1247,17 +1248,7 @@
     "start": "Empezar: {{titulo}}",
     "continue": "Continuar: {{titulo}}",
     "nextHere": "Sigue por aquí",
-    "withVideo": "Con video",
-    "phrases": {
-      "separacion": "Qué va en cada bolsa y a qué hora sacarla",
-      "preparacion": "Cómo dejar el papel, el plástico y el vidrio para que se reciclen",
-      "economiaCircular": "Qué pasa con tu bolsa blanca y quién la recoge",
-      "consumo": "Menos basura en casa y los 10 mandamientos de cero desechos",
-      "ecopuntos": "Dónde llevar muebles, colchones y escombros",
-      "escombros": "Qué hacer con los escombros de una obra o remodelación",
-      "peligrosos": "Pilas, bombillas, medicamentos, aceite y más",
-      "aparatos": "Qué hacer con computadores, neveras, baterías y llantas"
-    }
+    "withVideo": "Con video"
   },
   "tuSemana": {
     "ariaLabel": "Tu semana",
@@ -1285,7 +1276,7 @@
   },
   "adminContenidoEducativo": {
     "title": "Contenido educativo",
-    "subtitle": "Crea, edita y elimina los módulos del catálogo, y revisa qué se recomendó a cada conjunto.",
+    "subtitle": "Organiza las categorías y los módulos del catálogo.",
     "newModule": "Nuevo módulo",
     "emptyState": "Todavía no hay módulos creados.",
     "modal": {
@@ -1293,34 +1284,20 @@
       "deleteAriaLabel": "Confirmar eliminación"
     },
     "validation": {
-      "categoryRequired": "La categoría es obligatoria.",
+      "categoryRequired": "Elige una categoría.",
       "titleRequired": "El título es obligatorio.",
       "titleTooShort": "El título debe tener al menos 5 caracteres.",
       "bodyRequired": "El contenido es obligatorio.",
       "bodyTooShort": "El contenido debe tener al menos 20 caracteres.",
       "videoNotYoutube": "El video debe ser un enlace de YouTube que empiece por https:// (por ejemplo https://youtu.be/...).",
-      "guideNotHttps": "El enlace de la guía debe empezar por https://.",
-      "categoryDuplicate": "Esa categoría ya existe. Elígela en «Existente» para no duplicarla."
+      "guideNotHttps": "El enlace de la guía debe empezar por https://."
     },
     "deleteError": "No se pudo eliminar. Intenta de nuevo.",
-    "catalogSection": {
-      "title": "Catálogo",
-      "modules": "Módulos",
-      "categories": "Categorías",
-      "notRecommended": "Temas sin recomendación",
-      "notRecommendedHint": "Esta semana no hay recomendación en {{count}} tema — puedes enviar contenido a mano para variar los temas.",
-      "notRecommendedHint_other": "Esta semana no hay recomendación en {{count}} temas — puedes enviar contenido a mano para variar los temas.",
-      "allCovered": "Todos los temas tuvieron alguna recomendación esta semana."
-    },
     "currentWeek": {
       "title": "Calificaciones de esta semana · {{rango}}",
       "good": "Bueno",
       "regular": "Regular",
       "bad": "Malo"
-    },
-    "tabs": {
-      "ratings": "Calificaciones por conjunto",
-      "modules": "Módulos"
     },
     "period": {
       "label": "Periodo",
@@ -1373,14 +1350,11 @@
       }
     },
     "modules": {
-      "searchPlaceholder": "Buscar por título o categoría…",
-      "categoryFilterLabel": "Filtrar por categoría",
-      "allCategories": "Todas las categorías",
-      "total": "{{count}} módulo",
       "total_other": "{{count}} módulos",
       "recommendedTo": "Recomendado a {{count}} conjunto",
       "recommendedTo_other": "Recomendado a {{count}} conjuntos",
-      "actionsFor": "Acciones de {{titulo}}"
+      "actionsFor": "Acciones de {{titulo}}",
+      "view": "Ver"
     },
     "ratingPanel": {
       "ariaLabel": "Calificación de {{conjunto}}",
@@ -1420,16 +1394,7 @@
     "fields": {
       "category": "Categoría",
       "categoryPlaceholder": "Ej: Separación en la fuente",
-      "categoryPlaceholderSelect": "Elige una categoría…",
-      "categoryModeAria": "Cómo elegir la categoría",
-      "categoryMode": {
-        "existing": "Existente",
-        "new": "Nueva"
-      },
-      "categoryNoneYet": "Todavía no hay categorías creadas: escribe una nueva.",
-      "categoryDuplicate": "Ya existe la categoría «{{nombre}}».",
-      "useExistingCategory": "Usar «{{nombre}}»",
-      "newCategoryWarning": "Una categoría nueva también será un tema que los recicladores podrán calificar al auditar un conjunto.",
+      "categoryPlaceholderSelect": "Elige una categoría",
       "titleField": "Título",
       "titlePlaceholder": "Ej: Código de colores de bolsas",
       "content": "Contenido",
@@ -1487,6 +1452,37 @@
       "warning": "Esta acción no se puede deshacer.",
       "action": "Eliminar",
       "confirm": "Sí, eliminar"
+    },
+    "ratings": {
+      "title": "Calificaciones por conjunto",
+      "subtitle": "Lo que calificó el reciclador en cada conjunto."
+    },
+    "categoryModal": {
+      "newTitle": "Nueva categoría",
+      "editTitle": "Editar categoría",
+      "name": "Nombre",
+      "phrase": "Frase",
+      "phrasePlaceholder": "De qué trata, en una línea",
+      "cover": "Portada (opcional)",
+      "create": "Crear",
+      "required": "Este campo es obligatorio.",
+      "duplicate": "Ya existe la categoría «{{nombre}}»."
+    },
+    "categories": {
+      "new": "Nueva categoría",
+      "modules_one": "{{count}} módulo",
+      "modules_other": "{{count}} módulos",
+      "empty": "Todavía no hay módulos en esta categoría.",
+      "noMatch": "Ningún módulo coincide con la búsqueda.",
+      "search": "Buscar un módulo",
+      "actionsFor": "Acciones de la categoría {{nombre}}",
+      "edit": "Editar categoría",
+      "delete": "Eliminar categoría",
+      "cannotDelete": "No se puede eliminar: tiene módulos o auditorías",
+      "deleteTitle": "¿Eliminar la categoría «{{nombre}}»?",
+      "deleteWarning": "Esta acción no se puede deshacer.",
+      "deleteConfirm": "Sí, eliminar",
+      "deleteError": "No se pudo eliminar la categoría."
     }
   },
   "puntosAcopioTabla": {

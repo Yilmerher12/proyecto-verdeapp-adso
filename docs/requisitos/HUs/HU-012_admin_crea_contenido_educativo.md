@@ -34,7 +34,7 @@
 ### CA-012.1 — Formulario de creación
 
 - **Dado que** estoy en el panel de administración de contenido educativo,
-- **cuando** elijo "+ Nuevo módulo" (el único botón para crear, en la pestaña "Módulos"; issue #620),
+- **cuando** elijo "+ Nuevo módulo" (el único botón para crear; issue #620),
 - **entonces** debo poder ingresar un título (mínimo 5 caracteres) y un cuerpo de texto (mínimo 20 caracteres).
 
 ### CA-012.2 — Publicación exitosa
@@ -63,11 +63,11 @@
 - **cuando** miro la vista previa en vivo,
 - **entonces** debo ver la lección con la misma tarjeta única que verá el Residente (título, video, introducción, secciones, guía y fuente), sobre el fondo gris que ve el Residente, en dos pestañas: "Lección" y "Fila de la lista" (cómo aparece en la lista de lecciones de su categoría; issue #705). La vista previa se queda fija mientras recorro el formulario y, en celular, se alterna con el formulario mediante "Editar | Vista previa". Debajo del campo de contenido veo una línea de ayuda, el botón "Tarjeta" (agrega un párrafo con "Título de la tarjeta: " ya seleccionado) y un recuadro en vivo "Así se dividirá tu texto en el muro" con la introducción, cada tarjeta con su título y el cierre (issue #620).
 
-### CA-012.7 — Categoría existente o nueva
+### CA-012.7 — Categoría que ya existe
 
 - **Dado que** estoy escribiendo un módulo,
 - **cuando** elijo la categoría,
-- **entonces** puedo escoger "Existente" (un selector solo con las categorías ya creadas) o "Nueva" (un campo de texto). Si escribo una categoría nueva que ya existe, sin importar mayúsculas, tildes o espacios de más, veo el aviso de duplicado, puedo pasar a "Existente" con un clic y no me deja guardar. Una categoría nueva avisa que también será un tema que los recicladores podrán calificar al auditar un conjunto (issue #620).
+- **entonces** escojo una de las categorías ya creadas. Las categorías se crean aparte (CA-012.8, issue #959).
 
 ### CA-012.6 — Portada e imágenes dentro del texto
 
@@ -75,3 +75,9 @@
 - **cuando** elijo una imagen de portada o uso "Insertar imagen" encima del campo de contenido,
 - **entonces** la imagen se sube a VerdeApp (JPG, PNG o WEBP de hasta 5 MB), la portada se ve en miniatura con "Quitar imagen", y la otra se escribe en el texto en su propia línea, donde está el cursor. La vista previa las muestra como las verá el Residente. Si la subida falla, veo un aviso y mi texto no cambia.
 - **Y** el sistema no acepta imágenes de otro sitio: la portada y las imágenes del texto solo pueden ser archivos subidos a VerdeApp (el servidor responde 422 si no).
+
+### CA-012.8 — Crear, editar y eliminar categorías (issue #959)
+
+- **Dado que** estoy en el panel de contenido educativo (web o app),
+- **cuando** elijo «+ Nueva categoría» o el menú de una categoría,
+- **entonces** puedo crearla o editarla con nombre, frase y portada opcional. No se admite un nombre repetido, y solo se puede eliminar una categoría sin módulos ni auditorías.

@@ -47,7 +47,7 @@
 
 - **Dado que** se calificó un tema de auditoría (ej. "Separación en la fuente y código de colores"),
 - **cuando** el Residente abre la recomendación,
-- **entonces** el sistema debe llevarlo al contenido educativo cuya categoría coincide exactamente con ese tema — sin necesitar ningún algoritmo de clasificación.
+- **entonces** el sistema debe llevarlo al contenido educativo de la categoría que la auditoría señala (por su `id_categoria`, issue #959) — sin necesitar ningún algoritmo de clasificación.
 
 ### CA-025.4 — El Administrador de Conjunto no recibe esta notificación
 

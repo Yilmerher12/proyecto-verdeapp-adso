@@ -35,7 +35,7 @@
 
 - **Dado que** entro a la sección "Educación",
 - **cuando** la página carga,
-- **entonces** debo ver una tarjeta por categoría, con su imagen (la portada del módulo o, si no tiene, un dibujo fijo de la categoría), su nombre, el título de su lección más reciente y si ya la vi ("Visto" o "Sin ver"), y un "Video destacado" cuando algún módulo tiene video.
+- **entonces** debo ver una tarjeta por categoría, con la portada de la categoría (o una genérica), su frase, su nombre, el título de su lección más reciente y si ya la vi ("Visto" o "Sin ver"), y un "Video destacado" cuando algún módulo tiene video.
 
 ### CA-005.2 — Abrir un módulo
 
@@ -61,7 +61,7 @@
 
 - **Dado que** mi conjunto tiene una auditoría,
 - **cuando** entro a "Aprende a reciclar",
-- **entonces** debo ver arriba cómo salió el conjunto en la última auditoría y, si fue Regular o Malo y existe una categoría con el nombre del tema, la lección recomendada con un botón "Ver lección". Si salió Bueno me felicita, y si no hay auditorías el bloque lo dice. Si la consulta falla, el resto del catálogo se ve igual.
+- **entonces** debo ver arriba cómo salió el conjunto en la última auditoría y, si fue Regular o Malo y la categoría calificada tiene lecciones, la lección recomendada con un botón "Ver lección". Si salió Bueno me felicita, y si no hay auditorías el bloque lo dice. Si la consulta falla, el resto del catálogo se ve igual.
 
 ### CA-005.6 — Lecciones vistas y avance
 

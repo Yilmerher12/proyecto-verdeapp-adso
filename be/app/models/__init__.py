@@ -10,6 +10,7 @@ Descripción: Paquete de modelos ORM — exporta todos los modelos para facilita
 # Tablas Base
 from app.models.rol import Role
 from app.models.localidad import Localidad
+from app.models.categoria_educativa import CategoriaEducativa
 from app.models.contenido_educativo import ContenidoEducativo
 
 # Tablas Nivel 1
@@ -62,6 +63,7 @@ from app.models.token_revocado import TokenRevocado
 __all__ = [
     "Role",
     "Localidad",
+    "CategoriaEducativa",
     "ContenidoEducativo",
     "Usuario",
     "ConjuntoResidencial",

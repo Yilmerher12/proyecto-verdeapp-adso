@@ -33,6 +33,7 @@ const auditoria = (
   nombre_conjunto: "Los Alpes",
   nivel_desempeno: nivel,
   tema_educativo: tema,
+  id_categoria: tema,
   descripcion: null,
   ruta_evidencia: "/x.jpg",
   ruta_evidencia_2: null,

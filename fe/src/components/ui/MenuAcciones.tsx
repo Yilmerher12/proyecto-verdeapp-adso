@@ -20,6 +20,8 @@ export interface OpcionMenu {
   icon?: LucideIcon;
   /** ¿Qué? Acción delicada (desactivar, dar de baja): se pinta en rojo. */
   peligrosa?: boolean;
+  /** ¿Qué? Se ve pero no se puede elegir; su texto debe decir por qué. */
+  deshabilitada?: boolean;
   /** ¿Qué? Con un valor (true o false) la opción es de "elegir una": muestra una marca si está elegida.
    *  ¿Para qué? Issue #596: la prioridad de una solicitud se elige dentro del menú, sin lista nativa. */
   marcada?: boolean;
@@ -180,27 +182,30 @@ export function MenuAcciones({ ariaLabel, grupos, etiqueta }: MenuAccionesProps)
                     className="my-1 border-t border-gray-100 dark:border-night-line"
                   />
                 )}
-                {grupo.map(({ id, label, icon: Icono, peligrosa, marcada, onSelect }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role={marcada === undefined ? "menuitem" : "menuitemradio"}
-                    aria-checked={marcada}
-                    onClick={() => {
-                      cerrar(true);
-                      onSelect();
-                    }}
-                    className={`focus-ring flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm transition-colors ${
-                      peligrosa
-                        ? "text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-400/10"
-                        : "text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-night-hover"
-                    }`}
-                  >
-                    {Icono && <Icono className="icon-sm" aria-hidden="true" />}
-                    {label}
-                    {marcada && <Check className="icon-sm ml-auto" aria-hidden="true" />}
-                  </button>
-                ))}
+                {grupo.map(
+                  ({ id, label, icon: Icono, peligrosa, marcada, deshabilitada, onSelect }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role={marcada === undefined ? "menuitem" : "menuitemradio"}
+                      aria-checked={marcada}
+                      disabled={deshabilitada}
+                      onClick={() => {
+                        cerrar(true);
+                        onSelect();
+                      }}
+                      className={`focus-ring flex w-full cursor-pointer items-center gap-2 disabled:cursor-default disabled:opacity-50 px-3 py-2 text-left text-sm transition-colors ${
+                        peligrosa
+                          ? "text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-400/10"
+                          : "text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-night-hover"
+                      }`}
+                    >
+                      {Icono && <Icono className="icon-sm" aria-hidden="true" />}
+                      {label}
+                      {marcada && <Check className="icon-sm ml-auto" aria-hidden="true" />}
+                    </button>
+                  ),
+                )}
               </div>
             ))}
           </div>,

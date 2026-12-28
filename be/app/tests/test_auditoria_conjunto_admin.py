@@ -22,6 +22,7 @@ from app.models.localidad import Localidad
 from app.models.notificacion import Notificacion, NotificacionDestinatario
 from app.models.reciclador import Reciclador
 from app.models.usuario import Usuario
+from app.services.categoria_educativa_service import obtener_o_crear_por_nombre
 
 URL = "/api/v1/auditorias-conjunto/admin"
 
@@ -44,7 +45,7 @@ def _crear_auditoria(
         id_reciclador=reciclador.id_reciclador,
         id_conjunto_residencial=conjunto.id_conjunto_residencial,
         nivel_desempeno=nivel,
-        tema_educativo=tema,
+        id_categoria=obtener_o_crear_por_nombre(db, tema).id_categoria,
         descripcion=descripcion,
         ruta_evidencia="/uploads/evidencias-auditoria/fake.jpg",
         created_at=creado,
@@ -346,7 +347,7 @@ class TestFiltrosYPaginas:
 class TestResumenDeLaSemana:
     URL_RESUMEN = f"{URL}/resumen-semana"
 
-    def test_cuenta_por_nivel_y_lista_los_temas_con_recomendacion(
+    def test_cuenta_por_nivel(
         self, client: TestClient, admin_sistema_auth_headers, db, reciclador, conjunto_verificado
     ):
         # Semana del lunes 14 de septiembre de 2026.
@@ -360,12 +361,10 @@ class TestResumenDeLaSemana:
 
         assert data["lunes"] == "2026-09-14"
         assert (data["bueno"], data["regular"], data["malo"]) == (1, 1, 1)
-        assert data["temas_con_recomendacion"] == ["Tema B"]
 
     def test_semana_vacia_devuelve_ceros(self, client: TestClient, admin_sistema_auth_headers):
         data = client.get(self.URL_RESUMEN, headers=admin_sistema_auth_headers, params={"lunes": "2020-01-06"}).json()
         assert (data["bueno"], data["regular"], data["malo"]) == (0, 0, 0)
-        assert data["temas_con_recomendacion"] == []
 
     def test_exige_lunes(self, client: TestClient, admin_sistema_auth_headers):
         assert client.get(self.URL_RESUMEN, headers=admin_sistema_auth_headers).status_code == 422

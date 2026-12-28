@@ -249,7 +249,7 @@ class AuditoriaConjunto {
     +UUID id_reciclador
     +UUID id_conjunto_residencial
     +string nivel_desempeno
-    +string tema_educativo
+    +UUID id_categoria
     +string descripcion
     +string ruta_evidencia
     +string ruta_evidencia_2
@@ -325,9 +325,19 @@ class PuntoAcopioComentario {
     +datetime created_at
 }
 
+class CategoriaEducativa {
+    +UUID id_categoria
+    +string nombre
+    +string frase
+    +string url_portada
+    +int orden
+    +bool auditable
+    +string nombre_corto
+}
+
 class ContenidoEducativo {
     +UUID id_contenido
-    +string modulo_categoria
+    +UUID id_categoria
     +string titulo_tema
     +string cuerpo_texto
     +date fecha_publicacion
@@ -413,6 +423,8 @@ ConjuntoResidencial "1" --> "*" Notificacion
 ConjuntoResidencial "1" --> "*" AuditoriaConjunto
 Notificacion "1" --> "*" NotificacionDestinatario
 
+CategoriaEducativa "1" --> "*" ContenidoEducativo : agrupa
+CategoriaEducativa "1" --> "*" AuditoriaConjunto : clasifica
 ContenidoEducativo "1" --> "*" ContenidoEducativoEnvio
 ConjuntoResidencial "1" --> "*" ContenidoEducativoEnvio : recibe
 Usuario "1" --> "*" ContenidoEducativoEnvio : envia

@@ -14,7 +14,7 @@ export type AuditoriaConjunto = components["schemas"]["AuditoriaConjuntoResponse
 export interface NuevaAuditoria {
   id_conjunto_residencial: string;
   nivel_desempeno: NivelDesempeno;
-  tema_educativo: string;
+  id_categoria: string;
   descripcion?: string;
   evidencias: File[];
 }
@@ -39,7 +39,7 @@ export async function crearAuditoria(
   const formData = new FormData();
   formData.append("id_conjunto_residencial", String(datos.id_conjunto_residencial));
   formData.append("nivel_desempeno", datos.nivel_desempeno);
-  formData.append("tema_educativo", datos.tema_educativo);
+  formData.append("id_categoria", datos.id_categoria);
   if (datos.descripcion) formData.append("descripcion", datos.descripcion);
   for (const archivo of datos.evidencias) formData.append("evidencias", archivo);
 

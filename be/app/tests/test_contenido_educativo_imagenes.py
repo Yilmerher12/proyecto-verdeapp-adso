@@ -15,6 +15,12 @@ from fastapi.testclient import TestClient
 from app.limpiar_adjuntos import limpiar
 from app.models.contenido_educativo import ContenidoEducativo
 
+import pytest
+
+from app.tests.conftest import id_categoria_prueba
+
+pytestmark = pytest.mark.usefixtures("categorias")
+
 URL = "/api/v1/contenido-educativo"
 IMAGEN = "/uploads/adjuntos/0b9c1a0e-3f4d-4c52-9b57-6f1f2a3b4c5d.png"
 OTRA_IMAGEN = "/uploads/adjuntos/7d1e2f3a-4b5c-4d6e-8f70-a1b2c3d4e5f6.jpg"
@@ -22,7 +28,7 @@ OTRA_IMAGEN = "/uploads/adjuntos/7d1e2f3a-4b5c-4d6e-8f70-a1b2c3d4e5f6.jpg"
 
 def _payload(**cambios):
     datos = {
-        "modulo_categoria": "Separación en la fuente",
+        "id_categoria": id_categoria_prueba("Separación en la fuente"),
         "titulo_tema": "Código de colores de bolsas",
         "cuerpo_texto": "Blanco: aprovechables. Negro: no aprovechables. Verde: orgánicos.",
     }
@@ -125,7 +131,7 @@ class TestLimpiezaDeAdjuntos:
         huerfana = self._archivo_viejo(tmp_path, "11111111-2222-4333-8444-555555555555.png")
         db.add(
             ContenidoEducativo(
-                modulo_categoria="Separación en la fuente",
+                id_categoria=id_categoria_prueba("Separación en la fuente"),
                 titulo_tema="Código de colores",
                 cuerpo_texto=f"Texto largo del módulo.\n\n![bolsa]({OTRA_IMAGEN})\n\nMás texto.",
                 fecha_publicacion=date.today(),
@@ -143,7 +149,7 @@ class TestLimpiezaDeAdjuntos:
         huerfana = self._archivo_viejo(tmp_path, "11111111-2222-4333-8444-555555555555.png")
         db.add(
             ContenidoEducativo(
-                modulo_categoria="Separación en la fuente",
+                id_categoria=id_categoria_prueba("Separación en la fuente"),
                 titulo_tema="Código de colores",
                 cuerpo_texto="Texto largo del módulo sin imágenes dentro.",
                 url_imagen=IMAGEN,

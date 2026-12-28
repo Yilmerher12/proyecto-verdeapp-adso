@@ -26,7 +26,6 @@ from app.schemas.auditoria_conjunto import (
     DESCRIPCION_MAX_LENGTH,
     DesempenoConjuntoResponse,
     NivelDesempeno,
-    TEMA_MAX_LENGTH,
     UltimaAuditoriaConjuntoResponse,
 )
 from app.services import auditoria_conjunto_service as service
@@ -46,6 +45,7 @@ def _a_response(auditoria: AuditoriaConjunto) -> AuditoriaConjuntoResponse:
         id_conjunto_residencial=auditoria.id_conjunto_residencial,
         nombre_conjunto=auditoria.conjunto.nombre_conjunto,
         nivel_desempeno=auditoria.nivel_desempeno,  # type: ignore[arg-type]
+        id_categoria=auditoria.id_categoria,
         tema_educativo=auditoria.tema_educativo,
         descripcion=auditoria.descripcion,
         ruta_evidencia=auditoria.ruta_evidencia,
@@ -65,21 +65,18 @@ def _a_response(auditoria: AuditoriaConjunto) -> AuditoriaConjuntoResponse:
 async def crear_auditoria(
     id_conjunto_residencial: UUID = Form(...),
     nivel_desempeno: NivelDesempeno = Form(...),
-    tema_educativo: str = Form(..., max_length=TEMA_MAX_LENGTH),
+    id_categoria: UUID = Form(...),
     descripcion: Optional[str] = Form(None, max_length=DESCRIPCION_MAX_LENGTH),
     evidencias: list[UploadFile] = File(...),
     current_user: Usuario = Depends(_requiere_reciclador),
     db: Session = Depends(get_db),
 ) -> AuditoriaConjuntoResponse:
-    if not tema_educativo.strip():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Selecciona un tema.")
-
     auditoria = await service.crear_auditoria(
         db=db,
         id_usuario_reciclador=current_user.id_usuario,
         id_conjunto_residencial=id_conjunto_residencial,
         nivel_desempeno=nivel_desempeno,
-        tema_educativo=tema_educativo,
+        id_categoria=id_categoria,
         descripcion=descripcion,
         evidencias=evidencias,
     )

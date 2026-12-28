@@ -23,6 +23,7 @@ const AUDITORIA: AuditoriaConjunto = {
   nombre_conjunto: "Los Alpes",
   nivel_desempeno: "BUENA",
   tema_educativo: "Separación en la fuente",
+  id_categoria: "Separación en la fuente",
   descripcion: null,
   ruta_evidencia: "/uploads/evidencias-auditoria/foto1.jpg",
   ruta_evidencia_2: null,

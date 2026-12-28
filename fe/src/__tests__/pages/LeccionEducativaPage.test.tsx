@@ -25,7 +25,12 @@ const CATEGORIA = "Residuos peligrosos del hogar";
 const ID1 = "00000000-0000-7000-8000-000000000001";
 const ID2 = "00000000-0000-7000-8000-000000000002";
 const ID3 = "00000000-0000-7000-8000-000000000003";
-const base = { url_imagen: null, fecha_publicacion: "2026-11-26", modulo_categoria: CATEGORIA };
+const base = {
+  url_imagen: null,
+  fecha_publicacion: "2026-11-26",
+  modulo_categoria: CATEGORIA,
+  id_categoria: CATEGORIA,
+};
 
 const modulos: ContenidoEducativo[] = [
   {

@@ -24,6 +24,7 @@ vi.mock("@/lib/contenidoEducativoApi", () => ({
 const CATEGORIA = "Residuos peligrosos del hogar";
 const base = {
   modulo_categoria: CATEGORIA,
+  id_categoria: CATEGORIA,
   cuerpo_texto: "x",
   url_video: null,
   url_guia: null,

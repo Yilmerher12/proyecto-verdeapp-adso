@@ -22,6 +22,8 @@ export default function Layout() {
         { ruta: "comentarios-punto", texto: "navegacion.comentariosPunto" },
         { ruta: "invitar-administrador", texto: "navegacion.invitarAdministrador" },
         { ruta: "asignar-conjunto", texto: "navegacion.asignarConjunto" },
+        { ruta: "modulo", texto: "navegacion.modulo" },
+        { ruta: "calificacion", texto: "navegacion.calificacion" },
       ]}
     />
   );

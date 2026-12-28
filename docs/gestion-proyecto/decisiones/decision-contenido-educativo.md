@@ -62,7 +62,7 @@ No se obliga a terminar el video antes del quiz.
 
 ### 3.1 Página de contenido educativo
 
-- «Calificaciones por conjunto» pasa a su propia opción del menú. No se borra.
+- «Calificaciones por conjunto» pasa a su propia opción del menú. No se borra. Hecho en el issue #959; en la app móvil es la pestaña «Calificaciones» dentro de «Contenido».
 - La página abre en los módulos, en una sola tarjeta y sin las tarjetas de resumen.
 - Módulos agrupados por categoría, plegadas al entrar. Se quita el selector de categoría y no hay paginación.
 - Al hacer clic en un módulo se abre «Ver», que también está en su menú de tres puntos. «Recomendado a» solo aparece dentro de «Ver».

@@ -15,7 +15,7 @@
 |---|---|
 | **Fecha** | 20 de noviembre de 2026 |
 | **Motor** | PostgreSQL 17 |
-| **Tablas** | 30 |
+| **Tablas** | 31 |
 | **Fuente** | Modelos SQLAlchemy de `be/app/models/` (la misma definición que usan las migraciones de `be/alembic/versions/`) |
 | **Documentos hermanos** | [Modelo entidad-relación](diagrama-er.md) · [Diagrama de clases](diagrama-clases.md) · [Casos de uso](casos-de-uso.md) |
 
@@ -39,10 +39,11 @@ administradores_conjunto(_id_administrador_, #id_usuario, nombre, apellidos, num
 administradores_conjuntos(_id_administrador_conjunto_, #id_administrador, #id_conjunto_residencial, fecha_asignacion, fecha_desvinculacion)
 agenda_conjunto(_id_, #id_conjunto_residencial, #autor_id, texto, url_evidencia, estado, created_at, archivado_en)
 archivos_subidos(_id_, #id_usuario, ruta, created_at)
-auditorias_conjunto(_id_auditoria_, #id_reciclador, #id_conjunto_residencial, nivel_desempeno, tema_educativo, descripcion, ruta_evidencia, ruta_evidencia_2, ruta_evidencia_3, created_at, orden_interno)
+categorias_educativas(_id_categoria_, nombre, frase, url_portada, orden, auditable, nombre_corto)
+auditorias_conjunto(_id_auditoria_, #id_reciclador, #id_conjunto_residencial, nivel_desempeno, #id_categoria, descripcion, ruta_evidencia, ruta_evidencia_2, ruta_evidencia_3, created_at, orden_interno)
 comunicados(_id_comunicado_, #id_conjunto_residencial, #id_administrador, destinatarios, tipo, texto, url_adjunto, fecha_evento, fecha_expiracion, created_at, fecha_edicion)
 conjuntos_residenciales(_id_conjunto_residencial_, #id_localidad, nombre_conjunto, nit, direccion, total_apartamentos, verificado, #verificado_por_id, codigo_acceso)
-contenido_educativo(_id_contenido_, modulo_categoria, titulo_tema, cuerpo_texto, fecha_publicacion, orden, url_video, url_guia, url_imagen)
+contenido_educativo(_id_contenido_, #id_categoria, titulo_tema, cuerpo_texto, fecha_publicacion, orden, url_video, url_guia, url_imagen)
 contenido_educativo_envios(_id_, #id_contenido, #id_conjunto_residencial, #enviado_por_id, created_at)
 contenido_educativo_vistos(#_id_usuario_, #_id_contenido_, visto_at)
 email_verification_tokens(_id_, #id_usuario, token, expires_at, used, created_at)
@@ -125,7 +126,7 @@ usuarios(_id_usuario_, #id_rol, correo_electronico, password, is_active, habilit
 | id_reciclador | UUID | No | FK → recicladores.id_reciclador | ON DELETE CASCADE |
 | id_conjunto_residencial | UUID | No | FK → conjuntos_residenciales.id_conjunto_residencial | ON DELETE CASCADE |
 | nivel_desempeno | VARCHAR(20) | No |  |  |
-| tema_educativo | VARCHAR(255) | No |  |  |
+| id_categoria | UUID | No | FK → categorias_educativas.id_categoria | ON DELETE RESTRICT; índice `ix_auditorias_conjunto_id_categoria` |
 | descripcion | TEXT | Sí |  |  |
 | ruta_evidencia | VARCHAR(500) | Sí |  |  |
 | ruta_evidencia_2 | VARCHAR(500) | Sí |  |  |
@@ -163,12 +164,24 @@ usuarios(_id_usuario_, #id_rol, correo_electronico, password, is_active, habilit
 | verificado_por_id | UUID | Sí | FK → usuarios.id_usuario |  |
 | codigo_acceso | VARCHAR(10) | No |  | UNIQUE |
 
+### categorias_educativas
+
+| Columna | Tipo PostgreSQL | ¿Acepta NULL? | Llave | Otras restricciones |
+| --- | --- | --- | --- | --- |
+| id_categoria | UUID | No | PK |  |
+| nombre | VARCHAR(255) | No |  | UNIQUE |
+| frase | VARCHAR(255) | No |  |  |
+| url_portada | VARCHAR(500) | Sí |  |  |
+| orden | INTEGER | No |  |  |
+| auditable | BOOLEAN | No |  | default true |
+| nombre_corto | VARCHAR(255) | Sí |  |  |
+
 ### contenido_educativo
 
 | Columna | Tipo PostgreSQL | ¿Acepta NULL? | Llave | Otras restricciones |
 | --- | --- | --- | --- | --- |
 | id_contenido | UUID | No | PK |  |
-| modulo_categoria | VARCHAR(255) | No |  |  |
+| id_categoria | UUID | No | FK → categorias_educativas.id_categoria | ON DELETE RESTRICT; índice `ix_contenido_educativo_id_categoria` |
 | titulo_tema | VARCHAR(255) | No |  |  |
 | cuerpo_texto | TEXT | No |  |  |
 | fecha_publicacion | DATE | No |  |  |

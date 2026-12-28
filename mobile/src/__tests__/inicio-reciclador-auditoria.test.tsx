@@ -49,7 +49,7 @@ async function abrir(
         })),
       };
     }
-    if (esRuta(config, "contenido-educativo")) return { status: 200, data: [] };
+    if (esRuta(config, "categorias-educativas")) return { status: 200, data: [] };
     if (esRuta(config, "auditorias-conjunto/mias")) {
       return { status: 200, data: { items: [], total: 0 } };
     }

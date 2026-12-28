@@ -127,7 +127,7 @@ describe("AppShell — grupo de Puntos de Acopio", () => {
     expect(queryByText("Recursos")).not.toBeInTheDocument();
   });
 
-  it("Administrador del Sistema: Puntos de acopio va bajo Panel principal y Recursos solo tiene Contenido educativo", () => {
+  it("Administrador del Sistema: Puntos de acopio va bajo Panel principal y Recursos tiene Contenido educativo y Calificaciones", () => {
     const { container, getByText } = renderComo(RoleId.ADMIN_SISTEMA);
 
     // ¿Qué? Issue #596: "Solicitudes" (con su contador) va justo bajo el panel principal.
@@ -140,6 +140,7 @@ describe("AppShell — grupo de Puntos de Acopio", () => {
     const gruposRecursos = getByText("Recursos").parentElement as HTMLElement;
     expect(Array.from(gruposRecursos.querySelectorAll("a")).map((a) => a.textContent)).toEqual([
       "Contenido educativo",
+      "Calificaciones",
     ]);
   });
 

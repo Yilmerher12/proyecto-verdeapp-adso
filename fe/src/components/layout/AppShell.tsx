@@ -285,6 +285,13 @@ export function AppShell({ children }: AppShellProps) {
           group: "recursos" as GrupoNav,
         },
         {
+          icon: ClipboardList,
+          label: t("appShell.nav.calificaciones"),
+          href: "/admin/calificaciones",
+          enabled: true,
+          group: "recursos" as GrupoNav,
+        },
+        {
           icon: Warehouse,
           label: t("appShell.nav.puntosAcopio"),
           href: "/admin/puntos-acopio",

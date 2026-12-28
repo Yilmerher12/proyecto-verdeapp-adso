@@ -156,7 +156,7 @@ Cada tanda baja estos números y la constante `BASE` de la prueba. Al cerrar el 
 - [x] `components/educativo/CategoriaField.tsx`
 - [x] `components/educativo/ContenidoRecomendadoCalificacion.tsx`
 - [x] `components/educativo/EnviarAConjuntosModal.tsx` (ventana)
-- [x] `components/educativo/IlustracionCategoria.tsx`
+- [x] `components/educativo/IlustracionCategoria.tsx` (retirado en el issue #959: ahora la portada es una imagen de la categoría)
 - [x] `components/educativo/ModuloEducativoModal.tsx` (ventana)
 - [x] `components/educativo/MuroLeccion.tsx`
 - [x] `components/educativo/ResumenMuro.tsx`

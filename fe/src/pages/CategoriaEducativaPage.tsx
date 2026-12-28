@@ -1,15 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Check, ChevronRight, FileText } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, ChevronRight, FileText } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Esqueleto } from "@/components/ui/Esqueleto";
 import { ANCHO_PAGINA } from "@/config/anchoPagina";
-import {
-  FRASE_CATEGORIA,
-  ICONOS_CATEGORIAS,
-  ICONO_CATEGORIA_DEFAULT,
-} from "@/config/categoriasEducativas";
+import { listarCategorias, type Categoria } from "@/lib/categoriasApi";
 import { useAuth } from "@/hooks/useAuth";
 import {
   listarContenido,
@@ -46,6 +42,7 @@ export function CategoriaEducativaPage() {
   const { user } = useAuth();
   const [contenido, setContenido] = useState<ContenidoEducativo[]>([]);
   const [vistos, setVistos] = useState<Set<string>>(new Set());
+  const [datos, setDatos] = useState<Categoria[]>([]);
   const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
@@ -54,6 +51,9 @@ export function CategoriaEducativaPage() {
       .then(setContenido)
       .catch(() => setContenido([]))
       .finally(() => setCargando(false));
+    listarCategorias()
+      .then(setDatos)
+      .catch(() => setDatos([]));
     listarVistos()
       .then((ids) => setVistos(new Set(ids)))
       .catch(() => setVistos(new Set()));
@@ -66,8 +66,7 @@ export function CategoriaEducativaPage() {
   const progreso = progresoDe(lecciones, vistos);
   const siguiente = primeraSinVer(lecciones, vistos);
   const porcentaje = progreso.total ? Math.round((progreso.vistos / progreso.total) * 100) : 0;
-  const Icono = ICONOS_CATEGORIAS[categoriaDecodificada] ?? ICONO_CATEGORIA_DEFAULT;
-  const claveFrase = FRASE_CATEGORIA[categoriaDecodificada];
+  const frase = datos.find((c) => c.nombre === categoriaDecodificada)?.frase;
 
   // ¿Qué? Las dos categorías que siguen a esta en el orden del catálogo (dando la vuelta al final).
   const otras = useMemo(() => {
@@ -113,7 +112,7 @@ export function CategoriaEducativaPage() {
               className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-50 text-accent-700 dark:bg-accent-300/10 dark:text-accent-400"
               aria-hidden="true"
             >
-              <Icono className="icon-md" />
+              <BookOpen className="icon-md" />
             </span>
             <div className="space-y-1">
               <h1
@@ -122,9 +121,7 @@ export function CategoriaEducativaPage() {
               >
                 {categoriaDecodificada}
               </h1>
-              {claveFrase && (
-                <p className="text-base text-gray-600 dark:text-gray-300">{t(claveFrase)}</p>
-              )}
+              {frase && <p className="text-base text-gray-600 dark:text-gray-300">{frase}</p>}
             </div>
             <p className="text-sm text-gray-600 dark:text-gray-300">
               {t("categoriaEducativa.lessonCount", { count: progreso.total })} ·{" "}
@@ -238,8 +235,7 @@ export function CategoriaEducativaPage() {
           </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {otras.map((nombre) => {
-              const OtroIcono = ICONOS_CATEGORIAS[nombre] ?? ICONO_CATEGORIA_DEFAULT;
-              const fraseOtra = FRASE_CATEGORIA[nombre];
+              const fraseOtra = datos.find((c) => c.nombre === nombre)?.frase;
               return (
                 <Link
                   key={nombre}
@@ -250,7 +246,7 @@ export function CategoriaEducativaPage() {
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-50 text-accent-700 dark:bg-accent-300/10 dark:text-accent-400"
                     aria-hidden="true"
                   >
-                    <OtroIcono className="icon-md" />
+                    <BookOpen className="icon-md" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-bold text-gray-900 dark:text-white">
@@ -258,7 +254,7 @@ export function CategoriaEducativaPage() {
                     </span>
                     {fraseOtra && (
                       <span className="block text-xs text-gray-600 dark:text-gray-300">
-                        {t(fraseOtra)}
+                        {fraseOtra}
                       </span>
                     )}
                   </span>

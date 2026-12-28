@@ -7,14 +7,9 @@ import { Alert } from "@/components/ui/Alert";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Esqueleto } from "@/components/ui/Esqueleto";
 import { extraerIdDeYoutube } from "@/lib/youtube";
-import { IlustracionCategoria } from "@/components/educativo/IlustracionCategoria";
+import { PortadaCategoria } from "@/components/educativo/PortadaCategoria";
 import { TuSemana } from "@/components/educativo/TuSemana";
-import {
-  FRASE_CATEGORIA,
-  ICONOS_CATEGORIAS,
-  ICONO_CATEGORIA_DEFAULT,
-} from "@/config/categoriasEducativas";
-import { imagenPropiaSegura } from "@/lib/enlaceSeguro";
+import { listarCategorias, type Categoria } from "@/lib/categoriasApi";
 import {
   listarContenido,
   listarVistos,
@@ -42,6 +37,7 @@ export function CatalogoEducativoPage() {
   const { t } = useTranslation();
   const [contenido, setContenido] = useState<ContenidoEducativo[]>([]);
   const [vistos, setVistos] = useState<Set<string>>(new Set());
+  const [datos, setDatos] = useState<Categoria[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,6 +46,10 @@ export function CatalogoEducativoPage() {
       .then(setContenido)
       .catch(() => setError(t("catalogoEducativo.loadError")))
       .finally(() => setCargando(false));
+    // ¿Impacto? Sin esta respuesta las tarjetas salen sin frase y con la portada genérica.
+    listarCategorias()
+      .then(setDatos)
+      .catch(() => setDatos([]));
     listarVistos()
       .then((ids) => setVistos(new Set(ids)))
       .catch(() => setVistos(new Set()));
@@ -97,7 +97,7 @@ export function CatalogoEducativoPage() {
             </header>
             <div className="flex flex-col gap-6 lg:flex-row lg:items-stretch">
               <div className="min-w-0 lg:flex-[1.7]">
-                <TuSemana contenido={contenido} vistos={vistos} />
+                <TuSemana contenido={contenido} vistos={vistos} categorias={datos} />
               </div>
               <section
                 aria-label={t("catalogoEducativo.progress.title")}
@@ -138,10 +138,8 @@ export function CatalogoEducativoPage() {
             </h2>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {categorias.map(({ nombre, modulos }) => {
-                const Icono = ICONOS_CATEGORIAS[nombre] ?? ICONO_CATEGORIA_DEFAULT;
-                const portada = imagenPropiaSegura(modulos.find((m) => m.url_imagen)?.url_imagen);
+                const categoria = datos.find((c) => c.nombre === nombre);
                 const progreso = progresoDe(modulos, vistos);
-                const claveFrase = FRASE_CATEGORIA[nombre];
                 return (
                   <Link
                     key={nombre}
@@ -152,22 +150,15 @@ export function CatalogoEducativoPage() {
                       className="relative h-36 bg-accent-50 dark:bg-accent-300/10"
                       aria-hidden="true"
                     >
-                      {portada ? (
-                        <img src={portada} alt="" className="h-full w-full object-cover" />
-                      ) : (
-                        <IlustracionCategoria categoria={nombre} />
-                      )}
-                      <span className="absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-accent-700 shadow dark:bg-night-card dark:text-accent-400">
-                        <Icono className="icon-md" />
-                      </span>
+                      <PortadaCategoria url={categoria?.url_portada} />
                     </div>
                     <div className="flex flex-1 flex-col gap-2 p-5">
                       <span className="text-base font-bold leading-snug text-gray-900 dark:text-white">
                         {nombre}
                       </span>
-                      {claveFrase && (
+                      {categoria && (
                         <span className="text-sm text-gray-600 dark:text-gray-300">
-                          {t(claveFrase)}
+                          {categoria.frase}
                         </span>
                       )}
                       <div className="mt-auto space-y-2 pt-3">

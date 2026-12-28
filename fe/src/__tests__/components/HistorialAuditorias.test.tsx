@@ -22,6 +22,7 @@ const auditoria = (n: number, idConjunto = "c1", nombre = "Los Alpes"): Auditori
   nombre_conjunto: nombre,
   nivel_desempeno: "BUENA",
   tema_educativo: `Tema ${n}`,
+  id_categoria: `Tema ${n}`,
   descripcion: null,
   ruta_evidencia: "/x.jpg",
   ruta_evidencia_2: null,

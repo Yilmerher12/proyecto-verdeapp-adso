@@ -1,10 +1,7 @@
 /**
  * Archivo: __tests__/pages/AdminContenidoEducativoPage.test.tsx
- * Descripción: Tests del panel de administración del catálogo educativo
- *              (HU-012 crear, HU-013 editar, HU-014 eliminar) y del
- *              rediseño de RQF-009, RQF-010 y RQF-013: pestaña "Calificaciones por conjunto" por
- *              semana, "Sin recomendar", vista previa en vivo, y el envío
- *              manual de un módulo a uno o varios conjuntos.
+ * Descripción: Tests de "Contenido educativo" del Administrador del Sistema: categorías plegables y su
+ *              ventana (issue #959), módulos (HU-012 a HU-014), vista previa y envío a conjuntos.
  * ¿Para qué? La página usa axios directo (vía las funciones de
  *           contenidoEducativoApi/auditoriaConjuntoApi, y directo para el
  *           buscador de conjuntos) — se mockea "axios" una sola vez, igual
@@ -12,14 +9,14 @@
  *           separado.
  */
 
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi, beforeEach, afterEach } from "vitest";
 import { AdminContenidoEducativoPage } from "@/pages/AdminContenidoEducativoPage";
 import { renderWithProviders, mockUser } from "../helpers";
 import type { ContenidoEducativo } from "@/lib/contenidoEducativoApi";
 import type { AuditoriaAdmin } from "@/lib/auditoriaConjuntoApi";
-import { domingoDeLunesUTC, fechaBogota, isoToDateInputUTC } from "@/lib/dateFormat";
+import type { Categoria } from "@/lib/categoriasApi";
 
 const mockGet = vi.fn();
 const mockPost = vi.fn();
@@ -44,11 +41,11 @@ vi.mock("axios", () => {
 //       distinta y las aserciones de "semana en curso"/"deshabilitar
 //       siguiente" dejarían de ser confiables.
 const HOY_FIJO = new Date("2026-09-21T10:00:00Z");
-const SEMANA_ACTUAL = "2026-09-21";
 
 const moduloExistente: ContenidoEducativo = {
   id_contenido: "00000000-0000-7000-8000-000000000001",
   modulo_categoria: "Separación en la fuente",
+  id_categoria: "cat-1",
   titulo_tema: "Código de colores",
   cuerpo_texto: "Blanco, negro y verde. Separa bien tus residuos en casa.",
   url_video: null,
@@ -56,6 +53,18 @@ const moduloExistente: ContenidoEducativo = {
   url_imagen: null,
   fecha_publicacion: "2026-08-18",
   orden: 1,
+};
+
+const categoria: Categoria = {
+  id_categoria: "cat-1",
+  nombre: "Separación en la fuente",
+  frase: "Qué va en cada bolsa",
+  url_portada: null,
+  orden: 1,
+  auditable: true,
+  nombre_corto: null,
+  total_modulos: 1,
+  puede_eliminarse: false,
 };
 
 const califMalo: AuditoriaAdmin = {
@@ -66,6 +75,7 @@ const califMalo: AuditoriaAdmin = {
   nombre_localidad: "Usaquén",
   nivel_desempeno: "DEFICIENTE",
   tema_educativo: "Separación en la fuente",
+  id_categoria: "Separación en la fuente",
   descripcion: "Bolsas mezcladas en varios pisos.",
   ruta_evidencia: "/uploads/evidencias-auditoria/foto1.jpg",
   ruta_evidencia_2: null,
@@ -73,44 +83,6 @@ const califMalo: AuditoriaAdmin = {
   created_at: "2026-09-21T09:00:00Z",
   nombre_reciclador: "Carlos Gómez",
   avisados: 12,
-};
-
-// ¿Qué? Mismo conjunto que califMalo (c1), otro día de la semana y nivel Regular.
-const califRegular: AuditoriaAdmin = {
-  ...califMalo,
-  id_auditoria: "a3",
-  nivel_desempeno: "REGULAR",
-  descripcion: "Faltan bolsas verdes.",
-  created_at: "2026-09-23T15:00:00Z",
-};
-
-// ¿Qué? 2026-09-28T02:00Z = domingo 27 a las 9 p. m. en Bogotá: todavía es del 27, no del 28.
-const califDomingoNoche: AuditoriaAdmin = {
-  ...califMalo,
-  id_auditoria: "a4",
-  nivel_desempeno: "BUENA",
-  nombre_conjunto: "Conjunto Domingo",
-  id_conjunto_residencial: "c3",
-  id_localidad: 2,
-  nombre_localidad: "Chapinero",
-  created_at: "2026-09-28T02:00:00Z",
-};
-
-const califBueno: AuditoriaAdmin = {
-  id_auditoria: "a2",
-  id_conjunto_residencial: "c2",
-  nombre_conjunto: "Reserva de Prueba",
-  id_localidad: 2,
-  nombre_localidad: "Chapinero",
-  nivel_desempeno: "BUENA",
-  tema_educativo: "Tipos de residuos y su preparación",
-  descripcion: null,
-  ruta_evidencia: "/uploads/evidencias-auditoria/foto2.jpg",
-  ruta_evidencia_2: null,
-  ruta_evidencia_3: null,
-  created_at: "2026-09-22T09:00:00Z",
-  nombre_reciclador: "Marta Peña",
-  avisados: 0,
 };
 
 // ¿Qué? Distingue las 4 rutas que golpea la página: catálogo, envíos de un
@@ -121,13 +93,9 @@ const califBueno: AuditoriaAdmin = {
 //       que /auditorias-conjunto/admin nunca devuelva un arreglo plano
 //       donde el componente espera { items, total }.
 function respuestaPorDefecto(url: string) {
+  if (url.includes("/categorias-educativas")) return { data: [categoria] };
   if (url.includes("/contenido-educativo") && url.includes("/envios")) return { data: [] };
   if (url.includes("/contenido-educativo")) return { data: [] };
-  if (url.includes("/auditorias-conjunto/admin/resumen-semana")) {
-    return {
-      data: { lunes: SEMANA_ACTUAL, bueno: 0, regular: 0, malo: 0, temas_con_recomendacion: [] },
-    };
-  }
   if (url.includes("/auditorias-conjunto/admin")) {
     return { data: { items: [], total: 0, conteos: { BUENA: 0, REGULAR: 0, DEFICIENTE: 0 } } };
   }
@@ -139,131 +107,9 @@ function mockRespuestasVacias() {
   mockGet.mockImplementation((url: string) => Promise.resolve(respuestaPorDefecto(url)));
 }
 
-// ¿Qué? Issue #618: simula el servidor de calificaciones — filtra, ordena, corta en páginas y cuenta por nivel
-//       igual que GET /auditorias-conjunto/admin, y responde el resumen de la semana, las localidades y los
-//       conjuntos. Así las pruebas comprueban lo que la pantalla PIDE y lo que muestra con la respuesta.
-function simularServidor(
-  auditorias: AuditoriaAdmin[],
-  extra: { modulos?: ContenidoEducativo[] } = {},
-) {
-  const dia = (iso: string) => fechaBogota(iso);
-  mockGet.mockImplementation((url: string, config?: { params?: Record<string, unknown> }) => {
-    const params = config?.params ?? {};
-    if (url.includes("/auditorias-conjunto/admin/resumen-semana")) {
-      const lunes = String(params.lunes);
-      const domingo = isoToDateInputUTC(domingoDeLunesUTC(lunes).toISOString());
-      const semana = auditorias.filter(
-        (a) => dia(a.created_at) >= lunes && dia(a.created_at) <= domingo,
-      );
-      return Promise.resolve({
-        data: {
-          lunes,
-          bueno: semana.filter((a) => a.nivel_desempeno === "BUENA").length,
-          regular: semana.filter((a) => a.nivel_desempeno === "REGULAR").length,
-          malo: semana.filter((a) => a.nivel_desempeno === "DEFICIENTE").length,
-          temas_con_recomendacion: [
-            ...new Set(
-              semana.filter((a) => a.nivel_desempeno !== "BUENA").map((a) => a.tema_educativo),
-            ),
-          ],
-        },
-      });
-    }
-    if (url.includes("/auditorias-conjunto/admin")) {
-      const {
-        desde,
-        hasta,
-        id_localidad,
-        id_conjunto,
-        buscar,
-        nivel,
-        orden = "recientes",
-        limit = 100,
-        offset = 0,
-      } = params as {
-        desde?: string;
-        hasta?: string;
-        id_localidad?: number;
-        id_conjunto?: string;
-        buscar?: string;
-        nivel?: string;
-        orden?: string;
-        limit?: number;
-        offset?: number;
-      };
-      const q = buscar?.toLowerCase();
-      const sinNivel = auditorias
-        .filter((a) => !desde || dia(a.created_at) >= desde)
-        .filter((a) => !hasta || dia(a.created_at) <= hasta)
-        .filter((a) => !id_localidad || a.id_localidad === id_localidad)
-        .filter((a) => !id_conjunto || a.id_conjunto_residencial === id_conjunto)
-        .filter(
-          (a) =>
-            !q ||
-            `${a.nombre_conjunto} ${a.tema_educativo} ${a.descripcion ?? ""}`
-              .toLowerCase()
-              .includes(q),
-        );
-      const gravedad: Record<string, number> = { DEFICIENTE: 0, REGULAR: 1, BUENA: 2 };
-      const masReciente = (a: AuditoriaAdmin, b: AuditoriaAdmin) =>
-        a.created_at < b.created_at ? 1 : -1;
-      const comparadores: Record<string, (a: AuditoriaAdmin, b: AuditoriaAdmin) => number> = {
-        criticas: (a, b) =>
-          gravedad[a.nivel_desempeno] - gravedad[b.nivel_desempeno] || masReciente(a, b),
-        recientes: masReciente,
-        conjunto: (a, b) => a.nombre_conjunto.localeCompare(b.nombre_conjunto) || masReciente(a, b),
-      };
-      const filtradas = sinNivel
-        .filter((a) => !nivel || a.nivel_desempeno === nivel)
-        .sort(comparadores[orden]);
-      const cuenta = (n: string) => sinNivel.filter((a) => a.nivel_desempeno === n).length;
-      return Promise.resolve({
-        data: {
-          items: filtradas.slice(offset, offset + limit),
-          total: filtradas.length,
-          conteos: {
-            BUENA: cuenta("BUENA"),
-            REGULAR: cuenta("REGULAR"),
-            DEFICIENTE: cuenta("DEFICIENTE"),
-          },
-        },
-      });
-    }
-    if (url.includes("/geography/localidades")) {
-      return Promise.resolve({
-        data: [
-          { id_localidad: 1, nombre_localidad: "Usaquén" },
-          { id_localidad: 2, nombre_localidad: "Chapinero" },
-        ],
-      });
-    }
-    if (url.includes("/geography/conjuntos/todos")) {
-      const idLocalidad = params.id_localidad as number | undefined;
-      const conjuntos = new Map(auditorias.map((a) => [a.id_conjunto_residencial, a]));
-      return Promise.resolve({
-        data: [...conjuntos.values()]
-          .filter((a) => !idLocalidad || a.id_localidad === idLocalidad)
-          .map((a) => ({
-            id_conjunto_residencial: a.id_conjunto_residencial,
-            nombre_conjunto: a.nombre_conjunto,
-            nombre_localidad: a.nombre_localidad,
-          })),
-      });
-    }
-    if (url.includes("/contenido-educativo") && !url.includes("/envios"))
-      return Promise.resolve({ data: extra.modulos ?? [] });
-    return Promise.resolve(respuestaPorDefecto(url));
-  });
-}
-
-// ¿Qué? Los nombres de conjunto también salen como <option> del selector de conjunto: se busca
-//       dentro de la tabla para no encontrar el mismo texto dos veces.
-const enTabla = () => within(screen.getByRole("table"));
-// ¿Qué? La primera vez la tabla aparece cuando llega la respuesta (antes se muestra "Cargando…").
-const tablaLista = async () => within(await screen.findByRole("table"));
-
-function renderPage() {
+function renderPage(initialRoute?: string) {
   return renderWithProviders(<AdminContenidoEducativoPage />, {
+    initialRoute,
     authContext: { user: mockUser, isAuthenticated: true },
   });
 }
@@ -283,538 +129,15 @@ describe("AdminContenidoEducativoPage", () => {
     vi.useRealTimers();
   });
 
-  it("muestra el título del panel y las dos pestañas", async () => {
-    renderPage();
-    expect(screen.getByText("Contenido educativo")).toBeInTheDocument();
-    expect(
-      await screen.findByRole("button", { name: /Calificaciones por conjunto/ }),
-    ).toHaveAttribute("class", expect.stringContaining("bg-accent-700"));
-    expect(screen.getByRole("button", { name: "Módulos" })).toBeInTheDocument();
-  });
-
-  // ¿Qué? Issue #619: se quitó "Recoger / Ver calificaciones / Ver módulos"; el panel queda siempre abierto.
-  it("el panel ya no se recoge: no hay botón Recoger en ninguna pestaña", async () => {
-    const user = userEvent.setup({ delay: null });
-    renderPage();
-    await screen.findByText("Todavía no hay calificaciones en este periodo.");
-    expect(screen.queryByRole("button", { name: "Recoger" })).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Módulos" }));
-    expect(await screen.findByText("Todavía no hay módulos creados.")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /Recoger|Ver módulos|Ver calificaciones/ }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("un clic en las pestañas cambia de pestaña", async () => {
-    const user = userEvent.setup({ delay: null });
-    renderPage();
-    await screen.findByText("Todavía no hay calificaciones en este periodo.");
-
-    await user.click(screen.getByRole("button", { name: "Módulos" }));
-    expect(await screen.findByText("Todavía no hay módulos creados.")).toBeInTheDocument();
-    expect(
-      screen.queryByText("Todavía no hay calificaciones en este periodo."),
-    ).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: /Calificaciones por conjunto/ }));
-    expect(
-      await screen.findByText("Todavía no hay calificaciones en este periodo."),
-    ).toBeInTheDocument();
-  });
-
-  it("las tarjetas de arriba dicen lo que cuentan: 'Temas sin recomendación' y 'Calificaciones de esta semana'", async () => {
-    renderPage();
-    expect(await screen.findByText("Temas sin recomendación")).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: /Calificaciones de esta semana · 21–27 sep/ }),
-    ).toBeInTheDocument();
-  });
-
-  describe("pestaña Calificaciones por conjunto", () => {
-    // ¿Qué? Issue #618: el servidor filtra, ordena y corta; estas pruebas simulan ese servidor y comprueban lo que la
-    //       pantalla le pide y lo que muestra con su respuesta.
-    const pedidosAAuditorias = () =>
-      mockGet.mock.calls
-        .filter(([url]) => String(url).endsWith("/auditorias-conjunto/admin"))
-        .map(([, config]) => (config as { params: Record<string, unknown> }).params);
-    const ultimoPedido = () => pedidosAAuditorias().at(-1)!;
-
-    // ¿Qué? Cada calificación se identifica por su observación (la 4.ª celda de la fila).
-    const OBS_MALO = "Bolsas mezcladas en varios pisos.";
-    const OBS_REGULAR = "Faltan bolsas verdes.";
-    const OBS_DOMINGO = "Todo en orden el domingo.";
-    const domingo: AuditoriaAdmin = { ...califDomingoNoche, descripcion: OBS_DOMINGO };
-
-    const observacionesEnTabla = () =>
-      enTabla()
-        .getAllByRole("row")
-        .slice(1)
-        .map((fila) => within(fila).getAllByRole("cell")[3].textContent);
-
-    const montar = async (items: AuditoriaAdmin[]) => {
-      simularServidor(items);
-      const user = userEvent.setup({ delay: null });
-      renderPage();
-      await screen.findByRole("table");
-      return user;
-    };
-
-    it("consulta la semana actual al montar, de a 10 filas y con el peor primero", async () => {
-      renderPage();
-      await waitFor(() => expect(pedidosAAuditorias().length).toBeGreaterThan(0));
-      expect(pedidosAAuditorias()).toContainEqual(
-        expect.objectContaining({
-          desde: SEMANA_ACTUAL,
-          hasta: "2026-09-27",
-          limit: 10,
-          offset: 0,
-          orden: "criticas",
-        }),
-      );
-    });
-
-    // ¿Qué? Domingo 20 de septiembre a las 9 p. m. en Bogotá = lunes 21 a las 2 a. m. en UTC.
-    // ¿Para qué? El backend corta la semana en hora de Bogotá: ese domingo todavía es de la semana
-    //           del 14 al 20, así que la pantalla no debe dar por empezada la del 21.
-    it("el domingo en la noche (hora de Bogotá) la semana en curso sigue siendo la que termina ese domingo", async () => {
-      vi.setSystemTime(new Date("2026-09-21T02:00:00Z"));
-      renderPage();
-
-      await screen.findByText("14–20 sep");
-      expect(screen.getByRole("button", { name: "Semana siguiente" })).toBeDisabled();
-      await waitFor(() =>
-        expect(pedidosAAuditorias()).toContainEqual(
-          expect.objectContaining({ desde: "2026-09-14", hasta: "2026-09-20" }),
-        ),
-      );
-    });
-
-    it("sin calificaciones y sin filtros dice que todavía no hay en el periodo (no 'con esos filtros')", async () => {
-      renderPage();
-      expect(
-        await screen.findByText("Todavía no hay calificaciones en este periodo."),
-      ).toBeInTheDocument();
-    });
-
-    it("lista las calificaciones de la semana con su semáforo y sus observaciones", async () => {
-      await montar([califMalo, califBueno]);
-      expect(enTabla().getByText("Reserva de Prueba")).toBeInTheDocument();
-      expect(screen.getByText("Bolsas mezcladas en varios pisos.")).toBeInTheDocument();
-      // ¿Qué? Se acota al <tr> de cada calificación porque "Malo"/"Bueno" también aparecen como etiquetas fijas
-      //       en la tarjeta "Semana en curso" — sin acotar, getByText encuentra dos coincidencias.
-      const filaMalo = enTabla().getByText("Torres de Aranjuez").closest("tr")!;
-      expect(within(filaMalo).getByText("Malo")).toBeInTheDocument();
-      const filaBuena = enTabla().getByText("Reserva de Prueba").closest("tr")!;
-      expect(within(filaBuena).getByText("Bueno")).toBeInTheDocument();
-    });
-
-    it("los botones de nivel muestran los conteos del servidor y filtran pidiéndolo al servidor", async () => {
-      const user = await montar([califMalo, califBueno, califRegular, domingo]);
-      expect(screen.getByRole("button", { name: "Todas 4" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Malo 1" })).toBeInTheDocument();
-
-      await user.click(screen.getByRole("button", { name: "Malo 1" }));
-
-      await waitFor(() =>
-        expect(ultimoPedido()).toEqual(expect.objectContaining({ nivel: "DEFICIENTE", offset: 0 })),
-      );
-      await waitFor(() => expect(observacionesEnTabla()).toEqual([OBS_MALO]));
-      // Los conteos no cambian al elegir un nivel: cuentan con los demás filtros, no con este.
-      expect(screen.getByRole("button", { name: "Regular 1" })).toBeInTheDocument();
-    });
-
-    it("la búsqueda espera a que termines de escribir y se la manda al servidor", async () => {
-      const user = await montar([califMalo, califBueno]);
-      const antes = pedidosAAuditorias().length;
-
-      await user.type(screen.getByPlaceholderText("Buscar conjunto u observación…"), "Reserva");
-
-      await waitFor(() =>
-        expect(ultimoPedido()).toEqual(expect.objectContaining({ buscar: "Reserva" })),
-      );
-      // Una sola petición nueva con el texto completo, no una por tecla.
-      expect(pedidosAAuditorias().length - antes).toBeLessThanOrEqual(2);
-      await waitFor(() =>
-        expect(enTabla().queryByText("Torres de Aranjuez")).not.toBeInTheDocument(),
-      );
-      expect(enTabla().getByText("Reserva de Prueba")).toBeInTheDocument();
-    });
-
-    it("al elegir una localidad pide solo esa localidad y los conteos se recalculan", async () => {
-      const user = await montar([califMalo, califBueno, califRegular, domingo]);
-      await screen.findByRole("option", { name: "Chapinero" });
-
-      await user.selectOptions(screen.getByLabelText("Localidad"), "2");
-
-      await waitFor(() =>
-        expect(ultimoPedido()).toEqual(expect.objectContaining({ id_localidad: 2 })),
-      );
-      expect(await screen.findByRole("button", { name: "Todas 2" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Malo 0" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Bueno 2" })).toBeInTheDocument();
-    });
-
-    it("elige un conjunto en el buscador (acotado a la localidad) y se lo manda al servidor", async () => {
-      const user = await montar([califMalo, califBueno, califRegular]);
-      await screen.findByRole("option", { name: "Usaquén" });
-      await user.selectOptions(screen.getByLabelText("Localidad"), "1");
-
-      await user.type(screen.getByPlaceholderText("Buscar conjunto…"), "Torres");
-      await user.click(await screen.findByText("Torres de Aranjuez — Usaquén"));
-
-      await waitFor(() =>
-        expect(ultimoPedido()).toEqual(
-          expect.objectContaining({ id_localidad: 1, id_conjunto: "c1" }),
-        ),
-      );
-      expect(mockGet).toHaveBeenCalledWith(
-        expect.stringContaining("/geography/conjuntos/todos"),
-        expect.objectContaining({ params: expect.objectContaining({ id_localidad: 1 }) }),
-      );
-      await waitFor(() => expect(observacionesEnTabla()).toEqual([OBS_MALO, OBS_REGULAR]));
-    });
-
-    it("al cambiar de localidad se reinicia el conjunto elegido (podría no ser de la nueva)", async () => {
-      const user = await montar([califMalo, califBueno, califRegular]);
-      await screen.findByRole("option", { name: "Chapinero" });
-      await user.selectOptions(screen.getByLabelText("Localidad"), "1");
-      await user.type(screen.getByPlaceholderText("Buscar conjunto…"), "Torres");
-      await user.click(await screen.findByText("Torres de Aranjuez — Usaquén"));
-      await waitFor(() =>
-        expect(ultimoPedido()).toEqual(expect.objectContaining({ id_conjunto: "c1" })),
-      );
-
-      await user.selectOptions(screen.getByLabelText("Localidad"), "2");
-
-      await waitFor(() => expect(ultimoPedido()).not.toHaveProperty("id_conjunto", "c1"));
-      expect(ultimoPedido()).toEqual(expect.objectContaining({ id_localidad: 2 }));
-    });
-
-    it("ordena: peor calificación primero por defecto, y se puede cambiar", async () => {
-      const user = await montar([califMalo, califBueno, califRegular, domingo]);
-      expect(observacionesEnTabla()).toEqual([
-        OBS_MALO,
-        OBS_REGULAR,
-        OBS_DOMINGO,
-        "Sin observaciones",
-      ]);
-
-      await user.selectOptions(screen.getByLabelText("Ordenar por"), "recientes");
-      await waitFor(() =>
-        expect(observacionesEnTabla()).toEqual([
-          OBS_DOMINGO,
-          OBS_REGULAR,
-          "Sin observaciones",
-          OBS_MALO,
-        ]),
-      );
-      expect(ultimoPedido()).toEqual(expect.objectContaining({ orden: "recientes" }));
-
-      await user.selectOptions(screen.getByLabelText("Ordenar por"), "conjunto");
-      await waitFor(() =>
-        expect(observacionesEnTabla()).toEqual([
-          OBS_DOMINGO,
-          "Sin observaciones",
-          OBS_REGULAR,
-          OBS_MALO,
-        ]),
-      );
-    });
-
-    it("'Limpiar filtros' solo aparece con algún filtro activo y los deja todos en blanco", async () => {
-      const user = await montar([califMalo, califBueno, califRegular, domingo]);
-      await screen.findByRole("option", { name: "Usaquén" });
-      expect(screen.queryByRole("button", { name: "Limpiar filtros" })).not.toBeInTheDocument();
-
-      await user.selectOptions(screen.getByLabelText("Localidad"), "1");
-      await user.click(screen.getByRole("button", { name: /^Malo/ }));
-      await user.type(screen.getByPlaceholderText("Buscar conjunto u observación…"), "bolsas");
-      await user.click(await screen.findByRole("button", { name: "Limpiar filtros" }));
-
-      await waitFor(() => expect(ultimoPedido().buscar).toBeUndefined());
-      expect(ultimoPedido().nivel).toBeUndefined();
-      expect(ultimoPedido().id_localidad).toBeUndefined();
-      expect(screen.getByLabelText("Localidad")).toHaveValue("");
-      expect(screen.getByPlaceholderText("Buscar conjunto u observación…")).toHaveValue("");
-      expect(screen.queryByRole("button", { name: "Limpiar filtros" })).not.toBeInTheDocument();
-    });
-
-    it("con filtros sin resultados dice 'con esos filtros'", async () => {
-      const user = await montar([califMalo, califBueno]);
-      await user.type(screen.getByPlaceholderText("Buscar conjunto u observación…"), "zzz");
-      expect(
-        await screen.findByText("No hay calificaciones con esos filtros en este periodo."),
-      ).toBeInTheDocument();
-    });
-
-    describe("paginación", () => {
-      const muchas = Array.from({ length: 12 }, (_, i) => ({
-        ...califMalo,
-        id_auditoria: `m${i}`,
-        nombre_conjunto: `Conjunto ${String(i).padStart(2, "0")}`,
-        descripcion: `Obs ${i}`,
-        created_at: `2026-09-21T${String(10 + i).padStart(2, "0")}:00:00Z`,
-      }));
-
-      it("muestra 10 filas, el total y pide la siguiente página al servidor", async () => {
-        const user = await montar(muchas);
-        expect(observacionesEnTabla()).toHaveLength(10);
-        expect(screen.getByText("Mostrando 1–10 de 12")).toBeInTheDocument();
-
-        await user.click(screen.getByRole("button", { name: "Página siguiente" }));
-
-        await waitFor(() =>
-          expect(ultimoPedido()).toEqual(expect.objectContaining({ offset: 10, limit: 10 })),
-        );
-        expect(await screen.findByText("Mostrando 11–12 de 12")).toBeInTheDocument();
-        expect(observacionesEnTabla()).toHaveLength(2);
-      });
-
-      it("cambiar un filtro vuelve a la página 1", async () => {
-        const user = await montar(muchas);
-        await user.click(screen.getByRole("button", { name: "Página siguiente" }));
-        await screen.findByText("Mostrando 11–12 de 12");
-
-        await user.selectOptions(screen.getByLabelText("Ordenar por"), "recientes");
-
-        await waitFor(() =>
-          expect(ultimoPedido()).toEqual(
-            expect.objectContaining({ offset: 0, orden: "recientes" }),
-          ),
-        );
-        expect(await screen.findByText("Mostrando 1–10 de 12")).toBeInTheDocument();
-      });
-    });
-
-    describe("periodo: semana, mes o personalizado", () => {
-      it("navega a la semana anterior, y 'siguiente' se deshabilita en la semana en curso", async () => {
-        const user = userEvent.setup({ delay: null });
-        renderPage();
-        await screen.findByText("21–27 sep");
-        expect(screen.getByRole("button", { name: "Semana siguiente" })).toBeDisabled();
-
-        await user.click(screen.getByRole("button", { name: "Semana anterior" }));
-
-        expect(await screen.findByText("14–20 sep")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Semana siguiente" })).not.toBeDisabled();
-        await waitFor(() =>
-          expect(ultimoPedido()).toEqual(
-            expect.objectContaining({ desde: "2026-09-14", hasta: "2026-09-20" }),
-          ),
-        );
-      });
-
-      it("el modo Mes pide el mes entero, se mueve con flechas y no pasa del mes actual", async () => {
-        const user = userEvent.setup({ delay: null });
-        renderPage();
-        await screen.findByText("21–27 sep");
-
-        await user.click(screen.getByRole("tab", { name: "Mes" }));
-
-        expect(await screen.findByText(/septiembre de 2026/i)).toBeInTheDocument();
-        await waitFor(() =>
-          expect(ultimoPedido()).toEqual(
-            expect.objectContaining({ desde: "2026-09-01", hasta: "2026-09-30" }),
-          ),
-        );
-        expect(screen.getByRole("button", { name: "Mes siguiente" })).toBeDisabled();
-
-        await user.click(screen.getByRole("button", { name: "Mes anterior" }));
-
-        expect(await screen.findByText(/agosto de 2026/i)).toBeInTheDocument();
-        await waitFor(() =>
-          expect(ultimoPedido()).toEqual(
-            expect.objectContaining({ desde: "2026-08-01", hasta: "2026-08-31" }),
-          ),
-        );
-        expect(screen.getByRole("button", { name: "Mes siguiente" })).not.toBeDisabled();
-      });
-
-      it("el modo Personalizado acepta cualquier rango, con varias semanas", async () => {
-        const user = userEvent.setup({ delay: null });
-        renderPage();
-        await screen.findByText("21–27 sep");
-
-        await user.click(screen.getByRole("tab", { name: "Personalizado" }));
-        fireEvent.change(screen.getByLabelText("Desde"), { target: { value: "2026-08-10" } });
-        fireEvent.change(screen.getByLabelText("Hasta"), { target: { value: "2026-09-15" } });
-
-        await waitFor(() =>
-          expect(ultimoPedido()).toEqual(
-            expect.objectContaining({ desde: "2026-08-10", hasta: "2026-09-15" }),
-          ),
-        );
-        // No se puede elegir una fecha futura.
-        expect(screen.getByLabelText("Hasta")).toHaveAttribute("max", "2026-09-21");
-      });
-
-      it("'Hasta' anterior a 'Desde' se avisa y no se manda al servidor", async () => {
-        const user = userEvent.setup({ delay: null });
-        renderPage();
-        await screen.findByText("21–27 sep");
-        await user.click(screen.getByRole("tab", { name: "Personalizado" }));
-        fireEvent.change(screen.getByLabelText("Desde"), { target: { value: "2026-09-15" } });
-        await waitFor(() =>
-          expect(ultimoPedido()).toEqual(expect.objectContaining({ desde: "2026-09-15" })),
-        );
-        const pedidos = pedidosAAuditorias().length;
-
-        fireEvent.change(screen.getByLabelText("Hasta"), { target: { value: "2026-09-01" } });
-
-        expect(await screen.findByRole("alert")).toHaveTextContent(
-          '"Hasta" no puede ser anterior a "Desde".',
-        );
-        expect(pedidosAAuditorias().length).toBe(pedidos);
-      });
-    });
-
-    describe("semana en curso vacía", () => {
-      const califSemanaPasada: AuditoriaAdmin = {
-        ...califBueno,
-        created_at: "2026-09-20T09:00:00Z",
-      };
-
-      it("abre en la última semana con datos y lo explica, con un botón para volver a esta semana", async () => {
-        simularServidor([califSemanaPasada]); // 20 de septiembre: la semana en curso (21–27) no tiene nada
-        const user = userEvent.setup({ delay: null });
-        renderPage();
-
-        expect(
-          await screen.findByText(/La semana en curso todavía no tiene calificaciones/),
-        ).toBeInTheDocument();
-        expect(screen.getByText(/última semana con datos \(14–20 sep\)/)).toBeInTheDocument();
-        expect(await (await tablaLista()).findByText("Reserva de Prueba")).toBeInTheDocument();
-
-        await user.click(screen.getByRole("button", { name: "Ver esta semana" }));
-
-        expect(await screen.findByText("21–27 sep")).toBeInTheDocument();
-        expect(
-          screen.queryByText(/La semana en curso todavía no tiene calificaciones/),
-        ).not.toBeInTheDocument();
-        expect(
-          await screen.findByText("Todavía no hay calificaciones en este periodo."),
-        ).toBeInTheDocument();
-      });
-
-      it("no salta de semana si la semana en curso sí tiene calificaciones", async () => {
-        await montar([califMalo, califBueno]);
-        expect(screen.getByText("21–27 sep")).toBeInTheDocument();
-        expect(
-          screen.queryByText(/La semana en curso todavía no tiene calificaciones/),
-        ).not.toBeInTheDocument();
-      });
-
-      it("la franja desaparece al moverse de semana por cuenta propia", async () => {
-        simularServidor([califSemanaPasada]);
-        const user = userEvent.setup({ delay: null });
-        renderPage();
-        await screen.findByText(/La semana en curso todavía no tiene calificaciones/);
-
-        await user.click(screen.getByRole("button", { name: "Semana anterior" }));
-
-        expect(
-          screen.queryByText(/La semana en curso todavía no tiene calificaciones/),
-        ).not.toBeInTheDocument();
-      });
-    });
-
-    it("las tarjetas de arriba salen del resumen del servidor", async () => {
-      simularServidor([califMalo, califRegular, califBueno]);
-      renderPage();
-      await waitFor(() =>
-        expect(mockGet).toHaveBeenCalledWith(
-          expect.stringContaining("/auditorias-conjunto/admin/resumen-semana"),
-          expect.objectContaining({ params: { lunes: SEMANA_ACTUAL } }),
-        ),
-      );
-    });
-
-    it("abre el modal de la auditoría de una calificación Mala, con las fotos y el módulo recomendado", async () => {
-      simularServidor([califMalo], { modulos: [moduloExistente] });
-      const user = userEvent.setup({ delay: null });
-      renderPage();
-      await user.click(await (await tablaLista()).findByText("Torres de Aranjuez"));
-
-      // ¿Qué? Issue #619: es el mismo modal que ven los demás roles, con la ficha ya cargada (no se pide al servidor:
-      //       GET /auditorias-conjunto/{id} rechaza al Admin del Sistema).
-      const modal = await screen.findByRole("dialog", { name: "Resultado de la auditoría" });
-      expect(within(modal).getByText("Carlos Gómez")).toBeInTheDocument();
-      expect(
-        within(modal).getByRole("button", { name: "Ver foto en tamaño completo" }),
-      ).toBeInTheDocument();
-      // ¿Qué? El mock de t() en __tests__/setup.ts no pluraliza (siempre usa la forma "_other" en bare) — se
-      //       verifica con una expresión regular sin la "s" final, así sirve tanto aquí como con el i18next real.
-      expect(within(modal).getByText("Contenido recomendado")).toBeInTheDocument();
-      expect(within(modal).getByText(/Se avisó a 12 residente/)).toBeInTheDocument();
-      expect(within(modal).getByRole("button", { name: /Código de colores/ })).toBeInTheDocument();
-      expect(mockGet).not.toHaveBeenCalledWith(
-        expect.stringContaining("/auditorias-conjunto/a1"),
-        expect.anything(),
-      );
-    });
-
-    it("el módulo recomendado del modal de la calificación abre su modal en la pestaña Módulos", async () => {
-      simularServidor([califMalo], { modulos: [moduloExistente] });
-      const user = userEvent.setup({ delay: null });
-      renderPage();
-      await user.click(await (await tablaLista()).findByText("Torres de Aranjuez"));
-      const modal = await screen.findByRole("dialog", { name: "Resultado de la auditoría" });
-
-      await user.click(within(modal).getByRole("button", { name: /Código de colores/ }));
-
-      expect(
-        await screen.findByRole("dialog", { name: /Módulo: Código de colores/ }),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByRole("dialog", { name: "Resultado de la auditoría" }),
-      ).not.toBeInTheDocument();
-    });
-
-    // ¿Qué? Issue #587: pasados 6 meses la foto se borra (rutas en null) y el detalle lo avisa.
-    it("el detalle de una calificación sin fotos (ya se borraron) lo avisa y conserva lo demás", async () => {
-      const sinFotos: AuditoriaAdmin = {
-        ...califMalo,
-        ruta_evidencia: null,
-        ruta_evidencia_2: null,
-        ruta_evidencia_3: null,
-      };
-      simularServidor([sinFotos]);
-      const user = userEvent.setup({ delay: null });
-      renderPage();
-      await user.click(await (await tablaLista()).findByText("Torres de Aranjuez"));
-
-      const modal = await screen.findByRole("dialog", { name: "Resultado de la auditoría" });
-      expect(within(modal).getByText(/La foto ya no está disponible/)).toBeInTheDocument();
-      expect(
-        within(modal).queryByRole("button", { name: "Ver foto en tamaño completo" }),
-      ).not.toBeInTheDocument();
-      expect(within(modal).getByText("Carlos Gómez")).toBeInTheDocument();
-    });
-
-    it("el detalle de una calificación Buena dice que no hay recomendación", async () => {
-      simularServidor([{ ...califBueno, created_at: "2026-09-21T09:00:00Z" }]);
-      const user = userEvent.setup({ delay: null });
-      renderPage();
-      await user.click(await (await tablaLista()).findByText("Reserva de Prueba"));
-
-      expect(
-        await screen.findByText(
-          "Una calificación Buena no genera recomendación: no hay nada que mejorar en este tema.",
-        ),
-      ).toBeInTheDocument();
-    });
-  });
-
-  describe("pestaña Módulos", () => {
-    async function irAModulos(user: ReturnType<typeof userEvent.setup>) {
-      await user.click(screen.getByRole("button", { name: "Módulos" }));
+  describe("módulos", () => {
+    // ¿Qué? Las categorías entran plegadas: se abre la única para ver sus módulos.
+    async function abrirCategoria(user: ReturnType<typeof userEvent.setup>) {
+      await user.click(await screen.findByRole("button", { name: /^Separación en la fuente/ }));
     }
 
-    it("consulta el catálogo y muestra un estado vacío sin módulos", async () => {
-      const user = userEvent.setup({ delay: null });
+    it("consulta el catálogo y muestra un estado vacío sin categorías", async () => {
+      mockGet.mockResolvedValue({ data: [] });
       renderPage();
-      await irAModulos(user);
       expect(await screen.findByText("Todavía no hay módulos creados.")).toBeInTheDocument();
     });
 
@@ -826,26 +149,9 @@ describe("AdminContenidoEducativoPage", () => {
       });
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       expect(await screen.findByText("Código de colores")).toBeInTheDocument();
-      // ¿Qué? getAllByText porque el mismo nombre de categoría también está
-      //       en el <select> del filtro (como <option>) — no solo en la
-      //       tarjeta del módulo.
-      expect(screen.getAllByText("Separación en la fuente").length).toBeGreaterThan(0);
-    });
-
-    it("muestra 'Sin recomendar' cuando ninguna categoría auditable tuvo calificación esta semana", async () => {
-      simularServidor([], { modulos: [moduloExistente] });
-      renderPage();
-      await waitFor(() => {
-        const numeros = screen.getAllByText("1");
-        expect(numeros.length).toBeGreaterThan(0);
-      });
-      expect(
-        screen.getByText(
-          "Esta semana no hay recomendación en 1 tema — puedes enviar contenido a mano para variar los temas.",
-        ),
-      ).toBeInTheDocument();
+      expect(screen.getByText("Separación en la fuente")).toBeInTheDocument();
     });
 
     it("crea un módulo nuevo eligiendo la categoría de la lista, y la vista previa en vivo se actualiza", async () => {
@@ -859,11 +165,11 @@ describe("AdminContenidoEducativoPage", () => {
       });
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await screen.findByText("Código de colores");
 
       await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
-      await user.selectOptions(screen.getByLabelText("Categoría"), "Separación en la fuente");
+      await user.selectOptions(screen.getByLabelText(/^Categoría/), "cat-1");
       await user.type(
         screen.getByPlaceholderText("Ej: Código de colores de bolsas"),
         "Nuevo tema de prueba",
@@ -881,7 +187,7 @@ describe("AdminContenidoEducativoPage", () => {
         expect(mockPost).toHaveBeenCalledWith(
           expect.stringContaining("/contenido-educativo"),
           expect.objectContaining({
-            modulo_categoria: "Separación en la fuente",
+            id_categoria: "cat-1",
             titulo_tema: "Nuevo tema de prueba",
           }),
         );
@@ -896,7 +202,7 @@ describe("AdminContenidoEducativoPage", () => {
           return Promise.resolve(respuestaPorDefecto(url));
         });
         renderPage();
-        await irAModulos(user);
+        await abrirCategoria(user);
         await screen.findByText("Código de colores");
         await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
       }
@@ -963,7 +269,7 @@ describe("AdminContenidoEducativoPage", () => {
           }),
         );
         renderPage();
-        await irAModulos(user);
+        await abrirCategoria(user);
         await screen.findByText("Código de colores");
         await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
       }
@@ -1032,7 +338,7 @@ describe("AdminContenidoEducativoPage", () => {
       it("la imagen de portada se sube y se envía al guardar el módulo", async () => {
         const user = userEvent.setup({ delay: null });
         await abrirFormularioNuevo(user);
-        await user.selectOptions(screen.getByLabelText("Categoría"), "Separación en la fuente");
+        await user.selectOptions(screen.getByLabelText(/^Categoría/), "cat-1");
         await user.type(
           screen.getByPlaceholderText("Ej: Código de colores de bolsas"),
           "Tema con portada",
@@ -1060,7 +366,7 @@ describe("AdminContenidoEducativoPage", () => {
       it("un módulo sin portada se guarda con url_imagen en null", async () => {
         const user = userEvent.setup({ delay: null });
         await abrirFormularioNuevo(user);
-        await user.selectOptions(screen.getByLabelText("Categoría"), "Separación en la fuente");
+        await user.selectOptions(screen.getByLabelText(/^Categoría/), "cat-1");
         await user.type(
           screen.getByPlaceholderText("Ej: Código de colores de bolsas"),
           "Tema sin portada",
@@ -1089,11 +395,11 @@ describe("AdminContenidoEducativoPage", () => {
       });
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await screen.findByText("Código de colores");
 
       await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
-      await user.selectOptions(screen.getByLabelText("Categoría"), "Separación en la fuente");
+      await user.selectOptions(screen.getByLabelText(/^Categoría/), "cat-1");
       await user.type(
         screen.getByPlaceholderText("Ej: Código de colores de bolsas"),
         "Nuevo tema de prueba",
@@ -1113,30 +419,6 @@ describe("AdminContenidoEducativoPage", () => {
       expect(mockPost).not.toHaveBeenCalled();
     });
 
-    it("permite crear una categoría nueva desde el formulario, con su aviso", async () => {
-      const user = userEvent.setup({ delay: null });
-      renderPage();
-      await irAModulos(user);
-
-      await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
-      // Sin ninguna categoría creada, el formulario abre directo en "Nueva".
-      expect(screen.getByRole("radio", { name: "Nueva" })).toHaveAttribute("aria-checked", "true");
-      expect(
-        screen.getByText(/también será un tema que los recicladores podrán calificar/),
-      ).toBeInTheDocument();
-      await user.type(
-        screen.getByPlaceholderText("Ej: Separación en la fuente"),
-        "Compostaje en casa",
-      );
-      // La categoría escrita se ve en la "Fila de la lista" de la vista previa.
-      await user.click(screen.getByRole("tab", { name: "Fila de la lista" }));
-      expect(
-        within(screen.getByRole("tabpanel", { name: "Fila de la lista" })).getByText(
-          "Compostaje en casa",
-        ),
-      ).toBeInTheDocument();
-    });
-
     describe("editor de módulos (issue #620)", () => {
       async function abrirNuevo(user: ReturnType<typeof userEvent.setup>) {
         mockGet.mockImplementation((url: string) => {
@@ -1145,122 +427,20 @@ describe("AdminContenidoEducativoPage", () => {
           return Promise.resolve(respuestaPorDefecto(url));
         });
         renderPage();
-        await irAModulos(user);
+        await abrirCategoria(user);
         await screen.findByText("Código de colores");
         await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
       }
       const cuerpo = () => screen.getByLabelText("Contenido *") as HTMLTextAreaElement;
 
-      it("crear un módulo tiene un solo camino: el botón de la pestaña Módulos", async () => {
-        const user = userEvent.setup({ delay: null });
-        renderPage();
-        await screen.findByText("Todavía no hay calificaciones en este periodo.");
-        // En la pestaña Calificaciones no hay botón para crear, y ya no existen la tarjeta "Nuevo contenido" ni "+ Nueva categoría".
-        expect(screen.queryByRole("button", { name: "Nuevo módulo" })).not.toBeInTheDocument();
-        expect(screen.queryByText("Nuevo contenido")).not.toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: /Nueva categoría/ })).not.toBeInTheDocument();
-
-        await irAModulos(user);
-        expect(screen.getAllByRole("button", { name: "Nuevo módulo" })).toHaveLength(1);
-      });
-
-      it("la categoría tiene dos modos: 'Existente' elige solo entre las ya creadas, sin la opción de crear una", async () => {
+      it("la categoría se elige solo entre las que ya existen", async () => {
         const user = userEvent.setup({ delay: null });
         await abrirNuevo(user);
 
-        expect(screen.getByRole("radio", { name: "Existente" })).toHaveAttribute(
-          "aria-checked",
-          "true",
-        );
-        const opciones = within(screen.getByLabelText("Categoría"))
+        const opciones = within(screen.getByLabelText(/^Categoría/))
           .getAllByRole("option")
           .map((o) => o.textContent);
-        expect(opciones).toEqual(["Elige una categoría…", "Separación en la fuente"]);
-
-        await user.click(screen.getByRole("radio", { name: "Nueva" }));
-        // En "Nueva" el campo es de texto, ya no un selector.
-        expect(screen.getByLabelText("Categoría").tagName).toBe("INPUT");
-        expect(screen.getByPlaceholderText("Ej: Separación en la fuente")).toBeInTheDocument();
-      });
-
-      it("una categoría 'Nueva' que ya existe (en minúscula y sin tilde) avisa del duplicado y no deja guardar", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirNuevo(user);
-        await user.type(
-          screen.getByPlaceholderText("Ej: Código de colores de bolsas"),
-          "Tema con duplicado",
-        );
-        await user.type(cuerpo(), "Contenido de prueba con más de veinte caracteres.");
-
-        await user.click(screen.getByRole("radio", { name: "Nueva" }));
-        await user.type(
-          screen.getByPlaceholderText("Ej: Separación en la fuente"),
-          "separacion  en la FUENTE",
-        );
-
-        expect(
-          await screen.findByText(/Ya existe la categoría «Separación en la fuente»/),
-        ).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Completa el formulario" })).toBeDisabled();
-        expect(mockPost).not.toHaveBeenCalled();
-      });
-
-      it("'Usar «…»' cambia a 'Existente' con esa categoría y ya se puede guardar", async () => {
-        mockPost.mockResolvedValue({ data: moduloExistente });
-        const user = userEvent.setup({ delay: null });
-        await abrirNuevo(user);
-        await user.type(
-          screen.getByPlaceholderText("Ej: Código de colores de bolsas"),
-          "Tema sin duplicar",
-        );
-        await user.type(cuerpo(), "Contenido de prueba con más de veinte caracteres.");
-        await user.click(screen.getByRole("radio", { name: "Nueva" }));
-        await user.type(
-          screen.getByPlaceholderText("Ej: Separación en la fuente"),
-          "separación en la fuente",
-        );
-
-        await user.click(
-          await screen.findByRole("button", { name: "Usar «Separación en la fuente»" }),
-        );
-
-        expect(screen.getByRole("radio", { name: "Existente" })).toHaveAttribute(
-          "aria-checked",
-          "true",
-        );
-        expect(screen.getByLabelText("Categoría")).toHaveValue("Separación en la fuente");
-        await user.click(screen.getByRole("button", { name: "Guardar" }));
-        await waitFor(() =>
-          expect(mockPost).toHaveBeenCalledWith(
-            expect.stringMatching(/\/contenido-educativo$/),
-            expect.objectContaining({ modulo_categoria: "Separación en la fuente" }),
-          ),
-        );
-      });
-
-      it("una categoría realmente nueva se guarda con el nombre escrito", async () => {
-        mockPost.mockResolvedValue({ data: moduloExistente });
-        const user = userEvent.setup({ delay: null });
-        await abrirNuevo(user);
-        await user.type(
-          screen.getByPlaceholderText("Ej: Código de colores de bolsas"),
-          "Tema de compostaje",
-        );
-        await user.type(cuerpo(), "Contenido de prueba con más de veinte caracteres.");
-        await user.click(screen.getByRole("radio", { name: "Nueva" }));
-        await user.type(
-          screen.getByPlaceholderText("Ej: Separación en la fuente"),
-          "Compostaje en casa",
-        );
-
-        await user.click(screen.getByRole("button", { name: "Guardar" }));
-
-        await waitFor(() =>
-          expect(mockPost).toHaveBeenCalledWith(
-            expect.stringMatching(/\/contenido-educativo$/),
-            expect.objectContaining({ modulo_categoria: "Compostaje en casa" }),
-          ),
-        );
+        expect(opciones).toEqual(["Elige una categoría", "Separación en la fuente"]);
       });
 
       it("ya no existe el botón 'Subtítulo' y quedan Negrita, Lista e Insertar imagen", async () => {
@@ -1377,7 +557,7 @@ describe("AdminContenidoEducativoPage", () => {
     it("el botón Negrita envuelve el texto seleccionado en **", async () => {
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
 
       const textarea = screen.getByLabelText("Contenido *") as HTMLTextAreaElement;
@@ -1391,7 +571,7 @@ describe("AdminContenidoEducativoPage", () => {
     it("avisa si el link de video no parece de YouTube", async () => {
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
 
       await user.type(
@@ -1406,7 +586,7 @@ describe("AdminContenidoEducativoPage", () => {
     it("no envía el formulario si faltan campos obligatorios", async () => {
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
 
       expect(screen.getByRole("button", { name: "Completa el formulario" })).toBeDisabled();
@@ -1422,7 +602,7 @@ describe("AdminContenidoEducativoPage", () => {
       mockPut.mockResolvedValue({ data: moduloExistente });
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(
         await screen.findByRole("button", { name: "Acciones de Código de colores" }),
       );
@@ -1466,9 +646,9 @@ describe("AdminContenidoEducativoPage", () => {
       });
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       // ¿Qué? El chip de la fila ya dice "Recomendado a N conjuntos" (no "N conjunto").
-      expect(await screen.findByText("Recomendado a 1 conjunto")).toBeInTheDocument();
+      expect(await screen.findByText(/Recomendado a 1 conjunto/)).toBeInTheDocument();
       await user.click(await screen.findByText("Código de colores"));
 
       const modal = await screen.findByRole("dialog", { name: /Módulo: Código de colores/ });
@@ -1493,7 +673,7 @@ describe("AdminContenidoEducativoPage", () => {
       });
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(await screen.findByText("Código de colores"));
 
       const modal = await screen.findByRole("dialog", { name: /Módulo: Código de colores/ });
@@ -1502,7 +682,7 @@ describe("AdminContenidoEducativoPage", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("el menú de tres puntos de la fila solo tiene acciones (Enviar, Editar y Eliminar), sin 'Ver'", async () => {
+    it("el menú de tres puntos de la fila tiene Ver, Enviar, Editar y Eliminar", async () => {
       mockGet.mockImplementation((url: string) => {
         if (url.includes("/contenido-educativo") && !url.includes("/envios"))
           return Promise.resolve({ data: [moduloExistente] });
@@ -1510,7 +690,7 @@ describe("AdminContenidoEducativoPage", () => {
       });
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(
         await screen.findByRole("button", { name: "Acciones de Código de colores" }),
       );
@@ -1520,7 +700,7 @@ describe("AdminContenidoEducativoPage", () => {
         within(menu)
           .getAllByRole("menuitem")
           .map((o) => o.textContent),
-      ).toEqual(["Enviar a conjuntos…", "Editar", "Eliminar"]);
+      ).toEqual(["Ver", "Enviar a conjuntos…", "Editar", "Eliminar"]);
       // Abrir el menú no abre el modal de ver: el clic no sube a la fila.
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
@@ -1533,7 +713,7 @@ describe("AdminContenidoEducativoPage", () => {
       });
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(
         await screen.findByRole("button", { name: "Acciones de Código de colores" }),
       );
@@ -1557,7 +737,7 @@ describe("AdminContenidoEducativoPage", () => {
       });
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(
         await screen.findByRole("button", { name: "Acciones de Código de colores" }),
       );
@@ -1602,7 +782,7 @@ describe("AdminContenidoEducativoPage", () => {
       ]);
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(
         await screen.findByRole("button", { name: "Acciones de Código de colores" }),
       );
@@ -1626,14 +806,14 @@ describe("AdminContenidoEducativoPage", () => {
           screen.queryByRole("dialog", { name: "Enviar a conjuntos" }),
         ).not.toBeInTheDocument(),
       );
-      expect(await screen.findByText("Recomendado a 1 conjunto")).toBeInTheDocument();
+      expect(await screen.findByText(/Recomendado a 1 conjunto/)).toBeInTheDocument();
     });
 
     it("envía el módulo a varios conjuntos a la vez", async () => {
       montarEnvio();
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(
         await screen.findByRole("button", { name: "Acciones de Código de colores" }),
       );
@@ -1663,7 +843,7 @@ describe("AdminContenidoEducativoPage", () => {
       montarEnvio();
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(
         await screen.findByRole("button", { name: "Acciones de Código de colores" }),
       );
@@ -1698,7 +878,7 @@ describe("AdminContenidoEducativoPage", () => {
       montarEnvio();
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(
         await screen.findByRole("button", { name: "Acciones de Código de colores" }),
       );
@@ -1713,7 +893,7 @@ describe("AdminContenidoEducativoPage", () => {
       mockPost.mockRejectedValue(new Error("falló"));
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(
         await screen.findByRole("button", { name: "Acciones de Código de colores" }),
       );
@@ -1745,7 +925,7 @@ describe("AdminContenidoEducativoPage", () => {
       });
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(await screen.findByText("Código de colores"));
 
       const panel = await screen.findByRole("dialog", { name: /Módulo: Código de colores/ });
@@ -1785,7 +965,7 @@ describe("AdminContenidoEducativoPage", () => {
       });
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(await screen.findByText("Código de colores"));
 
       const panel = await screen.findByRole("dialog", { name: /Módulo: Código de colores/ });
@@ -1807,12 +987,149 @@ describe("AdminContenidoEducativoPage", () => {
       });
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await irAModulos(user);
+      await abrirCategoria(user);
       await user.click(await screen.findByText("Código de colores"));
 
       const panel = await screen.findByRole("dialog", { name: /Módulo: Código de colores/ });
       const enlace = within(panel).getByRole("link", { name: "Ver guía de apoyo" });
       expect(enlace).toHaveAttribute("href", "http://localhost:8000/uploads/adjuntos/guia.pdf");
+    });
+  });
+
+  describe("categorías (issue #959)", () => {
+    const vacia: Categoria = {
+      ...categoria,
+      id_categoria: "cat-2",
+      nombre: "Puntos limpios",
+      total_modulos: 0,
+      puede_eliminarse: true,
+    };
+    const conDos = () =>
+      mockGet.mockImplementation((url: string) => {
+        if (url.includes("/categorias-educativas"))
+          return Promise.resolve({ data: [categoria, vacia] });
+        if (url.includes("/contenido-educativo") && !url.includes("/envios"))
+          return Promise.resolve({ data: [moduloExistente] });
+        return Promise.resolve(respuestaPorDefecto(url));
+      });
+    async function abrirMenu(user: ReturnType<typeof userEvent.setup>, nombre: string) {
+      await user.click(
+        await screen.findByRole("button", { name: `Acciones de la categoría ${nombre}` }),
+      );
+    }
+
+    it("entran plegadas y solo queda una abierta a la vez", async () => {
+      conDos();
+      const user = userEvent.setup({ delay: null });
+      renderPage();
+      const primera = await screen.findByRole("button", { name: /^Separación en la fuente/ });
+      const segunda = screen.getByRole("button", { name: /^Puntos limpios/ });
+      const plegada = () => screen.getByText("Código de colores").closest("[inert]");
+      expect(primera).toHaveAttribute("aria-expanded", "false");
+      expect(plegada()).not.toBeNull();
+
+      await user.click(primera);
+      expect(plegada()).toBeNull();
+
+      await user.click(segunda);
+      expect(primera).toHaveAttribute("aria-expanded", "false");
+      expect(plegada()).not.toBeNull();
+    });
+
+    it("al buscar quedan solo las que tienen coincidencias, ya abiertas", async () => {
+      conDos();
+      const user = userEvent.setup({ delay: null });
+      renderPage();
+      await screen.findByText("Puntos limpios");
+
+      await user.type(screen.getByLabelText("Buscar un módulo"), "colores");
+
+      expect(screen.getByText("Código de colores")).toBeInTheDocument();
+      expect(screen.queryByText("Puntos limpios")).not.toBeInTheDocument();
+    });
+
+    it("crea una categoría: 'Crear' se habilita con nombre y frase", async () => {
+      const user = userEvent.setup({ delay: null });
+      renderPage();
+      await user.click(await screen.findByRole("button", { name: "Nueva categoría" }));
+      const modal = await screen.findByRole("dialog", { name: "Nueva categoría" });
+      expect(within(modal).getByRole("button", { name: "Crear" })).toBeDisabled();
+
+      await user.type(within(modal).getByLabelText("Nombre"), "Compostaje");
+      await user.type(within(modal).getByLabelText("Frase"), "Abono en casa");
+      await user.click(within(modal).getByRole("button", { name: "Crear" }));
+
+      await waitFor(() =>
+        expect(mockPost).toHaveBeenCalledWith(expect.stringMatching(/\/categorias-educativas$/), {
+          nombre: "Compostaje",
+          frase: "Abono en casa",
+          url_portada: null,
+        }),
+      );
+    });
+
+    it("avisa el nombre repetido aunque cambien mayúsculas y tildes, y no deja crear", async () => {
+      const user = userEvent.setup({ delay: null });
+      renderPage();
+      await user.click(await screen.findByRole("button", { name: "Nueva categoría" }));
+
+      await user.type(screen.getByLabelText("Nombre"), "separacion  en la FUENTE");
+      await user.type(screen.getByLabelText("Frase"), "Otra frase");
+
+      expect(
+        screen.getByText(/Ya existe la categoría «Separación en la fuente»/),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Crear" })).toBeDisabled();
+    });
+
+    it("edita una categoría desde su menú", async () => {
+      const user = userEvent.setup({ delay: null });
+      renderPage();
+      await abrirMenu(user, "Separación en la fuente");
+      await user.click(screen.getByRole("menuitem", { name: "Editar categoría" }));
+      const nombre = screen.getByLabelText("Nombre");
+      await user.clear(nombre);
+      await user.type(nombre, "Separar en casa");
+      await user.click(screen.getByRole("button", { name: "Guardar" }));
+
+      await waitFor(() =>
+        expect(mockPut).toHaveBeenCalledWith(
+          expect.stringContaining("/categorias-educativas/cat-1"),
+          expect.objectContaining({ nombre: "Separar en casa" }),
+        ),
+      );
+    });
+
+    it("no deja eliminar una categoría en uso, y sí una vacía con confirmación", async () => {
+      conDos();
+      const user = userEvent.setup({ delay: null });
+      renderPage();
+      await abrirMenu(user, "Separación en la fuente");
+      expect(screen.getByRole("menuitem", { name: /No se puede eliminar/ })).toBeDisabled();
+      await user.keyboard("{Escape}");
+
+      await abrirMenu(user, "Puntos limpios");
+      await user.click(screen.getByRole("menuitem", { name: "Eliminar categoría" }));
+      expect(mockDelete).not.toHaveBeenCalled();
+      await user.click(screen.getByRole("button", { name: "Sí, eliminar" }));
+
+      await waitFor(() =>
+        expect(mockDelete).toHaveBeenCalledWith(
+          expect.stringContaining("/categorias-educativas/cat-2"),
+        ),
+      );
+    });
+
+    it("al llegar desde 'Calificaciones' abre el módulo recomendado", async () => {
+      conDos();
+      renderPage({
+        pathname: "/",
+        state: { modulo: moduloExistente.id_contenido },
+      } as unknown as string);
+
+      expect(
+        await screen.findByRole("dialog", { name: /Módulo: Código de colores/ }),
+      ).toBeInTheDocument();
     });
   });
 });

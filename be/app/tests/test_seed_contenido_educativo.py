@@ -20,7 +20,10 @@ from sqlalchemy.orm import Session
 
 from app import seed
 from app.models.contenido_educativo import ContenidoEducativo
-from app.schemas.contenido_educativo import CUERPO_MAX_LENGTH, MODULO_MAX_LENGTH, TITULO_MAX_LENGTH
+from app.models.categoria_educativa import CategoriaEducativa
+from app.schemas.categoria_educativa import NOMBRE_MAX_LENGTH
+from app.schemas.contenido_educativo import CUERPO_MAX_LENGTH, TITULO_MAX_LENGTH
+from app.services.categoria_educativa_service import obtener_o_crear_por_nombre
 
 # ¿Qué? Las 8 categorías de docs/gestion-proyecto/referencia/estructura-contenido-educativo.md.
 CATEGORIAS = {
@@ -61,15 +64,15 @@ class TestArchivoDeContenido:
         for categoria, ordenes in por_categoria.items():
             assert sorted(ordenes) == list(range(1, len(ordenes) + 1)), categoria
 
-    def test_no_hay_titulos_repetidos_dentro_de_una_categoria(self):
-        # ¿Impacto? La carga decide si un módulo ya existe por categoría + título: si el archivo
-        #           repite una pareja, el segundo módulo nunca se insertaría.
-        parejas = [(m["modulo_categoria"], m["titulo_tema"]) for m in _archivo()]
-        assert len(parejas) == len(set(parejas))
+    def test_no_hay_titulos_repetidos(self):
+        # ¿Impacto? La carga decide si un módulo ya existe por su título: si el archivo
+        #           repite uno, el segundo módulo nunca se insertaría.
+        titulos = [m["titulo_tema"] for m in _archivo()]
+        assert len(titulos) == len(set(titulos))
 
     def test_cada_modulo_respeta_los_limites_y_trae_su_guia(self):
         for modulo in _archivo():
-            assert len(modulo["modulo_categoria"]) <= MODULO_MAX_LENGTH
+            assert len(modulo["modulo_categoria"]) <= NOMBRE_MAX_LENGTH
             assert len(modulo["titulo_tema"]) <= TITULO_MAX_LENGTH
             assert 0 < len(modulo["cuerpo_texto"]) <= CUERPO_MAX_LENGTH
             assert modulo["url_guia"].startswith("https://"), modulo["titulo_tema"]
@@ -148,7 +151,7 @@ class TestImportarContenidoEducativo:
         primero = _archivo()[0]
         db.add(
             ContenidoEducativo(
-                modulo_categoria=primero["modulo_categoria"],
+                id_categoria=obtener_o_crear_por_nombre(db, primero["modulo_categoria"]).id_categoria,
                 titulo_tema=primero["titulo_tema"],
                 cuerpo_texto="texto que ya existía",
                 fecha_publicacion="2026-08-15",
@@ -171,3 +174,31 @@ class TestImportarContenidoEducativo:
         db.refresh(modulo)
         assert modulo.cuerpo_texto == "EDITADO POR EL ADMIN"
         assert _contar(db) == len(_archivo())
+
+    def test_renombrar_una_categoria_no_vuelve_a_crear_sus_modulos(self, db: Session):
+        seed.importar_contenido_educativo(db.connection())
+        categoria = db.scalar(select(CategoriaEducativa).limit(1))
+        categoria.nombre = "Nombre puesto por el administrador"
+        db.commit()
+
+        seed.importar_contenido_educativo(db.connection())
+
+        assert _contar(db) == len(_archivo())
+        assert db.scalar(select(func.count()).select_from(CategoriaEducativa)) == len(CATEGORIAS)
+
+
+class TestCategoriasSembradas:
+    def test_el_archivo_de_categorias_cubre_las_de_los_modulos_y_trae_portada(self):
+        categorias = json.loads(seed.CATEGORIAS_JSON.read_text(encoding="utf-8"))
+
+        assert {c["nombre"] for c in categorias} == CATEGORIAS
+        assert all((seed.CARPETA_PORTADAS / c["portada"]).is_file() for c in categorias)
+
+    def test_las_portadas_se_ponen_una_sola_vez(self, db: Session, tmp_path):
+        seed.importar_contenido_educativo(db.connection())
+
+        seed.poner_portadas_de_categorias(db.connection(), tmp_path)
+        seed.poner_portadas_de_categorias(db.connection(), tmp_path)
+
+        assert len(list(tmp_path.iterdir())) == len(CATEGORIAS)
+        assert all(c.url_portada for c in db.scalars(select(CategoriaEducativa)))

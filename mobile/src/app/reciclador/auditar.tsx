@@ -68,7 +68,7 @@ export default function Auditar() {
         campos: {
           id_conjunto_residencial: datos.idConjunto,
           nivel_desempeno: datos.nivel,
-          tema_educativo: datos.tema,
+          id_categoria: datos.tema,
           descripcion: datos.descripcion || undefined,
         },
         archivos: fotos.map((archivo) => ({ campo: "evidencias", archivo })),
@@ -122,7 +122,7 @@ export default function Auditar() {
         datos={
           confirmando
             ? {
-                tema: confirmando.tema,
+                tema: temas.temas?.find((x) => x.id === confirmando.tema)?.nombre ?? "",
                 nivel: t(`desempeno.niveles.${confirmando.nivel}`),
                 conjunto: nombreConjunto(confirmando.idConjunto),
               }

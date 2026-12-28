@@ -17,12 +17,18 @@ from app.models.conjunto_residencial import ConjuntoResidencial
 from app.models.notificacion import Notificacion, NotificacionDestinatario
 from app.schemas.contenido_educativo import CONJUNTOS_MAX_LENGTH
 
+import pytest
+
+from app.tests.conftest import id_categoria_prueba
+
+pytestmark = pytest.mark.usefixtures("categorias")
+
 URL = f"{'/api/v1/contenido-educativo'}"
 
 
 def _payload(**overrides):
     data = {
-        "modulo_categoria": "Separación en la fuente",
+        "id_categoria": id_categoria_prueba("Separación en la fuente"),
         "titulo_tema": "Código de colores de bolsas",
         "cuerpo_texto": "Blanco: aprovechables. Negro: no aprovechables. Verde: orgánicos.",
         "url_video": None,

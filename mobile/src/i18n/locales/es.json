@@ -239,7 +239,9 @@
     "nuevoPunto": "Nuevo punto de acopio",
     "editarPunto": "Editar punto de acopio",
     "comentariosPunto": "Notas internas",
-    "solicitudSoporte": "Solicitud de soporte"
+    "solicitudSoporte": "Solicitud de soporte",
+    "modulo": "Módulo",
+    "calificacion": "Calificación"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -1504,5 +1506,68 @@
       "autorEliminado": "Cuenta eliminada",
       "de": "{{autor}} · {{fecha}}"
     }
+  },
+  "contenidoAdmin": {
+    "buscar": "Buscar un módulo",
+    "nueva": "Nueva categoría",
+    "modulos_one": "{{count}} módulo",
+    "modulos_other": "{{count}} módulos",
+    "sinModulos": "Todavía no hay módulos en esta categoría.",
+    "vacioTitulo": "Sin categorías",
+    "vacioMensaje": "Todavía no hay categorías. Toca «+ Nueva categoría».",
+    "sinResultados": "Ningún módulo coincide con la búsqueda.",
+    "acciones": "Acciones de la categoría {{nombre}}",
+    "editar": "Editar categoría",
+    "eliminar": "Eliminar categoría",
+    "enUso": "No se puede eliminar: tiene módulos o auditorías",
+    "eliminarTitulo": "¿Eliminar «{{nombre}}»?",
+    "eliminarMensaje": "Esta acción no se puede deshacer.",
+    "eliminarSi": "Sí, eliminar",
+    "eliminada": "Categoría eliminada.",
+    "creada": "Categoría creada.",
+    "guardada": "Categoría guardada.",
+    "nombre": "Nombre",
+    "frase": "Frase",
+    "frasePlaceholder": "De qué trata, en una línea",
+    "portada": "Portada (opcional)",
+    "crear": "Crear categoría",
+    "repetida": "Ya existe la categoría «{{nombre}}».",
+    "moduloNoDisponible": "Módulo no disponible",
+    "moduloNoDisponibleMensaje": "Este módulo ya no existe.",
+    "pestanas": {
+      "modulos": "Módulos",
+      "calificaciones": "Calificaciones"
+    }
+  },
+  "calificaciones": {
+    "periodo": "Periodo",
+    "semana": "Semana",
+    "mes": "Mes",
+    "rango": "Personalizado",
+    "desde": "Desde",
+    "hasta": "Hasta",
+    "anterior": "Periodo anterior",
+    "siguiente": "Periodo siguiente",
+    "ultimaSemana": "Última semana con datos",
+    "verEstaSemana": "Ver esta semana",
+    "buscar": "Buscar conjunto u observación",
+    "localidad": "Localidad",
+    "todasLocalidades": "Todas las localidades",
+    "todosConjuntos": "Todos los conjuntos",
+    "quitarConjunto": "Quitar el conjunto",
+    "orden": "Orden",
+    "ordenes": {
+      "criticas": "Peor calificación primero",
+      "recientes": "Más recientes",
+      "conjunto": "Por conjunto"
+    },
+    "vacioTitulo": "Sin calificaciones",
+    "vacioMensaje": "Todavía no hay calificaciones con estos filtros.",
+    "recomendado": "Contenido recomendado",
+    "sinRecomendacion": "Una calificación Buena no genera recomendación.",
+    "filtros": "Filtros",
+    "filtrosActivos": "Filtros ({{count}} activos)",
+    "conjunto": "Conjunto",
+    "verResultados": "Ver resultados"
   }
 }

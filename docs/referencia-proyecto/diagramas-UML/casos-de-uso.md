@@ -375,6 +375,7 @@ Permite administrar el contenido educativo de la plataforma.
 * Editar contenido.
 * Eliminar contenido.
 * Publicar contenido.
+* Crear, editar y eliminar categorías (solo se elimina una sin módulos ni auditorías).
 
 ---
 
@@ -451,7 +452,7 @@ Cubre cómo alguien se convierte en Admin_conjunto por primera vez, cómo un Adm
 
 ### Descripción
 
-Cuando un reciclador registra una auditoría (RQF-009) de nivel Regular o Malo, el sistema avisa a los residentes del conjunto auditado con una notificación de contenido recomendado (RQF-010, RQF-004). El módulo recomendado es el del catálogo cuya categoría tiene el mismo nombre que el tema de la auditoría: es una comparación directa de texto, sin inteligencia artificial.
+Cuando un reciclador registra una auditoría (RQF-009) de nivel Regular o Malo, el sistema avisa a los residentes del conjunto auditado con una notificación de contenido recomendado (RQF-010, RQF-004). Los módulos recomendados son los de la categoría que la auditoría señala por su id: es una relación directa, sin inteligencia artificial.
 
 ### Flujo Principal
 

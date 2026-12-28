@@ -9,10 +9,9 @@ Descripción: Auditoría que el Reciclador hace del desempeño de separación
 ¿Impacto? `ruta_evidencia` es obligatoria al crear la auditoría a propósito:
           la calificación no se apoya solo en la palabra del reciclador,
           siempre trae una foto de respaldo (después de 6 meses la foto se
-          borra, ver ruta_evidencia abajo). `tema_educativo` es texto libre porque así vive
-          `contenido_educativo.modulo_categoria` — sirve para conectar esta
-          auditoría con el catálogo educativo (RQF-013) sin inventar una
-          tabla de categorías que hoy no existe.
+          borra, ver ruta_evidencia abajo). El tema es una categoría del contenido educativo
+          (categorias_educativas): así la auditoría queda ligada al catálogo
+          (RQF-013) aunque la categoría cambie de nombre.
 """
 from sqlalchemy import BigInteger, Column, DateTime, ForeignKey, Identity, String, Text
 from sqlalchemy.dialects.postgresql import UUID
@@ -39,7 +38,9 @@ class AuditoriaConjunto(Base):
     #       NivelDesempeno en schemas/auditoria_conjunto.py — la validación
     #       real de estos 4 valores vive ahí, no en la base de datos).
     nivel_desempeno = Column(String(20), nullable=False)
-    tema_educativo = Column(String(255), nullable=False)
+    id_categoria = Column(
+        UUID(as_uuid=True), ForeignKey("categorias_educativas.id_categoria", ondelete="RESTRICT"), nullable=False, index=True
+    )
     descripcion = Column(Text, nullable=True)
     # ¿Qué? Ruta pública (ej. "/uploads/evidencias-auditoria/<uuid>.jpg"),
     #       no la ruta absoluta en disco del servidor.
@@ -76,3 +77,9 @@ class AuditoriaConjunto(Base):
 
     reciclador = relationship("Reciclador")
     conjunto = relationship("ConjuntoResidencial")
+    categoria = relationship("CategoriaEducativa", lazy="joined", innerjoin=True)
+
+    @property
+    def tema_educativo(self) -> str:
+        """El nombre actual de la categoría calificada."""
+        return self.categoria.nombre

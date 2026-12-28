@@ -29,6 +29,11 @@ from app.models.usuario import Usuario
 from app.services.agenda_conjunto_service import HUSO_BOGOTA
 from app.utils.security import create_access_token, hash_password
 
+from app.services.categoria_educativa_service import obtener_o_crear_por_nombre
+from app.tests.conftest import id_categoria_prueba
+
+pytestmark = pytest.mark.usefixtures("categorias")
+
 
 def _generar_imagen_real() -> bytes:
     """¿Qué? Una imagen PNG real y mínima (2x2 píxeles), no solo bytes con
@@ -60,7 +65,7 @@ def _payload_valido(id_conjunto: int) -> dict:
     return {
         "id_conjunto_residencial": str(id_conjunto),
         "nivel_desempeno": "REGULAR",
-        "tema_educativo": "Separación en la fuente y código de colores",
+        "id_categoria": id_categoria_prueba("Separación en la fuente y código de colores"),
     }
 
 
@@ -283,7 +288,7 @@ class TestCamposObligatorios:
     ¿Impacto? En ningún caso debe quedar una auditoría a medias en la BD (una auditoría no se
               puede editar después, así que una fila mala quedaría para siempre)."""
 
-    @pytest.mark.parametrize("campo", ["id_conjunto_residencial", "nivel_desempeno", "tema_educativo"])
+    @pytest.mark.parametrize("campo", ["id_conjunto_residencial", "nivel_desempeno", "id_categoria"])
     def test_falta_un_campo_obligatorio_devuelve_422_y_no_guarda_nada(
         self, client: TestClient, db: Session, reciclador_auth_headers, reciclador_autorizado, conjunto_verificado, campo: str
     ):
@@ -314,11 +319,18 @@ class TestCamposObligatorios:
         assert "evidencias" in str(response.json()["detail"])
         assert db.query(AuditoriaConjunto).count() == 0
 
-    def test_tema_con_solo_espacios_devuelve_400_y_no_guarda_nada(
-        self, client: TestClient, db: Session, reciclador_auth_headers, reciclador_autorizado, conjunto_verificado
+    @pytest.mark.parametrize("motivo", ["no existe", "no se audita"])
+    def test_tema_no_valido_devuelve_400_y_no_guarda_nada(
+        self, client: TestClient, db: Session, reciclador_auth_headers, reciclador_autorizado, conjunto_verificado, motivo
     ):
+        _avisar_llegada(client, reciclador_auth_headers, conjunto_verificado.id_conjunto_residencial)
         payload = _payload_valido(conjunto_verificado.id_conjunto_residencial)
-        payload["tema_educativo"] = "   "
+        payload["id_categoria"] = id_categoria_prueba("Sin crear")
+        if motivo == "no se audita":
+            categoria = obtener_o_crear_por_nombre(db, "Solo lectura")
+            categoria.auditable = False
+            db.commit()
+            payload["id_categoria"] = str(categoria.id_categoria)
 
         response = client.post(
             "/api/v1/auditorias-conjunto",
@@ -328,7 +340,7 @@ class TestCamposObligatorios:
         )
 
         assert response.status_code == 400
-        assert response.json()["detail"] == "Selecciona un tema."
+        assert response.json()["detail"] == "Selecciona un tema válido."
         assert db.query(AuditoriaConjunto).count() == 0
 
     def test_id_de_conjunto_que_no_es_uuid_devuelve_422(
@@ -346,7 +358,7 @@ class TestCamposObligatorios:
 
         assert response.status_code == 422
 
-    @pytest.mark.parametrize("campo", ["tema_educativo", "descripcion"])
+    @pytest.mark.parametrize("campo", ["descripcion"])
     def test_texto_de_mas_de_255_caracteres_devuelve_422(
         self, client: TestClient, reciclador_auth_headers, reciclador_autorizado, conjunto_verificado, campo: str
     ):
@@ -428,7 +440,7 @@ class TestRespuestaYPersistencia:
             client,
             reciclador_auth_headers,
             conjunto_verificado.id_conjunto_residencial,
-            payload={"nivel_desempeno": "DEFICIENTE", "tema_educativo": "Tipos de residuos y su preparación", "descripcion": "Bolsas mezcladas"},
+            payload={"nivel_desempeno": "DEFICIENTE", "id_categoria": id_categoria_prueba("Tipos de residuos y su preparación"), "descripcion": "Bolsas mezcladas"},
         )
 
         assert response.status_code == 201
@@ -975,7 +987,7 @@ def _sembrar_auditoria(db: Session, reciclador: Reciclador, id_conjunto, nivel: 
         id_reciclador=reciclador.id_reciclador,
         id_conjunto_residencial=id_conjunto,
         nivel_desempeno=nivel,
-        tema_educativo=tema,
+        id_categoria=obtener_o_crear_por_nombre(db, tema).id_categoria,
         ruta_evidencia="/uploads/evidencias-auditoria/prueba.jpg",
         created_at=momento,
     ))

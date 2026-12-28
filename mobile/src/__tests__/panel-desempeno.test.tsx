@@ -53,6 +53,7 @@ const auditoria = (id: string, tema: string, nivel: AuditoriaConjunto["nivel_des
     id_conjunto_residencial: "c-1",
     nombre_conjunto: "Conjunto Uno",
     nivel_desempeno: nivel,
+    id_categoria: "cat-1",
     tema_educativo: tema,
     created_at: "2026-11-30T15:00:00Z",
     nombre_reciclador: "Luis",

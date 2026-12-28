@@ -13,7 +13,7 @@
 | Campo | Valor |
 |---|---|
 | **Fecha** | 20 de noviembre de 2026 |
-| **Endpoints** | 104 en 17 routers: 92 piden sesión, 5 piden un token especial y 7 son públicos |
+| **Endpoints** | 108 en 18 routers: 96 piden sesión, 5 piden un token especial y 7 son públicos |
 | **Prefijo** | Todos empiezan por `/api/v1` |
 | **Formato** | JSON (los archivos subidos se envían como formulario de archivos) |
 | **Documentos hermanos** | [Requisitos funcionales](requisitos/RFs/) (reglas de negocio de cada endpoint) · [Arquitectura](arquitectura.md) · [README del backend](../be/README.md) |
@@ -215,6 +215,17 @@ Con `ENVIRONMENT=production` las tres responden 404 a propósito, para no entreg
 | PUT | `/api/v1/contenido-educativo/{id_contenido}` | Admin del Sistema | Edita un módulo educativo. |
 | DELETE | `/api/v1/contenido-educativo/{id_contenido}` | Admin del Sistema | Elimina un módulo educativo. |
 
+### Categorías educativas: `/api/v1/categorias-educativas`
+
+4 endpoints.
+
+| Método | Ruta | Quién puede usarlo | Qué hace |
+|---|---|---|---|
+| GET | `/api/v1/categorias-educativas` | Cualquier rol con sesión | Lista las categorías en su orden, con su total de módulos y si se pueden eliminar. |
+| POST | `/api/v1/categorias-educativas` | Admin del Sistema | Crea una categoría (nombre, frase y portada opcional). |
+| PUT | `/api/v1/categorias-educativas/{id_categoria}` | Admin del Sistema | Edita una categoría. |
+| DELETE | `/api/v1/categorias-educativas/{id_categoria}` | Admin del Sistema | Elimina una categoría sin módulos ni auditorías. |
+
 ### Comunicados del conjunto: `/api/v1/comunicados`
 
 5 endpoints.
@@ -285,7 +296,7 @@ Con `ENVIRONMENT=production` las tres responden 404 a propósito, para no entreg
 
 ## 4. Cómo comprobar que está al día
 
-Desde `be/`, este comando cuenta los endpoints del código; el resultado debe ser **104**, igual que arriba:
+Desde `be/`, este comando cuenta los endpoints del código; el resultado debe ser **108**, igual que arriba:
 
 ```bash
 uv run python -c "from app.main import app; print(sum(len(m) for m in app.openapi()['paths'].values()))"

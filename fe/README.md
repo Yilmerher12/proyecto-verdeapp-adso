@@ -103,7 +103,6 @@ fe/
     │   ├── roleTheme.ts        ←   ícono y colores de cada rol
     │   ├── nivelesDesempeno.ts ←   caritas y colores del semáforo de auditoría
     │   ├── anchoPagina.ts      ←   los tres anchos de página (normal, lectura y formulario)
-    │   └── categoriasEducativas.ts ← ícono de cada categoría del catálogo
     │
     ├── components/
     │   ├── ui/                 ← Reutilizables: Button, InputField, Alert, Modal, ConfirmModal,
@@ -562,7 +561,7 @@ Así el login y cualquier enlace interno solo necesitan ir a `/dashboard`, sin s
 | `/comunicados` | Residente, Reciclador |
 | `/novedades` | Residente, Reciclador, Admin. de Conjunto |
 | `/admin-conjunto/comunicados` | Admin. de Conjunto |
-| `/admin/contenido-educativo`, `/admin/puntos-acopio`, `/admin/novedades` | Admin. del Sistema |
+| `/admin/contenido-educativo`, `/admin/calificaciones`, `/admin/puntos-acopio`, `/admin/novedades` | Admin. del Sistema |
 
 Cualquier otra ruta (`path="*"`) redirige a `/login`.
 
@@ -1015,6 +1014,7 @@ Cada página en `pages/` sigue el mismo patrón:
 | `CatalogoEducativoPage` / `CategoriaEducativaPage` | `/catalogo-educativo` |
 | `ComunicadosFeedPage` / `AdminConjuntoComunicadosPage` | `/comunicados` / `/admin-conjunto/comunicados` |
 | `NovedadesFeedPage` / `AdminNovedadesPage` | `/novedades` / `/admin/novedades` |
+| `AdminCalificacionesPage` | `/admin/calificaciones` |
 | `AdminContenidoEducativoPage` / `AdminPuntosAcopioPage` | `/admin/contenido-educativo` / `/admin/puntos-acopio` |
 | `AdminConjuntoAgendaPage` / `AdminConjuntoDesempenoPage` | `/admin-conjunto/agenda` (agenda del comité y su historial) / `/admin-conjunto/desempeno` (desempeño semanal con descarga en PDF) |
 | `AceptarInvitacionPage` | `/aceptar-invitacion` — termina el registro de un Administrador de Conjunto invitado |
