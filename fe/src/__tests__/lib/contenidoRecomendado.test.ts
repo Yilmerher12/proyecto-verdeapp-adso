@@ -28,9 +28,10 @@ const base = {
   cuerpo_texto: "x",
   url_video: null,
   url_guia: null,
-  url_imagen: null,
   fecha_publicacion: "2026-11-26",
   palabras_clave: [],
+  resumen: [],
+  tiene_quiz: false,
 };
 const contenido: ContenidoEducativo[] = [
   { ...base, id_contenido: "m2", titulo_tema: "Segundo", orden: 2 },

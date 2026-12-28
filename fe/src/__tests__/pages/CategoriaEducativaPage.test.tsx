@@ -45,9 +45,10 @@ const ID3 = "00000000-0000-7000-8000-000000000003";
 
 const base = {
   url_guia: null,
-  url_imagen: null,
   fecha_publicacion: "2026-08-18",
   palabras_clave: [],
+  resumen: [],
+  tiene_quiz: false,
 };
 
 // ¿Qué? Llegan desordenados a propósito: la lista debe salir por `orden`, no por cómo llegaron.

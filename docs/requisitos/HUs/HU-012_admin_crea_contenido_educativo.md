@@ -57,11 +57,11 @@
 - **cuando** intento acceder a esta función,
 - **entonces** el sistema debe negarme el acceso.
 
-### CA-012.5 — Vista previa y ayuda para escribir el texto
+### CA-012.5 — Vista previa
 
 - **Dado que** estoy escribiendo un módulo,
 - **cuando** miro la vista previa en vivo,
-- **entonces** debo ver la lección con la misma tarjeta única que verá el Residente (título, video, introducción, secciones, guía y fuente), sobre el fondo gris que ve el Residente, en dos pestañas: "Lección" y "Fila de la lista" (cómo aparece en la lista de lecciones de su categoría; issue #705). La vista previa se queda fija mientras recorro el formulario y, en celular, se alterna con el formulario mediante "Editar | Vista previa". Debajo del campo de contenido veo una línea de ayuda, el botón "Tarjeta" (agrega un párrafo con "Título de la tarjeta: " ya seleccionado) y un recuadro en vivo "Así se dividirá tu texto en el muro" con la introducción, cada tarjeta con su título y el cierre (issue #620).
+- **entonces** debo ver, al lado del formulario, lo que verá el Residente, en dos pestañas: «Lección» (video, «En resumen», explicación plegada si hay video, fuente y «Hacer el quiz») y «Quiz» (una pregunta a la vez). La vista previa se queda quieta mientras bajo por el formulario; en pantalla angosta queda debajo (issue #960).
 
 ### CA-012.7 — Categoría que ya existe
 
@@ -69,12 +69,20 @@
 - **cuando** elijo la categoría,
 - **entonces** escojo una de las categorías ya creadas. Las categorías se crean aparte (CA-012.8, issue #959).
 
-### CA-012.6 — Portada e imágenes dentro del texto
+### CA-012.6 — Explicación por tarjetas
 
 - **Dado que** estoy escribiendo un módulo,
-- **cuando** elijo una imagen de portada o uso "Insertar imagen" encima del campo de contenido,
-- **entonces** la imagen se sube a VerdeApp (JPG, PNG o WEBP de hasta 5 MB), la portada se ve en miniatura con "Quitar imagen", y la otra se escribe en el texto en su propia línea, donde está el cursor. La vista previa las muestra como las verá el Residente. Si la subida falla, veo un aviso y mi texto no cambia.
-- **Y** el sistema no acepta imágenes de otro sitio: la portada y las imágenes del texto solo pueden ser archivos subidos a VerdeApp (el servidor responde 422 si no).
+- **cuando** armo la explicación,
+- **entonces** escribo tarjeta por tarjeta: subtítulo, texto con negrita o lista e imagen opcional (JPG, PNG o WEBP de hasta 5 MB, que se ve completa). Puedo moverlas con flechas, quitar una con confirmación y agregar hasta 6. Las lecciones anteriores conservan su introducción, su fuente y sus tarjetas, aunque sean más de 6.
+- **Y** el sistema no acepta imágenes de otro sitio: solo archivos subidos a VerdeApp (el servidor responde 422 si no). Los módulos ya no tienen imagen de portada.
+
+### CA-012.9 — Resumen, palabras clave y quiz (issue #960)
+
+- **Dado que** estoy creando o editando un módulo en su propia página de la web,
+- **cuando** lleno el formulario,
+- **entonces** puedo escribir hasta 4 puntos de resumen, palabras clave separadas por comas y hasta 7 preguntas con 3 opciones, la correcta marcada y, si quiero, la tarjeta que la explica.
+- **Y** con menos de 6 preguntas el módulo se guarda y sale «Sin quiz». Una pregunta a medias no deja guardar.
+- **Y** si salgo con cambios sin guardar (botón, menú o flecha del navegador) el sistema pide confirmación.
 
 ### CA-012.8 — Crear, editar y eliminar categorías (issue #959)
 

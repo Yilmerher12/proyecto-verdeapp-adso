@@ -9,11 +9,7 @@ const API_BASE = `${API_BASE_URL}/api/v1/contenido-educativo`;
 
 export type ContenidoEducativo = components["schemas"]["ContenidoEducativoResponse"];
 
-export type ContenidoEducativoPayload = Omit<
-  ContenidoEducativo,
-  "id_contenido" | "modulo_categoria" | "fecha_publicacion" | "orden" | "palabras_clave"
->;
-
+export type ContenidoEducativoPayload = components["schemas"]["ContenidoEducativoCreate"];
 export type EnvioContenido = components["schemas"]["EnvioContenidoResponse"];
 
 export async function listarContenido(): Promise<ContenidoEducativo[]> {
@@ -37,11 +33,11 @@ export async function listarVistos(): Promise<string[]> {
 
 // ¿Qué? Marca como vistos los módulos que el Residente acaba de abrir y devuelve
 //       todos los que lleva vistos. Es idempotente: repetirlo no cambia nada.
-export async function marcarVistos(ids: string[]): Promise<string[]> {
-  const { data } = await axios.post<components["schemas"]["VistosResponse"]>(`${API_BASE}/vistos`, {
-    ids,
-  });
-  return data.ids;
+export async function listarPreguntas(
+  id: string,
+): Promise<components["schemas"]["PreguntaQuiz"][]> {
+  const { data } = await axios.get(`${API_BASE}/${id}/preguntas`);
+  return data;
 }
 
 export async function listarEnvios(id: string): Promise<EnvioContenido[]> {

@@ -43,6 +43,7 @@ function limpiarTitulo(texto: string): string {
 }
 
 export function partirEnTarjetas(cuerpo: string): MuroParseado {
+  if (ENCABEZADO.test(cuerpo)) return partirPorEncabezados(cuerpo);
   const bloques = cuerpo
     .replace(/\r\n/g, "\n")
     .split(/\n\s*\n/)
@@ -114,4 +115,30 @@ export function partesDeLeccion(cuerpo: string) {
   const ultima = tarjetas[tarjetas.length - 1];
   const fuente = ultima?.titulo && ES_FUENTE.test(ultima.titulo) ? ultima : undefined;
   return { introduccion, secciones: fuente ? tarjetas.slice(0, -1) : tarjetas, cierre, fuente };
+}
+
+// ¿Qué? El formato que guarda el formulario por tarjetas (issue #960): cada tarjeta empieza en un "## Subtítulo"
+//       y todo lo que sigue, hasta el siguiente, es suyo.
+// ¿Para qué? Con la regla de párrafos de arriba, una tarjeta con dos párrafos se partiría en dos al reabrirla.
+// ¿Impacto? Solo aplica si el texto tiene encabezados "##"; las lecciones anteriores se siguen leyendo igual.
+export const ENCABEZADO = /^##(?!#)[ \t]*(.*)$/m;
+
+export function partirPorEncabezados(cuerpo: string): MuroParseado {
+  // split con grupo de captura: [introducción, título 1, texto 1, título 2, texto 2, ...]
+  const [antes, ...resto] = cuerpo
+    .replace(/\r\n/g, "\n")
+    .split(new RegExp(ENCABEZADO.source, "gm"));
+  const tarjetas: TarjetaMuro[] = [];
+  for (let i = 0; i < resto.length; i += 2) {
+    let texto = (resto[i + 1] ?? "").trim();
+    let imagen: string | null = null;
+    const [primera, ...otras] = texto.split("\n");
+    const encontrada = primera.trim().match(SOLO_IMAGEN);
+    if (encontrada) {
+      imagen = encontrada[1];
+      texto = otras.join("\n").trim();
+    }
+    tarjetas.push({ titulo: resto[i].trim() || null, texto, imagen });
+  }
+  return { introduccion: antes.trim() || null, tarjetas, cierre: null };
 }

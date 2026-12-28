@@ -7,6 +7,7 @@ Descripción: Lógica de negocio del catálogo de contenido educativo (RQF-004/R
           mezclada con el manejo de requests, dificultando probarla por separado.
 """
 
+import random
 from datetime import date
 from uuid import UUID
 
@@ -21,8 +22,10 @@ from app.models.contenido_educativo import ContenidoEducativo
 from app.models.contenido_educativo_envio import ContenidoEducativoEnvio
 from app.models.contenido_educativo_visto import ContenidoEducativoVisto
 from app.schemas.contenido_educativo import (
+    PREGUNTAS_POR_INTENTO,
     ContenidoEducativoCreate,
     ContenidoEducativoUpdate,
+    RespuestaQuiz,
 )
 from app.services import categoria_educativa_service
 from app.services.notificaciones_helpers import crear_notificacion, residentes_del_conjunto
@@ -69,7 +72,9 @@ def crear_contenido(db: Session, data: ContenidoEducativoCreate) -> ContenidoEdu
         cuerpo_texto=data.cuerpo_texto,
         url_video=data.url_video,
         url_guia=data.url_guia,
-        url_imagen=data.url_imagen,
+        resumen=data.resumen or [],
+        palabras_clave=data.palabras_clave or [],
+        preguntas=[p.model_dump() for p in data.preguntas or []],
         fecha_publicacion=date.today(),
         orden=_siguiente_orden(db, data.id_categoria),
     )
@@ -92,7 +97,9 @@ def editar_contenido(
     contenido.cuerpo_texto = data.cuerpo_texto
     contenido.url_video = data.url_video
     contenido.url_guia = data.url_guia
-    contenido.url_imagen = data.url_imagen
+    for campo in ("resumen", "palabras_clave", "preguntas"):
+        if campo in data.model_fields_set and getattr(data, campo) is not None:
+            setattr(contenido, campo, data.model_dump()[campo])
     db.commit()
     db.refresh(contenido)
     return contenido
@@ -181,31 +188,59 @@ def enviar_a_conjuntos(
     return envios
 
 
-def marcar_vistos(db: Session, id_usuario: UUID, ids: list[UUID]) -> list[UUID]:
+def _con_quiz_o_404(db: Session, id_contenido: UUID) -> ContenidoEducativo:
+    contenido = obtener_contenido_o_404(db, id_contenido)
+    if not contenido.tiene_quiz:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Esta lección todavía no tiene quiz.")
+    return contenido
+
+
+def armar_quiz(db: Session, id_contenido: UUID) -> list[dict]:
     """
-    ¿Qué? Marca como vistos los módulos que el Residente abrió y devuelve todos
-          los que lleva vistos.
-    ¿Para qué? "Visto" y el avance de "Aprende a reciclar" (módulo = lección).
-    ¿Impacto? Es idempotente: ON CONFLICT DO NOTHING hace que abrir otra vez la
-              misma lección no duplique ni cambie la fecha. Los ids que no existen
-              se ignoran en vez de fallar, porque un módulo pudo borrarse justo
-              mientras el Residente tenía abierta la página.
+    ¿Qué? Elige 4 preguntas al azar y mezcla sus opciones, sin decir cuál es la correcta.
+    ¿Para qué? Cada intento sale distinto, y memorizar la posición no sirve.
+    ¿Impacto? "indice" es la posición en lo guardado: con eso se califica, sin guardar el intento.
     """
-    if ids:
-        existentes = db.execute(
-            select(ContenidoEducativo.id_contenido).where(ContenidoEducativo.id_contenido.in_(ids))
-        ).scalars().all()
-        if existentes:
-            db.execute(
-                pg_insert(ContenidoEducativoVisto)
-                .values([{"id_usuario": id_usuario, "id_contenido": i} for i in existentes])
-                .on_conflict_do_nothing()
-            )
-            db.commit()
-    return listar_vistos(db, id_usuario)
+    preguntas = _con_quiz_o_404(db, id_contenido).preguntas
+    return [
+        {
+            "indice": i,
+            "texto": preguntas[i]["texto"],
+            "opciones": [
+                {"indice": j, "texto": preguntas[i]["opciones"][j]}
+                for j in random.sample(range(len(preguntas[i]["opciones"])), len(preguntas[i]["opciones"]))
+            ],
+        }
+        for i in random.sample(range(len(preguntas)), PREGUNTAS_POR_INTENTO)
+    ]
+
+
+def calificar_quiz(db: Session, id_usuario: UUID, id_contenido: UUID, respuestas: list[RespuestaQuiz]) -> dict:
+    """
+    ¿Qué? Califica y, solo si todas están bien, marca la lección como vista.
+    ¿Impacto? Devuelve la nota y el tema de lo fallado, nunca la opción correcta.
+    """
+    preguntas = _con_quiz_o_404(db, id_contenido).preguntas
+    if any(r.pregunta >= len(preguntas) for r in respuestas):
+        # El Administrador cambió el quiz mientras estaba abierto.
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="El quiz cambió. Vuelve a empezarlo.")
+    falladas = [preguntas[r.pregunta] for r in respuestas if preguntas[r.pregunta]["correcta"] != r.opcion]
+    if not falladas:
+        db.execute(
+            pg_insert(ContenidoEducativoVisto)
+            .values(id_usuario=id_usuario, id_contenido=id_contenido)
+            .on_conflict_do_nothing()
+        )
+        db.commit()
+    return {
+        "aciertos": len(respuestas) - len(falladas),
+        "total": len(respuestas),
+        "aprobado": not falladas,
+        "temas_fallados": list(dict.fromkeys(p["tema"] for p in falladas if p.get("tema"))),
+    }
 
 
 def listar_vistos(db: Session, id_usuario: UUID) -> list[UUID]:
-    """Ids de los módulos que este Residente ya abrió."""
+    """Ids de las lecciones que este Residente ya aprobó."""
     stmt = select(ContenidoEducativoVisto.id_contenido).where(ContenidoEducativoVisto.id_usuario == id_usuario)
     return list(db.execute(stmt).scalars().all())

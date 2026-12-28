@@ -1280,8 +1280,7 @@ export interface paths {
     /** Los módulos que ya abrí (Residente) */
     get: operations["mis_vistos_api_v1_contenido_educativo_vistos_get"];
     put?: never;
-    /** Marcar módulos como vistos (Residente) */
-    post: operations["marcar_vistos_api_v1_contenido_educativo_vistos_post"];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1302,6 +1301,41 @@ export interface paths {
     post?: never;
     /** Eliminar un módulo (HU-014) */
     delete: operations["eliminar_api_v1_contenido_educativo__id_contenido__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/contenido-educativo/{id_contenido}/preguntas": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Las preguntas con su respuesta, para editarlas (Admin Sistema) */
+    get: operations["preguntas_del_modulo_api_v1_contenido_educativo__id_contenido__preguntas_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/contenido-educativo/{id_contenido}/quiz": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Empezar el quiz (Residente) */
+    get: operations["empezar_quiz_api_v1_contenido_educativo__id_contenido__quiz_get"];
+    put?: never;
+    /** Enviar el quiz (Residente) */
+    post: operations["enviar_quiz_api_v1_contenido_educativo__id_contenido__quiz_post"];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -2551,8 +2585,12 @@ export interface components {
       url_video?: string | null;
       /** Url Guia */
       url_guia?: string | null;
-      /** Url Imagen */
-      url_imagen?: string | null;
+      /** Resumen */
+      resumen?: string[] | null;
+      /** Palabras Clave */
+      palabras_clave?: string[] | null;
+      /** Preguntas */
+      preguntas?: components["schemas"]["PreguntaQuiz"][] | null;
     };
     /** ContenidoEducativoResponse */
     ContenidoEducativoResponse: {
@@ -2569,8 +2607,6 @@ export interface components {
       url_video?: string | null;
       /** Url Guia */
       url_guia?: string | null;
-      /** Url Imagen */
-      url_imagen?: string | null;
       /**
        * Id Contenido
        * Format: uuid
@@ -2580,6 +2616,10 @@ export interface components {
       modulo_categoria: string;
       /** Palabras Clave */
       palabras_clave: string[];
+      /** Resumen */
+      resumen: string[];
+      /** Tiene Quiz */
+      tiene_quiz: boolean;
       /**
        * Fecha Publicacion
        * Format: date
@@ -2603,8 +2643,12 @@ export interface components {
       url_video?: string | null;
       /** Url Guia */
       url_guia?: string | null;
-      /** Url Imagen */
-      url_imagen?: string | null;
+      /** Resumen */
+      resumen?: string[] | null;
+      /** Palabras Clave */
+      palabras_clave?: string[] | null;
+      /** Preguntas */
+      preguntas?: components["schemas"]["PreguntaQuiz"][] | null;
     };
     /**
      * ConteoDescargaResponse
@@ -2770,6 +2814,11 @@ export interface components {
     EnviarContenidoRequest: {
       /** Conjuntos */
       conjuntos: string[];
+    };
+    /** EnviarQuizRequest */
+    EnviarQuizRequest: {
+      /** Respuestas */
+      respuestas: components["schemas"]["RespuestaQuiz"][];
     };
     /** EnvioContenidoResponse */
     EnvioContenidoResponse: {
@@ -3170,6 +3219,13 @@ export interface components {
       /** Ok */
       ok: boolean;
     };
+    /** OpcionQuiz */
+    OpcionQuiz: {
+      /** Indice */
+      indice: number;
+      /** Texto */
+      texto: string;
+    };
     /**
      * PaginaDeAgendaResponse
      * @description ¿Qué? Una página del historial de archivados + cuántos hay en total, para pintar la paginación.
@@ -3317,6 +3373,26 @@ export interface components {
         [key: string]: unknown;
       };
     };
+    /** PreguntaIntento */
+    PreguntaIntento: {
+      /** Indice */
+      indice: number;
+      /** Texto */
+      texto: string;
+      /** Opciones */
+      opciones: components["schemas"]["OpcionQuiz"][];
+    };
+    /** PreguntaQuiz */
+    PreguntaQuiz: {
+      /** Texto */
+      texto: string;
+      /** Opciones */
+      opciones: string[];
+      /** Correcta */
+      correcta: number;
+      /** Tema */
+      tema?: string | null;
+    };
     /**
      * PrioridadNovedadEnviada
      * @enum {string}
@@ -3425,6 +3501,11 @@ export interface components {
       url_foto?: string | null;
       /** Motivo Cambio */
       motivo_cambio?: string | null;
+    };
+    /** QuizResponse */
+    QuizResponse: {
+      /** Preguntas */
+      preguntas: components["schemas"]["PreguntaIntento"][];
     };
     /**
      * RecicladorAutorizadoResponse
@@ -3556,6 +3637,24 @@ export interface components {
     ResponderInvitacionRequest: {
       /** Aceptar */
       aceptar: boolean;
+    };
+    /** RespuestaQuiz */
+    RespuestaQuiz: {
+      /** Pregunta */
+      pregunta: number;
+      /** Opcion */
+      opcion: number;
+    };
+    /** ResultadoQuizResponse */
+    ResultadoQuizResponse: {
+      /** Aciertos */
+      aciertos: number;
+      /** Total */
+      total: number;
+      /** Aprobado */
+      aprobado: boolean;
+      /** Temas Fallados */
+      temas_fallados: string[];
     };
     /**
      * ResumenPuntosAcopio
@@ -3876,11 +3975,6 @@ export interface components {
      * @enum {string}
      */
     VigenciaComunicado: "VIGENTES" | "VENCIDOS";
-    /** VistosRequest */
-    VistosRequest: {
-      /** Ids */
-      ids: string[];
-    };
     /** VistosResponse */
     VistosResponse: {
       /** Ids */
@@ -6062,39 +6156,6 @@ export interface operations {
       };
     };
   };
-  marcar_vistos_api_v1_contenido_educativo_vistos_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["VistosRequest"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["VistosResponse"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
   obtener_api_v1_contenido_educativo__id_contenido__get: {
     parameters: {
       query?: never;
@@ -6178,6 +6239,103 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  preguntas_del_modulo_api_v1_contenido_educativo__id_contenido__preguntas_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id_contenido: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PreguntaQuiz"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  empezar_quiz_api_v1_contenido_educativo__id_contenido__quiz_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id_contenido: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuizResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  enviar_quiz_api_v1_contenido_educativo__id_contenido__quiz_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id_contenido: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EnviarQuizRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ResultadoQuizResponse"];
+        };
       };
       /** @description Validation Error */
       422: {

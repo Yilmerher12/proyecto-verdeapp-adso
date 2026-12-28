@@ -148,10 +148,10 @@ Los casos están elegidos del código real y repartidos entre autenticación, co
 | C-24 | Backend | SHUT y notificaciones | `test_notificaciones.py::test_no_puede_reportar_shut_lleno_si_ya_esta_lleno` | No se puede reportar el SHUT lleno si ya está lleno. | HU-003 · RQF-003 | Pasó |
 | C-25 | Backend | SHUT y notificaciones | `test_notificaciones.py::test_no_puede_avisar_llegada_dos_veces_en_menos_de_2_horas` | El Reciclador no puede avisar su llegada dos veces en menos de 2 horas. | HU-007 · RQF-006 | Pasó |
 | C-26 | Backend | SHUT y notificaciones | `test_notificaciones.py::test_shut_lleno_rechazado_si_no_ha_avisado_llegada` | Se rechaza reportar el SHUT lleno si el Reciclador no avisó su llegada. | RQF-003 | Pasó |
-| C-27 | Backend | Contenido educativo | `test_contenido_educativo_vistos.py::test_cada_residente_ve_solo_lo_suyo` | Cada Residente ve solo sus lecciones vistas. | HU-005 · RQF-004 | Pasó |
-| C-28 | Backend | Contenido educativo | `test_contenido_educativo_vistos.py::test_solo_el_residente_marca_y_consulta` | Solo el Residente usa las lecciones vistas; los demás roles reciben 403. | HU-005 · RQF-004 | Pasó |
+| C-27 | Backend | Contenido educativo | `test_contenido_educativo_vistos.py::test_con_todo_bien_queda_aprobada_una_sola_vez` | Con 4 de 4 la lección queda vista, una sola vez aunque se repita el quiz. | HU-005 · RQF-004 | Pasó |
+| C-28 | Backend | Contenido educativo | `test_contenido_educativo_vistos.py::test_solo_el_residente_presenta_el_quiz` | Solo un Residente puede presentar el quiz; otro rol recibe 403. | HU-005 · RQF-004 | Pasó |
 | C-29 | Backend | Contenido educativo | `test_contenido_educativo_imagenes.py::test_una_imagen_externa_dentro_del_texto_se_rechaza` | Una imagen de otro sitio dentro del texto de un módulo se rechaza (422). | HU-012 · RQF-010 | Pasó |
-| C-30 | Backend | Archivos subidos | `test_contenido_educativo_imagenes.py::test_la_portada_cuenta_como_en_uso` | La limpieza de adjuntos no borra la portada de un módulo, que está en uso. | HU-012 · RQF-010 | Pasó |
+| C-30 | Backend | Contenido educativo | `test_contenido_educativo_vistos.py::test_salen_4_preguntas_sin_la_respuesta_correcta` | El intento del quiz trae 4 preguntas y ninguna dice cuál es la opción correcta. | HU-005 · RQF-004 |
 | C-31 | Frontend | Inicio de sesión | `LoginPage.estados.test.tsx` — «muestra el error de formato en el campo de correo y no llama a login» | Un correo con formato inválido muestra el error en el campo y no llama a la API. | HU-001 | Pasó |
 | C-32 | Frontend | Inicio de sesión | `LoginPage.estados.test.tsx` — «avisa que la sesión expiró y borra la marca» | Se avisa que la sesión expiró y se borra la marca. | HU-001 | Pasó |
 | C-33 | Frontend | Registro | `RegisterPage.test.tsx` — «mantiene el botón deshabilitado si no se aceptan los términos» | El botón de registro sigue deshabilitado si no se aceptan los términos. | HU-002 | Pasó |
@@ -162,7 +162,7 @@ Los casos están elegidos del código real y repartidos entre autenticación, co
 | C-38 | Frontend | Contenido educativo | `muroLeccion.test.ts` — «una imagen sola en su línea se pega a la tarjeta que viene después» | La regla del muro pega una imagen sola en su línea a la tarjeta siguiente. | HU-005 | Pasó |
 | C-39 | Frontend | Contenido educativo | `CatalogoEducativoPage.test.tsx` — «una categoría con todos sus módulos vistos dice Visto, y las demás Sin ver» | El catálogo marca «Visto» solo si todos los módulos de la categoría están vistos. | HU-005 | Pasó |
 | C-40 | Frontend | Contenido educativo | `CategoriaEducativaPage.test.tsx` — «una imagen de otro sitio dentro del texto no se pinta» | Una imagen de otro sitio dentro del texto no se muestra al Residente. | HU-005 · RNF-001 | Pasó |
-| C-41 | Frontend | Contenido educativo | `AdminContenidoEducativoPage.test.tsx` — «'Insertar imagen' sube la imagen y la escribe en el texto» | «Insertar imagen» sube el archivo y lo escribe en el texto, en su propia línea. | HU-012 | Pasó |
+| C-41 | Frontend | Contenido educativo | `AdminModuloFormPage.test.tsx` — «crea un módulo y guarda las tarjetas como texto con encabezados» | Lo escrito por tarjetas se guarda como un texto con un encabezado por tarjeta. | HU-012 | Pasó |
 | C-42 | Frontend | Seguridad | `enlaceSeguro.test.ts` — «completa una imagen subida a VerdeApp con la URL del backend» | `imagenPropiaSegura` solo acepta imágenes subidas a VerdeApp. | RNF-001 | Pasó |
 
 ---

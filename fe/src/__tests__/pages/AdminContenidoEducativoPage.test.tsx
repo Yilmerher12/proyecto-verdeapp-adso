@@ -19,6 +19,11 @@ import type { AuditoriaAdmin } from "@/lib/auditoriaConjuntoApi";
 import type { Categoria } from "@/lib/categoriasApi";
 
 const mockGet = vi.fn();
+const mockNavigate = vi.fn();
+vi.mock("react-router-dom", async (original) => ({
+  ...(await original<typeof import("react-router-dom")>()),
+  useNavigate: () => mockNavigate,
+}));
 const mockPost = vi.fn();
 const mockPut = vi.fn();
 const mockDelete = vi.fn();
@@ -50,9 +55,10 @@ const moduloExistente: ContenidoEducativo = {
   cuerpo_texto: "Blanco, negro y verde. Separa bien tus residuos en casa.",
   url_video: null,
   url_guia: null,
-  url_imagen: null,
   fecha_publicacion: "2026-08-18",
   palabras_clave: [],
+  resumen: [],
+  tiene_quiz: false,
   orden: 1,
 };
 
@@ -155,470 +161,13 @@ describe("AdminContenidoEducativoPage", () => {
       expect(screen.getByText("Separación en la fuente")).toBeInTheDocument();
     });
 
-    it("crea un módulo nuevo eligiendo la categoría de la lista, y la vista previa en vivo se actualiza", async () => {
-      mockGet.mockImplementation((url: string) => {
-        if (url.includes("/contenido-educativo") && !url.includes("/envios"))
-          return Promise.resolve({ data: [moduloExistente] });
-        return Promise.resolve(respuestaPorDefecto(url));
-      });
-      mockPost.mockResolvedValue({
-        data: { ...moduloExistente, id_contenido: "00000000-0000-7000-8000-000000000002" },
-      });
+    it("'Nuevo módulo' lleva a la página del formulario", async () => {
       const user = userEvent.setup({ delay: null });
       renderPage();
-      await abrirCategoria(user);
-      await screen.findByText("Código de colores");
 
-      await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
-      await user.selectOptions(screen.getByLabelText(/^Categoría/), "cat-1");
-      await user.type(
-        screen.getByPlaceholderText("Ej: Código de colores de bolsas"),
-        "Nuevo tema de prueba",
-      );
-      const textarea = screen.getByLabelText("Contenido *");
-      await user.type(textarea, "Contenido de prueba con más de veinte caracteres.");
+      await user.click(await screen.findByRole("button", { name: "Nuevo módulo" }));
 
-      // ¿Qué? La vista previa en vivo repite el título y el contenido —
-      //       se verifica con getAllByText porque aparece dos veces (el
-      //       campo de la izquierda y la vista previa de la derecha).
-      expect(screen.getAllByText("Nuevo tema de prueba").length).toBeGreaterThan(0);
-
-      await user.click(screen.getByRole("button", { name: "Guardar" }));
-      await waitFor(() => {
-        expect(mockPost).toHaveBeenCalledWith(
-          expect.stringContaining("/contenido-educativo"),
-          expect.objectContaining({
-            id_categoria: "cat-1",
-            titulo_tema: "Nuevo tema de prueba",
-          }),
-        );
-      });
-    });
-
-    describe("texto como muro", () => {
-      async function abrirFormularioNuevo(user: ReturnType<typeof userEvent.setup>) {
-        mockGet.mockImplementation((url: string) => {
-          if (url.includes("/contenido-educativo") && !url.includes("/envios"))
-            return Promise.resolve({ data: [moduloExistente] });
-          return Promise.resolve(respuestaPorDefecto(url));
-        });
-        renderPage();
-        await abrirCategoria(user);
-        await screen.findByText("Código de colores");
-        await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
-      }
-
-      it("explica cómo escribir el texto para que el muro quede bien", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirFormularioNuevo(user);
-
-        expect(
-          screen.getByText(
-            /Cada párrafo, separado por una línea en blanco, es una tarjeta del muro/,
-          ),
-        ).toBeInTheDocument();
-      });
-
-      it("la vista previa dibuja la lección: la introducción y una sección con su título", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirFormularioNuevo(user);
-
-        await user.type(
-          screen.getByLabelText("Contenido *"),
-          "Los tres colores de bolsa se usan en toda la ciudad.\n\nBolsa blanca: material limpio y seco.",
-        );
-
-        // ¿Qué? La introducción también sale en el recuadro "Así se dividirá tu texto": se busca dentro de la lección.
-        const leccion = await screen.findByRole("article");
-        expect(
-          within(leccion).getByText("Los tres colores de bolsa se usan en toda la ciudad."),
-        ).toBeInTheDocument();
-        expect(
-          within(leccion).getByRole("heading", { level: 3, name: "Bolsa blanca" }),
-        ).toBeInTheDocument();
-      });
-
-      it("una imagen escrita en el texto no se pinta en la vista previa", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirFormularioNuevo(user);
-
-        await user.type(
-          screen.getByLabelText("Contenido *"),
-          "Introducción del tema.\n\n![rastreo](https://sitio-malo.com/pixel.png)\n\nBolsa blanca: material limpio y seco.",
-        );
-
-        expect(
-          await screen.findByRole("heading", { level: 3, name: "Bolsa blanca" }),
-        ).toBeInTheDocument();
-        expect(document.querySelector("img[src*='sitio-malo']")).toBeNull();
-      });
-    });
-
-    describe("imágenes del muro", () => {
-      const URL_SUBIDA = "/uploads/adjuntos/0b9c1a0e-3f4d-4c52-9b57-6f1f2a3b4c5d.png";
-      const foto = () => new File(["x"], "foto.png", { type: "image/png" });
-
-      async function abrirFormularioNuevo(user: ReturnType<typeof userEvent.setup>) {
-        mockGet.mockImplementation((url: string) => {
-          if (url.includes("/contenido-educativo") && !url.includes("/envios"))
-            return Promise.resolve({ data: [moduloExistente] });
-          return Promise.resolve(respuestaPorDefecto(url));
-        });
-        mockPost.mockImplementation((url: string) =>
-          Promise.resolve({
-            data: url.includes("/uploads/") ? { url: URL_SUBIDA } : moduloExistente,
-          }),
-        );
-        renderPage();
-        await abrirCategoria(user);
-        await screen.findByText("Código de colores");
-        await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
-      }
-
-      it("'Insertar imagen' sube la imagen y la escribe en el texto, en su propia línea", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirFormularioNuevo(user);
-        await user.type(screen.getByLabelText("Contenido *"), "Introducción del tema.");
-
-        const entrada = screen
-          .getByText("Insertar imagen")
-          .closest("label")!
-          .querySelector("input")!;
-        await user.upload(entrada, foto());
-
-        await waitFor(() => {
-          expect((screen.getByLabelText("Contenido *") as HTMLTextAreaElement).value).toBe(
-            `Introducción del tema.\n\n![descripción de la imagen](${URL_SUBIDA})\n\n`,
-          );
-        });
-      });
-
-      it("si falla la subida de la imagen del texto, lo avisa y no cambia el texto", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirFormularioNuevo(user);
-        mockPost.mockRejectedValue(new Error("falló"));
-        await user.type(screen.getByLabelText("Contenido *"), "Texto original del módulo.");
-
-        await user.upload(
-          screen.getByText("Insertar imagen").closest("label")!.querySelector("input")!,
-          foto(),
-        );
-
-        expect(
-          await screen.findByText("No se pudo subir la imagen. Intenta de nuevo."),
-        ).toBeInTheDocument();
-        expect((screen.getByLabelText("Contenido *") as HTMLTextAreaElement).value).toBe(
-          "Texto original del módulo.",
-        );
-      });
-
-      it("la imagen insertada se ve en la vista previa, pegada a su tarjeta", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirFormularioNuevo(user);
-        await user.type(screen.getByLabelText("Contenido *"), "Introducción del tema.");
-        await user.upload(
-          screen.getByText("Insertar imagen").closest("label")!.querySelector("input")!,
-          foto(),
-        );
-        await waitFor(() =>
-          expect((screen.getByLabelText("Contenido *") as HTMLTextAreaElement).value).toContain(
-            URL_SUBIDA,
-          ),
-        );
-
-        await user.type(screen.getByLabelText("Contenido *"), "Bolsa blanca: limpio y seco.");
-
-        const tarjeta = (
-          await screen.findByRole("heading", { level: 3, name: "Bolsa blanca" })
-        ).closest("article")!;
-        expect(tarjeta.querySelector("img")?.getAttribute("src")).toMatch(
-          /\/uploads\/adjuntos\/0b9c1a0e.*\.png$/,
-        );
-      });
-
-      it("la imagen de portada se sube y se envía al guardar el módulo", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirFormularioNuevo(user);
-        await user.selectOptions(screen.getByLabelText(/^Categoría/), "cat-1");
-        await user.type(
-          screen.getByPlaceholderText("Ej: Código de colores de bolsas"),
-          "Tema con portada",
-        );
-        await user.type(
-          screen.getByLabelText("Contenido *"),
-          "Contenido de prueba con más de veinte caracteres.",
-        );
-
-        const portada = screen
-          .getByText("Imagen de portada (opcional)")
-          .parentElement!.querySelector("input[type=file]")!;
-        await user.upload(portada as HTMLInputElement, foto());
-        await screen.findByRole("img", { name: /vista previa/i });
-        await user.click(screen.getByRole("button", { name: "Guardar" }));
-
-        await waitFor(() => {
-          expect(mockPost).toHaveBeenCalledWith(
-            expect.stringMatching(/\/contenido-educativo$/),
-            expect.objectContaining({ titulo_tema: "Tema con portada", url_imagen: URL_SUBIDA }),
-          );
-        });
-      });
-
-      it("un módulo sin portada se guarda con url_imagen en null", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirFormularioNuevo(user);
-        await user.selectOptions(screen.getByLabelText(/^Categoría/), "cat-1");
-        await user.type(
-          screen.getByPlaceholderText("Ej: Código de colores de bolsas"),
-          "Tema sin portada",
-        );
-        await user.type(
-          screen.getByLabelText("Contenido *"),
-          "Contenido de prueba con más de veinte caracteres.",
-        );
-
-        await user.click(screen.getByRole("button", { name: "Guardar" }));
-
-        await waitFor(() => {
-          expect(mockPost).toHaveBeenCalledWith(
-            expect.stringMatching(/\/contenido-educativo$/),
-            expect.objectContaining({ url_imagen: null }),
-          );
-        });
-      });
-    });
-
-    it("no deja guardar un video que no es de YouTube y muestra el error en el campo (issue #314)", async () => {
-      mockGet.mockImplementation((url: string) => {
-        if (url.includes("/contenido-educativo") && !url.includes("/envios"))
-          return Promise.resolve({ data: [moduloExistente] });
-        return Promise.resolve(respuestaPorDefecto(url));
-      });
-      const user = userEvent.setup({ delay: null });
-      renderPage();
-      await abrirCategoria(user);
-      await screen.findByText("Código de colores");
-
-      await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
-      await user.selectOptions(screen.getByLabelText(/^Categoría/), "cat-1");
-      await user.type(
-        screen.getByPlaceholderText("Ej: Código de colores de bolsas"),
-        "Nuevo tema de prueba",
-      );
-      await user.type(
-        screen.getByLabelText("Contenido *"),
-        "Contenido de prueba con más de veinte caracteres.",
-      );
-      await user.type(
-        screen.getByPlaceholderText("https://www.youtube.com/watch?v=..."),
-        "https://sitio-malo.com/video",
-      );
-      await user.tab();
-
-      expect(await screen.findByText(/El video debe ser un enlace de YouTube/)).toBeInTheDocument();
-      await user.click(screen.getByRole("button", { name: "Guardar" }));
-      expect(mockPost).not.toHaveBeenCalled();
-    });
-
-    describe("editor de módulos (issue #620)", () => {
-      async function abrirNuevo(user: ReturnType<typeof userEvent.setup>) {
-        mockGet.mockImplementation((url: string) => {
-          if (url.includes("/contenido-educativo") && !url.includes("/envios"))
-            return Promise.resolve({ data: [moduloExistente] });
-          return Promise.resolve(respuestaPorDefecto(url));
-        });
-        renderPage();
-        await abrirCategoria(user);
-        await screen.findByText("Código de colores");
-        await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
-      }
-      const cuerpo = () => screen.getByLabelText("Contenido *") as HTMLTextAreaElement;
-
-      it("la categoría se elige solo entre las que ya existen", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirNuevo(user);
-
-        const opciones = within(screen.getByLabelText(/^Categoría/))
-          .getAllByRole("option")
-          .map((o) => o.textContent);
-        expect(opciones).toEqual(["Elige una categoría", "Separación en la fuente"]);
-      });
-
-      it("ya no existe el botón 'Subtítulo' y quedan Negrita, Lista e Insertar imagen", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirNuevo(user);
-
-        expect(screen.queryByRole("button", { name: "Subtítulo" })).not.toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Negrita" })).toHaveAttribute(
-          "title",
-          "Pone en negrita el texto seleccionado",
-        );
-        expect(screen.getByRole("button", { name: "Lista" })).toHaveAttribute(
-          "title",
-          expect.stringContaining("lista"),
-        );
-        expect(screen.getByText("Insertar imagen").closest("label")).toHaveAttribute(
-          "title",
-          expect.stringContaining("tarjeta que sigue"),
-        );
-      });
-
-      it("'Tarjeta' agrega un párrafo con su título seleccionado, separado del texto anterior", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirNuevo(user);
-        await user.type(cuerpo(), "Introducción del tema.");
-
-        await user.click(screen.getByRole("button", { name: "Tarjeta" }));
-
-        expect(cuerpo().value).toBe("Introducción del tema.\n\nTítulo de la tarjeta: ");
-        // El título queda seleccionado para escribir encima.
-        await waitFor(() => {
-          expect(cuerpo().selectionStart).toBe("Introducción del tema.\n\n".length);
-          expect(cuerpo().selectionEnd).toBe(
-            "Introducción del tema.\n\nTítulo de la tarjeta".length,
-          );
-        });
-      });
-
-      it("'Tarjeta' en un texto vacío empieza directo, sin líneas en blanco de más", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirNuevo(user);
-
-        await user.click(screen.getByRole("button", { name: "Tarjeta" }));
-
-        expect(cuerpo().value).toBe("Título de la tarjeta: ");
-      });
-
-      it("el recuadro en vivo cuenta introducción, tarjetas con su título y cierre", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirNuevo(user);
-        const recuadro = screen.getByRole("status", {
-          name: "Así se dividirá tu texto en el muro",
-        });
-        expect(within(recuadro).getByText(/Escribe el contenido y aquí verás/)).toBeInTheDocument();
-
-        await user.type(
-          cuerpo(),
-          "Los tres colores se usan en toda la ciudad.\n\nBolsa blanca: material limpio.\n\nBolsa negra: otros residuos.\n\nGracias por separar bien.",
-        );
-
-        expect(
-          within(recuadro).getByText(/Los tres colores se usan en toda la ciudad/),
-        ).toBeInTheDocument();
-        expect(within(recuadro).getByText("2 tarjetas")).toBeInTheDocument();
-        expect(within(recuadro).getByText("Bolsa blanca")).toBeInTheDocument();
-        expect(within(recuadro).getByText("Bolsa negra")).toBeInTheDocument();
-        expect(within(recuadro).getByText(/Gracias por separar bien/)).toBeInTheDocument();
-      });
-
-      it("la vista previa tiene dos pestañas: 'Lección' y 'Fila de la lista'", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirNuevo(user);
-        await user.type(
-          screen.getByPlaceholderText("Ej: Código de colores de bolsas"),
-          "Tema para la vista previa",
-        );
-
-        expect(screen.getByRole("tab", { name: "Lección" })).toHaveAttribute(
-          "aria-selected",
-          "true",
-        );
-        expect(screen.getByText("Se actualiza al escribir")).toBeInTheDocument();
-
-        await user.click(screen.getByRole("tab", { name: "Fila de la lista" }));
-        const panel = screen.getByRole("tabpanel", { name: "Fila de la lista" });
-        expect(within(panel).getByText("Tema para la vista previa")).toBeInTheDocument();
-        expect(
-          within(panel).getByText(/Así se ve este módulo en la lista de su categoría/),
-        ).toBeInTheDocument();
-      });
-
-      it("en celular se alterna entre 'Editar' y 'Vista previa'", async () => {
-        const user = userEvent.setup({ delay: null });
-        await abrirNuevo(user);
-        const columnaFormulario = () => cuerpo().closest(".space-y-4")!;
-        expect(screen.getByRole("tab", { name: "Editar" })).toHaveAttribute(
-          "aria-selected",
-          "true",
-        );
-        expect(columnaFormulario().className).not.toMatch(/\bhidden\b/);
-
-        await user.click(screen.getByRole("tab", { name: "Vista previa" }));
-
-        expect(screen.getByRole("tab", { name: "Vista previa" })).toHaveAttribute(
-          "aria-selected",
-          "true",
-        );
-        // Con la vista previa elegida, el formulario se esconde en pantallas angostas (y sigue visible desde md).
-        expect(columnaFormulario().className).toMatch(/\bhidden\b/);
-        expect(columnaFormulario().className).toContain("md:block");
-      });
-    });
-
-    it("el botón Negrita envuelve el texto seleccionado en **", async () => {
-      const user = userEvent.setup({ delay: null });
-      renderPage();
-      await abrirCategoria(user);
-      await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
-
-      const textarea = screen.getByLabelText("Contenido *") as HTMLTextAreaElement;
-      await user.type(textarea, "hola mundo");
-      textarea.setSelectionRange(0, 4);
-      await user.click(screen.getByRole("button", { name: "Negrita" }));
-
-      expect(textarea.value).toBe("**hola** mundo");
-    });
-
-    it("avisa si el link de video no parece de YouTube", async () => {
-      const user = userEvent.setup({ delay: null });
-      renderPage();
-      await abrirCategoria(user);
-      await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
-
-      await user.type(
-        screen.getByPlaceholderText("https://www.youtube.com/watch?v=..."),
-        "https://ejemplo.com/video",
-      );
-      expect(
-        await screen.findByText("Este link no parece de YouTube: el Residente no verá el video."),
-      ).toBeInTheDocument();
-    });
-
-    it("no envía el formulario si faltan campos obligatorios", async () => {
-      const user = userEvent.setup({ delay: null });
-      renderPage();
-      await abrirCategoria(user);
-      await user.click(screen.getByRole("button", { name: "Nuevo módulo" }));
-
-      expect(screen.getByRole("button", { name: "Completa el formulario" })).toBeDisabled();
-      expect(mockPost).not.toHaveBeenCalled();
-    });
-
-    it("edita un módulo existente desde el menú de la fila", async () => {
-      mockGet.mockImplementation((url: string) => {
-        if (url.includes("/contenido-educativo") && !url.includes("/envios"))
-          return Promise.resolve({ data: [moduloExistente] });
-        return Promise.resolve(respuestaPorDefecto(url));
-      });
-      mockPut.mockResolvedValue({ data: moduloExistente });
-      const user = userEvent.setup({ delay: null });
-      renderPage();
-      await abrirCategoria(user);
-      await user.click(
-        await screen.findByRole("button", { name: "Acciones de Código de colores" }),
-      );
-      await user.click(await screen.findByRole("menuitem", { name: "Editar" }));
-      const inputTitulo = screen.getByDisplayValue("Código de colores");
-      await user.clear(inputTitulo);
-      await user.type(inputTitulo, "Código de colores actualizado");
-      await user.click(screen.getByRole("button", { name: "Guardar" }));
-
-      await waitFor(() => {
-        expect(mockPut).toHaveBeenCalledWith(
-          expect.stringContaining(moduloExistente.id_contenido),
-          expect.objectContaining({ titulo_tema: "Código de colores actualizado" }),
-        );
-      });
+      expect(mockNavigate).toHaveBeenCalledWith("/admin/contenido-educativo/nuevo");
     });
 
     it("pulsar la fila abre el modal de ver, y 'Recomendado a' muestra los conjuntos sin repetir uno dos veces", async () => {
@@ -730,7 +279,7 @@ describe("AdminContenidoEducativoPage", () => {
       );
     });
 
-    it("Editar desde el menú de la fila abre el formulario de edición", async () => {
+    it("Editar desde el menú de la fila lleva a la página de edición", async () => {
       mockGet.mockImplementation((url: string) => {
         if (url.includes("/contenido-educativo") && !url.includes("/envios"))
           return Promise.resolve({ data: [moduloExistente] });
@@ -744,7 +293,9 @@ describe("AdminContenidoEducativoPage", () => {
       );
       await user.click(await screen.findByRole("menuitem", { name: "Editar" }));
 
-      expect(await screen.findByDisplayValue("Código de colores")).toBeInTheDocument();
+      expect(mockNavigate).toHaveBeenCalledWith(
+        `/admin/contenido-educativo/${moduloExistente.id_contenido}/editar`,
+      );
     });
 
     // ¿Qué? Issue #619: un solo control de varios conjuntos y un botón que dice cuántos se enviarán.

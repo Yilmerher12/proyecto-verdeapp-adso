@@ -25,7 +25,7 @@ import type { ContenidoEducativo } from "@/lib/contenidoEducativoApi";
 
 export type DatosLeccion = Pick<
   ContenidoEducativo,
-  "modulo_categoria" | "titulo_tema" | "cuerpo_texto" | "url_video" | "url_guia" | "url_imagen"
+  "modulo_categoria" | "titulo_tema" | "cuerpo_texto" | "url_video" | "url_guia" | "resumen"
 >;
 
 export function MuroLeccion({
@@ -44,7 +44,6 @@ export function MuroLeccion({
 }) {
   const { t } = useTranslation();
   const { introduccion, secciones, cierre, fuente } = partesDeLeccion(modulo.cuerpo_texto);
-  const portada = imagenPropiaSegura(modulo.url_imagen);
   const guia = enlaceAdjuntoSeguro(modulo.url_guia);
   const Titulo = nivelTitulo === 1 ? "h1" : "h2";
   const texto = (
@@ -67,9 +66,7 @@ export function MuroLeccion({
                 {seccion.titulo}
               </h3>
             )}
-            {imagen && (
-              <img src={imagen} alt="" className="mb-3 h-48 w-full rounded-xl object-cover" />
-            )}
+            {imagen && <img src={imagen} alt="" className="mb-3 w-full rounded-xl" />}
             <ReactMarkdown components={COMPONENTES_MARKDOWN}>{seccion.texto}</ReactMarkdown>
           </section>
         );
@@ -94,16 +91,19 @@ export function MuroLeccion({
         {modulo.titulo_tema}
       </Titulo>
 
-      {modulo.url_video ? (
-        <YoutubeEmbed url={modulo.url_video} titulo={modulo.titulo_tema} />
-      ) : (
-        portada && (
-          <img
-            src={portada}
-            alt=""
-            className="mt-4 aspect-video w-full rounded-xl border border-gray-100 object-cover dark:border-night-line"
-          />
-        )
+      {modulo.url_video && <YoutubeEmbed url={modulo.url_video} titulo={modulo.titulo_tema} />}
+
+      {modulo.resumen.length > 0 && (
+        <div className="mt-5">
+          <h3 className="mb-2 text-base font-bold text-gray-900 dark:text-white">
+            {t("leccionMuro.summary")}
+          </h3>
+          <ul className="list-disc space-y-1 pl-5 text-base text-gray-700 dark:text-gray-200">
+            {modulo.resumen.map((punto) => (
+              <li key={punto}>{punto}</li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {plegable && modulo.url_video ? (

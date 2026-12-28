@@ -42,9 +42,10 @@ const ECOPUNTOS = "Puntos limpios y Ecopuntos";
 const base = {
   url_video: null,
   url_guia: null,
-  url_imagen: null,
   fecha_publicacion: "2026-08-18",
   palabras_clave: [],
+  resumen: [],
+  tiene_quiz: false,
 };
 const modulos: ContenidoEducativo[] = [
   {

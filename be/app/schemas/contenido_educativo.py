@@ -5,7 +5,9 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.utils.enlaces import EnlaceAdjunto, EnlaceVideo, ImagenPropia, validar_imagen_propia
+from app.models.contenido_educativo import PREGUNTAS_MAX
+from app.schemas.busqueda_sin_resultado import normalizar_palabra
+from app.utils.enlaces import EnlaceAdjunto, EnlaceVideo, validar_imagen_propia
 
 # ¿Qué? Issue #352 — título = tamaño de su columna (String(255));
 #       el cuerpo es Text, con un máximo propio de la app.
@@ -21,13 +23,41 @@ CUERPO_MAX_LENGTH = 10000
 # ¿Impacto? Mismo valor que CONJUNTOS_MAX_LENGTH de schemas/novedad.py.
 CONJUNTOS_MAX_LENGTH = 100
 
-# ¿Qué? Máximo de módulos que se marcan como vistos en una sola petición.
-# ¿Para qué? Una categoría tiene unos pocos módulos; el tope solo frena una
-#            petición armada a mano con miles de ids.
-VISTOS_MAX_LENGTH = 100
+# ¿Qué? Límites del resumen, las palabras clave y el quiz (issue #960).
+RESUMEN_MAX = 4
+PUNTO_MAX_LENGTH = 200
+PALABRAS_MAX = 20
+PREGUNTA_MAX_LENGTH = 200
+OPCIONES_POR_PREGUNTA = 3
+PREGUNTAS_POR_INTENTO = 4
 
 # ¿Qué? Una imagen escrita en el texto en formato Markdown: ![descripción](enlace).
 _IMAGEN_EN_TEXTO = re.compile(r"!\[[^\]]*\]\(\s*([^)\s]*)[^)]*\)")
+
+
+class PreguntaQuiz(BaseModel):
+    texto: str = Field(max_length=PREGUNTA_MAX_LENGTH)
+    opciones: list[str] = Field(min_length=OPCIONES_POR_PREGUNTA, max_length=OPCIONES_POR_PREGUNTA)
+    correcta: int = Field(ge=0, lt=OPCIONES_POR_PREGUNTA)
+    # ¿Qué? Subtítulo de la tarjeta que explica la respuesta; se muestra a quien falle la pregunta.
+    tema: Optional[str] = Field(default=None, max_length=TITULO_MAX_LENGTH)
+
+    @field_validator("texto")
+    @classmethod
+    def texto_no_vacio(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Escribe la pregunta.")
+        return v.strip()
+
+    @field_validator("opciones")
+    @classmethod
+    def opciones_completas(cls, v: list[str]) -> list[str]:
+        v = [o.strip() for o in v]
+        if not all(v) or any(len(o) > PREGUNTA_MAX_LENGTH for o in v):
+            raise ValueError(f"Cada opción va llena y con máximo {PREGUNTA_MAX_LENGTH} caracteres.")
+        if len(set(v)) != len(v):
+            raise ValueError("Las opciones de una pregunta no se repiten.")
+        return v
 
 
 class ContenidoEducativoBase(BaseModel):
@@ -36,7 +66,6 @@ class ContenidoEducativoBase(BaseModel):
     cuerpo_texto: str
     url_video: Optional[str] = None
     url_guia: Optional[str] = None
-    url_imagen: Optional[str] = None
 
     # ¿Qué? HU-012/HU-013 (CA-012.1, CA-012.3, CA-013.3) piden un mínimo de
     #       5 caracteres en el título y 20 en el cuerpo, no solo "no vacío".
@@ -76,13 +105,32 @@ class _ContenidoEducativoEntrada(ContenidoEducativoBase):
     cuerpo_texto: str = Field(max_length=CUERPO_MAX_LENGTH)
     url_video: EnlaceVideo = None
     url_guia: EnlaceAdjunto = None
-    url_imagen: ImagenPropia = None
+    # ¿Qué? None significa "no tocar lo guardado"; una lista vacía sí borra.
+    # ¿Para qué? Una petición que no mande estos campos no debe borrar las palabras asignadas ni el quiz.
+    resumen: Optional[list[str]] = Field(default=None, max_length=RESUMEN_MAX)
+    palabras_clave: Optional[list[str]] = Field(default=None, max_length=PALABRAS_MAX)
+    preguntas: Optional[list[PreguntaQuiz]] = Field(default=None, max_length=PREGUNTAS_MAX)
+
+    @field_validator("resumen")
+    @classmethod
+    def puntos_del_resumen(cls, v: Optional[list[str]]) -> Optional[list[str]]:
+        if v is None:
+            return None
+        puntos = [p.strip() for p in v if p.strip()]
+        if any(len(p) > PUNTO_MAX_LENGTH for p in puntos):
+            raise ValueError(f"Cada punto del resumen admite máximo {PUNTO_MAX_LENGTH} caracteres.")
+        return puntos
+
+    @field_validator("palabras_clave")
+    @classmethod
+    def palabras_normalizadas(cls, v: Optional[list[str]]) -> Optional[list[str]]:
+        return None if v is None else list(dict.fromkeys(normalizar_palabra(p) for p in v if p.strip()))
 
     # ¿Qué? Las imágenes que el Administrador pone DENTRO del texto (una por
     #       tarjeta del muro) solo pueden ser archivos que subió esta misma app.
     # ¿Para qué? Un ![](https://sitio-malo/pixel.png) dejaría que un tercero vea
     #           quién abre la lección (rastreo) o mostrar contenido ajeno.
-    # ¿Impacto? Misma regla que url_imagen; se revisa solo en lo que ENTRA, así
+    # ¿Impacto? Se revisa solo en lo que ENTRA, así
     #           que un texto viejo que no cumpla no rompe el catálogo.
     @field_validator("cuerpo_texto")
     @classmethod
@@ -105,6 +153,9 @@ class ContenidoEducativoResponse(ContenidoEducativoBase):
     # ¿Qué? El nombre actual de la categoría, para mostrarlo sin pedir la lista aparte.
     modulo_categoria: str
     palabras_clave: list[str]
+    resumen: list[str]
+    # ¿Qué? Si la lección se puede aprobar. Las preguntas no salen aquí: traen la respuesta correcta.
+    tiene_quiz: bool
     fecha_publicacion: date
     # ¿Qué? Posición del módulo dentro de su categoría (1 es el primero que se lee).
     # ¿Impacto? Solo sale en las respuestas: crear o editar no la aceptan, la asigna el servicio.
@@ -137,15 +188,45 @@ class EnvioContenidoResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-# ¿Qué? Lecciones vistas por el Residente (HU-005): los módulos que ya abrió.
-class VistosRequest(BaseModel):
-    ids: list[UUID] = Field(max_length=VISTOS_MAX_LENGTH)
+# ¿Qué? Lo que el Residente recibe al abrir el quiz: sin la respuesta correcta.
+class OpcionQuiz(BaseModel):
+    indice: int
+    texto: str
 
-    @field_validator("ids")
+
+class PreguntaIntento(BaseModel):
+    indice: int
+    texto: str
+    opciones: list[OpcionQuiz]
+
+
+class QuizResponse(BaseModel):
+    preguntas: list[PreguntaIntento]
+
+
+class RespuestaQuiz(BaseModel):
+    pregunta: int = Field(ge=0)
+    opcion: int = Field(ge=0, lt=OPCIONES_POR_PREGUNTA)
+
+
+class EnviarQuizRequest(BaseModel):
+    respuestas: list[RespuestaQuiz] = Field(min_length=PREGUNTAS_POR_INTENTO, max_length=PREGUNTAS_POR_INTENTO)
+
+    @field_validator("respuestas")
     @classmethod
-    def sin_repetidos(cls, v: list[UUID]) -> list[UUID]:
-        return list(dict.fromkeys(v))
+    def preguntas_distintas(cls, v: list[RespuestaQuiz]) -> list[RespuestaQuiz]:
+        if len({r.pregunta for r in v}) != len(v):
+            raise ValueError("Responde cada pregunta una sola vez.")
+        return v
 
 
+class ResultadoQuizResponse(BaseModel):
+    aciertos: int
+    total: int
+    aprobado: bool
+    temas_fallados: list[str]
+
+
+# ¿Qué? Lecciones vistas por el Residente (HU-005): las que aprobó.
 class VistosResponse(BaseModel):
     ids: list[UUID]

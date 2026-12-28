@@ -10,7 +10,7 @@ Descripción: Endpoints del catálogo de contenido educativo (RQF-004/RQF-010).
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy.orm import Session
 
 from app.dependencies import get_current_user, get_db, require_role
@@ -22,11 +22,15 @@ from app.schemas.contenido_educativo import (
     ContenidoEducativoUpdate,
     EnviarContenidoRequest,
     EnvioContenidoResponse,
-    VistosRequest,
+    EnviarQuizRequest,
+    PreguntaQuiz,
+    QuizResponse,
+    ResultadoQuizResponse,
     VistosResponse,
 )
 from app.services import contenido_educativo_service as service
 from app.utils.audit_log import log_accion_admin
+from app.utils.limiter import limiter
 
 router = APIRouter(
     prefix="/api/v1/contenido-educativo",
@@ -44,7 +48,7 @@ _requiere_admin_sistema = require_role(
 
 # ¿Qué? Lecciones vistas (solo Residente). Van ANTES de "/{id_contenido}" a propósito:
 #       si no, FastAPI intentaría leer la palabra "vistos" como un id de módulo.
-_requiere_residente = require_role(RolId.RESIDENTE, "Solo un Residente tiene lecciones vistas.")
+_requiere_residente = require_role(RolId.RESIDENTE, "Solo un Residente tiene lecciones vistas y presenta quiz.")
 
 
 @router.get("", response_model=list[ContenidoEducativoResponse], summary="Listar el catálogo (HU-005)")
@@ -63,15 +67,6 @@ def mis_vistos(
     return VistosResponse(ids=service.listar_vistos(db, current_user.id_usuario))
 
 
-@router.post("/vistos", response_model=VistosResponse, summary="Marcar módulos como vistos (Residente)")
-def marcar_vistos(
-    body: VistosRequest,
-    current_user: Usuario = Depends(_requiere_residente),
-    db: Session = Depends(get_db),
-) -> VistosResponse:
-    return VistosResponse(ids=service.marcar_vistos(db, current_user.id_usuario, body.ids))
-
-
 @router.get(
     "/{id_contenido}",
     response_model=ContenidoEducativoResponse,
@@ -83,6 +78,40 @@ def obtener(
     db: Session = Depends(get_db),
 ) -> ContenidoEducativoResponse:
     return service.obtener_contenido_o_404(db, id_contenido)
+
+
+@router.get(
+    "/{id_contenido}/preguntas",
+    response_model=list[PreguntaQuiz],
+    summary="Las preguntas con su respuesta, para editarlas (Admin Sistema)",
+)
+def preguntas_del_modulo(
+    id_contenido: UUID,
+    current_user: Usuario = Depends(_requiere_admin_sistema),
+    db: Session = Depends(get_db),
+) -> list[PreguntaQuiz]:
+    return service.obtener_contenido_o_404(db, id_contenido).preguntas
+
+
+@router.get("/{id_contenido}/quiz", response_model=QuizResponse, summary="Empezar el quiz (Residente)")
+def empezar_quiz(
+    id_contenido: UUID,
+    current_user: Usuario = Depends(_requiere_residente),
+    db: Session = Depends(get_db),
+) -> QuizResponse:
+    return QuizResponse(preguntas=service.armar_quiz(db, id_contenido))
+
+
+@router.post("/{id_contenido}/quiz", response_model=ResultadoQuizResponse, summary="Enviar el quiz (Residente)")
+@limiter.limit("10/minute")
+def enviar_quiz(
+    request: Request,
+    id_contenido: UUID,
+    body: EnviarQuizRequest,
+    current_user: Usuario = Depends(_requiere_residente),
+    db: Session = Depends(get_db),
+) -> ResultadoQuizResponse:
+    return service.calificar_quiz(db, current_user.id_usuario, id_contenido, body.respuestas)
 
 
 @router.get(
