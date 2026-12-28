@@ -28,7 +28,7 @@ function modulo(id: string, categoria: string, orden: number): ContenidoEducativ
     fecha_publicacion: "2026-11-26",
     palabras_clave: [],
     resumen: [],
-    tiene_quiz: false,
+    tiene_quiz: true,
     orden,
   };
 }
@@ -155,5 +155,22 @@ describe("destinoDeCategoria", () => {
 
   it("si la categoría no tiene módulos, lleva a la lista (que lo dice)", () => {
     expect(destinoDeCategoria(CONTENIDO, "No existe", new Set())).toBe(rutaCategoria("No existe"));
+  });
+});
+
+describe("lecciones sin quiz (issue #961)", () => {
+  const base = { orden: 1, modulo_categoria: "C" } as never;
+  const modulos = [
+    { ...(base as object), id_contenido: "sin", tiene_quiz: false },
+    { ...(base as object), id_contenido: "con", tiene_quiz: true },
+  ] as Parameters<typeof progresoDe>[0];
+
+  it("no cuentan en el avance ni se proponen como la que sigue", () => {
+    expect(progresoDe(modulos, new Set(["con"]))).toMatchObject({
+      vistos: 1,
+      total: 1,
+      estado: "completa",
+    });
+    expect(primeraSinVer(modulos, new Set())?.id_contenido).toBe("con");
   });
 });

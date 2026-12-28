@@ -43,7 +43,7 @@
 - **cuando** selecciono uno,
 - **entonces** debo ver la lista de lecciones de esa categoría, en su orden de lectura, cada una con su número, su título, la miniatura de su video (o un ícono) y su estado: «Visto», «Sigue por aquí» o «Toca repasar». Arriba veo la cabecera de la categoría (frase, «N lecciones · M vistas», la barra de avance y el botón «Empezar» o «Continuar», o «Categoría completa»). Entrar a la categoría no marca nada como visto (issue #705).
 
-**Y al abrir una lección** veo su propia página: un enlace «‹ categoría», el título, el video y la lección en una sola tarjeta (con video, el texto queda plegado en «Leer la explicación completa»; sin video, abierto), el botón de la guía oficial y la fuente. Abajo, «Anterior / Siguiente» dentro de la categoría; en la primera y la última, el lado que falta lleva a «Todas las lecciones». Abrirla no la marca como vista (issue #960). Si el módulo tiene resumen, sale como lista «En resumen» antes de la explicación. Si el módulo tiene imágenes subidas por el Administrador, se ven dentro de su sección; una imagen que no sea de VerdeApp nunca se muestra. Si la lección ya no existe, se avisa con un botón al catálogo.
+**Y al abrir una lección** veo su propia página: un enlace «‹ categoría», el título, el video y la lección en una sola tarjeta (con video, el texto queda plegado en «Leer la explicación completa»; sin video, abierto), el botón de la guía oficial y la fuente. Si tiene quiz, al final de la misma tarjeta sale «4 preguntas. Apruebas con las 4.» y el botón «Hacer el quiz» (issue #961). Abajo, «Anterior / Siguiente» dentro de la categoría; en la primera y la última, el lado que falta lleva a «Todas las lecciones». Abrirla no la marca como vista (issue #960). Si el módulo tiene resumen, sale como lista «En resumen» antes de la explicación. Si el módulo tiene imágenes subidas por el Administrador, se ven dentro de su sección; una imagen que no sea de VerdeApp nunca se muestra. Si la lección ya no existe, se avisa con un botón al catálogo.
 
 ### CA-005.3 — Solo lectura
 
@@ -69,10 +69,20 @@
 - **cuando** envío las respuestas,
 - **entonces** si acierto las 4 preguntas la lección queda marcada como vista para mí en el servidor (se mantiene si cambio de equipo o de navegador). Abrirla ya no la marca (issue #960).
 - **Y** el catálogo dice "N de M lecciones vistas" con una barra de progreso, y cada categoría dice cuánto llevo.
+- **Y** un módulo sin quiz no cuenta en el avance ni se propone como el siguiente, porque no se puede aprobar (issue #961).
 - **Y** si no se puede consultar o guardar lo visto, las páginas se ven igual, sin la marca y sin mensaje de error.
 - Solo un Residente tiene lecciones vistas: los demás roles reciben 403 en esos endpoints. Cada Residente ve únicamente las suyas.
 
-> **Pendiente (issue #961)**: la pantalla donde el Residente responde el quiz todavía no existe. El servidor ya entrega y califica el intento (RQF-004); hasta que exista la pantalla, el avance no cambia.
+**El quiz (issue #961, web).** Se abre en su propia página, sin video ni texto a la vista, con una pregunta a la vez y «Salir del quiz». «Siguiente» y «Enviar respuestas» están apagados hasta elegir una opción. El resultado muestra la nota en un anillo, con color y título según los aciertos, sin decir cuál era la respuesta correcta:
+
+| Aciertos | Color | Título |
+| --- | --- | --- |
+| 0 o 1 | Rojo | Todavía no |
+| 2 | Ámbar | Vas por la mitad |
+| 3 | Verde claro | ¡Casi! |
+| 4 | Verde | ¡Aprobaste! |
+
+Si no aprueba: «Intentar otra vez», «Repasar la lección» (abre la explicación en la primera parte que falló) y una línea con las partes falladas. Si aprueba: confeti, «Siguiente lección» (o «Volver a la categoría») y «Volver a practicar». Con «Reducir movimiento» no hay animaciones.
 
 ### CA-005.7 — Buscar una lección
 

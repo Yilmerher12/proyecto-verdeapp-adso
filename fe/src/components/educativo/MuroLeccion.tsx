@@ -33,6 +33,8 @@ export function MuroLeccion({
   nivelTitulo = 2,
   encabezado,
   plegable = false,
+  destacar,
+  pie,
 }: {
   modulo: DatosLeccion;
   /** ¿Qué? 1 en la página de la lección (su único h1); 2 cuando va dentro de una ventana, como la vista previa. */
@@ -41,6 +43,10 @@ export function MuroLeccion({
   encabezado?: ReactNode;
   // Con video, el texto queda plegado (issue #961). La vista previa del administrador lo muestra abierto.
   plegable?: boolean;
+  /** Subtítulo de la tarjeta a repasar: abre la explicación y se desplaza hasta ella. */
+  destacar?: string;
+  /** Algo que va al final de la misma tarjeta: la página de la lección pone aquí el botón del quiz. */
+  pie?: ReactNode;
 }) {
   const { t } = useTranslation();
   const { introduccion, secciones, cierre, fuente } = partesDeLeccion(modulo.cuerpo_texto);
@@ -58,6 +64,11 @@ export function MuroLeccion({
         const imagen = imagenPropiaSegura(seccion.imagen);
         return (
           <section
+            ref={
+              destacar && seccion.titulo === destacar
+                ? (nodo) => nodo?.scrollIntoView?.({ block: "center" })
+                : undefined
+            }
             key={`${i}-${seccion.titulo ?? "sin-titulo"}`}
             className="mt-6 border-t border-gray-100 pt-6 dark:border-night-line"
           >
@@ -107,7 +118,10 @@ export function MuroLeccion({
       )}
 
       {plegable && modulo.url_video ? (
-        <details className="group mt-5 rounded-2xl border border-gray-100 px-4 dark:border-night-line">
+        <details
+          open={destacar ? true : undefined}
+          className="group mt-5 rounded-2xl border border-gray-100 px-4 dark:border-night-line"
+        >
           <summary className="focus-ring touch-target-h flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg py-3 text-base font-bold text-gray-900 dark:text-white">
             {t("leccionMuro.fullText")}
             <ChevronDown
@@ -144,6 +158,9 @@ export function MuroLeccion({
             </div>
           )}
         </footer>
+      )}
+      {pie && (
+        <div className="mt-6 border-t border-gray-100 pt-4 dark:border-night-line">{pie}</div>
       )}
     </article>
   );

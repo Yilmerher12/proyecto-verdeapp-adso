@@ -131,7 +131,7 @@ export function CategoriaEducativaPage() {
               {frase && <p className="text-base text-gray-600 dark:text-gray-300">{frase}</p>}
             </div>
             <p className="text-sm text-gray-600 dark:text-gray-300">
-              {t("categoriaEducativa.lessonCount", { count: progreso.total })} ·{" "}
+              {t("categoriaEducativa.lessonCount", { count: lecciones.length })} ·{" "}
               {t("categoriaEducativa.seenCount", { count: progreso.vistos })}
             </p>
             <div

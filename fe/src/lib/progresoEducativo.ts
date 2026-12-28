@@ -54,12 +54,15 @@ export function primeraSinVer(
   modulos: ContenidoEducativo[],
   vistos: Set<string>,
 ): ContenidoEducativo | undefined {
-  return modulos.find((m) => !vistos.has(m.id_contenido));
+  // ¿Qué? Una lección sin quiz nunca puede quedar vista: no se propone como "la que sigue".
+  return modulos.find((m) => m.tiene_quiz && !vistos.has(m.id_contenido));
 }
 
 export function progresoDe(modulos: ContenidoEducativo[], vistos: Set<string>): ProgresoCategoria {
-  const total = modulos.length;
-  const vistosCategoria = modulos.filter((m) => vistos.has(m.id_contenido)).length;
+  // ¿Qué? Solo cuentan las lecciones con quiz (issue #961): las demás no se pueden aprobar.
+  const conQuiz = modulos.filter((m) => m.tiene_quiz);
+  const total = conQuiz.length;
+  const vistosCategoria = conQuiz.filter((m) => vistos.has(m.id_contenido)).length;
   const estado: EstadoCategoria =
     vistosCategoria === 0 ? "sinEmpezar" : vistosCategoria === total ? "completa" : "enCurso";
   return { vistos: vistosCategoria, total, estado };

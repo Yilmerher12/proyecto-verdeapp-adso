@@ -1221,7 +1221,7 @@
     "notSeen": "Not seen",
     "progress": {
       "title": "Your progress",
-      "hint": "A lesson counts as seen when you open it.",
+      "hint": "A lesson counts as seen when you pass its quiz.",
       "count": "{{vistos}} of {{total}} lessons seen"
     },
     "search": {
@@ -1233,7 +1233,7 @@
       "title": "How does it work?",
       "step1": "Search the waste you want to throw away.",
       "step2": "Check whether your complex has something to review.",
-      "step3": "Open a lesson: watch its video and read the explanation.",
+      "step3": "Open a lesson, watch its video and pass its quiz.",
       "close": "Got it"
     },
     "toReview": "Time to review"
@@ -2130,6 +2130,33 @@
       "title": "Leave without saving?",
       "warning": "Your changes to this module are lost.",
       "confirm": "Yes, leave"
+    }
+  },
+  "quiz": {
+    "start": "Take the quiz",
+    "exit": "Leave the quiz",
+    "position": "Question {{n}} of {{total}}",
+    "next": "Next",
+    "send": "Send answers",
+    "passedHint": "The lesson is marked as seen.",
+    "retry": "Try again",
+    "practice": "Practice again",
+    "nextLesson": "Next lesson",
+    "backToCategory": "Back to the category",
+    "restart": "Start over",
+    "loadError": "The quiz could not be loaded.",
+    "sendError": "Your answers could not be sent.",
+    "rule": "4 questions. You pass with all 4.",
+    "zeroHint": "Read the lesson calmly and try again.",
+    "missedHint_one": "You missed {{count}}.",
+    "missedHint_other": "You missed {{count}}.",
+    "reviewLesson": "Review the lesson",
+    "failedParts": "You missed these parts of the lesson: {{partes}}",
+    "title": {
+      "inicio": "Not yet",
+      "mitad": "Halfway there",
+      "casi": "Almost!",
+      "aprobado": "You passed!"
     }
   }
 }

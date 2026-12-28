@@ -40,6 +40,7 @@ import { ProfilePage } from "@/pages/ProfilePage";
 import { DirectorioPage } from "@/pages/DirectorioPage";
 import { CatalogoEducativoPage } from "@/pages/CatalogoEducativoPage";
 import { CategoriaEducativaPage } from "@/pages/CategoriaEducativaPage";
+import { QuizLeccionPage } from "@/pages/QuizLeccionPage";
 import { LeccionEducativaPage } from "@/pages/LeccionEducativaPage";
 import { AdminModuloFormPage } from "@/pages/AdminModuloFormPage";
 import { AdminContenidoEducativoPage } from "@/pages/AdminContenidoEducativoPage";
@@ -229,6 +230,18 @@ function Aplicacion() {
                 <RoleGuard allowedRoles={[RoleId.RESIDENTE]}>
                   <AppShell>
                     <LeccionEducativaPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/catalogo-educativo/leccion/:id/quiz"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.RESIDENTE]}>
+                  <AppShell>
+                    <QuizLeccionPage />
                   </AppShell>
                 </RoleGuard>
               </ProtectedRoute>

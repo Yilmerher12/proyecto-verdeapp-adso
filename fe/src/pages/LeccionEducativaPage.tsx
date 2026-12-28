@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ChevronLeft, ChevronRight, FileText } from "lucide-react";
 import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Esqueleto } from "@/components/ui/Esqueleto";
 import { MuroLeccion } from "@/components/educativo/MuroLeccion";
@@ -56,6 +57,8 @@ export function LeccionEducativaPage() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const [parametros] = useSearchParams();
   const [contenido, setContenido] = useState<ContenidoEducativo[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(false);
@@ -114,7 +117,23 @@ export function LeccionEducativaPage() {
           <MuroLeccion
             nivelTitulo={1}
             plegable
+            destacar={parametros.get("tema") ?? undefined}
             modulo={leccion}
+            pie={
+              leccion.tiene_quiz && (
+                <div className="space-y-3 text-center">
+                  <p className="text-sm text-gray-600 dark:text-gray-300">{t("quiz.rule")}</p>
+                  <Button
+                    variant="primary"
+                    fullWidth
+                    type="button"
+                    onClick={() => navigate(`${rutaLeccion(leccion.id_contenido)}/quiz`)}
+                  >
+                    {t("quiz.start")}
+                  </Button>
+                </div>
+              )
+            }
             encabezado={
               <Link
                 to={rutaCategoria(leccion.modulo_categoria)}
