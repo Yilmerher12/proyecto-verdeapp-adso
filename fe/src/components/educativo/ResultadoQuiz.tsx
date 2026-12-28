@@ -16,7 +16,7 @@ const RADIO = 52;
 const VUELTA = 2 * Math.PI * RADIO;
 const CONFETI = ["bg-accent-600", "bg-amber-400", "bg-teal-400", "bg-purple-400"];
 
-// ¿Qué? Un color por nivel: rojo (0 y 1), naranja (la mitad), verde limón (faltó 1) y verde (aprobado).
+// ¿Qué? Un color por nivel: rojo (0 y 1), naranja (la mitad), verde claro (faltó 1) y verde (aprobado).
 // ¿Impacto? El color nunca va solo: el título dice lo mismo con palabras.
 const NIVELES = {
   inicio: { trazo: "stroke-red-600 dark:stroke-red-400", texto: "text-red-700 dark:text-red-300" },
@@ -25,8 +25,8 @@ const NIVELES = {
     texto: "text-amber-700 dark:text-amber-300",
   },
   casi: {
-    trazo: "stroke-lime-500 dark:stroke-lime-300",
-    texto: "text-lime-700 dark:text-lime-300",
+    trazo: "stroke-accent-400 dark:stroke-accent-500",
+    texto: "text-accent-700 dark:text-accent-400",
   },
   aprobado: {
     trazo: "stroke-accent-700 dark:stroke-accent-300",

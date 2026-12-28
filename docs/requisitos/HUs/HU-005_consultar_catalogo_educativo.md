@@ -79,7 +79,7 @@
 | --- | --- | --- |
 | 0 o 1 | Rojo | Todavía no |
 | 2 | Ámbar | Vas por la mitad |
-| 3 | Verde limón | ¡Casi! |
+| 3 | Verde claro | ¡Casi! |
 | 4 | Verde | ¡Aprobaste! |
 
 Si no aprueba: «Intentar otra vez», «Repasar la lección» (abre la explicación en la primera parte que falló) y una línea con las partes falladas. Si aprueba: confeti, «Siguiente lección» (o «Volver a la categoría») y «Volver a practicar». Con «Reducir movimiento» no hay animaciones.

@@ -53,7 +53,7 @@ No se obliga a terminar el video antes del quiz.
 - Una lección cuenta como vista **solo al aprobar su quiz**.
 - Salen 4 preguntas al azar de un grupo de 6 o 7. Se aprueba con 4 de 4 y se puede reintentar sin límite.
 - No se muestra la respuesta correcta: se da la nota, las partes falladas y el botón «Repasar la lección».
-- El color y el título del resultado dependen de la nota (2026-12-28): 0 o 1 rojo, 2 ámbar, 3 verde limón y 4 verde.
+- El color y el título del resultado dependen de la nota (2026-12-28): 0 o 1 rojo, 2 ámbar, 3 verde claro y 4 verde intenso.
 - Abre en una pantalla aparte, sin video ni texto a la vista, con una pregunta a la vez.
 - «Siguiente» y «Enviar respuestas» están deshabilitados hasta elegir. Las respuestas enviadas no se cambian.
 - El resultado se anima (anillo con la nota y confeti al aprobar), respetando «Reducir movimiento». En la web se hace con CSS y SVG; en el móvil, con Reanimated y `react-native-svg`, ya instalados.

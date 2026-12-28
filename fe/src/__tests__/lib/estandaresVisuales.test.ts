@@ -226,7 +226,7 @@ function analizar(ruta: string, codigo: string): Hallazgo[] {
         salida.push({ regla: "focoDelAnilloAMano", donde: dondeEsta(nodo) });
       }
 
-      // Regla 10 (issue #642): solo hay colores de acento (accent), de estado (red y amber) y de categoría (purple, indigo y teal); nada de Excepción documentada en restricciones.md: lime en el resultado del quiz (issue #961).
+      // Regla 10 (issue #642): solo hay colores de acento (accent), de estado (red y amber) y de categoría (purple, indigo y teal); nada de
       //           blue, yellow, orange, green, etc. (los de modo oscuro con prefijo dark: acompañan siempre a uno de claro).
       const fuera = clase.match(
         /(?<![:\w-])(?:bg|text|border|ring|fill|stroke)-(?:blue|yellow|orange|green|emerald|sky|cyan|violet|pink|rose|lime)-\d+/,
