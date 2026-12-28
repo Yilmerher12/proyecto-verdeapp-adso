@@ -631,7 +631,7 @@ Comentarios internos del Admin Sistema sobre un punto de acopio (RQF-011): notas
 | Campo             | Tipo    |
 | ----------------- | ------- |
 | id_contenido      | UUID    |
-| modulo_categoria  | VARCHAR |
+| id_categoria      | UUID    |
 | titulo_tema       | VARCHAR |
 | cuerpo_texto      | TEXT    |
 | fecha_publicacion | DATE    |
@@ -639,8 +639,23 @@ Comentarios internos del Admin Sistema sobre un punto de acopio (RQF-011): notas
 | url_video         | VARCHAR |
 | url_guia          | VARCHAR |
 | url_imagen        | VARCHAR |
+| palabras_clave    | VARCHAR[] |
 
-`orden` es la posición del módulo dentro de su categoría (1 es el primero que se lee); el servicio le pone el siguiente número al crearlo, así que queda al final. `cuerpo_texto` admite Markdown, renderizado en el frontend. `url_guia` puede ser un archivo subido (PDF/imagen) o un link externo. `url_imagen` es la portada opcional del módulo y solo puede ser una imagen subida a VerdeApp (`/uploads/adjuntos/...`); las imágenes escritas dentro de `cuerpo_texto` siguen la misma regla.
+`orden` es la posición del módulo dentro de su categoría (1 es el primero que se lee); el servicio le pone el siguiente número al crearlo, así que queda al final. `cuerpo_texto` admite Markdown, renderizado en el frontend. `url_guia` puede ser un archivo subido (PDF/imagen) o un link externo. `url_imagen` es la portada opcional del módulo y solo puede ser una imagen subida a VerdeApp (`/uploads/adjuntos/...`); las imágenes escritas dentro de `cuerpo_texto` siguen la misma regla. `palabras_clave` son otras formas de pedir la lección; se llenan al asignar una búsqueda sin resultado (issue #961).
+
+---
+
+## busquedas_sin_resultado
+
+| Campo       | Tipo      |
+| ----------- | --------- |
+| id_busqueda | UUID      |
+| palabra     | VARCHAR   |
+| veces       | INTEGER   |
+| descartada  | BOOLEAN   |
+| ultima_vez  | TIMESTAMP |
+
+Lo que se buscó en «Aprende a reciclar» sin encontrar ninguna lección. No se relaciona con ninguna tabla porque no guarda quién buscó.
 
 ---
 

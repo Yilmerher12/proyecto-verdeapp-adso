@@ -126,3 +126,26 @@ El orden, si la categoría se puede auditar (`auditable`) y su nombre corto (`no
 | DELETE | `/api/v1/categorias-educativas/{id}` | Sí (Admin) | Elimina (204). Con módulos o auditorías responde 409 |
 
 En la **app móvil**, la pestaña «Contenido» del Administrador del Sistema lista las categorías y sus módulos (solo lectura), y crea, edita y elimina categorías. Crear y editar módulos desde la app llega con el issue #960.
+
+---
+
+## Búsquedas sin resultado y palabras clave (issue #961)
+
+La página «Contenido educativo» de la web tiene dos pestañas dentro de la misma tarjeta: «Módulos» y «Búsquedas sin resultado», con el número de pendientes.
+
+La lista muestra cada palabra que alguien buscó sin encontrar ninguna lección, cuántas veces y la fecha; **no guarda quién**. La palabra se guarda en minúsculas, sin tildes ni espacios de más, y las repetidas suman una vez (tabla `busquedas_sin_resultado`).
+
+| Acción | Qué hace |
+| --- | --- |
+| Asignar | Agrega la palabra a `contenido_educativo.palabras_clave` del módulo elegido y la saca de la lista |
+| Descartar | Pide confirmación; la palabra deja de salir, aunque la busquen otra vez |
+
+| Método | Ruta | Auth requerida | Descripción |
+| --- | --- | --- | --- |
+| POST | `/api/v1/busquedas-sin-resultado` | Sí (cualquiera) | Reporta una palabra (204) |
+| GET | `/api/v1/busquedas-sin-resultado?limit=&offset=` | Sí (Admin) | Pendientes, de la más buscada a la menos: `{"items", "total"}` |
+| POST | `/api/v1/busquedas-sin-resultado/{id}/asignar` | Sí (Admin) | `{"id_contenido": "..."}` (204). 404 si la búsqueda o el módulo ya no existen |
+| DELETE | `/api/v1/busquedas-sin-resultado/{id}` | Sí (Admin) | Descarta (204) |
+
+Escribir las palabras clave a mano en el formulario del módulo llega con el issue #960. La app móvil no tiene todavía esta pestaña.
+

@@ -345,6 +345,15 @@ class ContenidoEducativo {
     +string url_video
     +string url_guia
     +string url_imagen
+    +string[] palabras_clave
+}
+
+class BusquedaSinResultado {
+    +UUID id_busqueda
+    +string palabra
+    +int veces
+    +bool descartada
+    +datetime ultima_vez
 }
 
 class ContenidoEducativoEnvio {
@@ -585,6 +594,12 @@ Nota interna del Admin Sistema sobre un punto de acopio (RQF-011), con autor y f
 ## ContenidoEducativo
 
 Representa los módulos educativos publicados en la plataforma — texto, video y guía descargable, organizados por módulo/categoría.
+
+---
+
+## BusquedaSinResultado
+
+Palabra que se buscó en «Aprende a reciclar» sin encontrar ninguna lección, con cuántas veces (issue #961). No guarda quién buscó.
 
 ---
 

@@ -1,6 +1,6 @@
 # Diagramas y modelo de datos
 
-<!-- resumen: Qué son el diagrama de casos de uso, el de clases, el modelo entidad-relación y el modelo relacional, cómo se leen y qué dicen de VerdeApp: sus 4 actores, 21 casos de uso y 31 tablas. -->
+<!-- resumen: Qué son el diagrama de casos de uso, el de clases, el modelo entidad-relación y el modelo relacional, cómo se leen y qué dicen de VerdeApp: sus 4 actores, 21 casos de uso y 32 tablas. -->
 
 ## Cómo leer este documento
 
@@ -26,9 +26,9 @@ Un mismo sistema se puede describir de cuatro maneras. Cada una responde una pre
 | Diagrama | Pregunta que responde | Nivel | En VerdeApp |
 |---|---|---|---|
 | **Casos de uso** | ¿Qué puede hacer cada tipo de usuario con el sistema? | Lo que se ve desde afuera | 4 actores y 21 casos de uso |
-| **Modelo entidad-relación (MER)** | ¿Qué cosas existen en el negocio y cómo se relacionan? | Conceptual | 30 entidades |
-| **Modelo relacional (MR)** | ¿Cómo quedan esas cosas guardadas en tablas, con sus llaves? | Técnico (base de datos) | 31 tablas |
-| **Diagrama de clases** | ¿Qué objetos tiene el programa, con qué datos y qué comportamientos? | Técnico (código) | 30 clases |
+| **Modelo entidad-relación (MER)** | ¿Qué cosas existen en el negocio y cómo se relacionan? | Conceptual | 32 entidades |
+| **Modelo relacional (MR)** | ¿Cómo quedan esas cosas guardadas en tablas, con sus llaves? | Técnico (base de datos) | 32 tablas |
+| **Diagrama de clases** | ¿Qué objetos tiene el programa, con qué datos y qué comportamientos? | Técnico (código) | 32 clases |
 
 Se pasa de uno al siguiente en este orden: primero se piensa **qué debe hacer el sistema** (casos de uso, que salen de los requisitos), luego **qué información maneja** (MER y clases) y por último **cómo se guarda** (MR y tablas reales).
 
@@ -179,7 +179,7 @@ erDiagram
 
 **Cómo leer las marcas:** `||` significa «exactamente uno», `o|` «cero o uno», `o{` «cero o muchos». Entonces, `USUARIOS ||--o| RECICLADORES` se lee: «un usuario tiene cero o un perfil de reciclador» (un usuario que es residente no tiene perfil de reciclador), y `RECICLADORES ||--o{ AUDITORIAS_CONJUNTO`: «un reciclador realiza cero o muchas auditorías».
 
-### 3.3 Las 30 entidades de VerdeApp, por tema
+### 3.3 Las 32 entidades de VerdeApp, por tema
 
 | Tema | Entidades | Para qué |
 |---|---|---|
@@ -188,7 +188,7 @@ erDiagram
 | **Vínculos con historial** | `recicladores_conjuntos`, `administradores_conjuntos`, `invitaciones_admin_conjunto`, `invitaciones_reciclador_conjunto`, `solicitudes_desvinculacion` | Quién trabaja o administra dónde, y los trámites para entrar o salir |
 | **Operación del reciclaje** | `notificaciones`, `notificaciones_destinatarios`, `auditorias_conjunto` | Los avisos y las calificaciones |
 | **Comunicación** | `comunicados`, `novedades`, `novedades_conjuntos`, `novedades_enviadas`, `agenda_conjunto` | Lo que se publica, lo que se consulta y la agenda del comité |
-| **Contenido y directorio** | `contenido_educativo`, `contenido_educativo_envios`, `contenido_educativo_vistos`, `puntos_acopios`, `puntos_acopio_comentarios` | Las lecciones, su avance y los puntos de acopio |
+| **Contenido y directorio** | `categorias_educativas`, `contenido_educativo`, `contenido_educativo_envios`, `contenido_educativo_vistos`, `busquedas_sin_resultado`, `puntos_acopios`, `puntos_acopio_comentarios` | Las lecciones, su avance y los puntos de acopio |
 | **Archivos** | `archivos_subidos` | Quién subió cada archivo, para limitar las subidas |
 
 ### 3.4 Decisiones de modelado que conviene saber explicar
@@ -268,7 +268,7 @@ En `auditorias_conjunto`, las tres fotos de evidencia son **tres columnas** (`ru
 
 ### 4.5 Cómo se obtuvo y se verificó
 
-El MR **no se escribió a mano**: se generó leyendo `Base.metadata` de SQLAlchemy, que es lo que describe cada columna, llave e índice de los modelos. Después se comparó, en solo lectura, contra la base de datos de desarrollo con las migraciones aplicadas al día (20 de noviembre de 2026): **las 30 tablas y todas sus columnas coinciden con los modelos**, sin ninguna tabla de más ni de menos. Hoy, con las categorías del issue #959, el código tiene 31 clases con tabla (comprobado contando los `__tablename__` de `be/app/models/`).
+El MR **no se escribió a mano**: se generó leyendo `Base.metadata` de SQLAlchemy, que es lo que describe cada columna, llave e índice de los modelos. Después se comparó, en solo lectura, contra la base de datos de desarrollo con las migraciones aplicadas al día (20 de noviembre de 2026): **las 32 tablas y todas sus columnas coinciden con los modelos**, sin ninguna tabla de más ni de menos. Hoy, con las categorías del issue #959, el código tiene 32 clases con tabla (comprobado contando los `__tablename__` de `be/app/models/`).
 
 ## 5. El diagrama de clases
 
@@ -319,9 +319,9 @@ classDiagram
     ConjuntoResidencial "1" --> "*" AuditoriaConjunto
 ```
 
-### 5.3 Las 30 clases de VerdeApp
+### 5.3 Las 32 clases de VerdeApp
 
-Son las mismas 30 entidades de la sección 3.3, y cada una corresponde a un archivo de `be/app/models/` (por ejemplo, la clase `AuditoriaConjunto` es `auditoria_conjunto.py`). El documento tiene, además del dibujo, una **descripción de cada clase** y una **tabla de relaciones** entre clases (la misma información del MER, con los nombres de las clases).
+Son las mismas 32 entidades de la sección 3.3, y cada una corresponde a un archivo de `be/app/models/` (por ejemplo, la clase `AuditoriaConjunto` es `auditoria_conjunto.py`). El documento tiene, además del dibujo, una **descripción de cada clase** y una **tabla de relaciones** entre clases (la misma información del MER, con los nombres de las clases).
 
 **Algunas descripciones que aclaran:**
 
@@ -390,7 +390,7 @@ Porque un aviso se crea una sola vez y se reparte a varios destinatarios, cada u
 Con un índice único con condición en la base de datos, no solo con código. Aunque el código tuviera un error, la base de datos rechazaría un segundo administrador activo.
 
 **¿Los diagramas están actualizados?**
-Se revisaron el 20 de noviembre de 2026 comparando cada columna y cada relación contra los modelos, y el modelo relacional se generó leyendo los modelos de SQLAlchemy y se comparó contra la base de datos real: las 30 tablas de entonces coincidían (la número 31, `categorias_educativas`, llegó con el issue #959). Reconocemos que la documentación puede desactualizarse con cada migración, y lo tenemos anotado como deuda técnica.
+Se revisaron el 20 de noviembre de 2026 comparando cada columna y cada relación contra los modelos, y el modelo relacional se generó leyendo los modelos de SQLAlchemy y se comparó contra la base de datos real: las 32 tablas de entonces coincidían (la número 31, `categorias_educativas`, llegó con el issue #959). Reconocemos que la documentación puede desactualizarse con cada migración, y lo tenemos anotado como deuda técnica.
 
 **¿Por qué tres columnas de fotos en la auditoría y no una tabla aparte?**
 Es una simplificación deliberada: el máximo es fijo (tres fotos), la primera es obligatoria y las otras opcionales, y simplifica las consultas. Si el límite cambiara, habría que revisarla.

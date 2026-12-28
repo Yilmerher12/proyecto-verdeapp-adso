@@ -52,7 +52,7 @@ Este RF extiende **RQF-009** (Auditoría de Residuos con Semáforo) y **RQF-004*
 ### Flujo B — Ver la recomendación (Residente)
 
 1. El Residente ve la notificación en la sección "Notificaciones recibidas" de su panel, con su propio ícono (🎓) y el mensaje: *"El reciclador calificó "\<tema\>" como Regular/Malo en tu conjunto. Revisa el contenido educativo recomendado."*
-2. Al hacer clic sobre la notificación (un solo clic, sin pasos intermedios — ver RN-004), el sistema consulta la auditoría referenciada, toma su `tema_educativo` y navega directo a la **primera lección de esa categoría que el Residente todavía no ha visto** (`/catalogo-educativo/leccion/:id`); si ya las vio todas, a la lista de la categoría (`/catalogo-educativo/:categoria`). El bloque «Tu semana» de «Aprende a reciclar» recomienda esa misma lección (issue #705).
+2. Al hacer clic sobre la notificación (un solo clic, sin pasos intermedios — ver RN-004), el sistema consulta la auditoría referenciada, toma su `tema_educativo` y navega directo a la **primera lección de esa categoría que el Residente todavía no ha visto** (`/catalogo-educativo/leccion/:id`); si ya las vio todas, a la lista de la categoría (`/catalogo-educativo/:categoria`). El botón «Repasar» del aviso de la semana de «Aprende a reciclar» abre esa misma lección (issues #705 y #961).
 3. El clic también marca la notificación como leída, igual que cualquier otra notificación del panel.
 
 ### Flujo C — Envío manual (Admin Sistema)
