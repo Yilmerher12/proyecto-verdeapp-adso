@@ -174,7 +174,7 @@ Un **rol** decide qué puede ver y hacer cada persona dentro de VerdeApp. Hay cu
 2. **Gestiona usuarios.** Consulta residentes, recicladores y administradores, los ordena, abre su perfil y puede **desactivar o activar** una cuenta (una cuenta desactivada no puede iniciar sesión).
 3. **Atiende la bandeja de Solicitudes**, que tiene dos pestañas: *Soporte técnico* (consultas de los usuarios) y *Desvinculaciones* (administradores que piden dejar un conjunto: se aprueban o se rechazan).
 4. **Publica novedades.** Son avisos para toda la plataforma o para un rol, sobre cambios de la aplicación o temas ambientales.
-5. **Gestiona el contenido educativo.** Crea, edita y elimina las lecciones de «Aprende a reciclar», con portada e imágenes dentro de la lección.
+5. **Gestiona el contenido educativo.** Crea, edita y elimina las lecciones de «Aprende a reciclar», con resumen, tarjetas con imágenes y las preguntas de su quiz.
 6. **Gestiona el directorio de puntos de acopio.**
 
 **Las reglas que aplica el sistema (y por qué existen):**

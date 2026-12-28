@@ -152,7 +152,8 @@ erDiagram
         INTEGER orden
         VARCHAR url_video
         VARCHAR url_guia
-        VARCHAR url_imagen
+        VARCHAR[] resumen
+        JSONB preguntas
     }
 
     CONTENIDO_EDUCATIVO_ENVIOS {
@@ -638,10 +639,11 @@ Comentarios internos del Admin Sistema sobre un punto de acopio (RQF-011): notas
 | orden             | INTEGER |
 | url_video         | VARCHAR |
 | url_guia          | VARCHAR |
-| url_imagen        | VARCHAR |
+| resumen           | VARCHAR[] |
 | palabras_clave    | VARCHAR[] |
+| preguntas         | JSONB   |
 
-`orden` es la posición del módulo dentro de su categoría (1 es el primero que se lee); el servicio le pone el siguiente número al crearlo, así que queda al final. `cuerpo_texto` admite Markdown, renderizado en el frontend. `url_guia` puede ser un archivo subido (PDF/imagen) o un link externo. `url_imagen` es la portada opcional del módulo y solo puede ser una imagen subida a VerdeApp (`/uploads/adjuntos/...`); las imágenes escritas dentro de `cuerpo_texto` siguen la misma regla. `palabras_clave` son otras formas de pedir la lección; se llenan al asignar una búsqueda sin resultado (issue #961).
+`orden` es la posición del módulo dentro de su categoría (1 es el primero que se lee); el servicio le pone el siguiente número al crearlo, así que queda al final. `cuerpo_texto` admite Markdown, renderizado en el frontend. `url_guia` puede ser un archivo subido (PDF/imagen) o un link externo. Las imágenes escritas dentro de `cuerpo_texto` solo pueden ser archivos subidos a VerdeApp (`/uploads/adjuntos/...`). `resumen` son hasta 4 puntos y `preguntas`, hasta 7 preguntas del quiz; con menos de 6 el módulo no tiene quiz (issue #960). `palabras_clave` son otras formas de pedir la lección; se escriben en el formulario o se llenan al asignar una búsqueda sin resultado (issues #960 y #961).
 
 ---
 

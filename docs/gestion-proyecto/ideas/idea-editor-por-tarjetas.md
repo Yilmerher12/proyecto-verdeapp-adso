@@ -8,6 +8,8 @@
   ¿Impacto? Es solo documentación. No se construye nada y NO es una decisión tomada: es una idea con su análisis.
 -->
 
+> **Construida (issue #960, 2026-12-28).** El formulario de módulo trabaja por tarjetas. Lo que sigue es el análisis original.
+
 **Fecha:** 2026-11-09
 **Rama:** `docs/decisiones-rediseno-panel-admin-sistema`
 **Estado:** idea abierta, sin decisión.

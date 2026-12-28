@@ -51,7 +51,7 @@ No se obliga a terminar el video antes del quiz.
 ### 2.5 Quiz y avance
 
 - Una lección cuenta como vista **solo al aprobar su quiz**.
-- Salen 4 preguntas al azar de un grupo de 7. Se aprueba con 4 de 4 y se puede reintentar sin límite.
+- Salen 4 preguntas al azar de un grupo de 6 o 7. Se aprueba con 4 de 4 y se puede reintentar sin límite.
 - No se muestra la respuesta correcta: se da la nota, el tema fallado y un enlace a esa parte.
 - Abre en una pantalla aparte, sin video ni texto a la vista, con una pregunta a la vez.
 - «Siguiente» y «Enviar respuestas» están deshabilitados hasta elegir. Las respuestas enviadas no se cambian.
@@ -59,7 +59,7 @@ No se obliga a terminar el video antes del quiz.
 - Al aprobar aparece «Siguiente lección». Se puede volver a practicar sin perder el aprobado.
 - Tras una auditoría Regular o Mala el avance no se borra: la lección queda en «Toca repasar» hasta aprobar otra vez.
 
-**Construido en la web (issue #961, 2026-12-28):** inicio, buscador, lista de módulos y lección con video y texto plegado, y las búsquedas sin resultado. Falta, con #960: resumen, quiz, avance por quiz aprobado y el video de la ayuda.
+**Construido en la web (issue #961, 2026-12-28):** inicio, buscador, lista de módulos y lección con video y texto plegado, y las búsquedas sin resultado. Con #960 (2026-12-28): resumen, quiz en el servidor, «vista» solo al aprobar y el formulario del Administrador. Falta: la pantalla del quiz del Residente, que los módulos sin quiz no cuenten en el avance y el video de la ayuda.
 
 ## 3. Administrador del Sistema
 
@@ -82,13 +82,20 @@ No se obliga a terminar el video antes del quiz.
 
 ### 3.3 Formulario de módulo
 
-Orden: categoría y título, video, resumen (máximo 4 puntos), explicación, fuente oficial (opcional), palabras clave y 7 preguntas. Al lado va la vista previa del residente.
+Orden: categoría y título, video, resumen (máximo 4 puntos), explicación, fuente oficial (opcional), palabras clave y 7 preguntas (6 si el contenido no da para 7). Al lado va la vista previa del residente.
 
 - **Explicación por tarjetas:** subtítulo, negrita, lista e imagen opcional. Una sola tarjeta abierta, flechas para reordenar, máximo 6 y confirmación antes de quitar.
 - La imagen de una tarjeta ocupa todo el ancho y se ve completa, sin recortar.
 - El módulo solo elige una categoría que ya existe.
 - Se quitan: crear la categoría dentro del formulario, la imagen de portada, los botones de formato generales y «Así se dividirá tu texto».
-- Se puede guardar sin las 7 preguntas. Ese módulo se ve como lección, pero no cuenta en el avance.
+- Se puede guardar sin las preguntas. Ese módulo se ve como lección, pero no cuenta en el avance.
+
+Acordado al construirlo (issue #960):
+
+- El formulario es una página propia, solo en la web. «Cancelar» y «Guardar» van debajo de la vista previa, y salir con cambios pide confirmación.
+- Las tarjetas se guardan dentro del texto de la lección (`## Subtítulo`), así el buscador y la app leen lo mismo.
+- Las lecciones anteriores no pierden nada: hay un campo «Introducción», se conserva el texto de la fuente y el máximo de 6 solo impide agregar.
+- Cada pregunta puede señalar la tarjeta que la explica («tema»), para mostrar el tema fallado.
 
 ## 4. Reciclador
 

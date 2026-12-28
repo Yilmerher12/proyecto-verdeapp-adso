@@ -165,7 +165,7 @@ El encabezado tiene tres controles, iguales para todos los roles:
 - **Panel principal:** una **tabla de usuarios registrados** con orden por columnas, filtros, paginación y un menú de acciones por fila (ver perfil, activar o desactivar); desde aquí también se **invita a administradores** de conjunto y se **les asigna un conjunto adicional**.
 - **Solicitudes:** la bandeja, con dos pestañas: *Soporte técnico* (con prioridad, estado y respuesta) y *Desvinculaciones* (aprobar o rechazar).
 - **Novedades:** publicar, editar y archivar avisos para toda la plataforma o para un rol.
-- **Contenido educativo:** crear, editar y eliminar lecciones, con vista previa al lado, portada e imágenes dentro de la lección; enviar una lección a conjuntos; y la tabla de calificaciones por conjunto. Desde el issue #959 las lecciones se agrupan por categorías (que se crean y editan ahí) y las calificaciones tienen su propia opción del menú.
+- **Contenido educativo:** crear, editar y eliminar lecciones, en su propia página, con tarjetas, resumen, palabras clave, quiz y vista previa al lado; enviar una lección a conjuntos; y la tabla de calificaciones por conjunto. Desde el issue #959 las lecciones se agrupan por categorías (que se crean y editan ahí) y las calificaciones tienen su propia opción del menú.
 - **Puntos de acopio:** el directorio de las 798 ECA, con búsqueda, filtros y ficha de cada punto.
 
 ### 4.5 Mi perfil y Seguridad

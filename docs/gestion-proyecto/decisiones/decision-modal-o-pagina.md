@@ -45,7 +45,7 @@ Si dos preguntas dan resultados distintos, gana la primera de la lista.
 | **Detalle de una calificación** | Modal (`AuditoriaResultadoModal`) | Se mira una ficha puntual y se vuelve a la tabla. Es el mismo modal que ven los otros roles. |
 | **Ver un módulo** (vista previa y "Recomendado a") | Modal | Mirar algo puntual. Las acciones (enviar, editar, eliminar) están en el menú de tres puntos de la fila. |
 | **Enviar a conjuntos** | Modal | Una acción corta: elegir conjuntos y enviar. |
-| **Crear o editar un módulo** | Modal ancho, con la vista previa al lado | Es un solo formulario que se hace de una vez y vuelve a la lista. Si algún día se vuelve un editor largo (ver `idea-editor-por-tarjetas.md`), se vuelve a evaluar. |
+| **Crear o editar un módulo** | Página, con la vista previa al lado | Desde el issue #960 es un formulario largo (tarjetas, resumen, palabras clave y 7 preguntas); antes era un modal ancho. |
 | **Confirmar una eliminación** | Modal (`ConfirmModal`) | Una pregunta de sí o no. |
 | **Usuarios registrados**, **Calificaciones por conjunto**, **Novedades** | Página o pestaña de una página | Son listas con filtros y paginación. |
 
@@ -60,7 +60,7 @@ Si dos preguntas dan resultados distintos, gana la primera de la lista.
 
 - **Por qué una lista va en página y no en modal.** Una lista que crece necesita su propio espacio, su paginación y un lugar en el menú. En un modal compite por el alto de la ventana y esconde lo que hay detrás.
 - **Por qué mirar un detalle va en modal.** Quien consulta una ficha casi siempre quiere volver a la lista en el mismo punto donde estaba. Un modal lo deja ahí; una página nueva lo saca y lo obliga a volver.
-- **Por qué el formulario de módulos sigue en modal pese a ser largo.** Se llena de una vez y no se recorre ni se vuelve a él con un enlace. Lo que lo hace pesado (la vista previa) se resolvió mostrándola al lado y, en celular, alternando con el formulario.
+- **Por qué el formulario de módulos pasó a página (issue #960).** Mientras fue corto se quedó en modal. Con las tarjetas y el quiz es un trabajo largo, y en una página propia se puede volver con un enlace y confirmar antes de salir.
 - **Por qué se prohíbe el panel lateral.** Era un tercer tipo de ventana, angosto, con mucho contenido apilado y distinto a los otros dos. Con modal y página alcanza.
 
 ## 6. Cómo se cuida

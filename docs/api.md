@@ -13,7 +13,7 @@
 | Campo | Valor |
 |---|---|
 | **Fecha** | 28 de diciembre de 2026 |
-| **Endpoints** | 112 en 19 routers: 100 piden sesión, 5 piden un token especial y 7 son públicos |
+| **Endpoints** | 114 en 19 routers: 102 piden sesión, 5 piden un token especial y 7 son públicos |
 | **Prefijo** | Todos empiezan por `/api/v1` |
 | **Formato** | JSON (los archivos subidos se envían como formulario de archivos) |
 | **Documentos hermanos** | [Requisitos funcionales](requisitos/RFs/) (reglas de negocio de cada endpoint) · [Arquitectura](arquitectura.md) · [README del backend](../be/README.md) |
@@ -201,13 +201,15 @@ Con `ENVIRONMENT=production` las tres responden 404 a propósito, para no entreg
 
 ### Contenido educativo: `/api/v1/contenido-educativo`
 
-9 endpoints.
+11 endpoints.
 
 | Método | Ruta | Quién puede usarlo | Qué hace |
 |---|---|---|---|
 | GET | `/api/v1/contenido-educativo` | Cualquier rol con sesión | Lista el catálogo de contenido educativo. |
-| GET | `/api/v1/contenido-educativo/vistos` | Residente | Lista las lecciones que el Residente ya vio. |
-| POST | `/api/v1/contenido-educativo/vistos` | Residente | Marca lecciones como vistas. |
+| GET | `/api/v1/contenido-educativo/vistos` | Residente | Lista las lecciones que el Residente ya aprobó (vistas). |
+| GET | `/api/v1/contenido-educativo/{id_contenido}/preguntas` | Admin del Sistema | Devuelve las preguntas de un módulo, con la respuesta correcta, para editarlas. |
+| GET | `/api/v1/contenido-educativo/{id_contenido}/quiz` | Residente | Entrega un intento: 4 preguntas al azar, sin la respuesta correcta. |
+| POST | `/api/v1/contenido-educativo/{id_contenido}/quiz` | Residente | Califica el intento; con 4 de 4 la lección queda vista. Máximo 10 por minuto. |
 | GET | `/api/v1/contenido-educativo/{id_contenido}` | Cualquier rol con sesión | Devuelve un módulo educativo. |
 | GET | `/api/v1/contenido-educativo/{id_contenido}/envios` | Admin del Sistema | Lista a qué conjuntos se envió un módulo. |
 | POST | `/api/v1/contenido-educativo/{id_contenido}/enviar` | Admin del Sistema | Envía un módulo a uno o varios conjuntos. |

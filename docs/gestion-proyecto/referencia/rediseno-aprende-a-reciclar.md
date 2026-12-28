@@ -87,7 +87,7 @@ Por qué: es lo que se pidió («cada cosa junta»), respeta la advertencia de N
 
 ### 2.5 Avance
 
-- Una lección **cuenta como vista cuando se abre**, por módulo (regla «ver la actividad» de Moodle). Se descartó llegar al final porque en escritorio una lección corta se ve entera al abrirla, y el botón «Marcar como leída» porque casi nadie lo pulsa.
+- *(Cambiado en el issue #960: ahora cuenta al aprobar su quiz.)* Una lección **cuenta como vista cuando se abre**, por módulo (regla «ver la actividad» de Moodle). Se descartó llegar al final porque en escritorio una lección corta se ve entera al abrirla, y el botón «Marcar como leída» porque casi nadie lo pulsa.
 - Se muestra en **fracciones** («2 de 6»), no en porcentaje: los módulos no tienen un orden obligatorio y los diseñadores de cursos reportan que el porcentaje engaña cuando se navega sin orden.
 - La cabecera de una categoría tiene **tres estados**: «Empezar» (sin lecciones vistas), «Continuar: [lección]» y «Categoría completa».
 - El catálogo muestra el avance total («Tu avance») y el «2 de 6» de cada categoría.

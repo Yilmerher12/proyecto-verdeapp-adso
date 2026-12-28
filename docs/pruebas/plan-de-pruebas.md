@@ -35,7 +35,7 @@ Comprobar que VerdeApp cumple los requisitos funcionales (`docs/requisitos/RFs/`
 | Autenticación y sesión | Registro, verificación de correo, inicio y cierre de sesión, renovación y rotación de tokens, bloqueo de cuenta por intentos fallidos, recuperación de contraseña. |
 | Roles y permisos | Cada endpoint responde solo al rol que le corresponde (401 sin sesión, 403 con otro rol). |
 | Operación del conjunto | Auditorías de separación de residuos, aviso de SHUT lleno o libre, notificaciones, agenda del conjunto, invitaciones y desvinculaciones. |
-| Comunicación y contenido | Comunicados, novedades, contenido educativo (catálogo, envío manual, lecciones vistas, portada e imágenes). |
+| Comunicación y contenido | Comunicados, novedades, contenido educativo (catálogo, envío manual, lecciones vistas, quiz e imágenes). |
 | Directorio | Puntos de acopio y ECA, con su paginación y sus fotos. |
 | Archivos subidos | Validación de imágenes (contenido real, tamaño, píxeles, formatos), cuota por usuario y limpieza de adjuntos sin uso. |
 | Base de datos | La cadena de migraciones de Alembic (un solo id por migración y una sola migración final). |

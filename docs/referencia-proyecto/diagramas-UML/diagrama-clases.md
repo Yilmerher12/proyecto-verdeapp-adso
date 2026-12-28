@@ -8,7 +8,7 @@ Este documento describe la estructura de clases del sistema **VerdeApp**, identi
 >
 > **Nota (2026-09-08)**: 3 correcciones más, encontradas en una auditoría general de documentación. (1) El proyecto migró de UUIDv7 a UUIDv4 (issue #167) después de la nota de arriba — v7 seguía sin ser adivinable, pero codificaba la marca de tiempo de creación dentro del propio ID, algo que v4 no filtra. Todo el diagrama ya refleja `generar_uuid4()`. (2) `RecicladorConjunto` pasó de tabla puente plana a entidad completa con historial (`fecha_autorizacion`, `fecha_revocacion`, `revocado_por_id`) para poder revocar el acceso de un reciclador sin borrar el vínculo (HU-038) — ya se dibuja igual que `AdministradorConjuntoAsignacion`. (3) `PuntoAcopio` ganó un campo `activo` (soft-delete, HU-017).
 >
-> **Nota (2026-11-20)**: se comparó cada clase contra los modelos de `be/app/models/` (30 clases) y se agregó lo que faltaba: `Usuario.version_sesion` (contador que cierra las sesiones abiertas al cambiar la contraseña, issue #308), `ContenidoEducativo.url_imagen` y la relación `Usuario` → `InvitacionRecicladorConjunto`.
+> **Nota (2026-11-20)**: se comparó cada clase contra los modelos de `be/app/models/` (30 clases) y se agregó lo que faltaba: `Usuario.version_sesion` (contador que cierra las sesiones abiertas al cambiar la contraseña, issue #308), `ContenidoEducativo.url_imagen` (retirada en el issue #960) y la relación `Usuario` → `InvitacionRecicladorConjunto`.
 
 ---
 
@@ -344,8 +344,9 @@ class ContenidoEducativo {
     +int orden
     +string url_video
     +string url_guia
-    +string url_imagen
+    +string[] resumen
     +string[] palabras_clave
+    +json preguntas
 }
 
 class BusquedaSinResultado {
