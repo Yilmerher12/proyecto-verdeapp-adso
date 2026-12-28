@@ -31,7 +31,7 @@ La petición es un formulario (`multipart/form-data`), porque lleva fotos.
 | ------------------------- | -------- | ----------- | ---------------------------------------------------------------------------- |
 | `id_conjunto_residencial` | UUID     | Sí          | El reciclador debe estar autorizado en ese conjunto y haber avisado su llegada (RQF-006). |
 | `nivel_desempeno`         | Texto    | Sí          | `BUENA`, `REGULAR` o `DEFICIENTE` (en pantalla: Bueno / Regular / Malo). El nivel `EXCELENTE` se retiró (2026-10-21); la migración `b1c2d3e4f5a6` convirtió las filas viejas a `BUENA`. |
-| `tema_educativo`          | Texto    | Sí          | Categoría del contenido educativo relacionada con lo observado. No puede ir vacío. Máximo 255 caracteres. |
+| `id_categoria`            | UUID     | Sí          | Categoría del contenido educativo relacionada con lo observado. Debe existir y ser auditable (issue #959). |
 | `descripcion`             | Texto    | No          | Observaciones libres. Máximo 255 caracteres (HU-010, issue #352).         |
 | `evidencias`              | Archivos | Sí          | Entre 1 y 3 fotos (JPG, PNG o WEBP, máximo 5 MB cada una, validadas por contenido real). |
 
@@ -57,14 +57,14 @@ La petición es un formulario (`multipart/form-data`), porque lleva fotos.
 
 | Escenario                                | Código HTTP | Respuesta                                                                                  |
 | ---------------------------------------- | ----------- | ------------------------------------------------------------------------------------------ |
-| Registro exitoso                         | 201         | La auditoría creada: `id_auditoria`, `id_conjunto_residencial`, `nombre_conjunto`, `nivel_desempeno`, `tema_educativo`, `descripcion`, `ruta_evidencia` (y `ruta_evidencia_2`/`_3` si hay), `created_at`, entre otros |
+| Registro exitoso                         | 201         | La auditoría creada: `id_auditoria`, `id_conjunto_residencial`, `nombre_conjunto`, `nivel_desempeno`, `id_categoria`, `tema_educativo` (nombre actual de la categoría), `descripcion`, `ruta_evidencia` (y `ruta_evidencia_2`/`_3` si hay), `created_at`, entre otros |
 | Consulta de historial                    | 200         | Lista de auditorías con esos mismos campos                                                 |
 | Otro rol intenta auditar                 | 403         | `{"detail": "Solo un Reciclador puede auditar un conjunto."}`                              |
 | No autorizado en el conjunto             | 403         | `{"detail": "No estás autorizado en ese conjunto."}`                                       |
 | Sin avisar su llegada                    | 400         | `{"detail": "Debes avisar tu llegada a este conjunto antes de poder auditarlo."}`          |
 | Ya auditó hace menos de 24 h (RN-002)    | 400         | `{"detail": "Ya auditaste este conjunto hace menos de 24 horas."}`                         |
 | Cantidad de fotos fuera de rango         | 400         | `{"detail": "Debes adjuntar entre 1 y 3 fotos de evidencia."}`                             |
-| Tema vacío                               | 400         | `{"detail": "Selecciona un tema."}`                                                        |
+| Categoría inexistente o no auditable     | 400         | `{"detail": "Selecciona un tema válido."}`                                                 |
 
 ---
 
@@ -81,8 +81,8 @@ La petición es un formulario (`multipart/form-data`), porque lleva fotos.
 | GET    | `/api/v1/auditorias-conjunto/desempeno`   | Sí (Residente, Admin de Conjunto) | Conteo de auditorías de UN conjunto por semana (Bueno/Regular/Malo) y por tema. Parámetros: `id_conjunto` (opcional si el usuario tiene un solo conjunto; con varios responde 422) y `semanas` (4, 8 o 12; por defecto 8; otro valor responde 422). Incluye la semana en curso, las semanas sin auditorías salen en cero y la más antigua va primero. Responde `id_conjunto_residencial`, `total`, `semanas` y `temas` |
 | GET    | `/api/v1/auditorias-conjunto/desempeno/semana` | Sí (Residente, Admin de Conjunto) | Auditorías de una semana concreta de un conjunto, más recientes primero, con el mismo formato que `/historial`. Parámetros: `lunes` (`YYYY-MM-DD`, debe ser lunes; si no, 422) e `id_conjunto` (misma regla de arriba) |
 | GET    | `/api/v1/auditorias-conjunto/{id}`        | Sí (Residente, Admin de Conjunto, o el Reciclador que la envió) | Detalle de una auditoría puntual |
-| GET    | `/api/v1/auditorias-conjunto/admin`       | Sí (Admin Sistema) | Lista las auditorías de todos los conjuntos, de a páginas (`limit` de 1 a 200, por defecto 100, y `offset`). Filtros opcionales, todos aplicados en el servidor (issue #618): `desde` y `hasta` (`YYYY-MM-DD`, días de Bogotá, ambos incluidos; `hasta` anterior a `desde` responde 422), `lunes` (atajo de una semana completa), `id_localidad`, `id_conjunto`, `buscar` (texto en el conjunto, el tema o la descripción), `nivel` y `orden` (`criticas` = peor primero, `recientes` —por defecto— o `conjunto`). Responde `items`, `total` (con el filtro de nivel) y `conteos` (Bueno/Regular/Malo con todos los filtros MENOS el de nivel, para los botones de la pantalla). Cada ítem incluye `avisados` (cuántos Residentes recibieron la recomendación automática de RQF-013 por esa auditoría), `id_localidad` y `nombre_localidad` |
-| GET    | `/api/v1/auditorias-conjunto/admin/resumen-semana` | Sí (Admin Sistema) | Resumen de una semana (`lunes` obligatorio, `YYYY-MM-DD`): `bueno`, `regular`, `malo` y `temas_con_recomendacion` (temas con alguna calificación Regular o Mala). Alimenta las dos tarjetas de arriba de la pestaña (issue #618) |
+| GET    | `/api/v1/auditorias-conjunto/admin`       | Sí (Admin Sistema) | Lista las auditorías de todos los conjuntos, de a páginas (`limit` de 1 a 200, por defecto 100, y `offset`). Filtros opcionales, todos aplicados en el servidor (issue #618): `desde` y `hasta` (`YYYY-MM-DD`, días de Bogotá, ambos incluidos; `hasta` anterior a `desde` responde 422), `lunes` (atajo de una semana completa), `id_localidad`, `id_conjunto`, `buscar` (texto en el conjunto, la categoría o la descripción), `nivel` y `orden` (`criticas` = peor primero, `recientes` —por defecto— o `conjunto`). Responde `items`, `total` (con el filtro de nivel) y `conteos` (Bueno/Regular/Malo con todos los filtros MENOS el de nivel, para los botones de la pantalla). Cada ítem incluye `avisados` (cuántos Residentes recibieron la recomendación automática de RQF-013 por esa auditoría), `id_localidad` y `nombre_localidad` |
+| GET    | `/api/v1/auditorias-conjunto/admin/resumen-semana` | Sí (Admin Sistema) | Resumen de una semana (`lunes` obligatorio, `YYYY-MM-DD`): `bueno`, `regular` y `malo`. Alimenta la tarjeta de arriba de «Calificaciones por conjunto» en la web (issue #618) |
 
 <!-- ¿Qué? `GET /admin` se agregó junto con el rediseño de RQF-010 (pestaña
      "Calificaciones por conjunto" del panel de Contenido educativo) — el
@@ -136,3 +136,13 @@ La petición es un formulario (`multipart/form-data`), porque lleva fotos.
 
 - RN-001: Exclusividad de escritura. Solo el rol `reciclador` tiene permisos para crear una auditoría. El rol `residente` (y el Admin de Conjunto) tienen acceso estricto de solo lectura. **Implementado y verificado.**
 - RN-002: Límite de frecuencia. Para evitar spam, un reciclador solo puede emitir una calificación por conjunto cada 24 horas. **Implementado (2026-08-29)** — `crear_auditoria` rechaza con 400 una segunda auditoría del mismo reciclador al mismo conjunto antes de que pasen 24 horas. El recordatorio visual de 7 días sigue existiendo aparte, como sugerencia de cuándo conviene volver.
+
+
+---
+
+## Vista del Administrador del Sistema (issue #959)
+
+Las calificaciones de todos los conjuntos tienen su propio lugar, separado de los módulos:
+
+- **Web:** página «Calificaciones por conjunto» (`/admin/calificaciones`), opción del menú. Los comentarios anteriores que hablan de una «pestaña» de Contenido educativo describen cómo era antes.
+- **App móvil:** pestaña «Calificaciones» dentro de «Contenido». Arriba, el periodo con los tres niveles (tocar uno filtra) y un buscador; el periodo, la localidad, el conjunto y el orden se eligen en una hoja «Filtros». La lista carga al bajar. Al tocar una calificación se ve su ficha con el contenido recomendado.

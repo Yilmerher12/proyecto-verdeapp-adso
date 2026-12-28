@@ -38,7 +38,7 @@ Sin parámetros de entrada — la petición trae el catálogo completo, sin filt
 1. El usuario navega a la sección "Aprende a Reciclar" (antes "Educación").
 2. El frontend hace una petición `GET` a `/api/v1/contenido-educativo`.
 3. El backend consulta la tabla `contenido_educativo` y devuelve todo el catálogo, ordenado del módulo más reciente al más antiguo.
-4. El frontend agrupa los módulos por `modulo_categoria` y dibuja una tarjeta por categoría, con la portada de su módulo (`url_imagen`) o, si no tiene, un dibujo fijo propio de cada categoría, el título de su lección más reciente y un "Video destacado".
+4. El frontend pide también `GET /api/v1/categorias-educativas` y dibuja una tarjeta por cada categoría con módulos, en el orden de las categorías, con su portada (o una genérica si no tiene), su frase, el título de su lección más reciente y un "Video destacado" (issue #959).
 5. Arriba muestra "Tu semana": con la misma consulta del historial de auditorías del conjunto (`listarHistorial`) toma la última auditoría y, si salió Regular o Malo, recomienda la lección cuya categoría tiene el nombre del tema de esa auditoría. No hay endpoint nuevo.
 6. Si el usuario entra a una categoría específica (`/catalogo-educativo/:categoria`), el frontend filtra la lista ya cargada y dibuja la lista de sus lecciones en su orden de lectura (`orden`), con el avance del Residente. Cada lección vive en su propia página (`/catalogo-educativo/leccion/:id`), donde se dibuja como una sola tarjeta (la introducción es el primer párrafo sin título; cada párrafo con título es una sección; regla en `fe/src/lib/muroLeccion.ts`) y se marca como vista solo esa lección (issue #705, [decisiones](../../gestion-proyecto/referencia/rediseno-aprende-a-reciclar.md)).
 7. Lecciones vistas: al cargar el catálogo el frontend hace `GET /api/v1/contenido-educativo/vistos` para saber cuáles módulos ya abrió el Residente (cada categoría dice "Visto" si todos los suyos lo están, y una barra muestra "N de M lecciones vistas"). Al abrir una categoría hace `POST /api/v1/contenido-educativo/vistos` con los ids de sus módulos. Si alguna de las dos llamadas falla, las páginas se ven igual, sin la marca.
@@ -49,7 +49,7 @@ Sin parámetros de entrada — la petición trae el catálogo completo, sin filt
 
 | Escenario           | Código HTTP | Respuesta                                                                                                    |
 | ------------------- | ----------- | ------------------------------------------------------------------------------------------------------------ |
-| Consulta exitosa    | 200         | JSON con la lista de módulos: `[{"id_contenido": "...", "modulo_categoria": "...", "titulo_tema": "...", "cuerpo_texto": "...", "url_video": "...", "url_guia": "...", "url_imagen": "...", "fecha_publicacion": "...", "orden": 1}]`. Sale agrupado por categoría y, dentro de cada una, en su orden de lectura (`orden`, issue #705) |
+| Consulta exitosa    | 200         | JSON con la lista de módulos: `[{"id_contenido": "...", "id_categoria": "...", "modulo_categoria": "...", "titulo_tema": "...", "cuerpo_texto": "...", "url_video": "...", "url_guia": "...", "url_imagen": "...", "fecha_publicacion": "...", "orden": 1}]`. Sale agrupado por categoría y, dentro de cada una, en su orden de lectura (`orden`, issue #705) |
 | Sin contenido       | 200         | Array vacío `[]`                                                                                             |
 
 ---

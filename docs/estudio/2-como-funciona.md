@@ -38,7 +38,7 @@ Una **petición** es un mensaje que el frontend manda al backend para pedirle al
 
 - **A dónde va:** una dirección, por ejemplo `/api/v1/auth/login`. Cada dirección concreta del backend se llama **endpoint**.
 - **Qué quiere hacer:** un verbo. `GET` significa «dame datos», `POST` significa «crea algo nuevo», `PUT` significa «modifica esto» y `DELETE` significa «bórralo».
-- **Con qué datos:** por ejemplo, el correo y la contraseña. Los datos viajan en un formato de texto llamado **JSON**, que se ve así: `{"nivel_desempeno": "REGULAR", "tema_educativo": "Pilas"}`.
+- **Con qué datos:** por ejemplo, el correo y la contraseña. Los datos viajan en un formato de texto llamado **JSON**, que se ve así: `{"nivel_desempeno": "REGULAR", "descripcion": "Pilas en la bolsa"}`.
 
 El conjunto de todos los endpoints se llama **API**. La de VerdeApp tiene 104 endpoints. Es **REST** (un estilo de organizarla): cada dirección más su verbo equivale a una acción.
 

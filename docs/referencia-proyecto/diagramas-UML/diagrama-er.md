@@ -133,9 +133,19 @@ erDiagram
         TIMESTAMP created_at
     }
 
+    CATEGORIAS_EDUCATIVAS {
+        UUID id_categoria PK
+        VARCHAR nombre
+        VARCHAR frase
+        VARCHAR url_portada
+        INTEGER orden
+        BOOLEAN auditable
+        VARCHAR nombre_corto
+    }
+
     CONTENIDO_EDUCATIVO {
         UUID id_contenido PK
-        VARCHAR modulo_categoria
+        UUID id_categoria FK
         VARCHAR titulo_tema
         TEXT cuerpo_texto
         DATE fecha_publicacion
@@ -289,7 +299,7 @@ erDiagram
         UUID id_reciclador FK
         UUID id_conjunto_residencial FK
         VARCHAR nivel_desempeno
-        VARCHAR tema_educativo
+        UUID id_categoria FK
         TEXT descripcion
         VARCHAR ruta_evidencia
         VARCHAR ruta_evidencia_2
@@ -383,6 +393,8 @@ erDiagram
     CONJUNTOS_RESIDENCIALES ||--o{ NOTIFICACIONES : genera
     NOTIFICACIONES ||--o{ NOTIFICACIONES_DESTINATARIOS : envia
 
+    CATEGORIAS_EDUCATIVAS ||--o{ CONTENIDO_EDUCATIVO : agrupa
+    CATEGORIAS_EDUCATIVAS ||--o{ AUDITORIAS_CONJUNTO : clasifica
     CONTENIDO_EDUCATIVO ||--o{ CONTENIDO_EDUCATIVO_ENVIOS : se_envia
     CONJUNTOS_RESIDENCIALES ||--o{ CONTENIDO_EDUCATIVO_ENVIOS : recibe
     USUARIOS ||--o{ CONTENIDO_EDUCATIVO_ENVIOS : envia

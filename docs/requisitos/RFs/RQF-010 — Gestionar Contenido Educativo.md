@@ -29,7 +29,7 @@ La acción no es un campo: la define el método HTTP (`POST` crea, `PUT /{id_con
 
 | Campo              | Tipo  | Obligatorio | Validaciones                                                                 |
 | ------------------ | ----- | ----------- | ---------------------------------------------------------------------------- |
-| `modulo_categoria` | Texto | Sí          | No puede quedar vacío. Máximo 255 caracteres. Puede ser una categoría existente o una nueva. |
+| `id_categoria`     | UUID  | Sí          | Una categoría que ya exista (issue #959). Las categorías se crean aparte, ver «Categorías». |
 | `titulo_tema`      | Texto | Sí          | Mínimo 5 caracteres, máximo 255.                                             |
 | `cuerpo_texto`     | Texto | Sí          | Mínimo 20 y máximo 10000 caracteres. Admite Markdown simple (`##`, listas, negrita). |
 | `url_video`        | Texto | No          | Solo `https://` de YouTube (RN-004). Máximo 500 caracteres.                  |
@@ -40,7 +40,7 @@ La acción no es un campo: la define el método HTTP (`POST` crea, `PUT /{id_con
 
 ## Proceso
 
-1. El usuario con rol `admin_sistema` entra al panel "Contenido educativo", pestaña "Módulos".
+1. El usuario con rol `admin_sistema` entra al panel "Contenido educativo": las categorías salen plegadas y se abre una a la vez.
 2. Elige "Nuevo módulo", o editar o eliminar uno existente.
 3. Completa categoría, título, contenido y, si quiere, un video de YouTube y una guía de apoyo (enlace o archivo subido). La vista previa muestra en vivo cómo lo verá el Residente.
 4. El frontend envía `POST`, `PUT` o `DELETE` a `/api/v1/contenido-educativo`.
@@ -54,7 +54,7 @@ La acción no es un campo: la define el método HTTP (`POST` crea, `PUT /{id_con
 
 | Escenario           | Código HTTP | Respuesta                                                                                                    |
 | ------------------- | ----------- | ------------------------------------------------------------------------------------------------------------ |
-| Módulo creado       | 201         | El módulo creado: `id_contenido`, `modulo_categoria`, `titulo_tema`, `cuerpo_texto`, `url_video`, `url_guia`, `url_imagen`, `fecha_publicacion`, `orden` (la asigna el servidor: un módulo nuevo, o uno que cambia de categoría, queda al final de su categoría; no se envía al crear ni al editar) |
+| Módulo creado       | 201         | El módulo creado: `id_contenido`, `id_categoria`, `modulo_categoria` (nombre actual de la categoría), `titulo_tema`, `cuerpo_texto`, `url_video`, `url_guia`, `url_imagen`, `fecha_publicacion`, `orden` (la asigna el servidor: un módulo nuevo, o uno que cambia de categoría, queda al final de su categoría; no se envía al crear ni al editar) |
 | Módulo editado      | 200         | El módulo actualizado, con los mismos campos                                                                 |
 | Módulo eliminado    | 204         | Sin cuerpo                                                                                                   |
 | Otro rol            | 403         | `{"detail": "Solo un Administrador del Sistema puede gestionar el contenido educativo."}`                   |
@@ -84,7 +84,7 @@ La acción no es un campo: la define el método HTTP (`POST` crea, `PUT /{id_con
      escrito a mano — ambos casos se guardan igual, como texto.
 
      Los 3 endpoints agregados al final son del "envío manual": el Admin
-     Sistema, desde la pestaña "Módulos" del panel rediseñado, puede
+     Sistema, desde la panel de Contenido educativo, puede
      recomendar un módulo a mano a uno o varios conjuntos — no solo esperar
      a que una auditoría Regular/Mala lo dispare automáticamente (RQF-013).
      Cada envío queda registrado en la tabla `contenido_educativo_envios` y
@@ -102,3 +102,27 @@ La acción no es un campo: la define el método HTTP (`POST` crea, `PUT /{id_con
 - RN-003: El envío manual no reemplaza ni bloquea la recomendación automática de RQF-013 — si un conjunto ya recibió el módulo automáticamente por una auditoría Regular/Mala, ese origen ("automático") tiene prioridad visual sobre un envío manual duplicado al mismo conjunto. **Implementado.**
 - RN-004: `url_video` solo acepta enlaces `https://` de YouTube (`youtube.com`, `youtu.be`, `youtube-nocookie.com`), y `url_guia` solo acepta enlaces `https://` o un archivo subido a VerdeApp (`/uploads/...`). Se valida en el backend (`be/app/utils/enlaces.py`, 422 si no cumple) y en el formulario, con el error debajo del campo. Evita que se publiquen enlaces a sitios de suplantación (issue #314, hallazgo CN-015 del informe de seguridad). **Implementado.**
 - RN-005: Las imágenes de un módulo (la portada `url_imagen` y las que se escriben dentro de `cuerpo_texto` como `![descripción](ruta)`) solo pueden ser archivos que subió la propia app a `/uploads/adjuntos/` (JPG, PNG o WEBP). Se valida en el backend (`validar_imagen_propia` en `be/app/utils/enlaces.py`, 422 si no cumple) y el frontend solo pinta rutas propias (`imagenPropiaSegura`). Evita que una imagen de otro sitio permita rastrear a quien abre la lección. La limpieza de adjuntos (`app.limpiar_adjuntos`) cuenta la portada y las imágenes del texto como "en uso". **Implementado.**
+
+
+---
+
+## Categorías (issue #959)
+
+Cada categoría existe una sola vez en la tabla `categorias_educativas`. Módulos y auditorías la señalan por su `id`, así que renombrarla cambia una sola fila.
+
+| Campo | Obligatorio | Validaciones |
+| --- | --- | --- |
+| `nombre` | Sí | Máximo 255. No se repite, sin mirar mayúsculas, tildes ni espacios de más (409). |
+| `frase` | Sí | Máximo 255. Solo en español, como el texto de los módulos. |
+| `url_portada` | No | Solo una imagen subida a VerdeApp (RN-005). |
+
+El orden, si la categoría se puede auditar (`auditable`) y su nombre corto (`nombre_corto`, el que ve el Reciclador) no se editan desde la pantalla: una categoría nueva queda al final, auditable y sin nombre corto.
+
+| Método | Ruta | Auth requerida | Descripción |
+| --- | --- | --- | --- |
+| GET | `/api/v1/categorias-educativas` | Sí (cualquiera) | Lista las categorías con `total_modulos` y `puede_eliminarse` |
+| POST | `/api/v1/categorias-educativas` | Sí (Admin) | Crea (201) |
+| PUT | `/api/v1/categorias-educativas/{id}` | Sí (Admin) | Edita (200). Al renombrar corrige los enlaces a esa categoría escritos dentro de las lecciones |
+| DELETE | `/api/v1/categorias-educativas/{id}` | Sí (Admin) | Elimina (204). Con módulos o auditorías responde 409 |
+
+En la **app móvil**, la pestaña «Contenido» del Administrador del Sistema lista las categorías y sus módulos (solo lectura), y crea, edita y elimina categorías. Crear y editar módulos desde la app llega con el issue #960.

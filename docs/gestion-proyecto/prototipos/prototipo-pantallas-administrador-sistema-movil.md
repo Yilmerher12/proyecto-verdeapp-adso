@@ -160,7 +160,7 @@ Lo que hace hoy la web y se copia tal cual:
 
 - Lista de contenidos con «+ Nuevo contenido», detalle en pantalla aparte, **Editar** y **Eliminar** (rojo, separado, con confirmación).
 - **Enviar a conjuntos** (`POST /api/v1/contenido-educativo/{id}/enviar`) con la búsqueda de conjuntos de #4.4, e **historial de envíos** (`GET .../{id}/envios`).
-- **Calificaciones por conjunto** (`GET /api/v1/auditorias-conjunto/admin`).
+- **Calificaciones por conjunto** (`GET /api/v1/auditorias-conjunto/admin`). Construido en el issue #959 como pestaña de «Contenido», junto con la gestión de categorías.
 - Datos: `GET/POST /api/v1/contenido-educativo` y `PUT/DELETE .../{id}`.
 
 El Markdown y el video dependen de las decisiones de #768.
