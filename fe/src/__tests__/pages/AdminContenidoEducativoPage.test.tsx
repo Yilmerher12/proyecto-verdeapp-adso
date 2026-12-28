@@ -52,6 +52,7 @@ const moduloExistente: ContenidoEducativo = {
   url_guia: null,
   url_imagen: null,
   fecha_publicacion: "2026-08-18",
+  palabras_clave: [],
   orden: 1,
 };
 

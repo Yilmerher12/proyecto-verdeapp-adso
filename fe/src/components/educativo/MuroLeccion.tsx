@@ -16,7 +16,7 @@
 import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import { useTranslation } from "react-i18next";
-import { ExternalLink } from "lucide-react";
+import { ChevronDown, ExternalLink } from "lucide-react";
 import { YoutubeEmbed } from "@/components/ui/YoutubeEmbed";
 import { COMPONENTES_MARKDOWN } from "@/config/contenidoEducativoMarkdown";
 import { enlaceAdjuntoSeguro, imagenPropiaSegura } from "@/lib/enlaceSeguro";
@@ -32,42 +32,23 @@ export function MuroLeccion({
   modulo,
   nivelTitulo = 2,
   encabezado,
+  plegable = false,
 }: {
   modulo: DatosLeccion;
   /** ¿Qué? 1 en la página de la lección (su único h1); 2 cuando va dentro de una ventana, como la vista previa. */
   nivelTitulo?: 1 | 2;
   /** ¿Qué? Algo que va arriba del título, dentro de la misma tarjeta: la página de la lección pone aquí su ruta de navegación. */
   encabezado?: ReactNode;
+  // Con video, el texto queda plegado (issue #961). La vista previa del administrador lo muestra abierto.
+  plegable?: boolean;
 }) {
   const { t } = useTranslation();
   const { introduccion, secciones, cierre, fuente } = partesDeLeccion(modulo.cuerpo_texto);
   const portada = imagenPropiaSegura(modulo.url_imagen);
   const guia = enlaceAdjuntoSeguro(modulo.url_guia);
   const Titulo = nivelTitulo === 1 ? "h1" : "h2";
-
-  return (
-    <article
-      aria-label={modulo.titulo_tema}
-      className="rounded-3xl border border-gray-100 bg-white p-6 dark:border-night-line dark:bg-night-card sm:p-8"
-    >
-      {encabezado && <div className="mb-5">{encabezado}</div>}
-
-      <Titulo className="text-2xl font-bold leading-snug text-gray-900 dark:text-white">
-        {modulo.titulo_tema}
-      </Titulo>
-
-      {modulo.url_video ? (
-        <YoutubeEmbed url={modulo.url_video} titulo={modulo.titulo_tema} />
-      ) : (
-        portada && (
-          <img
-            src={portada}
-            alt=""
-            className="mt-4 aspect-video w-full rounded-xl border border-gray-100 object-cover dark:border-night-line"
-          />
-        )
-      )}
-
+  const texto = (
+    <>
       {introduccion && (
         <div className="mt-5 text-base [&_p]:text-base">
           <ReactMarkdown components={COMPONENTES_MARKDOWN}>{introduccion}</ReactMarkdown>
@@ -99,7 +80,46 @@ export function MuroLeccion({
           <ReactMarkdown components={COMPONENTES_MARKDOWN}>{cierre}</ReactMarkdown>
         </div>
       )}
+    </>
+  );
 
+  return (
+    <article
+      aria-label={modulo.titulo_tema}
+      className="rounded-3xl border border-gray-100 bg-white p-6 dark:border-night-line dark:bg-night-card sm:p-8"
+    >
+      {encabezado && <div className="mb-5">{encabezado}</div>}
+
+      <Titulo className="text-2xl font-bold leading-snug text-gray-900 dark:text-white">
+        {modulo.titulo_tema}
+      </Titulo>
+
+      {modulo.url_video ? (
+        <YoutubeEmbed url={modulo.url_video} titulo={modulo.titulo_tema} />
+      ) : (
+        portada && (
+          <img
+            src={portada}
+            alt=""
+            className="mt-4 aspect-video w-full rounded-xl border border-gray-100 object-cover dark:border-night-line"
+          />
+        )
+      )}
+
+      {plegable && modulo.url_video ? (
+        <details className="group mt-5 rounded-2xl border border-gray-100 px-4 dark:border-night-line">
+          <summary className="focus-ring touch-target-h flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg py-3 text-base font-bold text-gray-900 dark:text-white">
+            {t("leccionMuro.fullText")}
+            <ChevronDown
+              className="icon-md shrink-0 text-accent-700 transition-transform duration-200 group-open:rotate-180 dark:text-accent-400"
+              aria-hidden="true"
+            />
+          </summary>
+          <div className="pb-4">{texto}</div>
+        </details>
+      ) : (
+        texto
+      )}
       {(guia || fuente) && (
         <footer className="mt-6 space-y-3 border-t border-gray-100 pt-6 dark:border-night-line">
           {guia && (

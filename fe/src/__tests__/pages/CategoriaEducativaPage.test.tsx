@@ -16,6 +16,11 @@ import type { ContenidoEducativo } from "@/lib/contenidoEducativoApi";
 const mockListarContenido = vi.fn();
 const mockListarVistos = vi.fn();
 const mockMarcarVistos = vi.fn();
+const mockListarHistorial = vi.fn();
+
+vi.mock("@/lib/auditoriaConjuntoApi", () => ({
+  listarHistorial: (...args: unknown[]) => mockListarHistorial(...args),
+}));
 
 vi.mock("@/lib/contenidoEducativoApi", () => ({
   listarContenido: (...args: unknown[]) => mockListarContenido(...args),
@@ -38,7 +43,12 @@ const ID1 = "00000000-0000-7000-8000-000000000001";
 const ID2 = "00000000-0000-7000-8000-000000000002";
 const ID3 = "00000000-0000-7000-8000-000000000003";
 
-const base = { url_guia: null, url_imagen: null, fecha_publicacion: "2026-08-18" };
+const base = {
+  url_guia: null,
+  url_imagen: null,
+  fecha_publicacion: "2026-08-18",
+  palabras_clave: [],
+};
 
 // ¿Qué? Llegan desordenados a propósito: la lista debe salir por `orden`, no por cómo llegaron.
 const modulos: ContenidoEducativo[] = [
@@ -93,6 +103,7 @@ describe("CategoriaEducativaPage", () => {
     mockListarContenido.mockResolvedValue(modulos);
     mockListarVistos.mockResolvedValue([]);
     mockMarcarVistos.mockResolvedValue([]);
+    mockListarHistorial.mockResolvedValue({ items: [], total: 0 });
   });
 
   it("muestra el nombre de la categoría decodificado de la URL y su frase", async () => {
@@ -110,30 +121,47 @@ describe("CategoriaEducativaPage", () => {
     await screen.findByRole("heading", { level: 1, name: ECOPUNTOS });
     const filas = screen.getAllByRole("listitem");
     expect(filas).toHaveLength(2);
-    expect(within(filas[0]).getByText("Qué son los Ecopuntos")).toBeInTheDocument();
-    expect(within(filas[1]).getByText("Cuándo pasan los Ecopuntos")).toBeInTheDocument();
+    expect(within(filas[0]).getByText(/Qué son los Ecopuntos$/)).toBeInTheDocument();
+    expect(within(filas[1]).getByText(/Cuándo pasan los Ecopuntos$/)).toBeInTheDocument();
     expect(
       screen.queryByText("Lección de otra categoría", { selector: "li *" }),
     ).not.toBeInTheDocument();
   });
 
-  it("cada fila lleva a la página de su lección y muestra la primera frase como resumen", async () => {
+  it("cada fila lleva a su lección, con su número y sin párrafo de resumen", async () => {
     renderConRuta(ECOPUNTOS);
 
-    const fila = (await screen.findByText("Qué son los Ecopuntos")).closest("a")!;
+    const fila = (await screen.findByText(/1\. Qué son los Ecopuntos/)).closest("a")!;
     expect(fila).toHaveAttribute("href", `/catalogo-educativo/leccion/${ID1}`);
-    expect(
-      within(fila).getByText("Puntos gratuitos para lo que no cabe en la recolección normal."),
-    ).toBeInTheDocument();
+    expect(screen.queryByText(/Puntos gratuitos/)).not.toBeInTheDocument();
   });
 
-  it("marca las lecciones con video", async () => {
+  it("muestra la miniatura del video, y un ícono si la lección no tiene", async () => {
     renderConRuta(ECOPUNTOS);
 
-    const conVideo = (await screen.findByText("Qué son los Ecopuntos")).closest("a")!;
-    expect(within(conVideo).getByText("Con video")).toBeInTheDocument();
-    const sinVideo = screen.getByText("Cuándo pasan los Ecopuntos").closest("a")!;
-    expect(within(sinVideo).queryByText("Con video")).not.toBeInTheDocument();
+    const conVideo = (
+      await screen.findByText(/Qué son los Ecopuntos$/, { selector: "li span" })
+    ).closest("a")!;
+    expect(conVideo.querySelector("img")).toHaveAttribute(
+      "src",
+      "https://img.youtube.com/vi/abc12345678/mqdefault.jpg",
+    );
+    const sinVideo = screen.getByText(/Cuándo pasan los Ecopuntos$/).closest("a")!;
+    expect(sinVideo.querySelector("img")).toBeNull();
+  });
+
+  it.each([
+    ["DEFICIENTE", 2],
+    ["BUENA", 0],
+  ])("con la última auditoría %s marca %i lecciones para repasar", async (nivel, marcadas) => {
+    mockListarHistorial.mockResolvedValue({
+      items: [{ nivel_desempeno: nivel, tema_educativo: ECOPUNTOS }],
+      total: 1,
+    });
+    renderConRuta(ECOPUNTOS);
+
+    await screen.findByRole("heading", { level: 1, name: ECOPUNTOS });
+    await waitFor(() => expect(screen.queryAllByText("Toca repasar")).toHaveLength(marcadas));
   });
 
   it("entrar a la categoría NO marca ninguna lección como vista", async () => {
@@ -150,7 +178,9 @@ describe("CategoriaEducativaPage", () => {
       const boton = await screen.findByRole("link", { name: /Empezar: Qué son los Ecopuntos/ });
       expect(boton).toHaveAttribute("href", `/catalogo-educativo/leccion/${ID1}`);
       expect(screen.getByText("2 lecciones · 0 vistas")).toBeInTheDocument();
-      const primera = screen.getByText("Qué son los Ecopuntos", { selector: "span" }).closest("a")!;
+      const primera = screen
+        .getByText(/Qué son los Ecopuntos$/, { selector: "li span" })
+        .closest("a")!;
       expect(within(primera).getByText("Sigue por aquí")).toBeInTheDocument();
     });
 
@@ -166,8 +196,10 @@ describe("CategoriaEducativaPage", () => {
       const barra = screen.getByRole("progressbar");
       expect(barra).toHaveAttribute("aria-valuenow", "1");
       expect(barra).toHaveAttribute("aria-valuemax", "2");
-      const vista = screen.getByText("Qué son los Ecopuntos", { selector: "span" }).closest("a")!;
-      expect(within(vista).getByLabelText("Visto")).toBeInTheDocument();
+      const vista = screen
+        .getByText(/Qué son los Ecopuntos$/, { selector: "li span" })
+        .closest("a")!;
+      expect(within(vista).getByText("Visto")).toBeInTheDocument();
     });
 
     it("con todas vistas: dice 'Categoría completa' y no ofrece 'Continuar', pero se puede abrir cualquiera", async () => {
@@ -176,10 +208,9 @@ describe("CategoriaEducativaPage", () => {
 
       expect(await screen.findByText("Categoría completa")).toBeInTheDocument();
       expect(screen.queryByRole("link", { name: /Continuar|Empezar/ })).not.toBeInTheDocument();
-      expect(screen.getByText("Qué son los Ecopuntos").closest("a")).toHaveAttribute(
-        "href",
-        `/catalogo-educativo/leccion/${ID1}`,
-      );
+      expect(
+        screen.getByText(/Qué son los Ecopuntos$/, { selector: "li span" }).closest("a"),
+      ).toHaveAttribute("href", `/catalogo-educativo/leccion/${ID1}`);
     });
 
     it("si no se pueden consultar las vistas, la lista se ve igual, sin marcas", async () => {

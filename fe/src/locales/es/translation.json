@@ -1210,7 +1210,6 @@
   },
   "catalogoEducativo": {
     "title": "Aprende a reciclar",
-    "subtitle": "Guías y videos para separar bien los residuos en tu conjunto, paso a paso.",
     "loading": "Cargando contenido...",
     "loadError": "No se pudo cargar el catálogo educativo.",
     "emptyState": "Todavía no hay contenido educativo publicado.",
@@ -1222,11 +1221,22 @@
     "notSeen": "Sin ver",
     "progress": {
       "title": "Tu avance",
-      "of": "de {{total}} lecciones vistas",
-      "hint": "Una lección cuenta como vista cuando la abres."
+      "hint": "Una lección cuenta como vista cuando la abres.",
+      "count": "{{vistos}} de {{total}} lecciones vistas"
     },
-    "featuredTitle": "Video destacado",
-    "featuredCta": "Ver video y guía"
+    "search": {
+      "label": "Buscar una lección",
+      "placeholder": "¿Qué quieres botar?",
+      "empty": "No encontramos «{{busqueda}}». Mira las categorías de abajo."
+    },
+    "help": {
+      "title": "¿Cómo funciona?",
+      "step1": "Busca el residuo que quieres botar.",
+      "step2": "Mira si tu conjunto tiene algo por repasar.",
+      "step3": "Abre una lección: mira su video y lee la explicación.",
+      "close": "Entendido"
+    },
+    "toReview": "Toca repasar"
   },
   "categoriaEducativa": {
     "back": "Volver a Aprende a reciclar",
@@ -1247,32 +1257,20 @@
     "complete": "Categoría completa",
     "start": "Empezar: {{titulo}}",
     "continue": "Continuar: {{titulo}}",
-    "nextHere": "Sigue por aquí",
-    "withVideo": "Con video"
-  },
-  "tuSemana": {
-    "ariaLabel": "Tu semana",
-    "title": "Tu semana",
-    "lastAudit": "Última auditoría",
-    "noAudit": "Todavía no hay una auditoría de tu conjunto. Cuando el reciclador califique la separación de residuos, la verás aquí.",
-    "result": "En la última auditoría, tu conjunto salió {{nivel}} en «{{tema}}».",
-    "needsReinforcement": "Por eso te recomendamos esta lección.",
-    "keepItUp": "¡Sigue así! Tu conjunto separa bien este tema.",
-    "recommended": "Recomendado para ti",
-    "view": "Ver lección",
-    "allSeen": "Ya viste todas las lecciones de esta categoría",
-    "viewCategory": "Ver categoría"
+    "nextHere": "Sigue por aquí"
   },
   "leccionMuro": {
-    "openGuide": "Abrir la guía oficial"
+    "openGuide": "Abrir la guía oficial",
+    "fullText": "Leer la explicación completa"
   },
   "leccionEducativa": {
-    "breadcrumb": "Ruta de navegación",
     "neighbours": "Anterior y siguiente lección",
     "previous": "Anterior",
     "next": "Siguiente",
     "unavailable": "Esta lección ya no está disponible.",
-    "loadError": "No se pudo cargar la lección."
+    "loadError": "No se pudo cargar la lección.",
+    "return": "Volver",
+    "allLessons": "Todas las lecciones"
   },
   "adminContenidoEducativo": {
     "title": "Contenido educativo",
@@ -1483,6 +1481,24 @@
       "deleteWarning": "Esta acción no se puede deshacer.",
       "deleteConfirm": "Sí, eliminar",
       "deleteError": "No se pudo eliminar la categoría."
+    },
+    "searches": {
+      "tabsLabel": "Secciones del contenido educativo",
+      "modulesTab": "Módulos",
+      "tab": "Búsquedas sin resultado",
+      "hint": "Lo que los residentes buscaron y no encontraron. No se guarda quién buscó.",
+      "empty": "Todavía no hay búsquedas sin resultado.",
+      "times_one": "{{count}} vez",
+      "times_other": "{{count}} veces",
+      "lessonFor": "Módulo para «{{palabra}}»",
+      "chooseLesson": "Elige un módulo",
+      "assign": "Asignar",
+      "discard": "Descartar",
+      "discardTitle": "¿Descartar «{{palabra}}»?",
+      "discardWarning": "No volverá a aparecer, aunque la busquen otra vez.",
+      "discardConfirm": "Sí, descartar",
+      "loadError": "No se pudieron cargar las búsquedas.",
+      "saveError": "No se pudo guardar el cambio."
     }
   },
   "puntosAcopioTabla": {
@@ -2071,5 +2087,15 @@
       "subtitle": "Escribe al equipo de VerdeApp y revisa las novedades de la plataforma.",
       "empty": "No hay novedades activas por ahora."
     }
+  },
+  "avisoSemana": {
+    "ariaLabel": "Aviso de la semana",
+    "good": "Tu conjunto va bien esta semana",
+    "goodBefore": "Tu conjunto va bien",
+    "review": "Toca repasar: {{tema}}",
+    "thisWeek": "Se debe al desempeño del conjunto: esta semana salió {{nivel}} en «{{tema}}».",
+    "lastAudit": "Se debe al desempeño del conjunto: la última auditoría salió {{nivel}} en «{{tema}}».",
+    "noAudit": "Todavía no hay una auditoría de tu conjunto. Cuando el reciclador califique la separación de residuos, la verás aquí.",
+    "action": "Repasar"
   }
 }

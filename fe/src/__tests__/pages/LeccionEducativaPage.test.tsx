@@ -28,6 +28,7 @@ const ID3 = "00000000-0000-7000-8000-000000000003";
 const base = {
   url_imagen: null,
   fecha_publicacion: "2026-11-26",
+  palabras_clave: [],
   modulo_categoria: CATEGORIA,
   id_categoria: CATEGORIA,
 };
@@ -131,6 +132,17 @@ describe("LeccionEducativaPage", () => {
       expect(guia).toHaveAttribute("rel", expect.stringContaining("noopener"));
     });
 
+    it("con video el texto entra plegado y sin video queda abierto", async () => {
+      const { unmount } = renderLeccion(ID1);
+      const plegado = (await screen.findByText("Leer la explicación completa")).closest("details")!;
+      expect(plegado).not.toHaveAttribute("open");
+      unmount();
+
+      renderLeccion(ID2);
+      await screen.findByRole("heading", { level: 1 });
+      expect(screen.queryByText("Leer la explicación completa")).not.toBeInTheDocument();
+    });
+
     it("una guía con un enlace inseguro no se pinta", async () => {
       renderLeccion(ID2);
 
@@ -158,23 +170,16 @@ describe("LeccionEducativaPage", () => {
     });
   });
 
-  describe("ruta de navegación", () => {
-    it("muestra Aprende a reciclar › categoría › lección, con los dos primeros como enlaces", async () => {
+  describe("enlace de vuelta", () => {
+    it("arriba va un solo enlace, a la categoría de la lección", async () => {
       renderLeccion(ID2);
 
-      const ruta = await screen.findByRole("navigation", { name: "Ruta de navegación" });
-      const enlaces = within(ruta).getAllByRole("link");
-      const catalogo = enlaces.find((a) => a.textContent === "Aprende a reciclar")!;
-      expect(catalogo).toHaveAttribute("href", "/catalogo-educativo");
-      const categoria = enlaces.find(
-        (a) => a.getAttribute("href") === `/catalogo-educativo/${encodeURIComponent(CATEGORIA)}`,
-      )!;
-      expect(categoria).toBeInTheDocument();
-      expect(
-        within(ruta).getByText("Bombillas ahorradoras: ¿qué hago cuando se funden?", {
-          selector: "li",
-        }),
-      ).toHaveAttribute("aria-current", "page");
+      const titulo = await screen.findByRole("heading", { level: 1 });
+      const enlace = within(titulo.closest("article")!).getByRole("link", { name: CATEGORIA });
+      expect(enlace).toHaveAttribute(
+        "href",
+        `/catalogo-educativo/${encodeURIComponent(CATEGORIA)}`,
+      );
     });
   });
 
@@ -199,6 +204,10 @@ describe("LeccionEducativaPage", () => {
         name: "Anterior y siguiente lección",
       });
       expect(within(vecinos).queryByText("Anterior")).not.toBeInTheDocument();
+      expect(within(vecinos).getByRole("link", { name: /Todas las lecciones/ })).toHaveAttribute(
+        "href",
+        `/catalogo-educativo/${encodeURIComponent(CATEGORIA)}`,
+      );
       expect(within(vecinos).getByText("Siguiente")).toBeInTheDocument();
     });
 
@@ -210,9 +219,12 @@ describe("LeccionEducativaPage", () => {
       });
       expect(within(vecinos).getByText("Anterior")).toBeInTheDocument();
       expect(within(vecinos).queryByText("Siguiente")).not.toBeInTheDocument();
+      expect(
+        within(vecinos).getByRole("link", { name: /Todas las lecciones/ }),
+      ).toBeInTheDocument();
     });
 
-    it("si la categoría tiene una sola lección, no hay ninguna de las dos", async () => {
+    it("si la categoría tiene una sola lección, no hay tarjetas abajo", async () => {
       mockListarContenido.mockResolvedValue([modulos[0]]);
       renderLeccion(ID1);
 
