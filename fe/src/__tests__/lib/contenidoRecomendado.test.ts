@@ -31,7 +31,7 @@ const base = {
   fecha_publicacion: "2026-11-26",
   palabras_clave: [],
   resumen: [],
-  tiene_quiz: false,
+  tiene_quiz: true,
 };
 const contenido: ContenidoEducativo[] = [
   { ...base, id_contenido: "m2", titulo_tema: "Segundo", orden: 2 },

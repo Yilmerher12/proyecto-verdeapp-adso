@@ -40,6 +40,21 @@ export async function listarPreguntas(
   return data;
 }
 
+export type PreguntaIntento = components["schemas"]["PreguntaIntento"];
+
+export async function obtenerQuiz(id: string): Promise<components["schemas"]["QuizResponse"]> {
+  const { data } = await axios.get(`${API_BASE}/${id}/quiz`);
+  return data;
+}
+
+export async function enviarQuiz(
+  id: string,
+  respuestas: components["schemas"]["RespuestaQuiz"][],
+): Promise<components["schemas"]["ResultadoQuizResponse"]> {
+  const { data } = await axios.post(`${API_BASE}/${id}/quiz`, { respuestas });
+  return data;
+}
+
 export async function listarEnvios(id: string): Promise<EnvioContenido[]> {
   const { data } = await axios.get(`${API_BASE}/${id}/envios`);
   return data;

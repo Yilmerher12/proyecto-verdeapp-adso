@@ -48,7 +48,7 @@ const base = {
   fecha_publicacion: "2026-08-18",
   palabras_clave: [],
   resumen: [],
-  tiene_quiz: false,
+  tiene_quiz: true,
 };
 
 // ¿Qué? Llegan desordenados a propósito: la lista debe salir por `orden`, no por cómo llegaron.

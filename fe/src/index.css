@@ -679,3 +679,26 @@
     opacity: 0.6;
   }
 }
+
+/* Resultado del quiz (issue #961): el anillo se llena y, al aprobar, cae confeti. */
+@keyframes anillo {
+  from {
+    stroke-dashoffset: var(--vuelta);
+  }
+}
+@keyframes confeti {
+  to {
+    transform: translateY(26rem) rotate(540deg);
+    opacity: 0;
+  }
+}
+@layer utilities {
+  @media (prefers-reduced-motion: no-preference) {
+    .animate-anillo {
+      animation: anillo 0.9s ease-out;
+    }
+    .animate-confeti {
+      animation: confeti 1.8s ease-in forwards;
+    }
+  }
+}

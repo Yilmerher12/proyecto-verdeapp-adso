@@ -1221,7 +1221,7 @@
     "notSeen": "Sin ver",
     "progress": {
       "title": "Tu avance",
-      "hint": "Una lección cuenta como vista cuando la abres.",
+      "hint": "Una lección cuenta como vista cuando apruebas su quiz.",
       "count": "{{vistos}} de {{total}} lecciones vistas"
     },
     "search": {
@@ -1233,7 +1233,7 @@
       "title": "¿Cómo funciona?",
       "step1": "Busca el residuo que quieres botar.",
       "step2": "Mira si tu conjunto tiene algo por repasar.",
-      "step3": "Abre una lección: mira su video y lee la explicación.",
+      "step3": "Abre una lección, mira su video y aprueba su quiz.",
       "close": "Entendido"
     },
     "toReview": "Toca repasar"
@@ -2130,6 +2130,33 @@
       "title": "¿Salir sin guardar?",
       "warning": "Se pierden los cambios de este módulo.",
       "confirm": "Sí, salir"
+    }
+  },
+  "quiz": {
+    "start": "Hacer el quiz",
+    "exit": "Salir del quiz",
+    "position": "Pregunta {{n}} de {{total}}",
+    "next": "Siguiente",
+    "send": "Enviar respuestas",
+    "passedHint": "La lección queda como vista.",
+    "retry": "Intentar otra vez",
+    "practice": "Volver a practicar",
+    "nextLesson": "Siguiente lección",
+    "backToCategory": "Volver a la categoría",
+    "restart": "Empezar de nuevo",
+    "loadError": "No se pudo cargar el quiz.",
+    "sendError": "No se pudieron enviar tus respuestas.",
+    "rule": "4 preguntas. Apruebas con las 4.",
+    "zeroHint": "Lee la lección con calma y vuelve a intentarlo.",
+    "missedHint_one": "Te faltó {{count}}.",
+    "missedHint_other": "Te faltaron {{count}}.",
+    "reviewLesson": "Repasar la lección",
+    "failedParts": "Te fallaron estas partes de la lección: {{partes}}",
+    "title": {
+      "inicio": "Todavía no",
+      "mitad": "Vas por la mitad",
+      "casi": "¡Casi!",
+      "aprobado": "¡Aprobaste!"
     }
   }
 }

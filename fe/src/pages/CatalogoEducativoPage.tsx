@@ -55,7 +55,7 @@ export function CatalogoEducativoPage() {
 
   const categorias = useMemo(() => agruparPorCategoria(contenido), [contenido]);
 
-  const totalVistas = contenido.filter((c) => vistos.has(c.id_contenido)).length;
+  const { vistos: totalVistas, total: totalConQuiz } = progresoDe(contenido, vistos);
   const porcentaje = contenido.length ? Math.round((totalVistas / contenido.length) * 100) : 0;
 
   const porRepasar =
@@ -104,7 +104,7 @@ export function CatalogoEducativoPage() {
                 <p className="text-sm text-gray-600 dark:text-gray-300">
                   {t("catalogoEducativo.progress.count", {
                     vistos: totalVistas,
-                    total: contenido.length,
+                    total: totalConQuiz,
                   })}
                 </p>
               </div>
@@ -113,7 +113,7 @@ export function CatalogoEducativoPage() {
                 role="progressbar"
                 aria-valuenow={totalVistas}
                 aria-valuemin={0}
-                aria-valuemax={contenido.length}
+                aria-valuemax={totalConQuiz}
                 aria-label={t("catalogoEducativo.progress.title")}
               >
                 <div
