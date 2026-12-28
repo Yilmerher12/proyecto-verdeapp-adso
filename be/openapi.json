@@ -10195,14 +10195,6 @@
             "type": "integer",
             "title": "Malo",
             "default": 0
-          },
-          "temas_con_recomendacion": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Temas Con Recomendacion",
-            "default": []
           }
         },
         "type": "object",

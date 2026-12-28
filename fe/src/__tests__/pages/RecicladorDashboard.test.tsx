@@ -333,10 +333,14 @@ describe("RecicladorDashboard", () => {
       if (url.includes("mis-invitaciones")) return Promise.resolve({ data: [] });
       if (url.includes("mis-conjuntos-autorizados"))
         return Promise.resolve({ data: [conjuntoAutorizado] });
-      if (url.includes("/contenido-educativo")) {
+      if (url.includes("/categorias-educativas")) {
         return Promise.resolve({
           data: [
-            { id_contenido: 1, modulo_categoria: "Separación en la fuente y código de colores" },
+            {
+              id_categoria: "cat-1",
+              nombre: "Separación en la fuente y código de colores",
+              auditable: true,
+            },
           ],
         });
       }
@@ -354,7 +358,7 @@ describe("RecicladorDashboard", () => {
     await user.click(screen.getByRole("radio", { name: "Bueno" }));
 
     const selectTema = await screen.findByRole("combobox");
-    await user.selectOptions(selectTema, "Separación en la fuente y código de colores");
+    await user.selectOptions(selectTema, "cat-1");
 
     const archivo = new File(["contenido"], "evidencia.jpg", { type: "image/jpeg" });
     const inputArchivo = screen.getByLabelText(/JPG, PNG o WEBP/);
@@ -383,7 +387,7 @@ describe("RecicladorDashboard", () => {
     )?.[1] as FormData;
     expect(formData.get("id_conjunto_residencial")).toBe("1");
     expect(formData.get("nivel_desempeno")).toBe("BUENA");
-    expect(formData.get("tema_educativo")).toBe("Separación en la fuente y código de colores");
+    expect(formData.get("id_categoria")).toBe("cat-1");
     expect(formData.get("evidencias")).toBeInstanceOf(File);
   });
 
@@ -399,10 +403,14 @@ describe("RecicladorDashboard", () => {
       if (url.includes("mis-invitaciones")) return Promise.resolve({ data: [] });
       if (url.includes("mis-conjuntos-autorizados"))
         return Promise.resolve({ data: [conjuntoAutorizado] });
-      if (url.includes("/contenido-educativo")) {
+      if (url.includes("/categorias-educativas")) {
         return Promise.resolve({
           data: [
-            { id_contenido: 1, modulo_categoria: "Separación en la fuente y código de colores" },
+            {
+              id_categoria: "cat-1",
+              nombre: "Separación en la fuente y código de colores",
+              auditable: true,
+            },
           ],
         });
       }
@@ -414,10 +422,7 @@ describe("RecicladorDashboard", () => {
     await screen.findByText("Califica cómo separan el material en Conjunto Los Alpes esta semana.");
     await user.click(screen.getByRole("button", { name: "Auditar ahora" }));
     await user.click(screen.getByRole("radio", { name: "Bueno" }));
-    await user.selectOptions(
-      await screen.findByRole("combobox"),
-      "Separación en la fuente y código de colores",
-    );
+    await user.selectOptions(await screen.findByRole("combobox"), "cat-1");
 
     const archivo = new File(["contenido"], "evidencia.jpg", { type: "image/jpeg" });
     const input = screen.getByLabelText(/JPG, PNG o WEBP/) as HTMLInputElement;
@@ -868,6 +873,7 @@ describe("RecicladorDashboard", () => {
       nombre_conjunto: "Conjunto Los Alpes",
       nivel_desempeno: "BUENA",
       tema_educativo: `Tema número ${n}`,
+      id_categoria: `Tema número ${n}`,
       descripcion: null,
       ruta_evidencia: "/x.jpg",
       ruta_evidencia_2: null,

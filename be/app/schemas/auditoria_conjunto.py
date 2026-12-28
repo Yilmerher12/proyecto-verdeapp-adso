@@ -102,8 +102,6 @@ class ResumenSemanaAdminResponse(BaseModel):
     bueno: int = 0
     regular: int = 0
     malo: int = 0
-    # ¿Qué? Temas distintos que tuvieron alguna calificación Regular o Mala esa semana.
-    temas_con_recomendacion: list[str] = []
 
 
 # ¿Qué? Issue #486 — conteos de auditorías de UN conjunto por semana y por

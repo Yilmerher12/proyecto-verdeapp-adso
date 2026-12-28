@@ -20,6 +20,7 @@ function modulo(id: string, categoria: string, orden: number): ContenidoEducativ
   return {
     id_contenido: id,
     modulo_categoria: categoria,
+    id_categoria: categoria,
     titulo_tema: `Lección ${id}`,
     cuerpo_texto: "texto",
     url_video: null,
@@ -64,10 +65,10 @@ describe("modulosDe", () => {
 });
 
 describe("agruparPorCategoria", () => {
-  it("usa el orden de las categorías conocidas y deja las nuevas al final", () => {
+  it("respeta el orden en que el servidor entrega las categorías", () => {
     expect(agruparPorCategoria(CONTENIDO).map((c) => c.nombre)).toEqual([
-      SEPARACION,
       PELIGROSOS,
+      SEPARACION,
       NUEVA,
     ]);
   });
@@ -75,11 +76,6 @@ describe("agruparPorCategoria", () => {
   it("cada categoría trae sus módulos en orden", () => {
     const peligrosos = agruparPorCategoria(CONTENIDO).find((c) => c.nombre === PELIGROSOS)!;
     expect(peligrosos.modulos.map((m) => m.orden)).toEqual([1, 2, 3]);
-  });
-
-  it("las categorías nuevas se ordenan por nombre entre ellas", () => {
-    const lista = [modulo("b", "Zeta", 1), modulo("a", "Alfa", 1)];
-    expect(agruparPorCategoria(lista).map((c) => c.nombre)).toEqual(["Alfa", "Zeta"]);
   });
 });
 

@@ -696,10 +696,8 @@ def listar_admin(
 def resumen_semana_admin(db: Session, lunes: date) -> dict:
     """
     ¿Qué? Issue #618: lo que muestran las dos tarjetas de arriba de Calificaciones — cuántas calificaciones Buena,
-          Regular y Mala hubo esa semana, y los temas que tuvieron alguna Regular o Mala.
+          Regular y Mala hubo esa semana.
     ¿Para qué? Antes la pantalla traía todas las calificaciones de la semana solo para contarlas.
-    ¿Impacto? `temas_con_recomendacion` es la lista de temas distintos con nivel REGULAR o DEFICIENTE; la pantalla
-              la cruza con los temas auditables para saber cuáles quedaron sin recomendar.
     """
     desde = _inicio_dia_bogota(lunes)
     en_semana = [AuditoriaConjunto.created_at >= desde, AuditoriaConjunto.created_at < desde + timedelta(days=7)]
@@ -707,19 +705,11 @@ def resumen_semana_admin(db: Session, lunes: date) -> dict:
         select(AuditoriaConjunto.nivel_desempeno, func.count()).where(*en_semana).group_by(AuditoriaConjunto.nivel_desempeno)
     ).all()
     conteos = {n: c for n, c in filas}
-    temas = db.execute(
-        select(CategoriaEducativa.nombre)
-        .join(AuditoriaConjunto, AuditoriaConjunto.id_categoria == CategoriaEducativa.id_categoria)
-        .where(*en_semana, AuditoriaConjunto.nivel_desempeno != "BUENA")
-        .distinct()
-        .order_by(CategoriaEducativa.nombre)
-    ).scalars().all()
     return {
         "lunes": lunes,
         "bueno": conteos.get("BUENA", 0),
         "regular": conteos.get("REGULAR", 0),
         "malo": conteos.get("DEFICIENTE", 0),
-        "temas_con_recomendacion": list(temas),
     }
 
 

@@ -25,6 +25,11 @@ vi.mock("@/lib/auditoriaConjuntoApi", () => ({
   listarHistorial: (...args: unknown[]) => mockListarHistorial(...args),
 }));
 
+const mockListarCategorias = vi.fn();
+vi.mock("@/lib/categoriasApi", () => ({
+  listarCategorias: (...args: unknown[]) => mockListarCategorias(...args),
+}));
+
 const SEPARACION = "Separación en la fuente y código de colores";
 const ECOPUNTOS = "Puntos limpios y Ecopuntos";
 
@@ -34,6 +39,7 @@ const modulos: ContenidoEducativo[] = [
     ...base,
     id_contenido: "00000000-0000-7000-8000-000000000001",
     modulo_categoria: SEPARACION,
+    id_categoria: SEPARACION,
     titulo_tema: "Código de colores",
     cuerpo_texto: "Blanco, negro y verde.",
     url_video: "https://www.youtube.com/watch?v=abcdefghijk",
@@ -43,6 +49,7 @@ const modulos: ContenidoEducativo[] = [
     ...base,
     id_contenido: "00000000-0000-7000-8000-000000000002",
     modulo_categoria: SEPARACION,
+    id_categoria: SEPARACION,
     titulo_tema: "Cómo preparar el material",
     cuerpo_texto: "Aplanar botellas, escurrir líquidos.",
     orden: 2,
@@ -51,6 +58,7 @@ const modulos: ContenidoEducativo[] = [
     ...base,
     id_contenido: "00000000-0000-7000-8000-000000000003",
     modulo_categoria: ECOPUNTOS,
+    id_categoria: ECOPUNTOS,
     titulo_tema: "Dónde llevar escombros",
     cuerpo_texto: "Los Ecopuntos reciben...",
     orden: 1,
@@ -63,10 +71,19 @@ const auditoria = (nivel: string, tema = ECOPUNTOS) => ({
       id_auditoria: "a1",
       nivel_desempeno: nivel,
       tema_educativo: tema,
+      id_categoria: tema,
       created_at: new Date().toISOString(),
     },
   ],
   total: 1,
+});
+
+const PORTADA = "/uploads/adjuntos/0b9c1a0e-3f4d-4c52-9b57-6f1f2a3b4c5d.png";
+const categoria = (nombre: string, url_portada: string | null = null) => ({
+  id_categoria: nombre,
+  nombre,
+  frase: `Frase de ${nombre}`,
+  url_portada,
 });
 
 // ¿Qué? Una tarjeta de categoría, buscada por el nombre de la categoría dentro de su sección.
@@ -88,6 +105,7 @@ describe("CatalogoEducativoPage", () => {
     vi.clearAllMocks();
     mockListarContenido.mockResolvedValue(modulos);
     mockListarVistos.mockResolvedValue([]);
+    mockListarCategorias.mockResolvedValue([categoria(SEPARACION), categoria(ECOPUNTOS)]);
     mockListarHistorial.mockResolvedValue({ items: [], total: 0 });
   });
 
@@ -122,9 +140,7 @@ describe("CatalogoEducativoPage", () => {
       renderPagina();
 
       const tarjeta = await tarjetaDe(SEPARACION);
-      expect(
-        within(tarjeta).getByText("Qué va en cada bolsa y a qué hora sacarla"),
-      ).toBeInTheDocument();
+      expect(await within(tarjeta).findByText(`Frase de ${SEPARACION}`)).toBeInTheDocument();
       expect(tarjeta).toHaveAttribute(
         "href",
         `/catalogo-educativo/${encodeURIComponent(SEPARACION)}`,
@@ -141,11 +157,11 @@ describe("CatalogoEducativoPage", () => {
       expect(within(tarjeta).getByText("Sin empezar")).toBeInTheDocument();
     });
 
-    it("las categorías salen en el orden del catálogo y las nuevas al final", async () => {
+    it("las categorías salen en el orden en que las entrega el servidor", async () => {
       mockListarContenido.mockResolvedValue([
-        { ...modulos[2], modulo_categoria: "Una categoría nueva" },
-        modulos[2],
         modulos[0],
+        modulos[2],
+        { ...modulos[2], modulo_categoria: "Una categoría nueva" },
       ]);
       renderPagina();
 
@@ -158,39 +174,31 @@ describe("CatalogoEducativoPage", () => {
       expect(nombres).toEqual([SEPARACION, ECOPUNTOS, "Una categoría nueva"]);
     });
 
-    it("cada categoría muestra su dibujo", async () => {
-      renderPagina();
-
-      const tarjeta = await tarjetaDe(SEPARACION);
-      expect(tarjeta.querySelector("svg[viewBox='0 0 320 150']")).not.toBeNull();
-      expect(tarjeta.querySelector("img")).toBeNull();
-    });
-
-    it("usa la imagen de portada del módulo cuando la tiene y el dibujo de la categoría cuando no", async () => {
-      mockListarContenido.mockResolvedValue([
-        { ...modulos[2], url_imagen: "/uploads/adjuntos/0b9c1a0e-3f4d-4c52-9b57-6f1f2a3b4c5d.png" },
-        modulos[0],
+    it("muestra la portada de la categoría, y una genérica si no tiene", async () => {
+      mockListarCategorias.mockResolvedValue([
+        categoria(SEPARACION),
+        categoria(ECOPUNTOS, PORTADA),
       ]);
       renderPagina();
 
-      const conImagen = await tarjetaDe(ECOPUNTOS);
-      expect(conImagen.querySelector("img")?.getAttribute("src")).toMatch(
-        /\/uploads\/adjuntos\/0b9c1a0e.*\.png$/,
+      const conPortada = await tarjetaDe(ECOPUNTOS);
+      await waitFor(() =>
+        expect(conPortada.querySelector("img")?.getAttribute("src")).toMatch(/0b9c1a0e.*\.png$/),
       );
-      expect(conImagen.querySelector("svg[viewBox='0 0 320 150']")).toBeNull();
-      const sinImagen = await tarjetaDe(SEPARACION);
-      expect(sinImagen.querySelector("svg[viewBox='0 0 320 150']")).not.toBeNull();
+      const sinPortada = await tarjetaDe(SEPARACION);
+      expect(sinPortada.querySelector("img")).toBeNull();
+      expect(sinPortada.querySelector("svg.lucide-recycle")).not.toBeNull();
     });
 
-    it("una imagen de portada que no es de la app no se pinta", async () => {
-      mockListarContenido.mockResolvedValue([
-        { ...modulos[2], url_imagen: "https://sitio-malo.com/pixel.png" },
+    it("una portada que no es de la app no se pinta", async () => {
+      mockListarCategorias.mockResolvedValue([
+        categoria(ECOPUNTOS, "https://sitio-malo.com/pixel.png"),
       ]);
       renderPagina();
 
       const tarjeta = await tarjetaDe(ECOPUNTOS);
+      await within(tarjeta).findByText(`Frase de ${ECOPUNTOS}`);
       expect(tarjeta.querySelector("img")).toBeNull();
-      expect(tarjeta.querySelector("svg[viewBox='0 0 320 150']")).not.toBeNull();
     });
   });
 
@@ -320,12 +328,9 @@ describe("CatalogoEducativoPage", () => {
       });
     });
 
-    it("la lección recomendada usa la portada del módulo cuando la tiene", async () => {
+    it("la lección recomendada usa la portada de su categoría", async () => {
       mockListarHistorial.mockResolvedValue(auditoria("REGULAR"));
-      mockListarContenido.mockResolvedValue([
-        { ...modulos[2], url_imagen: "/uploads/adjuntos/0b9c1a0e-3f4d-4c52-9b57-6f1f2a3b4c5d.png" },
-        modulos[0],
-      ]);
+      mockListarCategorias.mockResolvedValue([categoria(ECOPUNTOS, PORTADA)]);
       renderPagina();
 
       const recomendada = (await screen.findByText("Recomendado para ti")).closest("a")!;

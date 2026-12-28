@@ -41,6 +41,7 @@ import { CatalogoEducativoPage } from "@/pages/CatalogoEducativoPage";
 import { CategoriaEducativaPage } from "@/pages/CategoriaEducativaPage";
 import { LeccionEducativaPage } from "@/pages/LeccionEducativaPage";
 import { AdminContenidoEducativoPage } from "@/pages/AdminContenidoEducativoPage";
+import { AdminCalificacionesPage } from "@/pages/AdminCalificacionesPage";
 import { AdminPuntosAcopioPage } from "@/pages/AdminPuntosAcopioPage";
 import { AdminConjuntoComunicadosPage } from "@/pages/AdminConjuntoComunicadosPage";
 import { AdminConjuntoAgendaPage } from "@/pages/AdminConjuntoAgendaPage";
@@ -253,6 +254,20 @@ function App() {
                   <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
                     <AppShell>
                       <AdminContenidoEducativoPage />
+                    </AppShell>
+                  </RoleGuard>
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Calificaciones por conjunto — Admin Sistema (RQF-009) */}
+            <Route
+              path="/admin/calificaciones"
+              element={
+                <ProtectedRoute>
+                  <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
+                    <AppShell>
+                      <AdminCalificacionesPage />
                     </AppShell>
                   </RoleGuard>
                 </ProtectedRoute>

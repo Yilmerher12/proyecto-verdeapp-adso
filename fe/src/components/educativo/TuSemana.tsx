@@ -15,10 +15,10 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ChevronRight } from "lucide-react";
 import { Esqueleto } from "@/components/ui/Esqueleto";
-import { IlustracionCategoria } from "@/components/educativo/IlustracionCategoria";
+import { PortadaCategoria } from "@/components/educativo/PortadaCategoria";
 import { NIVELES_DESEMPENO } from "@/config/nivelesDesempeno";
 import { lunesBogota, rangoSemanaUTC } from "@/lib/dateFormat";
-import { imagenPropiaSegura } from "@/lib/enlaceSeguro";
+import type { Categoria } from "@/lib/categoriasApi";
 import { listarHistorial, type AuditoriaConjunto } from "@/lib/auditoriaConjuntoApi";
 import type { ContenidoEducativo } from "@/lib/contenidoEducativoApi";
 import { modulosDe, primeraSinVer, rutaCategoria, rutaLeccion } from "@/lib/progresoEducativo";
@@ -31,9 +31,11 @@ const CLAVE_NIVEL = { BUENA: "buena", REGULAR: "regular", DEFICIENTE: "deficient
 export function TuSemana({
   contenido,
   vistos,
+  categorias,
 }: {
   contenido: ContenidoEducativo[];
   vistos: Set<string>;
+  categorias: Categoria[];
 }) {
   const { t } = useTranslation();
   const [auditoria, setAuditoria] = useState<AuditoriaConjunto | null>(null);
@@ -84,9 +86,9 @@ export function TuSemana({
   const categoriaCompleta = leccionesCategoria.length > 0 && !recomendado;
   const hayRecomendacion = Boolean(recomendado) || categoriaCompleta;
   // ¿Qué? La portada de la categoría recomendada: la primera de sus módulos que tenga una.
-  const portadaRecomendada = imagenPropiaSegura(
-    leccionesCategoria.find((c) => c.url_imagen)?.url_imagen,
-  );
+  const portadaRecomendada = categorias.find(
+    (c) => c.id_categoria === auditoria.id_categoria,
+  )?.url_portada;
 
   return (
     <section aria-label={t("tuSemana.ariaLabel")} className={envoltorio}>
@@ -124,11 +126,7 @@ export function TuSemana({
           className="flex flex-wrap items-center gap-4 rounded-b-3xl border-t border-gray-100 bg-accent-50 px-6 py-4 transition-colors hover:bg-accent-100 dark:border-night-line dark:bg-accent-300/10 dark:hover:bg-accent-300/15"
         >
           <span className="h-20 w-32 shrink-0 overflow-hidden rounded-2xl bg-white dark:bg-night-card">
-            {portadaRecomendada ? (
-              <img src={portadaRecomendada} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <IlustracionCategoria categoria={auditoria.tema_educativo} />
-            )}
+            <PortadaCategoria url={portadaRecomendada} />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-xs font-semibold uppercase tracking-wide text-accent-700 dark:text-accent-400">

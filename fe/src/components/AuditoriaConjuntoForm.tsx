@@ -23,10 +23,8 @@ import {
   type AuditoriaConjunto,
   type NivelDesempeno,
 } from "@/lib/auditoriaConjuntoApi";
-import { listarContenido } from "@/lib/contenidoEducativoApi";
-import { agruparPorCategoria } from "@/lib/progresoEducativo";
 import { NIVELES_DESEMPENO, ORDEN_NIVELES_SELECCIONABLES } from "@/config/nivelesDesempeno";
-import { CATEGORIAS_NO_AUDITABLES, NOMBRE_SIMPLE_CATEGORIA } from "@/config/categoriasEducativas";
+import { listarCategorias, type Categoria } from "@/lib/categoriasApi";
 import { ContadorCaracteres } from "@/components/ui/ContadorCaracteres";
 import { AUDITORIA_DESCRIPCION_MAX_LENGTH } from "@/lib/validacion";
 import { Button } from "@/components/ui/Button";
@@ -67,7 +65,7 @@ export function AuditoriaConjuntoForm({
     conjuntoPreseleccionado ?? (conjuntos.length === 1 ? conjuntos[0].id_conjunto_residencial : ""),
   );
   const [nivel, setNivel] = useState<NivelDesempeno | null>(null);
-  const [temas, setTemas] = useState<string[]>([]);
+  const [temas, setTemas] = useState<Categoria[]>([]);
   const [tema, setTema] = useState("");
   const [descripcion, setDescripcion] = useState("");
   const [fotos, setFotos] = useState<FotoEvidencia[]>([]);
@@ -114,21 +112,17 @@ export function AuditoriaConjuntoForm({
     setFotos((prev) => prev.filter((_, i) => i !== indice));
   };
 
-  // ¿Qué? Mismas categorías que ya usa CatalogoEducativoPage — se derivan
-  //       del catálogo real en vez de mantener una lista aparte que se
-  //       puede desactualizar. Se excluyen las que no son observables en
-  //       una sola visita (CATEGORIAS_NO_AUDITABLES, issue #4/RQF-013).
+  // ¿Qué? Los temas son las categorías del catálogo que se pueden observar en una visita (`auditable`, RQF-013).
   useEffect(() => {
-    listarContenido()
-      .then((contenido) => {
-        // ¿Qué? Mismo orden de categorías que el catálogo (issue #705): el servidor ya no ordena por fecha.
-        const categorias = agruparPorCategoria(contenido)
-          .map((c) => c.nombre)
-          .filter((nombre) => !CATEGORIAS_NO_AUDITABLES.has(nombre));
-        setTemas(categorias);
-      })
+    listarCategorias()
+      .then((categorias) => setTemas(categorias.filter((c) => c.auditable)))
       .catch(() => setTemas([]));
   }, []);
+
+  const nombreTema = (id: string) => {
+    const categoria = temas.find((c) => c.id_categoria === id);
+    return categoria?.nombre_corto ?? categoria?.nombre ?? "";
+  };
 
   // ¿Qué? Mismas condiciones que ya revisaba "enviar" al hacer clic, pero
   //       calculadas ANTES, para deshabilitar el botón en vez de dejar que
@@ -166,7 +160,7 @@ export function AuditoriaConjuntoForm({
         {
           id_conjunto_residencial: idConjunto,
           nivel_desempeno: nivel,
-          tema_educativo: tema,
+          id_categoria: tema,
           descripcion: descripcion.trim() || undefined,
           evidencias: fotos.map((foto) => foto.archivo),
         },
@@ -321,8 +315,8 @@ export function AuditoriaConjuntoForm({
           >
             <option value="">{t("dashboards.reciclador.auditoria.temaPlaceholder")}</option>
             {temas.map((cat) => (
-              <option key={cat} value={cat}>
-                {NOMBRE_SIMPLE_CATEGORIA[cat] ?? cat}
+              <option key={cat.id_categoria} value={cat.id_categoria}>
+                {cat.nombre_corto ?? cat.nombre}
               </option>
             ))}
           </select>
@@ -479,7 +473,7 @@ export function AuditoriaConjuntoForm({
           ariaLabel={t("dashboards.reciclador.auditoria.confirmSubmit.ariaLabel")}
           title={t("dashboards.reciclador.auditoria.confirmSubmit.title")}
           description={t("dashboards.reciclador.auditoria.confirmSubmit.description", {
-            tema: NOMBRE_SIMPLE_CATEGORIA[tema] ?? tema,
+            tema: nombreTema(tema),
             nivel: t(`dashboards.reciclador.auditoria.niveles.${nivel.toLowerCase()}`),
             conjunto:
               conjuntos.find((c) => c.id_conjunto_residencial === idConjunto)?.nombre_conjunto ??

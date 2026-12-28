@@ -1,23 +1,25 @@
 import { ANCHO_PAGINA } from "@/config/anchoPagina";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 import {
   BookOpen,
-  Calendar,
-  FileText,
+  ChevronDown,
+  Eye,
   ImagePlus,
   List as ListIcon,
   Bold,
   Pencil,
   Plus,
-  Search,
   Send,
   Trash2,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { CategoriaModal } from "@/components/educativo/CategoriaModal";
+import { PortadaCategoria } from "@/components/educativo/PortadaCategoria";
+import { eliminarCategoria, listarCategorias, type Categoria } from "@/lib/categoriasApi";
 import { Modal } from "@/components/ui/Modal";
 import { MenuAcciones } from "@/components/ui/MenuAcciones";
-import { AuditoriaResultadoModal } from "@/components/dashboard/AuditoriaResultadoModal";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Esqueleto } from "@/components/ui/Esqueleto";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
@@ -25,19 +27,12 @@ import { Alert } from "@/components/ui/Alert";
 import { InputField } from "@/components/ui/InputField";
 import { GuiaApoyoField } from "@/components/ui/GuiaApoyoField";
 import { ImagenAdjuntaField } from "@/components/ui/ImagenAdjuntaField";
-import { CategoriaField, type ModoCategoria } from "@/components/educativo/CategoriaField";
 import { ResumenMuro } from "@/components/educativo/ResumenMuro";
 import { VistaPreviaModulo } from "@/components/educativo/VistaPreviaModulo";
 import { Pestanas } from "@/components/ui/Pestanas";
-import { categoriaDuplicada } from "@/lib/categoriaEducativa";
 import { subirAdjunto } from "@/lib/uploadsApi";
 import { motivoDelServidor } from "@/api/axios";
-import {
-  ICONOS_CATEGORIAS,
-  ICONO_CATEGORIA_DEFAULT,
-  CATEGORIAS_NO_AUDITABLES,
-} from "@/config/categoriasEducativas";
-import { formatearFechaCreacion, lunesBogota, rangoSemanaUTC } from "@/lib/dateFormat";
+import { formatearFechaCreacion } from "@/lib/dateFormat";
 import {
   crearContenido,
   editarContenido,
@@ -54,21 +49,14 @@ import {
   ENLACE_MAX_LENGTH,
   REGEX_VIDEO_YOUTUBE,
 } from "@/lib/validacion";
-import {
-  listarAuditoriasAdmin,
-  obtenerResumenSemanaAdmin,
-  type AuditoriaAdmin,
-  type ResumenSemanaAdmin,
-} from "@/lib/auditoriaConjuntoApi";
-import { CalificacionesPorConjunto } from "@/components/educativo/CalificacionesPorConjunto";
-import { ContenidoRecomendadoCalificacion } from "@/components/educativo/ContenidoRecomendadoCalificacion";
+import { listarAuditoriasAdmin, type AuditoriaAdmin } from "@/lib/auditoriaConjuntoApi";
 import { EnviarAConjuntosModal } from "@/components/educativo/EnviarAConjuntosModal";
 import { ModuloEducativoModal } from "@/components/educativo/ModuloEducativoModal";
 import { combinarConEnvios, destinatariosAutoDe } from "@/lib/destinatariosModulo";
 import { Button } from "@/components/ui/Button";
 
 const FORM_VACIO: ContenidoEducativoPayload = {
-  modulo_categoria: "",
+  id_categoria: "",
   titulo_tema: "",
   cuerpo_texto: "",
   url_video: "",
@@ -87,21 +75,27 @@ export function AdminContenidoEducativoPage() {
   const { user } = useAuth();
   const p = "adminContenidoEducativo";
 
-  const [tab, setTab] = useState<"cal" | "mod">("cal");
-
   // ---------- Catálogo (módulos) ----------
   const [contenido, setContenido] = useState<ContenidoEducativo[]>([]);
   const [cargandoContenido, setCargandoContenido] = useState(true);
   const [errorContenido, setErrorContenido] = useState(false);
   const [buscarMod, setBuscarMod] = useState("");
-  const [categoriaFiltro, setCategoriaFiltro] = useState("");
+  const [categorias, setCategorias] = useState<Categoria[]>([]);
+  // ¿Qué? La categoría abierta (todas entran plegadas). Solo una a la vez, para que la página no crezca sin fin.
+  const [abiertaId, setAbiertaId] = useState<string | null>(null);
+  // ¿Qué? "nueva" o la categoría que se edita en CategoriaModal.
+  const [categoriaEnModal, setCategoriaEnModal] = useState<Categoria | "nueva" | null>(null);
+  const [categoriaAEliminar, setCategoriaAEliminar] = useState<Categoria | null>(null);
 
   const cargarContenido = () => {
     if (!user) return;
     setCargandoContenido(true);
     setErrorContenido(false);
-    listarContenido()
-      .then(setContenido)
+    Promise.all([listarContenido(), listarCategorias()])
+      .then(([modulos, cats]) => {
+        setContenido(modulos);
+        setCategorias(cats);
+      })
       .catch(() => setErrorContenido(true))
       .finally(() => setCargandoContenido(false));
   };
@@ -109,61 +103,22 @@ export function AdminContenidoEducativoPage() {
 
   // ---------- Auditorías recientes (cruce "recomendado a", todos los módulos) ----------
   const [auditoriasRecientes, setAuditoriasRecientes] = useState<AuditoriaAdmin[]>([]);
-  // ¿Qué? true cuando ya terminó de pedirlas (con o sin éxito): la tabla de Calificaciones espera esto para decidir
-  //       si abre en la última semana con datos (issue #618).
-  const [recientesCargadas, setRecientesCargadas] = useState(false);
   useEffect(() => {
     if (!user) return;
     listarAuditoriasAdmin({ limit: LIMITE_AUDITORIAS_RECIENTES })
       .then((res) => setAuditoriasRecientes(res.items))
-      .catch(() => {})
-      .finally(() => setRecientesCargadas(true));
-  }, [user]);
-
-  // ---------- Semana en curso (tarjeta de resumen — siempre la de HOY, sin importar qué periodo se esté viendo) ----------
-  // ¿Qué? La semana de hoy en hora de Bogotá, igual que la corta el backend.
-  // ¿Para qué? Issue #618: los conteos y los temas con recomendación los calcula el servidor (antes se traían
-  //           todas las calificaciones de la semana al navegador solo para contarlas).
-  const semanaActual = useMemo(() => lunesBogota(), []);
-  const [resumenSemana, setResumenSemana] = useState<ResumenSemanaAdmin | null>(null);
-  useEffect(() => {
-    if (!user) return;
-    obtenerResumenSemanaAdmin(semanaActual)
-      .then(setResumenSemana)
       .catch(() => {});
-  }, [user, semanaActual]);
-
-  // ---------- Pestaña "Calificaciones por conjunto" ----------
-  // ¿Qué? La tabla, el periodo y los filtros viven en CalificacionesPorConjunto; aquí solo se guarda cuál
-  //       calificación está abierta en su modal de detalle.
-  const [calAbierta, setCalAbierta] = useState<AuditoriaAdmin | null>(null);
-
-  // ---------- Tarjeta "Sin recomendar" ----------
-  const categorias = useMemo(() => {
-    const vistas = new Set<string>();
-    const out: string[] = [];
-    for (const m of contenido) {
-      if (!vistas.has(m.modulo_categoria)) {
-        vistas.add(m.modulo_categoria);
-        out.push(m.modulo_categoria);
-      }
-    }
-    return out;
-  }, [contenido]);
-  const categoriasAuditables = useMemo(
-    () => categorias.filter((c) => !CATEGORIAS_NO_AUDITABLES.has(c)),
-    [categorias],
-  );
-  const sinRecomendar = useMemo(() => {
-    const conRecomendacion = new Set(resumenSemana?.temas_con_recomendacion ?? []);
-    return categoriasAuditables.filter((c) => !conRecomendacion.has(c)).length;
-  }, [categoriasAuditables, resumenSemana]);
+  }, [user]);
 
   // ---------- Módulo abierto (modal de ver) y su envío a conjuntos ----------
   // ¿Qué? Los envíos manuales de cada módulo que ya se pidieron, por id. La lista los usa para el chip
   //       "Recomendado a N conjuntos" y el modal de ver para su pestaña; se actualizan al abrir un módulo y al enviar.
   // ¿Para qué? Issue #619: que enviar a conjuntos cambie el chip de la lista sin recargar la página.
-  const [moduloAbierto, setModuloAbierto] = useState<string | null>(null);
+  // ¿Qué? Desde "Calificaciones" se llega con el módulo recomendado en el estado de la ruta.
+  const location = useLocation();
+  const [moduloAbierto, setModuloAbierto] = useState<string | null>(
+    (location.state as { modulo?: string } | null)?.modulo ?? null,
+  );
   const [enviosPorModulo, setEnviosPorModulo] = useState<Record<string, EnvioContenido[]>>({});
   const [cargandoEnvios, setCargandoEnvios] = useState(false);
   const [aEnviar, setAEnviar] = useState<ContenidoEducativo | null>(null);
@@ -194,10 +149,6 @@ export function AdminContenidoEducativoPage() {
   const [editando, setEditando] = useState<ContenidoEducativo | null>(null);
   const [creando, setCreando] = useState(false);
   const [form, setForm] = useState<ContenidoEducativoPayload>(FORM_VACIO);
-  // ¿Qué? Issue #620: la categoría se elige en uno de dos modos, "Existente" o "Nueva" (ver CategoriaField).
-  const [modoCategoria, setModoCategoria] = useState<ModoCategoria>("existente");
-  const [categoriaExistente, setCategoriaExistente] = useState("");
-  const [nuevaCategoriaTexto, setNuevaCategoriaTexto] = useState("");
   // ¿Qué? En celular el formulario y la vista previa no caben juntos: se alterna entre los dos.
   const [vistaMovil, setVistaMovil] = useState<"editar" | "vista">("editar");
   const [guardando, setGuardando] = useState(false);
@@ -210,10 +161,6 @@ export function AdminContenidoEducativoPage() {
 
   const abrirCrear = () => {
     setForm(FORM_VACIO);
-    // Sin ninguna categoría creada todavía, solo se puede crear una nueva.
-    setModoCategoria(categorias.length > 0 ? "existente" : "nueva");
-    setCategoriaExistente("");
-    setNuevaCategoriaTexto("");
     setVistaMovil("editar");
     setFieldErrors({});
     setErrorMsg(null);
@@ -222,16 +169,13 @@ export function AdminContenidoEducativoPage() {
 
   const abrirEditar = (item: ContenidoEducativo) => {
     setForm({
-      modulo_categoria: item.modulo_categoria,
+      id_categoria: item.id_categoria,
       titulo_tema: item.titulo_tema,
       cuerpo_texto: item.cuerpo_texto,
       url_video: item.url_video ?? "",
       url_guia: item.url_guia ?? "",
       url_imagen: item.url_imagen ?? "",
     });
-    setModoCategoria("existente");
-    setCategoriaExistente(item.modulo_categoria);
-    setNuevaCategoriaTexto("");
     setVistaMovil("editar");
     setFieldErrors({});
     setErrorMsg(null);
@@ -246,11 +190,8 @@ export function AdminContenidoEducativoPage() {
     setFieldErrors({});
   };
 
-  const categoriaEfectiva =
-    modoCategoria === "nueva" ? nuevaCategoriaTexto.trim() : categoriaExistente;
-  // ¿Qué? Una categoría "Nueva" que ya existe (sin distinguir mayúsculas ni tildes) no se puede guardar: se duplicaría.
-  const categoriaRepetida =
-    modoCategoria === "nueva" ? categoriaDuplicada(nuevaCategoriaTexto, categorias) : null;
+  const nombreCategoria =
+    categorias.find((c) => c.id_categoria === form.id_categoria)?.nombre ?? "";
 
   const actualizarCampo = <K extends keyof ContenidoEducativoPayload>(
     campo: K,
@@ -281,14 +222,12 @@ export function AdminContenidoEducativoPage() {
   };
 
   const validarCampo = (
-    campo: "categoria" | "titulo_tema" | "cuerpo_texto" | "url_video" | "url_guia",
+    campo: "id_categoria" | "titulo_tema" | "cuerpo_texto" | "url_video" | "url_guia",
   ) => {
     let mensaje = "";
     if (campo === "url_video" || campo === "url_guia") mensaje = errorDeEnlace(campo);
-    if (campo === "categoria" && !categoriaEfectiva)
+    if (campo === "id_categoria" && !form.id_categoria)
       mensaje = t(`${p}.validation.categoryRequired`);
-    if (campo === "categoria" && categoriaRepetida)
-      mensaje = t(`${p}.validation.categoryDuplicate`);
     if (campo === "titulo_tema") {
       if (!form.titulo_tema.trim()) mensaje = t(`${p}.validation.titleRequired`);
       else if (form.titulo_tema.trim().length < 5) mensaje = t(`${p}.validation.titleTooShort`);
@@ -301,16 +240,12 @@ export function AdminContenidoEducativoPage() {
   };
 
   const formularioIncompleto =
-    !categoriaEfectiva ||
-    Boolean(categoriaRepetida) ||
-    !form.titulo_tema.trim() ||
-    !form.cuerpo_texto.trim();
+    !form.id_categoria || !form.titulo_tema.trim() || !form.cuerpo_texto.trim();
 
   const guardar = async () => {
     if (!user) return;
     const errores: Record<string, string> = {};
-    if (!categoriaEfectiva) errores.categoria = t(`${p}.validation.categoryRequired`);
-    else if (categoriaRepetida) errores.categoria = t(`${p}.validation.categoryDuplicate`);
+    if (!form.id_categoria) errores.id_categoria = t(`${p}.validation.categoryRequired`);
     if (!form.titulo_tema.trim()) errores.titulo_tema = t(`${p}.validation.titleRequired`);
     else if (form.titulo_tema.trim().length < 5)
       errores.titulo_tema = t(`${p}.validation.titleTooShort`);
@@ -328,7 +263,7 @@ export function AdminContenidoEducativoPage() {
     setGuardando(true);
     setErrorMsg(null);
     const payload: ContenidoEducativoPayload = {
-      modulo_categoria: categoriaEfectiva,
+      id_categoria: form.id_categoria,
       titulo_tema: form.titulo_tema,
       cuerpo_texto: form.cuerpo_texto,
       url_video: form.url_video?.trim() || null,
@@ -367,6 +302,98 @@ export function AdminContenidoEducativoPage() {
     } finally {
       setEliminando(false);
     }
+  };
+
+  const confirmarEliminarCategoria = async () => {
+    if (!categoriaAEliminar) return;
+    setEliminando(true);
+    try {
+      await eliminarCategoria(categoriaAEliminar.id_categoria);
+      cargarContenido();
+    } catch {
+      setErrorMsg(t(`${p}.categories.deleteError`));
+    } finally {
+      setCategoriaAEliminar(null);
+      setEliminando(false);
+    }
+  };
+
+  const alternar = (id: string) => setAbiertaId((previa) => (previa === id ? null : id));
+
+  // ¿Qué? Al buscar solo quedan las categorías con módulos que coinciden, y se abren solas.
+  const busqueda = buscarMod.trim().toLowerCase();
+  const grupos = categorias
+    .map((categoria) => ({
+      categoria,
+      modulos: contenido.filter(
+        (m) =>
+          m.id_categoria === categoria.id_categoria &&
+          m.titulo_tema.toLowerCase().includes(busqueda),
+      ),
+    }))
+    .filter((g) => !busqueda || g.modulos.length > 0);
+
+  const filaModulo = (item: ContenidoEducativo) => {
+    const nRecomendados = destinatariosDe(item).length;
+    return (
+      // ¿Qué? Pulsar la fila sirve para VER (issue #619); las demás acciones están en el menú de tres puntos.
+      <div
+        key={item.id_contenido}
+        onClick={() => setModuloAbierto(item.id_contenido)}
+        className="flex cursor-pointer items-center justify-between gap-3 border-t border-gray-100 py-3 pl-4 pr-3 transition-colors hover:bg-gray-50 dark:border-night-line dark:hover:bg-night-inset/40"
+      >
+        <button
+          type="button"
+          className="focus-ring min-w-0 flex-1 cursor-pointer rounded-lg text-left"
+        >
+          <span className="line-clamp-2 text-sm font-bold text-gray-900 dark:text-white">
+            {item.titulo_tema}
+          </span>
+          <span className="block text-xs text-gray-500 dark:text-gray-400">
+            {formatearFechaCreacion(item.fecha_publicacion)}
+            {nRecomendados > 0 && (
+              <span> · {t(`${p}.modules.recommendedTo`, { count: nRecomendados })}</span>
+            )}
+          </span>
+        </button>
+        <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+          <MenuAcciones
+            ariaLabel={t(`${p}.modules.actionsFor`, { titulo: item.titulo_tema })}
+            grupos={[
+              [
+                {
+                  id: "ver",
+                  label: t(`${p}.modules.view`),
+                  icon: Eye,
+                  onSelect: () => setModuloAbierto(item.id_contenido),
+                },
+                {
+                  id: "enviar",
+                  label: t(`${p}.send.menuItem`),
+                  icon: Send,
+                  onSelect: () => setAEnviar(item),
+                },
+                {
+                  id: "editar",
+                  label: t("common.edit"),
+                  icon: Pencil,
+                  onSelect: () => abrirEditar(item),
+                },
+              ],
+              [
+                {
+                  id: "eliminar",
+                  label: t(`${p}.deleteConfirm.action`),
+                  icon: Trash2,
+                  peligrosa: true,
+                  onSelect: () => setAEliminar(item),
+                },
+              ],
+            ]}
+          />
+        </div>
+      </div>
+    );
   };
 
   // ¿Qué? Envuelve la línea (o la selección) actual del textarea en la
@@ -453,7 +480,7 @@ export function AdminContenidoEducativoPage() {
   const idVideoReconocido = REGEX_VIDEO_YOUTUBE.test(form.url_video || "");
 
   return (
-    <div className={`${ANCHO_PAGINA.normal} space-y-6 pt-6`}>
+    <div className={`${ANCHO_PAGINA.lectura} space-y-6 pt-6`}>
       <div className="flex items-center gap-4 bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line p-6 shadow-sm">
         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-accent-100 dark:bg-accent-300/10">
           <BookOpen className="icon-xl text-accent-700 dark:text-accent-400" />
@@ -464,273 +491,163 @@ export function AdminContenidoEducativoPage() {
         </div>
       </div>
 
-      {/* Franja de resumen — igual patrón que el Panel Principal: antes de
-          la tabla, no encima de ella. */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-2 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-night-line dark:bg-night-card">
-          <div className="flex items-center gap-2">
-            <BookOpen className="icon-md text-accent-600" />
-            <h3 className="text-sm font-bold text-gray-900 dark:text-white">
-              {t(`${p}.catalogSection.title`)}
-            </h3>
-          </div>
-          <div className="grid flex-1 grid-cols-3 items-center gap-2">
-            <div className="text-center">
-              <p className="text-lg font-extrabold text-gray-900 dark:text-white">
-                {contenido.length}
-              </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                {t(`${p}.catalogSection.modules`)}
-              </p>
-            </div>
-            <div className="text-center">
-              <p className="text-lg font-extrabold text-gray-900 dark:text-white">
-                {categorias.length}
-              </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                {t(`${p}.catalogSection.categories`)}
-              </p>
-            </div>
-            <div className="text-center">
-              <p className="text-lg font-extrabold text-gray-900 dark:text-white">
-                {sinRecomendar}
-              </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                {t(`${p}.catalogSection.notRecommended`)}
-              </p>
-            </div>
-          </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            {sinRecomendar > 0
-              ? t(`${p}.catalogSection.notRecommendedHint`, { count: sinRecomendar })
-              : t(`${p}.catalogSection.allCovered`)}
-          </p>
-        </div>
+      {errorMsg && !creando && !editando && (
+        <Alert type="error" message={errorMsg} onClose={() => setErrorMsg(null)} />
+      )}
 
-        <div className="flex min-w-0 flex-col gap-2 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-night-line dark:bg-night-card">
-          <div className="flex items-center gap-2">
-            <Calendar className="icon-md text-accent-600" />
-            <h3 className="text-sm font-bold text-gray-900 dark:text-white">
-              {t(`${p}.currentWeek.title`, { rango: rangoSemanaUTC(semanaActual) })}
-            </h3>
-          </div>
-          <div className="grid flex-1 grid-cols-3 items-center gap-2">
-            <div className="text-center">
-              <p className="text-lg font-extrabold text-gray-900 dark:text-white">
-                {resumenSemana?.bueno ?? 0}
-              </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                {t(`${p}.currentWeek.good`)}
-              </p>
-            </div>
-            <div className="text-center">
-              <p className="text-lg font-extrabold text-gray-900 dark:text-white">
-                {resumenSemana?.regular ?? 0}
-              </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                {t(`${p}.currentWeek.regular`)}
-              </p>
-            </div>
-            <div className="text-center">
-              <p className="text-lg font-extrabold text-gray-900 dark:text-white">
-                {resumenSemana?.malo ?? 0}
-              </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                {t(`${p}.currentWeek.bad`)}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-white dark:bg-night-card rounded-2xl border border-gray-100 dark:border-night-line shadow-sm overflow-hidden">
-        {/* ¿Qué? Issue #619: la barra de pestañas ya no se recoge (se quitó "Recoger / Ver calificaciones / Ver módulos"):
-            ocultar la tabla no aportaba nada y el panel queda siempre abierto. */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4">
-          <div className="flex flex-wrap rounded-xl border border-gray-200 bg-gray-50 p-1 dark:border-night-line dark:bg-night-inset/60">
-            <button
-              type="button"
-              onClick={() => setTab("cal")}
-              className={`touch-target-h flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                tab === "cal"
-                  ? "bg-accent-700 text-white shadow-sm dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200"
-                  : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
-              }`}
-            >
-              <FileText className="icon-sm" />
-              {t(`${p}.tabs.ratings`)}
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab("mod")}
-              className={`touch-target-h flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                tab === "mod"
-                  ? "bg-accent-700 text-white shadow-sm dark:bg-accent-300 dark:text-accent-950 dark:hover:bg-accent-200"
-                  : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
-              }`}
-            >
-              <BookOpen className="icon-sm" />
-              {t(`${p}.tabs.modules`)}
-            </button>
-          </div>
-        </div>
-
-        {tab === "cal" ? (
-          <CalificacionesPorConjunto
-            semanaActual={semanaActual}
-            ultimaFecha={auditoriasRecientes[0]?.created_at ?? null}
-            recientesCargadas={recientesCargadas}
-            onAbrir={setCalAbierta}
+      <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-night-line dark:bg-night-card">
+        <div className="flex flex-wrap items-center gap-3 px-5 py-4">
+          <input
+            value={buscarMod}
+            onChange={(e) => setBuscarMod(e.target.value)}
+            placeholder={t(`${p}.categories.search`)}
+            aria-label={t(`${p}.categories.search`)}
+            className="focus-ring touch-target-h grow-[999] basis-56 rounded-lg border border-edge bg-white px-3 py-1.5 text-xs text-gray-700 dark:border-night-edge dark:bg-night-panel dark:text-gray-200"
           />
-        ) : (
-          <div>
-            <div className="flex flex-wrap items-center gap-3 border-t border-gray-100 px-5 py-4 dark:border-night-line">
-              <div className="relative">
-                <Search className="icon-sm absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
-                <input
-                  value={buscarMod}
-                  onChange={(e) => setBuscarMod(e.target.value)}
-                  placeholder={t(`${p}.modules.searchPlaceholder`)}
-                  aria-label={t(`${p}.modules.searchPlaceholder`)}
-                  className="focus-ring touch-target-h w-full rounded-lg border border-edge bg-white py-1.5 pl-8 pr-3 text-xs text-gray-700 dark:border-night-edge dark:bg-night-panel dark:text-gray-200 sm:w-56"
-                />
-              </div>
-              <select
-                value={categoriaFiltro}
-                onChange={(e) => setCategoriaFiltro(e.target.value)}
-                aria-label={t(`${p}.modules.categoryFilterLabel`)}
-                className="focus-ring cursor-pointer rounded-lg border border-edge bg-white px-2 py-1.5 text-xs text-gray-700 dark:border-night-edge dark:bg-night-panel dark:text-gray-200"
-              >
-                <option value="">{t(`${p}.modules.allCategories`)}</option>
-                {categorias.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-              <span className="ml-auto rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold text-gray-600 dark:bg-night-inset dark:text-gray-300">
-                {t(`${p}.modules.total`, { count: contenido.length })}
-              </span>
-              {/* ¿Qué? Issue #620: el ÚNICO camino para crear un módulo. Se quitaron la tarjeta "Nuevo contenido" y el botón
-                        "+ Nueva categoría": una categoría no existe sola, es el texto que trae cada módulo. */}
-              <Button variant="primary" size="sm" type="button" onClick={abrirCrear}>
-                <Plus className="icon-sm" aria-hidden="true" />
-                {t(`${p}.newModule`)}
-              </Button>
-            </div>
+          {/* ¿Qué? Si caben, buscador y botones van en una línea y el buscador toma el espacio libre; si no,
+              los botones bajan y se reparten la línea. Depende del ancho de la tarjeta, no del de la pantalla. */}
+          <div className="flex grow flex-wrap gap-2 [&>button]:grow">
+            <Button
+              variant="secondary"
+              size="sm"
+              type="button"
+              onClick={() => setCategoriaEnModal("nueva")}
+            >
+              <Plus className="icon-sm" aria-hidden="true" />
+              {t(`${p}.categories.new`)}
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              type="button"
+              onClick={abrirCrear}
+              disabled={categorias.length === 0}
+            >
+              <Plus className="icon-sm" aria-hidden="true" />
+              {t(`${p}.newModule`)}
+            </Button>
+          </div>
+        </div>
 
-            {cargandoContenido && <Esqueleto mensaje={t("common.loading")} variante="filas" />}
-            {!cargandoContenido && errorContenido && (
-              <div className="px-5 py-6">
-                <Alert type="error" message={t("catalogoEducativo.loadError")} />
-              </div>
-            )}
-            {!cargandoContenido && !errorContenido && contenido.length === 0 && (
-              <div className="px-5 py-6">
-                <EmptyState icon={BookOpen} message={t(`${p}.emptyState`)} />
-              </div>
-            )}
-
-            <div className="space-y-3 p-5 pt-3">
-              {contenido
-                .filter((m) => !categoriaFiltro || m.modulo_categoria === categoriaFiltro)
-                .filter((m) => {
-                  const q = buscarMod.trim().toLowerCase();
-                  return !q || `${m.titulo_tema} ${m.modulo_categoria}`.toLowerCase().includes(q);
-                })
-                .map((item) => {
-                  const Icono = ICONOS_CATEGORIAS[item.modulo_categoria] ?? ICONO_CATEGORIA_DEFAULT;
-                  const nRecomendados = destinatariosDe(item).length;
-                  return (
-                    // ¿Qué? Issue #619: pulsar la fila sirve para VER (abre el modal); las acciones (enviar, editar,
-                    //       eliminar) están en el menú de tres puntos. El botón de la izquierda hace la fila alcanzable con
-                    //       el teclado: su clic sube a la fila, que es la que abre el modal.
-                    <div
-                      key={item.id_contenido}
-                      onClick={() => setModuloAbierto(item.id_contenido)}
-                      className="flex cursor-pointer flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4 transition-colors hover:bg-gray-50 dark:border-night-line dark:bg-night-card dark:hover:bg-night-inset/40"
-                    >
-                      <button
-                        type="button"
-                        className="focus-ring flex min-w-0 flex-1 cursor-pointer items-start gap-3 rounded-lg text-left"
-                      >
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-50 text-accent-600 dark:bg-accent-300/10 dark:text-accent-500">
-                          <Icono className="icon-lg" />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-xs font-semibold uppercase tracking-wide text-accent-700 dark:text-accent-500">
-                            {item.modulo_categoria}
-                          </span>
-                          <span className="block truncate text-sm font-bold text-gray-900 dark:text-white">
-                            {item.titulo_tema}
-                          </span>
-                          <span className="block text-xs text-gray-500 dark:text-gray-400">
-                            {formatearFechaCreacion(item.fecha_publicacion)}
-                          </span>
-                        </span>
-                      </button>
-                      <div
-                        className="flex shrink-0 items-center gap-2"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {nRecomendados > 0 && (
-                          <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[0.6875rem] font-semibold text-teal-700 dark:bg-teal-400/10 dark:text-teal-300">
-                            {t(`${p}.modules.recommendedTo`, { count: nRecomendados })}
-                          </span>
-                        )}
-                        <MenuAcciones
-                          ariaLabel={t(`${p}.modules.actionsFor`, { titulo: item.titulo_tema })}
-                          grupos={[
-                            [
-                              {
-                                id: "enviar",
-                                label: t(`${p}.send.menuItem`),
-                                icon: Send,
-                                onSelect: () => setAEnviar(item),
-                              },
-                              {
-                                id: "editar",
-                                label: t("common.edit"),
-                                icon: Pencil,
-                                onSelect: () => abrirEditar(item),
-                              },
-                            ],
-                            [
-                              {
-                                id: "eliminar",
-                                label: t(`${p}.deleteConfirm.action`),
-                                icon: Trash2,
-                                peligrosa: true,
-                                onSelect: () => setAEliminar(item),
-                              },
-                            ],
-                          ]}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-            </div>
+        {cargandoContenido && <Esqueleto mensaje={t("common.loading")} variante="filas" />}
+        {!cargandoContenido && errorContenido && (
+          <div className="px-5 py-6">
+            <Alert type="error" message={t("catalogoEducativo.loadError")} />
           </div>
         )}
+        {!cargandoContenido && !errorContenido && categorias.length === 0 && (
+          <div className="px-5 py-6">
+            <EmptyState icon={BookOpen} message={t(`${p}.emptyState`)} />
+          </div>
+        )}
+        {!cargandoContenido && categorias.length > 0 && grupos.length === 0 && (
+          <p className="px-5 pb-5 text-sm text-gray-500 dark:text-gray-400">
+            {t(`${p}.categories.noMatch`)}
+          </p>
+        )}
+
+        {grupos.map(({ categoria, modulos }) => {
+          const abierta = Boolean(busqueda) || abiertaId === categoria.id_categoria;
+          return (
+            <section
+              key={categoria.id_categoria}
+              className="border-t border-gray-100 dark:border-night-line"
+            >
+              <div className="flex items-center gap-2 px-5 py-3">
+                <button
+                  type="button"
+                  aria-expanded={abierta}
+                  onClick={() => alternar(categoria.id_categoria)}
+                  className="focus-ring flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left"
+                >
+                  <span
+                    className="h-16 w-24 shrink-0 overflow-hidden rounded-lg sm:h-24 sm:w-36"
+                    aria-hidden="true"
+                  >
+                    <PortadaCategoria url={categoria.url_portada} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold text-gray-900 dark:text-white">
+                      {categoria.nombre}
+                    </span>
+                    <span className="block text-xs text-gray-500 dark:text-gray-400">
+                      {t(`${p}.categories.modules`, { count: categoria.total_modulos })} ·{" "}
+                      {categoria.frase}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    className={`icon-md shrink-0 text-gray-500 transition-transform dark:text-gray-400 ${abierta ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
+                </button>
+                <MenuAcciones
+                  ariaLabel={t(`${p}.categories.actionsFor`, { nombre: categoria.nombre })}
+                  grupos={[
+                    [
+                      {
+                        id: "editar",
+                        label: t(`${p}.categories.edit`),
+                        icon: Pencil,
+                        onSelect: () => setCategoriaEnModal(categoria),
+                      },
+                    ],
+                    [
+                      {
+                        id: "eliminar",
+                        label: t(
+                          `${p}.categories.${categoria.puede_eliminarse ? "delete" : "cannotDelete"}`,
+                        ),
+                        icon: Trash2,
+                        peligrosa: true,
+                        deshabilitada: !categoria.puede_eliminarse,
+                        onSelect: () => setCategoriaAEliminar(categoria),
+                      },
+                    ],
+                  ]}
+                />
+              </div>
+              {/* ¿Qué? Se despliega animando la fila de la rejilla de 0 a su alto. `inert` y `invisible` sacan lo
+                  plegado del teclado y del lector de pantalla. */}
+              <div
+                className={`grid transition-[grid-template-rows,visibility] duration-200 motion-reduce:transition-none ${
+                  abierta ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
+                }`}
+                inert={!abierta}
+              >
+                <div className="overflow-hidden">
+                  {modulos.map(filaModulo)}
+                  {modulos.length === 0 && (
+                    <p className="border-t border-gray-100 px-5 py-3 text-xs text-gray-500 dark:border-night-line dark:text-gray-400">
+                      {t(`${p}.categories.empty`)}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </section>
+          );
+        })}
       </div>
 
-      {/* ---------- Detalle de una calificación (issue #619: el mismo modal que ven los demás roles) ---------- */}
-      {calAbierta && (
-        <AuditoriaResultadoModal
-          auditoria={calAbierta}
-          onClose={() => setCalAbierta(null)}
-          pie={
-            <ContenidoRecomendadoCalificacion
-              auditoria={calAbierta}
-              modulos={contenido}
-              onAbrirModulo={(id) => {
-                setCalAbierta(null);
-                setTab("mod");
-                setModuloAbierto(id);
-              }}
-            />
-          }
+      {categoriaEnModal && (
+        <CategoriaModal
+          categoria={categoriaEnModal === "nueva" ? undefined : categoriaEnModal}
+          categorias={categorias}
+          onGuardada={cargarContenido}
+          onClose={() => setCategoriaEnModal(null)}
+        />
+      )}
+
+      {categoriaAEliminar && (
+        <ConfirmModal
+          icon={Trash2}
+          variant="danger"
+          ariaLabel={t(`${p}.categories.delete`)}
+          title={t(`${p}.categories.deleteTitle`, { nombre: categoriaAEliminar.nombre })}
+          description={t(`${p}.categories.deleteWarning`)}
+          confirmLabel={t(`${p}.categories.deleteConfirm`)}
+          onConfirm={confirmarEliminarCategoria}
+          isConfirming={eliminando}
+          onClose={() => setCategoriaAEliminar(null)}
         />
       )}
 
@@ -785,17 +702,45 @@ export function AdminContenidoEducativoPage() {
                 <Alert type="error" message={errorMsg} onClose={() => setErrorMsg(null)} />
               )}
 
-              <CategoriaField
-                modo={modoCategoria}
-                onCambiarModo={setModoCategoria}
-                categorias={categorias}
-                existente={categoriaExistente}
-                onExistente={setCategoriaExistente}
-                nueva={nuevaCategoriaTexto}
-                onNueva={setNuevaCategoriaTexto}
-                error={fieldErrors.categoria}
-                onBlur={() => validarCampo("categoria")}
-              />
+              <div>
+                <label
+                  htmlFor="contenido-categoria"
+                  className="mb-1.5 block text-xs font-medium text-gray-500 dark:text-gray-400"
+                >
+                  {t(`${p}.fields.category`)} <span className="text-red-500">*</span>
+                </label>
+                <select
+                  id="contenido-categoria"
+                  value={form.id_categoria}
+                  onChange={(e) => actualizarCampo("id_categoria", e.target.value)}
+                  onBlur={() => validarCampo("id_categoria")}
+                  aria-invalid={!!fieldErrors.id_categoria}
+                  aria-describedby={
+                    fieldErrors.id_categoria ? "contenido-categoria-error" : undefined
+                  }
+                  className={`focus-ring w-full cursor-pointer rounded-lg border bg-gray-50 px-4 py-2.5 text-sm text-gray-900 dark:bg-night-field dark:text-white ${
+                    fieldErrors.id_categoria
+                      ? "border-red-500 dark:border-red-400"
+                      : "border-edge dark:border-night-edge"
+                  }`}
+                >
+                  <option value="">{t(`${p}.fields.categoryPlaceholderSelect`)}</option>
+                  {categorias.map((c) => (
+                    <option key={c.id_categoria} value={c.id_categoria}>
+                      {c.nombre}
+                    </option>
+                  ))}
+                </select>
+                {fieldErrors.id_categoria && (
+                  <p
+                    id="contenido-categoria-error"
+                    className="mt-1 text-sm text-red-600 dark:text-red-300"
+                    role="alert"
+                  >
+                    {fieldErrors.id_categoria}
+                  </p>
+                )}
+              </div>
 
               <InputField
                 label={t(`${p}.fields.titleField`)}
@@ -1003,7 +948,7 @@ export function AdminContenidoEducativoPage() {
             >
               <VistaPreviaModulo
                 modulo={{
-                  modulo_categoria: categoriaEfectiva,
+                  modulo_categoria: nombreCategoria,
                   titulo_tema: form.titulo_tema,
                   cuerpo_texto: form.cuerpo_texto,
                   url_video: idVideoReconocido ? form.url_video?.trim() || null : null,

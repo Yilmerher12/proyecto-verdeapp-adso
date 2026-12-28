@@ -13,14 +13,14 @@ import userEvent from "@testing-library/user-event";
 import { AuditoriaConjuntoForm } from "@/components/AuditoriaConjuntoForm";
 
 const mockCrearAuditoria = vi.fn();
-const mockListarContenido = vi.fn();
+const mockListarCategorias = vi.fn();
 
 vi.mock("@/lib/auditoriaConjuntoApi", () => ({
   crearAuditoria: (...args: unknown[]) => mockCrearAuditoria(...args),
 }));
 
-vi.mock("@/lib/contenidoEducativoApi", () => ({
-  listarContenido: () => mockListarContenido(),
+vi.mock("@/lib/categoriasApi", () => ({
+  listarCategorias: () => mockListarCategorias(),
 }));
 
 const CONJUNTO_A = {
@@ -29,15 +29,38 @@ const CONJUNTO_A = {
 };
 const CONJUNTO_B = { id_conjunto_residencial: "id-conjunto-b", nombre_conjunto: "Villas del Sol" };
 
-// ¿Qué? Un tema por categoría, más "Economía circular..." que el formulario debe esconder
-//       porque no se puede observar en una sola visita (CATEGORIAS_NO_AUDITABLES).
-const CONTENIDO = [
-  { modulo_categoria: "Tipos de residuos y su preparación" },
-  { modulo_categoria: "Separación en la fuente y código de colores" },
-  { modulo_categoria: "Economía circular y aprovechamiento" },
-  // ¿Qué? Las dos categorías nuevas de la tarjeta #597: una se califica y la otra solo se lee.
-  { modulo_categoria: "Residuos peligrosos del hogar" },
-  { modulo_categoria: "Aparatos, llantas y baterías" },
+// ¿Qué? Las categorías como las entrega el servidor; el formulario esconde las no auditables.
+const CATEGORIAS = [
+  {
+    id_categoria: "Tipos de residuos y su preparación",
+    nombre: "Tipos de residuos y su preparación",
+    nombre_corto: "Cómo preparar el material",
+    auditable: true,
+  },
+  {
+    id_categoria: "Separación en la fuente y código de colores",
+    nombre: "Separación en la fuente y código de colores",
+    nombre_corto: "Separación por colores de bolsa",
+    auditable: true,
+  },
+  {
+    id_categoria: "Economía circular y aprovechamiento",
+    nombre: "Economía circular y aprovechamiento",
+    nombre_corto: "Por qué es importante reciclar",
+    auditable: false,
+  },
+  {
+    id_categoria: "Residuos peligrosos del hogar",
+    nombre: "Residuos peligrosos del hogar",
+    nombre_corto: "Peligrosos mezclados con las bolsas",
+    auditable: true,
+  },
+  {
+    id_categoria: "Aparatos, llantas y baterías",
+    nombre: "Aparatos, llantas y baterías",
+    nombre_corto: null,
+    auditable: false,
+  },
 ];
 
 const TEMA_ELEGIDO = "Tipos de residuos y su preparación";
@@ -93,7 +116,7 @@ async function completarFormulario(
 describe("AuditoriaConjuntoForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockListarContenido.mockResolvedValue(CONTENIDO);
+    mockListarCategorias.mockResolvedValue(CATEGORIAS);
     // jsdom no trae URL.createObjectURL y el formulario lo usa para la vista previa de las fotos.
     URL.createObjectURL = vi.fn(() => `blob:foto-${Math.random()}`);
     URL.revokeObjectURL = vi.fn();
@@ -128,10 +151,10 @@ describe("AuditoriaConjuntoForm", () => {
     });
 
     it("deja la lista de temas vacía (sin romperse) si el catálogo no carga", async () => {
-      mockListarContenido.mockRejectedValue(new Error("sin red"));
+      mockListarCategorias.mockRejectedValue(new Error("sin red"));
       renderFormulario();
 
-      await waitFor(() => expect(mockListarContenido).toHaveBeenCalled());
+      await waitFor(() => expect(mockListarCategorias).toHaveBeenCalled());
       expect(screen.getByLabelText("Tema relacionado")).toBeInTheDocument();
       expect(screen.getAllByRole("option")).toHaveLength(1);
     });
@@ -364,7 +387,7 @@ describe("AuditoriaConjuntoForm", () => {
       expect(datos).toMatchObject({
         id_conjunto_residencial: CONJUNTO_A.id_conjunto_residencial,
         nivel_desempeno: "REGULAR",
-        tema_educativo: TEMA_ELEGIDO,
+        id_categoria: TEMA_ELEGIDO,
         // ¿Qué? La descripción se recorta: un texto con solo espacios no debe viajar como contenido.
         descripcion: "Bolsas mezcladas en el SHUT",
       });

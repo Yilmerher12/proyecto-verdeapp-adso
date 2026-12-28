@@ -347,7 +347,7 @@ class TestFiltrosYPaginas:
 class TestResumenDeLaSemana:
     URL_RESUMEN = f"{URL}/resumen-semana"
 
-    def test_cuenta_por_nivel_y_lista_los_temas_con_recomendacion(
+    def test_cuenta_por_nivel(
         self, client: TestClient, admin_sistema_auth_headers, db, reciclador, conjunto_verificado
     ):
         # Semana del lunes 14 de septiembre de 2026.
@@ -361,12 +361,10 @@ class TestResumenDeLaSemana:
 
         assert data["lunes"] == "2026-09-14"
         assert (data["bueno"], data["regular"], data["malo"]) == (1, 1, 1)
-        assert data["temas_con_recomendacion"] == ["Tema B"]
 
     def test_semana_vacia_devuelve_ceros(self, client: TestClient, admin_sistema_auth_headers):
         data = client.get(self.URL_RESUMEN, headers=admin_sistema_auth_headers, params={"lunes": "2020-01-06"}).json()
         assert (data["bueno"], data["regular"], data["malo"]) == (0, 0, 0)
-        assert data["temas_con_recomendacion"] == []
 
     def test_exige_lunes(self, client: TestClient, admin_sistema_auth_headers):
         assert client.get(self.URL_RESUMEN, headers=admin_sistema_auth_headers).status_code == 422

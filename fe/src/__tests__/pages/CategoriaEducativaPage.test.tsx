@@ -23,6 +23,16 @@ vi.mock("@/lib/contenidoEducativoApi", () => ({
   marcarVistos: (...args: unknown[]) => mockMarcarVistos(...args),
 }));
 
+vi.mock("@/lib/categoriasApi", () => ({
+  listarCategorias: () =>
+    Promise.resolve([
+      {
+        nombre: "Puntos limpios y Ecopuntos",
+        frase: "Dónde llevar muebles, colchones y escombros",
+      },
+    ]),
+}));
+
 const ECOPUNTOS = "Puntos limpios y Ecopuntos";
 const ID1 = "00000000-0000-7000-8000-000000000001";
 const ID2 = "00000000-0000-7000-8000-000000000002";
@@ -36,6 +46,7 @@ const modulos: ContenidoEducativo[] = [
     ...base,
     id_contenido: ID2,
     modulo_categoria: ECOPUNTOS,
+    id_categoria: ECOPUNTOS,
     titulo_tema: "Cuándo pasan los Ecopuntos",
     cuerpo_texto: "La UAESP atiende cada zona más o menos cada cuatro semanas.",
     url_video: null,
@@ -45,6 +56,7 @@ const modulos: ContenidoEducativo[] = [
     ...base,
     id_contenido: ID1,
     modulo_categoria: ECOPUNTOS,
+    id_categoria: ECOPUNTOS,
     titulo_tema: "Qué son los Ecopuntos",
     cuerpo_texto:
       "Puntos gratuitos para lo que no cabe en la recolección normal.\n\nQué reciben: muebles y escombros.",
@@ -55,6 +67,7 @@ const modulos: ContenidoEducativo[] = [
     ...base,
     id_contenido: ID3,
     modulo_categoria: "Otra categoría",
+    id_categoria: "Otra categoría",
     titulo_tema: "Lección de otra categoría",
     cuerpo_texto: "...",
     url_video: null,
@@ -86,7 +99,9 @@ describe("CategoriaEducativaPage", () => {
     renderConRuta(ECOPUNTOS);
 
     expect(await screen.findByRole("heading", { level: 1, name: ECOPUNTOS })).toBeInTheDocument();
-    expect(screen.getByText("Dónde llevar muebles, colchones y escombros")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Dónde llevar muebles, colchones y escombros"),
+    ).toBeInTheDocument();
   });
 
   it("lista solo las lecciones de esa categoría, en su orden de lectura", async () => {

@@ -6,9 +6,8 @@
  * ¿Para qué? El catálogo, la lista de una categoría, la lección, "Tu semana" y las notificaciones
  *           necesitan las mismas respuestas; así ninguno las calcula por su cuenta.
  * ¿Impacto? Son funciones puras: no llaman al servidor. El orden de las lecciones de una categoría es el
- *           campo `orden` que guarda el servidor; el de las categorías, ORDEN_CATEGORIAS.
+ *           campo `orden` que guarda el servidor; el de las categorías, también (lo entrega ordenado).
  */
-import { ORDEN_CATEGORIAS } from "@/config/categoriasEducativas";
 import type { ContenidoEducativo } from "@/lib/contenidoEducativoApi";
 
 export type EstadoCategoria = "sinEmpezar" | "enCurso" | "completa";
@@ -44,14 +43,9 @@ export function modulosDe(
     .sort((a, b) => a.orden - b.orden);
 }
 
-// ¿Qué? Las categorías con sus módulos, en el orden de ORDEN_CATEGORIAS; las que no estén ahí van al final.
+// ¿Qué? Las categorías con sus módulos. El servidor ya entrega el catálogo en el orden de las categorías.
 export function agruparPorCategoria(contenido: ContenidoEducativo[]): CategoriaEducativa[] {
   const nombres = Array.from(new Set(contenido.map((c) => c.modulo_categoria)));
-  const posicion = (nombre: string) => {
-    const i = ORDEN_CATEGORIAS.indexOf(nombre);
-    return i === -1 ? ORDEN_CATEGORIAS.length : i;
-  };
-  nombres.sort((a, b) => posicion(a) - posicion(b) || a.localeCompare(b, "es"));
   return nombres.map((nombre) => ({ nombre, modulos: modulosDe(contenido, nombre) }));
 }
 
