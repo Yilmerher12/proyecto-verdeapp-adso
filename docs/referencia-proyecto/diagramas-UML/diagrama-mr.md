@@ -1,7 +1,7 @@
 # Modelo Relacional (MR) - VerdeApp
 
 <!--
-  ¿Qué? Modelo relacional de la base de datos de VerdeApp: las 30 tablas como están en
+  ¿Qué? Modelo relacional de la base de datos de VerdeApp: las 32 tablas como están en
         PostgreSQL, con sus columnas, tipos, llaves primarias (PK), llaves foráneas (FK),
         valores por defecto e índices.
   ¿Para qué? Complementa el modelo entidad-relación (`diagrama-er.md`): el MER explica qué
@@ -15,13 +15,13 @@
 |---|---|
 | **Fecha** | 20 de noviembre de 2026 |
 | **Motor** | PostgreSQL 17 |
-| **Tablas** | 31 |
+| **Tablas** | 32 |
 | **Fuente** | Modelos SQLAlchemy de `be/app/models/` (la misma definición que usan las migraciones de `be/alembic/versions/`) |
 | **Documentos hermanos** | [Modelo entidad-relación](diagrama-er.md) · [Diagrama de clases](diagrama-clases.md) · [Casos de uso](casos-de-uso.md) |
 
 ## Cómo se obtuvo y cómo se verificó
 
-El contenido **no se escribió a mano**: se generó leyendo `Base.metadata` de SQLAlchemy, que es lo que describe cada columna, llave e índice de los modelos. Después se comparó, solo en lectura, contra la base de datos de desarrollo (`verdeapp_db`, con las migraciones aplicadas hasta `head`): las 30 tablas y todas sus columnas coinciden con los modelos, y no hay ninguna tabla de más ni de menos.
+El contenido **no se escribió a mano**: se generó leyendo `Base.metadata` de SQLAlchemy, que es lo que describe cada columna, llave e índice de los modelos. Después se comparó, solo en lectura, contra la base de datos de desarrollo (`verdeapp_db`, con las migraciones aplicadas hasta `head`): las 32 tablas y todas sus columnas coinciden con los modelos, y no hay ninguna tabla de más ni de menos.
 
 ## Cómo leerlo
 
@@ -40,10 +40,11 @@ administradores_conjuntos(_id_administrador_conjunto_, #id_administrador, #id_co
 agenda_conjunto(_id_, #id_conjunto_residencial, #autor_id, texto, url_evidencia, estado, created_at, archivado_en)
 archivos_subidos(_id_, #id_usuario, ruta, created_at)
 categorias_educativas(_id_categoria_, nombre, frase, url_portada, orden, auditable, nombre_corto)
+busquedas_sin_resultado(_id_busqueda_, palabra, veces, descartada, ultima_vez)
 auditorias_conjunto(_id_auditoria_, #id_reciclador, #id_conjunto_residencial, nivel_desempeno, #id_categoria, descripcion, ruta_evidencia, ruta_evidencia_2, ruta_evidencia_3, created_at, orden_interno)
 comunicados(_id_comunicado_, #id_conjunto_residencial, #id_administrador, destinatarios, tipo, texto, url_adjunto, fecha_evento, fecha_expiracion, created_at, fecha_edicion)
 conjuntos_residenciales(_id_conjunto_residencial_, #id_localidad, nombre_conjunto, nit, direccion, total_apartamentos, verificado, #verificado_por_id, codigo_acceso)
-contenido_educativo(_id_contenido_, #id_categoria, titulo_tema, cuerpo_texto, fecha_publicacion, orden, url_video, url_guia, url_imagen)
+contenido_educativo(_id_contenido_, #id_categoria, titulo_tema, cuerpo_texto, fecha_publicacion, orden, url_video, url_guia, url_imagen, palabras_clave)
 contenido_educativo_envios(_id_, #id_contenido, #id_conjunto_residencial, #enviado_por_id, created_at)
 contenido_educativo_vistos(#_id_usuario_, #_id_contenido_, visto_at)
 email_verification_tokens(_id_, #id_usuario, token, expires_at, used, created_at)
@@ -176,6 +177,16 @@ usuarios(_id_usuario_, #id_rol, correo_electronico, password, is_active, habilit
 | auditable | BOOLEAN | No |  | default true |
 | nombre_corto | VARCHAR(255) | Sí |  |  |
 
+### busquedas_sin_resultado
+
+| Columna | Tipo PostgreSQL | ¿Acepta NULL? | Llave | Otras restricciones |
+| --- | --- | --- | --- | --- |
+| id_busqueda | UUID | No | PK |  |
+| palabra | VARCHAR(60) | No |  | UNIQUE |
+| veces | INTEGER | No |  | Por defecto 1 |
+| descartada | BOOLEAN | No |  | Por defecto false |
+| ultima_vez | TIMESTAMPTZ | No |  | Por defecto now() |
+
 ### contenido_educativo
 
 | Columna | Tipo PostgreSQL | ¿Acepta NULL? | Llave | Otras restricciones |
@@ -189,6 +200,7 @@ usuarios(_id_usuario_, #id_rol, correo_electronico, password, is_active, habilit
 | url_video | VARCHAR(500) | Sí |  |  |
 | url_guia | VARCHAR(500) | Sí |  |  |
 | url_imagen | VARCHAR(500) | Sí |  |  |
+| palabras_clave | VARCHAR(60)[] | No |  | Por defecto `{}` |
 
 ### contenido_educativo_envios
 

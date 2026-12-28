@@ -1164,6 +1164,58 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/busquedas-sin-resultado": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Listar las búsquedas sin resultado */
+    get: operations["listar_api_v1_busquedas_sin_resultado_get"];
+    put?: never;
+    /** Reportar una búsqueda sin resultado */
+    post: operations["registrar_api_v1_busquedas_sin_resultado_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/busquedas-sin-resultado/{id_busqueda}/asignar": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Asignar la palabra a un módulo */
+    post: operations["asignar_api_v1_busquedas_sin_resultado__id_busqueda__asignar_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/busquedas-sin-resultado/{id_busqueda}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Descartar una búsqueda */
+    delete: operations["descartar_api_v1_busquedas_sin_resultado__id_busqueda__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/categorias-educativas": {
     parameters: {
       query?: never;
@@ -2003,6 +2055,14 @@ export interface components {
      * @enum {string}
      */
     AlcanceNovedad: "TODOS" | "RESIDENTES" | "RECICLADORES" | "ADMIN_CONJUNTO";
+    /** AsignarBusquedaEntrada */
+    AsignarBusquedaEntrada: {
+      /**
+       * Id Contenido
+       * Format: uuid
+       */
+      id_contenido: string;
+    };
     /**
      * AsignarConjuntoAdicionalRequest
      * @description ¿Qué? Lo que el Admin Sistema envía para vincular un conjunto adicional a un admin existente.
@@ -2171,6 +2231,35 @@ export interface components {
        * Format: binary
        */
       archivo: string;
+    };
+    /** BusquedaEntrada */
+    BusquedaEntrada: {
+      /** Palabra */
+      palabra: string;
+    };
+    /** BusquedaResponse */
+    BusquedaResponse: {
+      /**
+       * Id Busqueda
+       * Format: uuid
+       */
+      id_busqueda: string;
+      /** Palabra */
+      palabra: string;
+      /** Veces */
+      veces: number;
+      /**
+       * Ultima Vez
+       * Format: date-time
+       */
+      ultima_vez: string;
+    };
+    /** BusquedasResponse */
+    BusquedasResponse: {
+      /** Items */
+      items: components["schemas"]["BusquedaResponse"][];
+      /** Total */
+      total: number;
     };
     /** CambiarEstadoAgendaRequest */
     CambiarEstadoAgendaRequest: {
@@ -2489,6 +2578,8 @@ export interface components {
       id_contenido: string;
       /** Modulo Categoria */
       modulo_categoria: string;
+      /** Palabras Clave */
+      palabras_clave: string[];
       /**
        * Fecha Publicacion
        * Format: date
@@ -5652,6 +5743,131 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EstadoRecicladorConjuntoResponse"][];
+        };
+      };
+    };
+  };
+  listar_api_v1_busquedas_sin_resultado_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BusquedasResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  registrar_api_v1_busquedas_sin_resultado_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BusquedaEntrada"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  asignar_api_v1_busquedas_sin_resultado__id_busqueda__asignar_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id_busqueda: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AsignarBusquedaEntrada"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  descartar_api_v1_busquedas_sin_resultado__id_busqueda__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id_busqueda: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

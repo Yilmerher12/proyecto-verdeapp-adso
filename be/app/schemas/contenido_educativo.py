@@ -104,6 +104,7 @@ class ContenidoEducativoResponse(ContenidoEducativoBase):
     id_contenido: UUID
     # ¿Qué? El nombre actual de la categoría, para mostrarlo sin pedir la lista aparte.
     modulo_categoria: str
+    palabras_clave: list[str]
     fecha_publicacion: date
     # ¿Qué? Posición del módulo dentro de su categoría (1 es el primero que se lee).
     # ¿Impacto? Solo sale en las respuestas: crear o editar no la aceptan, la asigna el servicio.

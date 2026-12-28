@@ -11,7 +11,7 @@ export type ContenidoEducativo = components["schemas"]["ContenidoEducativoRespon
 
 export type ContenidoEducativoPayload = Omit<
   ContenidoEducativo,
-  "id_contenido" | "modulo_categoria" | "fecha_publicacion" | "orden"
+  "id_contenido" | "modulo_categoria" | "fecha_publicacion" | "orden" | "palabras_clave"
 >;
 
 export type EnvioContenido = components["schemas"]["EnvioContenidoResponse"];

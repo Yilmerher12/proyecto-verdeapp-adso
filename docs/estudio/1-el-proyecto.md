@@ -58,7 +58,7 @@ Estas son las palabras que más se repiten. Vuelve a esta sección cuando alguna
 - **Backend:** la parte de VerdeApp que no se ve. Es un programa que recibe las peticiones del frontend, aplica las reglas y guarda o busca datos. Su código está en la carpeta `be/`.
 - **Petición:** un mensaje que el frontend le manda al backend para pedirle algo. Por ejemplo: «guarda esta auditoría» o «dame las notificaciones de esta persona».
 - **API:** la lista de cosas que el backend sabe hacer, cada una con su dirección. El frontend usa esa lista para pedirle cosas. En VerdeApp todas las direcciones empiezan con `/api/v1/`. Cada dirección se llama **endpoint**; VerdeApp tiene 108.
-- **Base de datos:** el lugar donde los datos quedan guardados de forma permanente, aunque se apague el programa. Está organizada en **tablas**, parecidas a una hoja de cálculo: cada fila es un registro (un usuario, una auditoría) y cada columna es un dato (el correo, la fecha). VerdeApp usa un programa llamado **PostgreSQL** y tiene 31 tablas.
+- **Base de datos:** el lugar donde los datos quedan guardados de forma permanente, aunque se apague el programa. Está organizada en **tablas**, parecidas a una hoja de cálculo: cada fila es un registro (un usuario, una auditoría) y cada columna es un dato (el correo, la fecha). VerdeApp usa un programa llamado **PostgreSQL** y tiene 32 tablas.
 - **Rol:** el tipo de usuario. Cada rol tiene permisos distintos: lo que un residente puede hacer no es lo mismo que lo que puede hacer un administrador.
 
 ## 3. El problema y la misión
@@ -249,7 +249,7 @@ Ninguna de estas exclusiones es «para siempre». Son decisiones de alcance de e
 | Historias de usuario | 53, todas «Implementada» | `docs/requisitos/HUs/` |
 | Requisitos funcionales | 21, todos «Implementado» | `docs/requisitos/RFs/` |
 | Tablas de la base de datos | 30 | `docs/referencia-proyecto/diagramas-UML/diagrama-mr.md` |
-| Endpoints de la API | 108 | `docs/api.md` |
+| Endpoints de la API | 112 | `docs/api.md` |
 | Módulos educativos | 33 | `be/app/data/contenido_educativo.json` |
 | Pull Requests integrados | 415 | `gh pr list --state merged --limit 2000 --json number --jq length` |
 | Issues | 271 (255 cerrados, 16 abiertos) | pestaña *Issues* de GitHub |

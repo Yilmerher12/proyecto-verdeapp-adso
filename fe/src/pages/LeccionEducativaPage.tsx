@@ -21,6 +21,30 @@ import {
   vecinosDe,
 } from "@/lib/progresoEducativo";
 
+function VolverALaLista({ categoria, derecha = false }: { categoria: string; derecha?: boolean }) {
+  const { t } = useTranslation();
+  const Flecha = derecha ? ChevronRight : ChevronLeft;
+  return (
+    <Link
+      to={rutaCategoria(categoria)}
+      className={`flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 transition-colors hover:border-accent-300 dark:border-night-line dark:bg-night-card dark:hover:border-accent-400 ${derecha ? "flex-row-reverse text-right" : ""}`}
+    >
+      <Flecha
+        className="icon-md shrink-0 text-accent-700 dark:text-accent-400"
+        aria-hidden="true"
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+          {t("leccionEducativa.return")}
+        </span>
+        <span className="block text-sm font-bold text-gray-900 dark:text-white">
+          {t("leccionEducativa.allLessons")}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 /**
  * ¿Qué? Una lección de "Aprende a reciclar" en su propia página: la ruta arriba (migas de pan), la lección
  *       como una sola tarjeta y, abajo, "Anterior" y "Siguiente" dentro de su categoría.
@@ -98,43 +122,16 @@ export function LeccionEducativaPage() {
         <>
           <MuroLeccion
             nivelTitulo={1}
+            plegable
             modulo={leccion}
             encabezado={
-              <nav aria-label={t("leccionEducativa.breadcrumb")}>
-                <ol className="hidden min-w-0 items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300 sm:flex">
-                  <li className="shrink-0">
-                    <Link to={RUTA_CATALOGO} className="link-text font-semibold">
-                      {t("catalogoEducativo.title")}
-                    </Link>
-                  </li>
-                  <ChevronRight
-                    className="icon-sm shrink-0 text-gray-500 dark:text-gray-400"
-                    aria-hidden="true"
-                  />
-                  <li className="min-w-0 truncate">
-                    <Link
-                      to={rutaCategoria(leccion.modulo_categoria)}
-                      className="link-text font-semibold"
-                    >
-                      {leccion.modulo_categoria}
-                    </Link>
-                  </li>
-                  <ChevronRight
-                    className="icon-sm shrink-0 text-gray-500 dark:text-gray-400"
-                    aria-hidden="true"
-                  />
-                  <li aria-current="page" className="min-w-0 flex-1 truncate">
-                    {leccion.titulo_tema}
-                  </li>
-                </ol>
-                <Link
-                  to={rutaCategoria(leccion.modulo_categoria)}
-                  className="link-text touch-target-h flex w-fit items-center gap-1.5 text-sm font-semibold sm:hidden"
-                >
-                  <ChevronLeft className="icon-sm" aria-hidden="true" />
-                  {leccion.modulo_categoria}
-                </Link>
-              </nav>
+              <Link
+                to={rutaCategoria(leccion.modulo_categoria)}
+                className="link-text touch-target-h flex w-fit items-center gap-1.5 text-sm font-semibold"
+              >
+                <ChevronLeft className="icon-sm shrink-0" aria-hidden="true" />
+                {leccion.modulo_categoria}
+              </Link>
             }
           />
 
@@ -162,9 +159,9 @@ export function LeccionEducativaPage() {
                   </span>
                 </Link>
               ) : (
-                <span className="hidden flex-1 sm:block" />
+                <VolverALaLista categoria={leccion.modulo_categoria} />
               )}
-              {siguiente && (
+              {siguiente ? (
                 <Link
                   to={rutaLeccion(siguiente.id_contenido)}
                   className="group flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 transition-colors hover:border-accent-300 dark:border-night-line dark:bg-night-card dark:hover:border-accent-400 justify-between text-right"
@@ -182,6 +179,8 @@ export function LeccionEducativaPage() {
                     aria-hidden="true"
                   />
                 </Link>
+              ) : (
+                <VolverALaLista categoria={leccion.modulo_categoria} derecha />
               )}
             </nav>
           )}

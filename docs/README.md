@@ -58,4 +58,4 @@ Los diagramas están en `referencia-proyecto/diagramas-UML/`.
 | [referencia-proyecto/diagramas-UML/casos-de-uso.md](referencia-proyecto/diagramas-UML/casos-de-uso.md) | Casos de uso de la plataforma, por rol. |
 | [referencia-proyecto/diagramas-UML/diagrama-clases.md](referencia-proyecto/diagramas-UML/diagrama-clases.md) | Diagrama de clases. |
 | [referencia-proyecto/diagramas-UML/diagrama-er.md](referencia-proyecto/diagramas-UML/diagrama-er.md) | Diagrama entidad-relación de la base de datos. |
-| [referencia-proyecto/diagramas-UML/diagrama-mr.md](referencia-proyecto/diagramas-UML/diagrama-mr.md) | Modelo relacional: las 30 tablas de PostgreSQL con sus columnas, tipos y llaves. |
+| [referencia-proyecto/diagramas-UML/diagrama-mr.md](referencia-proyecto/diagramas-UML/diagrama-mr.md) | Modelo relacional: las 32 tablas de PostgreSQL con sus columnas, tipos y llaves. |

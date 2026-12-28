@@ -34,6 +34,7 @@ Orden: ayuda «¿Cómo funciona?», buscador, aviso de la semana, «Tu avance» 
 
 - Busca en el nombre, la categoría, el texto y las palabras clave (sinónimos) de cada módulo.
 - Las búsquedas sin resultado se guardan sin identificar a la persona.
+- Se compara el comienzo de cada palabra: «bota» encuentra «botella», pero «copor» no encuentra «icopor».
 
 ### 2.3 Lista de módulos de una categoría
 
@@ -57,6 +58,8 @@ No se obliga a terminar el video antes del quiz.
 - El resultado se anima (anillo con la nota y confeti al aprobar), respetando «Reducir movimiento». En la web se hace con CSS y SVG; en el móvil, con Reanimated y `react-native-svg`, ya instalados.
 - Al aprobar aparece «Siguiente lección». Se puede volver a practicar sin perder el aprobado.
 - Tras una auditoría Regular o Mala el avance no se borra: la lección queda en «Toca repasar» hasta aprobar otra vez.
+
+**Construido en la web (issue #961, 2026-12-28):** inicio, buscador, lista de módulos y lección con video y texto plegado, y las búsquedas sin resultado. Falta, con #960: resumen, quiz, avance por quiz aprobado y el video de la ayuda.
 
 ## 3. Administrador del Sistema
 

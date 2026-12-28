@@ -16,6 +16,8 @@
 | **Issue** | #705 |
 | **Estado** | Decisiones tomadas e implementadas en la rama `feat/rediseno-aprende-a-reciclar` (fase 2); pendiente de revisión del grupo |
 
+> **Cambio posterior (issue #961, 2026-12-28).** En la web, el inicio ahora es: ayuda y buscador, aviso de la semana y «Tu avance», y categorías. Ya no existen el bloque «Tu semana», el video destacado ni las migas de la lección. Lo vigente está en [HU-005](../../requisitos/HUs/HU-005_consultar_catalogo_educativo.md); este documento queda como registro de la fase 1.
+
 ## 1. De dónde partimos
 
 El catálogo tiene 28 módulos (issue #519) repartidos de forma desigual: de 2 a 6 por categoría. Hoy:

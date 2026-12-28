@@ -30,6 +30,9 @@ import { ImagenAdjuntaField } from "@/components/ui/ImagenAdjuntaField";
 import { ResumenMuro } from "@/components/educativo/ResumenMuro";
 import { VistaPreviaModulo } from "@/components/educativo/VistaPreviaModulo";
 import { Pestanas } from "@/components/ui/Pestanas";
+import { PanelPestana } from "@/components/ui/PanelPestana";
+import { listarBusquedas } from "@/lib/busquedasApi";
+import { BusquedasSinResultado } from "@/components/educativo/BusquedasSinResultado";
 import { subirAdjunto } from "@/lib/uploadsApi";
 import { motivoDelServidor } from "@/api/axios";
 import { formatearFechaCreacion } from "@/lib/dateFormat";
@@ -74,6 +77,8 @@ export function AdminContenidoEducativoPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const p = "adminContenidoEducativo";
+  const [pestana, setPestana] = useState<"modulos" | "busquedas">("modulos");
+  const [pendientes, setPendientes] = useState(0);
 
   // ---------- Catálogo (módulos) ----------
   const [contenido, setContenido] = useState<ContenidoEducativo[]>([]);
@@ -102,6 +107,14 @@ export function AdminContenidoEducativoPage() {
   useEffect(cargarContenido, [user]);
 
   // ---------- Auditorías recientes (cruce "recomendado a", todos los módulos) ----------
+  // ¿Para qué? El número en la pestaña avisa que hay búsquedas por revisar sin tener que entrar.
+  useEffect(() => {
+    if (!user) return;
+    listarBusquedas(1, 0)
+      .then((pagina) => setPendientes(pagina.total))
+      .catch(() => {});
+  }, [user]);
+
   const [auditoriasRecientes, setAuditoriasRecientes] = useState<AuditoriaAdmin[]>([]);
   useEffect(() => {
     if (!user) return;
@@ -496,136 +509,164 @@ export function AdminContenidoEducativoPage() {
       )}
 
       <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-night-line dark:bg-night-card">
-        <div className="flex flex-wrap items-center gap-3 px-5 py-4">
-          <input
-            value={buscarMod}
-            onChange={(e) => setBuscarMod(e.target.value)}
-            placeholder={t(`${p}.categories.search`)}
-            aria-label={t(`${p}.categories.search`)}
-            className="focus-ring touch-target-h grow-[999] basis-56 rounded-lg border border-edge bg-white px-3 py-1.5 text-xs text-gray-700 dark:border-night-edge dark:bg-night-panel dark:text-gray-200"
-          />
-          {/* ¿Qué? Si caben, buscador y botones van en una línea y el buscador toma el espacio libre; si no,
-              los botones bajan y se reparten la línea. Depende del ancho de la tarjeta, no del de la pantalla. */}
-          <div className="flex grow flex-wrap gap-2 [&>button]:grow">
-            <Button
-              variant="secondary"
-              size="sm"
-              type="button"
-              onClick={() => setCategoriaEnModal("nueva")}
-            >
-              <Plus className="icon-sm" aria-hidden="true" />
-              {t(`${p}.categories.new`)}
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              type="button"
-              onClick={abrirCrear}
-              disabled={categorias.length === 0}
-            >
-              <Plus className="icon-sm" aria-hidden="true" />
-              {t(`${p}.newModule`)}
-            </Button>
-          </div>
-        </div>
-
-        {cargandoContenido && <Esqueleto mensaje={t("common.loading")} variante="filas" />}
-        {!cargandoContenido && errorContenido && (
-          <div className="px-5 py-6">
-            <Alert type="error" message={t("catalogoEducativo.loadError")} />
-          </div>
-        )}
-        {!cargandoContenido && !errorContenido && categorias.length === 0 && (
-          <div className="px-5 py-6">
-            <EmptyState icon={BookOpen} message={t(`${p}.emptyState`)} />
-          </div>
-        )}
-        {!cargandoContenido && categorias.length > 0 && grupos.length === 0 && (
-          <p className="px-5 pb-5 text-sm text-gray-500 dark:text-gray-400">
-            {t(`${p}.categories.noMatch`)}
-          </p>
-        )}
-
-        {grupos.map(({ categoria, modulos }) => {
-          const abierta = Boolean(busqueda) || abiertaId === categoria.id_categoria;
-          return (
-            <section
-              key={categoria.id_categoria}
-              className="border-t border-gray-100 dark:border-night-line"
-            >
-              <div className="flex items-center gap-2 px-5 py-3">
-                <button
-                  type="button"
-                  aria-expanded={abierta}
-                  onClick={() => alternar(categoria.id_categoria)}
-                  className="focus-ring flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left"
-                >
-                  <span
-                    className="h-16 w-24 shrink-0 overflow-hidden rounded-lg sm:h-24 sm:w-36"
-                    aria-hidden="true"
-                  >
-                    <PortadaCategoria url={categoria.url_portada} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold text-gray-900 dark:text-white">
-                      {categoria.nombre}
-                    </span>
-                    <span className="block text-xs text-gray-500 dark:text-gray-400">
-                      {t(`${p}.categories.modules`, { count: categoria.total_modulos })} ·{" "}
-                      {categoria.frase}
-                    </span>
-                  </span>
-                  <ChevronDown
-                    className={`icon-md shrink-0 text-gray-500 transition-transform dark:text-gray-400 ${abierta ? "rotate-180" : ""}`}
-                    aria-hidden="true"
-                  />
-                </button>
-                <MenuAcciones
-                  ariaLabel={t(`${p}.categories.actionsFor`, { nombre: categoria.nombre })}
-                  grupos={[
-                    [
-                      {
-                        id: "editar",
-                        label: t(`${p}.categories.edit`),
-                        icon: Pencil,
-                        onSelect: () => setCategoriaEnModal(categoria),
-                      },
-                    ],
-                    [
-                      {
-                        id: "eliminar",
-                        label: t(
-                          `${p}.categories.${categoria.puede_eliminarse ? "delete" : "cannotDelete"}`,
-                        ),
-                        icon: Trash2,
-                        peligrosa: true,
-                        deshabilitada: !categoria.puede_eliminarse,
-                        onSelect: () => setCategoriaAEliminar(categoria),
-                      },
-                    ],
-                  ]}
+        <Pestanas
+          className="px-5"
+          variante="subrayadas"
+          ariaLabel={t(`${p}.searches.tabsLabel`)}
+          idBase="contenido-tab"
+          idPanel="contenido-panel"
+          activa={pestana}
+          onCambiar={setPestana}
+          pestanas={[
+            { id: "modulos", etiqueta: t(`${p}.searches.modulesTab`) },
+            {
+              id: "busquedas",
+              etiqueta: `${t(`${p}.searches.tab`)}${pendientes ? ` (${pendientes})` : ""}`,
+            },
+          ]}
+        />
+        <PanelPestana
+          id="contenido-panel"
+          labelledBy={`contenido-tab-${pestana}`}
+          claveActiva={pestana}
+        >
+          {pestana === "busquedas" ? (
+            <BusquedasSinResultado modulos={contenido} onTotal={setPendientes} />
+          ) : (
+            <div>
+              <div className="flex flex-wrap items-center gap-3 px-5 py-4">
+                <input
+                  value={buscarMod}
+                  onChange={(e) => setBuscarMod(e.target.value)}
+                  placeholder={t(`${p}.categories.search`)}
+                  aria-label={t(`${p}.categories.search`)}
+                  className="focus-ring touch-target-h grow-[999] basis-56 rounded-lg border border-edge bg-white px-3 py-1.5 text-xs text-gray-700 dark:border-night-edge dark:bg-night-panel dark:text-gray-200"
                 />
-              </div>
-              {/* ¿Qué? Se despliega animando la fila de la rejilla de 0 a su alto. `inert` y `invisible` sacan lo
-                  plegado del teclado y del lector de pantalla. */}
-              <div
-                className={`grid transition-[grid-template-rows,visibility] duration-200 motion-reduce:transition-none ${
-                  abierta ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
-                }`}
-                inert={!abierta}
-              >
-                <div className="overflow-hidden">
-                  {modulos.map(filaModulo)}
-                  {modulos.length === 0 && (
-                    <p className="border-t border-gray-100 px-5 py-3 text-xs text-gray-500 dark:border-night-line dark:text-gray-400">
-                      {t(`${p}.categories.empty`)}
-                    </p>
-                  )}
+                {/* ¿Qué? Si caben, buscador y botones van en una línea y el buscador toma el espacio libre; si no,
+              los botones bajan y se reparten la línea. Depende del ancho de la tarjeta, no del de la pantalla. */}
+                <div className="flex grow flex-wrap gap-2 [&>button]:grow">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    type="button"
+                    onClick={() => setCategoriaEnModal("nueva")}
+                  >
+                    <Plus className="icon-sm" aria-hidden="true" />
+                    {t(`${p}.categories.new`)}
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    type="button"
+                    onClick={abrirCrear}
+                    disabled={categorias.length === 0}
+                  >
+                    <Plus className="icon-sm" aria-hidden="true" />
+                    {t(`${p}.newModule`)}
+                  </Button>
                 </div>
               </div>
-            </section>
-          );
-        })}
+
+              {cargandoContenido && <Esqueleto mensaje={t("common.loading")} variante="filas" />}
+              {!cargandoContenido && errorContenido && (
+                <div className="px-5 py-6">
+                  <Alert type="error" message={t("catalogoEducativo.loadError")} />
+                </div>
+              )}
+              {!cargandoContenido && !errorContenido && categorias.length === 0 && (
+                <div className="px-5 py-6">
+                  <EmptyState icon={BookOpen} message={t(`${p}.emptyState`)} />
+                </div>
+              )}
+              {!cargandoContenido && categorias.length > 0 && grupos.length === 0 && (
+                <p className="px-5 pb-5 text-sm text-gray-500 dark:text-gray-400">
+                  {t(`${p}.categories.noMatch`)}
+                </p>
+              )}
+
+              {grupos.map(({ categoria, modulos }) => {
+                const abierta = Boolean(busqueda) || abiertaId === categoria.id_categoria;
+                return (
+                  <section
+                    key={categoria.id_categoria}
+                    className="border-t border-gray-100 dark:border-night-line"
+                  >
+                    <div className="flex items-center gap-2 px-5 py-3">
+                      <button
+                        type="button"
+                        aria-expanded={abierta}
+                        onClick={() => alternar(categoria.id_categoria)}
+                        className="focus-ring flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left"
+                      >
+                        <span
+                          className="h-16 w-24 shrink-0 overflow-hidden rounded-lg sm:h-24 sm:w-36"
+                          aria-hidden="true"
+                        >
+                          <PortadaCategoria url={categoria.url_portada} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-bold text-gray-900 dark:text-white">
+                            {categoria.nombre}
+                          </span>
+                          <span className="block text-xs text-gray-500 dark:text-gray-400">
+                            {t(`${p}.categories.modules`, { count: categoria.total_modulos })} ·{" "}
+                            {categoria.frase}
+                          </span>
+                        </span>
+                        <ChevronDown
+                          className={`icon-md shrink-0 text-gray-500 transition-transform dark:text-gray-400 ${abierta ? "rotate-180" : ""}`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      <MenuAcciones
+                        ariaLabel={t(`${p}.categories.actionsFor`, { nombre: categoria.nombre })}
+                        grupos={[
+                          [
+                            {
+                              id: "editar",
+                              label: t(`${p}.categories.edit`),
+                              icon: Pencil,
+                              onSelect: () => setCategoriaEnModal(categoria),
+                            },
+                          ],
+                          [
+                            {
+                              id: "eliminar",
+                              label: t(
+                                `${p}.categories.${categoria.puede_eliminarse ? "delete" : "cannotDelete"}`,
+                              ),
+                              icon: Trash2,
+                              peligrosa: true,
+                              deshabilitada: !categoria.puede_eliminarse,
+                              onSelect: () => setCategoriaAEliminar(categoria),
+                            },
+                          ],
+                        ]}
+                      />
+                    </div>
+                    {/* ¿Qué? Se despliega animando la fila de la rejilla de 0 a su alto. `inert` y `invisible` sacan lo
+                  plegado del teclado y del lector de pantalla. */}
+                    <div
+                      className={`grid transition-[grid-template-rows,visibility] duration-200 motion-reduce:transition-none ${
+                        abierta ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"
+                      }`}
+                      inert={!abierta}
+                    >
+                      <div className="overflow-hidden">
+                        {modulos.map(filaModulo)}
+                        {modulos.length === 0 && (
+                          <p className="border-t border-gray-100 px-5 py-3 text-xs text-gray-500 dark:border-night-line dark:text-gray-400">
+                            {t(`${p}.categories.empty`)}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          )}
+        </PanelPestana>
       </div>
 
       {categoriaEnModal && (

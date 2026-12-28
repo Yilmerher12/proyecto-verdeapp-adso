@@ -1,12 +1,13 @@
 /**
  * Archivo: __tests__/pages/CatalogoEducativoPage.test.tsx
- * Descripción: Tests de "Aprende a reciclar" (HU-005, issue #705): tres tarjetas con su título adentro, una
- *              tarjeta por categoría con su frase y su avance, video destacado y bloque "Tu semana".
+ * Descripción: Tests de "Aprende a reciclar" (HU-005, issue #961): ayuda, buscador, aviso de la semana,
+ *              avance y una tarjeta por categoría.
  * ¿Para qué? La página junta tres fuentes (contenido, lecciones vistas y la última
  *            auditoría) y debe seguir sirviendo aunque una de las dos últimas falle.
  */
 
 import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { vi, beforeEach } from "vitest";
 import { CatalogoEducativoPage } from "@/pages/CatalogoEducativoPage";
 import { renderWithProviders, mockUser } from "../helpers";
@@ -25,6 +26,11 @@ vi.mock("@/lib/auditoriaConjuntoApi", () => ({
   listarHistorial: (...args: unknown[]) => mockListarHistorial(...args),
 }));
 
+const mockRegistrarBusqueda = vi.fn().mockResolvedValue(undefined);
+vi.mock("@/lib/busquedasApi", () => ({
+  registrarBusqueda: (...args: unknown[]) => mockRegistrarBusqueda(...args),
+}));
+
 const mockListarCategorias = vi.fn();
 vi.mock("@/lib/categoriasApi", () => ({
   listarCategorias: (...args: unknown[]) => mockListarCategorias(...args),
@@ -33,7 +39,13 @@ vi.mock("@/lib/categoriasApi", () => ({
 const SEPARACION = "Separación en la fuente y código de colores";
 const ECOPUNTOS = "Puntos limpios y Ecopuntos";
 
-const base = { url_video: null, url_guia: null, url_imagen: null, fecha_publicacion: "2026-08-18" };
+const base = {
+  url_video: null,
+  url_guia: null,
+  url_imagen: null,
+  fecha_publicacion: "2026-08-18",
+  palabras_clave: [],
+};
 const modulos: ContenidoEducativo[] = [
   {
     ...base,
@@ -118,20 +130,78 @@ describe("CatalogoEducativoPage", () => {
     ).toBeInTheDocument();
   });
 
-  describe("tres tarjetas con su título adentro", () => {
-    it("el encabezado, las categorías y el video destacado van cada uno en su sección", async () => {
+  describe("orden del inicio", () => {
+    it("ayuda, buscador, aviso, avance y categorías, sin video destacado", async () => {
       renderPagina();
 
-      const encabezado = (
-        await screen.findByRole("heading", { level: 1, name: "Aprende a reciclar" })
-      ).closest("section")!;
-      expect(within(encabezado).getByText("Tu avance")).toBeInTheDocument();
-      const categorias = screen
-        .getByRole("heading", { name: "Categorías de aprendizaje" })
-        .closest("section")!;
-      expect(within(categorias).getByText(SEPARACION)).toBeInTheDocument();
-      const video = screen.getByRole("heading", { name: "Video destacado" }).closest("section")!;
-      expect(within(video).getByText("Código de colores")).toBeInTheDocument();
+      const piezas = [
+        await screen.findByRole("button", { name: "¿Cómo funciona?" }),
+        screen.getByRole("searchbox", { name: "Buscar una lección" }),
+        await screen.findByRole("region", { name: "Aviso de la semana" }),
+        screen.getByRole("heading", { name: "Tu avance" }),
+        screen.getByRole("heading", { name: "Categorías de aprendizaje" }),
+      ];
+      piezas.slice(1).forEach((pieza, i) => {
+        expect(piezas[i].compareDocumentPosition(pieza)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      });
+      expect(screen.queryByRole("heading", { name: "Video destacado" })).not.toBeInTheDocument();
+    });
+
+    it("«¿Cómo funciona?» abre una ventana con tres pasos y se cierra", async () => {
+      renderPagina();
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole("button", { name: "¿Cómo funciona?" }));
+      const ventana = screen.getByRole("dialog", { name: "¿Cómo funciona?" });
+      expect(within(ventana).getAllByRole("listitem")).toHaveLength(3);
+
+      await user.click(within(ventana).getByRole("button", { name: "Entendido" }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("buscador", () => {
+    async function buscar(texto: string) {
+      renderPagina();
+      await userEvent.type(await screen.findByRole("searchbox"), texto);
+    }
+
+    it("encuentra por el texto de la lección, sin tildes ni plural, y enlaza a ella", async () => {
+      await buscar("liquido");
+
+      expect(screen.getByRole("link", { name: /Cómo preparar el material/ })).toHaveAttribute(
+        "href",
+        `/catalogo-educativo/leccion/${modulos[1].id_contenido}`,
+      );
+    });
+
+    it("solo cuenta el comienzo de las palabras", async () => {
+      await buscar("iquido");
+
+      expect(screen.getByText(/No encontramos/)).toBeInTheDocument();
+    });
+
+    it("sin resultados lo dice", async () => {
+      await buscar("icopor");
+
+      expect(screen.getByText(/No encontramos «icopor»/)).toBeInTheDocument();
+    });
+
+    it("reporta una sola vez, al dejar de escribir, lo que no encontró", async () => {
+      await buscar("icopor");
+
+      await waitFor(() => expect(mockRegistrarBusqueda).toHaveBeenCalledWith("icopor"), {
+        timeout: 3000,
+      });
+      expect(mockRegistrarBusqueda).toHaveBeenCalledTimes(1);
+    });
+
+    it("encuentra por palabra clave y no la reporta", async () => {
+      mockListarContenido.mockResolvedValue([{ ...modulos[1], palabras_clave: ["icopor"] }]);
+      await buscar("icopor");
+
+      expect(screen.getByRole("link", { name: /Cómo preparar el material/ })).toBeInTheDocument();
+      expect(mockRegistrarBusqueda).not.toHaveBeenCalled();
     });
   });
 
@@ -252,125 +322,67 @@ describe("CatalogoEducativoPage", () => {
     });
   });
 
-  describe("video destacado", () => {
-    it("muestra el primer módulo con video, con su portada de YouTube, y abre esa lección", async () => {
-      renderPagina();
+  describe("aviso de la semana", () => {
+    const aviso = () => screen.findByRole("region", { name: "Aviso de la semana" });
 
-      const destacado = (await screen.findByRole("heading", { name: "Video destacado" })).closest(
-        "section",
-      )!;
-      expect(within(destacado).getByText("Código de colores")).toBeInTheDocument();
-      expect(destacado.querySelector("img")?.getAttribute("src")).toBe(
-        "https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg",
-      );
-      expect(within(destacado).getByRole("link")).toHaveAttribute(
-        "href",
-        `/catalogo-educativo/leccion/${modulos[0].id_contenido}`,
-      );
-    });
-
-    it("no aparece si ningún módulo tiene video", async () => {
-      mockListarContenido.mockResolvedValue([modulos[1], modulos[2]]);
-      renderPagina();
-
-      await tarjetaDe(ECOPUNTOS);
-      expect(screen.queryByRole("heading", { name: "Video destacado" })).not.toBeInTheDocument();
-    });
-  });
-
-  describe("tu semana", () => {
-    it("con una auditoría Regular muestra el resultado y abre la primera lección sin ver", async () => {
+    it("Regular: «Toca repasar», lleva a la primera lección sin ver y marca la categoría", async () => {
       mockListarHistorial.mockResolvedValue(auditoria("REGULAR"));
       renderPagina();
 
-      expect(
-        await screen.findByText(/tu conjunto salió regular en «Puntos limpios y Ecopuntos»/i),
-      ).toBeInTheDocument();
-      expect(screen.getByText("Por eso te recomendamos esta lección.")).toBeInTheDocument();
-      const recomendada = screen.getByText("Recomendado para ti").closest("a")!;
-      expect(recomendada).toHaveAttribute(
+      const caja = await aviso();
+      expect(within(caja).getByText(`Toca repasar: ${ECOPUNTOS}`)).toBeInTheDocument();
+      expect(within(caja).getByRole("link", { name: "Repasar" })).toHaveAttribute(
         "href",
         `/catalogo-educativo/leccion/${modulos[2].id_contenido}`,
       );
-      expect(within(recomendada).getByText("Dónde llevar escombros")).toBeInTheDocument();
+      expect(within(await tarjetaDe(ECOPUNTOS)).getByText("Toca repasar")).toBeInTheDocument();
     });
 
-    it("recomienda la primera lección que todavía no se ha visto, no la más reciente", async () => {
-      mockListarHistorial.mockResolvedValue(auditoria("DEFICIENTE", SEPARACION));
-      mockListarVistos.mockResolvedValue([modulos[0].id_contenido]);
-      renderPagina();
-
-      await waitFor(() => {
-        const recomendada = screen.getByText("Recomendado para ti").closest("a")!;
-        expect(recomendada).toHaveAttribute(
-          "href",
-          `/catalogo-educativo/leccion/${modulos[1].id_contenido}`,
-        );
-        expect(within(recomendada).getByText("Cómo preparar el material")).toBeInTheDocument();
-      });
-    });
-
-    it("si ya vio todas las lecciones de esa categoría, lleva a la lista de la categoría", async () => {
-      mockListarHistorial.mockResolvedValue(auditoria("REGULAR"));
+    it("si ya vio todas las de esa categoría, «Repasar» lleva a su lista", async () => {
+      mockListarHistorial.mockResolvedValue(auditoria("DEFICIENTE"));
       mockListarVistos.mockResolvedValue([modulos[2].id_contenido]);
       renderPagina();
 
-      await waitFor(() => {
-        const recomendada = screen.getByText("Recomendado para ti").closest("a")!;
-        expect(recomendada).toHaveAttribute(
+      const enlace = await within(await aviso()).findByRole("link", { name: "Repasar" });
+      await waitFor(() =>
+        expect(enlace).toHaveAttribute(
           "href",
           `/catalogo-educativo/${encodeURIComponent(ECOPUNTOS)}`,
-        );
-        expect(
-          within(recomendada).getByText("Ya viste todas las lecciones de esta categoría"),
-        ).toBeInTheDocument();
-        expect(within(recomendada).getByText("Ver categoría")).toBeInTheDocument();
-      });
-    });
-
-    it("la lección recomendada usa la portada de su categoría", async () => {
-      mockListarHistorial.mockResolvedValue(auditoria("REGULAR"));
-      mockListarCategorias.mockResolvedValue([categoria(ECOPUNTOS, PORTADA)]);
-      renderPagina();
-
-      const recomendada = (await screen.findByText("Recomendado para ti")).closest("a")!;
-      expect(recomendada.querySelector("img")?.getAttribute("src")).toMatch(
-        /\/uploads\/adjuntos\/0b9c1a0e.*\.png$/,
+        ),
       );
     });
 
-    it("con una auditoría Buena felicita y no recomienda nada", async () => {
+    it("Buena: dice que va bien y no pide repasar", async () => {
       mockListarHistorial.mockResolvedValue(auditoria("BUENA"));
       renderPagina();
 
-      expect(await screen.findByText(/¡Sigue así!/)).toBeInTheDocument();
-      expect(screen.queryByText("Recomendado para ti")).not.toBeInTheDocument();
+      const caja = await aviso();
+      expect(within(caja).getByText("Tu conjunto va bien esta semana")).toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Repasar" })).not.toBeInTheDocument();
     });
 
-    it("sin auditorías lo dice en vez de quedar vacío", async () => {
+    it("sin auditorías lo dice", async () => {
       renderPagina();
 
       expect(
-        await screen.findByText(/Todavía no hay una auditoría de tu conjunto/),
+        within(await aviso()).getByText(/Todavía no hay una auditoría de tu conjunto/),
       ).toBeInTheDocument();
     });
 
-    it("si la auditoría no coincide con ninguna categoría, no inventa una recomendación", async () => {
-      mockListarHistorial.mockResolvedValue(auditoria("DEFICIENTE", "Un tema que ya no existe"));
+    it("una categoría sin lecciones no ofrece «Repasar»", async () => {
+      mockListarHistorial.mockResolvedValue(auditoria("DEFICIENTE", "Un tema sin lecciones"));
       renderPagina();
 
-      expect(
-        await screen.findByText(/salió malo en «Un tema que ya no existe»/i),
-      ).toBeInTheDocument();
-      expect(screen.queryByText("Recomendado para ti")).not.toBeInTheDocument();
+      await aviso();
+      expect(screen.queryByRole("link", { name: "Repasar" })).not.toBeInTheDocument();
     });
 
-    it("si no se puede consultar la auditoría, el resto del catálogo se ve igual", async () => {
+    it("si no se puede consultar la auditoría, el resto se ve igual", async () => {
       mockListarHistorial.mockRejectedValue(new Error("falló"));
       renderPagina();
 
       expect(await tarjetaDe(ECOPUNTOS)).toBeInTheDocument();
-      expect(screen.queryByLabelText("Tu semana")).not.toBeInTheDocument();
+      expect(screen.queryByRole("region", { name: "Aviso de la semana" })).not.toBeInTheDocument();
     });
   });
 });

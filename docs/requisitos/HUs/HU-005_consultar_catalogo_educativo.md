@@ -35,15 +35,15 @@
 
 - **Dado que** entro a la sección "Educación",
 - **cuando** la página carga,
-- **entonces** debo ver una tarjeta por categoría, con la portada de la categoría (o una genérica), su frase, su nombre, el título de su lección más reciente y si ya la vi ("Visto" o "Sin ver"), y un "Video destacado" cuando algún módulo tiene video.
+- **entonces** debo ver, de arriba abajo: el título con la ayuda «¿Cómo funciona?» y el buscador; el aviso de la semana y «Tu avance»; y una tarjeta por categoría con su portada (o una genérica), su frase, su nombre y cuánto llevo (issue #961).
 
 ### CA-005.2 — Abrir un módulo
 
 - **Dado que** estoy viendo la lista de módulos,
 - **cuando** selecciono uno,
-- **entonces** debo ver la lista de lecciones de esa categoría, en su orden de lectura, con su número o su marca de visto, su título, una línea de resumen y, si lo tiene, «Con video». Arriba veo la cabecera de la categoría (frase, «N lecciones · M vistas», la barra de avance y el botón «Empezar» o «Continuar», o «Categoría completa»). Entrar a la categoría no marca nada como visto (issue #705).
+- **entonces** debo ver la lista de lecciones de esa categoría, en su orden de lectura, cada una con su número, su título, la miniatura de su video (o un ícono) y su estado: «Visto», «Sigue por aquí» o «Toca repasar». Arriba veo la cabecera de la categoría (frase, «N lecciones · M vistas», la barra de avance y el botón «Empezar» o «Continuar», o «Categoría completa»). Entrar a la categoría no marca nada como visto (issue #705).
 
-**Y al abrir una lección** veo su propia página, con la ruta arriba (en celular solo «‹ categoría»), la lección como una sola tarjeta (título, video, introducción, secciones con su lista, el botón de la guía oficial y la fuente al pie) y «Anterior / Siguiente» dentro de su categoría. Solo esa lección se marca como vista. Si el módulo tiene imágenes subidas por el Administrador, se ven dentro de su sección; una imagen que no sea de VerdeApp nunca se muestra. Si la lección ya no existe, se avisa con un botón al catálogo.
+**Y al abrir una lección** veo su propia página: un enlace «‹ categoría», el título, el video y la lección en una sola tarjeta (con video, el texto queda plegado en «Leer la explicación completa»; sin video, abierto), el botón de la guía oficial y la fuente. Abajo, «Anterior / Siguiente» dentro de la categoría; en la primera y la última, el lado que falta lleva a «Todas las lecciones». Solo esa lección se marca como vista. Si el módulo tiene imágenes subidas por el Administrador, se ven dentro de su sección; una imagen que no sea de VerdeApp nunca se muestra. Si la lección ya no existe, se avisa con un botón al catálogo.
 
 ### CA-005.3 — Solo lectura
 
@@ -57,17 +57,24 @@
 - **cuando** entro a la sección "Educación",
 - **entonces** debo ver un mensaje indicando que aún no hay contenido disponible, en vez de una lista vacía sin explicación.
 
-### CA-005.5 — Tu semana
+### CA-005.5 — Aviso de la semana
 
-- **Dado que** mi conjunto tiene una auditoría,
-- **cuando** entro a "Aprende a reciclar",
-- **entonces** debo ver arriba cómo salió el conjunto en la última auditoría y, si fue Regular o Malo y la categoría calificada tiene lecciones, la lección recomendada con un botón "Ver lección". Si salió Bueno me felicita, y si no hay auditorías el bloque lo dice. Si la consulta falla, el resto del catálogo se ve igual.
+- **Dado que** entro a "Aprende a reciclar",
+- **cuando** la página carga,
+- **entonces** veo siempre un aviso según la última auditoría de mi conjunto: verde si salió Bueno; ámbar «Toca repasar», con el botón «Repasar», si salió Regular o Malo; y, si no hay auditorías, lo dice. Las lecciones de la categoría calificada salen como «Toca repasar» hasta que una auditoría nueva salga Buena. Si la consulta falla, el resto del catálogo se ve igual.
 
 ### CA-005.6 — Lecciones vistas y avance
 
-- **Dado que** abro una categoría de "Aprende a reciclar",
+- **Dado que** abro una lección,
 - **cuando** la página carga,
-- **entonces** todos sus módulos quedan marcados como vistos para mí en el servidor (se mantienen si cambio de equipo o de navegador), y el encabezado de la categoría muestra "Visto".
-- **Y** en el catálogo cada categoría dice "Visto" solo si todos sus módulos están vistos, y una tarjeta de avance dice "N de M lecciones vistas" con una barra de progreso.
+- **entonces** esa lección queda marcada como vista para mí en el servidor (se mantiene si cambio de equipo o de navegador).
+- **Y** el catálogo dice "N de M lecciones vistas" con una barra de progreso, y cada categoría dice cuánto llevo.
 - **Y** si no se puede consultar o guardar lo visto, las páginas se ven igual, sin la marca y sin mensaje de error.
 - Solo un Residente tiene lecciones vistas: los demás roles reciben 403 en esos endpoints. Cada Residente ve únicamente las suyas.
+
+### CA-005.7 — Buscar una lección
+
+- **Dado que** tengo una duda puntual,
+- **cuando** escribo al menos 3 letras en el buscador,
+- **entonces** veo las lecciones que tienen palabras que empiezan así en el título, la categoría, el texto o las palabras clave, sin importar tildes ni mayúsculas.
+- **Y** si no hay ninguna, se avisa, y la palabra queda guardada sin decir quién la buscó.

@@ -48,7 +48,7 @@ El conjunto de todos los endpoints se llama **API**. La de VerdeApp tiene 104 en
 
 ### 1.3 La base de datos: donde queda todo guardado
 
-La **base de datos** guarda la información de forma permanente, aunque se apague el programa. Está organizada en **tablas**. Cada fila de una tabla es un registro (un usuario, una auditoría) y cada columna es un dato (el correo, la fecha). VerdeApp usa **PostgreSQL**, un programa especializado en guardar y buscar datos, y tiene **30 tablas**.
+La **base de datos** guarda la información de forma permanente, aunque se apague el programa. Está organizada en **tablas**. Cada fila de una tabla es un registro (un usuario, una auditoría) y cada columna es un dato (el correo, la fecha). VerdeApp usa **PostgreSQL**, un programa especializado en guardar y buscar datos, y tiene **32 tablas**.
 
 **Qué problema resuelve:** el backend, por sí solo, olvida todo cuando se apaga. La base de datos es la memoria permanente del sistema.
 

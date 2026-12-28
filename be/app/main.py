@@ -18,7 +18,7 @@ from app.routers import conjunto_panel
 from app.routers import reciclador_conjunto
 from app.routers import directorio
 from app.routers import notificaciones
-from app.routers import categoria_educativa, contenido_educativo
+from app.routers import busqueda_sin_resultado, categoria_educativa, contenido_educativo
 from app.routers import comunicados
 from app.routers import novedades
 from app.routers import novedades_enviadas
@@ -192,6 +192,7 @@ app.include_router(conjunto_panel.router)
 app.include_router(reciclador_conjunto.router)
 app.include_router(directorio.router)
 app.include_router(notificaciones.router)
+app.include_router(busqueda_sin_resultado.router)
 app.include_router(categoria_educativa.router)
 app.include_router(contenido_educativo.router)
 app.include_router(comunicados.router)

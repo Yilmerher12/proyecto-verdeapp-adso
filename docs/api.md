@@ -12,8 +12,8 @@
 
 | Campo | Valor |
 |---|---|
-| **Fecha** | 20 de noviembre de 2026 |
-| **Endpoints** | 108 en 18 routers: 96 piden sesión, 5 piden un token especial y 7 son públicos |
+| **Fecha** | 28 de diciembre de 2026 |
+| **Endpoints** | 112 en 19 routers: 100 piden sesión, 5 piden un token especial y 7 son públicos |
 | **Prefijo** | Todos empiezan por `/api/v1` |
 | **Formato** | JSON (los archivos subidos se envían como formulario de archivos) |
 | **Documentos hermanos** | [Requisitos funcionales](requisitos/RFs/) (reglas de negocio de cada endpoint) · [Arquitectura](arquitectura.md) · [README del backend](../be/README.md) |
@@ -215,6 +215,17 @@ Con `ENVIRONMENT=production` las tres responden 404 a propósito, para no entreg
 | PUT | `/api/v1/contenido-educativo/{id_contenido}` | Admin del Sistema | Edita un módulo educativo. |
 | DELETE | `/api/v1/contenido-educativo/{id_contenido}` | Admin del Sistema | Elimina un módulo educativo. |
 
+### Búsquedas sin resultado: `/api/v1/busquedas-sin-resultado`
+
+4 endpoints.
+
+| Método | Ruta | Quién puede usarlo | Qué hace |
+|---|---|---|---|
+| POST | `/api/v1/busquedas-sin-resultado` | Cualquier rol con sesión | Reporta una búsqueda de «Aprende a reciclar» que no encontró nada (20 por minuto). |
+| GET | `/api/v1/busquedas-sin-resultado` | Admin del Sistema | Lista las pendientes, paginadas. |
+| POST | `/api/v1/busquedas-sin-resultado/{id_busqueda}/asignar` | Admin del Sistema | Guarda la palabra en las palabras clave de un módulo. |
+| DELETE | `/api/v1/busquedas-sin-resultado/{id_busqueda}` | Admin del Sistema | Descarta la palabra. |
+
 ### Categorías educativas: `/api/v1/categorias-educativas`
 
 4 endpoints.
@@ -296,7 +307,7 @@ Con `ENVIRONMENT=production` las tres responden 404 a propósito, para no entreg
 
 ## 4. Cómo comprobar que está al día
 
-Desde `be/`, este comando cuenta los endpoints del código; el resultado debe ser **108**, igual que arriba:
+Desde `be/`, este comando cuenta los endpoints del código; el resultado debe ser **112**, igual que arriba:
 
 ```bash
 uv run python -c "from app.main import app; print(sum(len(m) for m in app.openapi()['paths'].values()))"
