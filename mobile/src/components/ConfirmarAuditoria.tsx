@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 
 import { textoDeProgreso } from "@/api/subida";
-import { etiquetaDeTema } from "@/auditoria/temas";
 import { VentanaConfirmacion } from "@/components/VentanaConfirmacion";
 
 // ¿Qué? La ventana «¿Enviar esta auditoría?»: dice qué se va a calificar (tema, nivel y conjunto), avisa que no se podrá editar y,
@@ -28,7 +27,7 @@ export function ConfirmarAuditoria({
   const { t } = useTranslation();
   const mensaje = [
     t("auditorias.form.confirmDescripcion", {
-      tema: datos ? etiquetaDeTema(datos.tema) : "",
+      tema: datos?.tema ?? "",
       nivel: datos?.nivel ?? "",
       conjunto: datos?.conjunto ?? "",
     }),

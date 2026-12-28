@@ -1,6 +1,6 @@
 import { isAxiosError } from "axios";
 import { Image } from "expo-image";
-import { useRef, useState, type ComponentRef } from "react";
+import { useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
@@ -42,10 +42,11 @@ export function DetalleAuditoria({ id }: { id: string }) {
     return <EstadoDeError error={error} alReintentar={() => void recargar()} />;
   }
   if (!auditoria) return <EsqueletoLista filas={3} />;
-  return <Contenido auditoria={auditoria} />;
+  return <ContenidoAuditoria auditoria={auditoria} />;
 }
 
-function Contenido({ auditoria }: { auditoria: Auditoria }) {
+// ¿Qué? La ficha ya cargada; la usa también el Administrador del Sistema, que no puede pedirla por id.
+export function ContenidoAuditoria({ auditoria, pie }: { auditoria: Auditoria; pie?: ReactNode }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const { perfil } = useSesion();
@@ -79,6 +80,7 @@ function Contenido({ auditoria }: { auditoria: Auditoria }) {
         </Tarjeta>
 
         <TarjetaDeDetalles titulo={t("auditorias.detalle.titulo")} filas={filas} />
+        {pie}
       </ScrollView>
       <DestelloDeBorde color={theme[NIVELES[nivel].relleno]} />
     </View>

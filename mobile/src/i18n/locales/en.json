@@ -239,7 +239,9 @@
     "nuevoPunto": "New collection point",
     "editarPunto": "Edit collection point",
     "comentariosPunto": "Internal notes",
-    "solicitudSoporte": "Support request"
+    "solicitudSoporte": "Support request",
+    "modulo": "Module",
+    "calificacion": "Rating"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -1504,5 +1506,68 @@
       "autorEliminado": "Deleted account",
       "de": "{{autor}} · {{fecha}}"
     }
+  },
+  "contenidoAdmin": {
+    "buscar": "Search a module",
+    "nueva": "New category",
+    "modulos_one": "{{count}} module",
+    "modulos_other": "{{count}} modules",
+    "sinModulos": "There are no modules in this category yet.",
+    "vacioTitulo": "No categories",
+    "vacioMensaje": "There are no categories yet. Tap “+ New category”.",
+    "sinResultados": "No module matches the search.",
+    "acciones": "Actions for category {{nombre}}",
+    "editar": "Edit category",
+    "eliminar": "Delete category",
+    "enUso": "Cannot delete: it has modules or audits",
+    "eliminarTitulo": "Delete “{{nombre}}”?",
+    "eliminarMensaje": "This action cannot be undone.",
+    "eliminarSi": "Yes, delete",
+    "eliminada": "Category deleted.",
+    "creada": "Category created.",
+    "guardada": "Category saved.",
+    "nombre": "Name",
+    "frase": "Phrase",
+    "frasePlaceholder": "What it is about, in one line",
+    "portada": "Cover (optional)",
+    "crear": "Create category",
+    "repetida": "The category “{{nombre}}” already exists.",
+    "moduloNoDisponible": "Module not available",
+    "moduloNoDisponibleMensaje": "This module no longer exists.",
+    "pestanas": {
+      "modulos": "Modules",
+      "calificaciones": "Ratings"
+    }
+  },
+  "calificaciones": {
+    "periodo": "Period",
+    "semana": "Week",
+    "mes": "Month",
+    "rango": "Custom",
+    "desde": "From",
+    "hasta": "To",
+    "anterior": "Previous period",
+    "siguiente": "Next period",
+    "ultimaSemana": "Last week with data",
+    "verEstaSemana": "See this week",
+    "buscar": "Search complex or note",
+    "localidad": "District",
+    "todasLocalidades": "All districts",
+    "todosConjuntos": "All complexes",
+    "quitarConjunto": "Remove complex",
+    "orden": "Order",
+    "ordenes": {
+      "criticas": "Worst rating first",
+      "recientes": "Most recent",
+      "conjunto": "By complex"
+    },
+    "vacioTitulo": "No ratings",
+    "vacioMensaje": "There are no ratings with these filters yet.",
+    "recomendado": "Recommended content",
+    "sinRecomendacion": "A Good rating creates no recommendation.",
+    "filtros": "Filters",
+    "filtrosActivos": "Filters ({{count}} active)",
+    "conjunto": "Complex",
+    "verResultados": "See results"
   }
 }

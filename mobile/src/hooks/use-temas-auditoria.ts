@@ -2,16 +2,16 @@ import { useEffect, useRef, useState } from "react";
 
 import { api } from "@/api/cliente";
 import type { components } from "@/api/esquema-api";
-import { temasAuditables } from "@/auditoria/temas";
 
-type Contenido = components["schemas"]["ContenidoEducativoResponse"];
+type Categoria = components["schemas"]["CategoriaEducativaResponse"];
+export type Tema = { id: string; nombre: string };
 
-// ¿Qué? Los temas que se pueden elegir al auditar, sacados del catálogo educativo (`GET /contenido-educativo`).
+// ¿Qué? Los temas que se pueden elegir al auditar: las categorías auditables (`GET /categorias-educativas`).
 // ¿Para qué? El campo «Tema relacionado» del formulario de auditoría.
 // ¿Impacto? `temas` es `undefined` mientras carga. Si falla deja `error` y `recargar()` vuelve a pedir: sin temas no se puede
 //           enviar la auditoría, así que el formulario ofrece «Reintentar» en vez de quedarse con la lista vacía.
 export function useTemasAuditoria() {
-  const [temas, setTemas] = useState<string[] | undefined>(undefined);
+  const [temas, setTemas] = useState<Tema[] | undefined>(undefined);
   const [error, setError] = useState<unknown>(null);
   const pedirRef = useRef<() => Promise<void>>(async () => {});
 
@@ -19,9 +19,13 @@ export function useTemasAuditoria() {
     let activo = true;
     async function pedir() {
       try {
-        const { data } = await api.get<Contenido[]>("/api/v1/contenido-educativo");
+        const { data } = await api.get<Categoria[]>("/api/v1/categorias-educativas");
         if (!activo) return;
-        setTemas(temasAuditables(data));
+        setTemas(
+          data
+            .filter((c) => c.auditable)
+            .map((c) => ({ id: c.id_categoria, nombre: c.nombre_corto ?? c.nombre })),
+        );
         setError(null);
       } catch (fallo) {
         if (activo) setError(fallo);

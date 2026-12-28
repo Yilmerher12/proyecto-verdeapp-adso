@@ -5,7 +5,6 @@ import { renderRouter } from "expo-router/testing-library";
 import { router } from "expo-router";
 
 import { registrarAlExpirarSesion } from "@/api/cliente";
-import { etiquetaDeTema, temasAuditables } from "@/auditoria/temas";
 import { borrarTokens, guardarTokens } from "@/auth/tokens";
 import { Colors } from "@/constants/theme";
 import i18n from "@/i18n";
@@ -26,15 +25,38 @@ const conjunto = (id: string, nombre: string) => ({
 });
 const A = conjunto("c-a", "Torres del Sol");
 const B = conjunto("c-b", "Villa Verde");
-const modulo = (categoria: string) => ({ modulo_categoria: categoria, titulo_tema: "x" });
-
-const CATALOGO = [
-  modulo("Tipos de residuos y su preparación"),
-  modulo("Tipos de residuos y su preparación"),
-  modulo("Economía circular y aprovechamiento"),
-  modulo("Separación en la fuente y código de colores"),
-  modulo("Aparatos, llantas y baterías"),
-  modulo("Marco distrital y consumo responsable"),
+const CATEGORIAS = [
+  {
+    id_categoria: "s",
+    nombre: "Separación en la fuente y código de colores",
+    nombre_corto: "Separación por colores de bolsa",
+    auditable: true,
+  },
+  {
+    id_categoria: "t",
+    nombre: "Tipos de residuos y su preparación",
+    nombre_corto: "Cómo preparar el material",
+    auditable: true,
+  },
+  {
+    id_categoria: "e",
+    nombre: "Economía circular y aprovechamiento",
+    nombre_corto: "Por qué es importante reciclar",
+    auditable: false,
+  },
+  {
+    id_categoria: "m",
+    nombre: "Marco distrital y consumo responsable",
+    nombre_corto: "Cantidad de basura generada",
+    auditable: true,
+  },
+  {
+    id_categoria: "a",
+    nombre: "Aparatos, llantas y baterías",
+    nombre_corto: null,
+    auditable: false,
+  },
+  { id_categoria: "n", nombre: "Compostaje", nombre_corto: null, auditable: true },
 ];
 
 async function abrir({
@@ -50,9 +72,9 @@ async function abrir({
     if (esRuta(config, "auditorias-conjunto/mias")) {
       return { status: 200, data: { items: [], total: 0 } };
     }
-    if (esRuta(config, "contenido-educativo")) {
+    if (esRuta(config, "categorias-educativas")) {
       return catalogo === 200
-        ? { status: 200, data: CATALOGO }
+        ? { status: 200, data: CATEGORIAS }
         : { status: 500, data: { detail: "Falló" } };
     }
     return { status: 200, data: perfilDePrueba({ role_id: 3 }) };
@@ -101,7 +123,7 @@ describe("Formulario de auditoría", () => {
     expect(screen.getByText("Así lo verá el conjunto")).toBeOnTheScreen();
   });
 
-  it("el tema se elige del catálogo, con su nombre simple y sin las categorías no auditables", async () => {
+  it("el tema es una categoría auditable, con su nombre corto si lo tiene", async () => {
     await abrir();
     await userEvent.press(
       await screen.findByRole("button", { name: "Tema relacionado: Selecciona un tema..." }),
@@ -110,6 +132,7 @@ describe("Formulario de auditoría", () => {
     expect(await screen.findByText("Separación por colores de bolsa")).toBeOnTheScreen();
     expect(screen.getByText("Cómo preparar el material")).toBeOnTheScreen();
     expect(screen.getByText("Cantidad de basura generada")).toBeOnTheScreen();
+    expect(screen.getByText("Compostaje")).toBeOnTheScreen();
     expect(screen.queryByText("Por qué es importante reciclar")).toBeNull();
     expect(screen.queryByText("Aparatos, llantas y baterías")).toBeNull();
 
@@ -177,22 +200,5 @@ describe("Formulario de auditoría", () => {
 
     expect(await screen.findByText("Pick a face")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Submit audit" })).toBeDisabled();
-  });
-});
-
-describe("Temas de la auditoría", () => {
-  it("salen en el orden del catálogo, sin repetirse ni incluir las no auditables", () => {
-    expect(temasAuditables(CATALOGO)).toEqual([
-      "Separación en la fuente y código de colores",
-      "Tipos de residuos y su preparación",
-      "Marco distrital y consumo responsable",
-    ]);
-  });
-
-  it("una categoría nueva va al final y se muestra con su nombre real", () => {
-    const temas = temasAuditables([...CATALOGO, modulo("Compostaje")]);
-    expect(temas[temas.length - 1]).toBe("Compostaje");
-    expect(etiquetaDeTema("Compostaje")).toBe("Compostaje");
-    expect(etiquetaDeTema("Tipos de residuos y su preparación")).toBe("Cómo preparar el material");
   });
 });

@@ -8,6 +8,9 @@ import type { NivelDesempeno } from "@/desempeno/calculos";
 //           en `IconoNivel`) y su nombre. Cambió de ✓ − ✕ a caritas en el rediseño #847 (issue #859). Los colores son nombres del tema (`useTheme()`), no valores sueltos.
 export type CaraDeNivel = "sonrisa" | "neutra" | "triste";
 
+// ¿Qué? Transparencia del tono suave de un nivel sin elegir: su color al 15 % (en hexadecimal).
+export const TONO_SUAVE = "26";
+
 export const NIVELES: Record<
   NivelDesempeno,
   { cara: CaraDeNivel; relleno: keyof ThemeColors; numero: keyof ThemeColors }

@@ -50,10 +50,17 @@ async function abrir() {
       };
     }
     if (esRuta(config, "mias/ultimas")) return { status: 200, data: [] };
-    if (esRuta(config, "contenido-educativo")) {
+    if (esRuta(config, "categorias-educativas")) {
       return {
         status: 200,
-        data: [{ modulo_categoria: "Tipos de residuos y su preparación", titulo_tema: "x" }],
+        data: [
+          {
+            id_categoria: "cat-t",
+            nombre: "Tipos de residuos y su preparación",
+            nombre_corto: "Cómo preparar el material",
+            auditable: true,
+          },
+        ],
       };
     }
     return { status: 200, data: perfilDePrueba({ role_id: 3 }) };

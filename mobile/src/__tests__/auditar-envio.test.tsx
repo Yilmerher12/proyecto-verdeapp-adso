@@ -60,10 +60,17 @@ async function abrir() {
       };
     }
     if (esRuta(config, "mias/ultimas")) return { status: 200, data: [] };
-    if (esRuta(config, "contenido-educativo")) {
+    if (esRuta(config, "categorias-educativas")) {
       return {
         status: 200,
-        data: [{ modulo_categoria: "Tipos de residuos y su preparación", titulo_tema: "x" }],
+        data: [
+          {
+            id_categoria: "cat-t",
+            nombre: "Tipos de residuos y su preparación",
+            nombre_corto: "Cómo preparar el material",
+            auditable: true,
+          },
+        ],
       };
     }
     if (config.method === "post" && esRuta(config, "auditorias-conjunto")) {
@@ -166,7 +173,7 @@ describe("Envío de la auditoría", () => {
     const formulario = campos();
     expect(formulario.get("id_conjunto_residencial")).toBe("c-a");
     expect(formulario.get("nivel_desempeno")).toBe("REGULAR");
-    expect(formulario.get("tema_educativo")).toBe("Tipos de residuos y su preparación");
+    expect(formulario.get("id_categoria")).toBe("cat-t");
     expect(formulario.get("descripcion")).toBe("Papel mojado");
     expect(formulario.getAll("evidencias")).toHaveLength(2);
     expect(await screen.findByText("Auditoría enviada.")).toBeOnTheScreen();

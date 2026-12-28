@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useTranslation } from "react-i18next";
 
-import { etiquetaDeTema } from "@/auditoria/temas";
 import { Boton } from "@/components/Boton";
 import { BotonesFijos } from "@/components/BotonesFijos";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
@@ -14,7 +13,8 @@ import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { Tarjeta } from "@/components/Tarjeta";
 import { Espacios } from "@/constants/theme";
 import type { NivelDesempeno } from "@/desempeno/calculos";
-import { NIVELES } from "@/desempeno/niveles";
+import { NIVELES, TONO_SUAVE } from "@/desempeno/niveles";
+import type { Tema } from "@/hooks/use-temas-auditoria";
 import { useTheme } from "@/hooks/use-theme";
 import type { ConjuntoAutorizado } from "@/reciclador/reglas";
 
@@ -29,9 +29,6 @@ export type DatosAuditoria = {
 };
 
 const ORDEN_NIVELES: NivelDesempeno[] = ["BUENA", "REGULAR", "DEFICIENTE"];
-
-// ¿Qué? Transparencia del tono suave de un nivel sin elegir: el mismo color del tema, al 15 % (en hexadecimal).
-const TONO_SUAVE = "26";
 
 // ¿Qué? El formulario de auditoría en tres tarjetas (conjunto y tema; resultado y descripción; fotos) con «Cancelar» y
 //       «Enviar auditoría» fijos abajo (issue #930).
@@ -53,7 +50,7 @@ export function FormularioAuditoria({
   fotosSlot,
 }: {
   conjuntos: ConjuntoAutorizado[];
-  temas: string[];
+  temas: Tema[];
   conjuntoInicial?: string;
   fotos: number;
   deshabilitado?: boolean;
@@ -107,10 +104,7 @@ export function FormularioAuditoria({
             {t("auditorias.form.temaLabel")}
           </Text>
           <SelectorConjunto
-            conjuntos={[
-              { id: "", nombre: t("auditorias.form.temaPlaceholder") },
-              ...temas.map((c) => ({ id: c, nombre: etiquetaDeTema(c) })),
-            ]}
+            conjuntos={[{ id: "", nombre: t("auditorias.form.temaPlaceholder") }, ...temas]}
             activo={tema}
             onCambiar={setTema}
             etiqueta={t("auditorias.form.temaLabel")}

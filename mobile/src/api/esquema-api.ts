@@ -1164,6 +1164,42 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/categorias-educativas": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Listar las categorías, en su orden */
+    get: operations["listar_api_v1_categorias_educativas_get"];
+    put?: never;
+    /** Crear una categoría */
+    post: operations["crear_api_v1_categorias_educativas_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/categorias-educativas/{id_categoria}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Editar una categoría */
+    put: operations["editar_api_v1_categorias_educativas__id_categoria__put"];
+    post?: never;
+    /** Eliminar una categoría vacía */
+    delete: operations["eliminar_api_v1_categorias_educativas__id_categoria__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/contenido-educativo": {
     parameters: {
       query?: never;
@@ -2002,6 +2038,11 @@ export interface components {
        * @enum {string}
        */
       nivel_desempeno: "BUENA" | "REGULAR" | "DEFICIENTE";
+      /**
+       * Id Categoria
+       * Format: uuid
+       */
+      id_categoria: string;
       /** Tema Educativo */
       tema_educativo: string;
       /** Descripcion */
@@ -2048,6 +2089,11 @@ export interface components {
        * @enum {string}
        */
       nivel_desempeno: "BUENA" | "REGULAR" | "DEFICIENTE";
+      /**
+       * Id Categoria
+       * Format: uuid
+       */
+      id_categoria: string;
       /** Tema Educativo */
       tema_educativo: string;
       /** Descripcion */
@@ -2100,8 +2146,11 @@ export interface components {
        * @enum {string}
        */
       nivel_desempeno: "BUENA" | "REGULAR" | "DEFICIENTE";
-      /** Tema Educativo */
-      tema_educativo: string;
+      /**
+       * Id Categoria
+       * Format: uuid
+       */
+      id_categoria: string;
       /** Descripcion */
       descripcion?: string | null;
       /** Evidencias */
@@ -2144,6 +2193,49 @@ export interface components {
       habilitado: boolean;
       /** Motivo */
       motivo?: string | null;
+    };
+    /**
+     * CategoriaEducativaEntrada
+     * @description ¿Qué? Lo que el Administrador del Sistema escribe al crear o editar. El orden, si se audita y el nombre corto
+     *     no se editan desde la pantalla: una categoría nueva queda al final, auditable y sin nombre corto.
+     */
+    CategoriaEducativaEntrada: {
+      /** Nombre */
+      nombre: string;
+      /** Frase */
+      frase: string;
+      /** Url Portada */
+      url_portada?: string | null;
+    };
+    /** CategoriaEducativaResponse */
+    CategoriaEducativaResponse: {
+      /**
+       * Id Categoria
+       * Format: uuid
+       */
+      id_categoria: string;
+      /** Nombre */
+      nombre: string;
+      /** Frase */
+      frase: string;
+      /** Url Portada */
+      url_portada?: string | null;
+      /** Orden */
+      orden: number;
+      /** Auditable */
+      auditable: boolean;
+      /** Nombre Corto */
+      nombre_corto?: string | null;
+      /**
+       * Total Modulos
+       * @default 0
+       */
+      total_modulos: number;
+      /**
+       * Puede Eliminarse
+       * @default true
+       */
+      puede_eliminarse: boolean;
     };
     /** ChangePasswordRequest */
     ChangePasswordRequest: {
@@ -2357,8 +2449,11 @@ export interface components {
     };
     /** ContenidoEducativoCreate */
     ContenidoEducativoCreate: {
-      /** Modulo Categoria */
-      modulo_categoria: string;
+      /**
+       * Id Categoria
+       * Format: uuid
+       */
+      id_categoria: string;
       /** Titulo Tema */
       titulo_tema: string;
       /** Cuerpo Texto */
@@ -2372,8 +2467,11 @@ export interface components {
     };
     /** ContenidoEducativoResponse */
     ContenidoEducativoResponse: {
-      /** Modulo Categoria */
-      modulo_categoria: string;
+      /**
+       * Id Categoria
+       * Format: uuid
+       */
+      id_categoria: string;
       /** Titulo Tema */
       titulo_tema: string;
       /** Cuerpo Texto */
@@ -2389,6 +2487,8 @@ export interface components {
        * Format: uuid
        */
       id_contenido: string;
+      /** Modulo Categoria */
+      modulo_categoria: string;
       /**
        * Fecha Publicacion
        * Format: date
@@ -2399,8 +2499,11 @@ export interface components {
     };
     /** ContenidoEducativoUpdate */
     ContenidoEducativoUpdate: {
-      /** Modulo Categoria */
-      modulo_categoria: string;
+      /**
+       * Id Categoria
+       * Format: uuid
+       */
+      id_categoria: string;
       /** Titulo Tema */
       titulo_tema: string;
       /** Cuerpo Texto */
@@ -3403,11 +3506,6 @@ export interface components {
        * @default 0
        */
       malo: number;
-      /**
-       * Temas Con Recomendacion
-       * @default []
-       */
-      temas_con_recomendacion: string[];
     };
     /** SemanaDesempeno */
     SemanaDesempeno: {
@@ -5554,6 +5652,123 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EstadoRecicladorConjuntoResponse"][];
+        };
+      };
+    };
+  };
+  listar_api_v1_categorias_educativas_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CategoriaEducativaResponse"][];
+        };
+      };
+    };
+  };
+  crear_api_v1_categorias_educativas_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CategoriaEducativaEntrada"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CategoriaEducativaResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  editar_api_v1_categorias_educativas__id_categoria__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id_categoria: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CategoriaEducativaEntrada"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CategoriaEducativaResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  eliminar_api_v1_categorias_educativas__id_categoria__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id_categoria: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };
