@@ -3564,6 +3564,196 @@
         ]
       }
     },
+    "/api/v1/busquedas-sin-resultado": {
+      "post": {
+        "tags": [
+          "contenido-educativo"
+        ],
+        "summary": "Reportar una búsqueda sin resultado",
+        "operationId": "registrar_api_v1_busquedas_sin_resultado_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BusquedaEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "contenido-educativo"
+        ],
+        "summary": "Listar las búsquedas sin resultado",
+        "operationId": "listar_api_v1_busquedas_sin_resultado_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusquedasResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/busquedas-sin-resultado/{id_busqueda}/asignar": {
+      "post": {
+        "tags": [
+          "contenido-educativo"
+        ],
+        "summary": "Asignar la palabra a un módulo",
+        "operationId": "asignar_api_v1_busquedas_sin_resultado__id_busqueda__asignar_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_busqueda",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id Busqueda"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AsignarBusquedaEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/busquedas-sin-resultado/{id_busqueda}": {
+      "delete": {
+        "tags": [
+          "contenido-educativo"
+        ],
+        "summary": "Descartar una búsqueda",
+        "operationId": "descartar_api_v1_busquedas_sin_resultado__id_busqueda__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_busqueda",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id Busqueda"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/categorias-educativas": {
       "get": {
         "tags": [
@@ -6598,6 +6788,20 @@
         "title": "AlcanceNovedad",
         "description": "¿Qué? A quién va dirigida una novedad de plataforma (CA-032.1)."
       },
+      "AsignarBusquedaEntrada": {
+        "properties": {
+          "id_contenido": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id Contenido"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_contenido"
+        ],
+        "title": "AsignarBusquedaEntrada"
+      },
       "AsignarConjuntoAdicionalRequest": {
         "properties": {
           "id_administrador": {
@@ -6967,6 +7171,70 @@
           "archivo"
         ],
         "title": "Body_subir_foto_perfil_api_v1_users_me_foto_perfil_post"
+      },
+      "BusquedaEntrada": {
+        "properties": {
+          "palabra": {
+            "type": "string",
+            "title": "Palabra"
+          }
+        },
+        "type": "object",
+        "required": [
+          "palabra"
+        ],
+        "title": "BusquedaEntrada"
+      },
+      "BusquedaResponse": {
+        "properties": {
+          "id_busqueda": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id Busqueda"
+          },
+          "palabra": {
+            "type": "string",
+            "title": "Palabra"
+          },
+          "veces": {
+            "type": "integer",
+            "title": "Veces"
+          },
+          "ultima_vez": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ultima Vez"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_busqueda",
+          "palabra",
+          "veces",
+          "ultima_vez"
+        ],
+        "title": "BusquedaResponse"
+      },
+      "BusquedasResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BusquedaResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "BusquedasResponse"
       },
       "CambiarEstadoAgendaRequest": {
         "properties": {
@@ -7652,6 +7920,13 @@
             "type": "string",
             "title": "Modulo Categoria"
           },
+          "palabras_clave": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Palabras Clave"
+          },
           "fecha_publicacion": {
             "type": "string",
             "format": "date",
@@ -7669,6 +7944,7 @@
           "cuerpo_texto",
           "id_contenido",
           "modulo_categoria",
+          "palabras_clave",
           "fecha_publicacion",
           "orden"
         ],

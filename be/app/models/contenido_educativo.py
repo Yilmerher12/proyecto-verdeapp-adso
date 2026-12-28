@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Date, ForeignKey, Integer, String, Text, text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import relationship
 from app.database import Base
 from app.utils.ids import generar_uuid4
@@ -37,6 +37,8 @@ class ContenidoEducativo(Base):
     #           que listarla en COLUMNAS_CON_ADJUNTOS (limpiar_adjuntos.py), o la
     #           limpieza borraría imágenes que sí se usan.
     url_imagen = Column(String(500), nullable=True)
+    # ¿Qué? Otras formas de pedir la lección («icopor», «tarro»). Se llenan al asignar una búsqueda sin resultado.
+    palabras_clave = Column(ARRAY(String(60)), nullable=False, default=list, server_default=text("'{}'"))
 
     categoria = relationship("CategoriaEducativa", lazy="joined", innerjoin=True)
 
