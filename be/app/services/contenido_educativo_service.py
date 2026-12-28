@@ -15,6 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session, selectinload
 
+from app.models.categoria_educativa import CategoriaEducativa
 from app.models.conjunto_residencial import ConjuntoResidencial
 from app.models.contenido_educativo import ContenidoEducativo
 from app.models.contenido_educativo_envio import ContenidoEducativoEnvio
@@ -23,6 +24,7 @@ from app.schemas.contenido_educativo import (
     ContenidoEducativoCreate,
     ContenidoEducativoUpdate,
 )
+from app.services import categoria_educativa_service
 from app.services.notificaciones_helpers import crear_notificacion, residentes_del_conjunto
 
 
@@ -33,8 +35,9 @@ def listar_contenido(db: Session) -> list[ContenidoEducativo]:
     ¿Impacto? Antes salía del más reciente al más antiguo. Si dos módulos de una categoría tienen el
               mismo orden, el más reciente va primero (desempate estable).
     """
-    stmt = select(ContenidoEducativo).order_by(
-        ContenidoEducativo.modulo_categoria,
+    stmt = select(ContenidoEducativo).join(ContenidoEducativo.categoria).order_by(
+        CategoriaEducativa.orden,
+        CategoriaEducativa.nombre,
         ContenidoEducativo.orden,
         ContenidoEducativo.fecha_publicacion.desc(),
         ContenidoEducativo.titulo_tema,
@@ -42,9 +45,9 @@ def listar_contenido(db: Session) -> list[ContenidoEducativo]:
     return list(db.execute(stmt).scalars().all())
 
 
-def _siguiente_orden(db: Session, categoria: str) -> int:
+def _siguiente_orden(db: Session, id_categoria: UUID) -> int:
     """El número que sigue al último módulo de esa categoría (1 si la categoría es nueva)."""
-    ultimo = db.scalar(select(func.max(ContenidoEducativo.orden)).where(ContenidoEducativo.modulo_categoria == categoria))
+    ultimo = db.scalar(select(func.max(ContenidoEducativo.orden)).where(ContenidoEducativo.id_categoria == id_categoria))
     return (ultimo or 0) + 1
 
 
@@ -59,15 +62,16 @@ def obtener_contenido_o_404(db: Session, id_contenido: UUID) -> ContenidoEducati
 
 
 def crear_contenido(db: Session, data: ContenidoEducativoCreate) -> ContenidoEducativo:
+    categoria_educativa_service.obtener_o_404(db, data.id_categoria)
     contenido = ContenidoEducativo(
-        modulo_categoria=data.modulo_categoria,
+        id_categoria=data.id_categoria,
         titulo_tema=data.titulo_tema,
         cuerpo_texto=data.cuerpo_texto,
         url_video=data.url_video,
         url_guia=data.url_guia,
         url_imagen=data.url_imagen,
         fecha_publicacion=date.today(),
-        orden=_siguiente_orden(db, data.modulo_categoria),
+        orden=_siguiente_orden(db, data.id_categoria),
     )
     db.add(contenido)
     db.commit()
@@ -80,9 +84,10 @@ def editar_contenido(
 ) -> ContenidoEducativo:
     contenido = obtener_contenido_o_404(db, id_contenido)
     # ¿Qué? Un módulo que cambia de categoría pasa al final de la nueva (su número viejo ya no tiene sentido ahí).
-    if data.modulo_categoria != contenido.modulo_categoria:
-        contenido.orden = _siguiente_orden(db, data.modulo_categoria)
-    contenido.modulo_categoria = data.modulo_categoria
+    if data.id_categoria != contenido.id_categoria:
+        categoria_educativa_service.obtener_o_404(db, data.id_categoria)
+        contenido.orden = _siguiente_orden(db, data.id_categoria)
+        contenido.id_categoria = data.id_categoria
     contenido.titulo_tema = data.titulo_tema
     contenido.cuerpo_texto = data.cuerpo_texto
     contenido.url_video = data.url_video

@@ -11,12 +11,18 @@ from fastapi.testclient import TestClient
 
 from app.models.contenido_educativo_visto import ContenidoEducativoVisto
 
+import pytest
+
+from app.tests.conftest import id_categoria_prueba
+
+pytestmark = pytest.mark.usefixtures("categorias")
+
 URL = "/api/v1/contenido-educativo"
 
 
 def _payload(**cambios):
     datos = {
-        "modulo_categoria": "Separación en la fuente",
+        "id_categoria": id_categoria_prueba("Separación en la fuente"),
         "titulo_tema": "Código de colores de bolsas",
         "cuerpo_texto": "Blanco: aprovechables. Negro: no aprovechables. Verde: orgánicos.",
     }

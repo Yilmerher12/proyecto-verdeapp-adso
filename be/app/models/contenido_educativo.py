@@ -1,5 +1,6 @@
-from sqlalchemy import Column, Integer, String, Text, Date, text
+from sqlalchemy import Column, Date, ForeignKey, Integer, String, Text, text
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import relationship
 from app.database import Base
 from app.utils.ids import generar_uuid4
 
@@ -7,7 +8,9 @@ class ContenidoEducativo(Base):
     __tablename__ = "contenido_educativo"
 
     id_contenido = Column(UUID(as_uuid=True), primary_key=True, index=True, default=generar_uuid4)
-    modulo_categoria = Column(String(255), nullable=False)
+    id_categoria = Column(
+        UUID(as_uuid=True), ForeignKey("categorias_educativas.id_categoria", ondelete="RESTRICT"), nullable=False, index=True
+    )
     titulo_tema = Column(String(255), nullable=False)
     cuerpo_texto = Column(Text, nullable=False)
     fecha_publicacion = Column(Date, nullable=False)
@@ -34,3 +37,10 @@ class ContenidoEducativo(Base):
     #           que listarla en COLUMNAS_CON_ADJUNTOS (limpiar_adjuntos.py), o la
     #           limpieza borraría imágenes que sí se usan.
     url_imagen = Column(String(500), nullable=True)
+
+    categoria = relationship("CategoriaEducativa", lazy="joined", innerjoin=True)
+
+    @property
+    def modulo_categoria(self) -> str:
+        """El nombre actual de su categoría: es lo que muestran las pantallas."""
+        return self.categoria.nombre

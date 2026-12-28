@@ -46,6 +46,7 @@ from app.models.solicitud_desvinculacion import SolicitudDesvinculacion
 from app.models.unidad import Unidad
 from app.models.usuario import Usuario
 from app.seed import CONJUNTO_DE_PRUEBA, PASSWORD_HASH_PRUEBA
+from app.services.categoria_educativa_service import obtener_o_crear_por_nombre
 from app.services.notificaciones_helpers import (
     admins_del_conjunto,
     crear_notificacion,
@@ -456,7 +457,7 @@ def _sembrar_auditorias(db: Session, ahora: datetime, personas: dict, base: dict
                     id_reciclador=auditores[(semana + orden) % len(auditores)].id_reciclador,
                     id_conjunto_residencial=conjunto.id_conjunto_residencial,
                     nivel_desempeno=nivel_auditoria,
-                    tema_educativo=tema,
+                    id_categoria=obtener_o_crear_por_nombre(db, tema).id_categoria,
                     descripcion=texto,
                     ruta_evidencia=rutas[0],
                     ruta_evidencia_2=rutas[1] if cantidad > 1 else None,

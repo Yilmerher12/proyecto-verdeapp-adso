@@ -11,12 +11,18 @@ import uuid
 
 from fastapi.testclient import TestClient
 
+import pytest
+
+from app.tests.conftest import id_categoria_prueba
+
+pytestmark = pytest.mark.usefixtures("categorias")
+
 URL = "/api/v1/contenido-educativo"
 
 
 def _payload(**overrides):
     data = {
-        "modulo_categoria": "Separación en la fuente",
+        "id_categoria": id_categoria_prueba("Separación en la fuente"),
         "titulo_tema": "Código de colores de bolsas",
         "cuerpo_texto": "Blanco: aprovechables. Negro: no aprovechables. Verde: orgánicos.",
         "url_video": "https://www.youtube.com/watch?v=abc123",
@@ -191,7 +197,7 @@ class TestOrden:
     ):
         self._crear(client, admin_sistema_auth_headers, titulo_tema="Módulo de la categoría uno")
         otra = self._crear(
-            client, admin_sistema_auth_headers, modulo_categoria="Otra categoría", titulo_tema="Módulo de otra categoría"
+            client, admin_sistema_auth_headers, id_categoria=id_categoria_prueba("Otra categoría"), titulo_tema="Módulo de otra categoría"
         )
 
         assert otra["orden"] == 1
@@ -199,9 +205,9 @@ class TestOrden:
     def test_el_catalogo_sale_agrupado_por_categoria_y_en_orden(
         self, client: TestClient, auth_headers: dict[str, str], admin_sistema_auth_headers: dict[str, str]
     ):
-        self._crear(client, admin_sistema_auth_headers, modulo_categoria="B categoría", titulo_tema="B primero")
-        self._crear(client, admin_sistema_auth_headers, modulo_categoria="A categoría", titulo_tema="A primero")
-        self._crear(client, admin_sistema_auth_headers, modulo_categoria="B categoría", titulo_tema="B segundo")
+        self._crear(client, admin_sistema_auth_headers, id_categoria=id_categoria_prueba("B categoría"), titulo_tema="B primero")
+        self._crear(client, admin_sistema_auth_headers, id_categoria=id_categoria_prueba("A categoría"), titulo_tema="A primero")
+        self._crear(client, admin_sistema_auth_headers, id_categoria=id_categoria_prueba("B categoría"), titulo_tema="B segundo")
 
         lista = client.get(URL, headers=auth_headers).json()
 
@@ -210,12 +216,12 @@ class TestOrden:
     def test_un_modulo_que_cambia_de_categoria_pasa_al_final_de_la_nueva(
         self, client: TestClient, admin_sistema_auth_headers: dict[str, str]
     ):
-        self._crear(client, admin_sistema_auth_headers, modulo_categoria="Destino", titulo_tema="Ya estaba en destino")
-        movido = self._crear(client, admin_sistema_auth_headers, modulo_categoria="Origen", titulo_tema="Se va a mover")
+        self._crear(client, admin_sistema_auth_headers, id_categoria=id_categoria_prueba("Destino"), titulo_tema="Ya estaba en destino")
+        movido = self._crear(client, admin_sistema_auth_headers, id_categoria=id_categoria_prueba("Origen"), titulo_tema="Se va a mover")
 
         respuesta = client.put(
             f"{URL}/{movido['id_contenido']}",
-            json=_payload(modulo_categoria="Destino", titulo_tema="Se va a mover"),
+            json=_payload(id_categoria=id_categoria_prueba("Destino"), titulo_tema="Se va a mover"),
             headers=admin_sistema_auth_headers,
         )
 

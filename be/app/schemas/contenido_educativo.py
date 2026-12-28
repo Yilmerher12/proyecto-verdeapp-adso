@@ -7,10 +7,9 @@ from pydantic import BaseModel, Field, field_validator
 
 from app.utils.enlaces import EnlaceAdjunto, EnlaceVideo, ImagenPropia, validar_imagen_propia
 
-# ¿Qué? Issue #352 — módulo y título = tamaño de su columna (String(255));
+# ¿Qué? Issue #352 — título = tamaño de su columna (String(255));
 #       el cuerpo es Text, con un máximo propio de la app.
 # ¿Impacto? Deben coincidir con CONTENIDO_* de fe/src/lib/validacion.ts.
-MODULO_MAX_LENGTH = 255
 TITULO_MAX_LENGTH = 255
 CUERPO_MAX_LENGTH = 10000
 
@@ -32,20 +31,12 @@ _IMAGEN_EN_TEXTO = re.compile(r"!\[[^\]]*\]\(\s*([^)\s]*)[^)]*\)")
 
 
 class ContenidoEducativoBase(BaseModel):
-    modulo_categoria: str
+    id_categoria: UUID
     titulo_tema: str
     cuerpo_texto: str
     url_video: Optional[str] = None
     url_guia: Optional[str] = None
     url_imagen: Optional[str] = None
-
-    @field_validator("modulo_categoria")
-    @classmethod
-    def modulo_categoria_no_vacio(cls, v: str) -> str:
-        v = v.strip()
-        if not v:
-            raise ValueError("Este campo no puede quedar vacío.")
-        return v
 
     # ¿Qué? HU-012/HU-013 (CA-012.1, CA-012.3, CA-013.3) piden un mínimo de
     #       5 caracteres en el título y 20 en el cuerpo, no solo "no vacío".
@@ -81,7 +72,6 @@ class _ContenidoEducativoEntrada(ContenidoEducativoBase):
               cumpla rompería el catálogo completo con un 500. Los máximos
               de #352 van aquí por la misma razón.
     """
-    modulo_categoria: str = Field(max_length=MODULO_MAX_LENGTH)
     titulo_tema: str = Field(max_length=TITULO_MAX_LENGTH)
     cuerpo_texto: str = Field(max_length=CUERPO_MAX_LENGTH)
     url_video: EnlaceVideo = None
@@ -112,6 +102,8 @@ class ContenidoEducativoUpdate(_ContenidoEducativoEntrada):
 
 class ContenidoEducativoResponse(ContenidoEducativoBase):
     id_contenido: UUID
+    # ¿Qué? El nombre actual de la categoría, para mostrarlo sin pedir la lista aparte.
+    modulo_categoria: str
     fecha_publicacion: date
     # ¿Qué? Posición del módulo dentro de su categoría (1 es el primero que se lee).
     # ¿Impacto? Solo sale en las respuestas: crear o editar no la aceptan, la asigna el servicio.

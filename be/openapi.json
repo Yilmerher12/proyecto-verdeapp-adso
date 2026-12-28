@@ -3564,6 +3564,177 @@
         ]
       }
     },
+    "/api/v1/categorias-educativas": {
+      "get": {
+        "tags": [
+          "contenido-educativo"
+        ],
+        "summary": "Listar las categorías, en su orden",
+        "operationId": "listar_api_v1_categorias_educativas_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaEducativaResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Api V1 Categorias Educativas Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "contenido-educativo"
+        ],
+        "summary": "Crear una categoría",
+        "operationId": "crear_api_v1_categorias_educativas_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoriaEducativaEntrada"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaEducativaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/categorias-educativas/{id_categoria}": {
+      "put": {
+        "tags": [
+          "contenido-educativo"
+        ],
+        "summary": "Editar una categoría",
+        "operationId": "editar_api_v1_categorias_educativas__id_categoria__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_categoria",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id Categoria"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoriaEducativaEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoriaEducativaResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "contenido-educativo"
+        ],
+        "summary": "Eliminar una categoría vacía",
+        "operationId": "eliminar_api_v1_categorias_educativas__id_categoria__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_categoria",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id Categoria"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/contenido-educativo": {
       "get": {
         "tags": [
@@ -6473,6 +6644,11 @@
             ],
             "title": "Nivel Desempeno"
           },
+          "id_categoria": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id Categoria"
+          },
           "tema_educativo": {
             "type": "string",
             "title": "Tema Educativo"
@@ -6550,6 +6726,7 @@
           "id_conjunto_residencial",
           "nombre_conjunto",
           "nivel_desempeno",
+          "id_categoria",
           "tema_educativo",
           "created_at",
           "nombre_reciclador",
@@ -6582,6 +6759,11 @@
               "DEFICIENTE"
             ],
             "title": "Nivel Desempeno"
+          },
+          "id_categoria": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id Categoria"
           },
           "tema_educativo": {
             "type": "string",
@@ -6647,6 +6829,7 @@
           "id_conjunto_residencial",
           "nombre_conjunto",
           "nivel_desempeno",
+          "id_categoria",
           "tema_educativo",
           "created_at",
           "nombre_reciclador"
@@ -6719,10 +6902,10 @@
             ],
             "title": "Nivel Desempeno"
           },
-          "tema_educativo": {
+          "id_categoria": {
             "type": "string",
-            "maxLength": 255,
-            "title": "Tema Educativo"
+            "format": "uuid",
+            "title": "Id Categoria"
           },
           "descripcion": {
             "anyOf": [
@@ -6750,7 +6933,7 @@
         "required": [
           "id_conjunto_residencial",
           "nivel_desempeno",
-          "tema_educativo",
+          "id_categoria",
           "evidencias"
         ],
         "title": "Body_crear_auditoria_api_v1_auditorias_conjunto_post"
@@ -6827,6 +7010,105 @@
         ],
         "title": "CambiarHabilitadoRequest",
         "description": "¿Qué? Cuerpo del PATCH que activa o desactiva la cuenta de un usuario.\n¿Para qué? El correo del usuario objetivo va en la URL, no aquí. El\n          motivo es opcional y solo tiene sentido al desactivar.\n¿Impacto? Un motivo vacío o solo con espacios se guarda como \"sin\n          motivo\" (NULL), no como un texto en blanco."
+      },
+      "CategoriaEducativaEntrada": {
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Nombre"
+          },
+          "frase": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Frase"
+          },
+          "url_portada": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url Portada"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nombre",
+          "frase"
+        ],
+        "title": "CategoriaEducativaEntrada",
+        "description": "¿Qué? Lo que el Administrador del Sistema escribe al crear o editar. El orden, si se audita y el nombre corto\nno se editan desde la pantalla: una categoría nueva queda al final, auditable y sin nombre corto."
+      },
+      "CategoriaEducativaResponse": {
+        "properties": {
+          "id_categoria": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id Categoria"
+          },
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "frase": {
+            "type": "string",
+            "title": "Frase"
+          },
+          "url_portada": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url Portada"
+          },
+          "orden": {
+            "type": "integer",
+            "title": "Orden"
+          },
+          "auditable": {
+            "type": "boolean",
+            "title": "Auditable"
+          },
+          "nombre_corto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nombre Corto"
+          },
+          "total_modulos": {
+            "type": "integer",
+            "title": "Total Modulos",
+            "default": 0
+          },
+          "puede_eliminarse": {
+            "type": "boolean",
+            "title": "Puede Eliminarse",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id_categoria",
+          "nombre",
+          "frase",
+          "orden",
+          "auditable"
+        ],
+        "title": "CategoriaEducativaResponse"
       },
       "ChangePasswordRequest": {
         "properties": {
@@ -7253,10 +7535,10 @@
       },
       "ContenidoEducativoCreate": {
         "properties": {
-          "modulo_categoria": {
+          "id_categoria": {
             "type": "string",
-            "maxLength": 255,
-            "title": "Modulo Categoria"
+            "format": "uuid",
+            "title": "Id Categoria"
           },
           "titulo_tema": {
             "type": "string",
@@ -7307,7 +7589,7 @@
         },
         "type": "object",
         "required": [
-          "modulo_categoria",
+          "id_categoria",
           "titulo_tema",
           "cuerpo_texto"
         ],
@@ -7315,9 +7597,10 @@
       },
       "ContenidoEducativoResponse": {
         "properties": {
-          "modulo_categoria": {
+          "id_categoria": {
             "type": "string",
-            "title": "Modulo Categoria"
+            "format": "uuid",
+            "title": "Id Categoria"
           },
           "titulo_tema": {
             "type": "string",
@@ -7365,6 +7648,10 @@
             "format": "uuid",
             "title": "Id Contenido"
           },
+          "modulo_categoria": {
+            "type": "string",
+            "title": "Modulo Categoria"
+          },
           "fecha_publicacion": {
             "type": "string",
             "format": "date",
@@ -7377,10 +7664,11 @@
         },
         "type": "object",
         "required": [
-          "modulo_categoria",
+          "id_categoria",
           "titulo_tema",
           "cuerpo_texto",
           "id_contenido",
+          "modulo_categoria",
           "fecha_publicacion",
           "orden"
         ],
@@ -7388,10 +7676,10 @@
       },
       "ContenidoEducativoUpdate": {
         "properties": {
-          "modulo_categoria": {
+          "id_categoria": {
             "type": "string",
-            "maxLength": 255,
-            "title": "Modulo Categoria"
+            "format": "uuid",
+            "title": "Id Categoria"
           },
           "titulo_tema": {
             "type": "string",
@@ -7442,7 +7730,7 @@
         },
         "type": "object",
         "required": [
-          "modulo_categoria",
+          "id_categoria",
           "titulo_tema",
           "cuerpo_texto"
         ],

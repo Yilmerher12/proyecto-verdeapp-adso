@@ -22,6 +22,7 @@ from app.models.localidad import Localidad
 from app.models.notificacion import Notificacion, NotificacionDestinatario
 from app.models.reciclador import Reciclador
 from app.models.usuario import Usuario
+from app.services.categoria_educativa_service import obtener_o_crear_por_nombre
 
 URL = "/api/v1/auditorias-conjunto/admin"
 
@@ -44,7 +45,7 @@ def _crear_auditoria(
         id_reciclador=reciclador.id_reciclador,
         id_conjunto_residencial=conjunto.id_conjunto_residencial,
         nivel_desempeno=nivel,
-        tema_educativo=tema,
+        id_categoria=obtener_o_crear_por_nombre(db, tema).id_categoria,
         descripcion=descripcion,
         ruta_evidencia="/uploads/evidencias-auditoria/fake.jpg",
         created_at=creado,

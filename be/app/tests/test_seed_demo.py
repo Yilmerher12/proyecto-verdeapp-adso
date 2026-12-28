@@ -29,6 +29,7 @@ from app.models.unidad import Unidad
 from app.models.usuario import Usuario
 from app.seed import CONJUNTO_DE_PRUEBA
 from app.seed_demo import MARCADOR_DEMO, sembrar_demo
+from app.services.categoria_educativa_service import obtener_o_crear_por_nombre
 
 
 def _contar(db: Session, modelo) -> int:
@@ -40,7 +41,7 @@ def _preparar_base(db: Session) -> None:
     db.add_all([Localidad(id_localidad=1, nombre_localidad="Usaquén"), Localidad(id_localidad=7, nombre_localidad="Bosa"), Localidad(id_localidad=8, nombre_localidad="Kennedy")])
     for numero in range(6):
         db.add(ContenidoEducativo(
-            modulo_categoria=f"Módulo {numero}", titulo_tema=f"Tema {numero}", cuerpo_texto="Texto de prueba.",
+            id_categoria=obtener_o_crear_por_nombre(db, f"Módulo {numero}").id_categoria, titulo_tema=f"Tema {numero}", cuerpo_texto="Texto de prueba.",
             fecha_publicacion=date(2026, 8, 15 + numero),
         ))
     db.flush()

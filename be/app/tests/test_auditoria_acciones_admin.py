@@ -18,6 +18,12 @@ from sqlalchemy.orm import Session
 from app.tests.conftest import TEST_USER_EMAIL, TEST_USER_PASSWORD, UNVERIFIED_USER_EMAIL
 from app.utils.audit_log import redactar_correo
 
+import pytest
+
+from app.tests.conftest import id_categoria_prueba
+
+pytestmark = pytest.mark.usefixtures("categorias")
+
 
 def _lineas_de_auditoria(caplog) -> list[dict]:
     return [json.loads(r.getMessage()) for r in caplog.records if r.name == "verdeapp.audit"]
@@ -74,7 +80,7 @@ class TestContenidoEducativo:
         self, client: TestClient, admin_sistema_auth_headers, conjunto_verificado, acciones_admin
     ):
         cuerpo = {
-            "modulo_categoria": "Separación en la fuente",
+            "id_categoria": id_categoria_prueba("Separación en la fuente"),
             "titulo_tema": "Código de colores de bolsas",
             "cuerpo_texto": "Blanco: aprovechables. Negro: no aprovechables. Verde: orgánicos.",
         }

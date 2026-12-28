@@ -28,6 +28,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.config import settings
 from app.dependencies import get_db
 from app.main import app
+from app.models.categoria_educativa import CategoriaEducativa
 from app.models.usuario import Usuario
 from app.models.residente import Residente
 from app.models.reciclador import Reciclador
@@ -648,3 +649,34 @@ def acciones_admin(caplog: pytest.LogCaptureFixture):
         return [linea for linea in lineas if linea["event"] == "admin_action"]
 
     return leer
+
+
+# ────────────────────────────
+# 📚 Categorías del contenido educativo (issue #959)
+# ────────────────────────────
+
+# ¿Qué? Las categorías que usan las pruebas, en su orden de presentación.
+CATEGORIAS_DE_PRUEBA = [
+    "Separación en la fuente",
+    "Separación en la fuente y código de colores",
+    "Tipos de residuos y su preparación",
+    "Otra categoría",
+    "A categoría",
+    "B categoría",
+    "Origen",
+    "Destino",
+]
+
+
+def id_categoria_prueba(nombre: str) -> str:
+    """Id fijo por nombre: así los cuerpos de las peticiones se arman sin tocar la base de datos."""
+    return str(uuid.uuid5(uuid.NAMESPACE_OID, nombre))
+
+
+@pytest.fixture
+def categorias(db: Session) -> None:
+    db.add_all(
+        CategoriaEducativa(id_categoria=uuid.UUID(id_categoria_prueba(nombre)), nombre=nombre, frase=nombre, orden=orden)
+        for orden, nombre in enumerate(CATEGORIAS_DE_PRUEBA, 1)
+    )
+    db.commit()

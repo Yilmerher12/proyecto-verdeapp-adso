@@ -26,6 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
+from app.models.categoria_educativa import CategoriaEducativa
 from app.models.agenda_conjunto import AgendaConjunto
 from app.models.archivo_subido import ArchivoSubido
 from app.models.auditoria_conjunto import AuditoriaConjunto
@@ -51,6 +52,7 @@ COLUMNAS_CON_ADJUNTOS = [
     Novedad.url_adjunto,
     ContenidoEducativo.url_guia,
     ContenidoEducativo.url_imagen,
+    CategoriaEducativa.url_portada,
     NovedadEnviada.url_imagen,
     AgendaConjunto.url_evidencia,
     PuntoAcopio.url_foto,

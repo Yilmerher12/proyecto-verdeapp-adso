@@ -19,10 +19,9 @@ from pydantic import BaseModel, ConfigDict
 # ¿Impacto? Una fila con otro valor haría fallar la respuesta de la API.
 NivelDesempeno = Literal["BUENA", "REGULAR", "DEFICIENTE"]
 
-# ¿Qué? Issue #352 — el tema es String(255); la descripción es Text, con el
-#       máximo de 255 que pide HU-010. Los aplica el router (llega como Form).
+# ¿Qué? Issue #352 — la descripción es Text, con el máximo de 255 que pide HU-010.
+#       Lo aplica el router (llega como Form).
 # ¿Impacto? Deben coincidir con AUDITORIA_* de fe/src/lib/validacion.ts.
-TEMA_MAX_LENGTH = 255
 DESCRIPCION_MAX_LENGTH = 255
 
 
@@ -31,6 +30,8 @@ class AuditoriaConjuntoResponse(BaseModel):
     id_conjunto_residencial: UUID
     nombre_conjunto: str
     nivel_desempeno: NivelDesempeno
+    id_categoria: UUID
+    # ¿Qué? El nombre actual de la categoría calificada.
     tema_educativo: str
     descripcion: Optional[str] = None
     # ¿Qué? None cuando la foto ya se borró por el plazo de retención (issue #587): la pantalla

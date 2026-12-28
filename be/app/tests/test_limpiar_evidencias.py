@@ -12,6 +12,7 @@ from app import limpiar_evidencias
 from app.limpiar_evidencias import PLAZO_RETENCION, limpiar
 from app.models.auditoria_conjunto import AuditoriaConjunto
 from app.models.reciclador import Reciclador
+from app.services.categoria_educativa_service import obtener_o_crear_por_nombre
 
 RUTA = "/uploads/evidencias-auditoria/"
 
@@ -33,7 +34,7 @@ def _auditoria(db: Session, reciclador, conjunto, dias: int, *nombres: str) -> A
         id_reciclador=reciclador.id_reciclador,
         id_conjunto_residencial=conjunto.id_conjunto_residencial,
         nivel_desempeno="REGULAR",
-        tema_educativo="Separación en la fuente",
+        id_categoria=obtener_o_crear_por_nombre(db, "Separación en la fuente").id_categoria,
         ruta_evidencia=rutas[0],
         ruta_evidencia_2=rutas[1],
         ruta_evidencia_3=rutas[2],

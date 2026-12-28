@@ -14,7 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, ValidationError
 
-from app.schemas.auditoria_conjunto import DESCRIPCION_MAX_LENGTH, TEMA_MAX_LENGTH
+from app.schemas.auditoria_conjunto import DESCRIPCION_MAX_LENGTH
 from app.schemas.comunicado import CrearComunicadoRequest, EditarComunicadoRequest
 from app.schemas.conjunto_panel import EditarConjuntoRequest
 from app.schemas.contenido_educativo import ContenidoEducativoCreate, ContenidoEducativoUpdate
@@ -25,7 +25,7 @@ from app.schemas.puntos_acopio import PuntoAcopioCreate, PuntoAcopioUpdate
 ID = "00000000-0000-4000-8000-000000000000"
 COMUNICADO = {"id_conjunto_residencial": ID, "destinatarios": "AMBOS", "tipo": "INFORMATIVO", "texto": "Aviso"}
 NOVEDAD = {"alcance": "TODOS", "texto": "Aviso"}
-CONTENIDO = {"modulo_categoria": "Plásticos", "titulo_tema": "Cómo separar", "cuerpo_texto": "x" * 20}
+CONTENIDO = {"id_categoria": "0b9c1a0e-3f4d-4c52-9b57-6f1f2a3b4c5d", "titulo_tema": "Cómo separar", "cuerpo_texto": "x" * 20}
 PUNTO = {"nombre": "Punto", "direccion": "Calle 1", "id_localidad": 1}
 
 # (esquema, datos válidos, campo, máximo, texto base: "a" o un enlace válido)
@@ -37,7 +37,6 @@ CASOS = [
     (EditarNovedadRequest, NOVEDAD, "texto", 2000, "a"),
     (CrearNovedadRequest, NOVEDAD, "url_video", 500, "https://youtu.be/"),
     (EditarNovedadRequest, NOVEDAD, "url_adjunto", 500, "https://x.co/"),
-    (ContenidoEducativoCreate, CONTENIDO, "modulo_categoria", 255, "a"),
     (ContenidoEducativoCreate, CONTENIDO, "titulo_tema", 255, "a"),
     (ContenidoEducativoUpdate, CONTENIDO, "cuerpo_texto", 10000, "a"),
     (ContenidoEducativoCreate, CONTENIDO, "url_video", 500, "https://youtu.be/"),
@@ -82,7 +81,7 @@ def test_api_comunicado_demasiado_largo_devuelve_422(
     assert respuesta.status_code == 422
 
 
-@pytest.mark.parametrize("campo, maximo", [("tema_educativo", TEMA_MAX_LENGTH), ("descripcion", DESCRIPCION_MAX_LENGTH)])
+@pytest.mark.parametrize("campo, maximo", [("descripcion", DESCRIPCION_MAX_LENGTH)])
 def test_api_auditoria_demasiado_larga_devuelve_422(
     client: TestClient, reciclador_auth_headers: dict[str, str], conjunto_verificado, campo: str, maximo: int
 ) -> None:
@@ -90,7 +89,7 @@ def test_api_auditoria_demasiado_larga_devuelve_422(
     datos = {
         "id_conjunto_residencial": str(conjunto_verificado.id_conjunto_residencial),
         "nivel_desempeno": "BUENA",
-        "tema_educativo": "Plásticos",
+        "id_categoria": "0b9c1a0e-3f4d-4c52-9b57-6f1f2a3b4c5d",
         campo: "a" * (maximo + 1),
     }
 

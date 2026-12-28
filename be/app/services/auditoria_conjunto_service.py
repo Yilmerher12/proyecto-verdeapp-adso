@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.models.administrador_conjunto import AdministradorConjunto
 from app.models.administrador_conjunto_asignacion import AdministradorConjuntoAsignacion
 from app.models.auditoria_conjunto import AuditoriaConjunto
+from app.models.categoria_educativa import CategoriaEducativa
 from app.models.conjunto_residencial import ConjuntoResidencial
 from app.models.notificacion import Notificacion, NotificacionDestinatario
 from app.models.reciclador import Reciclador
@@ -104,7 +105,7 @@ async def crear_auditoria(
     id_usuario_reciclador: UUID,
     id_conjunto_residencial: UUID,
     nivel_desempeno: NivelDesempeno,
-    tema_educativo: str,
+    id_categoria: UUID,
     descripcion: str | None,
     evidencias: list[UploadFile],
 ) -> AuditoriaConjunto:
@@ -130,6 +131,10 @@ async def crear_auditoria(
             detail=f"Ya auditaste este conjunto hace menos de {HORAS_ENTRE_AUDITORIAS} horas.",
         )
 
+    categoria = db.get(CategoriaEducativa, id_categoria)
+    if categoria is None or not categoria.auditable:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Selecciona un tema válido.")
+
     if not (1 <= len(evidencias) <= MAXIMO_FOTOS_EVIDENCIA):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -151,7 +156,7 @@ async def crear_auditoria(
         id_reciclador=reciclador.id_reciclador,
         id_conjunto_residencial=id_conjunto_residencial,
         nivel_desempeno=nivel_desempeno,
-        tema_educativo=tema_educativo.strip(),
+        id_categoria=id_categoria,
         descripcion=descripcion.strip() if descripcion else None,
         ruta_evidencia=rutas[0],
         ruta_evidencia_2=rutas[1] if len(rutas) > 1 else None,
@@ -208,12 +213,9 @@ def _notificar_recomendacion_si_corresponde(db: Session, auditoria: AuditoriaCon
           a los Residentes del conjunto (no al Admin de Conjunto: solo el
           Residente puede entrar al catálogo educativo, "Aprender") que
           hay contenido educativo recomendado sobre el tema calificado.
-    ¿Para qué? "tema_educativo" ya se guarda con el mismo texto que
-              "contenido_educativo.modulo_categoria" a propósito (ver
-              models/auditoria_conjunto.py) — no hace falta ningún
-              algoritmo para encontrar el contenido relacionado, es una
-              comparación directa de texto que ya hace el frontend al
-              abrir /catalogo-educativo/:categoria.
+    ¿Para qué? La auditoría apunta a la misma categoría que sus módulos (ver
+              models/auditoria_conjunto.py): no hace falta ningún algoritmo
+              para encontrar el contenido relacionado.
     ¿Impacto? Un desempeño Bueno no genera esta notificación — no hay nada
               que recomendar si ya se hizo bien. El mensaje se deja corto a
               propósito (sin repetir el tema ni el nivel, ya visibles al
@@ -455,9 +457,10 @@ def desempeno_semanal(
         .group_by(semana_bogota, AuditoriaConjunto.nivel_desempeno)
     ).all()
     filas_tema = db.execute(
-        select(AuditoriaConjunto.tema_educativo, AuditoriaConjunto.nivel_desempeno, func.count())
+        select(CategoriaEducativa.nombre, AuditoriaConjunto.nivel_desempeno, func.count())
+        .join(AuditoriaConjunto.categoria)
         .where(*en_ventana)
-        .group_by(AuditoriaConjunto.tema_educativo, AuditoriaConjunto.nivel_desempeno)
+        .group_by(CategoriaEducativa.nombre, AuditoriaConjunto.nivel_desempeno)
     ).all()
 
     por_semana = {
@@ -608,7 +611,7 @@ def _condiciones_admin(
         condiciones.append(
             or_(
                 ConjuntoResidencial.nombre_conjunto.ilike(patron),
-                AuditoriaConjunto.tema_educativo.ilike(patron),
+                AuditoriaConjunto.categoria.has(CategoriaEducativa.nombre.ilike(patron)),
                 AuditoriaConjunto.descripcion.ilike(patron),
             )
         )
@@ -705,10 +708,11 @@ def resumen_semana_admin(db: Session, lunes: date) -> dict:
     ).all()
     conteos = {n: c for n, c in filas}
     temas = db.execute(
-        select(AuditoriaConjunto.tema_educativo)
+        select(CategoriaEducativa.nombre)
+        .join(AuditoriaConjunto, AuditoriaConjunto.id_categoria == CategoriaEducativa.id_categoria)
         .where(*en_semana, AuditoriaConjunto.nivel_desempeno != "BUENA")
         .distinct()
-        .order_by(AuditoriaConjunto.tema_educativo)
+        .order_by(CategoriaEducativa.nombre)
     ).scalars().all()
     return {
         "lunes": lunes,

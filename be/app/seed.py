@@ -19,6 +19,7 @@ contra una base con datos reales).
 
 import csv
 import json
+import shutil
 from pathlib import Path
 
 from sqlalchemy import text
@@ -33,6 +34,9 @@ CONJUNTOS_CSV = Path(__file__).parent / "data" / "conjuntos_residenciales_bogota
 ECA_CSV = Path(__file__).parent / "data" / "eca_inventario_uaesp.csv"
 # ¿Qué? Los módulos del catálogo educativo, con su fuente citada en cada texto (issue #519).
 CONTENIDO_EDUCATIVO_JSON = Path(__file__).parent / "data" / "contenido_educativo.json"
+CATEGORIAS_JSON = Path(__file__).parent / "data" / "categorias_educativas.json"
+CARPETA_PORTADAS = Path(__file__).parent / "data" / "categorias"
+CARPETA_ADJUNTOS = Path(__file__).parent / "uploads" / "adjuntos"
 # ¿Qué? Correos de contacto de las organizaciones, en un archivo aparte que NO se sube al repositorio
 #       (está en .gitignore, como el .env). Si no existe, el directorio funciona igual, sin correos.
 # ¿Para qué? El repositorio es público y algunos correos son direcciones personales (Gmail, Yahoo).
@@ -364,12 +368,14 @@ def sembrar_datos_con_uuid_generado(connection: Connection) -> None:
 def importar_contenido_educativo(connection: Connection) -> None:
     """
     ¿Qué? Carga los módulos del catálogo educativo desde data/contenido_educativo.json,
-          y solo inserta el que todavía no existe con esa misma categoría y ese mismo título.
+          y solo inserta el que todavía no existe con ese título. Crea la categoría del módulo si falta (datos en
+          data/categorias_educativas.json).
     ¿Para qué? Antes los 6 módulos estaban dentro de sembrar_datos_con_uuid_generado, que solo
               corre con la base vacía (tabla `roles` sin filas): quien ya tenía su base sembrada
               nunca recibía módulos nuevos. Además `ON CONFLICT DO NOTHING` no servía para evitar
               duplicados, porque la única regla de unicidad de la tabla es el `id`, y cada corrida
-              genera un `id` nuevo. Por eso se pregunta por categoría + título (issue #519).
+              genera un `id` nuevo. Por eso se pregunta por el título (issue #519), que no se repite en el archivo: así
+              renombrar una categoría en la pantalla no vuelve a crear sus módulos.
     ¿Impacto? Se puede correr las veces que haga falta sin duplicar nada y sin pisar el texto de
               un módulo que el Admin del Sistema haya editado. Un módulo que el Admin borre o al
               que le cambie el título vuelve a aparecer en la próxima corrida (solo pasa en
@@ -378,22 +384,58 @@ def importar_contenido_educativo(connection: Connection) -> None:
               reinicie el volumen de Docker.
     """
     modulos = json.loads(CONTENIDO_EDUCATIVO_JSON.read_text(encoding="utf-8"))
+    categorias = {c["nombre"]: c for c in json.loads(CATEGORIAS_JSON.read_text(encoding="utf-8"))}
     nuevos = 0
     for modulo in modulos:
-        resultado = connection.execute(
+        if connection.execute(
+            text("SELECT 1 FROM contenido_educativo WHERE titulo_tema = :titulo_tema"), modulo
+        ).first():
+            continue
+        categoria = categorias[modulo["modulo_categoria"]]
+        connection.execute(
+            text(
+                "INSERT INTO categorias_educativas (id_categoria, nombre, frase, orden, auditable, nombre_corto) "
+                "VALUES (:id_categoria, :nombre, :frase, :orden, :auditable, :nombre_corto) "
+                "ON CONFLICT (nombre) DO NOTHING"
+            ),
+            {**categoria, "id_categoria": generar_uuid4()},
+        )
+        connection.execute(
             text(
                 "INSERT INTO contenido_educativo "
-                "(id_contenido, modulo_categoria, orden, titulo_tema, cuerpo_texto, fecha_publicacion, url_video, url_guia) "
-                "SELECT :id_contenido, :modulo_categoria, :orden, :titulo_tema, :cuerpo_texto, :fecha_publicacion, "
-                ":url_video, :url_guia "
-                "WHERE NOT EXISTS ("
-                "SELECT 1 FROM contenido_educativo "
-                "WHERE modulo_categoria = :modulo_categoria AND titulo_tema = :titulo_tema)"
+                "(id_contenido, id_categoria, orden, titulo_tema, cuerpo_texto, fecha_publicacion, url_video, url_guia) "
+                "SELECT :id_contenido, id_categoria, :orden, :titulo_tema, :cuerpo_texto, :fecha_publicacion, "
+                ":url_video, :url_guia FROM categorias_educativas WHERE nombre = :modulo_categoria"
             ),
             {**modulo, "id_contenido": generar_uuid4()},
         )
-        nuevos += resultado.rowcount
+        nuevos += 1
     print(f"[seed] Contenido educativo revisado: {len(modulos)} módulos en el archivo, {nuevos} nuevos.")
+
+
+def poner_portadas_de_categorias(connection: Connection, carpeta: Path | None = None) -> None:
+    """
+    ¿Qué? Copia la portada de cada categoría del archivo a /uploads/adjuntos/ y la asigna a la que no tenga.
+    ¿Para qué? Las portadas vienen en el repositorio (data/categorias/); lo subido no.
+    ¿Impacto? No pisa una portada puesta en la pantalla. Si se quitó la de una de las 8, el seed la vuelve a poner.
+    """
+    carpeta = carpeta or CARPETA_ADJUNTOS
+    puestas = 0
+    for categoria in json.loads(CATEGORIAS_JSON.read_text(encoding="utf-8")):
+        sin_portada = connection.execute(
+            text("SELECT 1 FROM categorias_educativas WHERE nombre = :nombre AND url_portada IS NULL"), categoria
+        ).first()
+        if not sin_portada:
+            continue
+        nombre_archivo = f"{generar_uuid4()}.jpg"
+        carpeta.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(CARPETA_PORTADAS / categoria["portada"], carpeta / nombre_archivo)
+        connection.execute(
+            text("UPDATE categorias_educativas SET url_portada = :url WHERE nombre = :nombre"),
+            {"url": f"/uploads/adjuntos/{nombre_archivo}", "nombre": categoria["nombre"]},
+        )
+        puestas += 1
+    print(f"[seed] Portadas de categorías: {puestas} nuevas.")
 
 
 def main() -> None:
@@ -423,6 +465,7 @@ def main() -> None:
 
         # ¿Qué? Igual que las ECA: se revisa siempre, así quien ya tenía la base sembrada recibe los módulos nuevos.
         importar_contenido_educativo(connection)
+        poner_portadas_de_categorias(connection)
         connection.commit()
 
         if not nucleo_ya_sembrado:

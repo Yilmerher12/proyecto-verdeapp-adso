@@ -12,6 +12,10 @@ from fastapi.testclient import TestClient
 from app.utils.enlaces import validar_enlace_adjunto, validar_enlace_video, validar_imagen_propia
 from app.utils.imagenes import TAMANO_MAXIMO_BYTES
 
+from app.tests.conftest import id_categoria_prueba
+
+pytestmark = pytest.mark.usefixtures("categorias")
+
 
 @pytest.mark.parametrize("valor", [
     "https://bogota.gov.co/mi-ciudad/ambiente/guia",
@@ -113,7 +117,7 @@ def test_crear_contenido_con_video_que_no_es_youtube_devuelve_422(
         "/api/v1/contenido-educativo",
         headers=admin_sistema_auth_headers,
         json={
-            "modulo_categoria": "Separación en la fuente",
+            "id_categoria": id_categoria_prueba("Separación en la fuente"),
             "titulo_tema": "Tema de prueba",
             "cuerpo_texto": "Cuerpo de prueba con suficiente longitud.",
             "url_video": "https://sitio-malo.com/video",
