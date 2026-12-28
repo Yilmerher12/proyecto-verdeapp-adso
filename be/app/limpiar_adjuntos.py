@@ -51,7 +51,6 @@ COLUMNAS_CON_ADJUNTOS = [
     Comunicado.url_adjunto,
     Novedad.url_adjunto,
     ContenidoEducativo.url_guia,
-    ContenidoEducativo.url_imagen,
     CategoriaEducativa.url_portada,
     NovedadEnviada.url_imagen,
     AgendaConjunto.url_evidencia,

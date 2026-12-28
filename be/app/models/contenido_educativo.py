@@ -1,8 +1,13 @@
 from sqlalchemy import Column, Date, ForeignKey, Integer, String, Text, text
-from sqlalchemy.dialects.postgresql import ARRAY, UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import relationship
 from app.database import Base
 from app.utils.ids import generar_uuid4
+
+# ¿Qué? Cuántas preguntas necesita un módulo para tener quiz, y cuántas admite como máximo.
+PREGUNTAS_MIN = 6
+PREGUNTAS_MAX = 7
+
 
 class ContenidoEducativo(Base):
     __tablename__ = "contenido_educativo"
@@ -30,15 +35,15 @@ class ContenidoEducativo(Base):
     #           video, solo guía, o cualquier combinación.
     url_video = Column(String(500), nullable=True)
     url_guia = Column(String(500), nullable=True)
-    # ¿Qué? Imagen de portada del módulo (opcional), subida por el Administrador
-    #       del Sistema a /uploads/adjuntos/.
-    # ¿Para qué? Se ve en la tarjeta de su categoría y arriba de la lección.
-    # ¿Impacto? Sin imagen, el frontend usa la imagen fija de la categoría. Hay
-    #           que listarla en COLUMNAS_CON_ADJUNTOS (limpiar_adjuntos.py), o la
-    #           limpieza borraría imágenes que sí se usan.
-    url_imagen = Column(String(500), nullable=True)
     # ¿Qué? Otras formas de pedir la lección («icopor», «tarro»). Se llenan al asignar una búsqueda sin resultado.
     palabras_clave = Column(ARRAY(String(60)), nullable=False, default=list, server_default=text("'{}'"))
+
+    # ¿Qué? Los puntos de «En resumen» (máximo 4) y las preguntas del quiz (issue #960).
+    # ¿Para qué? Cada pregunta es {"texto", "opciones": [3], "correcta": 0-2, "tema"}. Van en el módulo
+    #           porque solo se leen y se guardan juntas con él.
+    # ¿Impacto? "correcta" nunca sale hacia el Residente: la respuesta del catálogo no incluye las preguntas.
+    resumen = Column(ARRAY(String(200)), nullable=False, default=list, server_default=text("'{}'"))
+    preguntas = Column(JSONB, nullable=False, default=list, server_default=text("'[]'"))
 
     categoria = relationship("CategoriaEducativa", lazy="joined", innerjoin=True)
 
@@ -46,3 +51,8 @@ class ContenidoEducativo(Base):
     def modulo_categoria(self) -> str:
         """El nombre actual de su categoría: es lo que muestran las pantallas."""
         return self.categoria.nombre
+
+    @property
+    def tiene_quiz(self) -> bool:
+        """Con menos preguntas que el mínimo, la lección se lee pero no cuenta en el avance."""
+        return len(self.preguntas or []) >= PREGUNTAS_MIN

@@ -4023,50 +4023,6 @@
             "HTTPBearer": []
           }
         ]
-      },
-      "post": {
-        "tags": [
-          "contenido-educativo"
-        ],
-        "summary": "Marcar módulos como vistos (Residente)",
-        "operationId": "marcar_vistos_api_v1_contenido_educativo_vistos_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VistosRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/VistosResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
       }
     },
     "/api/v1/contenido-educativo/{id_contenido}": {
@@ -4198,6 +4154,162 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/contenido-educativo/{id_contenido}/preguntas": {
+      "get": {
+        "tags": [
+          "contenido-educativo"
+        ],
+        "summary": "Las preguntas con su respuesta, para editarlas (Admin Sistema)",
+        "operationId": "preguntas_del_modulo_api_v1_contenido_educativo__id_contenido__preguntas_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_contenido",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id Contenido"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PreguntaQuiz"
+                  },
+                  "title": "Response Preguntas Del Modulo Api V1 Contenido Educativo  Id Contenido  Preguntas Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/contenido-educativo/{id_contenido}/quiz": {
+      "get": {
+        "tags": [
+          "contenido-educativo"
+        ],
+        "summary": "Empezar el quiz (Residente)",
+        "operationId": "empezar_quiz_api_v1_contenido_educativo__id_contenido__quiz_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_contenido",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id Contenido"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "contenido-educativo"
+        ],
+        "summary": "Enviar el quiz (Residente)",
+        "operationId": "enviar_quiz_api_v1_contenido_educativo__id_contenido__quiz_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id_contenido",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id Contenido"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnviarQuizRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoQuizResponse"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -7842,17 +7954,50 @@
             ],
             "title": "Url Guia"
           },
-          "url_imagen": {
+          "resumen": {
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 500
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 4
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Url Imagen"
+            "title": "Resumen"
+          },
+          "palabras_clave": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Palabras Clave"
+          },
+          "preguntas": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PreguntaQuiz"
+                },
+                "type": "array",
+                "maxItems": 7
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preguntas"
           }
         },
         "type": "object",
@@ -7900,17 +8045,6 @@
             ],
             "title": "Url Guia"
           },
-          "url_imagen": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Url Imagen"
-          },
           "id_contenido": {
             "type": "string",
             "format": "uuid",
@@ -7926,6 +8060,17 @@
             },
             "type": "array",
             "title": "Palabras Clave"
+          },
+          "resumen": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Resumen"
+          },
+          "tiene_quiz": {
+            "type": "boolean",
+            "title": "Tiene Quiz"
           },
           "fecha_publicacion": {
             "type": "string",
@@ -7945,6 +8090,8 @@
           "id_contenido",
           "modulo_categoria",
           "palabras_clave",
+          "resumen",
+          "tiene_quiz",
           "fecha_publicacion",
           "orden"
         ],
@@ -7991,17 +8138,50 @@
             ],
             "title": "Url Guia"
           },
-          "url_imagen": {
+          "resumen": {
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 500
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 4
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Url Imagen"
+            "title": "Resumen"
+          },
+          "palabras_clave": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Palabras Clave"
+          },
+          "preguntas": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PreguntaQuiz"
+                },
+                "type": "array",
+                "maxItems": 7
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preguntas"
           }
         },
         "type": "object",
@@ -8459,6 +8639,24 @@
           "conjuntos"
         ],
         "title": "EnviarContenidoRequest"
+      },
+      "EnviarQuizRequest": {
+        "properties": {
+          "respuestas": {
+            "items": {
+              "$ref": "#/components/schemas/RespuestaQuiz"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Respuestas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "respuestas"
+        ],
+        "title": "EnviarQuizRequest"
       },
       "EnvioContenidoResponse": {
         "properties": {
@@ -9313,6 +9511,24 @@
         "title": "OkResponse",
         "description": "Respuesta de las acciones que solo confirman que se hicieron: {\"ok\": true}."
       },
+      "OpcionQuiz": {
+        "properties": {
+          "indice": {
+            "type": "integer",
+            "title": "Indice"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          }
+        },
+        "type": "object",
+        "required": [
+          "indice",
+          "texto"
+        ],
+        "title": "OpcionQuiz"
+      },
       "PaginaDeAgendaResponse": {
         "properties": {
           "items": {
@@ -9711,6 +9927,75 @@
         "title": "PerfilUsuarioAdminResponse",
         "description": "¿Qué? Perfil de solo lectura de cualquier usuario, para el panel lateral\n      del Admin del Sistema.\n¿Para qué? Une lo común a los 4 roles (tabla usuarios) con los datos\n          propios de cada rol. \"detalle\" cambia según el rol: solo trae\n          las claves que aplican a ese rol.\n¿Impacto? Nunca incluye la contraseña ni ningún token."
       },
+      "PreguntaIntento": {
+        "properties": {
+          "indice": {
+            "type": "integer",
+            "title": "Indice"
+          },
+          "texto": {
+            "type": "string",
+            "title": "Texto"
+          },
+          "opciones": {
+            "items": {
+              "$ref": "#/components/schemas/OpcionQuiz"
+            },
+            "type": "array",
+            "title": "Opciones"
+          }
+        },
+        "type": "object",
+        "required": [
+          "indice",
+          "texto",
+          "opciones"
+        ],
+        "title": "PreguntaIntento"
+      },
+      "PreguntaQuiz": {
+        "properties": {
+          "texto": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Texto"
+          },
+          "opciones": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Opciones"
+          },
+          "correcta": {
+            "type": "integer",
+            "exclusiveMaximum": 3.0,
+            "minimum": 0.0,
+            "title": "Correcta"
+          },
+          "tema": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tema"
+          }
+        },
+        "type": "object",
+        "required": [
+          "texto",
+          "opciones",
+          "correcta"
+        ],
+        "title": "PreguntaQuiz"
+      },
       "PrioridadNovedadEnviada": {
         "type": "string",
         "enum": [
@@ -10054,6 +10339,22 @@
           "id_localidad"
         ],
         "title": "PuntoAcopioUpdate"
+      },
+      "QuizResponse": {
+        "properties": {
+          "preguntas": {
+            "items": {
+              "$ref": "#/components/schemas/PreguntaIntento"
+            },
+            "type": "array",
+            "title": "Preguntas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "preguntas"
+        ],
+        "title": "QuizResponse"
       },
       "RecicladorAutorizadoResponse": {
         "properties": {
@@ -10417,6 +10718,58 @@
         ],
         "title": "ResponderInvitacionRequest",
         "description": "¿Qué? Lo que envía el Reciclador al aceptar o rechazar."
+      },
+      "RespuestaQuiz": {
+        "properties": {
+          "pregunta": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Pregunta"
+          },
+          "opcion": {
+            "type": "integer",
+            "exclusiveMaximum": 3.0,
+            "minimum": 0.0,
+            "title": "Opcion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pregunta",
+          "opcion"
+        ],
+        "title": "RespuestaQuiz"
+      },
+      "ResultadoQuizResponse": {
+        "properties": {
+          "aciertos": {
+            "type": "integer",
+            "title": "Aciertos"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "aprobado": {
+            "type": "boolean",
+            "title": "Aprobado"
+          },
+          "temas_fallados": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Temas Fallados"
+          }
+        },
+        "type": "object",
+        "required": [
+          "aciertos",
+          "total",
+          "aprobado",
+          "temas_fallados"
+        ],
+        "title": "ResultadoQuizResponse"
       },
       "ResumenPuntosAcopio": {
         "properties": {
@@ -11095,24 +11448,6 @@
         ],
         "title": "VigenciaComunicado",
         "description": "¿Qué? Filtro de la lista de \"mis comunicados\" (issue #632): los que siguen activos o los que ya vencieron.\n¿Para qué? El Admin de Conjunto ve los vigentes por defecto y los vencidos como historial, en otra pestaña."
-      },
-      "VistosRequest": {
-        "properties": {
-          "ids": {
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "array",
-            "maxItems": 100,
-            "title": "Ids"
-          }
-        },
-        "type": "object",
-        "required": [
-          "ids"
-        ],
-        "title": "VistosRequest"
       },
       "VistosResponse": {
         "properties": {

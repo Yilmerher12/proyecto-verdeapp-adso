@@ -1,15 +1,14 @@
 """
 Módulo: tests/test_contenido_educativo_vistos.py
-Descripción: Pruebas de las lecciones vistas por cada Residente (HU-005).
-¿Para qué? "Visto" y el avance de "Aprende a reciclar" dependen de que se guarde
-           una vez por Residente y módulo, y de que cada uno vea solo lo suyo.
+Descripción: Pruebas del quiz y de las lecciones aprobadas por cada Residente (HU-005).
+¿Para qué? El avance de "Aprende a reciclar" solo debe contar lo aprobado, una vez
+           por Residente, y el quiz nunca debe revelar la respuesta correcta.
 """
 
 import uuid
 
 from fastapi.testclient import TestClient
 
-from app.models.contenido_educativo_visto import ContenidoEducativoVisto
 
 import pytest
 
@@ -36,76 +35,141 @@ def _crear(client: TestClient, headers: dict[str, str], **cambios) -> str:
     return respuesta.json()["id_contenido"]
 
 
-class TestVistos:
+def _preguntas(n: int = 6) -> list[dict]:
+    return [{"texto": f"Pregunta {i}", "opciones": ["a", "b", "c"], "correcta": 1, "tema": f"Tarjeta {i}"} for i in range(n)]
+
+
+def _responder(client: TestClient, headers, contenido: str, mal: int = 0):
+    quiz = client.get(f"{URL}/{contenido}/quiz", headers=headers).json()["preguntas"]
+    respuestas = [{"pregunta": p["indice"], "opcion": 0 if i < mal else 1} for i, p in enumerate(quiz)]
+    return client.post(f"{URL}/{contenido}/quiz", json={"respuestas": respuestas}, headers=headers)
+
+
+def _vistos(client: TestClient, headers) -> list[str]:
+    return client.get(f"{URL}/vistos", headers=headers).json()["ids"]
+
+
+class TestQuiz:
     def test_sin_login_devuelve_401(self, client: TestClient):
         assert client.get(f"{URL}/vistos").status_code == 401
-        assert client.post(f"{URL}/vistos", json={"ids": []}).status_code == 401
+        assert client.get(f"{URL}/{uuid.uuid4()}/quiz").status_code == 401
 
-    def test_solo_el_residente_marca_y_consulta(
+    def test_solo_el_residente_presenta_el_quiz(
         self, client: TestClient, reciclador_auth_headers, admin_sistema_auth_headers, admin_conjunto_auth_headers
     ):
+        contenido = _crear(client, admin_sistema_auth_headers, preguntas=_preguntas())
         for headers in (reciclador_auth_headers, admin_sistema_auth_headers, admin_conjunto_auth_headers):
+            assert client.get(f"{URL}/{contenido}/quiz", headers=headers).status_code == 403
             assert client.get(f"{URL}/vistos", headers=headers).status_code == 403
-            assert client.post(f"{URL}/vistos", json={"ids": []}, headers=headers).status_code == 403
 
-    def test_empieza_sin_nada_visto(self, client: TestClient, auth_headers):
-        respuesta = client.get(f"{URL}/vistos", headers=auth_headers)
-        assert respuesta.status_code == 200
-        assert respuesta.json() == {"ids": []}
-
-    def test_marcar_guarda_y_devuelve_todo_lo_visto(
+    def test_salen_4_preguntas_sin_la_respuesta_correcta(
         self, client: TestClient, auth_headers, admin_sistema_auth_headers
     ):
-        uno = _crear(client, admin_sistema_auth_headers)
-        dos = _crear(client, admin_sistema_auth_headers, titulo_tema="Ecopuntos y puntos limpios")
+        contenido = _crear(client, admin_sistema_auth_headers, preguntas=_preguntas(7))
 
-        marcado = client.post(f"{URL}/vistos", json={"ids": [uno]}, headers=auth_headers)
-        assert marcado.json() == {"ids": [uno]}
+        respuesta = client.get(f"{URL}/{contenido}/quiz", headers=auth_headers)
+        catalogo = client.get(URL, headers=auth_headers)
 
-        marcado = client.post(f"{URL}/vistos", json={"ids": [dos]}, headers=auth_headers)
-        assert set(marcado.json()["ids"]) == {uno, dos}
-        assert set(client.get(f"{URL}/vistos", headers=auth_headers).json()["ids"]) == {uno, dos}
+        assert len({p["indice"] for p in respuesta.json()["preguntas"]}) == 4
+        assert "correcta" not in respuesta.text
+        assert "correcta" not in catalogo.text
+        assert catalogo.json()[0]["tiene_quiz"] is True
 
-    def test_abrir_la_misma_leccion_dos_veces_no_duplica(
-        self, client: TestClient, db, test_user, auth_headers, admin_sistema_auth_headers
+    def test_con_todo_bien_queda_aprobada_una_sola_vez(
+        self, client: TestClient, auth_headers, admin_sistema_auth_headers
     ):
-        contenido = _crear(client, admin_sistema_auth_headers)
+        contenido = _crear(client, admin_sistema_auth_headers, preguntas=_preguntas())
 
-        client.post(f"{URL}/vistos", json={"ids": [contenido, contenido]}, headers=auth_headers)
-        client.post(f"{URL}/vistos", json={"ids": [contenido]}, headers=auth_headers)
+        assert _responder(client, auth_headers, contenido).json()["aprobado"] is True
+        _responder(client, auth_headers, contenido)
 
-        filas = db.query(ContenidoEducativoVisto).filter_by(id_usuario=test_user.id_usuario).count()
-        assert filas == 1
+        assert _vistos(client, auth_headers) == [contenido]
 
-    def test_un_id_que_no_existe_se_ignora(self, client: TestClient, auth_headers):
-        respuesta = client.post(f"{URL}/vistos", json={"ids": [str(uuid.uuid4())]}, headers=auth_headers)
-        assert respuesta.status_code == 200
-        assert respuesta.json() == {"ids": []}
-
-    def test_el_tope_de_ids_rechaza_listas_enormes(self, client: TestClient, auth_headers):
-        ids = [str(uuid.uuid4()) for _ in range(101)]
-        assert client.post(f"{URL}/vistos", json={"ids": ids}, headers=auth_headers).status_code == 422
-
-    def test_cada_residente_ve_solo_lo_suyo(
-        self, client: TestClient, db, test_user, auth_headers, admin_sistema_auth_headers, unverified_user
+    def test_con_un_error_no_queda_aprobada_y_dice_el_tema(
+        self, client: TestClient, auth_headers, admin_sistema_auth_headers
     ):
-        contenido = _crear(client, admin_sistema_auth_headers)
-        otro = ContenidoEducativoVisto(id_usuario=unverified_user.id_usuario, id_contenido=uuid.UUID(contenido))
-        db.add(otro)
-        db.commit()
+        contenido = _crear(client, admin_sistema_auth_headers, preguntas=_preguntas())
 
-        assert client.get(f"{URL}/vistos", headers=auth_headers).json() == {"ids": []}
+        resultado = _responder(client, auth_headers, contenido, mal=1).json()
 
-    def test_si_se_elimina_el_modulo_sus_vistos_desaparecen(
-        self, client: TestClient, db, auth_headers, admin_sistema_auth_headers
+        assert (resultado["aciertos"], resultado["aprobado"], len(resultado["temas_fallados"])) == (3, False, 1)
+        assert _vistos(client, auth_headers) == []
+
+    def test_no_se_aprueba_repitiendo_la_misma_pregunta(
+        self, client: TestClient, auth_headers, admin_sistema_auth_headers
     ):
-        contenido = _crear(client, admin_sistema_auth_headers)
-        client.post(f"{URL}/vistos", json={"ids": [contenido]}, headers=auth_headers)
+        contenido = _crear(client, admin_sistema_auth_headers, preguntas=_preguntas())
+        respuestas = [{"pregunta": 0, "opcion": 1}] * 4
+
+        respuesta = client.post(f"{URL}/{contenido}/quiz", json={"respuestas": respuestas}, headers=auth_headers)
+
+        assert respuesta.status_code == 422
+
+    def test_una_pregunta_que_ya_no_existe_pide_empezar_de_nuevo(
+        self, client: TestClient, auth_headers, admin_sistema_auth_headers
+    ):
+        contenido = _crear(client, admin_sistema_auth_headers, preguntas=_preguntas())
+        respuestas = [{"pregunta": i, "opcion": 1} for i in (0, 1, 2, 9)]
+
+        respuesta = client.post(f"{URL}/{contenido}/quiz", json={"respuestas": respuestas}, headers=auth_headers)
+
+        assert respuesta.status_code == 409
+
+    def test_con_menos_de_6_preguntas_no_hay_quiz(self, client: TestClient, auth_headers, admin_sistema_auth_headers):
+        contenido = _crear(client, admin_sistema_auth_headers, preguntas=_preguntas(5))
+
+        assert client.get(f"{URL}/{contenido}/quiz", headers=auth_headers).status_code == 404
+        assert client.get(f"{URL}/{contenido}", headers=auth_headers).json()["tiene_quiz"] is False
+
+    def test_si_se_elimina_el_modulo_su_aprobado_desaparece(
+        self, client: TestClient, auth_headers, admin_sistema_auth_headers
+    ):
+        contenido = _crear(client, admin_sistema_auth_headers, preguntas=_preguntas())
+        _responder(client, auth_headers, contenido)
 
         assert client.delete(f"{URL}/{contenido}", headers=admin_sistema_auth_headers).status_code == 204
 
-        assert client.get(f"{URL}/vistos", headers=auth_headers).json() == {"ids": []}
+        assert _vistos(client, auth_headers) == []
 
-    def test_la_ruta_vistos_no_se_confunde_con_un_id_de_modulo(self, client: TestClient, auth_headers):
-        # ¿Qué? "/vistos" está declarada antes de "/{id_contenido}"; si no, daría 422 al leer "vistos" como UUID.
-        assert client.get(f"{URL}/vistos", headers=auth_headers).status_code == 200
+
+class TestCamposNuevos:
+    def test_se_guardan_y_el_admin_recupera_las_preguntas(
+        self, client: TestClient, admin_sistema_auth_headers, auth_headers
+    ):
+        contenido = _crear(
+            client,
+            admin_sistema_auth_headers,
+            resumen=["Limpio y seco", " "],
+            palabras_clave=["Ícopor", "icopor "],
+            preguntas=_preguntas(),
+        )
+
+        modulo = client.get(f"{URL}/{contenido}", headers=auth_headers).json()
+        preguntas = client.get(f"{URL}/{contenido}/preguntas", headers=admin_sistema_auth_headers).json()
+
+        assert (modulo["resumen"], modulo["palabras_clave"]) == (["Limpio y seco"], ["icopor"])
+        assert preguntas == _preguntas()
+        assert client.get(f"{URL}/{contenido}/preguntas", headers=auth_headers).status_code == 403
+
+    def test_editar_sin_mandarlos_no_los_borra(self, client: TestClient, admin_sistema_auth_headers):
+        contenido = _crear(
+            client, admin_sistema_auth_headers, resumen=["Uno"], palabras_clave=["atun"], preguntas=_preguntas()
+        )
+
+        editado = client.put(f"{URL}/{contenido}", json=_payload(), headers=admin_sistema_auth_headers).json()
+
+        assert (editado["resumen"], editado["palabras_clave"], editado["tiene_quiz"]) == (["Uno"], ["atun"], True)
+
+    @pytest.mark.parametrize(
+        "cambios",
+        [
+            {"resumen": ["a", "b", "c", "d", "e"]},
+            {"preguntas": _preguntas(8)},
+            {"preguntas": [{"texto": "x", "opciones": ["a", "a", "b"], "correcta": 0}]},
+            {"preguntas": [{"texto": "x", "opciones": ["a", "b"], "correcta": 0}]},
+        ],
+    )
+    def test_rechaza_lo_que_pasa_de_los_limites(self, client: TestClient, admin_sistema_auth_headers, cambios):
+        respuesta = client.post(URL, json=_payload(**cambios), headers=admin_sistema_auth_headers)
+
+        assert respuesta.status_code == 422
