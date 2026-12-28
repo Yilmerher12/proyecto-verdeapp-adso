@@ -1261,7 +1261,8 @@
   },
   "leccionMuro": {
     "openGuide": "Open the official guide",
-    "fullText": "Read the full explanation"
+    "fullText": "Read the full explanation",
+    "summary": "In short"
   },
   "leccionEducativa": {
     "neighbours": "Previous and next lesson",
@@ -1280,15 +1281,6 @@
     "modal": {
       "editTitle": "Edit module",
       "deleteAriaLabel": "Confirm deletion"
-    },
-    "validation": {
-      "categoryRequired": "Choose a category.",
-      "titleRequired": "The title is required.",
-      "titleTooShort": "The title must be at least 5 characters long.",
-      "bodyRequired": "The content is required.",
-      "bodyTooShort": "The content must be at least 20 characters long.",
-      "videoNotYoutube": "The video must be a YouTube link starting with https:// (for example https://youtu.be/...).",
-      "guideNotHttps": "The guide link must start with https://."
     },
     "deleteError": "Could not delete. Please try again.",
     "currentWeek": {
@@ -1352,7 +1344,8 @@
       "recommendedTo": "Recommended to {{count}} building",
       "recommendedTo_other": "Recommended to {{count}} buildings",
       "actionsFor": "Actions for {{titulo}}",
-      "view": "View"
+      "view": "View",
+      "noQuiz": "No quiz"
     },
     "ratingPanel": {
       "ariaLabel": "Rating for {{conjunto}}",
@@ -1389,35 +1382,6 @@
       "buttonMany_other": "Send to {{count}} buildings",
       "error": "Could not send. Please try again."
     },
-    "fields": {
-      "category": "Category",
-      "categoryPlaceholder": "E.g.: Source separation",
-      "categoryPlaceholderSelect": "Choose a category",
-      "titleField": "Title",
-      "titlePlaceholder": "E.g.: Bag color code",
-      "content": "Content",
-      "charCount": "{{count}}/{{max}} characters · minimum 20",
-      "addCard": "Card",
-      "addCardHint": "Adds a new paragraph with its title, ready to type",
-      "cardTitlePlaceholder": "Card title",
-      "boldHint": "Makes the selected text bold",
-      "listHint": "Turns the selected lines into a list",
-      "insertImageHint": "Uploads an image and pastes it into the text; it goes with the next card",
-      "formatBold": "Bold",
-      "formatList": "List",
-      "boldPlaceholder": "bold text",
-      "videoLink": "Video link (YouTube)",
-      "videoRecognized": "✓ YouTube link recognized",
-      "videoNotRecognized": "This link doesn't look like YouTube: the Resident won't see the video.",
-      "guideLink": "Support guide",
-      "contentHint": "Each paragraph, separated by a blank line, is a card on the wall. “Card” starts one with its title; the first paragraph without a title is the introduction.",
-      "insertImage": "Insert image",
-      "insertingImage": "Uploading...",
-      "insertImageError": "The image could not be uploaded. Please try again.",
-      "imageAltDefault": "image description",
-      "coverImage": "Cover image (optional)",
-      "coverImageHint": "Shown on the category card. A wide image (16:9) works best, your own or freely licensed. JPG, PNG or WEBP up to 5 MB. Without an image, the category drawing is used."
-    },
     "wallSummary": {
       "title": "How your text will be split on the wall",
       "empty": "Write the content and here you will see its introduction, its cards and its closing.",
@@ -1427,23 +1391,6 @@
       "noTitle": "No title",
       "closing": "Closing",
       "none": "none"
-    },
-    "editor": {
-      "mobileTabsLabel": "What to show",
-      "edit": "Edit",
-      "preview": "Preview"
-    },
-    "preview": {
-      "label": "How the Resident will see it",
-      "updates": "Updates as you type",
-      "tabsLabel": "Which part to show",
-      "tabLesson": "Lesson",
-      "tabCatalog": "List row",
-      "catalogHint": "This is how this module looks in its category list. The cover shows above the lesson (if it has no video) and on the category card.",
-      "catalogNoCover": "This is how this module looks in its category list. Without a cover, the lesson has no image on top when it has no video.",
-      "categoryPlaceholder": "Category",
-      "titlePlaceholder": "The title will show here",
-      "bodyPlaceholder": "The content will show here, exactly as the Resident will read it."
     },
     "deleteConfirm": {
       "title": "Delete \"{{titulo}}\"?",
@@ -2097,5 +2044,92 @@
     "lastAudit": "Based on your complex's performance: the last audit was rated {{nivel}} in “{{tema}}”.",
     "noAudit": "There is no audit of your complex yet. When the recycler rates the waste separation, you will see it here.",
     "action": "Review"
+  },
+  "adminModulo": {
+    "unsaved": "Unsaved changes",
+    "section": "Educational content",
+    "newTitle": "New module",
+    "editTitle": "Edit module",
+    "loadError": "The module could not be loaded.",
+    "sections": {
+      "basics": "Category and title",
+      "video": "Video",
+      "summary": "Summary",
+      "explanation": "Explanation",
+      "source": "Official source (optional)",
+      "keywords": "Keywords",
+      "quiz": "Quiz questions"
+    },
+    "help": {
+      "summary": "One point per line, {{max}} at most.",
+      "keywords": "Other ways to ask for this lesson, separated by commas."
+    },
+    "fields": {
+      "category": "Category",
+      "categoryChoose": "Choose a category",
+      "title": "Title",
+      "video": "YouTube link (optional)",
+      "intro": "Introduction (optional)",
+      "sourceText": "Source text",
+      "sourceFile": "Source file or link"
+    },
+    "cards": {
+      "add": "Card",
+      "max": "{{max}} cards at most",
+      "untitled": "(no subtitle)",
+      "subtitle": "Subtitle",
+      "text": "Text",
+      "bold": "Bold",
+      "boldPlaceholder": "text",
+      "list": "List",
+      "image": "Image (optional)",
+      "up": "Move {{nombre}} up",
+      "down": "Move {{nombre}} down",
+      "remove": "Remove {{nombre}}",
+      "removeTitle": "Remove this card?",
+      "removeWarning": "Its subtitle, text and image are removed.",
+      "removeConfirm": "Yes, remove the card"
+    },
+    "quiz": {
+      "counter_one": "{{count}} complete question of {{min}} required.",
+      "counter_other": "{{count}} complete questions of {{min}} required.",
+      "noQuiz": "It is saved with no quiz.",
+      "number": "Question {{n}}",
+      "incomplete": "Incomplete",
+      "question": "Question",
+      "markCorrect": "Mark the correct option",
+      "isCorrect": "Option {{n}} is correct",
+      "option": "Option {{n}}",
+      "topic": "Card that explains the answer (optional)",
+      "noTopic": "None"
+    },
+    "preview": {
+      "label": "What the resident sees",
+      "tabs": "Preview sections",
+      "lesson": "Lesson",
+      "quiz": "Quiz",
+      "takeQuiz": "Take the quiz",
+      "titlePlaceholder": "Module title",
+      "noQuestions": "Complete a question to see it here.",
+      "position": "Question {{n}} of {{total}}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "validation": {
+      "category": "Choose a category.",
+      "title": "The title needs at least 5 characters.",
+      "video": "The video must be from YouTube.",
+      "guide": "The link must start with https://.",
+      "summary": "{{max}} points of 200 characters at most.",
+      "cards": "Write at least one card with text.",
+      "tooLong": "The explanation is too long.",
+      "tooShort": "The explanation is too short.",
+      "review": "Check the marked fields."
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "warning": "Your changes to this module are lost.",
+      "confirm": "Yes, leave"
+    }
   }
 }

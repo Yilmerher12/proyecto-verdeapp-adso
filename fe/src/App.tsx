@@ -3,7 +3,8 @@
  * Descripción: Enrutador maestro y control de acceso basado en roles para VerdeApp.
  * ¿Para qué? Aislar los módulos de los Dashboards cumpliendo con la rúbrica del SENA.
  */
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useState } from "react";
+import { createBrowserRouter, RouterProvider, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "@/context/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { RoleGuard } from "@/components/RoleGuard";
@@ -40,6 +41,7 @@ import { DirectorioPage } from "@/pages/DirectorioPage";
 import { CatalogoEducativoPage } from "@/pages/CatalogoEducativoPage";
 import { CategoriaEducativaPage } from "@/pages/CategoriaEducativaPage";
 import { LeccionEducativaPage } from "@/pages/LeccionEducativaPage";
+import { AdminModuloFormPage } from "@/pages/AdminModuloFormPage";
 import { AdminContenidoEducativoPage } from "@/pages/AdminContenidoEducativoPage";
 import { AdminCalificacionesPage } from "@/pages/AdminCalificacionesPage";
 import { AdminPuntosAcopioPage } from "@/pages/AdminPuntosAcopioPage";
@@ -70,331 +72,364 @@ function DashboardRedirect() {
   return <Navigate to="/dashboard/residente" replace />;
 }
 
-function App() {
+function Aplicacion() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <ServerErrorBanner />
-        {/* ¿Qué? ErrorBoundary externo alrededor de todas las rutas.
+    <AuthProvider>
+      <ServerErrorBanner />
+      {/* ¿Qué? ErrorBoundary externo alrededor de todas las rutas.
             ¿Para qué? Atrapa los errores de las páginas públicas (landing,
                        login...) y los del propio AppShell, que no quedan
                        dentro del ErrorBoundary interno de AppShell (issue #378).
             ¿Impacto? Sin él, esos errores seguirían dejando la app en blanco. */}
-        <ErrorBoundary>
-          <Routes>
-            {/* 🔓 Rutas públicas base */}
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/reset-password" element={<ResetPasswordPage />} />
-            <Route path="/verify-email" element={<VerifyEmailPage />} />
-            <Route path="/aceptar-invitacion" element={<AceptarInvitacionPage />} />
+      <ErrorBoundary>
+        <Routes>
+          {/* 🔓 Rutas públicas base */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
+          <Route path="/aceptar-invitacion" element={<AceptarInvitacionPage />} />
 
-            {/* 🔓 Rutas legales — cada una abre su modal sobre el Landing */}
-            <Route path="/terminos-de-uso" element={<TerminosModalPage />} />
-            <Route path="/privacidad" element={<PrivacidadModalPage />} />
-            <Route path="/politica-cookies" element={<CookiesModalPage />} />
-            <Route path="/contacto" element={<ContactoModalPage />} />
+          {/* 🔓 Rutas legales — cada una abre su modal sobre el Landing */}
+          <Route path="/terminos-de-uso" element={<TerminosModalPage />} />
+          <Route path="/privacidad" element={<PrivacidadModalPage />} />
+          <Route path="/politica-cookies" element={<CookiesModalPage />} />
+          <Route path="/contacto" element={<ContactoModalPage />} />
 
-            {/* 🔒 Rutas Protegidas y Segregadas por Rol de Usuario */}
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute>
-                  <DashboardRedirect />
-                </ProtectedRoute>
-              }
-            />
+          {/* 🔒 Rutas Protegidas y Segregadas por Rol de Usuario */}
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <DashboardRedirect />
+              </ProtectedRoute>
+            }
+          />
 
-            <Route
-              path="/dashboard/residente"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.RESIDENTE]}>
-                    <AppShell>
-                      <ResidenteDashboard />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/dashboard/reciclador"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.RECICLADOR]}>
-                    <AppShell>
-                      <RecicladorDashboard />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/dashboard/admin"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
-                    <AppShell>
-                      <AdminDashboard />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/dashboard/admin-conjunto"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.ADMIN_CONJUNTO]}>
-                    <AppShell>
-                      <AdminConjuntoDashboard />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/change-password"
-              element={
-                <ProtectedRoute>
+          <Route
+            path="/dashboard/residente"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.RESIDENTE]}>
                   <AppShell>
-                    <ChangePasswordPage />
+                    <ResidenteDashboard />
                   </AppShell>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/dashboard/reciclador"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.RECICLADOR]}>
                   <AppShell>
-                    <ProfilePage />
+                    <RecicladorDashboard />
                   </AppShell>
-                </ProtectedRoute>
-              }
-            />
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Directorio — Residente (tabs: recicladores + puntos de acopio) */}
-            <Route
-              path="/directorio"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.RESIDENTE]}>
-                    <AppShell>
-                      <DirectorioPage />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
+          <Route
+            path="/dashboard/admin"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
+                  <AppShell>
+                    <AdminDashboard />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Puntos de acopio — Reciclador (solo puntos de acopio) */}
-            <Route
-              path="/puntos-acopio"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.RECICLADOR]}>
-                    <AppShell>
-                      <DirectorioPage soloAcopio />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
+          <Route
+            path="/dashboard/admin-conjunto"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.ADMIN_CONJUNTO]}>
+                  <AppShell>
+                    <AdminConjuntoDashboard />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Catálogo educativo — Residente (solo lectura, RQF-004/HU-005) */}
-            <Route
-              path="/catalogo-educativo"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.RESIDENTE]}>
-                    <AppShell>
-                      <CatalogoEducativoPage />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/catalogo-educativo/leccion/:id"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.RESIDENTE]}>
-                    <AppShell>
-                      <LeccionEducativaPage />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/catalogo-educativo/:categoria"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.RESIDENTE]}>
-                    <AppShell>
-                      <CategoriaEducativaPage />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
+          <Route
+            path="/change-password"
+            element={
+              <ProtectedRoute>
+                <AppShell>
+                  <ChangePasswordPage />
+                </AppShell>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <AppShell>
+                  <ProfilePage />
+                </AppShell>
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Gestión de contenido educativo — Admin Sistema (RQF-010) */}
-            <Route
-              path="/admin/contenido-educativo"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
-                    <AppShell>
-                      <AdminContenidoEducativoPage />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
+          {/* Directorio — Residente (tabs: recicladores + puntos de acopio) */}
+          <Route
+            path="/directorio"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.RESIDENTE]}>
+                  <AppShell>
+                    <DirectorioPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Calificaciones por conjunto — Admin Sistema (RQF-009) */}
-            <Route
-              path="/admin/calificaciones"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
-                    <AppShell>
-                      <AdminCalificacionesPage />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
+          {/* Puntos de acopio — Reciclador (solo puntos de acopio) */}
+          <Route
+            path="/puntos-acopio"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.RECICLADOR]}>
+                  <AppShell>
+                    <DirectorioPage soloAcopio />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Gestión de puntos de acopio — Admin Sistema (RQF-011) */}
-            <Route
-              path="/admin/puntos-acopio"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
-                    <AppShell>
-                      <AdminPuntosAcopioPage />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
+          {/* Catálogo educativo — Residente (solo lectura, RQF-004/HU-005) */}
+          <Route
+            path="/catalogo-educativo"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.RESIDENTE]}>
+                  <AppShell>
+                    <CatalogoEducativoPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/catalogo-educativo/leccion/:id"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.RESIDENTE]}>
+                  <AppShell>
+                    <LeccionEducativaPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/catalogo-educativo/:categoria"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.RESIDENTE]}>
+                  <AppShell>
+                    <CategoriaEducativaPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Comunicados del conjunto — Admin Conjunto gestiona (RQF-014) */}
-            <Route
-              path="/admin-conjunto/comunicados"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.ADMIN_CONJUNTO]}>
-                    <AppShell>
-                      <AdminConjuntoComunicadosPage />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
+          {/* Gestión de contenido educativo — Admin Sistema (RQF-010) */}
+          <Route
+            path="/admin/contenido-educativo"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
+                  <AppShell>
+                    <AdminContenidoEducativoPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Agenda del comité — privada del Admin de Conjunto (RQF-020) */}
-            <Route
-              path="/admin-conjunto/agenda"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.ADMIN_CONJUNTO]}>
-                    <AppShell>
-                      <AdminConjuntoAgendaPage />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
+          <Route
+            path="/admin/contenido-educativo/nuevo"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
+                  <AppShell>
+                    <AdminModuloFormPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Desempeño semanal del conjunto — Admin de Conjunto (RQF-009, HU-052) */}
-            <Route
-              path="/admin-conjunto/desempeno"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.ADMIN_CONJUNTO]}>
-                    <AppShell>
-                      <AdminConjuntoDesempenoPage />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
+          <Route
+            path="/admin/contenido-educativo/:id/editar"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
+                  <AppShell>
+                    <AdminModuloFormPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Comunicados del conjunto — Residente/Reciclador ven el feed (RQF-014) */}
-            <Route
-              path="/comunicados"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.RESIDENTE, RoleId.RECICLADOR]}>
-                    <AppShell>
-                      <ComunicadosFeedPage />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
+          {/* Calificaciones por conjunto — Admin Sistema (RQF-009) */}
+          <Route
+            path="/admin/calificaciones"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
+                  <AppShell>
+                    <AdminCalificacionesPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Solicitudes (soporte técnico y desvinculaciones) — Admin Sistema (issue #596) */}
-            <Route
-              path="/admin/solicitudes"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
-                    <AppShell>
-                      <AdminSolicitudesPage />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
+          {/* Gestión de puntos de acopio — Admin Sistema (RQF-011) */}
+          <Route
+            path="/admin/puntos-acopio"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
+                  <AppShell>
+                    <AdminPuntosAcopioPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Novedades de la plataforma — Admin Sistema gestiona (RQF-015) */}
-            <Route
-              path="/admin/novedades"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
-                    <AppShell>
-                      <AdminNovedadesPage />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
+          {/* Comunicados del conjunto — Admin Conjunto gestiona (RQF-014) */}
+          <Route
+            path="/admin-conjunto/comunicados"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.ADMIN_CONJUNTO]}>
+                  <AppShell>
+                    <AdminConjuntoComunicadosPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Novedades de la plataforma — Residente/Reciclador/Admin Conjunto ven el feed (RQF-015) */}
-            <Route
-              path="/novedades"
-              element={
-                <ProtectedRoute>
-                  <RoleGuard
-                    allowedRoles={[RoleId.RESIDENTE, RoleId.RECICLADOR, RoleId.ADMIN_CONJUNTO]}
-                  >
-                    <AppShell>
-                      <NovedadesFeedPage />
-                    </AppShell>
-                  </RoleGuard>
-                </ProtectedRoute>
-              }
-            />
+          {/* Agenda del comité — privada del Admin de Conjunto (RQF-020) */}
+          <Route
+            path="/admin-conjunto/agenda"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.ADMIN_CONJUNTO]}>
+                  <AppShell>
+                    <AdminConjuntoAgendaPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
 
-            {/* Catch-all global */}
-            <Route path="*" element={<Navigate to="/login" replace />} />
-          </Routes>
-        </ErrorBoundary>
-      </AuthProvider>
-    </BrowserRouter>
+          {/* Desempeño semanal del conjunto — Admin de Conjunto (RQF-009, HU-052) */}
+          <Route
+            path="/admin-conjunto/desempeno"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.ADMIN_CONJUNTO]}>
+                  <AppShell>
+                    <AdminConjuntoDesempenoPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Comunicados del conjunto — Residente/Reciclador ven el feed (RQF-014) */}
+          <Route
+            path="/comunicados"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.RESIDENTE, RoleId.RECICLADOR]}>
+                  <AppShell>
+                    <ComunicadosFeedPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Solicitudes (soporte técnico y desvinculaciones) — Admin Sistema (issue #596) */}
+          <Route
+            path="/admin/solicitudes"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
+                  <AppShell>
+                    <AdminSolicitudesPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Novedades de la plataforma — Admin Sistema gestiona (RQF-015) */}
+          <Route
+            path="/admin/novedades"
+            element={
+              <ProtectedRoute>
+                <RoleGuard allowedRoles={[RoleId.ADMIN_SISTEMA]}>
+                  <AppShell>
+                    <AdminNovedadesPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Novedades de la plataforma — Residente/Reciclador/Admin Conjunto ven el feed (RQF-015) */}
+          <Route
+            path="/novedades"
+            element={
+              <ProtectedRoute>
+                <RoleGuard
+                  allowedRoles={[RoleId.RESIDENTE, RoleId.RECICLADOR, RoleId.ADMIN_CONJUNTO]}
+                >
+                  <AppShell>
+                    <NovedadesFeedPage />
+                  </AppShell>
+                </RoleGuard>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Catch-all global */}
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </ErrorBoundary>
+    </AuthProvider>
   );
+}
+
+// ¿Qué? Un enrutador "con datos" con una sola ruta comodín; las rutas reales siguen en <Routes>, dentro de Aplicacion.
+// ¿Para qué? Solo este tipo de enrutador permite useBlocker: preguntar antes de salir de un formulario con cambios,
+//            incluida la flecha «atrás» del navegador.
+// ¿Impacto? Con <BrowserRouter> el formulario de módulo perdería los cambios sin avisar.
+function App() {
+  const [router] = useState(() => createBrowserRouter([{ path: "*", element: <Aplicacion /> }]));
+  return <RouterProvider router={router} />;
 }
 
 export default App;

@@ -25,9 +25,10 @@ function modulo(id: string, categoria: string, orden: number): ContenidoEducativ
     cuerpo_texto: "texto",
     url_video: null,
     url_guia: null,
-    url_imagen: null,
     fecha_publicacion: "2026-11-26",
     palabras_clave: [],
+    resumen: [],
+    tiene_quiz: false,
     orden,
   };
 }

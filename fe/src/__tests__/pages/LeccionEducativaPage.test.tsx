@@ -6,7 +6,7 @@
  *            enlaces seguros y que avisa cuando la lección ya no existe.
  */
 
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { Route, Routes } from "react-router-dom";
 import { vi, beforeEach } from "vitest";
 import { LeccionEducativaPage } from "@/pages/LeccionEducativaPage";
@@ -14,11 +14,9 @@ import { renderWithProviders, mockUser } from "../helpers";
 import type { ContenidoEducativo } from "@/lib/contenidoEducativoApi";
 
 const mockListarContenido = vi.fn();
-const mockMarcarVistos = vi.fn();
 
 vi.mock("@/lib/contenidoEducativoApi", () => ({
   listarContenido: (...args: unknown[]) => mockListarContenido(...args),
-  marcarVistos: (...args: unknown[]) => mockMarcarVistos(...args),
 }));
 
 const CATEGORIA = "Residuos peligrosos del hogar";
@@ -26,9 +24,10 @@ const ID1 = "00000000-0000-7000-8000-000000000001";
 const ID2 = "00000000-0000-7000-8000-000000000002";
 const ID3 = "00000000-0000-7000-8000-000000000003";
 const base = {
-  url_imagen: null,
   fecha_publicacion: "2026-11-26",
   palabras_clave: [],
+  resumen: [],
+  tiene_quiz: false,
   modulo_categoria: CATEGORIA,
   id_categoria: CATEGORIA,
 };
@@ -81,7 +80,6 @@ describe("LeccionEducativaPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockListarContenido.mockResolvedValue(modulos);
-    mockMarcarVistos.mockResolvedValue([]);
   });
 
   describe("la lección", () => {
@@ -148,25 +146,6 @@ describe("LeccionEducativaPage", () => {
 
       await screen.findByRole("heading", { level: 1 });
       expect(screen.queryByRole("link", { name: /Abrir la guía oficial/ })).not.toBeInTheDocument();
-    });
-  });
-
-  describe("marca de visto", () => {
-    it("marca como vista solo la lección que se abre", async () => {
-      renderLeccion(ID2);
-
-      await screen.findByRole("heading", { level: 1 });
-      await waitFor(() => expect(mockMarcarVistos).toHaveBeenCalledTimes(1));
-      expect(mockMarcarVistos).toHaveBeenCalledWith([ID2]);
-    });
-
-    it("si falla la llamada que marca, la lección se ve igual", async () => {
-      mockMarcarVistos.mockRejectedValue(new Error("falló"));
-      renderLeccion(ID2);
-
-      expect(
-        await screen.findByRole("heading", { level: 1, name: /Bombillas ahorradoras/ }),
-      ).toBeInTheDocument();
     });
   });
 
@@ -244,7 +223,6 @@ describe("LeccionEducativaPage", () => {
         "href",
         "/catalogo-educativo",
       );
-      expect(mockMarcarVistos).not.toHaveBeenCalled();
     });
 
     it("si no se puede cargar el catálogo, muestra un aviso y el enlace para volver", async () => {

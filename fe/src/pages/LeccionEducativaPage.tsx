@@ -8,11 +8,7 @@ import { Esqueleto } from "@/components/ui/Esqueleto";
 import { MuroLeccion } from "@/components/educativo/MuroLeccion";
 import { ANCHO_PAGINA } from "@/config/anchoPagina";
 import { useAuth } from "@/hooks/useAuth";
-import {
-  listarContenido,
-  marcarVistos,
-  type ContenidoEducativo,
-} from "@/lib/contenidoEducativoApi";
+import { listarContenido, type ContenidoEducativo } from "@/lib/contenidoEducativoApi";
 import {
   modulosDe,
   RUTA_CATALOGO,
@@ -74,12 +70,7 @@ export function LeccionEducativaPage() {
   }, [user]);
 
   const leccion = contenido.find((c) => c.id_contenido === id);
-  const idLeccion = leccion?.id_contenido;
 
-  // ¿Qué? Se marca como vista la lección que se abre, cada vez que cambia (no todas las de su categoría).
-  useEffect(() => {
-    if (idLeccion) marcarVistos([idLeccion]).catch(() => undefined);
-  }, [idLeccion]);
   const { anterior, siguiente } = useMemo(
     () =>
       leccion
