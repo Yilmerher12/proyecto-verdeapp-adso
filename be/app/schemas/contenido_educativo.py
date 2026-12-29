@@ -230,3 +230,11 @@ class ResultadoQuizResponse(BaseModel):
 # ¿Qué? Lecciones vistas por el Residente (HU-005): las que aprobó.
 class VistosResponse(BaseModel):
     ids: list[UUID]
+
+
+class RepasoResponse(BaseModel):
+    """Lecciones que pide repasar la última auditoría (`marcadas`) y las que aún faltan (`pendientes`)."""
+
+    marcadas: list[UUID]
+    pendientes: list[UUID]
+

@@ -492,7 +492,7 @@ Las 3 tablas de arriba son las de autenticación. El dominio de VerdeApp suma 26
 | Conjuntos | `localidades`, `conjuntos_residenciales`, `unidades`, `administradores_conjuntos` (asignación admin ↔ conjunto), `recicladores_conjuntos`, `agenda_conjunto` |
 | Invitaciones y solicitudes | `invitaciones_admin_conjunto`, `invitaciones_reciclador_conjunto`, `solicitudes_desvinculacion` |
 | Operación | `auditorias_conjunto`, `notificaciones`, `notificaciones_destinatarios`, `comunicados` |
-| Contenido y novedades | `contenido_educativo`, `contenido_educativo_envios`, `contenido_educativo_vistos`, `novedades`, `novedades_conjuntos`, `novedades_enviadas` |
+| Contenido y novedades | `contenido_educativo`, `contenido_educativo_envios`, `contenido_educativo_vistos`, `auditoria_contenidos`, `novedades`, `novedades_conjuntos`, `novedades_enviadas` |
 | Directorio | `puntos_acopios`, `puntos_acopio_comentarios` |
 | Seguridad | `tokens_revocados` (lista negra de tokens invalidados al cerrar sesión, HU-008/RQF-007) |
 

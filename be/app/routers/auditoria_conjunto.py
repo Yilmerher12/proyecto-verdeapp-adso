@@ -68,6 +68,7 @@ async def crear_auditoria(
     id_categoria: UUID = Form(...),
     descripcion: Optional[str] = Form(None, max_length=DESCRIPCION_MAX_LENGTH),
     evidencias: list[UploadFile] = File(...),
+    ids_contenido: list[UUID] = Form(default=[], description="«¿Qué falló?»: lecciones del tema. Vacío: todo el tema."),
     current_user: Usuario = Depends(_requiere_reciclador),
     db: Session = Depends(get_db),
 ) -> AuditoriaConjuntoResponse:
@@ -79,6 +80,7 @@ async def crear_auditoria(
         id_categoria=id_categoria,
         descripcion=descripcion,
         evidencias=evidencias,
+        ids_contenido=ids_contenido,
     )
     return _a_response(auditoria)
 

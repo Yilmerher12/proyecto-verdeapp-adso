@@ -17,6 +17,7 @@ from app.dependencies import get_current_user, get_db, require_role
 from app.models.rol import RolId
 from app.models.usuario import Usuario
 from app.schemas.contenido_educativo import (
+    RepasoResponse,
     ContenidoEducativoCreate,
     ContenidoEducativoResponse,
     ContenidoEducativoUpdate,
@@ -28,6 +29,7 @@ from app.schemas.contenido_educativo import (
     ResultadoQuizResponse,
     VistosResponse,
 )
+from app.services import auditoria_conjunto_service as auditoria_service
 from app.services import contenido_educativo_service as service
 from app.utils.audit_log import log_accion_admin
 from app.utils.limiter import limiter
@@ -57,6 +59,15 @@ def listar(
     db: Session = Depends(get_db),
 ) -> list[ContenidoEducativoResponse]:
     return service.listar_contenido(db)
+
+
+@router.get("/repaso", response_model=RepasoResponse, summary="Lecciones por repasar según la auditoría (Residente)")
+def mi_repaso(
+    current_user: Usuario = Depends(_requiere_residente),
+    db: Session = Depends(get_db),
+) -> RepasoResponse:
+    auditorias, _ = auditoria_service.listar_historial(db, current_user, limit=1, offset=0)
+    return RepasoResponse(**service.repaso_de(db, current_user.id_usuario, auditorias[0] if auditorias else None))
 
 
 @router.get("/vistos", response_model=VistosResponse, summary="Los módulos que ya abrí (Residente)")

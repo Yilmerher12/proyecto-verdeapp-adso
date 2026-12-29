@@ -1270,6 +1270,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/contenido-educativo/repaso": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lecciones por repasar según la auditoría (Residente) */
+    get: operations["mi_repaso_api_v1_contenido_educativo_repaso_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/contenido-educativo/vistos": {
     parameters: {
       query?: never;
@@ -2249,6 +2266,12 @@ export interface components {
       descripcion?: string | null;
       /** Evidencias */
       evidencias: string[];
+      /**
+       * Ids Contenido
+       * @description «¿Qué falló?»: lecciones del tema. Vacío: todo el tema.
+       * @default []
+       */
+      ids_contenido: string[];
     };
     /** Body_subir_adjunto_api_v1_uploads_adjunto_post */
     Body_subir_adjunto_api_v1_uploads_adjunto_post: {
@@ -3575,6 +3598,16 @@ export interface components {
     RefreshTokenRequest: {
       /** Refresh Token */
       refresh_token: string;
+    };
+    /**
+     * RepasoResponse
+     * @description Lecciones que pide repasar la última auditoría (`marcadas`) y las que aún faltan (`pendientes`).
+     */
+    RepasoResponse: {
+      /** Marcadas */
+      marcadas: string[];
+      /** Pendientes */
+      pendientes: string[];
     };
     /** ResetPasswordRequest */
     ResetPasswordRequest: {
@@ -6132,6 +6165,26 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  mi_repaso_api_v1_contenido_educativo_repaso_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RepasoResponse"];
         };
       };
     };

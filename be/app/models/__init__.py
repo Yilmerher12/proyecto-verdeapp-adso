@@ -46,6 +46,7 @@ from app.models.notificacion import Notificacion, NotificacionDestinatario
 
 # Auditoría del reciclador al conjunto (RQF-009)
 from app.models.auditoria_conjunto import AuditoriaConjunto
+from app.models.auditoria_contenido import auditoria_contenidos
 
 # Envío manual de un módulo del catálogo a un conjunto (RQF-013, Flujo C)
 from app.models.contenido_educativo_envio import ContenidoEducativoEnvio
@@ -97,6 +98,7 @@ __all__ = [
     "Notificacion",
     "NotificacionDestinatario",
     "AuditoriaConjunto",
+    "auditoria_contenidos",
     "TokenRevocado",
     "ContenidoEducativoEnvio",
     "ContenidoEducativoVisto",
