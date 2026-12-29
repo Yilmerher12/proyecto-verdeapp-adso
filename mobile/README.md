@@ -330,7 +330,8 @@ Mismas partes, textos y reglas de la web, con la forma de la app.
 - **Quiz** (`(comun)/quiz.tsx`): pantalla completa, sin barra inferior; «Anterior», confirmación al salir a medias y resultado con anillo y confeti (respeta «Reducir movimiento»).
 - **Texto de las lecciones:** `@ronradtke/react-native-markdown-display`. No dibuja imágenes del texto; solo abre enlaces `https://` o `/uploads/` seguros, y los enlaces `/catalogo-educativo/...` de la web abren la pantalla equivalente de la app. La imagen de cada parte se dibuja solo si es de `/uploads/adjuntos/`.
 - **Video:** el HTML del reproductor lleva una dirección base porque YouTube rechaza el reproductor sin `Referer`.
-- **Lógica compartida con la web:** `src/aprender/` repite `partes`, `buscar` y `progreso` de `fe/src/lib/`; si cambia una regla allá, se cambia aquí.
+- **Repaso (issue #962):** «¿Qué falló?» en la auditoría del Reciclador abre una hoja (`LeccionesMarcadas`); el Residente lee `/contenido-educativo/repaso`.
+- **Lógica compartida con la web:** `src/aprender/` repite `partes`, `buscar`, `progreso` y `repaso` de `fe/src/lib/`; si cambia una regla allá, se cambia aquí.
 
 ## Contenido educativo del Administrador del Sistema (issue #959)
 

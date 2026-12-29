@@ -104,6 +104,13 @@ En la auditoría, al elegir Regular o Malo aparece «¿Qué falló?»: una lista
 
 Es opcional. Si marca lecciones, solo esas quedan en «Toca repasar»; si no marca ninguna, queda toda la categoría.
 
+Al construirlo (issue #962) se acordó además:
+
+- La lista sale cerrada («Todo el tema») para no alargar el formulario: en la web se despliega y en la app abre una hoja inferior.
+- La tarjeta de inicio nombra la lección, cuántas son o el tema, y cuenta cuántas lleva. Al aprobarlas todas sale en verde «Repasaste lo pendiente».
+- Aprobar cuenta solo si es después de la auditoría. Manda siempre la última auditoría.
+- Sigue siendo una sola categoría por auditoría.
+
 ## 5. Contenido
 
 ### 5.1 Texto de la explicación

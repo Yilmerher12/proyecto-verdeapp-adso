@@ -61,7 +61,7 @@
 
 - **Dado que** entro a "Aprende a reciclar",
 - **cuando** la página carga,
-- **entonces** veo siempre un aviso según la última auditoría de mi conjunto: verde si salió Bueno; ámbar «Toca repasar», con el botón «Repasar», si salió Regular o Malo; y, si no hay auditorías, lo dice. Las lecciones de la categoría calificada salen como «Toca repasar» hasta que una auditoría nueva salga Buena. Si la consulta falla, el resto del catálogo se ve igual.
+- **entonces** veo siempre un aviso según la última auditoría de mi conjunto: verde si salió Bueno; ámbar «Toca repasar», con el botón «Repasar», si salió Regular o Malo; y, si no hay auditorías, lo dice. Salen como «Toca repasar» las lecciones que el Reciclador marcó o, si no marcó, todas las de la categoría. Cada una deja de salir al aprobar su quiz otra vez, y al aprobarlas todas el aviso queda en verde «Repasaste lo pendiente» (issue #962). Una lección sin quiz no se puede aprobar: su aviso solo se quita con una auditoría nueva. Si la consulta falla, el resto del catálogo se ve igual.
 
 ### CA-005.6 — Lecciones vistas y avance
 

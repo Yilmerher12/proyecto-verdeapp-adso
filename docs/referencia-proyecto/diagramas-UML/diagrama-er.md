@@ -687,6 +687,17 @@ Los módulos que cada Residente ya abrió en "Aprende a reciclar" (HU-005). La c
 
 ---
 
+## auditoria_contenidos
+
+| Campo        | Tipo |
+| ------------ | ---- |
+| id_auditoria | UUID |
+| id_contenido | UUID |
+
+Las lecciones que el Reciclador marcó en «¿Qué falló?» (issue #962). Clave primaria compuesta; sus filas se eliminan con la auditoría o con el módulo (`ON DELETE CASCADE`). Una auditoría sin filas pide repasar toda su categoría.
+
+---
+
 ## recicladores_conjuntos
 
 | Campo                   | Tipo      |
