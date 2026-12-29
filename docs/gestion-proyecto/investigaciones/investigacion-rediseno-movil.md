@@ -32,7 +32,7 @@
 | **Cuenta** | Lista agrupada: una fila compacta con la foto, el nombre y el rol que abre el perfil; grupos «Cuenta», «Preferencias» y «Ayuda y legal». Idioma y tema abren una hoja inferior. Se agregan los enlaces a términos y privacidad. |
 | **Perfil** | La foto lleva una cámara y se toca para cambiarla (desaparece «Cambiar foto»); «Editar» va a la derecha de la barra superior; sin la fila repetida del nombre. |
 | **Términos y privacidad en «Cuenta»** | Se abren en el navegador del teléfono, igual que hoy en el registro. El equipo no tuvo preferencia entre las tres opciones y el profesor puede cambiarla. |
-| **Tarjetas y superficies** | Sin bordes. Contenedor relleno de esquinas redondeadas para agrupar, filas separadas por línea fina dentro de él, y contenido de lectura larga plano sobre el fondo. Botones en píldora. |
+| **Tarjetas y superficies** | Sin bordes. Contenedor relleno de esquinas redondeadas para agrupar, filas separadas por línea fina dentro de él, y contenido de lectura larga también en tarjeta (cambio del issue #963). Botones en píldora. |
 | **Barra inferior** | Íconos más grandes y etiqueta siempre visible; la opción activa en negrita y con color. Sin indicador en píldora. |
 | **Inicio del Residente** | Saludo, aviso del SHUT, una tarjeta de desempeño del conjunto con un punto por semana (✓, ! o ✕; la sección 14 los cambia por caras) y una tarjeta de avisos recientes. El desempeño completo sigue en su pantalla. |
 | **Inicio del Reciclador** | Selector de conjunto como hoy; una tarjeta «Tu visita» en tres pasos (llegada, estado del SHUT, final de la separación) que muestra solo el aviso que toca, con un color por función. |
@@ -332,14 +332,14 @@ Hoy el formulario del Residente es una pantalla larga con 12 campos y una casill
 | --- | --- | --- |
 | Actual | Tarjeta con borde de 1 px, esquinas de 12. | Descartada: demasiados bordes finos; cada pieza parece una caja. |
 | **Suave** | Tarjeta rellena sin borde, esquinas de 16 y botones en píldora; el fondo de la pantalla usa el color `inset` que ya existe. | **Elegida como base** |
-| **Plano** | Sin tarjetas: una sola superficie, con líneas finas y espacio entre secciones. | **Elegida para listas y lectura** |
+| **Plano** | Sin tarjetas: una sola superficie, con líneas finas y espacio entre secciones. | **Elegida para listas** (la lectura larga pasó a tarjeta en el issue #963) |
 | Con sombra | Como la suave, pero con sombra. | Descartada: el equipo la vio igual a la suave; además la sombra casi no se nota en modo oscuro. |
 
 **Cómo se combinan** *(preferencia propuesta; el equipo dijo que le gustaban los dos y pidió que se decidiera aquí)*. Ninguna de las guías consultadas obliga a usar un solo estilo ni prohíbe combinarlos; la regla se propone para que no se mezclen al azar:
 1. **Sin bordes en ninguna parte.**
 2. Un **contenedor relleno** de esquinas redondeadas agrupa lo que va junto: una ficha, un comunicado, un grupo de ajustes.
 3. Dentro del contenedor, las filas se separan con una **línea fina**.
-4. El **contenido de lectura larga** (el texto de un comunicado, un detalle) va plano sobre el fondo, sin contenedor.
+4. El **contenido de lectura larga** (el texto de un comunicado, un detalle) va dentro de una tarjeta, con sus partes separadas por línea fina. **Cambio (issue #963):** antes decía «plano sobre el fondo, sin contenedor», pero las pantallas de detalle de la app ya usaban tarjeta, y en las lecciones el texto plano se veía desordenado.
 5. Los botones tienen forma de **píldora**.
 
 **Guía externa.** Material 3 distingue la tarjeta rellena, la elevada (con sombra) y la de contorno (con borde); la actual es de contorno (Compose, *Card*). *Guía externa.* Las esquinas de 16 salen de lo que el equipo observó en otras aplicaciones y de la escala común de Material; las fuentes consultadas **no coinciden** en el valor exacto de cada paso de esa escala (*por verificar*).

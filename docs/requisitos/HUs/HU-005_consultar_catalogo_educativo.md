@@ -73,7 +73,11 @@
 - **Y** si no se puede consultar o guardar lo visto, las páginas se ven igual, sin la marca y sin mensaje de error.
 - Solo un Residente tiene lecciones vistas: los demás roles reciben 403 en esos endpoints. Cada Residente ve únicamente las suyas.
 
-**El quiz (issue #961, web).** Se abre en su propia página, sin video ni texto a la vista, con una pregunta a la vez y «Salir del quiz». «Siguiente» y «Enviar respuestas» están apagados hasta elegir una opción. El resultado muestra la nota en un anillo, con color y título según los aciertos, sin decir cuál era la respuesta correcta:
+**En la app móvil (issue #963).** El Residente hace lo mismo desde la pestaña «Aprender»: buscar, leer, ver el video dentro de la pantalla y responder el quiz a pantalla completa.
+
+**Volver en el quiz (issue #963, web y app).** «Anterior» conserva la respuesta elegida, y salir con respuestas sin enviar pide confirmación.
+
+**El quiz (issue #961, web).** Se abre en su propia página, sin video ni texto a la vista, con una pregunta a la vez y «Salir del quiz». «Siguiente» y «Ver resultado» están apagados hasta elegir una opción. El resultado muestra la nota en un anillo, con color y título según los aciertos, sin decir cuál era la respuesta correcta:
 
 | Aciertos | Color | Título |
 | --- | --- | --- |
