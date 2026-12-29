@@ -16,15 +16,12 @@ import type { ContenidoEducativo } from "@/lib/contenidoEducativoApi";
 const mockListarContenido = vi.fn();
 const mockListarVistos = vi.fn();
 const mockMarcarVistos = vi.fn();
-const mockListarHistorial = vi.fn();
-
-vi.mock("@/lib/auditoriaConjuntoApi", () => ({
-  listarHistorial: (...args: unknown[]) => mockListarHistorial(...args),
-}));
+const mockObtenerRepaso = vi.fn().mockResolvedValue({ marcadas: [], pendientes: [] });
 
 vi.mock("@/lib/contenidoEducativoApi", () => ({
   listarContenido: (...args: unknown[]) => mockListarContenido(...args),
   listarVistos: (...args: unknown[]) => mockListarVistos(...args),
+  obtenerRepaso: () => mockObtenerRepaso(),
   marcarVistos: (...args: unknown[]) => mockMarcarVistos(...args),
 }));
 
@@ -104,7 +101,6 @@ describe("CategoriaEducativaPage", () => {
     mockListarContenido.mockResolvedValue(modulos);
     mockListarVistos.mockResolvedValue([]);
     mockMarcarVistos.mockResolvedValue([]);
-    mockListarHistorial.mockResolvedValue({ items: [], total: 0 });
   });
 
   it("muestra el nombre de la categoría decodificado de la URL y su frase", async () => {
@@ -151,18 +147,16 @@ describe("CategoriaEducativaPage", () => {
     expect(sinVideo.querySelector("img")).toBeNull();
   });
 
-  it.each([
-    ["DEFICIENTE", 2],
-    ["BUENA", 0],
-  ])("con la última auditoría %s marca %i lecciones para repasar", async (nivel, marcadas) => {
-    mockListarHistorial.mockResolvedValue({
-      items: [{ nivel_desempeno: nivel, tema_educativo: ECOPUNTOS }],
-      total: 1,
-    });
+  it("marca «Toca repasar» solo en las lecciones pendientes", async () => {
+    const lecciones = await mockListarContenido();
+    const pendiente = lecciones.find(
+      (m: ContenidoEducativo) => m.modulo_categoria === ECOPUNTOS,
+    ).id_contenido;
+    mockObtenerRepaso.mockResolvedValueOnce({ marcadas: [pendiente], pendientes: [pendiente] });
     renderConRuta(ECOPUNTOS);
 
     await screen.findByRole("heading", { level: 1, name: ECOPUNTOS });
-    await waitFor(() => expect(screen.queryAllByText("Toca repasar")).toHaveLength(marcadas));
+    await waitFor(() => expect(screen.queryAllByText("Toca repasar")).toHaveLength(1));
   });
 
   it("entrar a la categoría NO marca ninguna lección como vista", async () => {

@@ -34,7 +34,7 @@ export function problemaDeImagen(archivo: ArchivoParaSubir): ProblemaDeImagen | 
 
 export type OpcionesDeSubida = {
   // Campos de texto del formulario (se envían como texto; los undefined se omiten).
-  campos?: Record<string, string | number | boolean | undefined>;
+  campos?: Record<string, string | number | boolean | undefined | string[]>;
   // Archivos: `campo` es el nombre que espera el endpoint (por ejemplo "evidencias"); se puede repetir.
   archivos?: { campo: string; archivo: ArchivoParaSubir }[];
   // Recibe un número de 0 a 100 mientras sube.
@@ -57,7 +57,9 @@ export async function subirMultipart<T>(ruta: string, opciones: OpcionesDeSubida
 
   const formulario = new FormData();
   for (const [nombre, valor] of Object.entries(campos)) {
-    if (valor !== undefined) formulario.append(nombre, String(valor));
+    if (valor === undefined) continue;
+    // Una lista va como varios campos con el mismo nombre.
+    for (const v of Array.isArray(valor) ? valor : [valor]) formulario.append(nombre, String(v));
   }
   for (const { campo, archivo } of archivos) {
     // React Native entiende un objeto { uri, name, type } como un archivo; TypeScript no lo sabe.

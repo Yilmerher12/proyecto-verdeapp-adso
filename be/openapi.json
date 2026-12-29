@@ -3999,6 +3999,32 @@
         ]
       }
     },
+    "/api/v1/contenido-educativo/repaso": {
+      "get": {
+        "tags": [
+          "contenido-educativo"
+        ],
+        "summary": "Lecciones por repasar según la auditoría (Residente)",
+        "operationId": "mi_repaso_api_v1_contenido_educativo_repaso_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepasoResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/contenido-educativo/vistos": {
       "get": {
         "tags": [
@@ -7243,6 +7269,16 @@
             },
             "type": "array",
             "title": "Evidencias"
+          },
+          "ids_contenido": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Ids Contenido",
+            "description": "«¿Qué falló?»: lecciones del tema. Vacío: todo el tema.",
+            "default": []
           }
         },
         "type": "object",
@@ -10562,6 +10598,33 @@
           "refresh_token"
         ],
         "title": "RefreshTokenRequest"
+      },
+      "RepasoResponse": {
+        "properties": {
+          "marcadas": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Marcadas"
+          },
+          "pendientes": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Pendientes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "marcadas",
+          "pendientes"
+        ],
+        "title": "RepasoResponse",
+        "description": "Lecciones que pide repasar la última auditoría (`marcadas`) y las que aún faltan (`pendientes`)."
       },
       "ResetPasswordRequest": {
         "properties": {

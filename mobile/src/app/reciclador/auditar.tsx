@@ -70,6 +70,7 @@ export default function Auditar() {
           nivel_desempeno: datos.nivel,
           id_categoria: datos.tema,
           descripcion: datos.descripcion || undefined,
+          ids_contenido: datos.lecciones,
         },
         archivos: fotos.map((archivo) => ({ campo: "evidencias", archivo })),
         alProgreso,
@@ -105,6 +106,7 @@ export default function Auditar() {
           key={`${conjunto ?? ""}-${intento}`}
           conjuntos={pendientes.conjuntos}
           temas={temas.temas ?? []}
+          lecciones={temas.lecciones}
           conjuntoInicial={conjunto}
           fotos={fotos.length}
           alCancelar={cancelar}

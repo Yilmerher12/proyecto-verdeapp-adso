@@ -25,6 +25,7 @@ import {
 } from "@/lib/auditoriaConjuntoApi";
 import { NIVELES_DESEMPENO, ORDEN_NIVELES_SELECCIONABLES } from "@/config/nivelesDesempeno";
 import { listarCategorias, type Categoria } from "@/lib/categoriasApi";
+import { listarContenido, type ContenidoEducativo } from "@/lib/contenidoEducativoApi";
 import { ContadorCaracteres } from "@/components/ui/ContadorCaracteres";
 import { AUDITORIA_DESCRIPCION_MAX_LENGTH } from "@/lib/validacion";
 import { Button } from "@/components/ui/Button";
@@ -67,6 +68,8 @@ export function AuditoriaConjuntoForm({
   const [nivel, setNivel] = useState<NivelDesempeno | null>(null);
   const [temas, setTemas] = useState<Categoria[]>([]);
   const [tema, setTema] = useState("");
+  const [lecciones, setLecciones] = useState<ContenidoEducativo[]>([]);
+  const [marcadas, setMarcadas] = useState<string[]>([]);
   const [descripcion, setDescripcion] = useState("");
   const [fotos, setFotos] = useState<FotoEvidencia[]>([]);
   const [enviando, setEnviando] = useState(false);
@@ -117,7 +120,13 @@ export function AuditoriaConjuntoForm({
     listarCategorias()
       .then((categorias) => setTemas(categorias.filter((c) => c.auditable)))
       .catch(() => setTemas([]));
+    // Sin lecciones no sale «¿Qué falló?» y la auditoría pide repasar todo el tema.
+    listarContenido()
+      .then(setLecciones)
+      .catch(() => setLecciones([]));
   }, []);
+
+  const leccionesDelTema = lecciones.filter((l) => l.id_categoria === tema);
 
   const nombreTema = (id: string) => {
     const categoria = temas.find((c) => c.id_categoria === id);
@@ -163,6 +172,7 @@ export function AuditoriaConjuntoForm({
           id_categoria: tema,
           descripcion: descripcion.trim() || undefined,
           evidencias: fotos.map((foto) => foto.archivo),
+          ids_contenido: nivel === "BUENA" ? [] : marcadas,
         },
         setProgreso,
       );
@@ -310,7 +320,10 @@ export function AuditoriaConjuntoForm({
           <select
             id="auditoria-tema"
             value={tema}
-            onChange={(e) => setTema(e.target.value)}
+            onChange={(e) => {
+              setTema(e.target.value);
+              setMarcadas([]);
+            }}
             className="focus-ring w-full cursor-pointer rounded-lg border border-edge bg-white p-2.5 text-sm text-gray-900 dark:border-night-edge dark:bg-night-field dark:text-gray-100"
           >
             <option value="">{t("dashboards.reciclador.auditoria.temaPlaceholder")}</option>
@@ -321,6 +334,48 @@ export function AuditoriaConjuntoForm({
             ))}
           </select>
         </div>
+
+        {nivel && nivel !== "BUENA" && leccionesDelTema.length > 0 && (
+          <details className="mb-4 rounded-lg border border-edge dark:border-night-edge">
+            <summary className="focus-ring cursor-pointer rounded-lg p-2.5 text-sm">
+              <span className="font-semibold text-gray-900 dark:text-gray-100">
+                {t("dashboards.reciclador.auditoria.queFallo.title")}
+              </span>{" "}
+              <span className="text-gray-500 dark:text-gray-400">
+                {marcadas.length
+                  ? t("dashboards.reciclador.auditoria.queFallo.marked", {
+                      count: marcadas.length,
+                    })
+                  : t("dashboards.reciclador.auditoria.queFallo.whole")}
+              </span>
+            </summary>
+            <fieldset className="max-h-56 overflow-y-auto border-t border-edge px-2.5 dark:border-night-edge">
+              <legend className="sr-only">
+                {t("dashboards.reciclador.auditoria.queFallo.title")}
+              </legend>
+              {leccionesDelTema.map((leccion) => (
+                <label
+                  key={leccion.id_contenido}
+                  className="touch-target-h flex cursor-pointer items-center gap-3 text-sm text-gray-900 dark:text-gray-100"
+                >
+                  <input
+                    type="checkbox"
+                    className="focus-ring h-4 w-4 shrink-0 cursor-pointer accent-accent-700"
+                    checked={marcadas.includes(leccion.id_contenido)}
+                    onChange={(e) =>
+                      setMarcadas((antes) =>
+                        e.target.checked
+                          ? [...antes, leccion.id_contenido]
+                          : antes.filter((id) => id !== leccion.id_contenido),
+                      )
+                    }
+                  />
+                  {leccion.titulo_tema}
+                </label>
+              ))}
+            </fieldset>
+          </details>
+        )}
 
         <div className="mb-4">
           <label

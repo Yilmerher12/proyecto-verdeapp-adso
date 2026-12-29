@@ -946,7 +946,15 @@
       "descartarTitulo": "Discard this audit?",
       "descartarMensaje": "What you wrote and the photos you added will be deleted.",
       "descartarSi": "Yes, discard",
-      "subiendoFotos": "Uploading the photos…"
+      "subiendoFotos": "Uploading the photos…",
+      "queFallo": {
+        "title": "What failed? (optional)",
+        "whole": "The whole topic",
+        "marked_one": "{{count}} lesson marked",
+        "marked_other": "{{count}} lessons marked",
+        "hint": "If you mark none, the whole topic is reviewed.",
+        "done": "Done"
+      }
     },
     "enviada": "Audit submitted."
   },
@@ -1667,6 +1675,13 @@
       "buena": "Good",
       "regular": "Fair",
       "deficiente": "Poor"
-    }
+    },
+    "done": "You reviewed what was pending",
+    "doneDetail_one": "You passed the lesson in «{{tema}}».",
+    "doneDetail_other": "You passed the {{count}} lessons in «{{tema}}».",
+    "reviewSeveral_one": "Time to review {{count}} lesson",
+    "reviewSeveral_other": "Time to review {{count}} lessons",
+    "soFar": "{{hechas}} of {{total}} done.",
+    "actionNext": "Review the next one"
   }
 }

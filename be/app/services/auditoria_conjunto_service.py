@@ -17,7 +17,9 @@ from sqlalchemy.orm import Session, selectinload
 from app.models.administrador_conjunto import AdministradorConjunto
 from app.models.administrador_conjunto_asignacion import AdministradorConjuntoAsignacion
 from app.models.auditoria_conjunto import AuditoriaConjunto
+from app.models.auditoria_contenido import auditoria_contenidos
 from app.models.categoria_educativa import CategoriaEducativa
+from app.models.contenido_educativo import ContenidoEducativo
 from app.models.conjunto_residencial import ConjuntoResidencial
 from app.models.notificacion import Notificacion, NotificacionDestinatario
 from app.models.reciclador import Reciclador
@@ -108,6 +110,7 @@ async def crear_auditoria(
     id_categoria: UUID,
     descripcion: str | None,
     evidencias: list[UploadFile],
+    ids_contenido: list[UUID] | None = None,
 ) -> AuditoriaConjunto:
     reciclador = _obtener_reciclador(db, id_usuario_reciclador)
     _verificar_autorizado(db, reciclador.id_reciclador, id_conjunto_residencial)
@@ -134,6 +137,19 @@ async def crear_auditoria(
     categoria = db.get(CategoriaEducativa, id_categoria)
     if categoria is None or not categoria.auditable:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Selecciona un tema válido.")
+
+    # Con «Bueno» no hay nada que repasar: las marcas se descartan.
+    marcadas = set(ids_contenido or []) if nivel_desempeno != "BUENA" else set()
+    if marcadas:
+        del_tema = db.scalars(
+            select(ContenidoEducativo.id_contenido).where(
+                ContenidoEducativo.id_categoria == id_categoria, ContenidoEducativo.id_contenido.in_(marcadas)
+            )
+        ).all()
+        if len(del_tema) != len(marcadas):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Las lecciones marcadas deben ser del tema elegido."
+            )
 
     if not (1 <= len(evidencias) <= MAXIMO_FOTOS_EVIDENCIA):
         raise HTTPException(
@@ -164,6 +180,11 @@ async def crear_auditoria(
     )
     db.add(auditoria)
     db.flush()  # ¿Para qué? Necesitamos auditoria.id_auditoria antes de crear la notificación.
+    if marcadas:
+        db.execute(
+            auditoria_contenidos.insert(),
+            [{"id_auditoria": auditoria.id_auditoria, "id_contenido": i} for i in marcadas],
+        )
 
     _notificar_auditoria_publicada(db, auditoria)
     _notificar_recomendacion_si_corresponde(db, auditoria)

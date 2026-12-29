@@ -58,7 +58,7 @@ Estas son las palabras que más se repiten. Vuelve a esta sección cuando alguna
 - **Backend:** la parte de VerdeApp que no se ve. Es un programa que recibe las peticiones del frontend, aplica las reglas y guarda o busca datos. Su código está en la carpeta `be/`.
 - **Petición:** un mensaje que el frontend le manda al backend para pedirle algo. Por ejemplo: «guarda esta auditoría» o «dame las notificaciones de esta persona».
 - **API:** la lista de cosas que el backend sabe hacer, cada una con su dirección. El frontend usa esa lista para pedirle cosas. En VerdeApp todas las direcciones empiezan con `/api/v1/`. Cada dirección se llama **endpoint**; VerdeApp tiene 108.
-- **Base de datos:** el lugar donde los datos quedan guardados de forma permanente, aunque se apague el programa. Está organizada en **tablas**, parecidas a una hoja de cálculo: cada fila es un registro (un usuario, una auditoría) y cada columna es un dato (el correo, la fecha). VerdeApp usa un programa llamado **PostgreSQL** y tiene 32 tablas.
+- **Base de datos:** el lugar donde los datos quedan guardados de forma permanente, aunque se apague el programa. Está organizada en **tablas**, parecidas a una hoja de cálculo: cada fila es un registro (un usuario, una auditoría) y cada columna es un dato (el correo, la fecha). VerdeApp usa un programa llamado **PostgreSQL** y tiene 33 tablas.
 - **Rol:** el tipo de usuario. Cada rol tiene permisos distintos: lo que un residente puede hacer no es lo mismo que lo que puede hacer un administrador.
 
 ## 3. El problema y la misión

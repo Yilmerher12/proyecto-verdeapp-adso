@@ -10,9 +10,10 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CircleCheck, Info, TriangleAlert } from "lucide-react";
 import type { AuditoriaConjunto } from "@/lib/auditoriaConjuntoApi";
-import type { ContenidoEducativo } from "@/lib/contenidoEducativoApi";
+import type { ContenidoEducativo, Repaso } from "@/lib/contenidoEducativoApi";
 import { lunesBogota } from "@/lib/dateFormat";
-import { destinoDeCategoria, modulosDe } from "@/lib/progresoEducativo";
+import { rutaLeccion } from "@/lib/progresoEducativo";
+import { resumenDeRepaso } from "@/lib/repaso";
 
 const CLAVE_NIVEL = { BUENA: "buena", REGULAR: "regular", DEFICIENTE: "deficiente" } as const;
 
@@ -37,21 +38,44 @@ const TONOS = {
 export function AvisoSemana({
   auditoria,
   contenido,
-  vistos,
+  repaso,
 }: {
   auditoria: AuditoriaConjunto | null;
   contenido: ContenidoEducativo[];
-  vistos: Set<string>;
+  repaso: Repaso;
 }) {
   const { t } = useTranslation();
-  const bien = auditoria?.nivel_desempeno === "BUENA";
-  const tono = !auditoria ? TONOS.sinDatos : bien ? TONOS.bien : TONOS.repasar;
   const tema = auditoria?.tema_educativo ?? "";
+  const resumen = resumenDeRepaso(contenido, repaso, tema);
+  const bien = auditoria?.nivel_desempeno === "BUENA" || resumen?.caso === "hecho";
+  const tono = !auditoria ? TONOS.sinDatos : bien ? TONOS.bien : TONOS.repasar;
   const esEstaSemana = !!auditoria && lunesBogota(new Date(auditoria.created_at)) === lunesBogota();
-  const hayLecciones = modulosDe(contenido, tema).length > 0;
   const nivel = auditoria
     ? t(`dashboards.reciclador.auditoria.niveles.${CLAVE_NIVEL[auditoria.nivel_desempeno]}`)
     : "";
+
+  const titulo = () => {
+    if (!resumen)
+      return auditoria?.nivel_desempeno === "BUENA"
+        ? t(esEstaSemana ? "avisoSemana.good" : "avisoSemana.goodBefore")
+        : t("avisoSemana.review", { tema });
+    if (resumen.caso === "hecho") return t("avisoSemana.done");
+    if (resumen.caso === "una")
+      return t("avisoSemana.review", { tema: resumen.siguiente?.titulo_tema ?? tema });
+    if (resumen.caso === "varias") return t("avisoSemana.reviewSeveral", { count: resumen.total });
+    return t("avisoSemana.review", { tema });
+  };
+  const detalle = () => {
+    if (resumen?.caso === "hecho")
+      return t("avisoSemana.doneDetail", { count: resumen.total, tema });
+    const base = t(esEstaSemana ? "avisoSemana.thisWeek" : "avisoSemana.lastAudit", {
+      nivel: nivel.toLowerCase(),
+      tema,
+    });
+    return resumen && resumen.total > 1
+      ? `${base} ${t("avisoSemana.soFar", { hechas: resumen.total - resumen.faltan, total: resumen.total })}`
+      : base;
+  };
 
   return (
     <section
@@ -62,28 +86,19 @@ export function AvisoSemana({
       <div className="min-w-0 flex-1 basis-56">
         {auditoria ? (
           <>
-            <p className="text-base font-bold">
-              {bien
-                ? t(esEstaSemana ? "avisoSemana.good" : "avisoSemana.goodBefore")
-                : t("avisoSemana.review", { tema })}
-            </p>
-            <p className="text-sm">
-              {t(esEstaSemana ? "avisoSemana.thisWeek" : "avisoSemana.lastAudit", {
-                nivel: nivel.toLowerCase(),
-                tema,
-              })}
-            </p>
+            <p className="text-base font-bold">{titulo()}</p>
+            <p className="text-sm">{detalle()}</p>
           </>
         ) : (
           <p className="text-sm">{t("avisoSemana.noAudit")}</p>
         )}
       </div>
-      {auditoria && !bien && hayLecciones && (
+      {auditoria && !bien && resumen?.siguiente && (
         <Link
-          to={destinoDeCategoria(contenido, tema, vistos)}
+          to={rutaLeccion(resumen.siguiente.id_contenido)}
           className="touch-target-h inline-flex items-center rounded-xl bg-accent-700 px-5 py-2 text-sm font-semibold text-white hover:bg-accent-800 dark:bg-accent-300 dark:text-accent-950"
         >
-          {t("avisoSemana.action")}
+          {t(resumen.caso === "varias" ? "avisoSemana.actionNext" : "avisoSemana.action")}
         </Link>
       )}
     </section>

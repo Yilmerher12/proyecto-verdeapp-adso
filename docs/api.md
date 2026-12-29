@@ -13,7 +13,7 @@
 | Campo | Valor |
 |---|---|
 | **Fecha** | 28 de diciembre de 2026 |
-| **Endpoints** | 114 en 19 routers: 102 piden sesión, 5 piden un token especial y 7 son públicos |
+| **Endpoints** | 115 en 19 routers: 103 piden sesión, 5 piden un token especial y 7 son públicos |
 | **Prefijo** | Todos empiezan por `/api/v1` |
 | **Formato** | JSON (los archivos subidos se envían como formulario de archivos) |
 | **Documentos hermanos** | [Requisitos funcionales](requisitos/RFs/) (reglas de negocio de cada endpoint) · [Arquitectura](arquitectura.md) · [README del backend](../be/README.md) |
@@ -201,12 +201,13 @@ Con `ENVIRONMENT=production` las tres responden 404 a propósito, para no entreg
 
 ### Contenido educativo: `/api/v1/contenido-educativo`
 
-11 endpoints.
+12 endpoints.
 
 | Método | Ruta | Quién puede usarlo | Qué hace |
 |---|---|---|---|
 | GET | `/api/v1/contenido-educativo` | Cualquier rol con sesión | Lista el catálogo de contenido educativo. |
 | GET | `/api/v1/contenido-educativo/vistos` | Residente | Lista las lecciones que el Residente ya aprobó (vistas). |
+| GET | `/api/v1/contenido-educativo/repaso` | Residente | Lecciones que pide repasar la última auditoría del conjunto (`marcadas`) y las que faltan (`pendientes`). |
 | GET | `/api/v1/contenido-educativo/{id_contenido}/preguntas` | Admin del Sistema | Devuelve las preguntas de un módulo, con la respuesta correcta, para editarlas. |
 | GET | `/api/v1/contenido-educativo/{id_contenido}/quiz` | Residente | Entrega un intento: 4 preguntas al azar, sin la respuesta correcta. |
 | POST | `/api/v1/contenido-educativo/{id_contenido}/quiz` | Residente | Califica el intento; con 4 de 4 la lección queda vista. Máximo 10 por minuto. |

@@ -20,6 +20,8 @@ from app.models.categoria_educativa import CategoriaEducativa
 from app.models.conjunto_residencial import ConjuntoResidencial
 from app.models.contenido_educativo import ContenidoEducativo
 from app.models.contenido_educativo_envio import ContenidoEducativoEnvio
+from app.models.auditoria_conjunto import AuditoriaConjunto
+from app.models.auditoria_contenido import auditoria_contenidos
 from app.models.contenido_educativo_visto import ContenidoEducativoVisto
 from app.schemas.contenido_educativo import (
     PREGUNTAS_POR_INTENTO,
@@ -229,7 +231,10 @@ def calificar_quiz(db: Session, id_usuario: UUID, id_contenido: UUID, respuestas
         db.execute(
             pg_insert(ContenidoEducativoVisto)
             .values(id_usuario=id_usuario, id_contenido=id_contenido)
-            .on_conflict_do_nothing()
+            # Aprobar otra vez actualiza la fecha: así se sabe que fue después de la auditoría.
+            .on_conflict_do_update(
+                index_elements=["id_usuario", "id_contenido"], set_={"visto_at": func.clock_timestamp()}
+            )
         )
         db.commit()
     return {
@@ -244,3 +249,29 @@ def listar_vistos(db: Session, id_usuario: UUID) -> list[UUID]:
     """Ids de las lecciones que este Residente ya aprobó."""
     stmt = select(ContenidoEducativoVisto.id_contenido).where(ContenidoEducativoVisto.id_usuario == id_usuario)
     return list(db.execute(stmt).scalars().all())
+
+
+def repaso_de(db: Session, id_usuario: UUID, auditoria: AuditoriaConjunto | None) -> dict:
+    """
+    ¿Qué? Qué lecciones pide repasar la última auditoría del conjunto y cuáles faltan.
+    ¿Impacto? Una lección deja de estar pendiente al aprobar su quiz DESPUÉS de la auditoría. El avance no se toca.
+    """
+    if auditoria is None or auditoria.nivel_desempeno == "BUENA":
+        return {"marcadas": [], "pendientes": []}
+    del_tema = select(ContenidoEducativo.id_contenido).where(ContenidoEducativo.id_categoria == auditoria.id_categoria)
+    elegidas = select(auditoria_contenidos.c.id_contenido).where(
+        auditoria_contenidos.c.id_auditoria == auditoria.id_auditoria
+    )
+    # La categoría se vuelve a exigir: una lección marcada pudo cambiar de categoría después.
+    marcadas = db.scalars(del_tema.where(ContenidoEducativo.id_contenido.in_(elegidas))).all()
+    if not marcadas:
+        marcadas = db.scalars(del_tema).all()
+    repasadas = set(
+        db.scalars(
+            select(ContenidoEducativoVisto.id_contenido).where(
+                ContenidoEducativoVisto.id_usuario == id_usuario,
+                ContenidoEducativoVisto.visto_at > auditoria.created_at,
+            )
+        )
+    )
+    return {"marcadas": list(marcadas), "pendientes": [i for i in marcadas if i not in repasadas]}

@@ -1,7 +1,7 @@
 # Modelo Relacional (MR) - VerdeApp
 
 <!--
-  ¿Qué? Modelo relacional de la base de datos de VerdeApp: las 32 tablas como están en
+  ¿Qué? Modelo relacional de la base de datos de VerdeApp: las 33 tablas como están en
         PostgreSQL, con sus columnas, tipos, llaves primarias (PK), llaves foráneas (FK),
         valores por defecto e índices.
   ¿Para qué? Complementa el modelo entidad-relación (`diagrama-er.md`): el MER explica qué
@@ -21,11 +21,11 @@
 
 ## Cómo se obtuvo y cómo se verificó
 
-El contenido **no se escribió a mano**: se generó leyendo `Base.metadata` de SQLAlchemy, que es lo que describe cada columna, llave e índice de los modelos. Después se comparó, solo en lectura, contra la base de datos de desarrollo (`verdeapp_db`, con las migraciones aplicadas hasta `head`): las 32 tablas y todas sus columnas coinciden con los modelos, y no hay ninguna tabla de más ni de menos.
+El contenido **no se escribió a mano**: se generó leyendo `Base.metadata` de SQLAlchemy, que es lo que describe cada columna, llave e índice de los modelos. Después se comparó, solo en lectura, contra la base de datos de desarrollo (`verdeapp_db`, con las migraciones aplicadas hasta `head`): las 33 tablas y todas sus columnas coinciden con los modelos, y no hay ninguna tabla de más ni de menos.
 
 ## Cómo leerlo
 
-- **PK** es la llave primaria. En `contenido_educativo_vistos`, `novedades_conjuntos` y `notificaciones_destinatarios` la llave primaria es **compuesta** (dos columnas).
+- **PK** es la llave primaria. En `contenido_educativo_vistos`, `auditoria_contenidos`, `novedades_conjuntos` y `notificaciones_destinatarios` la llave primaria es **compuesta** (dos columnas).
 - **FK → tabla.columna** indica a qué tabla apunta la llave foránea. `ON DELETE` dice qué le pasa a la fila cuando se borra la fila a la que apunta (`CASCADE` la borra también, `SET NULL` deja la columna vacía).
 - Todas las llaves son `UUID` versión 4, salvo `roles.id_rol` y `localidades.id_localidad`, que son enteros porque son catálogos fijos.
 - Un **índice único con condición** (por ejemplo `ux_reciclador_conjunto_activo`) hace que una regla se cumpla solo sobre las filas que cumplen la condición: solo puede haber una autorización activa por reciclador y conjunto, pero sí varias revocadas.
@@ -44,6 +44,7 @@ busquedas_sin_resultado(_id_busqueda_, palabra, veces, descartada, ultima_vez)
 auditorias_conjunto(_id_auditoria_, #id_reciclador, #id_conjunto_residencial, nivel_desempeno, #id_categoria, descripcion, ruta_evidencia, ruta_evidencia_2, ruta_evidencia_3, created_at, orden_interno)
 comunicados(_id_comunicado_, #id_conjunto_residencial, #id_administrador, destinatarios, tipo, texto, url_adjunto, fecha_evento, fecha_expiracion, created_at, fecha_edicion)
 conjuntos_residenciales(_id_conjunto_residencial_, #id_localidad, nombre_conjunto, nit, direccion, total_apartamentos, verificado, #verificado_por_id, codigo_acceso)
+auditoria_contenidos(#_id_auditoria_, #_id_contenido_)
 contenido_educativo(_id_contenido_, #id_categoria, titulo_tema, cuerpo_texto, fecha_publicacion, orden, url_video, url_guia, resumen, palabras_clave, preguntas)
 contenido_educativo_envios(_id_, #id_contenido, #id_conjunto_residencial, #enviado_por_id, created_at)
 contenido_educativo_vistos(#_id_usuario_, #_id_contenido_, visto_at)
@@ -215,6 +216,13 @@ usuarios(_id_usuario_, #id_rol, correo_electronico, password, is_active, habilit
 
 - Índice `ix_contenido_educativo_envios_id_conjunto_residencial` sobre (id_conjunto_residencial)
 - Índice `ix_contenido_educativo_envios_id_contenido` sobre (id_contenido)
+
+### auditoria_contenidos
+
+| Columna | Tipo PostgreSQL | ¿Acepta NULL? | Llave | Otras restricciones |
+| --- | --- | --- | --- | --- |
+| id_auditoria | UUID | No | PK, FK → auditorias_conjunto.id_auditoria | ON DELETE CASCADE |
+| id_contenido | UUID | No | PK, FK → contenido_educativo.id_contenido | ON DELETE CASCADE |
 
 ### contenido_educativo_vistos
 

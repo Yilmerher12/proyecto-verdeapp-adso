@@ -19,6 +19,17 @@ vi.mock("@/lib/auditoriaConjuntoApi", () => ({
   crearAuditoria: (...args: unknown[]) => mockCrearAuditoria(...args),
 }));
 
+vi.mock("@/lib/contenidoEducativoApi", () => ({
+  listarContenido: () =>
+    Promise.resolve([
+      {
+        id_contenido: "leccion-1",
+        id_categoria: "Residuos peligrosos del hogar",
+        titulo_tema: "Pilas y bombillos",
+      },
+    ]),
+}));
+
 vi.mock("@/lib/categoriasApi", () => ({
   listarCategorias: () => mockListarCategorias(),
 }));
@@ -120,6 +131,34 @@ describe("AuditoriaConjuntoForm", () => {
     // jsdom no trae URL.createObjectURL y el formulario lo usa para la vista previa de las fotos.
     URL.createObjectURL = vi.fn(() => `blob:foto-${Math.random()}`);
     URL.revokeObjectURL = vi.fn();
+  });
+
+  it("«¿Qué falló?» solo sale con Regular o Malo y manda las lecciones marcadas", async () => {
+    const user = userEvent.setup();
+    const { container } = renderFormulario();
+    await screen.findByRole("option", { name: "Peligrosos mezclados con las bolsas" });
+    const tema = screen.getByLabelText("Tema relacionado");
+    await user.selectOptions(tema, "Residuos peligrosos del hogar");
+
+    await user.click(screen.getByRole("radio", { name: "Bueno" }));
+    expect(screen.queryByText("¿Qué falló? (opcional)")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("radio", { name: "Regular" }));
+    await user.click(screen.getByText("Todo el tema"));
+    await user.click(screen.getByRole("checkbox", { name: "Pilas y bombillos" }));
+    expect(screen.getByText("1 lección marcada")).toBeInTheDocument();
+
+    const input = container.ownerDocument.querySelector('input[type="file"]') as HTMLInputElement;
+    await user.upload(input, crearFoto("foto.png"));
+    await user.click(screen.getByRole("button", { name: "Enviar auditoría" }));
+    await user.click(await botonConfirmar());
+
+    await waitFor(() =>
+      expect(mockCrearAuditoria).toHaveBeenCalledWith(
+        expect.objectContaining({ ids_contenido: ["leccion-1"] }),
+        expect.any(Function),
+      ),
+    );
   });
 
   describe("al abrirse", () => {

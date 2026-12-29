@@ -35,13 +35,12 @@ export default function AprenderCategoria() {
     );
   }
 
-  const { contenido, categorias, vistos, auditoria } = datos;
+  const { contenido, categorias, vistos, repaso } = datos;
   const lecciones = modulosDe(contenido, nombre);
   const progreso = progresoDe(lecciones, vistos);
   const siguiente = primeraSinVer(lecciones, vistos);
   const frase = categorias.find((c) => c.nombre === nombre)?.frase;
-  const porRepasar =
-    !!auditoria && auditoria.nivel_desempeno !== "BUENA" && auditoria.tema_educativo === nombre;
+  const pendientes = new Set(repaso?.pendientes);
   const abrir = (id: string) => router.push({ pathname: "/residente/leccion", params: { id } });
 
   return (
@@ -79,7 +78,7 @@ export default function AprenderCategoria() {
           <GrupoDeTarjeta>
             {lecciones.map((leccion, i) => {
               const id = enlaceDeVideo(leccion.url_video)?.split("v=")[1];
-              const estado = porRepasar
+              const estado = pendientes.has(leccion.id_contenido)
                 ? { texto: t("catalogoEducativo.toReview"), color: theme.warning }
                 : vistos.has(leccion.id_contenido)
                   ? { texto: t("categoriaEducativa.seen"), color: theme.accent }

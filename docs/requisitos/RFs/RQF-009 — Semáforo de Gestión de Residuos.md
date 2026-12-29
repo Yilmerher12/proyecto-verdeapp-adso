@@ -32,6 +32,7 @@ La petición es un formulario (`multipart/form-data`), porque lleva fotos.
 | `id_conjunto_residencial` | UUID     | Sí          | El reciclador debe estar autorizado en ese conjunto y haber avisado su llegada (RQF-006). |
 | `nivel_desempeno`         | Texto    | Sí          | `BUENA`, `REGULAR` o `DEFICIENTE` (en pantalla: Bueno / Regular / Malo). El nivel `EXCELENTE` se retiró (2026-10-21); la migración `b1c2d3e4f5a6` convirtió las filas viejas a `BUENA`. |
 | `id_categoria`            | UUID     | Sí          | Categoría del contenido educativo relacionada con lo observado. Debe existir y ser auditable (issue #959). |
+| `ids_contenido`           | UUID[]   | No          | «¿Qué falló?» (issue #962): lecciones de esa categoría. Solo con Regular o Malo (con Bueno se descartan). Una lección de otra categoría responde 400. Sin ninguna, se repasa toda la categoría. |
 | `descripcion`             | Texto    | No          | Observaciones libres. Máximo 255 caracteres (HU-010, issue #352).         |
 | `evidencias`              | Archivos | Sí          | Entre 1 y 3 fotos (JPG, PNG o WEBP, máximo 5 MB cada una, validadas por contenido real). |
 

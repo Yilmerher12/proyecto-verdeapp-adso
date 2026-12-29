@@ -35,6 +35,8 @@ const PREGUNTAS = [0, 1].map((n) => ({
   opciones: [0, 1, 2].map((o) => ({ indice: o, texto: `Opción ${n}-${o}` })),
 }));
 
+let repaso = { marcadas: [] as string[], pendientes: [] as string[] };
+
 async function abrir(url: string) {
   await guardarTokens({ access_token: "acceso-1", refresh_token: "renovacion-1" });
   simular((config) => {
@@ -46,6 +48,7 @@ async function abrir(url: string) {
           }
         : { status: 200, data: { preguntas: PREGUNTAS } };
     }
+    if (esRuta(config, "contenido-educativo/repaso")) return { status: 200, data: repaso };
     if (esRuta(config, "contenido-educativo/vistos")) return { status: 200, data: { ids: [] } };
     if (esRuta(config, "contenido-educativo")) return { status: 200, data: [LECCION] };
     if (esRuta(config, "categorias-educativas")) return { status: 200, data: [] };
@@ -62,6 +65,7 @@ async function abrir(url: string) {
 
 beforeEach(async () => {
   reiniciarLlamadas();
+  repaso = { marcadas: [], pendientes: [] };
   await i18n.changeLanguage("es");
   registrarAlExpirarSesion(null);
   await borrarTokens();
@@ -123,4 +127,11 @@ it("los enlaces del texto solo abren direcciones seguras", () => {
 
   abrirEnlaceDeLeccion("https://ejemplo.com/norma");
   expect(abrirNavegador).toHaveBeenCalledWith("https://ejemplo.com/norma");
+});
+
+it("marca «Toca repasar» en la lección pendiente", async () => {
+  repaso = { marcadas: ["l-1"], pendientes: ["l-1"] };
+  await abrir("/residente/aprender-categoria?nombre=Separaci%C3%B3n");
+
+  expect(await screen.findByText("Toca repasar")).toBeOnTheScreen();
 });

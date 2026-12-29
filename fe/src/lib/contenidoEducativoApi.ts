@@ -83,3 +83,11 @@ export async function editarContenido(
 export async function eliminarContenido(id: string): Promise<void> {
   await axios.delete(`${API_BASE}/${id}`);
 }
+
+export type Repaso = components["schemas"]["RepasoResponse"];
+
+/** Lecciones que pide repasar la última auditoría del conjunto y cuáles faltan. */
+export async function obtenerRepaso(): Promise<Repaso> {
+  const { data } = await axios.get(`${API_BASE}/repaso`);
+  return data;
+}
