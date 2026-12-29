@@ -820,7 +820,7 @@
         "intro": "To manage another complex, the VerdeApp team first verifies your position in it. Here is how:",
         "step1": {
           "title": "Send your documents by email",
-          "send": "Send us an email with the subject “Otro conjunto” to this address:",
+          "send": "See result",
           "fields": "In the body, write your email in VerdeApp, your first and last name, your contact number, and the name and address of the complex you want to manage. Attach only two documents, as a PDF or a clear photo:"
         },
         "step2": {
@@ -2157,6 +2157,11 @@
       "mitad": "Halfway there",
       "casi": "Almost!",
       "aprobado": "You passed!"
-    }
+    },
+    "previous": "Previous",
+    "exitTitle": "Leave the quiz?",
+    "exitMessage": "You will lose the answers of this attempt.",
+    "exitConfirm": "Yes, leave",
+    "stay": "Stay"
   }
 }

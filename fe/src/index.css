@@ -649,6 +649,10 @@
 @utility focus-ring {
   @apply focus-visible:ring-2 focus-visible:ring-accent-600 focus-visible:outline-none dark:focus-visible:ring-accent-400;
 }
+/* El mismo anillo para una opción cuyo control real está oculto (opciones del quiz). */
+@utility focus-ring-within {
+  @apply has-focus-visible:ring-2 has-focus-visible:ring-accent-600 dark:has-focus-visible:ring-accent-400;
+}
 @utility link-text {
   @apply focus-ring cursor-pointer font-semibold text-accent-700 underline underline-offset-2 transition-colors hover:text-accent-800 dark:text-accent-400 dark:hover:text-accent-300;
 }

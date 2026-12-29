@@ -3,13 +3,14 @@
  * ¿Qué? El quiz del Residente (issue #961): una pregunta a la vez, envío y resultado.
  */
 
-import { screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Route, Routes } from "react-router-dom";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, vi } from "vitest";
 
 import { QuizLeccionPage } from "@/pages/QuizLeccionPage";
-import { mockUser, renderWithProviders } from "../helpers";
+import { AuthContext } from "@/context/authContextDef";
+import { defaultAuthContext, mockUser } from "../helpers";
 
 const mockGet = vi.fn();
 const mockPost = vi.fn();
@@ -53,21 +54,23 @@ async function responderTodo(user: ReturnType<typeof userEvent.setup>) {
   for (let i = 0; i < 4; i++) {
     await screen.findByText(`Pregunta número ${i + 1}`);
     await user.click(screen.getByLabelText("Segunda"));
-    await user.click(
-      screen.getByRole("button", { name: i < 3 ? "Siguiente" : "Enviar respuestas" }),
-    );
+    await user.click(screen.getByRole("button", { name: i < 3 ? "Siguiente" : "Ver resultado" }));
   }
 }
 
+// `useBlocker` necesita un enrutador con datos, que `renderWithProviders` no da.
 function abrir() {
-  return renderWithProviders(
-    <Routes>
-      <Route path="/catalogo-educativo/leccion/:id/quiz" element={<QuizLeccionPage />} />
-    </Routes>,
-    {
-      initialRoute: "/catalogo-educativo/leccion/m1/quiz",
-      authContext: { user: mockUser, isAuthenticated: true },
-    },
+  const router = createMemoryRouter(
+    [
+      { path: "/catalogo-educativo/leccion/:id/quiz", element: <QuizLeccionPage /> },
+      { path: "*", element: null },
+    ],
+    { initialEntries: ["/catalogo-educativo/leccion/m1/quiz"] },
+  );
+  return render(
+    <AuthContext.Provider value={{ ...defaultAuthContext, user: mockUser, isAuthenticated: true }}>
+      <RouterProvider router={router} />
+    </AuthContext.Provider>,
   );
 }
 
@@ -125,6 +128,25 @@ describe("QuizLeccionPage", () => {
 
     expect(await screen.findByRole("heading", { name: titulo })).toBeInTheDocument();
     expect(screen.getByText(frase)).toBeInTheDocument();
+  });
+
+  it("«Anterior» vuelve a la pregunta y conserva lo elegido", async () => {
+    const user = userEvent.setup();
+    abrir();
+    await user.click(await screen.findByLabelText("Segunda"));
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    await user.click(screen.getByRole("button", { name: "Anterior" }));
+    expect(screen.getByLabelText("Segunda")).toBeChecked();
+  });
+
+  it("salir con respuestas sin enviar pregunta antes", async () => {
+    const user = userEvent.setup();
+    abrir();
+    await user.click(await screen.findByLabelText("Segunda"));
+    await user.click(screen.getByRole("link", { name: "Salir del quiz" }));
+    expect(screen.getByRole("heading", { name: "¿Salir del quiz?" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Sí, salir" }));
+    expect(screen.queryByLabelText("Segunda")).not.toBeInTheDocument();
   });
 
   it("si el servidor no entrega el quiz, lo dice", async () => {

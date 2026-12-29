@@ -2137,7 +2137,7 @@
     "exit": "Salir del quiz",
     "position": "Pregunta {{n}} de {{total}}",
     "next": "Siguiente",
-    "send": "Enviar respuestas",
+    "send": "Ver resultado",
     "passedHint": "La lección queda como vista.",
     "retry": "Intentar otra vez",
     "practice": "Volver a practicar",
@@ -2157,6 +2157,11 @@
       "mitad": "Vas por la mitad",
       "casi": "¡Casi!",
       "aprobado": "¡Aprobaste!"
-    }
+    },
+    "previous": "Anterior",
+    "exitTitle": "¿Salir del quiz?",
+    "exitMessage": "Pierdes las respuestas de este intento.",
+    "exitConfirm": "Sí, salir",
+    "stay": "Seguir"
   }
 }
