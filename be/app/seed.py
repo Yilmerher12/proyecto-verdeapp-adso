@@ -403,11 +403,19 @@ def importar_contenido_educativo(connection: Connection) -> None:
         connection.execute(
             text(
                 "INSERT INTO contenido_educativo "
-                "(id_contenido, id_categoria, orden, titulo_tema, cuerpo_texto, fecha_publicacion, url_video, url_guia) "
+                "(id_contenido, id_categoria, orden, titulo_tema, cuerpo_texto, fecha_publicacion, url_video, url_guia, "
+                "resumen, palabras_clave, preguntas) "
                 "SELECT :id_contenido, id_categoria, :orden, :titulo_tema, :cuerpo_texto, :fecha_publicacion, "
-                ":url_video, :url_guia FROM categorias_educativas WHERE nombre = :modulo_categoria"
+                ":url_video, :url_guia, :resumen, :palabras_clave, CAST(:preguntas AS jsonb) FROM categorias_educativas WHERE nombre = :modulo_categoria"
             ),
-            {**modulo, "id_contenido": generar_uuid4()},
+            {
+                **modulo,
+                "id_contenido": generar_uuid4(),
+                # Solo los módulos ya reescritos traen quiz (issue #964).
+                "resumen": modulo.get("resumen", []),
+                "palabras_clave": modulo.get("palabras_clave", []),
+                "preguntas": json.dumps(modulo.get("preguntas", [])),
+            },
         )
         nuevos += 1
     print(f"[seed] Contenido educativo revisado: {len(modulos)} módulos en el archivo, {nuevos} nuevos.")
