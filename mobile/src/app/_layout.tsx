@@ -64,6 +64,7 @@ function Navegacion() {
       ))}
       <Stack.Protected guard={haySesion}>
         <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="(comun)/quiz" options={{ headerShown: false }} />
         <Stack.Screen name="(comun)/cuenta" options={{ title: t("navegacion.cuenta") }} />
         <Stack.Screen name="(comun)/perfil" options={{ title: t("navegacion.perfil") }} />
         <Stack.Screen

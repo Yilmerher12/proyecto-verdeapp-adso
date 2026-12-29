@@ -16,6 +16,12 @@ export const Tiempos = {
 } as const;
 
 // ¿Qué? El destello de color del borde al abrir una auditoría (issue #929). Va aparte de `Tiempos` porque dura más que una transición.
+// ¿Qué? El anillo de la nota del quiz (issue #963). Va aparte de `Tiempos` porque dura más que una transición: el número sube a la par.
+export const Anillo = {
+  espera: 300, // para que la pantalla ya esté a la vista cuando el anillo empiece
+  llenado: 1400,
+} as const;
+
 export const Destello = {
   aparece: 320,
   seVa: 1280,

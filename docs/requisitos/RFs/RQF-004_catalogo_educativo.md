@@ -76,5 +76,6 @@ Sin parámetros de entrada — la petición trae el catálogo completo, sin filt
 
 - RN-001: El catálogo educativo es de acceso exclusivo de lectura para los usuarios finales. No pueden crear, editar ni eliminar contenido.
 - RN-002: Ninguna imagen escrita dentro del texto de un módulo se muestra al Residente. Solo se pinta el video y, para el enlace de la guía, lo que permite `enlaceAdjuntoSeguro`.
+- App móvil (issue #963): la pestaña «Aprender» del Residente usa estos mismos endpoints y reglas (ver `mobile/README.md`).
 - RN-003: Las lecciones vistas se guardan una vez por Residente y módulo (tabla `contenido_educativo_vistos`). "Visto" significa que el Residente aprobó su quiz con 4 de 4 (issue #960); abrir la lección no basta, y no se pide terminar el video. Se puede reintentar. Si el módulo se elimina, sus marcas se eliminan con él; si se edita, se mantienen.
 - RN-004: Solo se muestran imágenes subidas a VerdeApp (`/uploads/adjuntos/...`), que van dentro del texto, al inicio de su tarjeta. El frontend las revisa con `imagenPropiaSegura` y una imagen de otro sitio no se pinta (RQF-010, RN-005).

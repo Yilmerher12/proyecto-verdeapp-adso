@@ -320,6 +320,18 @@ Si la app dice "No se pudo conectar con el servidor", casi siempre es la direcci
 El detalle de las decisiones tecnológicas está en la sección "App móvil" del `CLAUDE.md` de la raíz.
 
 
+## Aprende a reciclar del Residente (issue #963)
+
+Mismas partes, textos y reglas de la web, con la forma de la app.
+
+- **Inicio** (`residente/aprender.tsx`): buscador con «?» (abre «¿Cómo funciona?» en una hoja inferior), una tarjeta con el aviso de la semana y «Tu avance», y las categorías en lista.
+- **Categoría** (`residente/aprender-categoria.tsx`): lecciones con su estado y el botón «Empezar» o «Continuar».
+- **Lección** (`residente/leccion.tsx`): video dentro de la pantalla (`react-native-webview`), «En resumen», la explicación en una sola tarjeta, «Siguiente» y «Hacer el quiz» fijo abajo.
+- **Quiz** (`(comun)/quiz.tsx`): pantalla completa, sin barra inferior; «Anterior», confirmación al salir a medias y resultado con anillo y confeti (respeta «Reducir movimiento»).
+- **Texto de las lecciones:** `@ronradtke/react-native-markdown-display`. No dibuja imágenes del texto; solo abre enlaces `https://` o `/uploads/` seguros, y los enlaces `/catalogo-educativo/...` de la web abren la pantalla equivalente de la app. La imagen de cada parte se dibuja solo si es de `/uploads/adjuntos/`.
+- **Video:** el HTML del reproductor lleva una dirección base porque YouTube rechaza el reproductor sin `Referer`.
+- **Lógica compartida con la web:** `src/aprender/` repite `partes`, `buscar` y `progreso` de `fe/src/lib/`; si cambia una regla allá, se cambia aquí.
+
 ## Contenido educativo del Administrador del Sistema (issue #959)
 
 La pestaña «Contenido» (`src/app/admin-sistema/contenido.tsx`) tiene dos pestañas internas:

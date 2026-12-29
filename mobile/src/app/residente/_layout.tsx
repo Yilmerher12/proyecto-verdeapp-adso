@@ -6,7 +6,11 @@ export default function Layout() {
   return (
     <BarraDePestanas
       botones={BARRAS["residente"]}
-      internas={[{ ruta: "desempeno", texto: "navegacion.desempeno" }]}
+      internas={[
+        { ruta: "desempeno", texto: "navegacion.desempeno" },
+        { ruta: "aprender-categoria", texto: "navegacion.aprender" },
+        { ruta: "leccion", texto: "navegacion.leccion" },
+      ]}
     />
   );
 }

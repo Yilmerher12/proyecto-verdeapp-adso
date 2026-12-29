@@ -241,7 +241,9 @@
     "comentariosPunto": "Internal notes",
     "solicitudSoporte": "Support request",
     "modulo": "Module",
-    "calificacion": "Rating"
+    "calificacion": "Rating",
+    "leccion": "Lesson",
+    "quiz": "Quiz"
   },
   "encabezado": {
     "notificaciones": "Notifications",
@@ -1569,5 +1571,102 @@
     "filtrosActivos": "Filters ({{count}} active)",
     "conjunto": "Complex",
     "verResultados": "See results"
+  },
+  "catalogoEducativo": {
+    "title": "Learn to recycle",
+    "emptyState": "No educational content published yet.",
+    "categoriesTitle": "Learning categories",
+    "toReview": "Time to review",
+    "progress": {
+      "title": "Your progress",
+      "hint": "A lesson counts as seen when you pass its quiz.",
+      "count": "{{vistos}} of {{total}} lessons seen"
+    },
+    "search": {
+      "label": "Search a lesson",
+      "placeholder": "What are you throwing away?",
+      "empty": "We found nothing for “{{busqueda}}”. Check the categories below."
+    },
+    "help": {
+      "title": "How does it work?",
+      "step1": "Search the waste you want to throw away.",
+      "step2": "Check whether your complex has something to review.",
+      "step3": "Open a lesson, watch its video and pass its quiz.",
+      "close": "Got it"
+    }
+  },
+  "categoriaEducativa": {
+    "emptyForCategory": "No content was found for this category.",
+    "seen": "Seen",
+    "lessonCount_one": "{{count}} lesson",
+    "lessonCount_other": "{{count}} lessons",
+    "seenCount_one": "{{count}} seen",
+    "seenCount_other": "{{count}} seen",
+    "progress": "{{vistos}} of {{total}} lessons seen",
+    "notStarted": "Not started",
+    "complete": "Category complete",
+    "start": "Start: {{titulo}}",
+    "continue": "Continue: {{titulo}}",
+    "nextHere": "Pick up here"
+  },
+  "leccionMuro": {
+    "openGuide": "Open the official guide",
+    "fullText": "Read the full explanation",
+    "summary": "In short",
+    "explanation": "Explanation"
+  },
+  "leccionEducativa": {
+    "next": "Next",
+    "unavailable": "This lesson is no longer available.",
+    "loadError": "The lesson could not be loaded.",
+    "title": "Lesson {{n}} of {{total}}"
+  },
+  "quiz": {
+    "start": "Take the quiz",
+    "exit": "Leave the quiz",
+    "position": "Question {{n}} of {{total}}",
+    "next": "Next",
+    "send": "See result",
+    "passedHint": "The lesson is marked as seen.",
+    "retry": "Try again",
+    "practice": "Practice again",
+    "nextLesson": "Next lesson",
+    "backToCategory": "Back to the category",
+    "restart": "Start over",
+    "loadError": "The quiz could not be loaded.",
+    "sendError": "Your answers could not be sent.",
+    "rule": "4 questions. You pass with all 4.",
+    "zeroHint": "Read the lesson calmly and try again.",
+    "missedHint_one": "You missed {{count}}.",
+    "missedHint_other": "You missed {{count}}.",
+    "reviewLesson": "Review the lesson",
+    "failedParts": "You missed these parts of the lesson: {{partes}}",
+    "title": {
+      "inicio": "Not yet",
+      "mitad": "Halfway there",
+      "casi": "Almost!",
+      "aprobado": "You passed!"
+    },
+    "previous": "Previous",
+    "number": "Question {{n}}",
+    "exitTitle": "Leave the quiz?",
+    "exitMessage": "You will lose the answers of this attempt.",
+    "exitConfirm": "Yes, leave",
+    "stay": "Stay"
+  },
+  "avisoSemana": {
+    "ariaLabel": "Weekly notice",
+    "good": "Your complex is doing well this week",
+    "goodBefore": "Your complex is doing well",
+    "review": "Time to review: {{tema}}",
+    "thisWeek": "Based on your complex's performance: this week it was rated {{nivel}} in “{{tema}}”.",
+    "lastAudit": "Based on your complex's performance: the last audit was rated {{nivel}} in “{{tema}}”.",
+    "noAudit": "There is no audit of your complex yet. When the recycler rates the waste separation, you will see it here.",
+    "action": "Review",
+    "niveles": {
+      "buena": "Good",
+      "regular": "Fair",
+      "deficiente": "Poor"
+    }
   }
 }
