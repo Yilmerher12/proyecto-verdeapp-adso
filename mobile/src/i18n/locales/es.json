@@ -241,7 +241,9 @@
     "comentariosPunto": "Notas internas",
     "solicitudSoporte": "Solicitud de soporte",
     "modulo": "Módulo",
-    "calificacion": "Calificación"
+    "calificacion": "Calificación",
+    "leccion": "Lección",
+    "quiz": "Quiz"
   },
   "encabezado": {
     "notificaciones": "Notificaciones",
@@ -1569,5 +1571,102 @@
     "filtrosActivos": "Filtros ({{count}} activos)",
     "conjunto": "Conjunto",
     "verResultados": "Ver resultados"
+  },
+  "catalogoEducativo": {
+    "title": "Aprende a reciclar",
+    "emptyState": "Todavía no hay contenido educativo publicado.",
+    "categoriesTitle": "Categorías de aprendizaje",
+    "toReview": "Toca repasar",
+    "progress": {
+      "title": "Tu avance",
+      "hint": "Una lección cuenta como vista cuando apruebas su quiz.",
+      "count": "{{vistos}} de {{total}} lecciones vistas"
+    },
+    "search": {
+      "label": "Buscar una lección",
+      "placeholder": "¿Qué quieres botar?",
+      "empty": "No encontramos «{{busqueda}}». Mira las categorías de abajo."
+    },
+    "help": {
+      "title": "¿Cómo funciona?",
+      "step1": "Busca el residuo que quieres botar.",
+      "step2": "Mira si tu conjunto tiene algo por repasar.",
+      "step3": "Abre una lección, mira su video y aprueba su quiz.",
+      "close": "Entendido"
+    }
+  },
+  "categoriaEducativa": {
+    "emptyForCategory": "No se encontró contenido para esta categoría.",
+    "seen": "Visto",
+    "lessonCount_one": "{{count}} lección",
+    "lessonCount_other": "{{count}} lecciones",
+    "seenCount_one": "{{count}} vista",
+    "seenCount_other": "{{count}} vistas",
+    "progress": "{{vistos}} de {{total}} lecciones vistas",
+    "notStarted": "Sin empezar",
+    "complete": "Categoría completa",
+    "start": "Empezar: {{titulo}}",
+    "continue": "Continuar: {{titulo}}",
+    "nextHere": "Sigue por aquí"
+  },
+  "leccionMuro": {
+    "openGuide": "Abrir la guía oficial",
+    "fullText": "Leer la explicación completa",
+    "summary": "En resumen",
+    "explanation": "Explicación"
+  },
+  "leccionEducativa": {
+    "next": "Siguiente",
+    "unavailable": "Esta lección ya no está disponible.",
+    "loadError": "No se pudo cargar la lección.",
+    "title": "Lección {{n}} de {{total}}"
+  },
+  "quiz": {
+    "start": "Hacer el quiz",
+    "exit": "Salir del quiz",
+    "position": "Pregunta {{n}} de {{total}}",
+    "next": "Siguiente",
+    "send": "Ver resultado",
+    "passedHint": "La lección queda como vista.",
+    "retry": "Intentar otra vez",
+    "practice": "Volver a practicar",
+    "nextLesson": "Siguiente lección",
+    "backToCategory": "Volver a la categoría",
+    "restart": "Empezar de nuevo",
+    "loadError": "No se pudo cargar el quiz.",
+    "sendError": "No se pudieron enviar tus respuestas.",
+    "rule": "4 preguntas. Apruebas con las 4.",
+    "zeroHint": "Lee la lección con calma y vuelve a intentarlo.",
+    "missedHint_one": "Te faltó {{count}}.",
+    "missedHint_other": "Te faltaron {{count}}.",
+    "reviewLesson": "Repasar la lección",
+    "failedParts": "Te fallaron estas partes de la lección: {{partes}}",
+    "title": {
+      "inicio": "Todavía no",
+      "mitad": "Vas por la mitad",
+      "casi": "¡Casi!",
+      "aprobado": "¡Aprobaste!"
+    },
+    "previous": "Anterior",
+    "number": "Pregunta {{n}}",
+    "exitTitle": "¿Salir del quiz?",
+    "exitMessage": "Pierdes las respuestas de este intento.",
+    "exitConfirm": "Sí, salir",
+    "stay": "Seguir"
+  },
+  "avisoSemana": {
+    "ariaLabel": "Aviso de la semana",
+    "good": "Tu conjunto va bien esta semana",
+    "goodBefore": "Tu conjunto va bien",
+    "review": "Toca repasar: {{tema}}",
+    "thisWeek": "Se debe al desempeño del conjunto: esta semana salió {{nivel}} en «{{tema}}».",
+    "lastAudit": "Se debe al desempeño del conjunto: la última auditoría salió {{nivel}} en «{{tema}}».",
+    "noAudit": "Todavía no hay una auditoría de tu conjunto. Cuando el reciclador califique la separación de residuos, la verás aquí.",
+    "action": "Repasar",
+    "niveles": {
+      "buena": "Bueno",
+      "regular": "Regular",
+      "deficiente": "Malo"
+    }
   }
 }

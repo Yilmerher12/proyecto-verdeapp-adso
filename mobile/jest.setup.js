@@ -32,6 +32,7 @@ function mockDeReanimated() {
       },
     }),
     useAnimatedStyle: (estilo) => estilo(),
+    useAnimatedProps: (props) => props(),
     withTiming: (valor) => valor,
     withDelay: (_espera, valor) => valor,
     withRepeat: (valor) => valor,
@@ -64,3 +65,13 @@ jest.mock("react-native-keyboard-controller", () =>
 jest.mock("react-native-safe-area-context", () =>
   require("react-native-safe-area-context/jest/mock").default,
 );
+
+// El video de las lecciones usa una vista web nativa: en las pruebas es una vista vacía (issue #963).
+jest.mock("react-native-webview", () => ({ WebView: () => null }));
+
+// La librería de Markdown publica JSX sin compilar y Jest no la puede leer: en las pruebas muestra el texto tal cual.
+jest.mock("@ronradtke/react-native-markdown-display", () => {
+  const { Text } = require("react-native");
+  const { createElement } = require("react");
+  return { __esModule: true, default: ({ children }) => createElement(Text, null, children) };
+});
