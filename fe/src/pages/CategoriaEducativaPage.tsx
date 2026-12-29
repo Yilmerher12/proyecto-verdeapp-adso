@@ -10,9 +10,9 @@ import { useAuth } from "@/hooks/useAuth";
 import {
   listarContenido,
   listarVistos,
+  obtenerRepaso,
   type ContenidoEducativo,
 } from "@/lib/contenidoEducativoApi";
-import { listarHistorial, type AuditoriaConjunto } from "@/lib/auditoriaConjuntoApi";
 import { extraerIdDeYoutube } from "@/lib/youtube";
 import {
   agruparPorCategoria,
@@ -48,7 +48,7 @@ export function CategoriaEducativaPage() {
   const [vistos, setVistos] = useState<Set<string>>(new Set());
   const [datos, setDatos] = useState<Categoria[]>([]);
   const [cargando, setCargando] = useState(true);
-  const [auditoria, setAuditoria] = useState<AuditoriaConjunto | null>(null);
+  const [pendientes, setPendientes] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (!user) return;
@@ -62,9 +62,9 @@ export function CategoriaEducativaPage() {
     listarVistos()
       .then((ids) => setVistos(new Set(ids)))
       .catch(() => setVistos(new Set()));
-    listarHistorial(1, 0)
-      .then((pagina) => setAuditoria(pagina.items[0] ?? null))
-      .catch(() => setAuditoria(null));
+    obtenerRepaso()
+      .then((r) => setPendientes(new Set(r.pendientes)))
+      .catch(() => setPendientes(new Set()));
   }, [user, categoriaDecodificada]);
 
   const lecciones = useMemo(
@@ -75,11 +75,6 @@ export function CategoriaEducativaPage() {
   const siguiente = primeraSinVer(lecciones, vistos);
   const porcentaje = progreso.total ? Math.round((progreso.vistos / progreso.total) * 100) : 0;
   const frase = datos.find((c) => c.nombre === categoriaDecodificada)?.frase;
-
-  const porRepasar =
-    !!auditoria &&
-    auditoria.nivel_desempeno !== "BUENA" &&
-    auditoria.tema_educativo === categoriaDecodificada;
 
   // ¿Qué? Las dos categorías que siguen a esta en el orden del catálogo (dando la vuelta al final).
   const otras = useMemo(() => {
@@ -205,7 +200,7 @@ export function CategoriaEducativaPage() {
                       <span className="block text-base font-bold leading-snug text-gray-900 dark:text-white">
                         {i + 1}. {leccion.titulo_tema}
                       </span>
-                      {porRepasar ? (
+                      {pendientes.has(leccion.id_contenido) ? (
                         <span
                           className={`${etiqueta} bg-amber-50 text-amber-800 dark:bg-amber-400/10 dark:text-amber-200`}
                         >

@@ -985,6 +985,12 @@
           "nivel": "Select a performance level.",
           "tema": "Select a topic.",
           "evidencia": "Upload at least one evidence photo."
+        },
+        "queFallo": {
+          "title": "What failed? (optional)",
+          "whole": "The whole topic",
+          "marked_one": "{{count}} lesson marked",
+          "marked_other": "{{count}} lessons marked"
         }
       }
     },
@@ -2043,7 +2049,14 @@
     "thisWeek": "Based on your complex's performance: this week it was rated {{nivel}} in “{{tema}}”.",
     "lastAudit": "Based on your complex's performance: the last audit was rated {{nivel}} in “{{tema}}”.",
     "noAudit": "There is no audit of your complex yet. When the recycler rates the waste separation, you will see it here.",
-    "action": "Review"
+    "action": "Review",
+    "done": "You reviewed what was pending",
+    "doneDetail_one": "You passed the lesson in «{{tema}}».",
+    "doneDetail_other": "You passed the {{count}} lessons in «{{tema}}».",
+    "reviewSeveral_one": "Time to review {{count}} lesson",
+    "reviewSeveral_other": "Time to review {{count}} lessons",
+    "soFar": "{{hechas}} of {{total}} done.",
+    "actionNext": "Review the next one"
   },
   "adminModulo": {
     "unsaved": "Unsaved changes",

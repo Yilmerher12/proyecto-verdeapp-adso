@@ -17,6 +17,8 @@ export interface NuevaAuditoria {
   id_categoria: string;
   descripcion?: string;
   evidencias: File[];
+  /** «¿Qué falló?»: sin ninguna, se repasa todo el tema. */
+  ids_contenido?: string[];
 }
 
 // ¿Qué? Envía la auditoría como multipart/form-data (no JSON) porque incluye
@@ -42,6 +44,7 @@ export async function crearAuditoria(
   formData.append("id_categoria", datos.id_categoria);
   if (datos.descripcion) formData.append("descripcion", datos.descripcion);
   for (const archivo of datos.evidencias) formData.append("evidencias", archivo);
+  for (const id of datos.ids_contenido ?? []) formData.append("ids_contenido", id);
 
   const { data } = await axios.post(API_BASE, formData, {
     timeout: 30000,

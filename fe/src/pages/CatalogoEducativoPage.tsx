@@ -15,7 +15,9 @@ import { listarCategorias, type Categoria } from "@/lib/categoriasApi";
 import {
   listarContenido,
   listarVistos,
+  obtenerRepaso,
   type ContenidoEducativo,
+  type Repaso,
 } from "@/lib/contenidoEducativoApi";
 import { agruparPorCategoria, progresoDe, rutaCategoria } from "@/lib/progresoEducativo";
 
@@ -36,7 +38,12 @@ export function CatalogoEducativoPage() {
   // `undefined`: cargando o falló; `null`: el conjunto no tiene auditorías.
   const [auditoria, setAuditoria] = useState<AuditoriaConjunto | null | undefined>(undefined);
 
+  const [repaso, setRepaso] = useState<Repaso | undefined>(undefined);
+
   useEffect(() => {
+    obtenerRepaso()
+      .then(setRepaso)
+      .catch(() => setRepaso(undefined));
     listarContenido()
       .then(setContenido)
       .catch(() => setError(t("catalogoEducativo.loadError")))
@@ -56,10 +63,9 @@ export function CatalogoEducativoPage() {
   const categorias = useMemo(() => agruparPorCategoria(contenido), [contenido]);
 
   const { vistos: totalVistas, total: totalConQuiz } = progresoDe(contenido, vistos);
-  const porcentaje = contenido.length ? Math.round((totalVistas / contenido.length) * 100) : 0;
+  const porcentaje = totalConQuiz ? Math.round((totalVistas / totalConQuiz) * 100) : 0;
 
-  const porRepasar =
-    auditoria && auditoria.nivel_desempeno !== "BUENA" ? auditoria.tema_educativo : null;
+  const pendientes = new Set(repaso?.pendientes);
 
   const tarjeta =
     "rounded-3xl border border-gray-100 bg-white p-6 dark:border-night-line dark:bg-night-card sm:p-8";
@@ -93,8 +99,8 @@ export function CatalogoEducativoPage() {
           </section>
 
           <div className={`${tarjeta} space-y-6`}>
-            {auditoria !== undefined && (
-              <AvisoSemana auditoria={auditoria} contenido={contenido} vistos={vistos} />
+            {auditoria !== undefined && repaso && (
+              <AvisoSemana auditoria={auditoria} contenido={contenido} repaso={repaso} />
             )}
             <section aria-labelledby="titulo-avance" className="space-y-3">
               <div className="flex flex-wrap items-baseline gap-x-3">
@@ -176,7 +182,7 @@ export function CatalogoEducativoPage() {
                           />
                         </div>
                         <div className="flex items-center justify-between gap-2">
-                          {nombre === porRepasar ? (
+                          {modulos.some((m) => pendientes.has(m.id_contenido)) ? (
                             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-800 dark:text-amber-200">
                               <TriangleAlert className="icon-sm" aria-hidden="true" />
                               {t("catalogoEducativo.toReview")}

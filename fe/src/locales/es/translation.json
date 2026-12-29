@@ -985,6 +985,12 @@
           "nivel": "Selecciona un nivel de desempeño.",
           "tema": "Selecciona un tema.",
           "evidencia": "Sube al menos una foto de evidencia."
+        },
+        "queFallo": {
+          "title": "¿Qué falló? (opcional)",
+          "whole": "Todo el tema",
+          "marked_one": "{{count}} lección marcada",
+          "marked_other": "{{count}} lecciones marcadas"
         }
       }
     },
@@ -2043,7 +2049,14 @@
     "thisWeek": "Se debe al desempeño del conjunto: esta semana salió {{nivel}} en «{{tema}}».",
     "lastAudit": "Se debe al desempeño del conjunto: la última auditoría salió {{nivel}} en «{{tema}}».",
     "noAudit": "Todavía no hay una auditoría de tu conjunto. Cuando el reciclador califique la separación de residuos, la verás aquí.",
-    "action": "Repasar"
+    "action": "Repasar",
+    "done": "Repasaste lo pendiente",
+    "doneDetail_one": "Aprobaste la lección de «{{tema}}».",
+    "doneDetail_other": "Aprobaste las {{count}} lecciones de «{{tema}}».",
+    "reviewSeveral_one": "Toca repasar {{count}} lección",
+    "reviewSeveral_other": "Toca repasar {{count}} lecciones",
+    "soFar": "Llevas {{hechas}} de {{total}}.",
+    "actionNext": "Repasar la siguiente"
   },
   "adminModulo": {
     "unsaved": "Cambios sin guardar",

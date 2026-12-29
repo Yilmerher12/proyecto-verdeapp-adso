@@ -17,9 +17,21 @@ const mockListarContenido = vi.fn();
 const mockListarVistos = vi.fn();
 const mockListarHistorial = vi.fn();
 
+// Por defecto, el repaso que daría el servidor para esa auditoría sin lecciones marcadas ni repasadas.
+const repasoDeLaAuditoria = async () => {
+  const a = (await mockListarHistorial()).items[0];
+  const ids =
+    a && a.nivel_desempeno !== "BUENA"
+      ? modulos.filter((m) => m.modulo_categoria === a.tema_educativo).map((m) => m.id_contenido)
+      : [];
+  return { marcadas: ids, pendientes: ids };
+};
+const mockObtenerRepaso = vi.fn(repasoDeLaAuditoria);
+
 vi.mock("@/lib/contenidoEducativoApi", () => ({
   listarContenido: (...args: unknown[]) => mockListarContenido(...args),
   listarVistos: (...args: unknown[]) => mockListarVistos(...args),
+  obtenerRepaso: () => mockObtenerRepaso(),
 }));
 
 vi.mock("@/lib/auditoriaConjuntoApi", () => ({
@@ -331,7 +343,7 @@ describe("CatalogoEducativoPage", () => {
       renderPagina();
 
       const caja = await aviso();
-      expect(within(caja).getByText(`Toca repasar: ${ECOPUNTOS}`)).toBeInTheDocument();
+      expect(within(caja).getByText("Toca repasar: Dónde llevar escombros")).toBeInTheDocument();
       expect(within(caja).getByRole("link", { name: "Repasar" })).toHaveAttribute(
         "href",
         `/catalogo-educativo/leccion/${modulos[2].id_contenido}`,
@@ -339,18 +351,29 @@ describe("CatalogoEducativoPage", () => {
       expect(within(await tarjetaDe(ECOPUNTOS)).getByText("Toca repasar")).toBeInTheDocument();
     });
 
-    it("si ya vio todas las de esa categoría, «Repasar» lleva a su lista", async () => {
-      mockListarHistorial.mockResolvedValue(auditoria("DEFICIENTE"));
-      mockListarVistos.mockResolvedValue([modulos[2].id_contenido]);
+    it("todo el tema: lo dice, cuenta cuántas lleva y abre la primera pendiente", async () => {
+      mockListarHistorial.mockResolvedValue(auditoria("DEFICIENTE", SEPARACION));
       renderPagina();
 
-      const enlace = await within(await aviso()).findByRole("link", { name: "Repasar" });
-      await waitFor(() =>
-        expect(enlace).toHaveAttribute(
-          "href",
-          `/catalogo-educativo/${encodeURIComponent(ECOPUNTOS)}`,
-        ),
-      );
+      const caja = await aviso();
+      expect(await within(caja).findByText(`Toca repasar: ${SEPARACION}`)).toBeInTheDocument();
+      expect(within(caja).getByText(/Llevas 0 de 2\./)).toBeInTheDocument();
+    });
+
+    it("al repasar todo lo marcado sale en verde y sin botón", async () => {
+      mockListarHistorial.mockResolvedValue(auditoria("REGULAR"));
+      mockObtenerRepaso.mockResolvedValue({
+        marcadas: [modulos[2].id_contenido],
+        pendientes: [],
+      });
+      renderPagina();
+
+      const caja = await aviso();
+      expect(within(caja).getByText("Repasaste lo pendiente")).toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Repasar" })).not.toBeInTheDocument();
+      expect(screen.queryByText("Toca repasar")).not.toBeInTheDocument();
+      mockObtenerRepaso.mockReset();
+      mockObtenerRepaso.mockImplementation(repasoDeLaAuditoria);
     });
 
     it("Buena: dice que va bien y no pide repasar", async () => {
