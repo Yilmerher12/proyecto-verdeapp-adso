@@ -180,6 +180,17 @@ Al agregarlos, el campo `orden` de los demás módulos de esas categorías se co
 - Las imágenes propias de cada módulo (generadas con IA, revisadas una por una) son el issue #706.
 - El seed solo inserta: quien ya tenía su base sembrada debe reiniciar el volumen de Docker para recibir los 33 módulos con sus textos nuevos.
 
+## 7.3 Entrega del issue #964: primera tanda
+
+Las 8 lecciones de «Separación en la fuente y código de colores» se reescribieron para leerse rápido y tener quiz. Las otras 25 siguen con el texto del issue #707 y sin quiz.
+
+- **Formato:** tarjetas cortas (`## Subtítulo`, máximo 6), «En resumen» (máximo 4 puntos), 7 preguntas de 3 opciones con la tarjeta que explica cada una, palabras clave y link al video en YouTube («No listado»).
+- **Se conserva** el párrafo «Fuente:» de cada lección. Se repusieron en las tarjetas los enlaces a otras categorías.
+- **Cifras comprobadas el 2026-12-28:** 6.769 toneladas al día en Doña Juana (UAESP, primer trimestre de 2026), 51 % de orgánicos (UAESP, 2022), tasa de reciclaje de 11,82 % en 2019 (DANE, citada en la Guía Nacional), papel higiénico al inodoro con alcantarillado (Acueducto de Bogotá, 2025) y bolsa blanca de 1 a 3 horas antes (Resolución UAESP 701 de 2013; no se comprobó si ha sido modificada). El resto del texto se apoya en las fuentes ya citadas y no se volvió a comprobar.
+- **Cómo recibirlo** en una base ya sembrada: reiniciar el volumen de Docker y volver a sembrar (el sembrado solo agrega módulos que faltan).
+
+---
+
 ## 8. Preguntas para el grupo
 
 1. ¿Está de acuerdo con las 8 categorías y con dejar "Aparatos, llantas y baterías" solo de lectura?

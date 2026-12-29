@@ -192,73 +192,827 @@
     "modulo_categoria": "Separación en la fuente y código de colores",
     "orden": 1,
     "titulo_tema": "¿Para qué sirve separar la basura?",
-    "cuerpo_texto": "Todo lo que sale de las casas de Bogotá sin separar termina en el mismo lugar, el relleno sanitario Doña Juana. Separar en casa es la forma más directa de que llegue menos, y de que lo que sí sirve vuelva a usarse.\n\n**Lo que pasa con lo que no se separa**\nDoña Juana está en la localidad de Ciudad Bolívar, cerca de los barrios Mochuelo Alto y Mochuelo Bajo. Según la UAESP, en el primer trimestre de 2026 ingresaron allí 6.769 toneladas diarias de residuos, que vienen de Bogotá y de otros siete municipios.\n\n**Lo que se pierde**\n- Alrededor del 51 % de lo que producen los hogares de Bogotá son orgánicos, que bien separados se convierten en abono (dato de la UAESP de 2022)\n- En Colombia solo se recicla cerca del 12 % de los residuos (cifra de 2019 en la Guía Nacional)\n- El material reciclable que llega sucio o mezclado se pierde: la Guía Nacional lo cuenta entre los no aprovechables\n\n**Lo que se gana**\nLa Guía Nacional lo resume en pocas ideas. Se reducen los impactos ambientales, mejora la calidad de las fuentes de agua y se ayuda a frenar el cambio climático. Los sitios donde termina la basura duran más. Y se evita contaminar lo que sí se aprovecha, lo que dignifica el trabajo de los recicladores.\n\n**Además, es una obligación**\nLa Resolución 2184 de 2019 puso el código de colores como regla para todo el país, y el Decreto 1381 de 2024 repite que es deber de los usuarios presentar los residuos separados. Si no se cumple, se aplican medidas correctivas.\n\n**Tres pasos pequeños para empezar**\n1. Separa como mínimo en bolsa blanca y bolsa negra. Mira cómo en [Los 3 colores de bolsa de un vistazo](/catalogo-educativo/Separaci%C3%B3n%20en%20la%20fuente%20y%20c%C3%B3digo%20de%20colores)\n2. Entrega el material limpio y seco, como explica [Tipos de residuos y su preparación](/catalogo-educativo/Tipos%20de%20residuos%20y%20su%20preparaci%C3%B3n)\n3. Lo peligroso no va en ninguna bolsa: pilas, bombillas, medicamentos y aceite tienen su camino en [Residuos peligrosos del hogar](/catalogo-educativo/Residuos%20peligrosos%20del%20hogar)\n\n**A dónde sigue el material**\nSi quieres saber qué pasa después de que el reciclador se lleva tu bolsa blanca, está en [Economía circular y aprovechamiento](/catalogo-educativo/Econom%C3%ADa%20circular%20y%20aprovechamiento).\n\nFuente: Guía Nacional para la adecuada separación de residuos sólidos (2022), Observatorio Ambiental de Bogotá y UAESP vía Portal Bogotá (septiembre de 2022 y de 2026), Resolución 2184 de 2019 y Decreto 1381 de 2024.",
+    "cuerpo_texto": "## A dónde va la basura\nLo que sale sin separar termina en el relleno sanitario Doña Juana, en Ciudad Bolívar. En el primer trimestre de 2026 entraban allí 6.769 toneladas al día.\n\n## Lo que se pierde\n- Cerca del 51 % de lo que botan los hogares de Bogotá son orgánicos, que pueden volverse abono (UAESP, 2022).\n- En Colombia solo se recicla cerca del 12 % de los residuos (DANE, 2019).\n- El material sucio o mezclado ya no se aprovecha.\n\n## Lo que se gana\n- Menos contaminación del agua y del ambiente.\n- El relleno sanitario dura más.\n- El reciclador trabaja con material limpio.\n\n## Además, es un deber\nLas normas piden entregar los residuos separados. Si no se cumple, puede haber medidas correctivas.\n\n## Tres pasos para empezar\n1. Separa al menos en bolsa blanca y bolsa negra.\n2. Entrega el material **limpio y seco**.\n3. Lo peligroso (pilas, bombillos, medicamentos, aceite) se entrega aparte.\n\nCómo dejar limpio y seco: [Tipos de residuos y su preparación](/catalogo-educativo/Tipos%20de%20residuos%20y%20su%20preparaci%C3%B3n). Lo peligroso: [Residuos peligrosos del hogar](/catalogo-educativo/Residuos%20peligrosos%20del%20hogar). A dónde sigue el material: [Economía circular y aprovechamiento](/catalogo-educativo/Econom%C3%ADa%20circular%20y%20aprovechamiento).\n\nFuente: Guía Nacional para la adecuada separación de residuos sólidos (2022), Observatorio Ambiental de Bogotá y UAESP vía Portal Bogotá (septiembre de 2022 y de 2026), Resolución 2184 de 2019 y Decreto 1381 de 2024.",
     "fecha_publicacion": "2026-11-26",
-    "url_video": null,
-    "url_guia": "https://bogota.gov.co/mi-ciudad/ambiente/como-aprovechar-residuos-organicos-y-reducir-la-basura-en-bogota"
+    "url_video": "https://youtu.be/TM9VCmz45zo",
+    "url_guia": "https://bogota.gov.co/mi-ciudad/ambiente/como-aprovechar-residuos-organicos-y-reducir-la-basura-en-bogota",
+    "resumen": [
+      "Lo que no se separa termina enterrado en Doña Juana.",
+      "Separar permite que el material se vuelva a usar.",
+      "Empieza con dos bolsas: blanca y negra."
+    ],
+    "palabras_clave": [
+      "separar",
+      "separación",
+      "reciclar",
+      "basura",
+      "desechos",
+      "residuos",
+      "relleno sanitario",
+      "doña juana",
+      "botadero",
+      "contaminación",
+      "medio ambiente",
+      "por qué reciclar",
+      "obligación",
+      "multa"
+    ],
+    "preguntas": [
+      {
+        "texto": "Si en tu casa todo sale en una sola bolsa, ¿qué es lo más probable?",
+        "opciones": [
+          "Termina enterrado en el relleno Doña Juana",
+          "El camión lo separa antes de llevarlo al relleno",
+          "El reciclador aprovecha todo aunque venga revuelto"
+        ],
+        "correcta": 0,
+        "tema": "A dónde va la basura"
+      },
+      {
+        "texto": "¿Qué residuo pesa más en lo que botan los hogares de Bogotá?",
+        "opciones": [
+          "Los orgánicos, como cáscaras y sobras",
+          "Los plásticos, como botellas y empaques",
+          "El papel y el cartón de cajas y envolturas"
+        ],
+        "correcta": 0,
+        "tema": "Lo que se pierde"
+      },
+      {
+        "texto": "Botas una caja de cartón limpia junto con sobras de sopa. ¿Qué pasa?",
+        "opciones": [
+          "Se ensucia y es probable que ya no se recicle",
+          "Se recicla igual porque el cartón va aparte",
+          "Solo se pierde si las sobras son de carne"
+        ],
+        "correcta": 0,
+        "tema": "Lo que se pierde"
+      },
+      {
+        "texto": "¿Cuál es un beneficio directo de separar bien?",
+        "opciones": [
+          "El relleno sanitario dura más tiempo",
+          "El camión de la basura deja de pasar",
+          "Los orgánicos dejan de producirse en casa"
+        ],
+        "correcta": 0,
+        "tema": "Lo que se gana"
+      },
+      {
+        "texto": "¿Qué dicen las normas sobre separar en casa?",
+        "opciones": [
+          "Es un deber del usuario y puede haber medidas",
+          "Es voluntario, aunque la ciudad lo recomienda",
+          "Le corresponde solo a la empresa de aseo"
+        ],
+        "correcta": 0,
+        "tema": "Además, es un deber"
+      },
+      {
+        "texto": "En tu conjunto no recogen orgánicos. ¿Con qué bolsas separas como mínimo?",
+        "opciones": [
+          "Blanca y negra",
+          "Blanca y verde",
+          "Verde y negra"
+        ],
+        "correcta": 0,
+        "tema": "Tres pasos para empezar"
+      },
+      {
+        "texto": "Tienes pilas gastadas. ¿Qué haces según los tres pasos?",
+        "opciones": [
+          "Guardarlas y entregarlas aparte",
+          "Ponerlas en la bolsa blanca por ser metal",
+          "Ponerlas en la bolsa negra bien cerrada"
+        ],
+        "correcta": 0,
+        "tema": "Tres pasos para empezar"
+      }
+    ]
   },
   {
     "modulo_categoria": "Separación en la fuente y código de colores",
     "orden": 2,
     "titulo_tema": "Los 3 colores de bolsa de un vistazo",
-    "cuerpo_texto": "En Bogotá se separa con tres colores de bolsa, y cada uno responde a una sola pregunta sobre lo que tienes en la mano. Esta lección es el mapa; cada color tiene después la suya.\n\n**Blanca, negra y verde en una mirada**\n- **Bolsa blanca**, lo que se puede reciclar. Papel, cartón, plástico, vidrio y metal, limpios y secos\n- **Bolsa negra**, lo que no se aprovecha. Papel higiénico, pañales, colillas y lo reciclable que quedó sucio\n- **Bolsa verde**, los orgánicos. Cáscaras, restos de comida y café, solo si pasa una ruta que los recoja\n\n**Lo mínimo que te piden**\nEl Código Nacional de Colores (Resolución 2184 de 2019) debía aplicarse en todos los municipios del país desde el 1 de enero de 2021. La Guía Nacional dice que separar es una obligación de los usuarios y que, como mínimo, se separa en bolsa blanca y bolsa negra. La verde se suma solo cuando hay una ruta que recoja y trate los orgánicos.\n\n**Lo que no lleva bolsa de color**\nHay residuos que no van en ninguna de las tres, porque tienen su propio camino de entrega:\n- Pilas, bombillas, medicamentos, aceite usado y envases de insecticida, en [Residuos peligrosos del hogar](/catalogo-educativo/Residuos%20peligrosos%20del%20hogar)\n- Computadores, baterías, llantas y electrodomésticos, en [Aparatos, llantas y baterías](/catalogo-educativo/Aparatos%2C%20llantas%20y%20bater%C3%ADas)\n- Escombros y restos de obra, en [Residuos de construcción y demolición](/catalogo-educativo/Residuos%20de%20construcci%C3%B3n%20y%20demolici%C3%B3n)\n\n**Por dónde seguir**\nEmpieza por la bolsa blanca y por la regla de limpio y seco, que explica [Tipos de residuos y su preparación](/catalogo-educativo/Tipos%20de%20residuos%20y%20su%20preparaci%C3%B3n). Si algo te deja con dudas, la lección «¿Bolsa blanca o negra? Los casos que confunden» reúne los casos más enredados.\n\nFuente: Resolución 2184 de 2019 del Ministerio de Ambiente y Guía Nacional para la adecuada separación de residuos sólidos (2022).",
+    "cuerpo_texto": "## Bolsa blanca: se recicla\nPapel, cartón, plástico, vidrio y metal, **limpios y secos**.\n\n## Bolsa negra: no se aprovecha\nPapel higiénico usado, pañales, colillas y lo reciclable que quedó sucio.\n\n## Bolsa verde: orgánicos\nCáscaras, restos de comida y café usado. **Úsala solo si hay una ruta que los recoja.**\n\n## Lo mínimo\nSepara al menos en blanca y negra. La verde se suma cuando hay ruta de orgánicos.\n\n## Sin bolsa de color\n- Pilas, bombillos, medicamentos, aceite usado e insecticidas.\n- Computadores, baterías, llantas y electrodomésticos.\n- Escombros y restos de obra.\n\nDónde se entregan: [Residuos peligrosos del hogar](/catalogo-educativo/Residuos%20peligrosos%20del%20hogar), [Aparatos, llantas y baterías](/catalogo-educativo/Aparatos%2C%20llantas%20y%20bater%C3%ADas) y [Residuos de construcción y demolición](/catalogo-educativo/Residuos%20de%20construcci%C3%B3n%20y%20demolici%C3%B3n).\n\n## ¿Y la bolsa roja?\nEs para residuos con riesgo biológico, como jeringas y agujas. No es una de las tres bolsas de la casa y se entrega a una empresa autorizada.\n\nFuente: Resolución 2184 de 2019 del Ministerio de Ambiente y Guía Nacional para la adecuada separación de residuos sólidos (2022).",
     "fecha_publicacion": "2026-11-26",
-    "url_video": null,
-    "url_guia": "https://www.minambiente.gov.co/wp-content/uploads/2022/12/Guia_Residuos-Solidos_Digital.pdf"
+    "url_video": "https://youtu.be/XY0lAhcHyQs",
+    "url_guia": "https://www.minambiente.gov.co/wp-content/uploads/2022/12/Guia_Residuos-Solidos_Digital.pdf",
+    "resumen": [
+      "Blanca: se recicla, limpio y seco.",
+      "Negra: no se aprovecha.",
+      "Verde: orgánicos, solo si hay ruta.",
+      "Pilas, medicamentos y aparatos no van en ninguna."
+    ],
+    "palabras_clave": [
+      "colores",
+      "bolsas",
+      "código de colores",
+      "blanca",
+      "negra",
+      "verde",
+      "roja",
+      "qué va en cada bolsa",
+      "caneca",
+      "separación"
+    ],
+    "preguntas": [
+      {
+        "texto": "¿Cuál de estos grupos va completo en la bolsa blanca?",
+        "opciones": [
+          "Periódico seco, lata limpia y frasco vacío",
+          "Periódico seco, lata limpia y servilleta usada",
+          "Frasco vacío, cáscara de banano y botella limpia"
+        ],
+        "correcta": 0,
+        "tema": "Bolsa blanca: se recicla"
+      },
+      {
+        "texto": "Una hoja de papel quedó empapada de salsa. ¿A qué bolsa va?",
+        "opciones": [
+          "Negra, porque lo reciclable sucio no se aprovecha",
+          "Blanca, porque sigue siendo papel",
+          "Verde, porque la salsa es comida"
+        ],
+        "correcta": 0,
+        "tema": "Bolsa negra: no se aprovecha"
+      },
+      {
+        "texto": "¿Cuál de estos es un residuo para la bolsa verde?",
+        "opciones": [
+          "El café molido que queda en el filtro",
+          "El vaso de cartón donde venía el café",
+          "La tapa plástica del frasco de café"
+        ],
+        "correcta": 0,
+        "tema": "Bolsa verde: orgánicos"
+      },
+      {
+        "texto": "Tu conjunto no tiene ruta de orgánicos. ¿Qué haces con la bolsa verde?",
+        "opciones": [
+          "No usarla, porque nadie la recoge aparte",
+          "Usarla igual, el camión la distingue por color",
+          "Usarla y entregarla junto con la blanca"
+        ],
+        "correcta": 0,
+        "tema": "Bolsa verde: orgánicos"
+      },
+      {
+        "texto": "¿Cuándo se suma la bolsa verde a la blanca y la negra?",
+        "opciones": [
+          "Cuando hay una ruta que recoja y trate orgánicos",
+          "Cuando en la casa se cocina todos los días",
+          "Cuando la bolsa negra queda muy pesada"
+        ],
+        "correcta": 0,
+        "tema": "Lo mínimo"
+      },
+      {
+        "texto": "¿Cuál de estos NO va en ninguna de las tres bolsas?",
+        "opciones": [
+          "Un bombillo ahorrador fundido",
+          "Un frasco de mermelada vacío",
+          "Una servilleta usada"
+        ],
+        "correcta": 0,
+        "tema": "Sin bolsa de color"
+      },
+      {
+        "texto": "¿Qué residuo corresponde a una bolsa roja?",
+        "opciones": [
+          "Agujas usadas en un tratamiento médico",
+          "Vidrios rotos de un vaso de la cocina",
+          "Pañales usados de un bebé sano"
+        ],
+        "correcta": 0,
+        "tema": "¿Y la bolsa roja?"
+      }
+    ]
   },
   {
     "modulo_categoria": "Separación en la fuente y código de colores",
     "orden": 3,
     "titulo_tema": "Bolsa blanca: ¿qué se recicla de verdad?",
-    "cuerpo_texto": "La bolsa blanca recibe lo que una industria puede volver a convertir en material. Pero que algo sea de plástico o de papel no basta: tiene que llegar limpio y seco, o terminará en la bolsa negra.\n\n**Papel y cartón**\nCuadernos, periódicos, revistas, hojas, cajas de cartón, cartulina y papel de envoltura. También los cartones de leche y de jugo, los vasos de café, los platos de cartón y las cubetas de huevos. Aplana las cajas para que ocupen poco espacio.\n\n**Plástico**\nBotellas de bebidas, aceite y detergente, con sus tapas; baldes, tarros y vasos; bolsas y empaques de mecato; juguetes y muebles plásticos. La Guía Nacional incluye también la vajilla desechable de icopor. Quítales las arandelas de metal y cualquier otra cosa que no sea plástico.\n\n**Vidrio**\nBotellas y frascos de alimentos, gaseosas, licores y perfumes, vasos y floreros. Vacía el líquido; para el vidrio la Guía dice que no hace falta lavar. Para proteger a quien recoge, sepáralo en una caja de cartón bien sellada y marcada por fuera.\n\n**Metal**\nLatas de gaseosa, cerveza, atún y salchichas, ollas, tapas de botella, ganchos de ropa y tuberías. Límpialos y sécalos bien, sin restos de comida ni grasa.\n\n**Parece reciclable, pero no entra**\nPapel higiénico y servilletas usadas, papel encerado o parafinado, papel carbón, papel térmico, etiquetas adhesivas y todo lo que tenga grasa. En vidrio quedan por fuera los espejos, los cristales de ventana, la cerámica, las vajillas, las lámparas y los frascos de medicamentos.\n\n**Para qué sirve**\n- El vidrio se recicla al 100 % y tiene infinitas vidas\n- El acero se puede reciclar un número ilimitado de veces sin perder calidad\n- Reciclar una lata de aluminio ahorra la energía que gasta un televisor encendido durante tres horas\n- Reciclar plástico ahorra agua, energía y petróleo, y reduce la contaminación marina\n\n**Cómo preparar cada material**\nCada uno tiene su lección en [Tipos de residuos y su preparación](/catalogo-educativo/Tipos%20de%20residuos%20y%20su%20preparaci%C3%B3n). La Guía Nacional también cuenta la madera y los textiles como aprovechables, aunque no trae una ficha de preparación para ellos.\n\nFuente: Guía Nacional para la adecuada separación de residuos sólidos (2022) y Resolución 2184 de 2019 del Ministerio de Ambiente.",
+    "cuerpo_texto": "## La regla\nAquí va lo que una industria puede volver a usar como material. Tiene que llegar **limpio y seco**.\n\n## Papel y cartón\n- Cuadernos, periódicos, revistas, hojas y cajas (aplanadas).\n- Cartulina y papel de envoltura.\n- Cajas de leche y jugo, vasos de café, platos de cartón y cubetas de huevos.\n\n## Plástico\n- Botellas con sus tapas, baldes, tarros y vasos.\n- Bolsas, empaques de mecato, juguetes, muebles y desechables de icopor.\n\nQuita lo que no sea plástico.\n\n## Vidrio y metal\n- Frascos, botellas, vasos y floreros, sin líquido. El vidrio va en una caja de cartón sellada y marcada.\n- Latas, ollas, tapas, ganchos y tuberías, sin comida ni grasa.\n\n## Parece reciclable, pero no entra\n- Papel higiénico y servilletas usadas, papel encerado, carbón o térmico, etiquetas y todo lo que tenga grasa.\n- Espejos, vidrios de ventana, cerámica, vajillas, lámparas y frascos de medicamentos.\n\n## Para qué sirve\nEl vidrio y el acero se pueden reciclar muchas veces sin perder calidad. Reciclar plástico ahorra agua, energía y petróleo.\n\nCómo preparar cada material: [Tipos de residuos y su preparación](/catalogo-educativo/Tipos%20de%20residuos%20y%20su%20preparaci%C3%B3n).\n\nFuente: Guía Nacional para la adecuada separación de residuos sólidos (2022) y Resolución 2184 de 2019 del Ministerio de Ambiente.",
     "fecha_publicacion": "2026-11-26",
-    "url_video": null,
-    "url_guia": "https://www.minambiente.gov.co/wp-content/uploads/2022/12/Guia_Residuos-Solidos_Digital.pdf"
+    "url_video": "https://youtu.be/RuRjWUTdAZo",
+    "url_guia": "https://www.minambiente.gov.co/wp-content/uploads/2022/12/Guia_Residuos-Solidos_Digital.pdf",
+    "resumen": [
+      "Aquí van papel, cartón, plástico, vidrio y metal.",
+      "Todo tiene que llegar limpio y seco.",
+      "El vidrio va en una caja sellada y marcada.",
+      "Lo que tiene grasa no entra."
+    ],
+    "palabras_clave": [
+      "bolsa blanca",
+      "reciclable",
+      "aprovechable",
+      "papel",
+      "cartón",
+      "plástico",
+      "botella",
+      "pet",
+      "vidrio",
+      "frasco",
+      "lata",
+      "metal",
+      "chatarra",
+      "icopor",
+      "poliestireno",
+      "tetrapak",
+      "caja de leche",
+      "mecato",
+      "paquete"
+    ],
+    "preguntas": [
+      {
+        "texto": "Tienes una botella con restos de jugo. ¿Qué haces antes de ponerla en la blanca?",
+        "opciones": [
+          "Vaciarla y dejarla limpia y seca",
+          "Cerrarla bien para que no escurra",
+          "Ponerla tal cual, en la planta la lavan"
+        ],
+        "correcta": 0,
+        "tema": "La regla"
+      },
+      {
+        "texto": "¿Cuál de estos papeles sí va en la blanca?",
+        "opciones": [
+          "El cartón de la leche, escurrido y aplanado",
+          "El recibo del cajero en papel térmico",
+          "El papel encerado que envolvía el queso"
+        ],
+        "correcta": 0,
+        "tema": "Papel y cartón"
+      },
+      {
+        "texto": "¿Cuál de estos va en la bolsa blanca?",
+        "opciones": [
+          "Un plato desechable de icopor limpio",
+          "Un plato de cerámica que se partió",
+          "Un plato de cartón con grasa de pollo"
+        ],
+        "correcta": 0,
+        "tema": "Plástico"
+      },
+      {
+        "texto": "Vas a entregar varios frascos de vidrio. ¿Cómo lo haces?",
+        "opciones": [
+          "Vacíos, en una caja sellada y marcada",
+          "Lavados a fondo y sueltos en la bolsa",
+          "Rotos en pedazos para que ocupen menos"
+        ],
+        "correcta": 0,
+        "tema": "Vidrio y metal"
+      },
+      {
+        "texto": "¿Qué necesita una lata de atún para entrar en la blanca?",
+        "opciones": [
+          "Quedar sin restos de comida ni grasa",
+          "Quedar aplastada, aunque tenga aceite",
+          "Ir dentro de una caja marcada como el vidrio"
+        ],
+        "correcta": 0,
+        "tema": "Vidrio y metal"
+      },
+      {
+        "texto": "¿Cuál de estos vidrios NO va en la bolsa blanca?",
+        "opciones": [
+          "El vidrio de una ventana",
+          "El frasco de un perfume",
+          "Una botella de licor"
+        ],
+        "correcta": 0,
+        "tema": "Parece reciclable, pero no entra"
+      },
+      {
+        "texto": "¿Qué materiales se pueden reciclar muchas veces sin perder calidad?",
+        "opciones": [
+          "El vidrio y el acero",
+          "El papel higiénico y las servilletas",
+          "El papel térmico y el carbón"
+        ],
+        "correcta": 0,
+        "tema": "Para qué sirve"
+      }
+    ]
   },
   {
     "modulo_categoria": "Separación en la fuente y código de colores",
     "orden": 4,
     "titulo_tema": "Bolsa negra: ¿qué va y por qué no se recicla?",
-    "cuerpo_texto": "La bolsa negra no es el basurero de todo lo que no sabes dónde poner. Es para lo que de verdad no se puede aprovechar, y usarla bien protege el material limpio de la bolsa blanca.\n\n**Lo que va en la negra**\n- Papel higiénico, servilletas y papel de cocina usados\n- Pañales y productos de higiene íntima\n- Colillas y barrido de la casa\n- Papel o cartón con grasa, y papel encerado, plastificado, metalizado o carbón\n- Material reciclable que quedó sucio o contaminado\n- Restos de comida cocinada, si tu zona no tiene recolección de orgánicos\n\n**Por qué no se recicla**\nLa Guía Nacional los cuenta entre los residuos no aprovechables. Lo que ya está impregnado de grasa o mezclado con otros materiales, y lo reciclable que se ensució, deja de servir como material. Por eso conviene que no toque lo que sí se aprovecha.\n\n**Dos casos especiales**\n- Papel higiénico: según la Guía, puede ir en la bolsa negra cuando el alcantarillado de tu zona no tiene capacidad para tratarlo. Consulta con tu operador\n- Persona enferma en aislamiento: todos sus residuos, como tapabocas y guantes, van en doble bolsa negra bien cerrada\n\n**Si vives en un conjunto**\nLa Guía dice que los residuos se presentan en los horarios y frecuencias del prestador del servicio de aseo. Cuando hay contenedores o cuartos de almacenamiento, como en conjuntos y edificios, se puede pactar otro sitio de entrega. Pregunta en tu administración cómo funciona en tu conjunto.\n\n**Lo que no debe llegar a esta bolsa**\nEl aceite de cocina usado, que contamina los demás residuos, y los medicamentos, las pilas o los computadores, que tienen punto de entrega propio. Míralos en [Residuos peligrosos del hogar](/catalogo-educativo/Residuos%20peligrosos%20del%20hogar).\n\n**Por qué importa hacerlo bien**\nManejar bien los no aprovechables cuida la salud, reduce la contaminación del suelo, el aire y el agua, y baja los gases de efecto invernadero.\n\nFuente: Guía Nacional para la adecuada separación de residuos sólidos (2022) y Resolución 2184 de 2019 del Ministerio de Ambiente.",
+    "cuerpo_texto": "## Lo que va en la negra\n- Servilletas y papel de cocina usados.\n- Pañales, toallas higiénicas, pañitos y condones.\n- Colillas y barrido de la casa.\n- Papel o cartón con grasa, encerado, plastificado, metalizado o carbón.\n- Material reciclable sucio.\n- Comida cocinada, si no hay recolección de orgánicos.\n\n## ¿Y el papel higiénico?\nEn Bogotá con alcantarillado puede ir al inodoro. Con pozo séptico o tubería que se tapa, va a la negra. **Pañitos, toallas, pañales y condones nunca van al inodoro.**\n\n## Por qué no se recicla\nLa grasa, la suciedad o la mezcla con otros materiales hacen que ya no sirvan. Sepáralos para que no dañen lo reciclable.\n\n## Persona enferma en aislamiento\nTodos sus residuos, como tapabocas y guantes, van en doble bolsa negra bien cerrada.\n\n## El aceite usado no va aquí\nDéjalo enfriar, cuélalo, guárdalo en una botella cerrada y llévalo a un punto de recolección. Más en «Aceite de la freidora», en [Residuos peligrosos del hogar](/catalogo-educativo/Residuos%20peligrosos%20del%20hogar).\n\n## En tu conjunto\nPregunta en la administración dónde y a qué hora se entregan las bolsas.\n\nFuente: Guía Nacional para la adecuada separación de residuos sólidos (2022) y Resolución 2184 de 2019 del Ministerio de Ambiente. Sobre el papel higiénico: Acueducto de Bogotá (2025).",
     "fecha_publicacion": "2026-11-26",
-    "url_video": null,
-    "url_guia": "https://www.minambiente.gov.co/wp-content/uploads/2022/12/Guia_Residuos-Solidos_Digital.pdf"
+    "url_video": "https://youtu.be/RV0wSrgXGEw",
+    "url_guia": "https://www.minambiente.gov.co/wp-content/uploads/2022/12/Guia_Residuos-Solidos_Digital.pdf",
+    "resumen": [
+      "Aquí va lo que no se puede aprovechar.",
+      "Papel usado o con grasa, pañales y colillas.",
+      "El aceite usado no va aquí: se entrega aparte.",
+      "Separar bien protege el material de la bolsa blanca."
+    ],
+    "palabras_clave": [
+      "bolsa negra",
+      "no aprovechable",
+      "basura",
+      "papel higiénico",
+      "papel de baño",
+      "confort",
+      "pañal",
+      "toalla higiénica",
+      "pañitos",
+      "condón",
+      "colillas",
+      "cigarrillo",
+      "tapabocas",
+      "aceite",
+      "grasa",
+      "servilleta"
+    ],
+    "preguntas": [
+      {
+        "texto": "¿Cuál de estos va en la bolsa negra?",
+        "opciones": [
+          "Un papel encerado de panadería",
+          "Una caja de cartón seca y limpia",
+          "Una revista vieja sin humedad"
+        ],
+        "correcta": 0,
+        "tema": "Lo que va en la negra"
+      },
+      {
+        "texto": "La caja de pizza tiene la tapa limpia y el fondo con grasa. ¿Qué parte va a la negra?",
+        "opciones": [
+          "El fondo, porque la grasa impide reciclarlo",
+          "La tapa, porque estuvo cerca de la comida",
+          "Ninguna, el cartón siempre va en la blanca"
+        ],
+        "correcta": 0,
+        "tema": "Lo que va en la negra"
+      },
+      {
+        "texto": "En Bogotá, ¿de qué depende que el papel higiénico pueda ir al inodoro?",
+        "opciones": [
+          "De que haya alcantarillado y no se tape",
+          "De que el papel sea blanco y sin aroma",
+          "De que se use menos de medio rollo al día"
+        ],
+        "correcta": 0,
+        "tema": "¿Y el papel higiénico?"
+      },
+      {
+        "texto": "¿Cuál de estos NO debe ir al inodoro aunque haya alcantarillado?",
+        "opciones": [
+          "Los pañitos húmedos, aunque digan desechables",
+          "El papel higiénico, en una casa sin tuberías tapadas",
+          "El agua sucia que queda de trapear el piso"
+        ],
+        "correcta": 0,
+        "tema": "¿Y el papel higiénico?"
+      },
+      {
+        "texto": "¿Por qué el papel con grasa va a la negra?",
+        "opciones": [
+          "La grasa hace que ya no sirva como material",
+          "El papel pesa más y daña el camión",
+          "La grasa cambia el color de la bolsa blanca"
+        ],
+        "correcta": 0,
+        "tema": "Por qué no se recicla"
+      },
+      {
+        "texto": "¿Cómo se entrega el tapabocas de una persona en aislamiento?",
+        "opciones": [
+          "En doble bolsa negra bien cerrada",
+          "En bolsa blanca, separado y marcado",
+          "En una sola bolsa negra junto a los demás de la casa"
+        ],
+        "correcta": 0,
+        "tema": "Persona enferma en aislamiento"
+      },
+      {
+        "texto": "Terminaste de freír. ¿Qué haces con el aceite?",
+        "opciones": [
+          "Enfriarlo, colarlo y embotellarlo para un punto",
+          "Embotellarlo caliente y ponerlo en la negra",
+          "Echarlo al lavaplatos con agua y jabón"
+        ],
+        "correcta": 0,
+        "tema": "El aceite usado no va aquí"
+      }
+    ]
   },
   {
     "modulo_categoria": "Separación en la fuente y código de colores",
     "orden": 5,
     "titulo_tema": "Bolsa verde: ¿qué hago con la cáscara de la fruta?",
-    "cuerpo_texto": "Las cáscaras, los restos de comida y el café ya usado tienen su propia bolsa, la verde. Pero esa bolsa solo sirve si alguien se la lleva.\n\n**Lo que más sale de una casa**\nSegún la Guía Nacional, la mayor parte de los residuos de los hogares son orgánicos. La UAESP calcula que son cerca del 51 % de lo que producen los hogares de Bogotá, unas 3.440 toneladas cada día.\n\n**Qué va en la bolsa verde**\n- Cáscaras y restos crudos de frutas, verduras y hortalizas\n- Residuos de preparar jugos, y granos\n- Cáscaras de huevo, sueros de lácteos y posos de café\n- Pasto, hojarasca y restos de poda del jardín, si hay ruta de recolección\n\n**¿Crudo o cocinado?**\nLa Guía separa dos casos. Lo crudo va a la verde cuando hay ruta. Lo que ya pasó por cocción solo se aprovecha con un tratamiento especial, así que si tu conjunto no tiene recolección con ese tratamiento, va a la bolsa negra. La UAESP, en cambio, cuenta como orgánicos los restos de comida crudos o cocinados, incluidas las carnes. Por eso la regla práctica es preguntar qué recibe la ruta de tu zona.\n\n**¿Y si en mi conjunto no recogen orgánicos?**\nLa bolsa verde se usa solo si hay una ruta de recolección y tratamiento. Si no la hay, los orgánicos van a la bolsa negra o puedes hacer compost en tu jardín. En 2022 la UAESP tenía un proyecto piloto que recogía orgánicos de unos 1.200 usuarios residenciales en Usaquén y de varios comercios. Pregunta en la administración de tu conjunto si ya llegan a ustedes.\n\n**Cómo guardarlos en casa**\nUsa un recipiente con tapa. Y compra solo lo necesario y revisa las fechas de vencimiento: es la forma más barata de tener menos orgánicos.\n\n**A dónde llegan**\nEn el piloto, los orgánicos van a dos plantas operadas por organizaciones de recicladores, en Mochuelo Bajo y en Usaquén. Se les agrega cal para controlar los olores, a la semana se airean con mangueras y se revuelven a mano, y el abono resultante se usa para recuperar áreas forestales de Bogotá. Así se alarga la vida útil de los sitios donde termina la basura.\n\n**Qué no hacer**\nNo los mezcles con la bolsa blanca: el material reciclable tiene que estar limpio y seco. Repasa esa regla en [Tipos de residuos y su preparación](/catalogo-educativo/Tipos%20de%20residuos%20y%20su%20preparaci%C3%B3n).\n\nFuente: Guía Nacional para la adecuada separación de residuos sólidos (2022), UAESP vía Portal Bogotá (septiembre de 2022) y Resolución 2184 de 2019 del Ministerio de Ambiente.",
+    "cuerpo_texto": "## Qué son los orgánicos\nRestos que vienen de plantas o animales y se descomponen solos. Pueden volverse **compost**, un abono para las plantas.\n\n## Antes de usarla\n**Úsala solo si hay una ruta que recoja los orgánicos aparte.** Si no, la bolsa termina enterrada con la demás basura. Pregunta en tu administración.\n\n## Qué va\n- Cáscaras y restos crudos de frutas, verduras y hortalizas.\n- Restos de jugo, granos, cáscaras de huevo, suero y posos de café.\n- Pasto, hojas secas y ramas, si la ruta los recibe.\n\n## ¿Y la comida cocinada?\nLa Guía Nacional pide un tratamiento especial; la UAESP sí la cuenta como orgánico. Pregunta qué recibe tu ruta. Si no la reciben, va a la negra.\n\n## En casa\nGuárdalos en un recipiente con tapa y compra solo lo que vas a usar.\n\n## Qué no hacer\n**Nunca los mezcles con la bolsa blanca:** ensucian el material reciclable.\n\nRepasa cómo entregar el material: [Tipos de residuos y su preparación](/catalogo-educativo/Tipos%20de%20residuos%20y%20su%20preparaci%C3%B3n).\n\nFuente: Guía Nacional para la adecuada separación de residuos sólidos (2022), UAESP vía Portal Bogotá (septiembre de 2022) y Resolución 2184 de 2019 del Ministerio de Ambiente.",
     "fecha_publicacion": "2026-11-26",
-    "url_video": null,
-    "url_guia": "https://bogota.gov.co/mi-ciudad/habitat/como-se-convierten-los-residuos-organicos-en-abono-en-bogota-video"
+    "url_video": "https://youtu.be/TG9VgxzDdDQ",
+    "url_guia": "https://bogota.gov.co/mi-ciudad/habitat/como-se-convierten-los-residuos-organicos-en-abono-en-bogota-video",
+    "resumen": [
+      "Aquí van cáscaras y restos crudos.",
+      "Úsala solo si hay ruta que recoja los orgánicos.",
+      "Sin ruta, van a la negra o al compost.",
+      "Nunca los mezcles con la bolsa blanca."
+    ],
+    "palabras_clave": [
+      "bolsa verde",
+      "orgánicos",
+      "cáscaras",
+      "sobras",
+      "restos de comida",
+      "café",
+      "cuncho",
+      "borra",
+      "huevo",
+      "pasto",
+      "poda",
+      "hojas",
+      "compost",
+      "abono"
+    ],
+    "preguntas": [
+      {
+        "texto": "¿Cuál de estos es un residuo orgánico?",
+        "opciones": [
+          "La cáscara de un huevo",
+          "El cartón donde venían los huevos",
+          "La bolsa plástica del mercado"
+        ],
+        "correcta": 0,
+        "tema": "Qué son los orgánicos"
+      },
+      {
+        "texto": "¿Qué es el compost?",
+        "opciones": [
+          "Un abono que sale de restos que se descomponen",
+          "Un polvo que se usa contra los malos olores",
+          "Un tipo de plástico que se deshace solo"
+        ],
+        "correcta": 0,
+        "tema": "Qué son los orgánicos"
+      },
+      {
+        "texto": "¿Qué pasa si usas la verde y no hay ruta de orgánicos?",
+        "opciones": [
+          "Termina enterrada con la demás basura",
+          "El reciclador la lleva a compostar",
+          "La recogen en el siguiente turno como abono"
+        ],
+        "correcta": 0,
+        "tema": "Antes de usarla"
+      },
+      {
+        "texto": "¿Cuál de estos va en la verde si hay ruta?",
+        "opciones": [
+          "El bagazo que deja el jugo",
+          "La caja en que venía el jugo",
+          "El pitillo y la tapa del jugo"
+        ],
+        "correcta": 0,
+        "tema": "Qué va"
+      },
+      {
+        "texto": "Te sobró arroz cocido. ¿Qué haces primero?",
+        "opciones": [
+          "Preguntar si tu ruta recibe comida cocinada",
+          "Ponerlo en la verde, todo lo cocinado cabe",
+          "Ponerlo en la blanca si está seco"
+        ],
+        "correcta": 0,
+        "tema": "¿Y la comida cocinada?"
+      },
+      {
+        "texto": "¿Qué ayuda a tener menos orgánicos en casa?",
+        "opciones": [
+          "Comprar solo lo que se va a usar",
+          "Guardar todo en bolsas más grandes",
+          "Sacar las sobras fuera de la nevera"
+        ],
+        "correcta": 0,
+        "tema": "En casa"
+      },
+      {
+        "texto": "¿Qué pasa si las cáscaras caen en la bolsa blanca?",
+        "opciones": [
+          "Ensucian el material y puede perderse",
+          "Se aprovechan junto con el cartón",
+          "No pasa nada si la bolsa va bien cerrada"
+        ],
+        "correcta": 0,
+        "tema": "Qué no hacer"
+      }
+    ]
   },
   {
     "modulo_categoria": "Separación en la fuente y código de colores",
     "orden": 6,
     "titulo_tema": "Orgánicos sin ruta de recolección: ¿qué opciones tengo?",
-    "cuerpo_texto": "No en todos los conjuntos pasa una ruta que recoja los orgánicos. Si en el tuyo no pasa, tienes más opciones que echarlos a la bolsa negra.\n\n**Primero, confirma si pasa una ruta**\nLa bolsa verde solo se usa cuando hay recolección y tratamiento. Pregunta en la administración de tu conjunto si el operador o un programa recoge orgánicos. Si lo hacen, repasa qué va en esa bolsa en [Separación en la fuente](/catalogo-educativo/Separaci%C3%B3n%20en%20la%20fuente%20y%20c%C3%B3digo%20de%20colores).\n\n**Tres caminos cuando no hay ruta**\n- **Iniciativas comunitarias.** En el Distrito hay colectivos que gestionan orgánicos con pacas digestoras, una tecnología que los transforma en abono para el suelo\n- **Aprovecharlos en casa.** Si tienes jardín, huerta o plantas, algunos residuos sirven. Las cáscaras de huevo secas y trituradas aportan calcio al suelo, y otros restos vegetales pueden entrar en un proceso de compostaje doméstico\n- **Contratar un servicio.** Hay empresas que recogen y aprovechan los orgánicos a domicilio con planes mensuales\n\n**Qué dice la Guía Nacional sobre lo de casa**\nLos restos crudos de cocina, como frutas, verduras, cáscaras y granos, se pueden usar para hacer compost en el jardín. Y si no hay compost ni ruta de recolección, van a la bolsa negra. Las fuentes oficiales que consultamos no traen una guía paso a paso de compostaje, así que no la inventamos aquí.\n\n**Lo que ya hace la ciudad**\n- La Ruta Selectiva de Residuos Orgánicos del IPES funciona desde 2017 en plazas de mercado y puntos comerciales. En 2025 estuvo en 15 plazas y cinco puntos, y convirtió en compost más de 71.000 kilos de orgánicos cada mes\n- El programa ReGenera aprovecha los orgánicos del sector gastronómico y desde febrero de 2024 ha gestionado 8.417 toneladas\n\n**Por qué vale la pena**\nMientras no se separan, los orgánicos se entierran junto con todo lo demás y generan impactos ambientales. Separarlos también protege el material reciclable, que debe estar limpio y seco, como cuenta [Tipos de residuos y su preparación](/catalogo-educativo/Tipos%20de%20residuos%20y%20su%20preparaci%C3%B3n).\n\nFuente: Observatorio Ambiental de Bogotá vía Portal Bogotá (6 de septiembre de 2026) y Guía Nacional para la adecuada separación de residuos sólidos (2022).",
+    "cuerpo_texto": "## Primero, pregunta\nAverigua en la administración si ya hay una ruta de orgánicos. Si la hay, usa la bolsa verde.\n\n## Pacas digestoras\nSon montones prensados de restos y hojas secas que se vuelven abono. En Bogotá hay grupos de vecinos que las manejan.\n\n## En casa\nSi tienes jardín, huerta o materas, haz compost con restos crudos: frutas, verduras, cáscaras y granos. La cáscara de huevo seca y triturada aporta calcio a la tierra.\n\n## Contratar un servicio\nHay empresas que recogen los orgánicos a domicilio con un plan mensual.\n\n## Si ninguna te sirve\nVan a la bolsa negra. Así no ensucian lo reciclable.\n\nRepasa la regla de limpio y seco: [Tipos de residuos y su preparación](/catalogo-educativo/Tipos%20de%20residuos%20y%20su%20preparaci%C3%B3n).\n\n## La ciudad también hace su parte\nEl IPES los convierte en compost en plazas de mercado. El programa ReGenera aprovecha los de restaurantes.\n\nFuente: Observatorio Ambiental de Bogotá vía Portal Bogotá (6 de septiembre de 2026) y Guía Nacional para la adecuada separación de residuos sólidos (2022).",
     "fecha_publicacion": "2026-11-26",
-    "url_video": null,
-    "url_guia": "https://bogota.gov.co/mi-ciudad/ambiente/como-aprovechar-residuos-organicos-y-reducir-la-basura-en-bogota"
+    "url_video": "https://youtu.be/An_6IQlJOGY",
+    "url_guia": "https://bogota.gov.co/mi-ciudad/ambiente/como-aprovechar-residuos-organicos-y-reducir-la-basura-en-bogota",
+    "resumen": [
+      "Primero, pregunta si ya hay ruta en tu conjunto.",
+      "Opciones: pacas digestoras, compost en casa o un servicio.",
+      "Si ninguna sirve, van a la bolsa negra."
+    ],
+    "palabras_clave": [
+      "orgánicos",
+      "sin ruta",
+      "compost",
+      "compostaje",
+      "paca digestora",
+      "abono",
+      "lombricompost",
+      "huerta",
+      "materas",
+      "cáscara de huevo",
+      "recolección a domicilio",
+      "ipes",
+      "regenera"
+    ],
+    "preguntas": [
+      {
+        "texto": "Acabas de mudarte y no sabes si recogen orgánicos. ¿Qué haces?",
+        "opciones": [
+          "Preguntar en la administración",
+          "Usar la verde y ver si la recogen",
+          "Suponer que no y no averiguar más"
+        ],
+        "correcta": 0,
+        "tema": "Primero, pregunta"
+      },
+      {
+        "texto": "¿En qué se diferencia una paca digestora de una bolsa de basura?",
+        "opciones": [
+          "Prensa los restos para que se vuelvan abono",
+          "Encierra los restos para que no cambien nunca",
+          "Quema los restos para que ocupen menos espacio"
+        ],
+        "correcta": 0,
+        "tema": "Pacas digestoras"
+      },
+      {
+        "texto": "¿Cuáles restos sirven mejor para compost en casa?",
+        "opciones": [
+          "Restos crudos de frutas, verduras y granos",
+          "Sobras de comida con salsas y aceite",
+          "Servilletas y pañitos usados en la mesa"
+        ],
+        "correcta": 0,
+        "tema": "En casa"
+      },
+      {
+        "texto": "¿Cómo aporta la cáscara de huevo a la tierra?",
+        "opciones": [
+          "Seca y triturada le da calcio",
+          "Entera y con clara le da calcio",
+          "Cocinada en aceite le da grasa"
+        ],
+        "correcta": 0,
+        "tema": "En casa"
+      },
+      {
+        "texto": "No tienes jardín ni hay paca cerca. ¿Qué otra opción queda antes de la negra?",
+        "opciones": [
+          "Un servicio que los recoja con un plan",
+          "El reciclador de la bolsa blanca",
+          "El punto de aceite usado del barrio"
+        ],
+        "correcta": 0,
+        "tema": "Contratar un servicio"
+      },
+      {
+        "texto": "Si no usas ninguna opción, ¿qué logras al ponerlos en la negra?",
+        "opciones": [
+          "No ensuciar el material reciclable",
+          "Que salgan convertidos en compost",
+          "Que cuenten como material aprovechado"
+        ],
+        "correcta": 0,
+        "tema": "Si ninguna te sirve"
+      },
+      {
+        "texto": "¿De dónde salen los orgánicos que aprovecha la ruta del IPES?",
+        "opciones": [
+          "De las plazas de mercado",
+          "De los apartamentos de cada conjunto",
+          "De las obras de construcción"
+        ],
+        "correcta": 0,
+        "tema": "La ciudad también hace su parte"
+      }
+    ]
   },
   {
     "modulo_categoria": "Separación en la fuente y código de colores",
     "orden": 7,
     "titulo_tema": "¿Bolsa blanca o negra? Los casos que confunden",
-    "cuerpo_texto": "Hay residuos que engañan, porque parecen una cosa y son otra. Estos son los que más dudas dan, con la respuesta de la Guía Nacional.\n\n**Parecen reciclables, pero van a la bolsa negra**\n- Papel higiénico, servilletas y papel de cocina usados\n- Papel o cartón con grasa, y papel encerado, parafinado, plastificado, carbón o metalizado\n- Material reciclable que quedó sucio\n- Restos de comida cocinada, si tu zona no tiene recolección de orgánicos\n\n**Parecen basura, pero van a la bolsa blanca**\n- Cartón de leche o de jugo (Tetra Pak), enjuagado, escurrido y aplanado, con la tapa puesta o el pitillo adentro\n- Vasos de café, platos de cartón, baldes de crispetas y cubetas de huevos\n- Bolsas, empaques de mecato y vajillas desechables, incluido el icopor\n- Tarjetas plásticas, como las bancarias, ya destruidas\n\n**Necesitan un manejo aparte, no van a la bolsa blanca**\n- Vidrio de espejos, ventanas, cerámica, platos y lámparas, y los frascos de medicamentos\n- Plástico que estuvo en contacto con agroquímicos o con residuos peligrosos\n- Metales con manejo especial, como recipientes cerrados y presurizados, cilindros con válvula, pilas y baterías\n\n**Ni una bolsa ni otra**\n- Pilas, bombillas, medicamentos y aparatos, que tienen puntos de entrega propios. Empieza por [Residuos peligrosos del hogar](/catalogo-educativo/Residuos%20peligrosos%20del%20hogar)\n- Muebles y escombros, que van a un Ecopunto o a la Línea 110. Mira [Puntos limpios y Ecopuntos](/catalogo-educativo/Puntos%20limpios%20y%20Ecopuntos)\n- Jeringas y cuchillas, que no se mezclan con la basura común\n\n**Cuando todavía dudes**\n1. ¿Está limpio y seco? Si no, va a la negra\n2. ¿Tiene un programa de entrega propio? Entonces no va en ninguna bolsa de color\n3. ¿No aparece en la lista de la Guía? Pregunta a tu operador de aseo antes de adivinar\n\nFuente: Guía Nacional para la adecuada separación de residuos sólidos (2022) y Portal Bogotá (julio de 2026).",
+    "cuerpo_texto": "## Parecen reciclables, pero van a la negra\n- Servilletas, papel de cocina y papel higiénico usados.\n- Cartón con grasa, como la caja de pizza.\n- Papel encerado, plastificado, carbón o metalizado.\n\n## Parecen basura, pero van a la blanca\n- Cajas de leche o jugo, enjuagadas y aplanadas.\n- Vasos de café, platos de cartón y cubetas de huevos.\n- Bolsas, paquetes de mecato y desechables, incluido el icopor.\n- Tarjetas plásticas, ya cortadas.\n\n## No van en la blanca\nEspejos, vidrios de ventana, cerámica y frascos de medicamentos.\n\n## Sin bolsa de color\n- Pilas, bombillos, medicamentos y aparatos: punto de entrega propio.\n- Muebles y escombros: Ecopunto o Línea 110.\n- Jeringas y cuchillas: nunca con la basura común; van a una empresa autorizada.\n\nDónde se entregan: [Residuos peligrosos del hogar](/catalogo-educativo/Residuos%20peligrosos%20del%20hogar) y [Puntos limpios y Ecopuntos](/catalogo-educativo/Puntos%20limpios%20y%20Ecopuntos).\n\n## Si todavía dudas\n1. ¿Está **limpio y seco**? Si no, va a la negra.\n2. ¿Tiene punto de entrega propio? Entonces no va en bolsa de color.\n3. Pregunta a la empresa de aseo.\n\nFuente: Guía Nacional para la adecuada separación de residuos sólidos (2022) y Portal Bogotá (julio de 2026).",
     "fecha_publicacion": "2026-11-26",
-    "url_video": "https://youtu.be/LMZ6BAj1DF8",
-    "url_guia": "https://www.minambiente.gov.co/wp-content/uploads/2022/12/Guia_Residuos-Solidos_Digital.pdf"
+    "url_video": "https://youtu.be/HlqT4qc390I",
+    "url_guia": "https://www.minambiente.gov.co/wp-content/uploads/2022/12/Guia_Residuos-Solidos_Digital.pdf",
+    "resumen": [
+      "Lo que tiene grasa o está sucio va a la negra.",
+      "Caja de leche y vasos de café van a la blanca.",
+      "Pilas, medicamentos y aparatos no van en bolsa.",
+      "Si dudas: ¿está limpio y seco?"
+    ],
+    "palabras_clave": [
+      "dudas",
+      "dónde va",
+      "confusión",
+      "pizza",
+      "tetrapak",
+      "caja de jugo",
+      "vaso de café",
+      "icopor",
+      "tarjeta",
+      "espejo",
+      "cerámica",
+      "muebles",
+      "escombros",
+      "jeringa",
+      "cuchilla",
+      "máquina de afeitar",
+      "línea 110",
+      "ecopunto"
+    ],
+    "preguntas": [
+      {
+        "texto": "¿Cuál de estos parece reciclable pero va a la negra?",
+        "opciones": [
+          "La envoltura de papel metalizado",
+          "La cubeta de huevos de cartón",
+          "El periódico de la semana pasada"
+        ],
+        "correcta": 0,
+        "tema": "Parecen reciclables, pero van a la negra"
+      },
+      {
+        "texto": "¿Qué haces con una caja de jugo vacía?",
+        "opciones": [
+          "Enjuagarla, aplanarla y ponerla en la blanca",
+          "Ponerla en la negra porque tiene varias capas",
+          "Ponerla en la verde porque tuvo fruta"
+        ],
+        "correcta": 0,
+        "tema": "Parecen basura, pero van a la blanca"
+      },
+      {
+        "texto": "Un vaso de café quedó vacío y sin restos. ¿Dónde va?",
+        "opciones": [
+          "En la bolsa blanca",
+          "En la bolsa negra",
+          "En la bolsa verde"
+        ],
+        "correcta": 0,
+        "tema": "Parecen basura, pero van a la blanca"
+      },
+      {
+        "texto": "¿Cuál de estos se maneja aparte aunque sea de vidrio?",
+        "opciones": [
+          "El frasco de un medicamento",
+          "El frasco de una mermelada",
+          "La botella de una gaseosa"
+        ],
+        "correcta": 0,
+        "tema": "No van en la blanca"
+      },
+      {
+        "texto": "Vas a deshacerte de un colchón viejo. ¿A dónde acudes?",
+        "opciones": [
+          "A un Ecopunto o a la Línea 110",
+          "Al reciclador de la bolsa blanca",
+          "Al camión, dentro de una bolsa negra"
+        ],
+        "correcta": 0,
+        "tema": "Sin bolsa de color"
+      },
+      {
+        "texto": "Tienes una cuchilla de afeitar usada. ¿Qué haces?",
+        "opciones": [
+          "Separarla para una empresa autorizada",
+          "Ponerla en la blanca por ser de metal",
+          "Ponerla suelta en la bolsa negra"
+        ],
+        "correcta": 0,
+        "tema": "Sin bolsa de color"
+      },
+      {
+        "texto": "No encuentras tu residuo en ninguna lista. ¿Qué haces?",
+        "opciones": [
+          "Preguntar a la empresa de aseo",
+          "Ponerlo en la blanca por si sirve",
+          "Ponerlo en la verde si parece natural"
+        ],
+        "correcta": 0,
+        "tema": "Si todavía dudas"
+      }
+    ]
   },
   {
     "modulo_categoria": "Separación en la fuente y código de colores",
     "orden": 8,
     "titulo_tema": "¿A qué hora saco la bolsa blanca?",
-    "cuerpo_texto": "Separar bien no sirve de mucho si la bolsa blanca sale a la hora equivocada. En Bogotá hay una regla de horario para que el reciclador la recoja antes de que pase el camión de la basura.\n\n**La regla**\n- Usa bolsa blanca\n- Sácala entre 1 y 3 horas antes de la hora en que pasa la recolección ordinaria\n- Respeta los días y horarios que asigna el operador de aseo de tu localidad\n\n**Un ejemplo con horas**\nSi el camión de tu zona pasa a las 6:00 p. m., la bolsa blanca puede salir entre las 3:00 y las 5:00 p. m. Si pasa a las 8:00 p. m., entre las 5:00 y las 7:00 p. m. Estas horas son solo para entender la cuenta; el horario real de tu calle lo confirma el operador.\n\n**Si hay contenedores**\nDeja las bolsas cerradas adentro: tapa blanca para lo aprovechable y tapa negra para lo ordinario.\n\n**Si vives en un conjunto**\nLa norma no trae una regla especial para conjuntos. Acuerda con el reciclador y con la administración el día y la hora de entrega. Si quieres saber quién recoge tu bolsa blanca y cómo se organiza su trabajo, lee [Economía circular y aprovechamiento](/catalogo-educativo/Econom%C3%ADa%20circular%20y%20aprovechamiento).\n\n**Qué no hacer**\nNo saques las bolsas fuera de horario ni las dejes sueltas: pueden ponerte un comparendo ambiental.\n\nFuente: Resolución UAESP 701 de 2013, Guía Nacional para la adecuada separación de residuos sólidos (2022) y Portal Bogotá (18 de julio de 2026).",
+    "cuerpo_texto": "## Por qué importa la hora\nEl reciclador debe recoger el material antes de que pase el camión de la basura.\n\n## En tu conjunto\nPregunta en la administración dónde y cuándo se entrega, por ejemplo en el shut o cuarto de basuras. La administración y el reciclador acuerdan el día y la hora.\n\nQuién recoge tu bolsa blanca: [Economía circular y aprovechamiento](/catalogo-educativo/Econom%C3%ADa%20circular%20y%20aprovechamiento).\n\n## La regla para la calle\nLas bolsas salen **entre 1 y 3 horas antes** de la recolección ordinaria. Si el camión pasa a las 6:00 p. m., salen entre las 3:00 y las 5:00 p. m. La hora exacta la da el operador de aseo.\n\n## Si hay contenedores\nBolsas cerradas adentro: tapa blanca para lo aprovechable y tapa negra para lo demás.\n\n## Qué no hacer\nNo dejes bolsas sueltas ni fuera de horario: puede haber un comparendo ambiental, que es una multa.\n\n## Tu parte\nEntrega la bolsa cerrada, limpia y seca, el día acordado.\n\nFuente: Resolución UAESP 701 de 2013, Guía Nacional para la adecuada separación de residuos sólidos (2022) y Portal Bogotá (18 de julio de 2026).",
     "fecha_publicacion": "2026-11-26",
-    "url_video": null,
-    "url_guia": "https://cancilleria.gov.co/sites/default/files/Normograma/docs/resolucion_uaesp_0701_2013.htm"
+    "url_video": "https://youtu.be/q4e3SQnv4zs",
+    "url_guia": "https://cancilleria.gov.co/sites/default/files/Normograma/docs/resolucion_uaesp_0701_2013.htm",
+    "resumen": [
+      "Pregunta en la administración el día y la hora.",
+      "A la calle, las bolsas salen 1 a 3 horas antes del camión.",
+      "Entrega la bolsa cerrada, limpia y seca."
+    ],
+    "palabras_clave": [
+      "horario",
+      "hora",
+      "cuándo sacar la basura",
+      "recolección",
+      "camión",
+      "reciclador",
+      "shut",
+      "cuarto de basuras",
+      "contenedor",
+      "comparendo",
+      "multa",
+      "operador de aseo",
+      "administración"
+    ],
+    "preguntas": [
+      {
+        "texto": "Sacas la bolsa blanca después de que pasó el camión de la basura. ¿Qué error cometiste?",
+        "opciones": [
+          "El reciclador debía recogerla antes del camión",
+          "La blanca solo se entrega los fines de semana",
+          "Debió ir primero en el camión y luego al reciclador"
+        ],
+        "correcta": 0,
+        "tema": "Por qué importa la hora"
+      },
+      {
+        "texto": "¿Qué hay sobre la entrega de la bolsa blanca dentro de un conjunto?",
+        "opciones": [
+          "Se acuerda entre administración y reciclador",
+          "La norma fija una hora igual para todos",
+          "Cada residente la saca cuando quiera"
+        ],
+        "correcta": 0,
+        "tema": "En tu conjunto"
+      },
+      {
+        "texto": "No sabes dónde dejar tu bolsa blanca. ¿Qué haces?",
+        "opciones": [
+          "Preguntar en la administración",
+          "Dejarla en la puerta de tu apartamento",
+          "Sacarla tú a la calle apenas se llene"
+        ],
+        "correcta": 0,
+        "tema": "En tu conjunto"
+      },
+      {
+        "texto": "¿Con cuánta anticipación salen las bolsas a la calle?",
+        "opciones": [
+          "De 1 a 3 horas antes del camión",
+          "De 3 a 6 horas antes del camión",
+          "Menos de media hora antes del camión"
+        ],
+        "correcta": 0,
+        "tema": "La regla para la calle"
+      },
+      {
+        "texto": "El camión pasa a las 8:00 p. m. ¿Qué hora de salida cumple la regla?",
+        "opciones": [
+          "6:00 p. m.",
+          "3:00 p. m.",
+          "7:45 p. m."
+        ],
+        "correcta": 0,
+        "tema": "La regla para la calle"
+      },
+      {
+        "texto": "En un conjunto con contenedores, ¿cómo dejas la bolsa blanca?",
+        "opciones": [
+          "Cerrada, en el de tapa blanca",
+          "Abierta, en el de tapa blanca",
+          "Cerrada, al lado del contenedor"
+        ],
+        "correcta": 0,
+        "tema": "Si hay contenedores"
+      },
+      {
+        "texto": "¿Qué riesgo tiene dejar bolsas sueltas o fuera de horario?",
+        "opciones": [
+          "Un comparendo ambiental",
+          "La suspensión del servicio de agua",
+          "Un cobro doble del servicio de gas"
+        ],
+        "correcta": 0,
+        "tema": "Qué no hacer"
+      }
+    ]
   },
   {
     "modulo_categoria": "Tipos de residuos y su preparación",

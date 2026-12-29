@@ -22,7 +22,13 @@ from app import seed
 from app.models.contenido_educativo import ContenidoEducativo
 from app.models.categoria_educativa import CategoriaEducativa
 from app.schemas.categoria_educativa import NOMBRE_MAX_LENGTH
-from app.schemas.contenido_educativo import CUERPO_MAX_LENGTH, TITULO_MAX_LENGTH
+from app.models.contenido_educativo import PREGUNTAS_MAX, PREGUNTAS_MIN
+from app.schemas.contenido_educativo import (
+    CUERPO_MAX_LENGTH,
+    RESUMEN_MAX,
+    TITULO_MAX_LENGTH,
+    PreguntaQuiz,
+)
 from app.services.categoria_educativa_service import obtener_o_crear_por_nombre
 
 # ¿Qué? Las 8 categorías de docs/gestion-proyecto/referencia/estructura-contenido-educativo.md.
@@ -50,7 +56,9 @@ class TestArchivoDeContenido:
     def test_cada_categoria_tiene_al_menos_dos_modulos(self):
         por_categoria: dict[str, int] = {}
         for modulo in _archivo():
-            por_categoria[modulo["modulo_categoria"]] = por_categoria.get(modulo["modulo_categoria"], 0) + 1
+            por_categoria[modulo["modulo_categoria"]] = (
+                por_categoria.get(modulo["modulo_categoria"], 0) + 1
+            )
 
         assert set(por_categoria) == CATEGORIAS
         assert all(cantidad >= 2 for cantidad in por_categoria.values()), por_categoria
@@ -59,7 +67,9 @@ class TestArchivoDeContenido:
         # ¿Impacto? "Anterior / Siguiente" de "Aprende a reciclar" sigue este orden (issue #705).
         por_categoria: dict[str, list[int]] = {}
         for modulo in _archivo():
-            por_categoria.setdefault(modulo["modulo_categoria"], []).append(modulo["orden"])
+            por_categoria.setdefault(modulo["modulo_categoria"], []).append(
+                modulo["orden"]
+            )
 
         for categoria, ordenes in por_categoria.items():
             assert sorted(ordenes) == list(range(1, len(ordenes) + 1)), categoria
@@ -82,7 +92,11 @@ class TestArchivoDeContenido:
     def test_los_modulos_nuevos_citan_su_fuente(self):
         # ¿Impacto? El issue #519 exige "cada afirmación lleva su fuente": todos los módulos del
         #           archivo terminan con un párrafo "Fuente: ...".
-        sin_fuente = [m["titulo_tema"] for m in _archivo() if "\n\nFuente: " not in m["cuerpo_texto"]]
+        sin_fuente = [
+            m["titulo_tema"]
+            for m in _archivo()
+            if "\n\nFuente: " not in m["cuerpo_texto"]
+        ]
         assert sin_fuente == []
 
     def test_los_enlaces_internos_apuntan_a_categorias_que_existen(self):
@@ -94,7 +108,11 @@ class TestArchivoDeContenido:
         malos = []
         for modulo in _archivo():
             for destino in re.findall(r"\]\((/[^)\s]*)\)", modulo["cuerpo_texto"]):
-                categoria = unquote(destino.removeprefix(prefijo)) if destino.startswith(prefijo) else None
+                categoria = (
+                    unquote(destino.removeprefix(prefijo))
+                    if destino.startswith(prefijo)
+                    else None
+                )
                 if categoria not in CATEGORIAS:
                     malos.append((modulo["titulo_tema"], destino))
         assert malos == []
@@ -106,7 +124,11 @@ class TestArchivoDeContenido:
         vistas: dict[tuple, str] = {}
         repetidas = []
         for modulo in _archivo():
-            titulos = tuple(re.findall(r"(?m)^\*\*([^*\n]+)\*\*\s*$", modulo["cuerpo_texto"]))
+            titulos = tuple(
+                re.findall(
+                    r"(?m)^(?:## |\*\*)([^*\n]+?)(?:\*\*)?\s*$", modulo["cuerpo_texto"]
+                )
+            )
             clave = (modulo["modulo_categoria"], titulos)
             if clave in vistas:
                 repetidas.append((vistas[clave], modulo["titulo_tema"]))
@@ -122,9 +144,43 @@ class TestArchivoDeContenido:
         malos = []
         for modulo in _archivo():
             primero = modulo["cuerpo_texto"].split("\n\n")[0].strip()
-            if primero.startswith(("**", "#", "![")) or etiqueta_corta.match(primero):
+            # "## Subtítulo" sí vale: es una lección por tarjetas, sin introducción (issue #964).
+            if not primero.startswith("## ") and (
+                primero.startswith(("**", "![")) or etiqueta_corta.match(primero)
+            ):
                 malos.append(modulo["titulo_tema"])
         assert malos == []
+
+
+class TestLeccionesPorTarjetas:
+    def test_cada_quiz_esta_completo_y_sus_temas_son_tarjetas(self):
+        con_quiz = [m for m in _archivo() if m.get("preguntas")]
+        assert len(con_quiz) >= 8
+        for modulo in con_quiz:
+            tarjetas = re.findall(r"(?m)^## (.+)$", modulo["cuerpo_texto"])
+            assert PREGUNTAS_MIN <= len(modulo["preguntas"]) <= PREGUNTAS_MAX, modulo[
+                "titulo_tema"
+            ]
+            assert 0 < len(modulo["resumen"]) <= RESUMEN_MAX
+            for pregunta in modulo["preguntas"]:
+                assert PreguntaQuiz(**pregunta).tema in tarjetas, (
+                    modulo["titulo_tema"],
+                    pregunta["texto"],
+                )
+
+    def test_el_sembrado_guarda_resumen_palabras_y_quiz(self, db: Session):
+        seed.importar_contenido_educativo(db.connection())
+
+        primero = _archivo()
+        esperado = next(m for m in primero if m.get("preguntas"))
+        guardado = db.scalar(
+            select(ContenidoEducativo).where(
+                ContenidoEducativo.titulo_tema == esperado["titulo_tema"]
+            )
+        )
+        assert guardado.resumen == esperado["resumen"]
+        assert guardado.palabras_clave == esperado["palabras_clave"]
+        assert guardado.preguntas == esperado["preguntas"]
 
 
 class TestImportarContenidoEducativo:
@@ -136,8 +192,13 @@ class TestImportarContenidoEducativo:
     def test_guarda_el_orden_del_archivo(self, db: Session):
         seed.importar_contenido_educativo(db.connection())
 
-        esperado = {(m["modulo_categoria"], m["titulo_tema"]): m["orden"] for m in _archivo()}
-        guardado = {(c.modulo_categoria, c.titulo_tema): c.orden for c in db.scalars(select(ContenidoEducativo))}
+        esperado = {
+            (m["modulo_categoria"], m["titulo_tema"]): m["orden"] for m in _archivo()
+        }
+        guardado = {
+            (c.modulo_categoria, c.titulo_tema): c.orden
+            for c in db.scalars(select(ContenidoEducativo))
+        }
         assert guardado == esperado
 
     def test_correrla_dos_veces_no_duplica(self, db: Session):
@@ -151,7 +212,9 @@ class TestImportarContenidoEducativo:
         primero = _archivo()[0]
         db.add(
             ContenidoEducativo(
-                id_categoria=obtener_o_crear_por_nombre(db, primero["modulo_categoria"]).id_categoria,
+                id_categoria=obtener_o_crear_por_nombre(
+                    db, primero["modulo_categoria"]
+                ).id_categoria,
                 titulo_tema=primero["titulo_tema"],
                 cuerpo_texto="texto que ya existía",
                 fecha_publicacion="2026-08-15",
@@ -184,7 +247,9 @@ class TestImportarContenidoEducativo:
         seed.importar_contenido_educativo(db.connection())
 
         assert _contar(db) == len(_archivo())
-        assert db.scalar(select(func.count()).select_from(CategoriaEducativa)) == len(CATEGORIAS)
+        assert db.scalar(select(func.count()).select_from(CategoriaEducativa)) == len(
+            CATEGORIAS
+        )
 
 
 class TestCategoriasSembradas:
