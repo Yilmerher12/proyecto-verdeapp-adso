@@ -59,6 +59,12 @@ async function abrir() {
         ],
       };
     }
+    if (esRuta(config, "contenido-educativo")) {
+      return {
+        status: 200,
+        data: [{ id_contenido: "l-9", id_categoria: "cat-t", titulo_tema: "Lavar envases" }],
+      };
+    }
     if (esRuta(config, "mias/ultimas")) return { status: 200, data: [] };
     if (esRuta(config, "categorias-educativas")) {
       return {
@@ -158,6 +164,24 @@ describe("Envío de la auditoría", () => {
     expect(envios()).toHaveLength(0);
     expect(screen.getByLabelText("Foto 1 de evidencia")).toBeOnTheScreen();
     expect(screen.getByRole("radio", { name: "Regular" })).toBeSelected();
+  });
+
+  it("«¿Qué falló?» manda las lecciones marcadas", async () => {
+    await abrir();
+    const usuario = userEvent.setup();
+    await llenar(usuario);
+
+    await usuario.press(
+      screen.getByRole("button", { name: "¿Qué falló? (opcional): Todo el tema" }),
+    );
+    await usuario.press(await screen.findByRole("checkbox", { name: "Lavar envases" }));
+    await usuario.press(screen.getByRole("button", { name: "Listo" }));
+    expect(screen.getByText("1 lección marcada")).toBeOnTheScreen();
+    await usuario.press(screen.getByRole("button", { name: "Enviar auditoría" }));
+    await usuario.press(await confirmar());
+
+    await waitFor(() => expect(envios()).toHaveLength(1));
+    await waitFor(() => expect(campos().getAll("ids_contenido")).toEqual(["l-9"]));
   });
 
   it("al confirmar envía los campos y las fotos, avisa y vuelve a «Auditorías»", async () => {

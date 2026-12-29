@@ -8,10 +8,12 @@ import {
   listarCategorias,
   listarContenido,
   listarVistos,
+  obtenerRepaso,
   ultimaAuditoria,
   type Auditoria,
   type Categoria,
   type ContenidoEducativo,
+  type Repaso,
 } from "@/aprender/api";
 
 type Datos = {
@@ -19,6 +21,7 @@ type Datos = {
   categorias: Categoria[];
   vistos: Set<string>;
   auditoria: Auditoria | null | undefined; // undefined: no se pudo saber
+  repaso: Repaso | undefined;
 };
 
 export function useAprender() {
@@ -28,13 +31,14 @@ export function useAprender() {
 
   const recargar = useCallback(async () => {
     try {
-      const [contenido, categorias, vistos, auditoria] = await Promise.all([
+      const [contenido, categorias, vistos, auditoria, repaso] = await Promise.all([
         listarContenido(),
         listarCategorias().catch(() => []),
         listarVistos().catch(() => []),
         ultimaAuditoria().catch(() => undefined),
+        obtenerRepaso().catch(() => undefined),
       ]);
-      setDatos({ contenido, categorias, vistos: new Set(vistos), auditoria });
+      setDatos({ contenido, categorias, vistos: new Set(vistos), auditoria, repaso });
       setError(null);
       setFalloAlActualizar(false);
     } catch (fallo) {

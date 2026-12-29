@@ -44,9 +44,8 @@ export default function Aprender() {
     );
   }
 
-  const { contenido, categorias, vistos, auditoria } = datos;
-  const porRepasar =
-    auditoria && auditoria.nivel_desempeno !== "BUENA" ? auditoria.tema_educativo : null;
+  const { contenido, categorias, vistos, auditoria, repaso } = datos;
+  const pendientes = new Set(repaso?.pendientes);
 
   async function refrescar() {
     setRefrescando(true);
@@ -69,7 +68,12 @@ export default function Aprender() {
         ) : (
           <>
             <BuscadorLecciones contenido={contenido} />
-            <TarjetaAvance auditoria={auditoria} contenido={contenido} vistos={vistos} />
+            <TarjetaAvance
+              auditoria={auditoria}
+              contenido={contenido}
+              vistos={vistos}
+              repaso={repaso}
+            />
             <Text accessibilityRole="header" style={[styles.seccion, { color: theme.text }]}>
               {t("catalogoEducativo.categoriesTitle")}
             </Text>
@@ -99,7 +103,9 @@ export default function Aprender() {
                     <View style={styles.centro}>
                       <Text style={[styles.nombre, { color: theme.text }]}>{nombre}</Text>
                       <BarraDeProgreso total={progreso.total} vistos={progreso.vistos} />
-                      {nombre === porRepasar ? (
+                      {contenido.some(
+                        (m) => m.modulo_categoria === nombre && pendientes.has(m.id_contenido),
+                      ) ? (
                         <View style={styles.estado}>
                           <TriangleAlert color={theme.warning} size={14} />
                           <Text style={[styles.detalle, { color: theme.warning }]}>

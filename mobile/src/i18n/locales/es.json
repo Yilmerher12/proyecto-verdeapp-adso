@@ -946,7 +946,15 @@
       "descartarTitulo": "¿Descartar esta auditoría?",
       "descartarMensaje": "Se borra lo que escribiste y las fotos que agregaste.",
       "descartarSi": "Sí, descartar",
-      "subiendoFotos": "Subiendo las fotos…"
+      "subiendoFotos": "Subiendo las fotos…",
+      "queFallo": {
+        "title": "¿Qué falló? (opcional)",
+        "whole": "Todo el tema",
+        "marked_one": "{{count}} lección marcada",
+        "marked_other": "{{count}} lecciones marcadas",
+        "hint": "Si no marcas ninguna, se repasa todo el tema.",
+        "done": "Listo"
+      }
     },
     "enviada": "Auditoría enviada."
   },
@@ -1667,6 +1675,13 @@
       "buena": "Bueno",
       "regular": "Regular",
       "deficiente": "Malo"
-    }
+    },
+    "done": "Repasaste lo pendiente",
+    "doneDetail_one": "Aprobaste la lección de «{{tema}}».",
+    "doneDetail_other": "Aprobaste las {{count}} lecciones de «{{tema}}».",
+    "reviewSeveral_one": "Toca repasar {{count}} lección",
+    "reviewSeveral_other": "Toca repasar {{count}} lecciones",
+    "soFar": "Llevas {{hechas}} de {{total}}.",
+    "actionNext": "Repasar la siguiente"
   }
 }

@@ -24,6 +24,10 @@ export const ultimaAuditoria = async () => {
   );
   return data.items[0] ?? null;
 };
+export type Repaso = components["schemas"]["RepasoResponse"];
+/** Lecciones que pide repasar la última auditoría y cuáles faltan. */
+export const obtenerRepaso = async () => (await api.get<Repaso>(`${BASE}/repaso`)).data;
+
 export const registrarBusqueda = (termino: string) =>
   api.post("/api/v1/busquedas-sin-resultado", { termino });
 export const obtenerQuiz = async (id: string) => (await api.get<Quiz>(`${BASE}/${id}/quiz`)).data;

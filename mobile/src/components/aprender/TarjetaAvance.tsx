@@ -6,8 +6,9 @@ import { CircleCheck, Info, TriangleAlert } from "lucide-react-native";
 import { StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import type { Auditoria, ContenidoEducativo } from "@/aprender/api";
-import { lunesBogota, modulosDe, primeraSinVer, progresoDe } from "@/aprender/progreso";
+import type { Auditoria, ContenidoEducativo, Repaso } from "@/aprender/api";
+import { lunesBogota, progresoDe } from "@/aprender/progreso";
+import { resumenDeRepaso } from "@/aprender/repaso";
 import { BarraDeProgreso } from "@/components/aprender/BarraDeProgreso";
 import { Boton } from "@/components/Boton";
 import { Tarjeta } from "@/components/Tarjeta";
@@ -20,19 +21,21 @@ export function TarjetaAvance({
   auditoria,
   contenido,
   vistos,
+  repaso,
 }: {
   auditoria: Auditoria | null | undefined;
   contenido: ContenidoEducativo[];
   vistos: Set<string>;
+  repaso: Repaso | undefined;
 }) {
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const progreso = progresoDe(contenido, vistos);
 
-  const bien = auditoria?.nivel_desempeno === "BUENA";
   const tema = auditoria?.tema_educativo ?? "";
-  const lecciones = modulosDe(contenido, tema);
+  const resumen = repaso ? resumenDeRepaso(contenido, repaso, tema) : null;
+  const bien = auditoria?.nivel_desempeno === "BUENA" || resumen?.caso === "hecho";
   const Icono = !auditoria ? Info : bien ? CircleCheck : TriangleAlert;
   const tono = !auditoria
     ? { fondo: theme.inset, texto: theme.text }
@@ -41,37 +44,39 @@ export function TarjetaAvance({
       : { fondo: theme.warningSoft, texto: theme.onWarningSoft };
   const esEstaSemana = !!auditoria && lunesBogota(new Date(auditoria.created_at)) === lunesBogota();
 
-  function repasar() {
-    const siguiente = primeraSinVer(lecciones, vistos);
-    router.push(
-      siguiente
-        ? { pathname: "/residente/leccion", params: { id: siguiente.id_contenido } }
-        : { pathname: "/residente/aprender-categoria", params: { nombre: tema } },
-    );
+  function titulo() {
+    if (resumen?.caso === "hecho") return t("avisoSemana.done");
+    if (resumen?.caso === "una")
+      return t("avisoSemana.review", { tema: resumen.siguiente?.titulo_tema ?? tema });
+    if (resumen?.caso === "varias") return t("avisoSemana.reviewSeveral", { count: resumen.total });
+    if (auditoria?.nivel_desempeno === "BUENA")
+      return t(esEstaSemana ? "avisoSemana.good" : "avisoSemana.goodBefore");
+    return t("avisoSemana.review", { tema });
+  }
+
+  function detalle(a: Auditoria) {
+    if (resumen?.caso === "hecho")
+      return t("avisoSemana.doneDetail", { count: resumen.total, tema });
+    const base = t(esEstaSemana ? "avisoSemana.thisWeek" : "avisoSemana.lastAudit", {
+      nivel: t(`avisoSemana.niveles.${CLAVE_NIVEL[a.nivel_desempeno]}`).toLowerCase(),
+      tema,
+    });
+    return resumen && resumen.total > 1
+      ? `${base} ${t("avisoSemana.soFar", { hechas: resumen.total - resumen.faltan, total: resumen.total })}`
+      : base;
   }
 
   return (
     <Tarjeta>
-      {auditoria !== undefined && (
+      {auditoria !== undefined && repaso && (
         <View style={[styles.aviso, { backgroundColor: tono.fondo }]}>
           <View style={styles.fila}>
             <Icono color={tono.texto} size={22} />
             <View style={styles.centro}>
               {auditoria ? (
                 <>
-                  <Text style={[styles.titulo, { color: tono.texto }]}>
-                    {bien
-                      ? t(esEstaSemana ? "avisoSemana.good" : "avisoSemana.goodBefore")
-                      : t("avisoSemana.review", { tema })}
-                  </Text>
-                  <Text style={[styles.detalle, { color: tono.texto }]}>
-                    {t(esEstaSemana ? "avisoSemana.thisWeek" : "avisoSemana.lastAudit", {
-                      nivel: t(
-                        `avisoSemana.niveles.${CLAVE_NIVEL[auditoria.nivel_desempeno]}`,
-                      ).toLowerCase(),
-                      tema,
-                    })}
-                  </Text>
+                  <Text style={[styles.titulo, { color: tono.texto }]}>{titulo()}</Text>
+                  <Text style={[styles.detalle, { color: tono.texto }]}>{detalle(auditoria)}</Text>
                 </>
               ) : (
                 <Text style={[styles.detalle, { color: tono.texto }]}>
@@ -80,8 +85,18 @@ export function TarjetaAvance({
               )}
             </View>
           </View>
-          {auditoria && !bien && lecciones.length > 0 && (
-            <Boton alPresionar={repasar} etiqueta={t("avisoSemana.action")} />
+          {auditoria && !bien && resumen?.siguiente && (
+            <Boton
+              alPresionar={() =>
+                router.push({
+                  pathname: "/residente/leccion",
+                  params: { id: resumen.siguiente!.id_contenido },
+                })
+              }
+              etiqueta={t(
+                resumen.caso === "varias" ? "avisoSemana.actionNext" : "avisoSemana.action",
+              )}
+            />
           )}
         </View>
       )}

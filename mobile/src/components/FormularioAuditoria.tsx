@@ -8,13 +8,14 @@ import { BotonesFijos } from "@/components/BotonesFijos";
 import { CampoDeTexto } from "@/components/CampoDeTexto";
 import { FranjaResultado } from "@/components/FranjaResultado";
 import { IconoNivel } from "@/components/IconoNivel";
+import { LeccionesMarcadas } from "@/components/LeccionesMarcadas";
 import { ScrollDeFormulario } from "@/components/ScrollDeFormulario";
 import { SelectorConjunto } from "@/components/SelectorConjunto";
 import { Tarjeta } from "@/components/Tarjeta";
 import { Espacios } from "@/constants/theme";
 import type { NivelDesempeno } from "@/desempeno/calculos";
 import { NIVELES, TONO_SUAVE } from "@/desempeno/niveles";
-import type { Tema } from "@/hooks/use-temas-auditoria";
+import type { Leccion, Tema } from "@/hooks/use-temas-auditoria";
 import { useTheme } from "@/hooks/use-theme";
 import type { ConjuntoAutorizado } from "@/reciclador/reglas";
 
@@ -26,6 +27,7 @@ export type DatosAuditoria = {
   nivel: NivelDesempeno;
   tema: string;
   descripcion: string;
+  lecciones: string[];
 };
 
 const ORDEN_NIVELES: NivelDesempeno[] = ["BUENA", "REGULAR", "DEFICIENTE"];
@@ -42,6 +44,7 @@ const ORDEN_NIVELES: NivelDesempeno[] = ["BUENA", "REGULAR", "DEFICIENTE"];
 export function FormularioAuditoria({
   conjuntos,
   temas,
+  lecciones = [],
   conjuntoInicial,
   fotos,
   deshabilitado = false,
@@ -51,6 +54,7 @@ export function FormularioAuditoria({
 }: {
   conjuntos: ConjuntoAutorizado[];
   temas: Tema[];
+  lecciones?: Leccion[];
   conjuntoInicial?: string;
   fotos: number;
   deshabilitado?: boolean;
@@ -68,6 +72,8 @@ export function FormularioAuditoria({
   const [nivel, setNivel] = useState<NivelDesempeno | null>(null);
   const [tema, setTema] = useState("");
   const [descripcion, setDescripcion] = useState("");
+  const [marcadas, setMarcadas] = useState<string[]>([]);
+  const delTema = lecciones.filter((l) => l.idTema === tema);
 
   const faltan = [
     !idConjunto && t("auditorias.form.faltaConjunto"),
@@ -106,7 +112,10 @@ export function FormularioAuditoria({
           <SelectorConjunto
             conjuntos={[{ id: "", nombre: t("auditorias.form.temaPlaceholder") }, ...temas]}
             activo={tema}
-            onCambiar={setTema}
+            onCambiar={(id) => {
+              setTema(id);
+              setMarcadas([]);
+            }}
             etiqueta={t("auditorias.form.temaLabel")}
             textos={{
               elegir: t("auditorias.form.temaElegir"),
@@ -161,6 +170,14 @@ export function FormularioAuditoria({
               );
             })}
           </View>
+          {nivel && nivel !== "BUENA" && delTema.length > 0 && (
+            <LeccionesMarcadas
+              lecciones={delTema}
+              marcadas={marcadas}
+              alCambiar={setMarcadas}
+              deshabilitado={deshabilitado}
+            />
+          )}
           <View style={styles.descripcion}>
             <CampoDeTexto
               etiqueta={t("auditorias.form.descripcionLabel")}
@@ -195,7 +212,13 @@ export function FormularioAuditoria({
             <Boton
               alPresionar={() => {
                 if (nivel) {
-                  alEnviar({ idConjunto, nivel, tema, descripcion: descripcion.trim() });
+                  alEnviar({
+                    idConjunto,
+                    nivel,
+                    tema,
+                    descripcion: descripcion.trim(),
+                    lecciones: nivel === "BUENA" ? [] : marcadas,
+                  });
                 }
               }}
               deshabilitado={faltan.length > 0 || deshabilitado}

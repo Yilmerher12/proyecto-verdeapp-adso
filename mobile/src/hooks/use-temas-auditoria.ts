@@ -5,6 +5,7 @@ import type { components } from "@/api/esquema-api";
 
 type Categoria = components["schemas"]["CategoriaEducativaResponse"];
 export type Tema = { id: string; nombre: string };
+export type Leccion = { id: string; titulo: string; idTema: string };
 
 // ¿Qué? Los temas que se pueden elegir al auditar: las categorías auditables (`GET /categorias-educativas`).
 // ¿Para qué? El campo «Tema relacionado» del formulario de auditoría.
@@ -13,6 +14,7 @@ export type Tema = { id: string; nombre: string };
 export function useTemasAuditoria() {
   const [temas, setTemas] = useState<Tema[] | undefined>(undefined);
   const [error, setError] = useState<unknown>(null);
+  const [lecciones, setLecciones] = useState<Leccion[]>([]);
   const pedirRef = useRef<() => Promise<void>>(async () => {});
 
   useEffect(() => {
@@ -33,6 +35,21 @@ export function useTemasAuditoria() {
     }
     pedirRef.current = pedir;
     void pedir();
+    // Sin lecciones no sale «¿Qué falló?» y la auditoría pide repasar todo el tema.
+    api
+      .get<components["schemas"]["ContenidoEducativoResponse"][]>("/api/v1/contenido-educativo")
+      .then(({ data }) => {
+        if (activo) {
+          setLecciones(
+            data.map((l) => ({
+              id: l.id_contenido,
+              titulo: l.titulo_tema,
+              idTema: l.id_categoria,
+            })),
+          );
+        }
+      })
+      .catch(() => {});
     return () => {
       activo = false;
     };
@@ -40,6 +57,7 @@ export function useTemasAuditoria() {
 
   return {
     temas,
+    lecciones,
     error,
     recargar: () => {
       setError(null);
